@@ -74,7 +74,7 @@ describe("launch tools", () => {
     expect(await runLaunchAction(ownerId, { connectorId: "wordpress", action: "updatePost", params: {} })).toHaveProperty("error");
     expect(await runLaunchAction(ownerId, { connectorId: "stripe", action: "createPaymentLink", params: {} })).toHaveProperty("error");
     expect(await runLaunchAction(otherId, { connectorId: "wordpress", action: "createPage", params: { title: "x" } })).toMatchObject({ needsConnection: "wordpress" });
-    expect(await runLaunchAction(otherId, { connectorId: "wordpress", action: "createPage", params: {}, businessId: bizId })).toEqual({ error: "Business not found" });
+    expect(await runLaunchAction(otherId, { connectorId: "wordpress", action: "createPage", params: {}, businessId: bizId })).toEqual({ error: "Business not found", actionAttempted: false });
     await db.update(userCredentialsTable).set({ status: "disconnected" }).where(and(eq(userCredentialsTable.userId, ownerId), eq(userCredentialsTable.credentialKey, "WORDPRESS_APP_PASSWORD")));
     expect(await runLaunchAction(ownerId, { connectorId: "wordpress", action: "createPage", params: { title: "x" } })).toMatchObject({ needsConnection: "wordpress" });
     await db.update(userCredentialsTable).set({ status: "connected" }).where(and(eq(userCredentialsTable.userId, ownerId), eq(userCredentialsTable.credentialKey, "WORDPRESS_APP_PASSWORD")));

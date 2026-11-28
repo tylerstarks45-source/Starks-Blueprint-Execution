@@ -60,8 +60,10 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
   try {
     const value = await run();
     if (value && typeof value === "object" && "error" in value && value.error) {
-      // These internal tools return errors only from validation before writing.
-      if (!["create_business", "add_income_stream", "register_asset"].includes(tool)) return uncertain(key);
+      // Internal validation and launch preflight can reject before any side effect.
+      const rejectedBeforeAction = ["create_business", "add_income_stream", "register_asset"].includes(tool)
+        || (tool === "launch" && "actionAttempted" in value && value.actionAttempted === false);
+      if (!rejectedBeforeAction) return uncertain(key);
       await db.transaction(async tx => {
         const [m] = await tx.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, missionId)).for("update");
         if (!m) return;

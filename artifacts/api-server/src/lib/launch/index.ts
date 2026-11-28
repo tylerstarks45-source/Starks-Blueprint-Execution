@@ -83,19 +83,19 @@ function accountScope(creds: Record<string, string>): string {
 export async function runLaunchAction(userId: number, a: { connectorId: string; action: string; params?: Record<string, unknown>; businessId?: number | null; assetName?: string | null }) {
   const key = `${a.connectorId}:${a.action}`;
   const def = LAUNCH_ACTIONS[key];
-  if (!def) return { error: `Not a launch action. Use one of: ${Object.keys(LAUNCH_ACTIONS).join(", ")}` };
+  if (!Object.hasOwn(LAUNCH_ACTIONS, key) || !def) return { actionAttempted: false, error: `Not a launch action. Use one of: ${Object.keys(LAUNCH_ACTIONS).join(", ")}` };
   const businessId = a.businessId ?? null;
   const params = a.params ?? {};
-  if (JSON.stringify(params).length > MAX_PARAMS_CHARS) return { error: "The content is too large to send in one action." };
+  if (JSON.stringify(params).length > MAX_PARAMS_CHARS) return { actionAttempted: false, error: "The content is too large to send in one action." };
   let scope: ConnectorScope | null = await connectorScope(userId, null);
   if (businessId != null) {
     const [business] = await db.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
       .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
-    if (!business) return { error: "Business not found" };
-    if (business.status !== "active") return { error: "The business is paused or archived." };
+    if (!business) return { actionAttempted: false, error: "Business not found" };
+    if (business.status !== "active") return { actionAttempted: false, error: "The business is paused or archived." };
     if (business.systemId != null) {
       scope = await connectorScope(userId, business.systemId);
-      if (!scope || scope.businessId !== businessId) return { error: "The business's system connection is no longer available." };
+      if (!scope || scope.businessId !== businessId) return { actionAttempted: false, error: "The business's system connection is no longer available." };
     }
   }
   if (key === "stripe:createCheckout" && (
@@ -103,12 +103,12 @@ export async function runLaunchAction(userId: number, a: { connectorId: string; 
     || typeof params["amountCents"] !== "number" || !Number.isInteger(params["amountCents"])
     || params["amountCents"] < 50 || params["amountCents"] > 99_999_999
     || (params["currency"] ?? "usd") !== "usd"
-  )) return { error: "Provide a product name and an explicit USD price between 50 and 99,999,999 cents." };
+  )) return { actionAttempted: false, error: "Provide a product name and an explicit USD price between 50 and 99,999,999 cents." };
   const creds = connectorCredentials(await loadConnectorCredentials(scope!), a.connectorId);
   const connector = getConnector(a.connectorId, creds);
-  if (!connector || connector.describe().actionMeta[a.action] !== "automated") return { error: `${def.label} isn't available to run automatically.` };
+  if (!connector || connector.describe().actionMeta[a.action] !== "automated") return { actionAttempted: false, error: `${def.label} isn't available to run automatically.` };
   if (!connector.validateCredentials()) {
-    return { error: `Connect ${connector.displayName} in Connections first (needs ${connector.requiredCredentials.join(", ")}).`, needsConnection: a.connectorId };
+    return { actionAttempted: false, error: `Connect ${connector.displayName} in Connections first (needs ${connector.requiredCredentials.join(", ")}).`, needsConnection: a.connectorId };
   }
   const r = await connector.execute(a.action, key === "stripe:createCheckout"
     ? { productName: params["productName"], amountCents: params["amountCents"], currency: "usd" }

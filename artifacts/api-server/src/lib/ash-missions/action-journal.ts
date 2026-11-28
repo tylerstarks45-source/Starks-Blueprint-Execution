@@ -16,17 +16,32 @@ const uncertain = (key: string) => ({
   reconciliationRequired: true, actionKey: key,
 });
 
+function actionKey(tool: string, args: Record<string, unknown>): string {
+  return createHash("sha256").update(JSON.stringify([tool, canonical(args)])).digest("hex");
+}
+
+/** Return the saved result before requesting a fresh approval for a replay. */
+export async function replayMissionAction(userId: number, missionId: number, stepIndex: number,
+  tool: string, args: Record<string, unknown>): Promise<{ value: unknown } | null> {
+  const [m] = await db.select({ steps: ashMissionsTable.steps }).from(ashMissionsTable)
+    .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, userId), eq(ashMissionsTable.status, "running")));
+  const previous = m?.steps[stepIndex]?.actions?.find(a => a.key === actionKey(tool, args) && a.status === "succeeded");
+  return previous ? { value: JSON.parse(previous.result ?? "null") as unknown } : null;
+}
+
 /** Save intent before a side effect and its result immediately after. Never repeat an uncertain action. */
-export async function runMissionAction(userId: number, missionId: number, stepIndex: number, tool: string,
-  args: Record<string, unknown>, run: () => Promise<unknown>): Promise<unknown> {
-  const key = createHash("sha256").update(JSON.stringify([tool, canonical(args)])).digest("hex");
+export async function runMissionAction(userId: number, missionId: number, stepIndex: number | null, tool: string,
+  args: Record<string, unknown>, run: () => Promise<unknown>, approved = false): Promise<unknown> {
+  const key = actionKey(tool, args);
   const claim = await db.transaction(async tx => {
     const [m] = await tx.select().from(ashMissionsTable)
       .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, userId))).for("update");
-    if (!m || m.status !== "running" || m.steps.findIndex(s => s.status === "pending") !== stepIndex) {
+    const pendingIndex = m?.steps.findIndex(s => s.status === "pending") ?? -1;
+    const allowed = m?.status === "running" || (approved && m?.status === "waiting_approval");
+    if (!m || !allowed || pendingIndex < 0 || (stepIndex !== null && pendingIndex !== stepIndex)) {
       return { value: { error: "The mission changed. Stop this step." } };
     }
-    const step = m.steps[stepIndex]!;
+    const step = m.steps[pendingIndex]!;
     const pending = step.actions?.find(a => a.status === "started");
     if (pending) return { value: uncertain(pending.key) };
     const previous = step.actions?.find(a => a.key === key);
@@ -34,7 +49,7 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     if ((step.actions?.length ?? 0) >= 40) return { value: { error: "This step reached its action limit. Split the remaining work into another step." } };
     step.actions = [...(step.actions ?? []), { key, tool, status: "started" }];
     await tx.update(ashMissionsTable).set({ steps: m.steps, updatedAt: new Date() }).where(eq(ashMissionsTable.id, missionId));
-    return { execute: true };
+    return { stepIndex: pendingIndex };
   });
   if ("value" in claim) return claim.value;
   try {
@@ -45,7 +60,7 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
       await db.transaction(async tx => {
         const [m] = await tx.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, missionId)).for("update");
         if (!m) return;
-        const step = m.steps[stepIndex];
+        const step = m.steps[claim.stepIndex];
         if (step) step.actions = step.actions?.filter(a => a.key !== key);
         await tx.update(ashMissionsTable).set({ steps: m.steps }).where(eq(ashMissionsTable.id, missionId));
       });
@@ -56,7 +71,7 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     await db.transaction(async tx => {
       const [m] = await tx.select().from(ashMissionsTable)
         .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, userId))).for("update");
-      const action = m?.steps[stepIndex]?.actions?.find(a => a.key === key);
+      const action = m?.steps[claim.stepIndex]?.actions?.find(a => a.key === key);
       if (!m || !action) throw new Error("Mission action record disappeared");
       action.status = "succeeded";
       action.result = result;

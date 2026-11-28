@@ -339,6 +339,16 @@ describe("missions", () => {
     expect(m.steps[0]!.notes).toEqual([
       expect.stringContaining("Already done"), expect.stringContaining("rejected"),
     ]);
+    expect(m.steps[0]!.actions).toEqual([expect.objectContaining({ tool: "register_asset", status: "succeeded" })]);
+    mockComplete
+      .mockResolvedValueOnce({ content: "", model: "test", ...usage, toolCalls: [call("Draft A")] })
+      .mockResolvedValueOnce(reply("The approved draft is already saved."));
+    const resumed = await runDue(id);
+    expect(resumed.status).toBe("completed");
+    expect(resumed.steps[0]!.actions).toHaveLength(1);
+    const approvals = (await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.userId, ownerId)))
+      .filter(a => (a.payload as { missionId?: number }).missionId === id);
+    expect(approvals).toHaveLength(2);
   });
   it("keeps a step open when one of several same-tool calls failed, and remembers the ones that succeeded", async () => {
     await setLevel("copilot");

@@ -16,7 +16,7 @@ import { eq } from "drizzle-orm";
 import { chainForAgentMode, resolveAgentMode } from "../models";
 import { isFounderAdmin } from "../auth";
 import { SPECIALISTS, SPECIALIST_MAX_STEPS, type SpecialistKey } from "./specialists";
-import { runMissionAction } from "../ash-missions/action-journal";
+import { replayMissionAction, runMissionAction } from "../ash-missions/action-journal";
 
 export interface ClientToolCall {
   type: string;
@@ -93,7 +93,7 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     riskLevel: kind === "spend" || kind === "delete" || kind === "legal" ? "high" : "low",
     title,
     description: d.reason,
-    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId } : {}) },
+    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}) },
   });
   return {
     allowed: false,
@@ -238,6 +238,16 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
+        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
+          : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
+        if (control.missionId != null && control.stepIndex != null && kind !== "read") {
+          const replay = await replayMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args);
+          if (replay) {
+            messages.push({ role: "tool", tool_call_id: call.id, content: toResult(replay.value) });
+            steps.push({ tool: spec.name, ok: true, args: JSON.stringify(args) });
+            continue;
+          }
+        }
         const g = await gate(opts.userId, control, spec, args, opts.signal);
         opts.signal?.throwIfAborted();
         if (!g.allowed) {
@@ -245,8 +255,6 @@ export async function runAshAgent(opts: {
           steps.push(g.step);
           continue;
         }
-        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
-          : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
         const value = control.missionId != null && control.stepIndex != null && kind !== "read"
           ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, args))
           : await spec.run!(opts.userId, args);

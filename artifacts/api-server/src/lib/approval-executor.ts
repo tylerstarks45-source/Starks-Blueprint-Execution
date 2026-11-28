@@ -1,7 +1,8 @@
 import { db, pool, systemActivityEventsTable, ashMissionsTable, type PendingApproval } from "@workspace/db";
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getTool, checkToolArgs } from "./ash-agent/tools";
 import { connectorScope, runConnectorAction } from "./connector-actions";
+import { runMissionAction } from "./ash-missions/action-journal";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -66,22 +67,22 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   }
   const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
-  const run = async (): Promise<ExecutionResult> => {
-    const result = await tool.run!(approval.userId, checked.args);
-    if (result && typeof result === "object" && "error" in result) {
-      return { executed: false, reversible: false, detail: String((result as { error: unknown }).error) };
-    }
-    return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500) };
-  };
+  const run = () => tool.run!(approval.userId, checked.args);
   const missionId = Number(payload["missionId"]);
-  if (Number.isInteger(missionId)) {
-    // An UPDATE waits for an in-flight cancel to commit and re-checks the status, so a cancel that got there first wins.
-    const live = await db.update(ashMissionsTable).set({ updatedAt: new Date() })
-      .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, approval.userId), ne(ashMissionsTable.status, "cancelled")))
-      .returning({ id: ashMissionsTable.id });
-    if (!live.length) return { executed: false, reversible: false, detail: "The mission behind this action was cancelled." };
+  const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
+  const result = Number.isInteger(missionId) && missionId > 0
+    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, checked.args, run, true)
+    : await run();
+  if (result && typeof result === "object" && "error" in result) {
+    const detail = String(result.error);
+    if ("reconciliationRequired" in result && result.reconciliationRequired) {
+      await db.update(ashMissionsTable).set({ status: "waiting_owner", waitingFor: detail, updatedAt: new Date() })
+        .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, approval.userId),
+          inArray(ashMissionsTable.status, ["running", "waiting_approval"])));
+    }
+    return { executed: false, reversible: false, detail };
   }
-  return run();
+  return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500) };
 }
 
 // A connector action ASH proposed in chat or the Builder. It runs with the owner's credentials as they are at approval time.

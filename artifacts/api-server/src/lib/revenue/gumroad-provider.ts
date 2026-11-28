@@ -66,7 +66,7 @@ export class GumroadProvider implements RevenueProvider {
           if (!sale.id || !Number.isSafeInteger(sale.price) || sale.price < 0 || !Number.isFinite(occurredAt.getTime())) {
             return { ok: false, transactions, error: "Gumroad returned an invalid sale. Import was held for reconciliation." };
           }
-          const reversed = sale.refunded || sale.chargedback || (sale.disputed && !sale.dispute_won);
+          const reversed = sale.refunded || ((sale.chargedback || sale.disputed) && !sale.dispute_won);
           transactions.push({
             externalId: `gumroad_${sale.id}`,
             amountCents: reversed ? 0 : sale.price,

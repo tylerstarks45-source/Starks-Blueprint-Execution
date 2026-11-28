@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db, ashMissionsTable } from "@workspace/db";
 import { logEntry, withLog } from "./index";
 
@@ -33,26 +33,26 @@ export async function replayMissionAction(userId: number, missionId: number, ste
 
 /** Save intent before a side effect and its result immediately after. Never repeat an uncertain action. */
 export async function runMissionAction(userId: number, missionId: number, stepIndex: number | null, tool: string,
-  args: Record<string, unknown>, run: () => Promise<unknown>, approved = false): Promise<unknown> {
+  args: Record<string, unknown>, run: () => Promise<unknown>, approvalId?: number): Promise<unknown> {
   const key = actionKey(tool, args);
   const claim = await db.transaction(async tx => {
     const [m] = await tx.select().from(ashMissionsTable)
       .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, userId))).for("update");
     const pendingIndex = m?.steps.findIndex(s => s.status === "pending") ?? -1;
-    const allowed = m?.status === "running" || (approved && m?.status === "waiting_approval");
+    const allowed = m?.status === "running" || (approvalId != null && m?.status === "waiting_approval");
     if (!m || !allowed || pendingIndex < 0 || (stepIndex !== null && pendingIndex !== stepIndex)) {
       return { value: { error: "The mission changed. Stop this step." } };
     }
     const step = m.steps[pendingIndex]!;
     const pending = step.actions?.find(a => a.status === "started");
-    if (pending && approved && pending.key !== key) {
+    if (pending && approvalId != null && pending.key !== key) {
       return { value: { error: "Another approved action is still in progress or needs reconciliation." } };
     }
     if (pending) return { value: uncertain(pending.key) };
     const previous = step.actions?.find(a => a.key === key);
     if (previous) return { value: JSON.parse(previous.result ?? "null") as unknown };
     if ((step.actions?.length ?? 0) >= 40) return { value: { error: "This step reached its action limit. Split the remaining work into another step." } };
-    step.actions = [...(step.actions ?? []), { key, tool, status: "started" }];
+    step.actions = [...(step.actions ?? []), { key, tool, status: "started", ...(approvalId != null ? { approvalId } : {}) }];
     await tx.update(ashMissionsTable).set({ steps: m.steps, updatedAt: new Date() }).where(eq(ashMissionsTable.id, missionId));
     return { stepIndex: pendingIndex };
   });
@@ -103,6 +103,15 @@ export async function resolveMissionAction(userId: number, missionId: number, ke
     const step = m.steps.find(s => s.actions?.some(a => a.key === key && a.status === "started"));
     const action = step?.actions?.find(a => a.key === key);
     if (!step || !action) return { error: "Uncertain action not found", status: 404 } as const;
+    // The runner can outlive its lease, and an inbox approval runs outside the lease.
+    const { rows } = await tx.execute(sql`select
+      pg_try_advisory_xact_lock(hashtext('ash_mission_run'), ${missionId}::int) as mission_idle,
+      case when ${action.approvalId ?? null}::int is null then true
+        else pg_try_advisory_xact_lock(hashtext('approval_approve'), ${action.approvalId ?? null}::int) end as approval_idle`);
+    const locks = rows[0] as { mission_idle: boolean; approval_idle: boolean };
+    if (!locks.mission_idle || !locks.approval_idle) {
+      return { error: "Wait for the active request to finish before reconciling this action.", status: 409 } as const;
+    }
     if (resolution === "done") {
       action.status = "succeeded";
       action.result = JSON.stringify({ ownerConfirmed: true, note });

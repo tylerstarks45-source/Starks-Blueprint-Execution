@@ -123,7 +123,8 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   if (m.steps[idx]!.actions?.some(a => a.status === "started")) {
     return { status: "waiting_owner", waitingFor: "An interrupted action needs reconciliation. Check the destination service and resolve it below before resuming." };
   }
-  const recorded = (m.steps[idx]!.actions ?? []).map(a => `Previously completed ${a.tool}: ${a.result?.slice(0, 1500)}`).join("\n");
+  const completedActions = (m.steps[idx]!.actions ?? []).filter(a => a.status === "succeeded");
+  const recorded = completedActions.map(a => `Previously completed ${a.tool}: ${a.result?.slice(0, 1500)}`).join("\n");
   const done = m.steps.map((s, i) => `${i + 1}. [${s.status}] ${s.title}${s.result ? ` → ${s.result.slice(0, 300)}` : ""}`).join("\n");
   const recent = (m.log ?? []).slice(-8).map((e) => `- ${e.kind}: ${e.message.slice(0, 300)}`).join("\n");
   const result = await runAshAgent({
@@ -162,6 +163,9 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   }
   const failed = unresolvedFailures(result.steps);
   if (failed.length) throw new StepIncomplete(`Step not finished: ${failed.join(", ")} failed`, notedSteps);
+  if (!completedActions.length && !result.steps.some(s => s.ok && s.args != null)) {
+    throw new StepIncomplete("Step not finished: ASH did not produce a successful tool result.", notedSteps);
+  }
   const steps = m.steps.map((s, i) => (i === idx ? { ...s, status: "done" as const, result: result.content.slice(0, 1500) } : s));
   const allDone = steps.every((s) => s.status !== "pending");
   return {

@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, ashMissionsTable, usersTable } from "@workspace/db";
 import app from "../app";
 import { runMissionAction } from "../lib/ash-missions/action-journal";
@@ -80,4 +80,19 @@ it("serializes concurrent calls before their side effects", async () => {
   release();
   await first;
   expect(provider).toHaveBeenCalledTimes(1);
+});
+
+it("blocks reconciliation while the inbox request still owns the approval", async () => {
+  const approvalId = 2147483647;
+  const result = await runMissionAction(userId, id, 0, "launch", { title: "Approved offer" },
+    async () => { throw new Error("Provider response lost"); }, approvalId);
+  const key = (result as { actionKey: string }).actionKey;
+  await ownerMissionAction(userId, id, "pause");
+  const resolve = () => request(app).post(`/api/missions/${id}/actions/${key}/resolve`)
+    .set(auth(userId)).send({ resolution: "retry", note: "Checked the provider" });
+  await db.transaction(async tx => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('approval_approve'), ${approvalId}::int)`);
+    expect((await resolve()).status).toBe(409);
+  });
+  expect((await resolve()).status).toBe(200);
 });

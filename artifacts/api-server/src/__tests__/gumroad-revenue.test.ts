@@ -23,6 +23,17 @@ it("holds partial refunds and unknown currencies out of verified USD revenue, an
   expect(result.transactions).toMatchObject([{ disposition: "unreconciled" }, { disposition: "test" }, { currency: "unknown" }]);
 });
 
+it("restores sale revenue when Gumroad reports a won dispute, unless it was refunded", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ success: true, sales: [
+    { ...sale, id: "open", chargedback: true, disputed: true },
+    { ...sale, id: "won", chargedback: true, disputed: true, dispute_won: true },
+    { ...sale, id: "refunded", chargedback: true, dispute_won: true, refunded: true },
+  ] })));
+  const result = await new GumroadProvider().fetchTransactions({ gumroad_access_token: "sandbox" });
+  expect(result.ok).toBe(true);
+  expect(result.transactions.map(tx => tx.amountCents)).toEqual([0, 1000, 0]);
+});
+
 it("fails a repeated pagination cursor without declaring a complete import", async () => {
   vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ success: true, sales: [sale], next_page_key: "same" })));
   expect(await new GumroadProvider().fetchTransactions({ gumroad_access_token: "sandbox" })).toMatchObject({ ok: false, error: expect.stringContaining("repeated") });

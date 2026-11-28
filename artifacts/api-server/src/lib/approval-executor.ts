@@ -71,7 +71,7 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0
-    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, checked.args, run, true)
+    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, checked.args, run, approval.id)
     : await run();
   if (result && typeof result === "object" && "error" in result) {
     const detail = String(result.error);

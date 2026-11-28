@@ -204,6 +204,12 @@ describe("missions", () => {
     await setLevel("copilot");
     mockComplete.mockResolvedValueOnce(reply("Wrote the launch post plan in the mission notes instead."));
     m = await runDue(id);
+    expect(m.steps[1]!.status).toBe("pending");
+    expect(m.failureCount).toBe(1);
+    mockComplete
+      .mockResolvedValueOnce(toolCall("register_asset", { name: "Revised launch plan", classKey: "document", businessId: bizId }))
+      .mockResolvedValueOnce(reply("Saved the revised launch plan."));
+    m = await runDue(id);
     expect(m.status).toBe("completed");
     expect(m.completedAt).not.toBeNull();
   });

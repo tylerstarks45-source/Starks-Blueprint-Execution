@@ -16,6 +16,6 @@ export const perplexitySearchProvider: SearchProvider = {
   },
   async search(query, opts): Promise<SearchProviderResponse> {
     const result = await complete({ prompt: query, models: chainFor("research"), userId: opts?.userId });
-    return { content: result.content, provider: "perplexity" };
+    return { content: result.content, results: result.sources, provider: "perplexity" };
   },
 };

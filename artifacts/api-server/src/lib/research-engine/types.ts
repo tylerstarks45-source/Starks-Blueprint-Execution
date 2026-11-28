@@ -38,6 +38,7 @@ export interface RawFinding {
 
 export interface ScoredSource {
   label: string; // the query/finding this source backs
+  urls?: string[];
   reliability: number; // 0-100 heuristic score
   reasoning: string;
 }

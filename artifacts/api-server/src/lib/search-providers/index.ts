@@ -1,4 +1,5 @@
 import { logger } from "../logger";
+import { OutOfCreditsError, DailyAiLimitError, assertCanSpendAi } from "../credits";
 import { perplexitySearchProvider } from "./providers/perplexity-provider";
 import { tavilySearchProvider } from "./providers/tavily-provider";
 import { serperSearchProvider } from "./providers/serper-provider";
@@ -29,16 +30,23 @@ export function listSearchProviders(): SearchProvider[] {
 }
 
 export async function searchWeb(query: string, opts?: { userId?: number }): Promise<SearchProviderResponse> {
+  if (opts?.userId !== undefined) await assertCanSpendAi(opts.userId);
   const provider = getActiveSearchProvider();
   try {
-    return await provider.search(query, opts);
+    const result = await provider.search(query, opts);
+    if (!result.content.trim()) throw new Error("Search returned no findings");
+    return result;
   } catch (err) {
+    if (err instanceof OutOfCreditsError || err instanceof DailyAiLimitError) throw err;
     logger.warn({ err, provider: provider.id, query }, "Search provider failed, trying next available provider");
     for (const fallback of PROVIDER_PRIORITY) {
       if (fallback.id === provider.id || !fallback.isAvailable()) continue;
       try {
-        return await fallback.search(query, opts);
+        const result = await fallback.search(query, opts);
+        if (!result.content.trim()) throw new Error("Search returned no findings");
+        return result;
       } catch (fallbackErr) {
+        if (fallbackErr instanceof OutOfCreditsError || fallbackErr instanceof DailyAiLimitError) throw fallbackErr;
         logger.warn({ err: fallbackErr, provider: fallback.id, query }, "Fallback search provider also failed");
       }
     }

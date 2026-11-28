@@ -1,4 +1,5 @@
 import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
+import { searchWeb } from "../lib/search-providers";
 import { transcribeAudio, audioFormatFor } from "../lib/openrouter-media";
 import { Router, type IRouter } from "express";
 import { publicErrorMessage } from "../middlewares/security";
@@ -1038,40 +1039,15 @@ function detectAutoTools(message: string): { search?: string; image?: string } {
 }
 
 async function runAutoSearch(query: string, userId: number): Promise<Record<string, unknown>> {
-  const result = await complete({
-    systemPrompt: `You are a business research assistant. Given a search query, provide concise, factual research results.
-Return ONLY valid JSON in this exact format (no markdown, no extra text):
-{
-  "query": "the search query",
-  "summary": "2-3 sentence overview of findings",
-  "findings": [
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"}
-  ],
-  "marketOpportunity": "1 sentence on the business opportunity or relevance"
-}`,
-    prompt: `Research this for a business automation context: ${query}`,
-    models: chainFor("research"),
-    userId,
-  });
-
-  try {
-    const jsonMatch = result.content.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  } catch {
-    return {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  }
+  const result = await searchWeb(query, { userId });
+  return {
+    query,
+    summary: result.content,
+    findings: (result.results ?? []).map(source => ({ point: source.snippet ?? source.title ?? "", source: source.url ?? "" })),
+    marketOpportunity: "",
+    provider: result.provider,
+    researchedAt: new Date().toISOString(),
+  };
 }
 
 function buildAutoImageUrl(prompt: string): Record<string, unknown> {

@@ -45,7 +45,7 @@ const TEST_EMAIL = `research_reuse_${Date.now()}@test.internal`;
 beforeAll(async () => {
   const [user] = await db
     .insert(usersTable)
-    .values({ email: TEST_EMAIL, role: "USER", membershipStatus: "active", membershipTier: "starter" })
+    .values({ email: TEST_EMAIL, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 1000 })
     .returning({ id: usersTable.id });
   testUserId = user.id;
 });
@@ -236,7 +236,7 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       })
       .returning();
 
-    // New research comes back thin/unfounded (below the save/update threshold).
+    // Empty research is a failed run so background jobs can retry.
     mockComplete
       .mockResolvedValueOnce(fakeCompletion(JSON.stringify({ steps: [{ query: "pet supplement market size", purpose: "primary" }] })))
       .mockResolvedValueOnce(fakeCompletion("")); // gather returns nothing usable -> filtered out -> summarizer falls back
@@ -248,7 +248,7 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       objective: "Pet supplement market size",
     });
 
-    expect(result.knowledgeAction).toBe("skipped");
+    expect(result.knowledgeAction).toBe("failed");
 
     const [unchanged] = await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.id, good.id));
     expect(unchanged.title).toBe("Pet supplement market size");

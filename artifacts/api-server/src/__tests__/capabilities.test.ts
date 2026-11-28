@@ -1,3 +1,6 @@
+vi.mock("../lib/search-providers", () => ({
+  searchWeb: vi.fn().mockResolvedValue({ content: "Sandbox market evidence", provider: "sandbox", results: [] }),
+}));
 /**
  * Capability registry: live status per owner, plan checks, requests opened on approval,
  * auto-resolution once a service is connected, and owner isolation.

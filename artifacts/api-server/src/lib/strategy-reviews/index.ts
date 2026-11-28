@@ -10,6 +10,7 @@ import { getMissionDashboard } from "../income-missions";
 import { getEffectiveControl } from "../ash-control/policy";
 import { logEntry, withLog } from "../ash-missions";
 import { logger } from "../logger";
+import { buildLearnedPatternsNote } from "../ash-brain";
 
 export const REVIEW_INTERVAL_MS = 7 * 86_400_000;
 const MAX_ADJUSTMENTS = 5;
@@ -45,6 +46,7 @@ export async function reviewMission(userId: number, missionId: number): Promise<
     milestonesDone: d.milestones.done, milestonesTotal: d.milestones.total,
   };
   const usd = (c: number | null) => (c == null ? "unknown" : `$${(c / 100).toFixed(2)}`);
+  const lessons = await buildLearnedPatternsNote({ goalText: d.mission.goal, businessType: d.plan.plan.typeKey });
   const result = await complete({
     userId,
     models: chainFor("reasoning"),
@@ -60,6 +62,7 @@ export async function reviewMission(userId: number, missionId: number): Promise<
       `Target monthly revenue: ${usd(r.targetMonthlyRevenueCents)}. Revenue tracked: ${r.revenueTracked ? "yes" : "no"}. Verified revenue last 30 days: ${usd(r.verifiedLast30Cents)}. Action spend last 30 days: ${usd(r.recordedSpendLast30Cents)}. Net: ${usd(r.netLast30Cents)}.`,
       `Mission status: ${d.mission.status}. Milestones done: ${d.milestones.done}/${d.milestones.total}. Pending: ${d.nextActions.join("; ") || "none"}.`,
       `Blockers: ${d.blockers.join("; ") || "none"}. Assets: ${d.assets.length}.`,
+      lessons,
     ].join("\n"),
   });
   let out: z.infer<typeof ReviewOut>;

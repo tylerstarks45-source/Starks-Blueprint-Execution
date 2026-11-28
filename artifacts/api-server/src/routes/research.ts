@@ -3,9 +3,11 @@ import { and, desc, like } from "drizzle-orm";
 import { db, userMemoryTable, blueprintsTable } from "@workspace/db";
 import { requireAuthActive } from "../lib/auth";
 import { complete, streamCompletion } from "../lib/openrouter";
-import { MODELS, chainFor } from "../lib/models";
+import { MODELS } from "../lib/models";
 import { z } from "zod";
 import { logger } from "../lib/logger";
+import { searchWeb } from "../lib/search-providers";
+import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
 
 const router: IRouter = Router();
 
@@ -535,20 +537,17 @@ router.post("/research/:tool", async (req, res): Promise<void> => {
   };
 
   try {
-    // Phase 1: Perplexity web searches (parallel)
+    // Phase 1: shared search provider fallback (parallel).
     const queries = getSearchQueries(toolName, input);
     sse({ type: "step", label: "Searching the web for real-time data…", step: 1, total: 3 });
 
     const searchResults = await Promise.all(
       queries.map(async (query) => {
         try {
-          const result = await complete({
-            prompt: query,
-            models: chainFor("research"),
-            userId,
-          });
-          return `### Research: "${query}"\n${result.content}`;
-        } catch {
+          const result = await searchWeb(query, { userId });
+          return `### Research: "${query}"\n${result.content}\nSources: ${(result.results ?? []).map(s => s.url).filter(Boolean).join("\n")}`;
+        } catch (err) {
+          if (err instanceof OutOfCreditsError || err instanceof DailyAiLimitError) throw err;
           return `### Research: "${query}"\n[Web search unavailable — using base knowledge]`;
         }
       }),

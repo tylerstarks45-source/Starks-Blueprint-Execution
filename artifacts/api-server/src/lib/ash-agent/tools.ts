@@ -7,8 +7,7 @@
 import { db, businessesTable, userMemoryTable, SOCIAL_PLATFORMS } from "@workspace/db";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { ToolDefinition } from "../openrouter";
-import { complete } from "../openrouter";
-import { chainFor } from "../models";
+import { searchWeb } from "../search-providers";
 import { assembleBusinessContextPackage, assembleCrossBusinessSummary } from "../business-intelligence/context";
 import { buildLearnedPatternsNote } from "../ash-brain";
 import { SPECIALIST_KEYS } from "./specialists";
@@ -386,13 +385,8 @@ const SPECS: ToolSpec[] = [
     parameters: obj({ query: str("What to research") }, ["query"]),
     kind: "server",
     run: async (userId, a) => {
-      const r = await complete({
-        systemPrompt: "You are a business research assistant. Give concise, factual findings with sources where known.",
-        prompt: String(a["query"] ?? ""),
-        models: chainFor("research"),
-        userId,
-      });
-      return { summary: r.content };
+      const r = await searchWeb(String(a["query"] ?? "").slice(0, 2000), { userId });
+      return { summary: r.content, sources: r.results ?? [], provider: r.provider, researchedAt: new Date().toISOString() };
     },
   },
   {

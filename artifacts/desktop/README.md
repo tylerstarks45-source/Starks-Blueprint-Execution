@@ -25,11 +25,15 @@ satisfy Tauri's build requirements — it is never actually rendered.
   Override with `DESKTOP_APP_URL=<url> pnpm --filter @workspace/desktop run dev`.
 - `pnpm --filter @workspace/desktop run build` — produce a native installer
   (AppImage/deb/msi/dmg depending on host OS) that points at the production
-  URL (`https://starksglobalgroup.net`) by default. Override with
-  `DESKTOP_APP_URL=<url>` at build time if you need a different target
-  (the value is baked in via `std::env::var` read at process start, so it
-  can also be overridden by setting the env var before launching the built
-  binary).
+  URL (`https://starksglobalgroup.net`) by default. Set `DESKTOP_APP_URL`
+  in the runtime environment when launching the binary against a local
+  test site.
+
+To enable a platform's download on the web Install page, set its build
+variable to the signed release's HTTPS installer URL and rebuild the web
+app. The variables are `VITE_DESKTOP_WINDOWS_DOWNLOAD_URL`,
+`VITE_DESKTOP_MACOS_DOWNLOAD_URL`, and `VITE_DESKTOP_LINUX_DOWNLOAD_URL`.
+Configure a URL after the installer has passed acceptance on its target OS.
 
 ## Notes
 

@@ -2,9 +2,9 @@ import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
 import { Router, type IRouter } from "express";
 import { requireAuthActive } from "../lib/auth";
 import { z } from "zod";
-import { db, pool, userCredentialsTable, generatedFilesTable, runtimeJobsTable } from "@workspace/db";
+import { db, pool, generatedFilesTable, runtimeJobsTable } from "@workspace/db";
 import { eq, and, inArray, desc } from "drizzle-orm";
-import { decrypt } from "../lib/crypto";
+import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 import { randomUUID } from "crypto";
 import { generateImage, synthesizeSpeech } from "../lib/openrouter-media";
 import { storeMedia } from "../lib/media-store";
@@ -25,17 +25,7 @@ function mapVoiceStyleToOpenAi(style: string): OpenAiTtsVoice {
 const router: IRouter = Router();
 
 async function getUserCredential(userId: number, key: string): Promise<string | null> {
-  const rows = await db
-    .select()
-    .from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, key)))
-    .limit(1);
-  if (!rows[0]?.encryptedValue) return null;
-  try {
-    return decrypt(rows[0].encryptedValue);
-  } catch {
-    try { return atob(rows[0].encryptedValue); } catch { return null; }
-  }
+  return (await loadConnectorCredentials((await connectorScope(userId, null))!, [key]))[key] ?? null;
 }
 
 // Insert a media gen job.

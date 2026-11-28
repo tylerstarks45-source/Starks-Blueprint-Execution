@@ -1,10 +1,10 @@
 // Launch tools: the fixed set of connector actions ASH may run server-side (also inside background
 // missions) to put things live on outside sites with the owner's own connected accounts. Each action
 // carries its ASH Control kind, so publishing and customer emails follow the owner's approval rules.
-import { and, eq, isNull } from "drizzle-orm";
-import { db, userCredentialsTable, canonicalAssets } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+import { db, canonicalAssets } from "@workspace/db";
 import { createHash } from "node:crypto";
-import { decrypt } from "../crypto";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { getConnector } from "../connectors/registry";
 import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { registerAsset } from "../empire/assets";
@@ -34,14 +34,13 @@ export function launchActionKind(args: Record<string, unknown>): ToolActionKind 
 /** The owner's own (account-level) credentials for one connector, renamed to what the connector reads. */
 async function connectorCredentials(userId: number, connectorId: string): Promise<Record<string, string>> {
   const prefix = `${connectorId.toUpperCase()}_`;
-  const rows = await db.select({ key: userCredentialsTable.credentialKey, v: userCredentialsTable.encryptedValue }).from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId),
-      eq(userCredentialsTable.status, "connected")));
+  const scope = (await connectorScope(userId, null))!;
+  const rows = await loadConnectorCredentials(scope);
   const creds: Record<string, string> = {};
-  for (const r of rows) {
-    const m = CATALOG_CONNECTOR_MAP[r.key];
-    if (!(m?.connectorId === connectorId || r.key.startsWith(prefix))) continue;
-    try { creds[m?.keyMap?.[r.key] ?? r.key] = decrypt(r.v); } catch { /* unreadable row: the connector reports it missing */ }
+  for (const [key, value] of Object.entries(rows)) {
+    const m = CATALOG_CONNECTOR_MAP[key];
+    if (!(m?.connectorId === connectorId || key.startsWith(prefix))) continue;
+    creds[m?.keyMap?.[key] ?? key] = value;
   }
   return creds;
 }

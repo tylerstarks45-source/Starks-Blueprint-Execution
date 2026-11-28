@@ -6,9 +6,9 @@ import { lookup } from "node:dns/promises";
 import https from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { z } from "zod";
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { db, customIntegrationsTable, userCredentialsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
-import { decrypt } from "../crypto";
+import { and, asc, eq } from "drizzle-orm";
+import { db, customIntegrationsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { slugifyKey } from "../empire/business-types";
 
@@ -121,10 +121,8 @@ export const transport = {
 };
 
 async function credentialValue(userId: number, key: string): Promise<string | null> {
-  const [row] = await db.select({ v: userCredentialsTable.encryptedValue }).from(userCredentialsTable).where(and(
-    eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, key),
-    isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId)));
-  return row ? decrypt(row.v) : null;
+  const scope = (await connectorScope(userId, null))!;
+  return (await loadConnectorCredentials(scope, [key]))[key] ?? null;
 }
 
 export interface CallResult { ok: boolean; status: number | null; data?: unknown; error?: string }
@@ -231,14 +229,12 @@ export async function integrationActionKind(userId: number, args: Record<string,
 
 /** Approved integrations by the capability keys they provide. */
 export async function approvedCapabilityProviders(userId: number): Promise<Map<string, { id: string; name: string }[]>> {
-  const [rows, creds] = await Promise.all([
-    db.select({ key: customIntegrationsTable.key, name: customIntegrationsTable.name, capabilities: customIntegrationsTable.capabilities, auth: customIntegrationsTable.auth })
-      .from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.status, "approved"))),
-    db.select({ k: userCredentialsTable.credentialKey }).from(userCredentialsTable).where(and(
-      eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId))),
-  ]);
-  const saved = new Set(creds.map((r) => r.k));
+  const rows = await db.select({ key: customIntegrationsTable.key, name: customIntegrationsTable.name, capabilities: customIntegrationsTable.capabilities, auth: customIntegrationsTable.auth })
+    .from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.status, "approved")));
+  const keys = [...new Set(rows.map(r => r.auth.credentialKey).filter((key): key is string => Boolean(key)))];
+  const scope = (await connectorScope(userId, null))!;
+  const saved = keys.length ? await loadConnectorCredentials(scope, keys) : Object.create(null);
   const out = new Map<string, { id: string; name: string }[]>();
-  for (const r of rows) if (r.auth.type === "none" || saved.has(r.auth.credentialKey!)) for (const c of r.capabilities) out.set(c, [...(out.get(c) ?? []), { id: `custom:${r.key}`, name: r.name }]);
+  for (const r of rows) if (r.auth.type === "none" || saved[r.auth.credentialKey!]) for (const c of r.capabilities) out.set(c, [...(out.get(c) ?? []), { id: `custom:${r.key}`, name: r.name }]);
   return out;
 }

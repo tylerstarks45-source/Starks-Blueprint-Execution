@@ -47,7 +47,7 @@ import { hasCredits } from "../lib/credits";
 import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
 import { z } from "zod";
-import { connectorScope, runConnectorAction } from "../lib/connector-actions";
+import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
 
 const router: IRouter = Router();
 
@@ -1508,16 +1508,15 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       const mediaGenCalls = allCalls.filter(c => c.type === "generate_video" || c.type === "generate_music");
 
       if (mediaGenCalls.length > 0) {
-        const credKeyRows = await db
-          .select({ credentialKey: userCredentialsTable.credentialKey })
-          .from(userCredentialsTable)
-          .where(eq(userCredentialsTable.userId, userId));
-        const userCredKeys = new Set(credKeyRows.map(r => r.credentialKey));
+        const mediaCredentials = await loadConnectorCredentials(
+          (await connectorScope(userId, null))!,
+          ["HEYGEN_API_KEY", "RUNWAY_API_KEY", "ELEVENLABS_API_KEY"],
+        );
 
         for (const call of mediaGenCalls) {
           try {
             if (call.type === "generate_video") {
-              const hasVideo = userCredKeys.has("HEYGEN_API_KEY") || userCredKeys.has("RUNWAY_API_KEY");
+              const hasVideo = mediaCredentials["HEYGEN_API_KEY"] || mediaCredentials["RUNWAY_API_KEY"];
               if (!hasVideo) {
                 send({
                   type: "tool_result",
@@ -1560,7 +1559,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
             }
 
             if (call.type === "generate_music") {
-              const hasMusic = userCredKeys.has("ELEVENLABS_API_KEY");
+              const hasMusic = mediaCredentials["ELEVENLABS_API_KEY"];
               if (!hasMusic) {
                 send({
                   type: "tool_result",

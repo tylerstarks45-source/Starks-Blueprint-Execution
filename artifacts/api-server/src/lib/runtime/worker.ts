@@ -29,22 +29,7 @@ import { refreshExpiringCredentials } from "../social-oauth";
 import { insertHealthScore } from "../governance/writes/health-writes";
 import { insertRecommendation, updateRecommendation } from "../governance/writes/recommendations-writes";
 import { actorFor, type GovernedWriteContext } from "../governance/types";
-
-// Fetch and decrypt a single user-level credential (mirrors the private helper
-// in routes/media-gen.ts) so worker handlers can reach provider API keys.
-async function getUserCredentialValue(userId: number, key: string): Promise<string | null> {
-  const rows = await db
-    .select({ encryptedValue: userCredentialsTable.encryptedValue })
-    .from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, key)))
-    .limit(1);
-  if (!rows[0]?.encryptedValue) return null;
-  try {
-    return await decrypt(rows[0].encryptedValue);
-  } catch {
-    return null;
-  }
-}
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -742,7 +727,9 @@ async function handleMediaGenAudio(payload: Record<string, unknown>): Promise<un
   const userId = Number(p.userId);
   if (!Number.isInteger(userId)) throw new Error("media_gen_audio job missing userId");
 
-  const elevenLabsKey = await getUserCredentialValue(userId, "ELEVENLABS_API_KEY");
+  const { ELEVENLABS_API_KEY: elevenLabsKey } = await loadConnectorCredentials(
+    (await connectorScope(userId, null))!, ["ELEVENLABS_API_KEY"],
+  );
   if (!elevenLabsKey) throw new Error("ElevenLabs API key is not connected");
 
   const text =

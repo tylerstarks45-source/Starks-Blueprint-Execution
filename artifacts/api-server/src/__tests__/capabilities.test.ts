@@ -19,8 +19,9 @@ vi.mock("../lib/openrouter", () => ({
 
 import app from "../app";
 import { db, usersTable, businessesTable, userCredentialsTable } from "@workspace/db";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { capabilitiesForPlan } from "../lib/capabilities";
+import { encrypt } from "../lib/crypto";
 
 let ownerId: number;
 let otherId: number;
@@ -63,7 +64,8 @@ describe("capability registry", () => {
     const r = await request(app).get("/api/capabilities").set(as(ownerId));
     expect(r.status).toBe(200);
     const by = Object.fromEntries(r.body.capabilities.map((c: { key: string }) => [c.key, c]));
-    expect(by.research.status).toBe("ready");
+    expect(by.research).toMatchObject({ status: "ready", execution: "background", example: expect.any(String) });
+    expect(by.video).toMatchObject({ status: "connect", execution: "builder", approvalMayApply: true });
     expect(by.payments.status).toBe("connect");
     expect(by.payments.providers.map((p: { id: string }) => p.id)).toContain("stripe");
     expect(by.advertising.status).toBe("manual");
@@ -102,7 +104,11 @@ describe("capability registry", () => {
     await request(app).post("/api/capability-requests").set(as(ownerId)).send({ capability: "podcast_hosting" });
     expect((await request(app).get(`/api/missions/${a.body.missionId}/dashboard`).set(as(ownerId))).body.blockers).toContain("ASH can't do yet: podcast hosting");
 
-    await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY", encryptedValue: "x", status: "connected" });
+    const [expired] = await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY",
+      encryptedValue: encrypt("sk_test_fixture"), status: "connected", expiresAt: new Date(Date.now() - 5000) }).returning();
+    const expiredCaps = await request(app).get("/api/capabilities").set(as(ownerId));
+    expect(expiredCaps.body.capabilities.find((c: { key: string }) => c.key === "payments").status).toBe("connect");
+    await db.update(userCredentialsTable).set({ expiresAt: null }).where(eq(userCredentialsTable.id, expired!.id));
     // A Shopify token without its shop domain isn't a working store connection.
     await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "SHOPIFY_ACCESS_TOKEN", encryptedValue: "x", status: "connected" });
     caps = await request(app).get("/api/capabilities").set(as(ownerId));

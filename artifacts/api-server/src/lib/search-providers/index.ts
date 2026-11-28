@@ -38,7 +38,7 @@ export async function searchWeb(query: string, opts?: { userId?: number }): Prom
     return result;
   } catch (err) {
     if (err instanceof OutOfCreditsError || err instanceof DailyAiLimitError) throw err;
-    logger.warn({ err, provider: provider.id, query }, "Search provider failed, trying next available provider");
+    logger.warn({ err, provider: provider.id }, "Search provider failed, trying next available provider");
     for (const fallback of PROVIDER_PRIORITY) {
       if (fallback.id === provider.id || !fallback.isAvailable()) continue;
       try {
@@ -47,7 +47,7 @@ export async function searchWeb(query: string, opts?: { userId?: number }): Prom
         return result;
       } catch (fallbackErr) {
         if (fallbackErr instanceof OutOfCreditsError || fallbackErr instanceof DailyAiLimitError) throw fallbackErr;
-        logger.warn({ err: fallbackErr, provider: fallback.id, query }, "Fallback search provider also failed");
+        logger.warn({ err: fallbackErr, provider: fallback.id }, "Fallback search provider also failed");
       }
     }
     throw err;

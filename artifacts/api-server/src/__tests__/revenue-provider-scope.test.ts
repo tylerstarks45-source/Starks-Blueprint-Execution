@@ -21,6 +21,34 @@ afterAll(async () => {
   await db.delete(usersTable).where(eq(usersTable.id, userId));
 });
 
+it("reconciles mutable Gumroad sales, holds partial refunds, and updates a held legacy amount in place", async () => {
+  const [system] = await db.insert(systemInstancesTable).values({ userId, name: "Gumroad reconciliation" }).returning();
+  await db.insert(userCredentialsTable).values({
+    userId, systemInstanceId: system!.id, credentialKey: "GUMROAD_IMPORT", encryptedValue: encrypt("sandbox"), status: "connected",
+  });
+  const [provider] = await db.insert(systemRevenueProvidersTable).values({
+    userId, systemInstanceId: system!.id, provider: "gumroad", credentialKey: "GUMROAD_IMPORT",
+  }).returning();
+  await db.insert(systemActivityEventsTable).values({
+    systemInstanceId: system!.id, externalTxId: "gumroad_sale", revenueProvider: "gumroad", amountCents: 100000,
+    eventType: "revenue_unreconciled", description: "Legacy sale",
+  });
+  const payment = { externalId: "gumroad_sale", amountCents: 1000, currency: "usd", description: "Sale", occurredAt: new Date() };
+  const fetcher = vi.spyOn(getRevenueProvider("gumroad")!, "fetchTransactions").mockResolvedValue({ ok: true, transactions: [payment] });
+  const rows = () => db.select().from(systemActivityEventsTable).where(eq(systemActivityEventsTable.systemInstanceId, system!.id));
+  try {
+    expect(await syncProvider(provider!.id)).toMatchObject({ errors: [] });
+    expect(await rows()).toMatchObject([{ amountCents: 1000, eventType: "revenue" }]);
+    fetcher.mockResolvedValue({ ok: true, transactions: [{ ...payment, disposition: "unreconciled" }] });
+    await syncProvider(provider!.id);
+    expect(await rows()).toMatchObject([{ eventType: "revenue_unreconciled" }]);
+    fetcher.mockResolvedValue({ ok: true, transactions: [{ ...payment, amountCents: 0 }] });
+    await Promise.all([syncProvider(provider!.id), syncProvider(provider!.id)]);
+    expect(await rows()).toHaveLength(1);
+    expect(await rows()).toMatchObject([{ amountCents: 0, eventType: "revenue" }]);
+  } finally { fetcher.mockRestore(); }
+});
+
 it("links and syncs only with active credentials in the system's workspace", async () => {
   const [workspace, otherWorkspace] = await db.insert(clientWorkspacesTable).values([
     { agencyUserId: userId, name: "First client", portalToken: `revenue-scope-${userId}-1` },

@@ -5,7 +5,7 @@ import { db, systemInstancesTable, systemRevenueProvidersTable, systemActivityEv
 import { z } from "zod/v4";
 import { getActiveCallerPayload } from "../lib/auth";
 import { isAdminRole } from "../lib/auth";
-import { getRevenueProvider, listRevenueProviders } from "../lib/revenue/registry";
+import { getRevenueProvider, listRevenueProviders, REVENUE_IMPORT_NOTES } from "../lib/revenue/registry";
 import { loadMappedRevenueCredentials, syncProvider } from "../lib/revenue/sync";
 import { connectorScope } from "../lib/connector-actions";
 
@@ -51,7 +51,7 @@ router.get("/system-instances/:id/revenue-providers", async (req, res): Promise<
     .where(eq(systemRevenueProvidersTable.systemInstanceId, instanceId))
     .orderBy(systemRevenueProvidersTable.createdAt);
 
-  res.json(serialize(rows));
+  res.json(serialize(rows.map(provider => ({ ...provider, importNotes: REVENUE_IMPORT_NOTES[provider.provider] }))));
 });
 
 // ─── POST /api/system-instances/:id/revenue-providers ────────────────────────
@@ -302,7 +302,7 @@ router.get("/system-instances/:id/real-revenue", async (req, res): Promise<void>
 
   res.json({
     linked: true,
-    providers: serialize(providers),
+    providers: serialize(providers.map(provider => ({ ...provider, importNotes: REVENUE_IMPORT_NOTES[provider.provider] ?? "Reconcile totals against the provider." }))),
     stats: {
       todayCents: Number(todayRows[0]?.total ?? 0),
       weekCents: Number(weekRows[0]?.total ?? 0),

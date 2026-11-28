@@ -59,7 +59,7 @@ export async function reviewMission(userId: number, missionId: number): Promise<
     prompt: [
       `Goal: ${d.mission.goal}`,
       `Plan: ${d.plan.plan.businessName}. Strategy: ${d.plan.plan.strategy}. Timeline: ${d.plan.plan.timeline}.`,
-      `Target monthly revenue: ${usd(r.targetMonthlyRevenueCents)}. Revenue tracked: ${r.revenueTracked ? "yes" : "no"}. Verified revenue last 30 days: ${usd(r.verifiedLast30Cents)}. Action spend last 30 days: ${usd(r.recordedSpendLast30Cents)}. Net: ${usd(r.netLast30Cents)}.`,
+      `Target monthly revenue: ${usd(r.targetMonthlyRevenueCents)}. Revenue tracked: ${r.revenueTracked ? "yes" : "no"}. Verified USD receipts after imported reversals last 30 days: ${usd(r.verifiedLast30Cents)}. Business action spend: ${usd(r.businessSpendLast30Cents)}. Recorded business expenses: ${usd(r.businessExpensesLast30Cents)}. Recorded net: ${usd(r.netLast30Cents)}. Provider fees and costs are included only when recorded in the expense ledger.`,
       `Mission status: ${d.mission.status}. Milestones done: ${d.milestones.done}/${d.milestones.total}. Pending: ${d.nextActions.join("; ") || "none"}.`,
       `Blockers: ${d.blockers.join("; ") || "none"}. Assets: ${d.assets.length}.`,
       lessons,

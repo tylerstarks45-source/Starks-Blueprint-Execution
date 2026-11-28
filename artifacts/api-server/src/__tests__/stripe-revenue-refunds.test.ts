@@ -19,6 +19,7 @@ it("imports Stripe refunds as negative revenue next to the payments they reverse
   const result = await new StripeRevenueProvider().fetchTransactions({ stripe_secret_key: "sk_test_x" });
 
   expect(result.ok).toBe(true);
+  expect(result.transactions.every(transaction => transaction.disposition === "test")).toBe(true);
   expect(result.transactions.map(t => [t.externalId, t.amountCents])).toEqual([
     ["stripe_txn_paid", 5000],
     ["stripe_txn_refund", -2000],

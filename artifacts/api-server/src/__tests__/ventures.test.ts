@@ -3,9 +3,10 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../app";
-import { db, usersTable, businessWorkspaces, businessesTable } from "@workspace/db";
+import { db, usersTable, businessWorkspaces, businessesTable, ashMissionsTable, systemInstancesTable, systemActivityEventsTable, ashSpendEventsTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { ensureVenture, isTeamMemberPaused } from "../lib/ventures";
+import { getMissionDashboard } from "../lib/income-missions";
 
 let ownerId: number;
 let otherId: number;
@@ -22,6 +23,18 @@ beforeAll(async () => {
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 describe("venture factory", () => {
+  it("uses the same recorded business costs for the mission and ledger net", async () => {
+    const [system] = await db.insert(systemInstancesTable).values({ userId: ownerId, name: "Ledger fixture" }).returning();
+    const [business] = await db.insert(businessesTable).values({ ownerId, name: "Measured shop", businessType: "other", systemInstanceId: system!.id }).returning();
+    const [mission] = await db.insert(ashMissionsTable).values({ userId: ownerId, businessId: business!.id, goal: "Operate shop" }).returning();
+    await db.insert(systemActivityEventsTable).values({ systemInstanceId: system!.id, eventType: "revenue", revenueProvider: "stripe", amountCents: 10000, description: "Verified receipt" });
+    await db.insert(ashSpendEventsTable).values({ userId: ownerId, businessId: business!.id, amountCents: 1200, description: "Advertising" });
+    await request(app).post(`/api/empire/businesses/${business!.id}/expenses`).set(as(ownerId)).send({ amountCents: 500, description: "Provider fees", category: "fees" });
+    const dash = await getMissionDashboard(ownerId, mission!.id);
+    const ledger = (await request(app).get(`/api/empire/businesses/${business!.id}/venture`).set(as(ownerId))).body.ledger;
+    expect(dash?.revenue.netLast30Cents).toBe(8300);
+    expect(dash?.revenue.netLast30Cents).toBe(ledger.netLast30Cents);
+  });
   it("sets up workspace, memory, team and ledger for a new business, once", async () => {
     const c = await request(app).post("/api/empire/businesses").set(as(ownerId)).send({ name: "Venture Co", typeKey: "saas" });
     expect(c.status).toBe(201);

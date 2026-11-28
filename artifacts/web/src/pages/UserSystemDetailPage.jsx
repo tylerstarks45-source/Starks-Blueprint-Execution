@@ -1394,6 +1394,11 @@ function RealRevenuePanel({ instanceId }) {
               </div>
 
               {/* Real revenue stats */}
+              <ul className="space-y-1 text-xs text-gray-400">
+                {linkedProviders.filter(p => p.importNotes).map(p => (
+                  <li key={p.id}>{PROVIDER_META[p.provider]?.label ?? p.provider} · {p.importNotes}</li>
+                ))}
+              </ul>
               {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[

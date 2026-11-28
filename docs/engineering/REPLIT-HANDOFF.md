@@ -58,6 +58,7 @@ Section 0 has the exact order. Background:
 - The schema source of truth is `lib/db/src/schema/*.ts`. Versioned migrations are in `lib/db/drizzle/` (`0000_baseline` through `0004_creator_payouts`), applied by `db:migrate` and recorded in `drizzle.__drizzle_migrations`.
 - The Replit database was created with `drizzle-kit push`, so it has no migration history yet. `db:migrate` refuses to run on such a database until `db:baseline` has been run, so it can never try to re-create existing tables.
 - `db:baseline` stops at the first missing table or column, or a migration marked `-- @requires-execution`. `db:migrate` applies the remaining migrations.
+- Revenue migrations hold legacy Gumroad and PayPal entries outside verified USD totals. Sync Gumroad to reconcile its available sale history. Sync PayPal to reimport supported merchant events from the last 31 days. Reconcile older held PayPal entries and Gumroad partial refunds against provider statements.
 - New tables in this release: `media_blobs`, `asset_business_shares`, `custom_business_types`, `ash_control_settings`, `ash_missions`, `ash_spend_events`, `creator_earnings`, `creator_payout_accounts`, `creator_payouts`. Changed: `businesses.type_key` added; `pending_approvals.business_id` made nullable.
 - Optional: `lib/db/manual-migrations/0001_health_unmeasured_and_signal_index.sql` (idempotent) is only needed if the database is not updated with `push`.
 

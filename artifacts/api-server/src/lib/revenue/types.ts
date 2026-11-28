@@ -4,6 +4,7 @@ export interface RevenueTransaction {
   currency: string;
   description: string;
   occurredAt: Date;
+  disposition?: "test" | "unreconciled";
 }
 
 export interface FetchResult {

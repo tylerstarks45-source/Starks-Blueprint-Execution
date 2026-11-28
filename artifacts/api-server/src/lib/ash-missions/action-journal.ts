@@ -25,7 +25,9 @@ export async function replayMissionAction(userId: number, missionId: number, ste
   tool: string, args: Record<string, unknown>): Promise<{ value: unknown } | null> {
   const [m] = await db.select({ steps: ashMissionsTable.steps }).from(ashMissionsTable)
     .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, userId), eq(ashMissionsTable.status, "running")));
-  const previous = m?.steps[stepIndex]?.actions?.find(a => a.key === actionKey(tool, args) && a.status === "succeeded");
+  const step = m?.steps[stepIndex];
+  const previous = step?.status === "pending"
+    ? step.actions?.find(a => a.key === actionKey(tool, args) && a.status === "succeeded") : undefined;
   return previous ? { value: JSON.parse(previous.result ?? "null") as unknown } : null;
 }
 
@@ -43,6 +45,9 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     }
     const step = m.steps[pendingIndex]!;
     const pending = step.actions?.find(a => a.status === "started");
+    if (pending && approved && pending.key !== key) {
+      return { value: { error: "Another approved action is still in progress or needs reconciliation." } };
+    }
     if (pending) return { value: uncertain(pending.key) };
     const previous = step.actions?.find(a => a.key === key);
     if (previous) return { value: JSON.parse(previous.result ?? "null") as unknown };

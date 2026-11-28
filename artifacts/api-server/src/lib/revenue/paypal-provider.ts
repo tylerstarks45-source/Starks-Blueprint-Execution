@@ -74,6 +74,7 @@ export class PayPalProvider implements RevenueProvider {
           url.searchParams.set("start_date", startDate.toISOString());
           url.searchParams.set("end_date", windowEnd.toISOString());
           url.searchParams.set("fields", "transaction_info");
+          url.searchParams.set("balance_affecting_records_only", "Y");
           url.searchParams.set("page_size", "500");
           url.searchParams.set("page", String(page));
           const res = await fetch(url.toString(), { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(30_000) });

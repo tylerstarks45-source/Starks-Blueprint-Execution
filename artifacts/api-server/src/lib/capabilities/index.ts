@@ -31,7 +31,7 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "images", name: "Image generation", tools: ["image"] },
   { key: "video", name: "Video generation", tools: ["generate_video"] },
   { key: "audio", name: "Voice-overs and music", tools: ["text_to_speech", "generate_music"] },
-  { key: "payments", name: "Take payments", providers: ["stripe:createPaymentLink"] },
+  { key: "payments", name: "Take payments", providers: ["stripe:createCheckout"] },
   { key: "revenue_tracking", name: "Verified revenue tracking", providers: ["stripe:listPayments"] },
   { key: "email_marketing", name: "Email lists and campaigns", providers: ["mailchimp:sendCampaign", "beehiiv:sendPost", "sendgrid:sendEmail", "convertkit:addSubscriber"] },
   { key: "social_posting", name: "Social media posting", providers: ["twitter:postTweet", "meta:publishPost", "linkedin:createPost", "tiktok:createPost", "youtube:uploadVideo"] },

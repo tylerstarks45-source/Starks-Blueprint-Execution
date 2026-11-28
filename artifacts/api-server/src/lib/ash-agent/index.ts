@@ -238,6 +238,14 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
+        if (spec.name === "launch" && control.missionId != null && control.businessId != null) {
+          if (args.businessId != null && args.businessId !== control.businessId) {
+            messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Launch actions must use the mission's business." }) });
+            steps.push({ tool: spec.name, ok: false });
+            continue;
+          }
+          args = { ...args, businessId: control.businessId };
+        }
         const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
           : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
         if (control.missionId != null && control.stepIndex != null && kind !== "read") {

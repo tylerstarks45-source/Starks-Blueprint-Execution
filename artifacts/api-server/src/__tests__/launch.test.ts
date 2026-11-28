@@ -9,6 +9,7 @@ import { encrypt } from "../lib/crypto";
 import { runLaunchAction, launchActionKind } from "../lib/launch";
 import { WordPressConnector } from "../lib/connectors/wordpress-connector";
 import { BeehiivConnector } from "../lib/connectors/beehiiv-connector";
+import { StripeConnector } from "../lib/connectors/stripe-connector";
 
 let ownerId: number;
 let otherId: number;
@@ -88,5 +89,22 @@ describe("launch tools", () => {
     const theirs = (await request(app).get("/api/launch-options").set(as(otherId))).body.options;
     expect(mine.find((o: { action: string }) => o.action === "createPage").ready).toBe(true);
     expect(theirs.find((o: { action: string }) => o.action === "createPage").ready).toBe(false);
+  });
+
+  it("requires an explicit checkout price and records the returned session under the business", async () => {
+    await db.insert(userCredentialsTable).values({
+      userId: ownerId, credentialKey: "STRIPE_SECRET_KEY", encryptedValue: encrypt("sk_test_launch_fixture"), status: "connected",
+    });
+    const stripe = vi.spyOn(StripeConnector.prototype, "execute").mockResolvedValue({
+      ok: true, data: { sessionId: "cs_test_fixture", checkoutUrl: "https://checkout.stripe.com/c/pay/cs_test_fixture" },
+    });
+    const call = { connectorId: "stripe", action: "createCheckout", businessId: bizId };
+    expect(await runLaunchAction(ownerId, { ...call, params: { productName: "Template" } })).toHaveProperty("error");
+    expect(stripe).not.toHaveBeenCalled();
+    const result = await runLaunchAction(ownerId, { ...call, params: { productName: "Template", amountCents: 1500 } });
+    expect(result).toMatchObject({ launched: true, assetId: expect.any(Number), url: "https://checkout.stripe.com/c/pay/cs_test_fixture" });
+    expect(stripe).toHaveBeenCalledExactlyOnceWith("createCheckout", { productName: "Template", amountCents: 1500, currency: "usd" });
+    const [asset] = await db.select().from(canonicalAssets).where(eq(canonicalAssets.id, (result as { assetId: number }).assetId));
+    expect(asset).toMatchObject({ userId: ownerId, businessId: bizId, canonicalName: "Template" });
   });
 });

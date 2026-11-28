@@ -66,6 +66,9 @@ export async function ownerMissionAction(userId: number, id: number, action: Own
     if (action === "pause") Object.assign(patch, { status: "paused" });
     if (action === "cancel") Object.assign(patch, { status: "cancelled", completedAt: new Date(), waitingFor: null });
     if (action === "resume") {
+      if (m.steps.some(s => s.actions?.some(a => a.status === "started"))) {
+        return { error: "Reconcile the uncertain action before resuming this mission.", status: 409 };
+      }
       // Actions still waiting in the inbox keep the mission waiting; the step must not run again without the owner's decision.
       const pending = await tx.select({ id: pendingApprovalsTable.id }).from(pendingApprovalsTable)
         .where(and(eq(pendingApprovalsTable.userId, userId), eq(pendingApprovalsTable.status, "pending"), missionApproval(id)))

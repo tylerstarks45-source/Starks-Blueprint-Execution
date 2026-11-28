@@ -52,6 +52,8 @@ export interface MissionStep {
   result?: string;
   /** What already happened in this step (approved/rejected actions), so ASH doesn't redo it. */
   notes?: string[];
+  /** Durable tool outcomes. A started action needs reconciliation after an interrupted request. */
+  actions?: Array<{ key: string; tool: string; status: "started" | "succeeded"; result?: string }>;
 }
 
 export interface MissionLogEntry {

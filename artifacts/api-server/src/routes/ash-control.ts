@@ -6,6 +6,7 @@ import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { DEFAULT_CONTROL, spendSummary, isLevel, isActionKind } from "../lib/ash-control/policy";
 import { createMission, listMissions, getMission, ownerMissionAction, MAX_GOAL_CHARS } from "../lib/ash-missions";
+import { resolveMissionAction } from "../lib/ash-missions/action-journal";
 
 const router: IRouter = Router();
 
@@ -125,6 +126,19 @@ router.get("/missions/:id", async (req, res): Promise<void> => {
   const m = await getMission(caller.id, id);
   if (!m) return bad(res, "Not found", 404);
   res.json(serialize(m));
+});
+
+router.post("/missions/:id/actions/:key/resolve", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idParam(req);
+  const key = String(req.params["key"]);
+  if (!id || !/^[a-f0-9]{64}$/.test(key)) return bad(res, "Invalid action");
+  const body = z.object({ resolution: z.enum(["done", "retry"]), note: z.string().trim().min(3).max(1000) }).safeParse(req.body);
+  if (!body.success) return bad(res, zerr(body.error));
+  const result = await resolveMissionAction(caller.id, id, key, body.data.resolution, body.data.note);
+  if ("error" in result && result.error) return bad(res, result.error, result.status);
+  res.json(serialize(result.mission));
 });
 
 router.post("/missions/:id/:action", async (req, res): Promise<void> => {

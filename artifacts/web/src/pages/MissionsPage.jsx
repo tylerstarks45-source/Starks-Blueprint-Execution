@@ -12,9 +12,10 @@ import { CreateIncomeMission, IncomePlanCard, MissionDashboard } from '@/compone
 const TONE = { planning: 'violet', running: 'cyan', waiting_approval: 'amber', waiting_owner: 'amber', paused: 'slate', completed: 'green', failed: 'amber', cancelled: 'slate' };
 const STATUS_TEXT = { waiting_approval: 'Waiting for approval', waiting_owner: 'Needs you' };
 
-function MissionCard({ m, businessName, onAction, onChanged, busy }) {
+function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) {
   const [showLog, setShowLog] = useState(false);
   const done = m.steps.filter((s) => s.status === 'done').length;
+  const uncertain = m.steps.flatMap(step => (step.actions ?? []).filter(action => action.status === 'started'));
   const can = (a) => ({ pause: ['planning', 'running', 'waiting_approval', 'waiting_owner'], resume: ['paused', 'waiting_owner', 'failed'], cancel: ['planning', 'running', 'waiting_approval', 'waiting_owner', 'paused', 'failed'] })[a].includes(m.status);
   return (
     <li className="rounded-xl border border-white/10 p-4 space-y-3">
@@ -27,6 +28,18 @@ function MissionCard({ m, businessName, onAction, onChanged, busy }) {
       </div>
       {m.planId != null && <MissionDashboard missionId={m.id} refreshKey={`${m.updatedAt}`} onChanged={onChanged} />}
       {m.waitingFor && <p className="text-xs text-amber-200/90 bg-amber-400/5 border border-amber-400/20 rounded-lg px-3 py-2">{m.waitingFor}{m.status === 'waiting_approval' && <> · <Link to="/approvals" className="underline">Open Approvals</Link></>}</p>}
+      {uncertain.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
+        <div className="space-y-2 text-xs text-amber-100">
+          <p>Check the destination service for each action before choosing its outcome.</p>
+          {uncertain.map(action => (
+            <div key={action.key} className="flex flex-wrap items-center gap-2">
+              <span>{label(action.tool)} · {action.key.slice(0, 12)}</span>
+              <button type="button" className={btn} disabled={busy} onClick={() => onResolve(m, action, 'done')}>Confirm completed</button>
+              <button type="button" className={btn} disabled={busy} onClick={() => onResolve(m, action, 'retry')}>Confirm safe to retry</button>
+            </div>
+          ))}
+        </div>
+      )}
       {m.steps.length > 0 && (
         <div>
           <div className="text-xs text-white/50 mb-1">{done} of {m.steps.length} steps done</div>
@@ -42,7 +55,7 @@ function MissionCard({ m, businessName, onAction, onChanged, busy }) {
       )}
       <div className="flex flex-wrap gap-2">
         {can('pause') && <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'pause')}><Pause className="w-3.5 h-3.5" /> Pause</button>}
-        {can('resume') && <button type="button" className={btnPrimary} disabled={busy} onClick={() => onAction(m, 'resume')}><Play className="w-3.5 h-3.5" /> {m.status === 'waiting_owner' ? "I've done it, resume" : 'Resume'}</button>}
+        {can('resume') && <button type="button" className={btnPrimary} disabled={busy || uncertain.length > 0} onClick={() => onAction(m, 'resume')}><Play className="w-3.5 h-3.5" /> {m.status === 'waiting_owner' ? "I've done it, resume" : 'Resume'}</button>}
         {can('cancel') && <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'cancel')}><X className="w-3.5 h-3.5" /> Cancel</button>}
         <button type="button" className={btn} aria-expanded={showLog} onClick={() => setShowLog((v) => !v)}>{showLog ? 'Hide' : 'Show'} activity ({m.log.length})</button>
       </div>
@@ -91,6 +104,12 @@ export default function MissionsPage() {
     try { await controlApi.missionAction(m.id, action, note); missions.reload(); notifyEmpireChanged(); } catch (err) { toast.error(err.message); } finally { setBusy(null); }
   };
   const rows = missions.data ?? [];
+  const resolve = async (m, action, resolution) => {
+    const note = window.prompt(resolution === 'done' ? 'What confirms this action completed? Include its reference or URL.' : 'What confirms this action did not complete and can safely run again?');
+    if (!note?.trim() || note.trim().length < 3) return;
+    setBusy(m.id);
+    try { await controlApi.resolveMissionAction(m.id, action.key, resolution, note.trim()); reload(); } catch (err) { toast.error(err.message); } finally { setBusy(null); }
+  };
   const active = rows.some((m) => ['planning', 'running', 'waiting_approval'].includes(m.status));
   const reviewable = rows.some((m) => m.planId != null && m.status !== 'cancelled');
   const { reload } = missions;
@@ -148,13 +167,13 @@ export default function MissionsPage() {
               </Field>
               <button type="submit" className={btnPrimary} disabled={creating || goal.trim().length < 3}>{creating ? <Spinner /> : <Target className="w-3.5 h-3.5" />} Start mission</button>
             </div>
-            <p className="text-[11px] text-white/35">Missions use your AI credits. Today ASH can research, plan, consult specialists and build inside your account (businesses, income streams, vault assets). Launching on outside sites is coming next; until then she prepares the work and asks you.</p>
+            <p className="text-[11px] text-white/35">Missions use your AI credits. ASH can research, plan, build inside your account and launch through supported connected services. Your ASH Control rules govern approvals. Interrupted actions with an uncertain result wait for you to reconcile them.</p>
           </form>
         </Card>
         {missions.error && <ErrorBox>{missions.error}</ErrorBox>}
         {missions.loading && !missions.data ? <div className="py-10 flex justify-center text-white/50"><Spinner className="w-5 h-5" /></div>
           : !rows.length ? <p className="text-sm text-white/50">No missions yet.</p>
-          : <ul className="space-y-3">{rows.map((m) => <MissionCard key={m.id} m={m} businessName={nameFor(m.businessId)} onAction={act} onChanged={reload} busy={busy === m.id} />)}</ul>}
+          : <ul className="space-y-3">{rows.map((m) => <MissionCard key={m.id} m={m} businessName={nameFor(m.businessId)} onAction={act} onResolve={resolve} onChanged={reload} busy={busy === m.id} />)}</ul>}
       </div>
     </AuthLayout>
   );

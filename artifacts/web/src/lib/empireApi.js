@@ -44,6 +44,7 @@ export const controlApi = {
   missions: () => call('GET', '/api/missions'),
   createMission: (body) => call('POST', '/api/missions', body),
   missionAction: (id, action, note) => call('POST', `/api/missions/${id}/${action}`, note ? { note } : {}),
+  resolveMissionAction: (id, key, resolution, note) => call('POST', `/api/missions/${id}/actions/${key}/resolve`, { resolution, note }),
   incomePlans: () => call('GET', '/api/income-plans'),
   incomePlan: (id) => call('GET', `/api/income-plans/${id}`),
   draftIncomePlan: (goal) => call('POST', '/api/income-plans', { goal }),

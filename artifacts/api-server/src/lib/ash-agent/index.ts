@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { chainForAgentMode, resolveAgentMode } from "../models";
 import { isFounderAdmin } from "../auth";
 import { SPECIALISTS, SPECIALIST_MAX_STEPS, type SpecialistKey } from "./specialists";
+import { runMissionAction } from "../ash-missions/action-journal";
 
 export interface ClientToolCall {
   type: string;
@@ -31,12 +32,14 @@ export interface AgentStep {
   note?: string;
   /** JSON arguments of a server tool call, so a failure is only cleared by a successful retry of the same call. */
   args?: string;
+  reconciliationRequired?: boolean;
 }
 
 export interface AgentControl {
   /** The owner asked for this in a live chat turn. */
   interactive: boolean;
   missionId?: number;
+  stepIndex?: number;
   businessId?: number | null;
 }
 
@@ -242,7 +245,15 @@ export async function runAshAgent(opts: {
           steps.push(g.step);
           continue;
         }
-        const value = await spec.run!(opts.userId, args);
+        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
+          : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
+        const value = control.missionId != null && control.stepIndex != null && kind !== "read"
+          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, args))
+          : await spec.run!(opts.userId, args);
+        if (value && typeof value === "object" && "reconciliationRequired" in value && value.reconciliationRequired && "error" in value) {
+          steps.push({ tool: spec.name, ok: false, reconciliationRequired: true });
+          return { content: String(value.error), clientCalls, steps, model: result.model };
+        }
         messages.push({ role: "tool", tool_call_id: call.id, content: toResult(value) });
         steps.push({ tool: spec.name, ok: !isErrorResult(value), args: JSON.stringify(args), ...(spec.name === "request_owner_action" ? { note: String(args["message"] ?? "") } : {}) });
       } catch (err) {

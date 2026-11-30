@@ -17,6 +17,8 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
   const done = m.steps.filter((s) => s.status === 'done').length;
   const unfinishedActions = m.steps.flatMap(step => (step.actions ?? []).filter(action => action.status !== 'succeeded'));
   const uncertain = unfinishedActions.filter(action => action.status === 'started');
+  const ownerRequest = m.steps.find(step => step.status === 'pending')?.ownerAction;
+  const needsConfirmation = ownerRequest && !ownerRequest.confirmation;
   const can = (a) => ({ pause: ['planning', 'running', 'waiting_approval', 'waiting_owner'], resume: ['paused', 'waiting_owner', 'failed'], cancel: ['planning', 'running', 'waiting_approval', 'waiting_owner', 'paused', 'failed'] })[a].includes(m.status);
   return (
     <li className="rounded-xl border border-white/10 p-4 space-y-3">
@@ -56,7 +58,8 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
       )}
       <div className="flex flex-wrap gap-2">
         {can('pause') && <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'pause')}><Pause className="w-3.5 h-3.5" /> Pause</button>}
-        {can('resume') && <button type="button" className={btnPrimary} disabled={busy || uncertain.length > 0} onClick={() => onAction(m, 'resume')}><Play className="w-3.5 h-3.5" /> {m.status === 'waiting_owner' ? "I've done it, resume" : 'Resume'}</button>}
+        {can('resume') && <button type="button" className={btnPrimary} disabled={busy || uncertain.length > 0} onClick={() => onAction(m, 'resume')}><Play className="w-3.5 h-3.5" /> {needsConfirmation ? 'Confirm and resume work' : 'Resume'}</button>}
+        {can('resume') && needsConfirmation && <button type="button" className={btn} disabled={busy || unfinishedActions.length > 0} onClick={() => onAction(m, 'resume', true)}>Confirm milestone completed</button>}
         {can('cancel') && <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'cancel')}><X className="w-3.5 h-3.5" /> Cancel</button>}
         <button type="button" className={btn} aria-expanded={showLog} onClick={() => setShowLog((v) => !v)}>{showLog ? 'Hide' : 'Show'} activity ({m.log.length})</button>
       </div>
@@ -97,14 +100,15 @@ export default function MissionsPage() {
       setGoal(''); toast.success('Mission started. ASH plans it within a minute.'); missions.reload();
     } catch (err) { toast.error(err.message); } finally { setCreating(false); }
   };
-  const act = async (m, action) => {
+  const act = async (m, action, completesStep = false) => {
     let data;
     if (action === 'cancel' && !window.confirm('Cancel this mission? ASH stops working on it.')) return;
     const ownerRequest = m.steps.find(step => step.status === 'pending')?.ownerAction;
     if (action === 'resume' && ownerRequest && !ownerRequest.confirmation) {
-      const note = window.prompt(`Confirm what you completed for ASH.\n${ownerRequest.request}`);
+      const prompt = completesStep ? 'Confirm how you completed the entire milestone.' : 'Confirm that you completed the requested action.';
+      const note = window.prompt(`${prompt}\n${ownerRequest.request}`);
       if (!note?.trim()) return;
-      data = { note: note.trim(), confirmRequestedAt: ownerRequest.requestedAt };
+      data = { note: note.trim(), confirmRequestedAt: ownerRequest.requestedAt, completesStep };
     } else if (action === 'resume' && m.status === 'waiting_owner') {
       const note = window.prompt('Anything ASH should know? (optional)');
       if (note === null) return;

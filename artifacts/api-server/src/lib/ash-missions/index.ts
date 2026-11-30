@@ -63,7 +63,8 @@ const FROM: Record<OwnerMissionAction, string[]> = {
   cancel: ["planning", "running", "waiting_approval", "waiting_owner", "paused", "failed"],
 };
 
-export async function ownerMissionAction(userId: number, id: number, action: OwnerMissionAction, note?: string, confirmRequestedAt?: string):
+export async function ownerMissionAction(userId: number, id: number, action: OwnerMissionAction,
+  note?: string, confirmRequestedAt?: string, completesStep = false):
   Promise<{ mission: AshMission } | { error: string; status: number }> {
   // Same row lock as onApprovalResolved, so a decision landing mid-resume is never missed.
   return db.transaction(async (tx) => {
@@ -85,7 +86,7 @@ export async function ownerMissionAction(userId: number, id: number, action: Own
         if (confirmRequestedAt !== ownerStep.ownerAction.requestedAt || !note?.trim()) {
           return { error: "Confirm completion of the current owner request before resuming.", status: 409 };
         }
-        ownerStep.ownerAction.confirmation = { note: note.trim().slice(0, 1000), at: new Date().toISOString() };
+        ownerStep.ownerAction.confirmation = { note: note.trim().slice(0, 1000), at: new Date().toISOString(), completesStep };
         patch.steps = m.steps;
       } else if (confirmRequestedAt != null) {
         return { error: "The owner request changed. Refresh the mission before resuming.", status: 409 };

@@ -135,7 +135,7 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
     systemPrompt: `You are ASH working on a long-running mission for the owner, in the background (the owner isn't watching). Do only the current step, using tools. Never invent results. If the step needs something only the owner can do (log in, pay, verify identity, accept terms), call request_owner_action. Finish with a 1-3 sentence summary of what you did.\n${await levelNote(m)}`,
     messages: [{
       role: "user",
-      content: `Mission goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}\n\nPlan:\n${done}\n\nRecent activity:\n${recent || "- none"}\n\nCurrent step ${idx + 1}: ${m.steps[idx]!.title}${notes.length ? `\nAlready handled in this step:\n${notes.map((n) => `- ${n}`).join("\n")}` : ""}\nAlready completed actions, use these results and do not repeat them with different arguments:\n${recorded || "none"}\nActions the owner confirmed safe to retry, complete these exact calls before finishing:\n${retryNote || "none"}\nOwner confirmation for this step:\n${ownerConfirmation?.note ?? "none"}`,
+      content: `Mission goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}\n\nPlan:\n${done}\n\nRecent activity:\n${recent || "- none"}\n\nCurrent step ${idx + 1}: ${m.steps[idx]!.title}${notes.length ? `\nAlready handled in this step:\n${notes.map((n) => `- ${n}`).join("\n")}` : ""}\nAlready completed actions, use these results and do not repeat them with different arguments:\n${recorded || "none"}\nActions the owner confirmed safe to retry, complete these exact calls before finishing:\n${retryNote || "none"}\nOwner confirmation for this step:\n${ownerConfirmation ? `${ownerConfirmation.completesStep ? "The owner confirmed the whole milestone." : "The owner confirmed the requested prerequisite. Continue any remaining work."} ${ownerConfirmation.note}` : "none"}`,
     }],
     models: chainForAgentMode("business"),
     maxSteps: 6,
@@ -171,7 +171,9 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   if (latest?.steps[idx]?.actions?.some(action => action.status !== "succeeded")) {
     throw new StepIncomplete("Step not finished: a saved action still requires retry or reconciliation.", notedSteps);
   }
-  if (!ownerConfirmation && !completedActions.length && !result.steps.some(s => s.ok && s.args != null)) {
+  const hasPriorEvidence = !ownerConfirmation && completedActions.length > 0;
+  const hasToolEvidence = result.steps.some(s => s.ok && s.args != null && (!ownerConfirmation || !s.replayed));
+  if (!ownerConfirmation?.completesStep && !hasPriorEvidence && !hasToolEvidence) {
     throw new StepIncomplete("Step not finished: ASH did not produce a successful tool result.", notedSteps);
   }
   const steps = m.steps.map((s, i) => (i === idx ? { ...s, status: "done" as const, result: result.content.slice(0, 1500) } : s));

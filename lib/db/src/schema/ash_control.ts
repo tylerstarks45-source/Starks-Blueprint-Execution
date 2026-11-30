@@ -65,7 +65,7 @@ export interface MissionStep {
   ownerAction?: {
     request: string;
     requestedAt: string;
-    confirmation?: { note: string; at: string };
+    confirmation?: { note: string; at: string; completesStep?: boolean };
   };
 }
 

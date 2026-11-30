@@ -32,6 +32,7 @@ export interface AgentStep {
   note?: string;
   /** JSON arguments of a server tool call, so a failure is only cleared by a successful retry of the same call. */
   args?: string;
+  replayed?: boolean;
   reconciliationRequired?: boolean;
 }
 
@@ -252,7 +253,7 @@ export async function runAshAgent(opts: {
           const replay = await replayMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args);
           if (replay) {
             messages.push({ role: "tool", tool_call_id: call.id, content: toResult(replay.value) });
-            steps.push({ tool: spec.name, ok: true, args: JSON.stringify(args) });
+            steps.push({ tool: spec.name, ok: true, args: JSON.stringify(args), replayed: true });
             continue;
           }
         }

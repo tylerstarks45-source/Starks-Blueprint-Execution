@@ -150,7 +150,7 @@ router.post("/missions/:id/:action", async (req, res): Promise<void> => {
   if (action !== "pause" && action !== "resume" && action !== "cancel") return bad(res, "Unknown action", 404);
   const note = typeof req.body?.note === "string" ? req.body.note : undefined;
   const confirmRequestedAt = typeof req.body?.confirmRequestedAt === "string" ? req.body.confirmRequestedAt : undefined;
-  const r = await ownerMissionAction(caller.id, id, action, note, confirmRequestedAt);
+  const r = await ownerMissionAction(caller.id, id, action, note, confirmRequestedAt, req.body?.completesStep === true);
   if ("error" in r) return bad(res, r.error, r.status);
   res.json(serialize(missionView(r.mission)));
 });

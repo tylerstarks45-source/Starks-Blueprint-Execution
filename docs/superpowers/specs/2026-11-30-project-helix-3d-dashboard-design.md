@@ -66,8 +66,8 @@ example tasks. The ASH panel has text chat and browser speech synthesis, but
 the inspected UI does not provide microphone input or synchronized streaming
 voice states.
 
-The web app uses React 18 and Vite. No Three.js/React Three Fiber dependency or
-3D model, HDR environment, or material texture was found in the inspected web
+The web app uses React 19.1.0 and Vite. No Three.js/React Three Fiber dependency
+or 3D model, HDR environment, or material texture was found in the inspected web
 assets. The existing `cc-background.jpg`, `reactor-platform.jpg`, and
 `ash-face.jpg` may remain useful visual references/assets, but none substitutes
 for the required 3D room.
@@ -97,7 +97,7 @@ opening a detail view must route to or reuse the existing product interface
 rather than creating a duplicate implementation.
 
 Use React Three Fiber and Three.js for the scene, subject to confirming
-React-18-compatible package versions during implementation. Keep the scene
+React-19-compatible package versions during implementation. Keep the scene
 independent from business API calls: a dashboard data layer supplies typed,
 already-authorized view data to the scene and interface components. The scene
 may select a display or request a camera focus; it must not issue privileged
@@ -240,7 +240,7 @@ microphone capture, streaming audio, and observable ASH activity events. The
 currently inspected dashboard only establishes text chat and browser speech
 synthesis.
 
-Before introducing 3D assets or packages, confirm React 18 compatibility,
+Before introducing 3D assets or packages, confirm React 19 compatibility,
 asset provenance/licensing, bundle size, and the target browsers. Keep all
 design and implementation changes on the current dashboard product; do not
 create a standalone game artifact.

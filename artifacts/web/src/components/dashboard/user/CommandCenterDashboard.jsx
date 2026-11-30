@@ -1,331 +1,182 @@
-import React, { useState, useEffect } from 'react';
-import { AreaChart, Area, ResponsiveContainer, Tooltip } from 'recharts';
+import React, { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Building2, CircleHelp, Cpu, Gauge, MessageSquareText, RefreshCw, X } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext.jsx';
-import ASHReactor from './ASHReactor.jsx';
+import { getGetMyCreditsQueryKey, getListBusinessesQueryKey, getListSystemInstancesQueryKey, useGetMyCredits, useListBusinesses, useListSystemInstances } from '@workspace/api-client-react';
 import ASHAssistantPanel from './ASHAssistantPanel.jsx';
-import bgUrl from '@/assets/cc-background.jpg';
 import './command-center.css';
 
-const authHeaders = () => {
-  const t = localStorage.getItem('sbep_auth_token');
-  return t ? { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' } : {};
-};
+const HelixLaboratoryScene = lazy(() => import('./HelixLaboratoryScene.jsx'));
 
-/* ── Glass panel ─────────────────────────────────────────────────────── */
-function GlassPanel({ children, className = '', style = {}, noBrackets = false }) {
+const navItems = [
+  ['Overview', '/dashboard'], ['Builder', '/builder'], ['Marketplace', '/marketplace'],
+  ['Systems', '/systems'], ['Businesses', '/business-portfolio'], ['Credits', '/credits'],
+  ['Analytics', '/analytics'], ['ASH intelligence', '/ash-intelligence'], ['Connections', '/connections'],
+  ['Social', '/social'], ['Media', '/media'], ['Memory', '/memory'], ['Workspace', '/workspace'], ['Settings', '/settings'],
+];
+
+function dynamicAuthHeaders() {
+  if (typeof window === 'undefined') return {};
+  return new Proxy({}, {
+    ownKeys: () => ['Authorization'],
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+    get: (_, key) => key === 'Authorization'
+      ? (window.localStorage.getItem('sbep_auth_token') ? `Bearer ${window.localStorage.getItem('sbep_auth_token')}` : undefined)
+      : undefined,
+  });
+}
+
+function MetricPanel({ icon: Icon, title, value, note, href, state, onRetry, testId }) {
   return (
-    <div className={`relative rounded-xl overflow-hidden ${className}`}
-      style={{
-        background: 'linear-gradient(135deg, rgba(4,10,28,0.88) 0%, rgba(2,6,16,0.94) 100%)',
-        border: '1px solid rgba(0,200,255,0.11)',
-        boxShadow: '0 0 30px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)',
-        backdropFilter: 'blur(24px)',
-        ...style,
-      }}>
-      {!noBrackets && (
-        <>
-          {[['top-1.5 left-1.5 border-t border-l rounded-tl'],
-            ['top-1.5 right-1.5 border-t border-r rounded-tr'],
-            ['bottom-1.5 left-1.5 border-b border-l rounded-bl'],
-            ['bottom-1.5 right-1.5 border-b border-r rounded-br'],
-          ].map(([cls], i) => (
-            <span key={i} className={`absolute w-2.5 h-2.5 pointer-events-none ${cls}`}
-              style={{ borderColor: 'rgba(0,200,255,0.4)' }} />
-          ))}
-        </>
-      )}
-      {children}
-    </div>
+    <section className="helix-console-panel" data-testid={testId}>
+      <div className="helix-panel-head">
+        <h2><Icon size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />{title}</h2>
+        {state === 'error' ? <button className="helix-button" onClick={onRetry} aria-label={`Retry ${title}`} data-testid={`button-retry-${testId}`}><RefreshCw size={12}/></button> : <span className="helix-panel-count">{state === 'loading' ? 'SYNCING' : 'ACCOUNT'}</span>}
+      </div>
+      {state === 'loading' ? <div aria-label={`Loading ${title}`} className="helix-skeleton"><div className="helix-skeleton-line"/><div className="helix-skeleton-line" style={{ width: '48%' }}/></div>
+        : state === 'error' ? <div className="helix-error" role="alert" data-testid={`status-error-${testId}`}>Could not load {title.toLowerCase()}. Retry to reconnect.</div>
+          : value === null ? <div className="helix-empty" data-testid={`status-unavailable-${testId}`}>This information is unavailable.</div>
+            : <div className="helix-metric-line"><span className="helix-metric-number" data-testid={`value-${testId}`}>{value}</span><span className="helix-metric-label">{note}</span></div>}
+      <Link to={href} className="helix-display-link" data-testid={`link-detail-${testId}`}>Open {title} <ArrowUpRight size={12}/></Link>
+    </section>
   );
 }
 
-/* ── Top navigation bar ──────────────────────────────────────────────── */
-function TopBar({ userName }) {
-  const [time, setTime] = useState(new Date());
-  useEffect(() => { const id = setInterval(() => setTime(new Date()), 1000); return () => clearInterval(id); }, []);
-  const hms  = time.toLocaleTimeString('en-US', { hour12: false });
-
+function SystemsPanel({ systems, state, retry }) {
   return (
-    <div className="relative z-10 flex items-center justify-between px-3 h-10 shrink-0"
-      style={{ background: 'rgba(0,3,12,0.72)', borderBottom: '1px solid rgba(0,200,255,0.07)', backdropFilter: 'blur(24px)' }}>
-
-      {/* Left — logo + nav */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded flex items-center justify-center text-xs font-black"
-            style={{ background: 'rgba(245,158,11,0.2)', border: '1px solid rgba(245,158,11,0.5)', color: '#f59e0b' }}>◈</div>
-          <div>
-            <p className="text-[8px] uppercase tracking-[0.25em] leading-none" style={{ color: 'rgba(0,200,255,0.5)' }}>Starks Global Group</p>
-            <p className="text-[9px] font-bold leading-none text-white/60" style={{ fontFamily: 'monospace', letterSpacing: '0.1em' }}>Command Center</p>
-          </div>
-        </div>
-
-        <div className="hidden md:flex items-center gap-1 ml-2">
-          {[
-            { label: '⊛ Command Center', active: true },
-            { label: '⚙ Builder',    path: '/builder'     },
-            { label: '⊞ Marketplace', path: '/marketplace' },
-            { label: '⬡ Analytics',  path: '/analytics'   },
-            { label: '⌖ Operations', path: '/operations'  },
-            { label: '◎ Finance',    path: '/finance'     },
-            { label: '⚙ Settings',   path: '/settings'    },
-          ].map(({ label, path, active }) => (
-            <a key={label} href={path ?? '#'}
-              className="px-2.5 py-1 rounded text-[9px] font-semibold uppercase tracking-wider transition-all hover:text-white/80"
-              style={{
-                color: active ? '#00c8ff' : 'rgba(255,255,255,0.35)',
-                background: active ? 'rgba(0,200,255,0.1)' : 'transparent',
-                border: active ? '1px solid rgba(0,200,255,0.2)' : '1px solid transparent',
-              }}>
-              {label}
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {/* Right — status badges + clock */}
-      <div className="flex items-center gap-2">
-        <span className="hidden sm:block text-[9px] font-mono text-white/30">{hms}</span>
-        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full"
-          style={{ background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.28)' }}>
-          <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-          <span className="text-[8px] text-green-400 font-bold uppercase tracking-widest">System Status · Optimal</span>
-        </div>
-        <div className="flex items-center gap-1.5 px-2 py-1 rounded-full"
-          style={{ background: 'rgba(0,200,255,0.08)', border: '1px solid rgba(0,200,255,0.22)' }}>
-          <img src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png"
-            alt="" className="h-4 w-auto object-contain" />
-          <span className="text-[8px] font-bold text-cyan-400 uppercase tracking-widest">ASH AI · Active</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-        </div>
-      </div>
-    </div>
+    <section className="helix-console-panel" data-testid="panel-systems">
+      <div className="helix-panel-head"><h2><Cpu size={13} style={{ verticalAlign: '-2px', marginRight: 6 }}/>Your systems</h2><span className="helix-panel-count">{state === 'loading' ? 'SYNCING' : 'RECENT'}</span></div>
+      {state === 'loading' ? <div className="helix-skeleton"><div className="helix-skeleton-line"/><div className="helix-skeleton-line"/></div>
+        : state === 'error' ? <div className="helix-error" role="alert">Systems could not be loaded. <button className="helix-display-link" onClick={retry} data-testid="button-retry-systems">Try again</button></div>
+          : systems.length ? <div className="helix-small-list" data-testid="list-systems">{systems.slice(0, 3).map((system) => <Link key={system.id} to={`/systems/${system.id}`} className="helix-list-link" data-testid={`link-system-${system.id}`}><span>{system.name}</span><span className="helix-list-meta">{system.buildStatus}</span></Link>)}</div>
+            : <p className="helix-empty" data-testid="status-empty-systems">No systems yet. Start with a blueprint or create a build.</p>}
+      <Link to="/systems" className="helix-display-link" data-testid="link-detail-systems">View all systems <ArrowUpRight size={12}/></Link>
+    </section>
   );
 }
 
-/* ── Custom recharts tooltip ─────────────────────────────────────────── */
-const PerfTip = ({ active, payload }) => {
-  if (!active || !payload?.length) return null;
+function BusinessPanel({ businesses, state, retry }) {
   return (
-    <div className="text-[9px] font-mono px-2 py-1 rounded"
-      style={{ background: 'rgba(0,5,20,0.92)', border: '1px solid rgba(0,200,255,0.25)', color: '#00c8ff' }}>
-      {payload[0].value}%
-    </div>
-  );
-};
-
-/* ── Performance chart ───────────────────────────────────────────────── */
-function PerformancePanel({ data }) {
-  const chartData = data?.length ? data
-    : Array.from({ length: 20 }, (_, i) => ({ val: Math.round(78 + Math.sin(i * 0.7) * 13 + Math.random() * 7) }));
-  return (
-    <GlassPanel className="flex-1 p-2.5 flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <p className="text-[8px] uppercase tracking-[0.2em] font-bold" style={{ color: 'rgba(0,200,255,0.55)' }}>
-          System Performance
-        </p>
-        <span className="text-[8px] text-white/25 uppercase tracking-wider">Real Time</span>
-      </div>
-      <div style={{ height: 58 }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartData}>
-            <defs>
-              <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stopColor="#00c8ff" stopOpacity={0.45} />
-                <stop offset="100%" stopColor="#00c8ff" stopOpacity={0}    />
-              </linearGradient>
-            </defs>
-            <Area type="monotone" dataKey="val" stroke="#00c8ff" strokeWidth={1.5} fill="url(#pg)" dot={false} />
-            <Tooltip content={<PerfTip />} />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-      <div className="flex justify-around pt-1" style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-        {[['CPU','98%','#00c8ff'],['MEMORY','96%','#8b5cf6'],['NETWORK','98%','#22c55e'],['STABILITY','100%','#f59e0b']].map(([l,v,c]) => (
-          <div key={l} className="text-center">
-            <p className="text-sm font-black font-mono" style={{ color: c, textShadow: `0 0 8px ${c}60` }}>{v}</p>
-            <p className="text-[7px] uppercase tracking-wider" style={{ color: 'rgba(255,255,255,0.3)' }}>{l}</p>
-          </div>
-        ))}
-      </div>
-    </GlassPanel>
+    <section className="helix-console-panel" data-testid="panel-businesses">
+      <div className="helix-panel-head"><h2><Building2 size={13} style={{ verticalAlign: '-2px', marginRight: 6 }}/>Business portfolio</h2><span className="helix-panel-count">{state === 'loading' ? 'SYNCING' : 'PORTFOLIO'}</span></div>
+      {state === 'loading' ? <div className="helix-skeleton"><div className="helix-skeleton-line"/><div className="helix-skeleton-line"/></div>
+        : state === 'error' ? <div className="helix-error" role="alert">Businesses could not be loaded. <button className="helix-display-link" onClick={retry} data-testid="button-retry-businesses">Try again</button></div>
+          : businesses.length ? <div className="helix-small-list" data-testid="list-businesses">{businesses.slice(0, 3).map((business) => <Link key={business.id} to={`/business/${business.id}`} className="helix-list-link" data-testid={`link-business-${business.id}`}><span>{business.name}</span><span className="helix-list-meta">{business.status}</span></Link>)}</div>
+            : <p className="helix-empty" data-testid="status-empty-businesses">No businesses in your portfolio yet.</p>}
+      <Link to="/business-portfolio" className="helix-display-link" data-testid="link-detail-businesses">Open portfolio <ArrowUpRight size={12}/></Link>
+    </section>
   );
 }
 
-/* ── Global ops map ──────────────────────────────────────────────────── */
-function GlobalOpsPanel() {
-  const dots = [
-    ...Array.from({length:20},(_, i)=>({x:8+Math.random()*18,  y:16+Math.random()*24, b:Math.random()>0.4})),
-    ...Array.from({length:12},(_, i)=>({x:20+Math.random()*10, y:44+Math.random()*24, b:Math.random()>0.5})),
-    ...Array.from({length:18},(_, i)=>({x:42+Math.random()*10, y:12+Math.random()*20, b:Math.random()>0.3})),
-    ...Array.from({length:14},(_, i)=>({x:44+Math.random()*10, y:36+Math.random()*26, b:Math.random()>0.55})),
-    ...Array.from({length:26},(_, i)=>({x:58+Math.random()*22, y:12+Math.random()*30, b:Math.random()>0.35})),
-    ...Array.from({length:8 },(_, i)=>({x:76+Math.random()*12, y:52+Math.random()*18, b:Math.random()>0.5})),
-  ];
-  return (
-    <GlassPanel className="flex-1 p-2.5 flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <p className="text-[8px] uppercase tracking-[0.2em] font-bold" style={{ color: 'rgba(0,200,255,0.55)' }}>Global Operations</p>
-      </div>
-      <div className="relative rounded-lg overflow-hidden flex-1"
-        style={{ background: 'rgba(0,8,28,0.6)', minHeight: 60 }}>
-        {dots.map((d, i) => (
-          <div key={i} className="absolute rounded-full"
-            style={{
-              left: `${d.x}%`, top: `${d.y}%`,
-              width: d.b ? 2.5 : 1.5, height: d.b ? 2.5 : 1.5,
-              background: d.b ? '#00c8ff' : 'rgba(0,200,255,0.2)',
-              boxShadow: d.b ? '0 0 4px #00c8ff' : 'none',
-              animation: d.b ? `cc-star ${1.5+Math.random()*3}s ease-in-out ${Math.random()*3}s infinite` : 'none',
-            }} />
-        ))}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-center">
-          <p className="text-2xl font-black font-mono" style={{ color:'#00c8ff', textShadow:'0 0 20px rgba(0,200,255,0.8)' }}>128</p>
-          <p className="text-[7px] uppercase tracking-widest text-white/30">Countries Active</p>
-        </div>
-      </div>
-      <p className="text-center text-[8px] uppercase tracking-widest" style={{ color:'rgba(0,200,255,0.45)' }}>
-        ● All Systems Operational
-      </p>
-    </GlassPanel>
-  );
-}
-
-/* ── Active tasks ────────────────────────────────────────────────────── */
-function ActiveTasksPanel({ systems }) {
-  const tasks = systems.slice(0,5).map(s => ({
-    name: s.name,
-    color: {active:'#22c55e',building:'#f59e0b',completed:'#3b82f6',paused:'#8b5cf6',failed:'#ef4444',pending:'#6b7280'}[s.buildStatus]??'#6b7280',
-    label: {active:'In Progress',building:'In Progress',completed:'Completed',paused:'Paused',failed:'Failed',pending:'Pending'}[s.buildStatus]??'Pending',
-  }));
-  if (!tasks.length) [
-    {name:'Revenue Optimization',color:'#22c55e',label:'In Progress'},
-    {name:'AI Content Generation',color:'#f59e0b',label:'In Progress'},
-    {name:'System Sync',color:'#3b82f6',label:'Completed'},
-    {name:'Marketplace Update',color:'#8b5cf6',label:'Pending'},
-  ].forEach(t => tasks.push(t));
-  return (
-    <GlassPanel className="flex-1 p-2.5 flex flex-col gap-1.5">
-      <p className="text-[8px] uppercase tracking-[0.2em] font-bold" style={{ color:'rgba(0,200,255,0.55)' }}>Active Tasks</p>
-      <div className="flex-1 space-y-1.5 overflow-y-auto">
-        {tasks.map((t,i) => (
-          <div key={i} className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background:t.color, boxShadow:`0 0 4px ${t.color}` }} />
-            <span className="text-[9px] text-white/60 flex-1 truncate">{t.name}</span>
-            <span className="text-[8px] font-semibold shrink-0" style={{ color:t.color }}>{t.label}</span>
-          </div>
-        ))}
-      </div>
-      <button onClick={() => window.location.href='/systems'}
-        className="w-full py-1.5 rounded-lg text-[8px] font-bold uppercase tracking-widest transition-all hover:brightness-125"
-        style={{ background:'rgba(0,200,255,0.07)', border:'1px solid rgba(0,200,255,0.2)', color:'rgba(0,200,255,0.65)' }}>
-        View All Tasks
-      </button>
-    </GlassPanel>
-  );
-}
-
-/* ── Main dashboard ──────────────────────────────────────────────────── */
 export default function CommandCenterDashboard() {
   const { currentUser } = useAuth();
-  const [systems,   setSystems]   = useState([]);
-  const [perfData,  setPerfData]  = useState([]);
-  const [ashOpen,   setAshOpen]   = useState(false);
-
-  useEffect(() => {
-    fetch('/api/system-instances?limit=20&sort=updatedAt&order=desc', { headers: authHeaders() })
-      .then(r => r.json())
-      .then(d => setSystems(Array.isArray(d) ? d : (d.data ?? [])))
-      .catch(() => {});
-    setPerfData(Array.from({length:20}, (_, i) => ({
-      val: Math.round(80 + Math.sin(i * 0.65) * 12 + Math.random() * 6),
-    })));
-  }, []);
-
-  const userName     = currentUser?.name?.split(' ')[0] ?? currentUser?.email?.split('@')[0] ?? 'Tyler';
-  const totalSystems = systems.length;
-  const building     = systems.filter(s => s.buildStatus === 'building').length;
-  const active       = systems.filter(s => s.buildStatus === 'active').length;
+  const [ashOpen, setAshOpen] = useState(false);
+  const [quality, setQuality] = useState('Balanced');
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const userId = currentUser?.id;
+  const authenticated = Boolean(userId);
+  const tokenAvailable = typeof window !== 'undefined' && Boolean(window.localStorage.getItem('sbep_auth_token'));
+  const systemsParams = useMemo(() => ({ limit: 100, sort: 'updatedAt', order: 'desc' }), []);
+  const systemsQuery = useListSystemInstances(systemsParams, {
+    query: { enabled: authenticated && tokenAvailable, queryKey: [...getListSystemInstancesQueryKey(systemsParams), 'user', userId] },
+    request: { headers: dynamicAuthHeaders() },
+  });
+  const businessesQuery = useListBusinesses(undefined, {
+    query: { enabled: authenticated && tokenAvailable, queryKey: [...getListBusinessesQueryKey(), 'user', userId] },
+    request: { headers: dynamicAuthHeaders() },
+  });
+  const creditsQuery = useGetMyCredits({
+    query: { enabled: authenticated && tokenAvailable, queryKey: [...getGetMyCreditsQueryKey(), 'user', userId] },
+    request: { headers: dynamicAuthHeaders() },
+  });
+  const systems = systemsQuery.data ?? [];
+  const businesses = businessesQuery.data ?? [];
+  const requestEnabled = authenticated && tokenAvailable;
+  const systemsState = !requestEnabled || systemsQuery.isError ? 'error' : systemsQuery.isLoading ? 'loading' : 'ready';
+  const businessState = !requestEnabled || businessesQuery.isError ? 'error' : businessesQuery.isLoading ? 'loading' : 'ready';
+  const creditState = !requestEnabled || creditsQuery.isError ? 'error' : creditsQuery.isLoading ? 'loading' : 'ready';
+  const retrySystems = useCallback(() => systemsQuery.refetch(), [systemsQuery.refetch]);
+  const retryBusinesses = useCallback(() => businessesQuery.refetch(), [businessesQuery.refetch]);
+  const retryCredits = useCallback(() => creditsQuery.refetch(), [creditsQuery.refetch]);
+  const setSceneFailure = useCallback((value) => setSceneFailed(value), []);
+  const userName = currentUser?.name?.trim()?.split(/\s+/)[0] || currentUser?.email?.split('@')[0] || 'there';
 
   return (
-    <div className="flex flex-col w-full overflow-hidden"
-      style={{ height: '100%', minHeight: '100vh', fontFamily: "'Inter','SF Pro Display',system-ui,sans-serif" }}>
+    <div className="helix-dashboard min-h-[100dvh]" data-testid="dashboard-project-helix">
+      <header className="helix-topbar">
+        <Link to="/dashboard" className="helix-brand" aria-label="Starks Global Group dashboard" data-testid="link-dashboard-home">
+          <span className="helix-mark"><span>SG</span></span>
+          <span><span className="helix-brand-name">STARKS GLOBAL</span><span className="helix-brand-sub">PROJECT HELIX 9000</span></span>
+        </Link>
+        <nav className="helix-nav" aria-label="Primary navigation">
+          {navItems.map(([label, path]) => <Link key={path} to={path} aria-current={path === '/dashboard' ? 'page' : undefined} data-testid={`nav-${path.replaceAll('/', '') || 'root'}`}>{label}</Link>)}
+        </nav>
+        <div className="helix-user">
+          <span className="helix-avatar" aria-hidden="true">{userName.slice(0, 2).toUpperCase()}</span>
+          <span><span className="helix-user-name" data-testid="text-user-name">{currentUser?.name || currentUser?.email || 'Account'}</span><span className="helix-user-caption">OWNER ACCESS</span></span>
+        </div>
+      </header>
 
-      {/* ── Background ── */}
-      <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
-        {/* Cinematic city background */}
-        <img src={bgUrl} alt="" className="absolute inset-0 w-full h-full object-cover"
-          style={{ opacity: 0.45, filter: 'saturate(1.3) brightness(0.6)' }} />
-        {/* Dark gradient overlay */}
-        <div className="absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse at 50% 40%, rgba(0,10,40,0.55) 0%, rgba(0,0,8,0.88) 70%, rgba(0,0,2,0.97) 100%)' }} />
-        {/* Bottom vignette */}
-        <div className="absolute bottom-0 left-0 right-0 h-48"
-          style={{ background: 'linear-gradient(to top, rgba(0,0,5,0.95) 0%, transparent 100%)' }} />
-        {/* Ambient blue glow center */}
-        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-          style={{ width:500, height:400, background:'radial-gradient(ellipse,rgba(0,60,180,0.12) 0%,transparent 70%)',
-            animation:'cc-glow 8s ease-in-out infinite' }} />
-      </div>
-
-      {/* ── Top bar ── */}
-      <TopBar userName={userName} />
-
-      {/* ── Main body ── */}
-      <div className="relative z-10 flex-1 flex gap-2 px-2 pt-2 min-h-0 overflow-hidden">
-
-        {/* CENTER — Reactor (fills remaining space) */}
-        <div className="flex-1 flex flex-col gap-2 min-w-0 min-h-0">
-
-          {/* Stats ribbon */}
-          <div className="flex gap-2 shrink-0">
-            {[
-              {label:'Projects',  val:totalSystems, color:'#00c8ff'},
-              {label:'Building',  val:building,     color:'#f59e0b'},
-              {label:'Live',      val:active,        color:'#22c55e'},
-              {label:'AI Active', val:'100%',        color:'#8b5cf6'},
-            ].map(({label,val,color}) => (
-              <GlassPanel key={label} noBrackets className="flex-1 py-1.5 px-2 text-center">
-                <p className="text-base font-black font-mono" style={{ color, textShadow:`0 0 10px ${color}55` }}>{val}</p>
-                <p className="text-[7px] uppercase tracking-wider" style={{ color:`${color}80` }}>{label}</p>
-              </GlassPanel>
-            ))}
+      <main className="helix-main">
+        <div className="helix-heading">
+          <div>
+            <div className="helix-eyebrow">Operations cockpit / Account overview</div>
+            <h1>Good to see you, {userName}.</h1>
+            <p>Your systems and business portfolio, in one place.</p>
           </div>
-
-          {/* Canvas reactor */}
-          <div className="flex-1 min-h-0">
-            <ASHReactor systems={systems} onOpenASH={() => setAshOpen(true)} />
+          <div className="helix-controls">
+            <label className="helix-eyebrow" htmlFor="helix-quality">Graphics</label>
+            <select id="helix-quality" className="helix-select" value={quality} onChange={(event) => setQuality(event.target.value)} data-testid="select-graphics-quality" aria-label="Graphics quality">
+              {['Ultra', 'High', 'Balanced', 'Performance', 'Lightweight'].map((level) => <option key={level}>{level}</option>)}
+            </select>
+            <button className="helix-button" onClick={() => setReducedMotion((value) => !value)} aria-pressed={reducedMotion} data-testid="button-reduced-motion">{reducedMotion ? 'Motion off' : 'Motion on'}</button>
+            <button className="helix-button" onClick={() => setAshOpen(true)} data-testid="button-open-ash"><MessageSquareText size={14}/> Talk to ASH</button>
           </div>
         </div>
 
-        {/* RIGHT — ASH panel */}
-        <div className="shrink-0 hidden lg:block" style={{ width: 258 }}>
-          <GlassPanel className="h-full p-3.5"
-            style={{ border:'1px solid rgba(0,200,255,0.16)' }}>
-            <ASHAssistantPanel userName={userName} systemStats={{ totalSystems, building, active }} />
-          </GlassPanel>
-        </div>
-      </div>
+        <section className="helix-stage" aria-label="Project Helix research laboratory">
+          <div className="helix-stage-caption"><div className="helix-caption-title">PROJECT HELIX 9000</div><div className="helix-caption-detail">A LIVE VIEW OF YOUR OPERATING SPACE</div></div>
+          {sceneFailed ? (
+            <div className="helix-fallback" data-testid="state-webgl-fallback">
+              <div className="helix-fallback-core"><div className="helix-core-orbit"><div className="helix-core-label">ASH</div></div><p className="helix-eyebrow" style={{ marginTop: 22 }}>Your operations, clearly in view</p></div>
+              <div className="helix-fallback-side">
+                <SystemsPanel systems={systems} state={systemsState} retry={retrySystems}/>
+                <BusinessPanel businesses={businesses} state={businessState} retry={retryBusinesses}/>
+                <MetricPanel icon={Gauge} title="Credits" value={creditState === 'ready' ? (creditsQuery.data?.balance?.toLocaleString() ?? null) : null} note="available" href="/credits" state={creditState} onRetry={retryCredits} testId="credits"/>
+                <MetricPanel icon={CircleHelp} title="ASH intelligence" value={null} note="" href="/ash-intelligence" state="ready" testId="ash-intelligence"/>
+              </div>
+            </div>
+          ) : (
+            <Suspense fallback={<div className="helix-skeleton" style={{ padding: 30 }} data-testid="state-scene-loading"><div className="helix-skeleton-line"/><p>Preparing the laboratory scene…</p></div>}>
+              <HelixLaboratoryScene systems={systems} businesses={businesses} credits={creditsQuery.data} systemsState={systemsState} businessState={businessState} creditState={creditState} reducedMotion={reducedMotion} quality={quality} onOpenAsh={() => setAshOpen(true)} setFailed={setSceneFailure}/>
+            </Suspense>
+          )}
+        </section>
 
-      {/* ── Bottom metrics ── */}
-      <div className="relative z-10 flex gap-2 px-2 pb-2 pt-1 shrink-0" style={{ height: 155 }}>
-        <PerformancePanel data={perfData} />
-        <GlobalOpsPanel />
-        <ActiveTasksPanel systems={systems} />
-      </div>
-
-      {/* Mobile ASH drawer */}
-      {ashOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden items-end"
-          style={{ background:'rgba(0,0,10,0.88)', backdropFilter:'blur(14px)' }}
-          onClick={e => { if (e.target===e.currentTarget) setAshOpen(false); }}>
-          <div className="w-full max-h-[80vh] overflow-y-auto rounded-t-2xl p-4"
-            style={{ background:'rgba(4,10,28,0.98)', border:'1px solid rgba(0,200,255,0.18)',
-              borderBottom:'none' }}>
-            <ASHAssistantPanel userName={userName} systemStats={{ totalSystems, building, active }} />
-          </div>
+        <div className="helix-console" aria-label="Account overview">
+          <SystemsPanel systems={systems} state={systemsState} retry={retrySystems}/>
+          <BusinessPanel businesses={businesses} state={businessState} retry={retryBusinesses}/>
+          <MetricPanel icon={Gauge} title="Credits" value={creditState === 'ready' ? (creditsQuery.data?.balance?.toLocaleString() ?? null) : null} note="available" href="/credits" state={creditState} onRetry={retryCredits} testId="credits"/>
+          <section className="helix-console-panel" data-testid="panel-ash">
+            <div className="helix-panel-head"><h2><MessageSquareText size={13} style={{ verticalAlign: '-2px', marginRight: 6 }}/>ASH conversation</h2><span className="helix-panel-count">TEXT CHAT</span></div>
+            <p className="helix-empty">Ask ASH a question using the existing text conversation.</p>
+            <button className="helix-display-link" onClick={() => setAshOpen(true)} data-testid="button-ash-conversation">Open conversation <ArrowUpRight size={12}/></button>
+          </section>
         </div>
-      )}
+
+        <div className="helix-bottom-actions">
+          <nav className="helix-quick-nav" aria-label="Quick destinations">{navItems.slice(1).map(([label, path]) => <Link key={path} to={path} data-testid={`quick-${path.slice(1)}`}>{label}</Link>)}</nav>
+          <span className="helix-note">No operational status is inferred when a verified source is unavailable.</span>
+        </div>
+      </main>
+      <nav className="helix-mobile-nav" aria-label="Mobile product navigation">{navItems.map(([label, path]) => <Link key={path} to={path} aria-current={path === '/dashboard' ? 'page' : undefined} data-testid={`mobile-nav-${path.replaceAll('/', '') || 'root'}`}>{label}</Link>)}</nav>
+      {ashOpen && <div className="helix-ash-drawer" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setAshOpen(false); }}>
+        <section className="helix-ash-drawer-inner" role="dialog" aria-modal="true" aria-label="ASH text assistant" data-testid="dialog-ash-chat">
+          <div style={{ display:'flex',justifyContent:'flex-end',marginBottom:8 }}><button className="helix-button" onClick={() => setAshOpen(false)} aria-label="Close ASH chat" data-testid="button-close-ash"><X size={15}/></button></div>
+          <div className="helix-assistant"><ASHAssistantPanel userName={userName}/></div>
+        </section>
+      </div>}
     </div>
   );
 }

@@ -55,13 +55,15 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
   const [deleting, setDeleting] = useState(false);
 
   const failed = initial?.status === 'failed';
+  const movingScheduledPost = initial?.status === 'scheduled' && scheduledAt !== toDatetimeLocalValue(initial.scheduledAt);
+  const rescheduling = failed || movingScheduledPost;
   const canEdit = !isEdit || initial.status === 'scheduled' || failed;
 
   const handleSave = async (schedule) => {
     if (!content.trim()) { toast.error('Post content is required'); return; }
     const date = new Date(scheduledAt);
     if (!Number.isFinite(date.getTime())) { toast.error('Choose a valid date and time'); return; }
-    if (failed && schedule && date.getTime() <= Date.now()) { toast.error('Choose a future time to reschedule this post'); return; }
+    if (rescheduling && schedule && date.getTime() <= Date.now()) { toast.error('Choose a future time to reschedule this post'); return; }
     setSaving(true);
     try {
       const body = {
@@ -225,12 +227,12 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
             )}
             <button
               type="button"
-              onClick={() => handleSave(!isEdit || failed)}
+              onClick={() => handleSave(!isEdit || rescheduling)}
               disabled={saving || deleting}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-              {failed ? 'Reschedule Post' : isEdit ? 'Save Changes' : 'Schedule Post'}
+              {rescheduling ? 'Reschedule Post' : isEdit ? 'Save Changes' : 'Schedule Post'}
             </button>
           </div>}
         </div>

@@ -156,9 +156,10 @@ it("publishes owner-scheduled posts in co-pilot while applying policy to ASH pos
   const body = { systemInstanceId: systemId, platform: "twitter", content: "Owner scheduled", scheduledAt: new Date().toISOString() };
   const ownerPost = await request(app).post("/api/social/posts").set("Authorization", authorization).send(body);
   expect(ownerPost.status).toBe(201);
-  const [ashPost, rescheduledPost] = await db.insert(scheduledPostsTable).values([
+  const [ashPost, rescheduledPost, movedPost] = await db.insert(scheduledPostsTable).values([
     { ...body, content: "Scheduled by ASH", userId, scheduledAt: new Date(body.scheduledAt) },
     { ...body, content: "Needs editing", userId, scheduledAt: new Date(body.scheduledAt), status: "failed" },
+    { ...body, content: "Existing scheduled post moved by owner", userId, scheduledAt: new Date("2099-01-01") },
   ]).returning();
   const editPost = (data: object) => request(app).patch(`/api/social/posts/${rescheduledPost!.id}`).set("Authorization", authorization).send(data);
   const edited = await editPost({ content: "Rescheduled by owner", scheduledAt: body.scheduledAt });
@@ -166,16 +167,20 @@ it("publishes owner-scheduled posts in co-pilot while applying policy to ASH pos
   expect(edited.body).toMatchObject({ status: "failed", ownerScheduled: false });
   const rescheduled = await editPost({ status: "scheduled", scheduledAt: body.scheduledAt });
   expect(rescheduled.status).toBe(200);
+  const moved = await request(app).patch(`/api/social/posts/${movedPost!.id}`).set("Authorization", authorization)
+    .send({ status: "scheduled", scheduledAt: body.scheduledAt });
+  expect(moved.body).toMatchObject({ status: "scheduled", ownerScheduled: true });
   await scheduler.ensureSchedulerStateTable();
   await scheduler.setState("social_posts", 0);
   await scheduler.processDuePosts();
   const posts = await db.select().from(scheduledPostsTable).where(inArray(scheduledPostsTable.id, [
-    ownerPost.body.id, ashPost!.id, rescheduledPost!.id,
+    ownerPost.body.id, ashPost!.id, rescheduledPost!.id, movedPost!.id,
   ]));
   const byId = new Map(posts.map(post => [post.id, post]));
   expect(byId.get(ownerPost.body.id)?.status).toBe("published");
   expect(byId.get(rescheduledPost!.id)?.status).toBe("published");
+  expect(byId.get(movedPost!.id)?.status).toBe("published");
   expect(byId.get(ashPost!.id)).toMatchObject({ status: "failed", errorMessage: expect.stringContaining("ASH Control") });
-  expect(publish).toHaveBeenCalledTimes(2);
+  expect(publish).toHaveBeenCalledTimes(3);
   expect(publish).toHaveBeenCalledWith("twitter", { SLACK_WEBHOOK_URL: "system-fixture" }, expect.objectContaining({ content: body.content }));
 });

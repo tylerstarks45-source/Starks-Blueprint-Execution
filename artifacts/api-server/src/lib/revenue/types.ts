@@ -5,6 +5,9 @@ export interface RevenueTransaction {
   description: string;
   occurredAt: Date;
   disposition?: "test" | "unreconciled";
+  providerFeeCents?: number;
+  reportingCategory?: string;
+  requiredDebitExternalIds?: string[];
 }
 
 export interface FetchResult {

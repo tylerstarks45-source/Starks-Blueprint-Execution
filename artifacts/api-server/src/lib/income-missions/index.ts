@@ -297,7 +297,10 @@ export async function getMissionDashboard(userId: number, missionId: number) {
   const dismissed = new Set(reqs.filter((r) => r.status === "dismissed" && !reopened.has(r.c)).map((r) => r.c));
   const biz = overview.businesses.find((b) => b.id === m.businessId) ?? null;
   const verified = biz?.verifiedRevenueCents?.last30 ?? null;
+  const importedFees = biz?.importedProviderFeesLast30Cents ?? null;
   const expenses = Number(spend[0]?.last30 ?? 0);
+  const businessSpend = businessCosts?.spendCents ?? expenses;
+  const businessExpenses = businessCosts?.expenseCents ?? 0;
   const target = plan?.objective.targetMonthlyRevenueCents ?? null;
   return {
     mission: missionView(m),
@@ -309,9 +312,10 @@ export async function getMissionDashboard(userId: number, missionId: number) {
       revenueTracked: biz?.revenueTracked ?? false,
       projectedMonthlyUsd: biz?.projectedMonthlyUsd ?? 0,
       recordedSpendLast30Cents: expenses,
-      businessSpendLast30Cents: businessCosts?.spendCents ?? expenses,
-      businessExpensesLast30Cents: businessCosts?.expenseCents ?? 0,
-      netLast30Cents: verified == null ? null : verified - (businessCosts?.spendCents ?? expenses) - (businessCosts?.expenseCents ?? 0),
+      businessSpendLast30Cents: businessSpend,
+      businessExpensesLast30Cents: businessExpenses,
+      importedProviderFeesLast30Cents: importedFees,
+      netLast30Cents: verified == null ? null : verified - (importedFees ?? 0) - businessSpend - businessExpenses,
       targetMonthlyRevenueCents: target,
       progressPct: verified != null && target ? Math.min(100, Math.round((verified / target) * 100)) : null,
     },

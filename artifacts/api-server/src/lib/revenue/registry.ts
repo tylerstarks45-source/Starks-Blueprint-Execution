@@ -12,7 +12,7 @@ const PROVIDERS: Record<string, RevenueProvider> = {
 };
 
 export const REVENUE_IMPORT_NOTES: Record<string, string> = {
-  stripe: "USD payments and refunds are imported. Provider fees, dispute balance adjustments and payouts require separate reconciliation.",
+  stripe: "USD charges, refunds, disputes, failed payments and reversals are imported with their transaction fees. Account-level fees and payouts require separate reconciliation.",
   gumroad: "Sales are reconciled from full history. Full refunds and chargebacks offset the sale. Partial refunds are held for reconciliation. Provider fees and payouts require separate reconciliation.",
   paypal: "Supported merchant payment codes, refunds and chargeback reversals are imported with a one-day reporting overlap. General payments, transfers, provider fees and payouts require separate reconciliation.",
   clickbank: "Sales are imported. Refunds, chargebacks, commissions and payouts require separate reconciliation with ClickBank.",

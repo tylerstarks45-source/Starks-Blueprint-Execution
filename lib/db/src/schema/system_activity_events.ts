@@ -12,6 +12,7 @@ export const systemActivityEventsTable = pgTable("system_activity_events", {
   metadata: text("metadata"),
   externalTxId: text("external_tx_id"),
   revenueProvider: text("revenue_provider"),
+  providerFeeCents: integer("provider_fee_cents"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   index("system_activity_events_system_instance_id_idx").on(t.systemInstanceId),

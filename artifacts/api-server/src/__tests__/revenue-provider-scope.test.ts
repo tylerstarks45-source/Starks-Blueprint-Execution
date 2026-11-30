@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import { clientWorkspacesTable, db, milestoneEventsTable, systemActivityEventsTable, systemInstancesTable, systemRevenueProvidersTable, userCredentialsTable, usersTable } from "@workspace/db";
@@ -178,6 +178,13 @@ it("replays a partial sync window and imports each transaction once across overl
     expect(await status()).toMatchObject({ lastSyncAt: expect.any(Date), syncStatus: "ok" });
     expect((await status())!.lastSyncAt!.getTime()).toBeGreaterThan(lastSyncAt.getTime());
 
+    // Replay enriches the existing receipt in place instead of counting it twice.
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...payment, providerFeeCents: 45, reportingCategory: "charge" }] });
+    expect(await sync()).toMatchObject({ synced: 0, errors: [] });
+    const enriched = await db.select({ amount: systemActivityEventsTable.amountCents, fee: systemActivityEventsTable.providerFeeCents })
+      .from(systemActivityEventsTable).where(eq(systemActivityEventsTable.externalTxId, payment.externalId));
+    expect(enriched).toEqual([{ amount: 500, fee: 45 }]);
+
     // A payment in another currency is recorded but stays out of USD revenue totals.
     fetchTransactions.mockReset().mockResolvedValue({ ok: true, transactions: [{ ...payment, externalId: "stripe_eur", currency: "eur" }] });
     expect(await sync()).toMatchObject({ synced: 1, errors: [] });
@@ -195,6 +202,24 @@ it("replays a partial sync window and imports each transaction once across overl
     ] });
     expect(await sync()).toMatchObject({ synced: 2, errors: [] });
     expect(await readMilestones()).toEqual([{ amountCents: 100 }]);
+
+    const disputeDebit = { ...payment, externalId: "stripe_dispute_debit", amountCents: -500, providerFeeCents: 150, reportingCategory: "dispute" };
+    const disputeCredit = { ...payment, externalId: "stripe_dispute_credit", providerFeeCents: -150, reportingCategory: "dispute_reversal" };
+    const matchedCredit = { ...disputeCredit, requiredDebitExternalIds: [disputeDebit.externalId] };
+    const credits = () => db.select({ type: systemActivityEventsTable.eventType }).from(systemActivityEventsTable)
+      .where(and(eq(systemActivityEventsTable.systemInstanceId, system!.id), eq(systemActivityEventsTable.externalTxId, disputeCredit.externalId)));
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeCredit, disposition: "unreconciled" }] });
+    expect(await sync()).toMatchObject({ synced: 1, errors: [] });
+    expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
+
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeDebit, providerFeeCents: 2 ** 31 }, matchedCredit] });
+    expect(await sync()).toMatchObject({ synced: 0, errors: [expect.any(String), expect.stringContaining("linked provider debit")] });
+    expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
+
+    const unrelated = { ...payment, externalId: "stripe_unrelated", amountCents: 2 ** 31 };
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [unrelated, disputeDebit, matchedCredit] });
+    expect(await sync()).toMatchObject({ synced: 1, errors: [expect.any(String)] });
+    expect(await credits()).toEqual([{ type: "revenue" }]);
   } finally {
     fetchTransactions.mockRestore();
   }

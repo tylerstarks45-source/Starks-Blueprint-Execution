@@ -46,14 +46,25 @@ async function insertRevenueOnce(event: typeof systemActivityEventsTable.$inferI
   return db.transaction(async tx => {
     // A manual sync can overlap with a worker sync for the same system.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('revenue_import'), ${event.systemInstanceId}::int)`);
-    const [existing] = await tx.select({ id: systemActivityEventsTable.id, metadata: systemActivityEventsTable.metadata })
+    const [existing] = await tx.select({
+      id: systemActivityEventsTable.id,
+      metadata: systemActivityEventsTable.metadata,
+      provider: systemActivityEventsTable.revenueProvider,
+      type: systemActivityEventsTable.eventType,
+      fee: systemActivityEventsTable.providerFeeCents,
+    })
       .from(systemActivityEventsTable)
       .where(and(
         eq(systemActivityEventsTable.systemInstanceId, event.systemInstanceId),
         eq(systemActivityEventsTable.externalTxId, event.externalTxId),
       )).limit(1);
     if (existing) {
-      if (event.revenueProvider === "gumroad" || event.revenueProvider === "paypal") {
+      const reconcileStripe = event.revenueProvider === "stripe" && existing.provider === "stripe"
+        && event.providerFeeCents != null
+        && ((existing.fee == null && event.eventType !== "revenue_unreconciled")
+          || (existing.type === "revenue_unreconciled"
+            && (event.eventType === "revenue" || event.eventType === "revenue_unconverted")));
+      if (reconcileStripe || event.revenueProvider === "gumroad" || event.revenueProvider === "paypal") {
         // Replace corrected provider snapshots and held legacy rows. The newest fetch wins.
         let previousAt = 0;
         try { previousAt = Date.parse(JSON.parse(existing.metadata ?? "{}").snapshotAt) || 0; } catch { /* legacy metadata */ }
@@ -114,9 +125,14 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
   let unconverted = 0;
   let unreconciled = 0;
   const errors: string[] = [];
+  const savedTxIds = new Set<string>();
 
   for (const tx of result.transactions) {
     try {
+      // Providers emit required debits first. Other write failures don't stop a matched credit.
+      if (tx.requiredDebitExternalIds?.some(debitId => !savedTxIds.has(debitId))) {
+        throw new Error("A linked provider debit did not save. Its reversal will retry with the debit.");
+      }
       // Revenue totals are reported in USD. Other currencies are kept on record, outside those totals,
       // until they can be converted at the provider's settlement rate.
       const isUsd = tx.currency?.toLowerCase() === "usd";
@@ -128,10 +144,15 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
         description: tx.description,
         externalTxId: tx.externalId,
         revenueProvider: record.provider,
+        providerFeeCents: tx.providerFeeCents,
         // Use the actual transaction date so time-series analytics are accurate
         createdAt: tx.occurredAt,
-        metadata: JSON.stringify({ provider: record.provider, currency: tx.currency, importVersion: 2, snapshotAt: fetchStartedAt.toISOString() }),
+        metadata: JSON.stringify({
+          provider: record.provider, currency: tx.currency, reportingCategory: tx.reportingCategory,
+          importVersion: 2, snapshotAt: fetchStartedAt.toISOString(),
+        }),
       }, fetchStartedAt);
+      savedTxIds.add(tx.externalId);
       if (!inserted) continue;
       if (!isUsd) unconverted++;
       // Push notification for new revenue event
@@ -141,7 +162,8 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
             expoPushToken: usersTable.expoPushToken,
             notifyRevenue: usersTable.notifyRevenue,
           }).from(usersTable).where(eq(usersTable.id, record.userId)).limit(1);
-          if (user?.notifyRevenue && user.expoPushToken && isUsd && !tx.disposition && tx.amountCents > 0) {
+          if (user?.notifyRevenue && user.expoPushToken && isUsd && !tx.disposition && tx.amountCents > 0
+            && (tx.reportingCategory == null || tx.reportingCategory === "charge")) {
             const dollars = (tx.amountCents / 100).toFixed(2);
             await sendPushNotification(
               user.expoPushToken,
@@ -165,7 +187,7 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
       syncStatus: errors.length > 0 ? "error" : "ok",
       syncMessage: errors.length > 0
         ? errors[0]
-        : `Synced ${synced} transactions${unconverted ? ` (${unconverted} in other currencies, excluded from USD totals)` : ""}${unreconciled ? ` (${unreconciled} partial refunds require reconciliation and are excluded)` : ""}`,
+        : `Synced ${synced} transactions${unconverted ? ` (${unconverted} in other currencies, excluded from USD totals)` : ""}${unreconciled ? ` (${unreconciled} transactions require reconciliation and are excluded)` : ""}`,
       // Keep the window open after a partial import and catch arrivals during a successful fetch.
       ...(errors.length === 0 ? {
         lastSyncAt: sql`greatest(${systemRevenueProvidersTable.lastSyncAt}, ${fetchStartedAt.toISOString()}::timestamptz)`,

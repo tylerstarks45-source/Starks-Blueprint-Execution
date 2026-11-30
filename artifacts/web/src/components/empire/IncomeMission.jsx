@@ -119,13 +119,14 @@ export function MissionDashboard({ missionId, refreshKey, onChanged }) {
   const stat = (k, v) => <div className="rounded-lg border border-white/10 px-3 py-2"><div className="text-[10px] uppercase tracking-wide text-white/40">{k}</div><div className="text-sm text-white">{v}</div></div>;
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
         {stat('Verified revenue (30d)', r.revenueTracked ? usd(r.verifiedLast30Cents) : 'Not tracked')}
         {stat('Business costs (30d)', usd((r.businessSpendLast30Cents ?? r.recordedSpendLast30Cents) + (r.businessExpensesLast30Cents ?? 0)))}
+        {stat('Imported provider fees (30d)', r.importedProviderFeesLast30Cents == null ? '—' : usd(r.importedProviderFeesLast30Cents))}
         {stat('Recorded net (30d)', r.netLast30Cents == null ? '—' : usd(r.netLast30Cents))}
         {stat('Toward target', r.progressPct == null ? `Target ${usd(r.targetMonthlyRevenueCents)}/mo` : `${r.progressPct}% of ${usd(r.targetMonthlyRevenueCents)}`)}
       </div>
-      <p className="text-[11px] text-white/40">USD receipts after imported reversals, less recorded business action spend and expenses. Add provider fees and other costs to the ledger to include them.</p>
+      <p className="text-[11px] text-white/40">Recorded net is USD receipts after imported reversals, minus imported fees and recorded business costs.</p>
       <div className="text-xs text-white/55 flex flex-wrap gap-x-3">
         {d.business && <Link to={`/business/${d.business.id}`} className="underline">{d.business.name}</Link>}
         <span>{d.milestones.done}/{d.milestones.total} milestones</span>

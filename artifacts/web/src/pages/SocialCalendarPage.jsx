@@ -71,7 +71,7 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
         {
           method: isEdit ? 'PATCH' : 'POST',
           headers: authHeaders(),
-          body: JSON.stringify(isEdit ? body : { ...body, mediaUrls: [], status: 'scheduled' }),
+          body: JSON.stringify({ ...body, status: 'scheduled', ...(isEdit ? {} : { mediaUrls: [] }) }),
         }
       );
       if (!res.ok) {

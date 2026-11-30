@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { eq, inArray } from "drizzle-orm";
+import jwt from "jsonwebtoken";
+import request from "supertest";
 import {
   db, usersTable, businessesTable, systemInstancesTable, clientWorkspacesTable,
-  userCredentialsTable, ashControlSettingsTable, scheduledTasksTable, type AshActionKind,
+  userCredentialsTable, ashControlSettingsTable, scheduledTasksTable, scheduledPostsTable, type AshActionKind,
 } from "@workspace/db";
+import app from "../app";
 import { encrypt } from "../lib/crypto";
 import { SlackConnector } from "../lib/connectors/slack-connector";
 import { loadCredentials } from "../lib/runtime/worker";
@@ -105,7 +108,7 @@ it("keeps a recurring schedule enabled through repeated holds and resumes on its
   }
   const [held] = await db.select().from(scheduledTasksTable).where(taskFilter);
   expect(held).toMatchObject({ enabled: true, failureCount: 0, lastRunStatus: "held", lastRunError: expect.stringContaining("ASH Control") });
-  expect(held!.nextRunAt.getTime()).toBeGreaterThan(Date.now());
+  expect(held?.nextRunAt?.getTime()).toBeGreaterThan(Date.now());
   expect(execute).not.toHaveBeenCalled();
 
   await db.update(ashControlSettingsTable).set({ level: "operator" }).where(eq(ashControlSettingsTable.businessId, businessId));
@@ -145,4 +148,31 @@ it("stops scheduled external actions when the account is suspended", async () =>
 it("publishes an authorized schedule with the same isolated credentials", async () => {
   expect(await scheduler.executeTask({ ...task, actionType: "publish", actionParams: { channel: "twitter", content: "Scheduled fixture" } })).toMatchObject({ ok: true });
   expect(publish).toHaveBeenCalledWith("twitter", { SLACK_WEBHOOK_URL: "system-fixture" }, expect.objectContaining({ content: "Scheduled fixture" }));
+});
+
+it("publishes owner-scheduled posts in co-pilot while applying policy to ASH posts", async () => {
+  await db.update(ashControlSettingsTable).set({ level: "copilot" }).where(eq(ashControlSettingsTable.businessId, businessId));
+  const authorization = `Bearer ${jwt.sign({ sub: userId, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}`;
+  const body = { systemInstanceId: systemId, platform: "twitter", content: "Owner scheduled", scheduledAt: new Date().toISOString() };
+  const ownerPost = await request(app).post("/api/social/posts").set("Authorization", authorization).send(body);
+  expect(ownerPost.status).toBe(201);
+  const [ashPost, rescheduledPost] = await db.insert(scheduledPostsTable).values([
+    { ...body, content: "Scheduled by ASH", userId, scheduledAt: new Date(body.scheduledAt) },
+    { ...body, content: "Rescheduled by owner", userId, scheduledAt: new Date(body.scheduledAt), status: "failed" },
+  ]).returning();
+  const rescheduled = await request(app).patch(`/api/social/posts/${rescheduledPost!.id}`).set("Authorization", authorization)
+    .send({ status: "scheduled", scheduledAt: body.scheduledAt });
+  expect(rescheduled.status).toBe(200);
+  await scheduler.ensureSchedulerStateTable();
+  await scheduler.setState("social_posts", 0);
+  await scheduler.processDuePosts();
+  const posts = await db.select().from(scheduledPostsTable).where(inArray(scheduledPostsTable.id, [
+    ownerPost.body.id, ashPost!.id, rescheduledPost!.id,
+  ]));
+  const byId = new Map(posts.map(post => [post.id, post]));
+  expect(byId.get(ownerPost.body.id)?.status).toBe("published");
+  expect(byId.get(rescheduledPost!.id)?.status).toBe("published");
+  expect(byId.get(ashPost!.id)).toMatchObject({ status: "failed", errorMessage: expect.stringContaining("ASH Control") });
+  expect(publish).toHaveBeenCalledTimes(2);
+  expect(publish).toHaveBeenCalledWith("twitter", { SLACK_WEBHOOK_URL: "system-fixture" }, expect.objectContaining({ content: body.content }));
 });

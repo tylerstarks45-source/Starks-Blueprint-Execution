@@ -96,11 +96,12 @@ function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<str
 class ScheduledActionHeld extends Error {}
 
 // Resolve current ownership and authority again when a scheduled action actually runs.
-async function scheduledScope(userId: number, systemInstanceId: number | null, kind: "publish" | "connect_service") {
+async function scheduledScope(userId: number, systemInstanceId: number | null, kind: "publish" | "connect_service", ownerScheduled = false) {
   const [owner] = await db.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId));
   if (!owner || !owner.active) throw new ScheduledActionHeld("The scheduled action's account is unavailable or suspended.");
   const scope = await connectorScope(userId, systemInstanceId);
   if (!scope || !scope.businessActive) throw new ScheduledActionHeld("The scheduled action's system or business is unavailable or paused.");
+  if (ownerScheduled) return scope;
   const control = await decide({ userId, businessId: scope.businessId, kind, interactive: false });
   if (control.decision !== "allow") throw new ScheduledActionHeld(`Scheduled action held by ASH Control. ${control.reason}.`);
   return scope;
@@ -803,6 +804,7 @@ async function processDuePosts(): Promise<void> {
     content: string;
     media_urls: string[];
     link_url: string | null;
+    owner_scheduled: boolean;
   }>(
     `UPDATE scheduled_posts
      SET status = 'publishing', updated_at = NOW()
@@ -813,7 +815,7 @@ async function processDuePosts(): Promise<void> {
        LIMIT 25
        FOR UPDATE SKIP LOCKED
      )
-     RETURNING id, user_id, system_instance_id, platform, content, media_urls, link_url`,
+     RETURNING id, user_id, system_instance_id, platform, content, media_urls, link_url, owner_scheduled`,
     [nowDate],
   );
 
@@ -823,7 +825,7 @@ async function processDuePosts(): Promise<void> {
 
   for (const row of claimed.rows) {
     try {
-      const scope = await scheduledScope(row.user_id, row.system_instance_id, "publish");
+      const scope = await scheduledScope(row.user_id, row.system_instance_id, "publish", row.owner_scheduled);
       const creds = await loadConnectorCredentials(scope);
       const mediaUrls = Array.isArray(row.media_urls) ? row.media_urls : [];
       // Route the outbound link through the click-tracking redirect so
@@ -1286,4 +1288,4 @@ export function stopScheduler(): Promise<void> {
   return inFlight;
 }
 
-export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask, processDueTasks };
+export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask, processDueTasks, processDuePosts };

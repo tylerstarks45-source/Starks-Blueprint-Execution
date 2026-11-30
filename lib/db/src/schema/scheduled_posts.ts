@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -19,6 +19,7 @@ export const scheduledPostsTable = pgTable("scheduled_posts", {
   mediaUrls: jsonb("media_urls").notNull().default([]).$type<string[]>(),
   linkUrl: text("link_url"),
   scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+  ownerScheduled: boolean("owner_scheduled").notNull().default(false),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   status: text("status").notNull().default("scheduled"),
   platformPostId: text("platform_post_id"),
@@ -35,6 +36,7 @@ export const scheduledPostsTable = pgTable("scheduled_posts", {
 
 export const insertScheduledPostSchema = createInsertSchema(scheduledPostsTable).omit({
   id: true,
+  ownerScheduled: true,
   createdAt: true,
   updatedAt: true,
 });

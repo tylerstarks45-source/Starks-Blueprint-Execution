@@ -97,6 +97,7 @@ router.post("/social/posts", async (req, res): Promise<void> => {
       mediaUrls: parsed.data.mediaUrls,
       linkUrl: parsed.data.linkUrl ?? null,
       scheduledAt: parsed.data.scheduledAt,
+      ownerScheduled: true,
       status: parsed.data.status,
     })
     .returning();
@@ -119,6 +120,7 @@ router.patch("/social/posts/:id", async (req, res): Promise<void> => {
 
   const isAdmin = isAdminRole(caller.role);
   if (!isAdmin && existing.userId !== caller.id) { res.status(403).json({ error: "Forbidden" }); return; }
+  if (existing.status === "publishing") { res.status(409).json({ error: "This post is being published." }); return; }
 
   const parsed = UpdateSocialPostBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.message }); return; }
@@ -139,12 +141,14 @@ router.patch("/social/posts/:id", async (req, res): Promise<void> => {
       ...(parsed.data.mediaUrls !== undefined ? { mediaUrls: parsed.data.mediaUrls } : {}),
       ...(parsed.data.linkUrl !== undefined ? { linkUrl: parsed.data.linkUrl } : {}),
       ...(parsed.data.scheduledAt !== undefined ? { scheduledAt: parsed.data.scheduledAt } : {}),
+      ...(caller.id === existing.userId && parsed.data.status === "scheduled" ? { ownerScheduled: true } : {}),
       ...(parsed.data.status !== undefined ? { status: parsed.data.status, errorMessage: parsed.data.status === "scheduled" ? null : existing.errorMessage } : {}),
       updatedAt: new Date(),
     })
-    .where(eq(scheduledPostsTable.id, id))
+    .where(and(eq(scheduledPostsTable.id, id), eq(scheduledPostsTable.status, existing.status)))
     .returning();
 
+  if (!row) { res.status(409).json({ error: "This post changed. Refresh and try again." }); return; }
   res.json(serialize(row));
 });
 

@@ -14,7 +14,7 @@ The Replit project already has a production database with real users. Nothing be
 6. **Set the Secrets** in section 2 (the server refuses to start without the required ones), restart, and run the checks in section 4.
 7. **Hand the owner the owner-only list** in section 2. Don't do those steps yourself.
 
-For private acceptance before merging the release stack, use the exact GitHub candidate commit in a separate Replit workspace with a protected database copy. The [implementation plan](implementation-plan.md#phase-1--integrate-and-stabilize) records the dependency order. After the stack lands, record the resulting `main` SHA and verify that revision before the single public rollout.
+For private acceptance before merging the release stack, use the exact GitHub candidate commit in a separate Replit workspace with a protected database copy. The [implementation plan](implementation-plan.md#phase-1--integrate-and-stabilize) records the original dependency order. The [Stripe ledger candidate](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/44) follows PRs #42 and #43 and includes the entire stack by ancestry. After the stack lands, record the resulting `main` SHA and verify that revision before the single public rollout.
 
 Where to find things: section 1 maps every feature to its files; section 5 lists the rules that keep the codebase consistent. Engineering docs live in `docs/engineering/` (architecture map, migrations, backups, launch checklist, security runbook).
 

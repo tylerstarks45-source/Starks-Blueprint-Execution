@@ -5,6 +5,8 @@ const REVENUE_CATEGORIES = new Set([
   "charge", "refund", "partial_capture_reversal", "charge_failure", "refund_failure",
   "dispute", "dispute_reversal",
 ]);
+// Stripe documents these balance transaction types ahead of the SDK's union.
+const NON_REVENUE_TYPES = new Set(["validation", "adjusted_for_overdraft_transaction"]);
 const STRIPE_SYNC_OVERLAP_SECONDS = 24 * 60 * 60;
 
 export class StripeRevenueProvider implements RevenueProvider {
@@ -49,8 +51,7 @@ export class StripeRevenueProvider implements RevenueProvider {
         for (const tx of list.data) {
           if (tx.status !== "available" && tx.status !== "pending") continue;
           const category = tx.reporting_category;
-          // Stripe also uses these categories for card validation and an overdraft adjustment.
-          if (!REVENUE_CATEGORIES.has(category) || tx.type === "validation" || tx.type === "adjusted_for_overdraft_transaction") continue;
+          if (!REVENUE_CATEGORIES.has(category) || NON_REVENUE_TYPES.has(tx.type)) continue;
           if (tx.amount === 0 && tx.fee === 0) continue;
           transactions.push({
             externalId: `stripe_${tx.id}`,

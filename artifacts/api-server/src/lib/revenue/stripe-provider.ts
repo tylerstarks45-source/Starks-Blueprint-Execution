@@ -36,10 +36,6 @@ function isRevenueTransaction(tx: BalanceTransaction): boolean {
     && (tx.amount !== 0 || tx.fee !== 0);
 }
 
-export function isStripeReversalCategory(category?: string): boolean {
-  return category !== undefined && DEBIT_CATEGORIES_BY_REVERSAL.has(category);
-}
-
 function balanceSource(tx: BalanceTransaction): string | undefined {
   return typeof tx.source === "string" ? tx.source : tx.source?.id;
 }
@@ -81,45 +77,53 @@ export class StripeRevenueProvider implements RevenueProvider {
     try {
       const sinceTs = since ? Math.max(0, Math.floor(since.getTime() / 1000) - STRIPE_SYNC_OVERLAP_SECONDS) : undefined;
       const reversals: BalanceTransaction[] = [];
-      const debitKeys = new Set<string>();
+      const debitsBySource = new Map<string, string[]>();
       const lookups = new Set<string>();
-      const append = (tx: BalanceTransaction, held = false) => {
+      const append = (tx: BalanceTransaction, requiredDebitExternalIds?: string[]) => {
         const category = tx.reporting_category;
+        const externalId = `stripe_${tx.id}`;
+        const held = DEBIT_CATEGORIES_BY_REVERSAL.has(category) && !requiredDebitExternalIds?.length;
         transactions.push({
-          externalId: `stripe_${tx.id}`,
+          externalId,
           amountCents: tx.amount,
           providerFeeCents: tx.fee,
           reportingCategory: category,
+          requiredDebitExternalIds,
           currency: tx.currency,
           disposition: testMode ? "test" : held ? "unreconciled" : undefined,
           description: tx.description ?? `Stripe ${category.replaceAll("_", " ")} ${tx.id}`,
           occurredAt: new Date(tx.created * 1000),
         });
+        if (tx.amount < 0 && (category === "dispute" || category === "refund")) {
+          const key = balanceSourceKey(tx, category);
+          if (key) {
+            const debits = debitsBySource.get(key) ?? [];
+            debits.push(externalId);
+            debitsBySource.set(key, debits);
+          }
+        }
       };
       for await (const tx of listBalanceTransactions(stripe, sinceTs === undefined ? {} : { created: { gte: sinceTs } })) {
         if (!isRevenueTransaction(tx)) continue;
-        if (isStripeReversalCategory(tx.reporting_category)) {
+        if (DEBIT_CATEGORIES_BY_REVERSAL.has(tx.reporting_category)) {
           reversals.push(tx);
           continue;
         }
-        const key = tx.amount < 0 ? balanceSourceKey(tx, tx.reporting_category) : undefined;
-        if (key) debitKeys.add(key);
         append(tx);
       }
       for (const tx of reversals) {
         const source = balanceSource(tx);
         const debitCategory = DEBIT_CATEGORIES_BY_REVERSAL.get(tx.reporting_category);
         const key = debitCategory ? balanceSourceKey(tx, debitCategory) : undefined;
-        if (source && key && !debitKeys.has(key) && !lookups.has(key)) {
+        if (source && key && !debitsBySource.has(key) && !lookups.has(key)) {
           lookups.add(key);
           // A reversal can be recent even when its original debit predates the sync window.
           for await (const debit of listBalanceTransactions(stripe, { source })) {
             if (!isRevenueTransaction(debit) || debit.amount >= 0 || balanceSourceKey(debit, debit.reporting_category) !== key) continue;
-            debitKeys.add(key);
             append(debit);
           }
         }
-        append(tx, !key || !debitKeys.has(key));
+        append(tx, key ? debitsBySource.get(key) : undefined);
       }
 
       return { ok: true, transactions };

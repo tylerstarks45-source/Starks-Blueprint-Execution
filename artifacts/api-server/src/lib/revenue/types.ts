@@ -7,6 +7,7 @@ export interface RevenueTransaction {
   disposition?: "test" | "unreconciled";
   providerFeeCents?: number;
   reportingCategory?: string;
+  requiredDebitExternalIds?: string[];
 }
 
 export interface FetchResult {

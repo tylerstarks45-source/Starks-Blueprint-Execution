@@ -2,7 +2,6 @@ import { db, systemRevenueProvidersTable, systemActivityEventsTable, usersTable 
 import { and, eq, sql } from "drizzle-orm";
 import { connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { getRevenueProvider } from "./registry";
-import { isStripeReversalCategory } from "./stripe-provider";
 import { logger } from "../logger";
 import { notifyAdmins } from "../admin-alerts";
 import { runIfLockAcquired, REVENUE_SYNC_LOCK_KEY } from "../runtime/single-runner";
@@ -63,7 +62,8 @@ async function insertRevenueOnce(event: typeof systemActivityEventsTable.$inferI
       const reconcileStripe = event.revenueProvider === "stripe" && existing.provider === "stripe"
         && event.providerFeeCents != null
         && ((existing.fee == null && event.eventType !== "revenue_unreconciled")
-          || (existing.type === "revenue_unreconciled" && event.eventType === "revenue"));
+          || (existing.type === "revenue_unreconciled"
+            && (event.eventType === "revenue" || event.eventType === "revenue_unconverted")));
       if (reconcileStripe || event.revenueProvider === "gumroad" || event.revenueProvider === "paypal") {
         // Replace corrected provider snapshots and held legacy rows. The newest fetch wins.
         let previousAt = 0;
@@ -125,11 +125,14 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
   let unconverted = 0;
   let unreconciled = 0;
   const errors: string[] = [];
+  const savedTxIds = new Set<string>();
 
   for (const tx of result.transactions) {
-    // Stripe emits the matching debits first. Retry a reversal if its debit may have failed to save.
-    if (errors.length > 0 && isStripeReversalCategory(tx.reportingCategory)) continue;
     try {
+      // Providers emit required debits first. Other write failures don't stop a matched credit.
+      if (tx.requiredDebitExternalIds?.some(debitId => !savedTxIds.has(debitId))) {
+        throw new Error("A linked provider debit did not save. Its reversal will retry with the debit.");
+      }
       // Revenue totals are reported in USD. Other currencies are kept on record, outside those totals,
       // until they can be converted at the provider's settlement rate.
       const isUsd = tx.currency?.toLowerCase() === "usd";
@@ -149,6 +152,7 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
           importVersion: 2, snapshotAt: fetchStartedAt.toISOString(),
         }),
       }, fetchStartedAt);
+      savedTxIds.add(tx.externalId);
       if (!inserted) continue;
       if (!isUsd) unconverted++;
       // Push notification for new revenue event

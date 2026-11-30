@@ -74,6 +74,7 @@ it("imports older dispute debits before reversal credits and holds unmatched cre
     ["stripe_txn_credit", 5000, undefined],
     ["stripe_txn_unmatched", 2000, "unreconciled"],
   ]);
+  expect(result.transactions[1]?.requiredDebitExternalIds).toEqual(["stripe_txn_old_debit"]);
 });
 
 it("follows Stripe cursors beyond 20 pages", async () => {

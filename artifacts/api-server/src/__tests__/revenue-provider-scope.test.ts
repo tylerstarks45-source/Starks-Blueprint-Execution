@@ -205,18 +205,20 @@ it("replays a partial sync window and imports each transaction once across overl
 
     const disputeDebit = { ...payment, externalId: "stripe_dispute_debit", amountCents: -500, providerFeeCents: 150, reportingCategory: "dispute" };
     const disputeCredit = { ...payment, externalId: "stripe_dispute_credit", providerFeeCents: -150, reportingCategory: "dispute_reversal" };
+    const matchedCredit = { ...disputeCredit, requiredDebitExternalIds: [disputeDebit.externalId] };
     const credits = () => db.select({ type: systemActivityEventsTable.eventType }).from(systemActivityEventsTable)
       .where(and(eq(systemActivityEventsTable.systemInstanceId, system!.id), eq(systemActivityEventsTable.externalTxId, disputeCredit.externalId)));
     fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeCredit, disposition: "unreconciled" }] });
     expect(await sync()).toMatchObject({ synced: 1, errors: [] });
     expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
 
-    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeDebit, providerFeeCents: 2 ** 31 }, disputeCredit] });
-    expect(await sync()).toMatchObject({ synced: 0, errors: [expect.any(String)] });
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeDebit, providerFeeCents: 2 ** 31 }, matchedCredit] });
+    expect(await sync()).toMatchObject({ synced: 0, errors: [expect.any(String), expect.stringContaining("linked provider debit")] });
     expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
 
-    fetchTransactions.mockResolvedValue({ ok: true, transactions: [disputeDebit, disputeCredit] });
-    expect(await sync()).toMatchObject({ synced: 1, errors: [] });
+    const unrelated = { ...payment, externalId: "stripe_unrelated", amountCents: 2 ** 31 };
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [unrelated, disputeDebit, matchedCredit] });
+    expect(await sync()).toMatchObject({ synced: 1, errors: [expect.any(String)] });
     expect(await credits()).toEqual([{ type: "revenue" }]);
   } finally {
     fetchTransactions.mockRestore();

@@ -1,12 +1,12 @@
 # ASH development roadmap
 
-The November 26 master directive governs the remaining work. Continue from the existing candidate and reuse the current brains, tools, schemas and clients. Historical builds keep their original IDs in the [001–057 register](ash-master-directive-audit.md#3-historical-build-register-001057). The seven phases below are delivery phases.
+The November 30 expansion and final master directives extend the November 26 roadmap. Continue from the existing candidate and reuse the current brains, tools, schemas and clients. Historical builds keep their original IDs in the [001–057 register](ash-master-directive-audit.md#3-historical-build-register-001057). The seven phases below are delivery phases. The November 30 reconciliation below updates the earlier inventory without changing historical build identities.
 
 **Public launch readiness** means one verified release of the paid platform with signup and billing opening together. Private staging, provider test accounts and recovery drills precede that release. **Full ASH vision completion** tracks the entire roadmap, including the independent economy, cross-device and Unreal work. Record the status and evidence per capability. Passing release acceptance does not establish a percentage for the full vision.
 
 ## Current capability coverage
 
-Status vocabulary includes **Implemented and verified** (state the environment and scope), **Implemented but unverified**, **Partially implemented**, **Planning only**, **Not implemented**, **Blocked by dependency**, and **Requires owner authorization**. These are candidate-level findings at [2e54520](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/commit/2e54520a7baf0fb1c340710d4ac1e3f324ba27c5), except where noted. Local CI, sandbox browser checks, provider sandbox checks and production checks are distinct evidence.
+Status vocabulary includes **Implemented and verified** (state the environment and scope), **Implemented but unverified**, **Partially implemented**, **Planning only**, **Not implemented**, **Blocked by dependency**, and **Requires owner authorization**. The table below preserves the November 26 baseline. The November 30 reconciliation records changes through [55cf785](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/commit/55cf785b123a54334f817b5845cbc00a9374b0ef) on [PR #43](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/43). Local CI, sandbox browser checks, provider sandbox checks and production checks are distinct evidence.
 
 | Subsystem | Status and current evidence | Work remaining |
 |---|---|---|
@@ -108,6 +108,167 @@ Publish the capability catalog from the action registry with examples, supported
 4. Supply access to the separate Unreal project, compatible character/animation assets and signing accounts for supported native distribution.
 5. Decide legal ownership, custody and controls before enabling ASH's independent economy with real assets. Complete identity, provider agreements and bank authorizations personally where required.
 6. Confirm the exact release candidate, evidence and recovery window before opening registration and billing.
+
+## November 30 directive reconciliation and next implementation
+
+### 1. Current subsystem evidence
+
+The local rehearsal covered fresh migrations and repeat seeding, a Replit-style baseline with existing payment records, and backup and restore of 572 tables. The API started under Node 20 with database readiness. The five PR #43 findings below have fixes and regression coverage. Deployment and sandbox acceptance require separate evidence.
+
+| Subsystem | Current classification | Evidence and precise remaining work |
+|---|---|---|
+| Research and opportunity intelligence | Partially implemented | `search-providers/`, `research-engine/`, `income-missions/` now share retrieval for chat, plans and Research Lab. Tavily, Serper and Perplexity fallback preserves provider, timestamps and source links. Two live Perplexity plan runs each saved 15 sources. Continuous research and opportunity jobs exist. Unbounded search-engine access, opportunity scoring calibration and provider-wide acceptance remain open. |
+| Natural-language goals and persistent income plans | Partially implemented | `income-missions/` compares opportunities, accepts new business types, saves evidence and creates a mission after approval. Two live-research plans reached local missions. Typed dependencies, acceptance conditions, resource estimates and launch-to-operation proof remain open. |
+| Executive Brain and historical engines | Implemented but unverified | Brain registry, context, reasoning, knowledge graph, reflection and planning modules remain in place. End-to-end evidence for each historical engine and consistent entry-point participation remain open. |
+| Specialist network and AI Workforce | Partially implemented | Tool specialists and business staff records exist. Durable assigned responsibilities, queue recovery, measurable output quality and provider-backed delivery remain open. |
+| ASH Control and approvals | Partially implemented | Four control levels, scoped credentials, approvals, spend checks and cancellation have regression coverage. Approved mission tools now use the durable journal. Full surface-wide budget reservations, emergency-stop proof and real-provider revocation acceptance remain open. |
+| Mission execution and recovery | Partially implemented | PostgreSQL leases, bounded advisory-lock connections, saved tool outcomes, exact owner confirmation and safe retry obligations have regression coverage. Load, worker-restart and live-provider evidence remain required. |
+| Empire, Venture Factory, income streams and Asset Vault | Partially implemented | Business workspaces, staff, memory, streams and ledgers exist. Each business lifecycle must still prove asset creation, launch, customer delivery, continuing operations and measured improvement. |
+| Capability Registry and custom integrations | Partially implemented | Searchable skills show providers, examples, readiness and execution location. Video readiness respects active HeyGen and Runway keys. Declarative HTTPS integrations support read-only testing and owner approval, with explicit preflight and transport outcomes. Isolated software engineering, approved executable tools and general browser fallback remain open. |
+| Builder and launch tools | Partially implemented | Supported launch actions cover WordPress, Shopify, Stripe checkout, Beehiiv, Mailchimp, Twitter, LinkedIn and Cloudflare. Checkout requires an explicit USD price and saves the result in the Asset Vault. Live provider acceptance, arbitrary application development/deployment and complete delivery workflows remain open. |
+| Commerce, CRM, support, content, marketing and automation | Partially implemented | Connector and Builder actions exist for selected providers. Scheduled connector actions and publishing recheck the account, business, credentials and ASH Control at execution. Supplier management, inventory, fulfillment, subscriber lifecycle, consent-aware follow-up, customer support and service delivery each need verified recurring workflows. |
+| Subscription billing and marketplace entitlements | Partially implemented | Regression tests cover refunds, disputes, renewals, duplicate/out-of-order events and payment-linked access. Stripe test-mode acceptance, creator settlement and legacy payments without references require reconciliation. |
+| Business financial reporting | Partially implemented | Stripe refunds, test labeling, Gumroad cents/refunds/disputes, PayPal pagination/reversals, import retries and currency separation are implemented. Manual and unreconciled revenue are excluded from learning. Full fee, tax, settlement, partial-refund and payout accounting remain open. USD receipts less recorded expenses is an incomplete profit measure while those inputs are missing. |
+| Measured learning, strategy and growth | Partially implemented | Daily measured outcomes, lesson confidence and strategy reviews exist. Income plans and reviews consult lessons. Full experiment records, sample sizes, causality checks, policy version rollback and a measured next-decision acceptance run remain open. |
+| ASH independent economy | Planning only | User-business components are reusable foundations. Separate legal ownership, books, ventures, economic memory, independent revenue and operating-cost funding remain undeveloped. |
+| Treasury, wallet and capital deployment | Planning only | Provider-independent design is specified below. Live ownership, custody, keys, withdrawal authority, compliance and provider approvals require owner decisions. |
+| Shared web conversation and ASH Live | Partially implemented | Signed-in text/voice continuity, reconnect, microphone controls and memory approvals passed earlier Chromium sandbox tests. True streaming transcription, live voice quality and durable cross-device continuity remain open. |
+| Desktop, PWA and mobile | Partially implemented | PWA and Expo clients exist. An unsigned Linux x86-64 Tauri package built and loaded a local page. HTTPS installer URL configuration exists. Signed Windows/macOS/Linux distribution, native scoped operations, stop/revoke logs and mobile acceptance remain open. |
+| Unreal digital human | Blocked by dependency | ASH Live protocol, command-center endpoints and dashboard placeholder exist. Actual project, compatible character, animation/lip-sync interfaces and rendering transport are required for adapter verification. |
+| Production, security and operations | Partially implemented | Generated-page isolation, authority checks, webhook size/signature preservation, rollout gates, local migration and restore rehearsal, and monitoring code exist. Both public hostnames failed HTTPS from the test environment. Private Replit revision/configuration, production recovery, alert delivery, load and device acceptance remain unverified. |
+
+### 2. Numbered roadmap and Project Helix reconciliation
+
+Both attached directives remain active. The following crosswalk covers all 28 expansion items and all 30 final directive sections. The original Builds 001–057 remain individually listed in the historical audit. Build 042 requires the missing source specification. Recover it from the owner archives before assigning behavior or declaring it complete.
+
+| Expansion item | Final directive sections | Existing implementation and next dependency |
+|---|---|---|
+| 001 Purpose | 1, 2, 25 | Goal → researched plan → authorized mission is the principal entry flow. Complete lifecycle execution and evidence. |
+| 002 Financial objectives | 8, 25 | Income plans and dashboards exist. Extend typed milestones, dependencies, resources and verification criteria. |
+| 003 Open-ended business intelligence | 7, 9, 10, 13 | Expandable type registry and unknown-type plans exist. Verify new supported action paths for unfamiliar opportunities. |
+| 004 Opportunity discovery | 6, 7 | Research and scanner jobs exist. Persist demand, competition, costs, risk, scalability and capability evidence consistently. |
+| 005 Business creation catalog | 9, 11, 13, 24 | Reuse capabilities across the families below. Each advertised action requires its own acceptance evidence. |
+| 006 Venture Factory | 11, 24 | Workspace/staff/memory/ledger foundation. Complete specification, build, launch, customer delivery and operations. |
+| 007 Engineering intelligence | 9, 10 | Builder and generated assets exist. Isolated build/test/deploy/maintenance workspaces, version history and reviewed release promotion remain open. |
+| 008 Capability expansion | 10, 20 | Registry, missing requests and approved declarative APIs exist. Add isolated code-tool development and constrained browser workflows. |
+| 009 Specialist network | 9, 11, 24 | Tool specialists exist. Persist assignment, outputs, review, least privilege and recovery. |
+| 010 Marketing and acquisition | 12, 15 | Selected email/social/page/CRM actions exist. Verify consent, attribution, acquisition costs, retention and authorized optimization. |
+| 011 Ongoing business operations | 12 | Scheduler and mission foundation exist. Complete per-business recurring responsibilities, work queues and provider verification. |
+| 012 Financial intelligence | 17 | Provider sync and scoped ledgers exist. Complete fees, settlements, refunds, liabilities, cash and profitability. |
+| 013 Treasury and wallet | 16 | Planning only. Build simulated books and authorization architecture before a live bridge. |
+| 014 Reinvestment and scaling | 15, 16 | Recommendations and reviews exist. Add evidence-driven allocations, reservations, exposure limits and rollback. |
+| 015 Learning and improvement | 14 | Outcome jobs and lessons exist. Complete experiment provenance, sample size and measured next-decision proof. |
+| 016 Scheduling and availability | 12, 18, 27 | Persistent jobs, mission leases and scheduler exist. Verify capacity, restart, uncertainty and cancellation under load. |
+| 017 Humanlike communication | 21, 25 | Shared chat and voice simulator exist. Complete streaming, cross-device continuity and live voice acceptance. |
+| 018 Unreal | 23 | Shared protocol and placeholder exist. Verify adapter against actual project and assets. |
+| 019 Desktop/device intelligence | 21, 22 | Remote native shell and PWA exist. Scoped local actions, device registration and signed releases remain open. |
+| 020 Organization and Asset Vault | 24 | Existing business/stream/asset records remain authoritative. Add missing relationships and views during each workflow implementation. |
+| 021 Operating authority | 5, 18, 27 | Control/approval/credential policies exist. Complete provider/action budgets and every execution-surface acceptance case. |
+| 022 Execution evidence | 13, 18, 20, 26 | Journal and provider-linked finance exist. Attach verification criteria and provider receipts to every released capability. |
+| 023 Recovery | 18, 27 | Leases, saved results and reconciliation exist. Fix the review gaps and prove outage/restart behavior. |
+| 024 Production readiness | 3, 4, 5, 17, 19, 27 | Existing eight launch work packages remain mandatory. See blocker list and runbooks. |
+| 025 Lifecycle tests | 13, 26 | A–J matrix below includes multiple independent ventures and every business family. Provider acceptance remains open. |
+| 026 Original roadmap | 2, 28 | Historical 001–057 register, Helix loop and this crosswalk preserve all requirement identities. |
+| 027 Release strategy | 3, 28, 29 | One public opening of signup and billing after staging and acceptance. Maintain full-vision backlog through all seven phases. |
+| 028 Required outputs | 30 | These sixteen sections provide the requested reconciliation and implementation order. Continue authorized repository work after delivery. |
+
+Project Helix follows RESEARCH → UNDERSTAND → PLAN → EXECUTE → MEASURE → LEARN → IMPROVE → REPEAT. Retrieval and evidence persistence implement part of Research. Plans implement part of Understand/Plan. Allow-listed tools and missions implement part of Execute. Provider sync supplies part of Measure. Outcome jobs, lessons and reviews implement part of Learn/Improve. Persistent recurring operations and a measured second decision across business models are still required to verify the full loop.
+
+Catalog coverage remains open across e-commerce/retail, software/technology, digital products, affiliate/performance marketing, media/publishing, online services/agencies, and marketplaces/communities. Shopify or WordPress actions provide reusable components within those families. WooCommerce, sourcing, fulfillment, software licensing, courses, referral attribution, media licensing and community moderation each need their own supported workflow and evidence. A new business type can use the registry without introducing a separate execution engine.
+
+### 3. Exact integration sequence
+
+GitHub on November 30 confirms eleven open dependent PRs. The original nine-PR sequence remains [#33](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/33) → [#34](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/34) → [#35](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/35) → [#36](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/36) → [#37](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/37) → [#38](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/38) → [#39](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/39) → [#40](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/40) → [#41](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/41). Follow with [#42](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/42) and [#43](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/43). The current candidate already contains their code through branch ancestry. Merging and deployment require the corresponding authorization. Compare the deployed Replit tree and database before applying the integrated release.
+
+### 4. Critical launch blockers
+
+1. Restore valid HTTPS for apex and www, verify canonical redirects, deep links and WSS from external clients.
+2. Reconcile private Replit code, release SHA, environment, migrations, worker topology, production schema and retained data.
+3. Verify provider receipts, retry and reconciliation behavior across worker restarts, mission capacity under load, and server-side policy on the exact deployed candidate.
+4. Exercise Stripe test checkout, renewal failure, refund, dispute and creator payout, with duplicate/out-of-order events, settled fees/currencies and entitlement checks. Reconcile legacy payments without references.
+5. Complete provider-backed business lifecycles, continuing operations and a measured second strategy decision in the acceptance matrix.
+6. Verify owner-controlled credential rotation, repository visibility and existing-account/session lifecycle. Validate dependency audit findings on the exact lockfile.
+7. Verify backup/restore/rollback, monitoring and alert receipt, rate/AI limits, load, browsers, mobile accessibility and advertised voice on the deployed candidate.
+
+`PUBLIC_ROLLOUT_OPEN` keeps production registration and new checkout closed by default. Verified acceptance testers and administrators can test before the single public rollout. Record each blocker with its evidence before the owner opens registration and billing together.
+
+### 5. Research consolidation design
+
+Keep `search-providers/` as the common retrieval boundary and `research-engine/` as the structured synthesis layer. Use the existing credit check before retrieval. Preserve query purpose, source URL, provider, retrieval timestamp and confidence with the resulting plan or research record. Distinguish factual source statements, model estimates and insufficient evidence. Empty retrieval fails explicitly. A response with findings and zero links must disclose that source verification is unavailable. Fallback only uses configured providers. Extend open-ended discovery through research queries and capability assessment without restricting it to the business-type seed catalog. Add provider adapters through this boundary when their API, terms and credentials are available.
+
+### 6. Reusable business execution architecture
+
+Route goal → evidence → plan → business/type/streams → capability checks → approved mission → existing tool dispatcher → journal → provider → result/asset/ledger → review. Reuse `income-missions`, `venture-factory`, `empire`, `ash-agent`, `ash-control`, `capabilities`, `custom-integrations`, `launch` and `revenue`. Offer, product, website, pricing, checkout, acquisition, delivery, support, measurement and improvement are capability compositions. Add typed inputs, outputs, authority kind, resource estimate, provider verification and version to existing action contracts. Keep business ownership, scope and current permissions enforced at execution time. Store an asset once and reference it from every relevant view.
+
+### 7. Persistent mission architecture and immediate design
+
+Keep PostgreSQL mission steps, leases, logs and approval IDs. Durable action intent is written before an external call. A successful result replays on retry. An uncertain result blocks execution until the owner reconciles the destination. Current completion requires tool evidence or confirmation of an explicit owner request. The candidate addresses five observed gaps using those same structures.
+
+- Bound mission admission across polls and acquire long-lived advisory locks through a separate bounded connection pool so model calls cannot occupy the application database pool.
+- Persist each owner-only request on its exact pending step. On Resume, an explicit confirmation carries the request timestamp and a completion note. A stale request or a general note leaves it open.
+- Retain a `retry_required` action after the owner confirms no side effect occurred. Keep its canonical key and tool identity so unrelated saved successes cannot complete the step. Include retry obligations in the model context and require that action to succeed. Recheck current authority on its next attempt.
+- Load active video credentials separately from connector IDs so readiness agrees with the existing media execution path.
+- Propagate an explicit preflight marker for custom-integration validation failures before transport. Keep uncertain network/provider errors in reconciliation.
+
+These are additive JSON step fields, compatible with existing missions. The API continues to return mission state through existing owner-scoped routes. Regression tests must cover old records, pause/resume, owner isolation, retry obligations, concurrent missions, expired credentials, missing parameters and uncertain transport outcomes.
+
+### 8. Dynamic capability expansion architecture
+
+Use the existing capability catalog and missing-capability requests as the discovery queue. Inspect installed tools, research official APIs, define a scoped declarative action, run a real read-only sandbox test, obtain owner approval and register its version. Browser workflows require a supported bounded adapter and session revocation. New executable code requires an isolated workspace, limited credentials/resources, tests, code review and an approved release. Persist test evidence and compatible tool version before activation. An approved API definition establishes permission to call declared actions. Each external action still requires its own operational verification.
+
+### 9. Venture Factory completion plan
+
+Extend the current workspace/staff/memory/ledger transaction through opportunity evidence, demand validation, competitor analysis, financial feasibility, product specification, specialist assignments, build/test, branding, payment configuration, authorized launch, acquisition, delivery and ongoing work. Associate outputs with existing asset IDs and originating mission/action IDs. Verify every transition and leave failed/blocked stages visibly incomplete. Complete one provider-backed family at a time while preserving the acceptance obligations for every requested family.
+
+### 10. Recurring business operations plan
+
+Reuse the durable job worker and mission runner. Add per-business operating policies, cadence/event triggers, action responsibilities, budgets, lease/retry state and next-review time. Scheduled work must recheck account status, business scope, provider connection and ASH Control. Avoid overlapping duplicate operations and carry uncertain effects into reconciliation. SaaS needs uptime, bug/subscription/support workflows. Commerce needs inventory, suppliers, orders, fulfillment and returns. Publishing needs content/subscriber/sponsorship operations. Services need consent-aware lead qualification, delivery, invoicing and retention. Affiliate businesses need link health, attribution and verified commission sync. Each family must pass logout/restart/recovery tests with its provider.
+
+### 11. Learning and scaling architecture
+
+Extend existing recommendations, measured outcomes, lessons and strategy reviews with hypothesis, baseline, measurement window, action IDs, cost, sample size, observed result, confidence, outcome, lesson references and next decision. Use verified, currency-aware financial inputs. Retire repeated failures and retain insufficient-evidence outcomes explicitly. Scope private learning to the owner and business. Version workflow/prompt/tool/decision-policy changes through reviewed releases with rollback. Growth actions consume measurable margin, retention, acquisition cost, capacity and available capital. Reserve approved resources before spending and reconcile actual costs afterward. Test a changed next decision using a known measured outcome.
+
+### 12. Independent economy and treasury development plan
+
+Planning is provider-independent and retains ASH Opportunity Scanner, Independent Revenue Engine, Venture Factory, Treasury, Cryptocurrency Wallet, Economic Memory, Capital Allocation, Reinvestment, Self-Sustainability, Financial Accounting, Risk Management and Capital Deployment Bridge as explicit requirements.
+
+Reuse business and action components with a separate economic-owner scope, separate books and explicit operator permissions. Proposed ledger accounts represent cash, pending settlements, liabilities, fees, expenses, revenue and capital by currency. Immutable journal entries need balanced postings, source references and unique idempotency keys. Simulated wallet adapters implement balance, reserve, commit, release and reconciliation. Allocations record hypothesis, available settled funds, exposure, spending limits, approvals and actual outcomes. The self-sustainability view compares eligible realized income against operating costs. Economic memory links those decisions to outcomes. The bridge selects only a configured provider and revalidates permissions, reservations and emergency stop before execution.
+
+Implement and test simulated books and controls after the current user-finance foundation is reconciled. Live custody, keys, transfers and withdrawals remain dependent on explicit legal ownership, custody, provider, compliance and withdrawal-authority decisions. This section defines planned architecture. No treasury implementation or financial-transaction capability is established by this document.
+
+### 13. Cross-device and Unreal status
+
+Use the same authenticated conversation and business/mission sources in every client. Preserve opt-in microphone behavior and stop audio on sign-out. Persist conversation selection and authorized memory for cross-device reconnection. Build and test the Expo application on supported devices and exercise real WSS and voice providers. The Tauri wrapper needs signed releases plus a registered-device companion for scoped files/apps, logs, emergency stop and revocation before device actions are advertised.
+
+Unreal acceptance requires the project repository/export, Unreal version and target platform, character mesh/rig/materials, animation blueprint and state interface, facial blendshape/viseme mapping, audio synchronization expectations, and the selected Pixel Streaming or native rendering transport. Bind those to the ASH Live authentication/events and existing command-center snapshot. Verify listening, thinking, speaking, working, transcript, expressions, lip sync, movement, reconnect and mission status against the same conversation.
+
+### 14. Exact owner actions and external integrations
+
+The owner supplies private Replit access or a deployed code/config export and protected database copy, domain controls or makes the TLS/DNS changes, and authorizes the eventual merge/deployment. The owner verifies repository visibility and rotates exposed bootstrap/admin/OpenRouter credentials through secret storage. Stage encryption-key changes with credential migration. Supply separate test credentials/consent for enabled search, AI, email, speech, publishing, commerce, domain, payment and deployment providers. Complete provider identity, bank and Stripe Connect requirements. Supply signing accounts and actual Unreal assets/project. Decide legal ownership/custody/withdrawal controls before a live economic bridge. These dependencies do not prevent repository fixes, simulated financial architecture or isolated tests.
+
+### 15. Complete acceptance matrix and evidence protocol
+
+The Phase 7 A–J matrix above remains mandatory. It includes digital products, commerce, SaaS, newsletters/memberships, services/leads, affiliate, unfamiliar business, persistence, learning, finance and authority/isolation. Add a multiple-venture run proving separate credentials, budgets, assets, customer records, ledgers and missions. Verify each revoked/disconnected/paused/emergency-stopped path prevents subsequent actions. Exercise resource exhaustion and database/provider failure while other missions remain active.
+
+Record exact candidate SHA, environment, provider/test mode, authorization scope, action and receipt IDs, asset/transaction references, observed outcomes and recovery evidence. Automated mocked-provider tests verify code behavior in their named scope. Actual sandbox/provider receipts are required for integration acceptance. Deployed readiness also requires signup/verification/reset/logout, credit billing/limits, webhook delivery, migrations, backup/restore/rollback, worker health, alerts, HTTPS/redirects/deep links/WSS, browser/device/accessibility and advertised voice checks. The matrix remains open until each item has evidence or a visible dependency.
+
+### 16. Dependency-ordered implementation and milestone tracking
+
+| Order | Repository changes | Verification and completion condition |
+|---|---|---|
+| 1 | Repair mission admission/locks, owner confirmations, retry obligations, video readiness and integration preflight. | Regression tests, full backend suite, typecheck, builds and review. |
+| 2 | Rehearse migrations, baseline/data backfills, backup/restore and Node 20 compatibility on this candidate. | Fresh and existing-data checks, exact table counts after restore, startup and readyz. |
+| 3 | Extend existing action contracts and plan milestones with dependencies, resources and provider verification evidence. | Owner approval/revocation, uncertain action recovery and one complete reusable action chain. |
+| 4 | Complete Venture Factory outputs and recurring operating policies through existing assets, jobs and missions. | Provider-backed family scenarios and multiple-venture isolation after logout/restart. |
+| 5 | Complete fees, settlements, refunds, currency/stream attribution, payouts and financial freshness. | Provider test-mode reconciliation including duplicates and out-of-order history. |
+| 6 | Complete experiment records and authorized growth/reservations using measured data. | Known baseline → action → observed outcome → changed decision and rollback. |
+| 7 | Implement independent simulated books, wallet/reservations, allocation and economic memory. | Balanced currency-aware postings, replay/overdraft/isolation/stop tests. Owner decisions precede live bridge. |
+| 8 | Complete desktop/mobile/voice/Unreal adapters using the existing shared ASH context. | Signed installer and device/provider/project acceptance for each supported surface. |
+| 9 | Reconcile Replit and run the full deployed release matrix. | Exact SHA, provider receipts, recovery/load/security evidence and truthful advertised coverage before single public opening. |
+
+Database changes should extend current schemas with typed milestone/operation/experiment and evidence relationships. Keep provider records immutable or versioned with idempotency constraints. Backend changes belong in the existing service boundaries. Frontend views should read the authoritative business/asset/mission/capability records. Worker changes reuse durable jobs and bounded mission concurrency. Each work package reports changed files, commands, observed results and remaining dependencies in its PR and completion report.
+
+Public launch readiness requires the deployed acceptance conditions above. Full ASH vision completion additionally requires every historical build, expansion item, business family, independent economic component and supported device to meet its own operational evidence requirements. A full-vision percentage needs a defined, weighted capability inventory and verified evidence before it can be recalculated.
 
 ## Historical implementation plan
 

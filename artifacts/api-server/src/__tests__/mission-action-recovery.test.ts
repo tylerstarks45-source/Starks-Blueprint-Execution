@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
+const model = vi.hoisted(() => vi.fn());
+vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, ashMissionsTable, usersTable } from "@workspace/db";
 import app from "../app";
@@ -95,4 +97,51 @@ it("blocks reconciliation while the inbox request still owns the approval", asyn
     expect((await resolve()).status).toBe(409);
   });
   expect((await resolve()).status).toBe(200);
+});
+
+it("keeps a safe retry as unfinished work even when a prior draft succeeded", async () => {
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId, goal: "Save and publish the offer", status: "running", steps: [{ title: "Save and publish", status: "pending" }],
+  }).returning();
+  const missionId = mission!.id;
+  await runMissionAction(userId, missionId, 0, "register_asset", { name: "Draft" }, async () => ({ id: 1 }));
+  const input = { title: "Offer", privateDelivery: "private-retry-fixture" };
+  const provider = vi.fn().mockRejectedValueOnce(new Error("Lost response")).mockResolvedValue({ published: true });
+  const failed = await runMissionAction(userId, missionId, 0, "launch", input, provider) as { actionKey: string };
+  await db.update(ashMissionsTable).set({ status: "waiting_owner", leaseUntil: null }).where(eq(ashMissionsTable.id, missionId));
+  const resolved = await request(app).post(`/api/missions/${missionId}/actions/${failed.actionKey}/resolve`)
+    .set(auth(userId)).send({ resolution: "retry", note: "The provider confirms publication never happened" });
+  expect(resolved.status).toBe(200);
+  expect(resolved.body.steps[0].actions[1]).toMatchObject({ status: "retry_required" });
+  expect(resolved.body.steps[0].actions[1]).not.toHaveProperty("input");
+  for (const path of ["/api/missions", `/api/missions/${missionId}`, `/api/missions/${missionId}/dashboard`]) {
+    const response = await request(app).get(path).set(auth(userId));
+    expect(response.status).toBe(200);
+    expect(JSON.stringify(response.body)).not.toContain("private-retry-fixture");
+  }
+  await ownerMissionAction(userId, missionId, "resume");
+  const due = async () => {
+    await db.update(ashMissionsTable).set({ nextRunAt: new Date(0), leaseUntil: null }).where(eq(ashMissionsTable.id, missionId));
+    const claimed = (await claimDueMissions(100)).find(m => m.id === missionId)!;
+    await runMissionOnce(claimed);
+    const [saved] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, missionId));
+    return saved!;
+  };
+  model.mockResolvedValueOnce({ content: "The draft is saved.", model: "test", promptTokens: 0, completionTokens: 0, totalTokens: 0 });
+  const unfinished = await due();
+  expect(unfinished.steps[0]?.status).toBe("pending");
+  expect(unfinished.failureCount).toBe(1);
+  expect(model.mock.calls[0]?.[0].messages[0].content).toContain("private-retry-fixture");
+  expect(provider).toHaveBeenCalledTimes(1);
+  expect(await runMissionAction(userId, missionId, 0, "launch", { ...input, title: "Changed offer" }, provider))
+    .toMatchObject({ error: expect.stringContaining("exact outstanding action") });
+  expect(provider).toHaveBeenCalledTimes(1);
+
+  // Recovered workers retain the original action identity and execute it once.
+  expect(await runMissionAction(userId, missionId, 0, "launch", input, provider)).toEqual({ published: true });
+  model.mockResolvedValueOnce({ content: "The draft is saved and the offer is published.", model: "test", promptTokens: 0, completionTokens: 0, totalTokens: 0 });
+  expect((await due()).status).toBe("completed");
+  expect(provider).toHaveBeenCalledTimes(2);
+  expect(await runMissionAction(userId, missionId, 0, "launch", input, provider)).toMatchObject({ error: expect.any(String) });
+  expect(provider).toHaveBeenCalledTimes(2);
 });

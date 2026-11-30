@@ -50,11 +50,20 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     }
     if (pending) return { value: uncertain(pending.key) };
     const previous = step.actions?.find(a => a.key === key);
-    if (previous) return { value: JSON.parse(previous.result ?? "null") as unknown };
-    if ((step.actions?.length ?? 0) >= 40) return { value: { error: "This step reached its action limit. Split the remaining work into another step." } };
-    step.actions = [...(step.actions ?? []), { key, tool, status: "started", ...(approvalId != null ? { approvalId } : {}) }];
+    if (previous?.status === "succeeded") return { value: JSON.parse(previous.result ?? "null") as unknown };
+    if (!previous && step.actions?.some(a => a.status === "retry_required")) {
+      return { value: { error: "Retry the exact outstanding action before starting another action on this step." } };
+    }
+    if (previous) {
+      previous.status = "started";
+      previous.input = args;
+      previous.approvalId = approvalId;
+    } else {
+      if ((step.actions?.length ?? 0) >= 40) return { value: { error: "This step reached its action limit. Split the remaining work into another step." } };
+      step.actions = [...(step.actions ?? []), { key, tool, input: args, status: "started", ...(approvalId != null ? { approvalId } : {}) }];
+    }
     await tx.update(ashMissionsTable).set({ steps: m.steps, updatedAt: new Date() }).where(eq(ashMissionsTable.id, missionId));
-    return { stepIndex: pendingIndex };
+    return { stepIndex: pendingIndex, retry: previous != null };
   });
   if ("value" in claim) return claim.value;
   try {
@@ -62,13 +71,16 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     if (value && typeof value === "object" && "error" in value && value.error) {
       // Internal validation and launch preflight can reject before any side effect.
       const rejectedBeforeAction = ["create_business", "add_income_stream", "register_asset"].includes(tool)
-        || (tool === "launch" && "actionAttempted" in value && value.actionAttempted === false);
+        || (["launch", "run_integration_action"].includes(tool) && "actionAttempted" in value && value.actionAttempted === false);
       if (!rejectedBeforeAction) return uncertain(key);
       await db.transaction(async tx => {
         const [m] = await tx.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, missionId)).for("update");
         if (!m) return;
         const step = m.steps[claim.stepIndex];
-        if (step) step.actions = step.actions?.filter(a => a.key !== key);
+        if (step && claim.retry) {
+          const action = step.actions?.find(a => a.key === key);
+          if (action) action.status = "retry_required";
+        } else if (step) step.actions = step.actions?.filter(a => a.key !== key);
         await tx.update(ashMissionsTable).set({ steps: m.steps }).where(eq(ashMissionsTable.id, missionId));
       });
       return value;
@@ -100,7 +112,7 @@ export async function resolveMissionAction(userId: number, missionId: number, ke
     if (!["paused", "waiting_owner", "failed"].includes(m.status) || (m.leaseUntil && m.leaseUntil > new Date())) {
       return { error: "Wait for the mission to stop before reconciling an action.", status: 409 } as const;
     }
-    const step = m.steps.find(s => s.actions?.some(a => a.key === key && a.status === "started"));
+    const step = m.steps.find(s => s.actions?.some(a => a.key === key && a.status !== "succeeded"));
     const action = step?.actions?.find(a => a.key === key);
     if (!step || !action) return { error: "Uncertain action not found", status: 404 } as const;
     // The runner can outlive its lease, and an inbox approval runs outside the lease.
@@ -117,10 +129,14 @@ export async function resolveMissionAction(userId: number, missionId: number, ke
       action.result = JSON.stringify({ ownerConfirmed: true, note });
       step.notes = [...(step.notes ?? []), `Owner confirmed ${action.tool} completed. ${note}`];
     } else {
-      step.actions = step.actions!.filter(a => a.key !== key);
+      action.status = "retry_required";
     }
     const [mission] = await tx.update(ashMissionsTable).set({
       steps: m.steps, updatedAt: new Date(),
+      waitingFor: m.steps.some(s => s.actions?.some(a => a.status === "started"))
+        ? "Other uncertain actions still need reconciliation."
+        : resolution === "retry" ? "Action confirmed safe to retry. Resume to continue the unfinished work."
+          : "Action confirmed completed. Resume to continue the mission.",
       log: withLog(m.log, logEntry("owner", `Owner reconciled ${action.tool} (${key.slice(0, 12)}): ${resolution}. ${note}`)),
     }).where(eq(ashMissionsTable.id, missionId)).returning();
     return { mission: mission! };

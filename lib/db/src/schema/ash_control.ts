@@ -53,7 +53,20 @@ export interface MissionStep {
   /** What already happened in this step (approved/rejected actions), so ASH doesn't redo it. */
   notes?: string[];
   /** Durable tool outcomes. A started action needs reconciliation after an interrupted request. */
-  actions?: Array<{ key: string; tool: string; status: "started" | "succeeded"; result?: string; approvalId?: number }>;
+  actions?: Array<{
+    key: string;
+    tool: string;
+    status: "started" | "succeeded" | "retry_required";
+    result?: string;
+    approvalId?: number;
+    /** Server-side retry input, omitted from public mission views. */
+    input?: Record<string, unknown>;
+  }>;
+  ownerAction?: {
+    request: string;
+    requestedAt: string;
+    confirmation?: { note: string; at: string };
+  };
 }
 
 export interface MissionLogEntry {

@@ -15,7 +15,8 @@ const STATUS_TEXT = { waiting_approval: 'Waiting for approval', waiting_owner: '
 function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) {
   const [showLog, setShowLog] = useState(false);
   const done = m.steps.filter((s) => s.status === 'done').length;
-  const uncertain = m.steps.flatMap(step => (step.actions ?? []).filter(action => action.status === 'started'));
+  const unfinishedActions = m.steps.flatMap(step => (step.actions ?? []).filter(action => action.status !== 'succeeded'));
+  const uncertain = unfinishedActions.filter(action => action.status === 'started');
   const can = (a) => ({ pause: ['planning', 'running', 'waiting_approval', 'waiting_owner'], resume: ['paused', 'waiting_owner', 'failed'], cancel: ['planning', 'running', 'waiting_approval', 'waiting_owner', 'paused', 'failed'] })[a].includes(m.status);
   return (
     <li className="rounded-xl border border-white/10 p-4 space-y-3">
@@ -28,14 +29,14 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
       </div>
       {m.planId != null && <MissionDashboard missionId={m.id} refreshKey={`${m.updatedAt}`} onChanged={onChanged} />}
       {m.waitingFor && <p className="text-xs text-amber-200/90 bg-amber-400/5 border border-amber-400/20 rounded-lg px-3 py-2">{m.waitingFor}{m.status === 'waiting_approval' && <> · <Link to="/approvals" className="underline">Open Approvals</Link></>}</p>}
-      {uncertain.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
+      {unfinishedActions.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
         <div className="space-y-2 text-xs text-amber-100">
           <p>Check the destination service for each action before choosing its outcome.</p>
-          {uncertain.map(action => (
+          {unfinishedActions.map(action => (
             <div key={action.key} className="flex flex-wrap items-center gap-2">
-              <span>{label(action.tool)} · {action.key.slice(0, 12)}</span>
+              <span>{label(action.tool)} · {action.key.slice(0, 12)}{action.status === 'retry_required' && ' · Waiting to retry'}</span>
               <button type="button" className={btn} disabled={busy} onClick={() => onResolve(m, action, 'done')}>Confirm completed</button>
-              <button type="button" className={btn} disabled={busy} onClick={() => onResolve(m, action, 'retry')}>Confirm safe to retry</button>
+              {action.status === 'started' && <button type="button" className={btn} disabled={busy} onClick={() => onResolve(m, action, 'retry')}>Confirm safe to retry</button>}
             </div>
           ))}
         </div>
@@ -97,11 +98,20 @@ export default function MissionsPage() {
     } catch (err) { toast.error(err.message); } finally { setCreating(false); }
   };
   const act = async (m, action) => {
-    let note;
+    let data;
     if (action === 'cancel' && !window.confirm('Cancel this mission? ASH stops working on it.')) return;
-    if (action === 'resume' && m.status === 'waiting_owner') note = window.prompt('Anything ASH should know? (optional)') ?? undefined;
+    const ownerRequest = m.steps.find(step => step.status === 'pending')?.ownerAction;
+    if (action === 'resume' && ownerRequest && !ownerRequest.confirmation) {
+      const note = window.prompt(`Confirm what you completed for ASH.\n${ownerRequest.request}`);
+      if (!note?.trim()) return;
+      data = { note: note.trim(), confirmRequestedAt: ownerRequest.requestedAt };
+    } else if (action === 'resume' && m.status === 'waiting_owner') {
+      const note = window.prompt('Anything ASH should know? (optional)');
+      if (note === null) return;
+      data = { note };
+    }
     setBusy(m.id);
-    try { await controlApi.missionAction(m.id, action, note); missions.reload(); notifyEmpireChanged(); } catch (err) { toast.error(err.message); } finally { setBusy(null); }
+    try { await controlApi.missionAction(m.id, action, data); missions.reload(); notifyEmpireChanged(); } catch (err) { toast.error(err.message); missions.reload(); } finally { setBusy(null); }
   };
   const rows = missions.data ?? [];
   const resolve = async (m, action, resolution) => {

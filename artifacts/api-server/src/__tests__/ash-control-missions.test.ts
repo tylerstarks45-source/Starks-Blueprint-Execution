@@ -227,10 +227,20 @@ describe("missions", () => {
     expect(m.waitingFor).toContain("Stripe");
 
     expect((await request(app).post(`/api/missions/${id}/pause`).set(as(ownerId))).body.status).toBe("paused");
-    const resumed = await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId)).send({ note: "Done, Stripe is connected" });
+    expect((await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId))).status).toBe(409);
+    const resume = (data: Record<string, unknown>) => request(app).post(`/api/missions/${id}/resume`).set(as(ownerId)).send(data);
+    expect((await resume({ note: "Any updates?" })).status).toBe(409);
+    expect((await resume({ note: "Completed", confirmRequestedAt: "stale-request" })).status).toBe(409);
+    const resumed = await resume({ note: "Done, Stripe is connected", confirmRequestedAt: m.steps[0]!.ownerAction!.requestedAt });
     expect(resumed.body.status).toBe("running");
     expect(resumed.body.log.some((e: { message: string }) => e.message.includes("Stripe is connected"))).toBe(true);
     expect((await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId))).status).toBe(409);
+    expect(resumed.body.steps[0].ownerAction.confirmation.note).toBe("Done, Stripe is connected");
+    mockComplete.mockResolvedValueOnce(reply("Recorded your confirmation that Stripe is connected."));
+    m = await runDue(id);
+    expect(m.status).toBe("completed");
+    expect(m.steps[0]?.status).toBe("done");
+    expect(mockComplete.mock.calls.at(-1)?.[0].messages[0].content).toContain("Done, Stripe is connected");
   });
 
   it("does not let a paused mission be overwritten by an in-flight step", async () => {

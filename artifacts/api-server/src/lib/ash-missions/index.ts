@@ -16,6 +16,17 @@ export const logEntry = (kind: MissionLogEntry["kind"], message: string): Missio
 export const withLog = (log: MissionLogEntry[] | null | undefined, ...entries: MissionLogEntry[]) =>
   [...(log ?? []), ...entries].slice(-MAX_LOG);
 
+/** Retry inputs belong to the worker, not the mission API or dashboard. */
+export function missionView(mission: AshMission): AshMission {
+  return {
+    ...mission,
+    steps: mission.steps.map(step => ({
+      ...step,
+      actions: step.actions?.map(({ input: _input, ...action }) => action),
+    })),
+  };
+}
+
 export async function createMission(userId: number, input: { goal: string; businessId?: number | null }):
   Promise<{ mission: AshMission } | { error: string }> {
   const goal = input.goal.trim().slice(0, MAX_GOAL_CHARS);
@@ -52,7 +63,7 @@ const FROM: Record<OwnerMissionAction, string[]> = {
   cancel: ["planning", "running", "waiting_approval", "waiting_owner", "paused", "failed"],
 };
 
-export async function ownerMissionAction(userId: number, id: number, action: OwnerMissionAction, note?: string):
+export async function ownerMissionAction(userId: number, id: number, action: OwnerMissionAction, note?: string, confirmRequestedAt?: string):
   Promise<{ mission: AshMission } | { error: string; status: number }> {
   // Same row lock as onApprovalResolved, so a decision landing mid-resume is never missed.
   return db.transaction(async (tx) => {
@@ -68,6 +79,16 @@ export async function ownerMissionAction(userId: number, id: number, action: Own
     if (action === "resume") {
       if (m.steps.some(s => s.actions?.some(a => a.status === "started"))) {
         return { error: "Reconcile the uncertain action before resuming this mission.", status: 409 };
+      }
+      const ownerStep = m.steps.find(step => step.status === "pending");
+      if (ownerStep?.ownerAction && !ownerStep.ownerAction.confirmation) {
+        if (confirmRequestedAt !== ownerStep.ownerAction.requestedAt || !note?.trim()) {
+          return { error: "Confirm completion of the current owner request before resuming.", status: 409 };
+        }
+        ownerStep.ownerAction.confirmation = { note: note.trim().slice(0, 1000), at: new Date().toISOString() };
+        patch.steps = m.steps;
+      } else if (confirmRequestedAt != null) {
+        return { error: "The owner request changed. Refresh the mission before resuming.", status: 409 };
       }
       // Actions still waiting in the inbox keep the mission waiting; the step must not run again without the owner's decision.
       const pending = await tx.select({ id: pendingApprovalsTable.id }).from(pendingApprovalsTable)

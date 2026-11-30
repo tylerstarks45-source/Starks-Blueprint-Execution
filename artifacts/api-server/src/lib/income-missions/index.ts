@@ -15,7 +15,7 @@ import { buildLearnedPatternsNote } from "../ash-brain";
 import { listBusinessTypes, slugifyKey, BUILTIN_BUSINESS_TYPES, STREAM_TYPES } from "../empire/business-types";
 import { createEmpireBusiness } from "../empire/actions";
 import { getEmpireOverview } from "../empire/overview";
-import { logEntry } from "../ash-missions";
+import { logEntry, missionView } from "../ash-missions";
 import { ownedBusinessIds } from "../empire/assets";
 import { logger } from "../logger";
 import { ensureVenture, listTeam, getBusinessCosts } from "../ventures";
@@ -300,7 +300,7 @@ export async function getMissionDashboard(userId: number, missionId: number) {
   const expenses = Number(spend[0]?.last30 ?? 0);
   const target = plan?.objective.targetMonthlyRevenueCents ?? null;
   return {
-    mission: m,
+    mission: missionView(m),
     plan,
     business: biz,
     assets,

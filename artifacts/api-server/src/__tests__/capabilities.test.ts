@@ -117,4 +117,20 @@ describe("capability registry", () => {
     expect((await request(app).get(`/api/missions/${a.body.missionId}/dashboard`).set(as(ownerId))).body.blockers).not.toContain("Connect: Take payments");
     expect(caps.body.requests.map((r: { capability: string }) => r.capability).sort()).toEqual(["email_marketing", "podcast_hosting"]);
   });
+
+  it("matches video readiness to active media keys and removes readiness when keys expire or disconnect", async () => {
+    for (const key of ["HEYGEN_API_KEY", "RUNWAY_API_KEY"]) {
+      const [credential] = await db.insert(userCredentialsTable).values({
+        userId: ownerId, credentialKey: key, encryptedValue: encrypt("video_fixture"), status: "connected",
+      }).returning();
+      const video = async () => (await request(app).get("/api/capabilities").set(as(ownerId)))
+        .body.capabilities.find((capability: { key: string }) => capability.key === "video");
+      expect(await video()).toMatchObject({ status: "ready", execution: "builder" });
+      await db.update(userCredentialsTable).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(userCredentialsTable.id, credential!.id));
+      expect(await video()).toMatchObject({ status: "connect" });
+      await db.update(userCredentialsTable).set({ expiresAt: null, status: "disconnected" }).where(eq(userCredentialsTable.id, credential!.id));
+      expect(await video()).toMatchObject({ status: "connect" });
+      await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, credential!.id));
+    }
+  });
 });

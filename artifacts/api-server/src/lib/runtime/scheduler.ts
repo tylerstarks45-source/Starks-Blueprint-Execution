@@ -3,7 +3,8 @@ import { eq, and, lte, sql, gt } from "drizzle-orm";
 import { logger } from "../logger";
 import { runIfLockAcquired, SCHEDULER_LOCK_KEY } from "./single-runner";
 import { getConnector } from "../connectors/registry";
-import { decrypt } from "../crypto";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { decide } from "../ash-control/policy";
 import { complete } from "../openrouter";
 import { sendWeeklyDigestEmail } from "../email";
 import { sendPushNotification } from "../push";
@@ -92,23 +93,15 @@ function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<str
   return _computeNextRunAt(scheduleType, scheduleConfig, new Date());
 }
 
-// Load decrypted credentials for a user
-async function loadUserCredentials(userId: number): Promise<Record<string, string>> {
-  const rows = await pool.query(
-    `SELECT credential_key, encrypted_value FROM user_credentials WHERE user_id = $1`,
-    [userId],
-  );
-  const creds: Record<string, string> = {};
-  for (const row of rows.rows as { credential_key: string; encrypted_value: string | null }[]) {
-    if (row.encrypted_value) {
-      try {
-        creds[row.credential_key] = await decrypt(row.encrypted_value);
-      } catch {
-        // Skip malformed entries
-      }
-    }
-  }
-  return creds;
+// Resolve current ownership and authority again when a scheduled action actually runs.
+async function scheduledScope(userId: number, systemInstanceId: number | null, kind: "publish" | "connect_service") {
+  const [owner] = await db.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId));
+  if (!owner || !owner.active) throw new Error("The scheduled action's account is unavailable or suspended.");
+  const scope = await connectorScope(userId, systemInstanceId);
+  if (!scope || !scope.businessActive) throw new Error("The scheduled action's system or business is unavailable or paused.");
+  const control = await decide({ userId, businessId: scope.businessId, kind, interactive: false });
+  if (control.decision !== "allow") throw new Error(`Scheduled action held by ASH Control. ${control.reason}. Review your controls before retrying.`);
+  return scope;
 }
 
 // Execute a single scheduled task
@@ -124,11 +117,17 @@ async function executeTask(task: typeof scheduledTasksTable.$inferSelect): Promi
       return { ok: false, output: "Missing connectorId or action in actionParams" };
     }
 
-    const creds = await loadUserCredentials(task.userId);
+    const scope = await scheduledScope(task.userId, task.systemInstanceId, "connect_service");
+    const creds = await loadConnectorCredentials(scope);
     const connector = getConnector(connectorId, creds);
     if (!connector) {
       return { ok: false, output: `Unknown connector: ${connectorId}` };
     }
+    const metadata = connector.describe();
+    if (!metadata.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
+      return { ok: false, output: "This service action is unavailable for automated execution." };
+    }
+    if (!connector.validateCredentials()) return { ok: false, output: `${connector.displayName} is missing active credentials. Check Connections.` };
 
     const result = await connector.execute(action, params);
     if (result.ok) {
@@ -157,7 +156,8 @@ async function executeTask(task: typeof scheduledTasksTable.$inferSelect): Promi
     if (!channel) return { ok: false, output: "publish action requires actionParams.channel" };
     if (!content) return { ok: false, output: "publish action requires actionParams.content" };
 
-    const creds = await loadUserCredentials(task.userId);
+    const scope = await scheduledScope(task.userId, task.systemInstanceId, "publish");
+    const creds = await loadConnectorCredentials(scope);
     const result = await publish(channel, creds, { channel, contentType, title, content, imageUrl, listId, siteUrl, videoId, tags, categoryId });
 
     // Reconcile: find the pre-created scheduled record (if any) that was inserted
@@ -816,7 +816,8 @@ async function processDuePosts(): Promise<void> {
 
   for (const row of claimed.rows) {
     try {
-      const creds = await loadUserCredentials(row.user_id);
+      const scope = await scheduledScope(row.user_id, row.system_instance_id, "publish");
+      const creds = await loadConnectorCredentials(scope);
       const mediaUrls = Array.isArray(row.media_urls) ? row.media_urls : [];
       // Route the outbound link through the click-tracking redirect so
       // clicks are counted before landing on the destination page.
@@ -1278,4 +1279,4 @@ export function stopScheduler(): Promise<void> {
   return inFlight;
 }
 
-export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState };
+export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask };

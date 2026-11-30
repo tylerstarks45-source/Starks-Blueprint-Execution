@@ -1,13 +1,12 @@
 import { claimNextJob, completeJob, failJob, upsertConnectorStatus, resetOrphanedJobs } from "./jobs";
 import { getConnector } from "../connectors/registry";
 import {
-  db, pool, systemInstancesTable, userCredentialsTable, systemActivityEventsTable, usersTable,
+  db, pool, systemInstancesTable, systemActivityEventsTable, usersTable,
   businessesTable, businessHealthScoresTable, businessRecommendationsTable, toolsTable, toolCategoriesTable,
   generatedFilesTable,
   type RecommendationCategory,
 } from "@workspace/db";
 import { eq, and, inArray } from "drizzle-orm";
-import { decrypt } from "../crypto";
 import { logger } from "../logger";
 import { complete } from "../openrouter";
 import { OutOfCreditsError } from "../credits";
@@ -149,23 +148,8 @@ export async function loadCredentials(systemInstanceId: number): Promise<Record<
     logger.warn({ err, systemInstanceId }, "Proactive credential refresh check failed");
   }
 
-  const rows = await db
-    .select()
-    .from(userCredentialsTable)
-    .where(eq(userCredentialsTable.userId, instance.userId));
-
-  const creds: Record<string, string> = {};
-  for (const row of rows) {
-    if (row.encryptedValue) {
-      try {
-        creds[row.credentialKey] = await decrypt(row.encryptedValue);
-      } catch (err) {
-        // M-08 fix: log decryption failures so they are visible in ops, not silently swallowed
-        logger.warn({ err, credentialKey: row.credentialKey }, "Credential decryption failed — skipping entry");
-      }
-    }
-  }
-  return creds;
+  const scope = await connectorScope(instance.userId, systemInstanceId);
+  return scope?.businessActive ? loadConnectorCredentials(scope) : {};
 }
 
 // ─── Job Handlers ─────────────────────────────────────────────────────────────
@@ -257,22 +241,7 @@ async function handleHealthCheck(payload: Record<string, unknown>): Promise<unkn
 // ─── Credential loader ────────────────────────────────────────────────────────
 
 async function loadUserCredentialsByUserId(userId: number): Promise<Record<string, string>> {
-  const rows = await pool.query<{ credential_key: string; encrypted_value: string | null }>(
-    `SELECT credential_key, encrypted_value FROM user_credentials WHERE user_id = $1`,
-    [userId],
-  );
-  const creds: Record<string, string> = {};
-  for (const row of rows.rows) {
-    if (row.encrypted_value) {
-      try {
-        creds[row.credential_key] = await decrypt(row.encrypted_value);
-      } catch (err) {
-        // M-08 fix: log decryption failures so ops can detect corrupt credentials
-        logger.warn({ err, credentialKey: row.credential_key }, "Credential decryption failed — skipping entry");
-      }
-    }
-  }
-  return creds;
+  return loadConnectorCredentials((await connectorScope(userId, null))!);
 }
 
 // ─── ash_task handler ─────────────────────────────────────────────────────────

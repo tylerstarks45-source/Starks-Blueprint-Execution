@@ -9,7 +9,7 @@ import { startScheduler, stopScheduler } from "./lib/runtime/scheduler";
 import { startMissionRunner, stopMissionRunner } from "./lib/ash-missions/runner";
 import { startRevenueSync, stopRevenueSync } from "./lib/revenue/sync";
 import { checkEnv } from "./lib/env-check";
-import { pool } from "@workspace/db";
+import { pool, missionLockPool } from "@workspace/db";
 import { backfillBuiltBusinesses } from "./lib/built-businesses";
 import { initializeCognitiveFoundation } from "./lib/cognitive-foundation";
 
@@ -120,7 +120,7 @@ backfillBuiltBusinesses().catch((err: unknown) => logger.error({ err }, "backfil
     closeAshLive();
     const httpClosed = new Promise<void>((resolve) => server.close(() => resolve()));
     Promise.all([httpClosed, stopWorker(), stopScheduler(), stopRevenueSync(), stopMissionRunner()])
-      .then(() => pool.end())
+      .then(() => Promise.all([pool.end(), missionLockPool.end()]))
       .catch((err) => logger.error({ err }, "Error during shutdown"))
       .finally(() => process.exit(0));
   };

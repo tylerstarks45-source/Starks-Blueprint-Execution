@@ -97,7 +97,9 @@ const automated = (provider: string) => {
 };
 
 /** Account-scoped credentials that the launch and media tools can use. */
-async function connectedConnectors(userId: number): Promise<Set<string>> {
+type Connections = { connectors: Set<string>; credentials: Set<string> };
+
+async function connectedConnectors(userId: number): Promise<Connections> {
   const scope = (await connectorScope(userId, null))!;
   const credentials = await loadConnectorCredentials(scope);
   const names = new Set(Object.keys(credentials));
@@ -107,7 +109,10 @@ async function connectedConnectors(userId: number): Promise<Set<string>> {
     candidates.add(m.connectorId);
     names.add(m.keyMap?.[key] ?? key);
   }
-  return new Set([...candidates].filter((id) => (getConnector(id, {})?.requiredCredentials ?? []).every((k) => names.has(k))));
+  return {
+    connectors: new Set([...candidates].filter((id) => (getConnector(id, {})?.requiredCredentials ?? []).every((k) => names.has(k)))),
+    credentials: new Set(Object.keys(credentials)),
+  };
 }
 
 export interface CapabilityView {
@@ -125,16 +130,22 @@ export interface CapabilityView {
 
 type Custom = Map<string, { id: string; name: string }[]>;
 
-function readiness(def: CapabilityDef | undefined, key: string, connected: Set<string>, custom: Custom): Omit<CapabilityView, "execution" | "approvalMayApply"> {
+function readiness(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): Omit<CapabilityView, "execution" | "approvalMayApply"> {
   const own = (custom.get(key) ?? []).map((c) => ({ ...c, connected: true, credentialKeys: [] as string[] }));
   const viaCustom = `Through your approved integration ${own.map((c) => c.name).join(", ")}.`;
   if (!def && own.length) return { key, name: key.replace(/_/g, " "), status: "ready", tools: [], providers: own, note: viaCustom };
   if (!def) return { key, name: key.replace(/_/g, " "), status: "missing", tools: [], providers: [], note: "ASH has no tool or connector for this yet." };
   const providers = [...new Set((def.providers ?? []).filter(automated).map((p) => p.split(":")[0]!))].map((id) => ({
-    id, name: getConnector(id, {})!.displayName, connected: connected.has(id), credentialKeys: connectorKeys(id),
+    id, name: getConnector(id, {})!.displayName, connected: connected.connectors.has(id), credentialKeys: connectorKeys(id),
   })).concat(def.ownerOnly ? [] : own);
-  if (def.key === "video" && !connected.has("HEYGEN_API_KEY") && !connected.has("RUNWAY_API_KEY") && !own.length) {
-    return { key, name: def.name, status: "connect", tools: def.tools ?? [], providers, note: "Connect HeyGen or Runway in Connections." };
+  if (def.key === "video") {
+    providers.push(...[
+      { id: "heygen", name: "HeyGen", credentialKey: "HEYGEN_API_KEY" },
+      { id: "runway", name: "Runway", credentialKey: "RUNWAY_API_KEY" },
+    ].map(provider => ({ id: provider.id, name: provider.name, connected: connected.credentials.has(provider.credentialKey), credentialKeys: [provider.credentialKey] })));
+    if (!providers.some(provider => provider.connected)) {
+      return { key, name: def.name, status: "connect", tools: def.tools ?? [], providers, note: "Connect HeyGen or Runway in Connections." };
+    }
   }
   if (def.tools?.length) return { key, name: def.name, status: "ready", tools: def.tools, providers, note: "ASH can do this now." };
   if (def.ownerOnly) return { key, name: def.name, status: "manual", tools: [], providers, note: "Only you can do this. ASH prepares the work and asks you." };
@@ -144,10 +155,10 @@ function readiness(def: CapabilityDef | undefined, key: string, connected: Set<s
   return { key, name: def.name, status: "missing", tools: [], providers: [], note: "ASH has no tool or connector for this yet." };
 }
 
-function view(def: CapabilityDef | undefined, key: string, connected: Set<string>, custom: Custom): CapabilityView {
+function view(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): CapabilityView {
   const status = readiness(def, key, connected, custom);
   const launch = (def?.providers ?? []).some(action => action in LAUNCH_ACTIONS && automated(action)
-    && (status.status === "connect" || connected.has(action.split(":")[0]!)));
+    && (status.status === "connect" || connected.connectors.has(action.split(":")[0]!)));
   const customAction = status.providers.some(provider => provider.id.startsWith("custom:"));
   const execution = status.status === "manual" ? "owner" : status.status === "missing" ? "unavailable"
     : status.tools.some(tool => BUILDER_TOOLS.has(tool)) ? "builder"

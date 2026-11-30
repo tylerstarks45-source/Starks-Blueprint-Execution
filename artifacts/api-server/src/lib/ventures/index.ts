@@ -125,7 +125,9 @@ export async function getVenture(userId: number, businessId: number) {
     db.select({ id: ashMissionsTable.id, goal: ashMissionsTable.goal, status: ashMissionsTable.status, steps: ashMissionsTable.steps }).from(ashMissionsTable)
       .where(and(eq(ashMissionsTable.userId, userId), eq(ashMissionsTable.businessId, businessId))).orderBy(desc(ashMissionsTable.createdAt)).limit(10),
   ]);
-  const verified = overview.businesses.find((b) => b.id === businessId)?.verifiedRevenueCents ?? null;
+  const business = overview.businesses.find((b) => b.id === businessId);
+  const verified = business?.verifiedRevenueCents ?? null;
+  const importedFees = business?.importedProviderFeesLast30Cents ?? null;
   const { spendCents, expenseCents } = costs;
   const activeMission = missions.find((m) => !["completed", "failed", "cancelled"].includes(m.status));
   return {
@@ -137,9 +139,10 @@ export async function getVenture(userId: number, businessId: number) {
     ledger: {
       revenueTracked: verified != null,
       verifiedRevenueLast30Cents: verified?.last30 ?? null,
+      importedProviderFeesLast30Cents: importedFees,
       ashSpendLast30Cents: spendCents,
       expensesLast30Cents: expenseCents,
-      netLast30Cents: verified != null ? verified.last30 - spendCents - expenseCents : null,
+      netLast30Cents: verified == null ? null : verified.last30 - (importedFees ?? 0) - spendCents - expenseCents,
       expenses,
     },
     missions: missions.map((m) => ({ id: m.id, goal: m.goal.split("\n")[0]!.slice(0, 200), status: m.status,

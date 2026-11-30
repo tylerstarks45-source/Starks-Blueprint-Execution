@@ -178,6 +178,13 @@ it("replays a partial sync window and imports each transaction once across overl
     expect(await status()).toMatchObject({ lastSyncAt: expect.any(Date), syncStatus: "ok" });
     expect((await status())!.lastSyncAt!.getTime()).toBeGreaterThan(lastSyncAt.getTime());
 
+    // Replay enriches the existing receipt in place instead of counting it twice.
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...payment, providerFeeCents: 45, reportingCategory: "charge" }] });
+    expect(await sync()).toMatchObject({ synced: 0, errors: [] });
+    const enriched = await db.select({ amount: systemActivityEventsTable.amountCents, fee: systemActivityEventsTable.providerFeeCents })
+      .from(systemActivityEventsTable).where(eq(systemActivityEventsTable.externalTxId, payment.externalId));
+    expect(enriched).toEqual([{ amount: 500, fee: 45 }]);
+
     // A payment in another currency is recorded but stays out of USD revenue totals.
     fetchTransactions.mockReset().mockResolvedValue({ ok: true, transactions: [{ ...payment, externalId: "stripe_eur", currency: "eur" }] });
     expect(await sync()).toMatchObject({ synced: 1, errors: [] });

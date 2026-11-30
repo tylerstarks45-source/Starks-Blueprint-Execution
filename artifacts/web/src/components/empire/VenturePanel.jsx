@@ -54,13 +54,14 @@ export default function VenturePanel({ businessId }) {
 
       <div>
         <div className="text-xs uppercase tracking-wide text-white/40 mb-1">Ledger (last 30 days)</div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
           {stat('Verified revenue', l.revenueTracked ? centsUsd(l.verifiedRevenueLast30Cents) : 'Not tracked')}
           {stat('ASH spend', centsUsd(l.ashSpendLast30Cents))}
           {stat('Expenses', centsUsd(l.expensesLast30Cents))}
+          {stat('Imported provider fees', l.importedProviderFeesLast30Cents == null ? '—' : centsUsd(l.importedProviderFeesLast30Cents))}
           {stat('Recorded net', l.netLast30Cents == null ? '—' : centsUsd(l.netLast30Cents))}
         </div>
-        <p className="text-[11px] text-white/40 mt-1">USD receipts after imported reversals, less recorded action spend and expenses. Record provider fees and other costs below to include them.</p>
+        <p className="text-[11px] text-white/40 mt-1">Recorded net is USD receipts after imported reversals, minus imported fees, ASH spend and recorded expenses. Check existing fee entries for duplicates after Stripe syncs.</p>
         {!l.revenueTracked && <p className="text-[11px] text-white/45 mt-1">Revenue only counts from a connected payment provider (Stripe, Gumroad, PayPal). <Link to="/connections" className="text-cyan-300 hover:underline">Connect one</Link>.</p>}
         <form onSubmit={add} className="flex flex-wrap gap-2 mt-3">
           <input className={`${input} w-28`} type="number" min="0" step="0.01" placeholder="Amount $" value={form.amount} onChange={(e) => { const amount = e.target.value; setForm((f) => ({ ...f, amount })); }} aria-label="Expense amount" />

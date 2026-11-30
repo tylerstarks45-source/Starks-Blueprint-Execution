@@ -120,6 +120,13 @@
       "when": 1796053175133,
       "tag": "0016_remember_post_scheduler",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796056664500,
+      "tag": "0017_stripe_transaction_fees",
+      "breakpoints": true
     }
   ]
 }

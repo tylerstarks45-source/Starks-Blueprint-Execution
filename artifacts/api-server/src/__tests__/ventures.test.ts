@@ -27,12 +27,18 @@ describe("venture factory", () => {
     const [system] = await db.insert(systemInstancesTable).values({ userId: ownerId, name: "Ledger fixture" }).returning();
     const [business] = await db.insert(businessesTable).values({ ownerId, name: "Measured shop", businessType: "other", systemInstanceId: system!.id }).returning();
     const [mission] = await db.insert(ashMissionsTable).values({ userId: ownerId, businessId: business!.id, goal: "Operate shop" }).returning();
-    await db.insert(systemActivityEventsTable).values({ systemInstanceId: system!.id, eventType: "revenue", revenueProvider: "stripe", amountCents: 10000, description: "Verified receipt" });
+    await db.insert(systemActivityEventsTable).values([
+      { systemInstanceId: system!.id, eventType: "revenue", revenueProvider: "stripe", amountCents: 10000, providerFeeCents: 320, description: "Verified receipt" },
+      { systemInstanceId: system!.id, eventType: "revenue", revenueProvider: "stripe", amountCents: 0, providerFeeCents: -100, description: "Fee reversal" },
+      { systemInstanceId: system!.id, eventType: "revenue_test", revenueProvider: "stripe", amountCents: 5000, providerFeeCents: 175, description: "Test receipt" },
+      { systemInstanceId: system!.id, eventType: "revenue_unconverted", revenueProvider: "stripe", amountCents: 5000, providerFeeCents: 500, description: "Non-USD receipt" },
+    ]);
     await db.insert(ashSpendEventsTable).values({ userId: ownerId, businessId: business!.id, amountCents: 1200, description: "Advertising" });
     await request(app).post(`/api/empire/businesses/${business!.id}/expenses`).set(as(ownerId)).send({ amountCents: 500, description: "Provider fees", category: "fees" });
     const dash = await getMissionDashboard(ownerId, mission!.id);
     const ledger = (await request(app).get(`/api/empire/businesses/${business!.id}/venture`).set(as(ownerId))).body.ledger;
-    expect(dash?.revenue.netLast30Cents).toBe(8300);
+    expect(dash?.revenue).toMatchObject({ verifiedLast30Cents: 10000, importedProviderFeesLast30Cents: 220, netLast30Cents: 8080 });
+    expect(ledger.importedProviderFeesLast30Cents).toBe(220);
     expect(dash?.revenue.netLast30Cents).toBe(ledger.netLast30Cents);
   });
   it("sets up workspace, memory, team and ledger for a new business, once", async () => {

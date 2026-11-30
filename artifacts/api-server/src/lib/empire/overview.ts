@@ -49,11 +49,12 @@ export async function getEmpireOverview(userId: number) {
         systemInstanceId: systemActivityEventsTable.systemInstanceId,
         lifetime: sql<number>`coalesce(sum(${systemActivityEventsTable.amountCents}), 0)::bigint`,
         last30: sql<number>`coalesce(sum(${systemActivityEventsTable.amountCents}) filter (where ${systemActivityEventsTable.createdAt} >= ${since30}), 0)::bigint`,
+        feesLast30: sql<number | null>`sum(${systemActivityEventsTable.providerFeeCents}) filter (where ${systemActivityEventsTable.createdAt} >= ${since30})`,
       }).from(systemActivityEventsTable)
         .where(and(inArray(systemActivityEventsTable.systemInstanceId, instanceIds), eq(systemActivityEventsTable.eventType, "revenue"),
           isNotNull(systemActivityEventsTable.revenueProvider)))
         .groupBy(systemActivityEventsTable.systemInstanceId)
-      : Promise.resolve([] as { systemInstanceId: number; lifetime: number; last30: number }[]),
+      : Promise.resolve([] as { systemInstanceId: number; lifetime: number; last30: number; feesLast30: number | null }[]),
     instanceIds.length
       ? db.select({ systemInstanceId: systemActivityEventsTable.systemInstanceId, eventType: systemActivityEventsTable.eventType,
         description: systemActivityEventsTable.description, amountCents: systemActivityEventsTable.amountCents, createdAt: systemActivityEventsTable.createdAt })
@@ -67,7 +68,7 @@ export async function getEmpireOverview(userId: number) {
   ]);
   const connected = new Set<number>(providerRows.map((r) => r.systemInstanceId));
 
-  const revByInstance = new Map(revenue.map((r) => [r.systemInstanceId, { lifetime: Number(r.lifetime), last30: Number(r.last30) }]));
+  const revByInstance = new Map(revenue.map((r) => [r.systemInstanceId, r]));
   const assetsBy = new Map(assets.map((a) => [a.businessId, Number(a.count)]));
   const approvalsBy = new Map(approvals.map((a) => [a.businessId, Number(a.count)]));
   const healthBy = new Map(health.map((h) => [h.businessId, h.overallHealth]));
@@ -87,7 +88,8 @@ export async function getEmpireOverview(userId: number) {
       pendingApprovals: approvalsBy.get(b.id) ?? 0,
       health: healthBy.get(b.id) ?? null,
       // null = no revenue source connected, so nothing is measured (not the same as $0).
-      verifiedRevenueCents: tracked ? { last30: rev?.last30 ?? 0, lifetime: rev?.lifetime ?? 0 } : null,
+      verifiedRevenueCents: tracked ? { last30: Number(rev?.last30 ?? 0), lifetime: Number(rev?.lifetime ?? 0) } : null,
+      importedProviderFeesLast30Cents: rev?.feesLast30 == null ? null : Number(rev.feesLast30),
       revenueTracked: tracked,
       projectedMonthlyUsd: own.reduce((sum, s) => sum + (s.estimated ?? 0), 0),
     };

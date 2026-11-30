@@ -1,6 +1,12 @@
 import Stripe from "stripe";
 import { RevenueProvider, FetchResult, RevenueTransaction } from "./types";
 
+const REVENUE_CATEGORIES = new Set([
+  "charge", "refund", "partial_capture_reversal", "charge_failure", "refund_failure",
+  "dispute", "dispute_reversal",
+]);
+const STRIPE_SYNC_OVERLAP_SECONDS = 24 * 60 * 60;
+
 export class StripeRevenueProvider implements RevenueProvider {
   readonly id = "stripe" as const;
   readonly displayName = "Stripe";
@@ -31,42 +37,37 @@ export class StripeRevenueProvider implements RevenueProvider {
     const transactions: RevenueTransaction[] = [];
     const testMode = /^(?:sk|rk)_test_/.test(creds["stripe_secret_key"] ?? "");
     try {
-      const sinceTs = since ? Math.floor(since.getTime() / 1000) : undefined;
+      const sinceTs = since ? Math.max(0, Math.floor(since.getTime() / 1000) - STRIPE_SYNC_OVERLAP_SECONDS) : undefined;
+      let startingAfter: string | undefined;
+      while (true) {
+        const list = await stripe.balanceTransactions.list({
+          limit: 100,
+          ...(sinceTs !== undefined ? { created: { gte: sinceTs } } : {}),
+          ...(startingAfter ? { starting_after: startingAfter } : {}),
+        });
 
-      // Payments add revenue; refunds arrive as negative balance transactions and subtract it.
-      for (const type of ["charge", "payment", "refund", "payment_refund"]) {
-        let hasMore = true;
-        let startingAfter: string | undefined;
-        while (hasMore) {
-          const params: Stripe.BalanceTransactionListParams = {
-            limit: 100,
-            type,
-            ...(sinceTs ? { created: { gte: sinceTs } } : {}),
-            ...(startingAfter ? { starting_after: startingAfter } : {}),
-          };
-
-          const list = await stripe.balanceTransactions.list(params);
-
-          for (const tx of list.data) {
-            if (tx.status !== "available" && tx.status !== "pending") continue;
-            if (tx.amount === 0) continue;
-            transactions.push({
-              externalId: `stripe_${tx.id}`,
-              amountCents: tx.amount,
-              currency: tx.currency,
-              ...(testMode ? { disposition: "test" as const } : {}),
-              description: tx.description ?? `Stripe ${tx.amount < 0 ? "refund" : "payment"} ${tx.id}`,
-              occurredAt: new Date(tx.created * 1000),
-            });
-          }
-
-          hasMore = list.has_more;
-          if (hasMore) {
-            const next = list.data.at(-1)?.id;
-            if (!next || next === startingAfter) throw new Error(`Stripe ${type} pagination did not advance`);
-            startingAfter = next;
-          }
+        for (const tx of list.data) {
+          if (tx.status !== "available" && tx.status !== "pending") continue;
+          const category = tx.reporting_category;
+          // Stripe also uses these categories for card validation and an overdraft adjustment.
+          if (!REVENUE_CATEGORIES.has(category) || tx.type === "validation" || tx.type === "adjusted_for_overdraft_transaction") continue;
+          if (tx.amount === 0 && tx.fee === 0) continue;
+          transactions.push({
+            externalId: `stripe_${tx.id}`,
+            amountCents: tx.amount,
+            providerFeeCents: tx.fee,
+            reportingCategory: category,
+            currency: tx.currency,
+            ...(testMode ? { disposition: "test" as const } : {}),
+            description: tx.description ?? `Stripe ${category.replaceAll("_", " ")} ${tx.id}`,
+            occurredAt: new Date(tx.created * 1000),
+          });
         }
+
+        if (!list.has_more) break;
+        const next = list.data.at(-1)?.id;
+        if (!next || next === startingAfter) throw new Error("Stripe balance transaction pagination did not advance");
+        startingAfter = next;
       }
 
       return { ok: true, transactions };

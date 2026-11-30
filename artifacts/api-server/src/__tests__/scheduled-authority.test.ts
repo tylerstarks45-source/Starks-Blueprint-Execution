@@ -158,10 +158,13 @@ it("publishes owner-scheduled posts in co-pilot while applying policy to ASH pos
   expect(ownerPost.status).toBe(201);
   const [ashPost, rescheduledPost] = await db.insert(scheduledPostsTable).values([
     { ...body, content: "Scheduled by ASH", userId, scheduledAt: new Date(body.scheduledAt) },
-    { ...body, content: "Rescheduled by owner", userId, scheduledAt: new Date(body.scheduledAt), status: "failed" },
+    { ...body, content: "Needs editing", userId, scheduledAt: new Date(body.scheduledAt), status: "failed" },
   ]).returning();
-  const rescheduled = await request(app).patch(`/api/social/posts/${rescheduledPost!.id}`).set("Authorization", authorization)
-    .send({ status: "scheduled", scheduledAt: body.scheduledAt });
+  const editPost = (data: object) => request(app).patch(`/api/social/posts/${rescheduledPost!.id}`).set("Authorization", authorization).send(data);
+  const edited = await editPost({ content: "Rescheduled by owner", scheduledAt: body.scheduledAt });
+  expect(edited.status).toBe(200);
+  expect(edited.body).toMatchObject({ status: "failed", ownerScheduled: false });
+  const rescheduled = await editPost({ status: "scheduled", scheduledAt: body.scheduledAt });
   expect(rescheduled.status).toBe(200);
   await scheduler.ensureSchedulerStateTable();
   await scheduler.setState("social_posts", 0);

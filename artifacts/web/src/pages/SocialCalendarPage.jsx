@@ -54,31 +54,37 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const canEdit = !isEdit || initial.status === 'scheduled' || initial.status === 'failed';
+  const failed = initial?.status === 'failed';
+  const canEdit = !isEdit || initial.status === 'scheduled' || failed;
 
-  const handleSave = async () => {
+  const handleSave = async (schedule) => {
     if (!content.trim()) { toast.error('Post content is required'); return; }
+    const date = new Date(scheduledAt);
+    if (!Number.isFinite(date.getTime())) { toast.error('Choose a valid date and time'); return; }
+    if (failed && schedule && date.getTime() <= Date.now()) { toast.error('Choose a future time to reschedule this post'); return; }
     setSaving(true);
     try {
       const body = {
         platform,
         content: content.trim(),
         linkUrl: linkUrl.trim() || null,
-        scheduledAt: new Date(scheduledAt).toISOString(),
+        scheduledAt: date.toISOString(),
+        ...(schedule ? { status: 'scheduled' } : {}),
+        ...(isEdit ? {} : { mediaUrls: [] }),
       };
       const res = await fetch(
         isEdit ? `/api/social/posts/${initial.id}` : '/api/social/posts',
         {
           method: isEdit ? 'PATCH' : 'POST',
           headers: authHeaders(),
-          body: JSON.stringify({ ...body, status: 'scheduled', ...(isEdit ? {} : { mediaUrls: [] }) }),
+          body: JSON.stringify(body),
         }
       );
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error(err.error || 'Failed to save post');
       }
-      toast.success(isEdit ? 'Post updated' : 'Post scheduled');
+      toast.success(schedule ? 'Post scheduled' : 'Post updated');
       onSaved();
       onClose();
     } catch (e) {
@@ -198,11 +204,11 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
           )}
         </div>
 
-        <div className="flex items-center justify-between mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-6">
           {isEdit ? (
             <button
               onClick={handleDelete}
-              disabled={deleting}
+              disabled={deleting || saving}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
             >
               {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
@@ -210,16 +216,23 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
             </button>
           ) : <span />}
 
-          {canEdit && (
+          {canEdit && <div className="flex flex-wrap gap-2">
+            {failed && (
+              <button type="button" onClick={() => handleSave(false)} disabled={saving || deleting}
+                className="px-4 py-2.5 rounded-xl border border-white/10 text-white text-sm transition-colors hover:bg-white/5 disabled:opacity-50">
+                Save Changes
+              </button>
+            )}
             <button
-              onClick={handleSave}
-              disabled={saving}
+              type="button"
+              onClick={() => handleSave(!isEdit || failed)}
+              disabled={saving || deleting}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition-colors disabled:opacity-50"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isEdit ? 'Save Changes' : 'Schedule Post'}
+              {failed ? 'Reschedule Post' : isEdit ? 'Save Changes' : 'Schedule Post'}
             </button>
-          )}
+          </div>}
         </div>
       </div>
     </div>

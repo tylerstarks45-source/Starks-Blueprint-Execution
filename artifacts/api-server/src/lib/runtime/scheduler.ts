@@ -93,14 +93,16 @@ function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<str
   return _computeNextRunAt(scheduleType, scheduleConfig, new Date());
 }
 
+class ScheduledActionHeld extends Error {}
+
 // Resolve current ownership and authority again when a scheduled action actually runs.
 async function scheduledScope(userId: number, systemInstanceId: number | null, kind: "publish" | "connect_service") {
   const [owner] = await db.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId));
-  if (!owner || !owner.active) throw new Error("The scheduled action's account is unavailable or suspended.");
+  if (!owner || !owner.active) throw new ScheduledActionHeld("The scheduled action's account is unavailable or suspended.");
   const scope = await connectorScope(userId, systemInstanceId);
-  if (!scope || !scope.businessActive) throw new Error("The scheduled action's system or business is unavailable or paused.");
+  if (!scope || !scope.businessActive) throw new ScheduledActionHeld("The scheduled action's system or business is unavailable or paused.");
   const control = await decide({ userId, businessId: scope.businessId, kind, interactive: false });
-  if (control.decision !== "allow") throw new Error(`Scheduled action held by ASH Control. ${control.reason}. Review your controls before retrying.`);
+  if (control.decision !== "allow") throw new ScheduledActionHeld(`Scheduled action held by ASH Control. ${control.reason}.`);
   return scope;
 }
 
@@ -306,6 +308,11 @@ async function processDueTasks(): Promise<void> {
         await handleTaskFailure(row.id, row.system_instance_id, row.user_id, row.name, row.failure_count, result.output);
       }
     } catch (err: unknown) {
+      if (err instanceof ScheduledActionHeld) {
+        await db.update(scheduledTasksTable).set({ lastRunStatus: "held", lastRunError: err.message })
+          .where(eq(scheduledTasksTable.id, row.id));
+        continue;
+      }
       const errorMsg = err instanceof Error ? err.message : String(err);
       await handleTaskFailure(row.id, row.system_instance_id, row.user_id, row.name, row.failure_count, errorMsg);
     }
@@ -1279,4 +1286,4 @@ export function stopScheduler(): Promise<void> {
   return inFlight;
 }
 
-export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask };
+export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask, processDueTasks };

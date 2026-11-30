@@ -59,7 +59,7 @@ beforeAll(async () => {
   keyId = key!.id;
   const [savedTask] = await db.insert(scheduledTasksTable).values({
     userId, systemInstanceId: systemId, name: "Scoped schedule", scheduleType: "daily", scheduleConfig: { hour: 9 },
-    actionType: "connector", actionParams: { connectorId: "slack", action: "postMessage", params: { text: "Scheduled fixture" } }, nextRunAt: new Date(),
+    actionType: "connector", actionParams: { connectorId: "slack", action: "postMessage", params: { text: "Scheduled fixture" } }, nextRunAt: new Date("2099-01-01"),
   }).returning();
   task = savedTask!;
 });
@@ -93,6 +93,27 @@ it("keeps disconnected and expired overrides from falling back to a shared crede
     expect(await loadCredentials(systemId)).toEqual({});
     expect(execute).not.toHaveBeenCalled();
   }
+});
+
+it("keeps a recurring schedule enabled through repeated holds and resumes on its next run", async () => {
+  await db.update(ashControlSettingsTable).set({ level: "copilot" }).where(eq(ashControlSettingsTable.businessId, businessId));
+  const taskFilter = eq(scheduledTasksTable.id, task.id);
+  const makeDue = () => db.update(scheduledTasksTable).set({ nextRunAt: new Date(0) }).where(taskFilter);
+  for (let i = 0; i < 6; i++) {
+    await makeDue();
+    await scheduler.processDueTasks();
+  }
+  const [held] = await db.select().from(scheduledTasksTable).where(taskFilter);
+  expect(held).toMatchObject({ enabled: true, failureCount: 0, lastRunStatus: "held", lastRunError: expect.stringContaining("ASH Control") });
+  expect(held!.nextRunAt.getTime()).toBeGreaterThan(Date.now());
+  expect(execute).not.toHaveBeenCalled();
+
+  await db.update(ashControlSettingsTable).set({ level: "operator" }).where(eq(ashControlSettingsTable.businessId, businessId));
+  await makeDue();
+  await scheduler.processDueTasks();
+  const [resumed] = await db.select().from(scheduledTasksTable).where(taskFilter);
+  expect(resumed).toMatchObject({ enabled: true, failureCount: 0, lastRunStatus: "success", lastRunError: null });
+  expect(execute).toHaveBeenCalledOnce();
 });
 
 it("holds connector and publishing schedules when authority is reduced or the business is paused", async () => {

@@ -49,6 +49,7 @@ interface CompletionResult {
   totalTokens: number;
   estimatedCost: string | null;
   toolCalls?: ToolCall[];
+  sources?: Array<{ url: string; title?: string }>;
 }
 
 // ─── Streaming completion (async generator) ──────────────────────────────────
@@ -245,7 +246,8 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
     }
 
     const data = await response.json() as {
-      choices: Array<{ message: { content: string | null; tool_calls?: ToolCall[] } }>;
+      choices: Array<{ message: { content: string | null; tool_calls?: ToolCall[]; annotations?: Array<{ type: string; url_citation?: { url: string; title?: string } }> } }>;
+      citations?: string[];
       model: string;
       usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number };
     };
@@ -262,6 +264,12 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
       totalTokens: usage.total_tokens,
       estimatedCost: null,
       ...(toolCalls?.length ? { toolCalls } : {}),
+      sources: [
+        ...(data.citations ?? []).map(url => ({ url })),
+        ...(data.choices[0]?.message?.annotations ?? [])
+          .filter(a => a.type === "url_citation" && a.url_citation)
+          .map(a => a.url_citation!),
+      ].filter(source => /^https?:\/\//i.test(source.url)),
     };
 
     logger.info({ model: result.model, totalTokens: result.totalTokens }, "OpenRouter completion succeeded");

@@ -204,14 +204,21 @@ describe("missions", () => {
     await setLevel("copilot");
     mockComplete.mockResolvedValueOnce(reply("Wrote the launch post plan in the mission notes instead."));
     m = await runDue(id);
+    expect(m.steps[1]!.status).toBe("pending");
+    expect(m.failureCount).toBe(1);
+    mockComplete
+      .mockResolvedValueOnce(toolCall("register_asset", { name: "Revised launch plan", classKey: "document", businessId: bizId }))
+      .mockResolvedValueOnce(reply("Saved the revised launch plan."));
+    m = await runDue(id);
     expect(m.status).toBe("completed");
     expect(m.completedAt).not.toBeNull();
   });
 
-  it("pauses for owner-only steps and resumes with the owner's note", async () => {
+  it.each([true, false])("distinguishes whole-milestone confirmation from a prerequisite (%s)", async (completesStep) => {
     const created = await request(app).post("/api/missions").set(as(ownerId)).send({ goal: "Open a Stripe account for Control Co", businessId: bizId });
     const id = created.body.id as number;
-    mockComplete.mockResolvedValueOnce(reply('{"steps": ["Ask the owner to create the Stripe account"]}'));
+    const step = completesStep ? "Ask the owner to create the Stripe account" : "Connect Stripe and save the offer";
+    mockComplete.mockResolvedValueOnce(reply(JSON.stringify({ steps: [step] })));
     await runDue(id);
     mockComplete
       .mockResolvedValueOnce(toolCall("request_owner_action", { message: "Create a Stripe account and connect it on Connections." }))
@@ -221,10 +228,27 @@ describe("missions", () => {
     expect(m.waitingFor).toContain("Stripe");
 
     expect((await request(app).post(`/api/missions/${id}/pause`).set(as(ownerId))).body.status).toBe("paused");
-    const resumed = await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId)).send({ note: "Done, Stripe is connected" });
+    expect((await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId))).status).toBe(409);
+    const resume = (data: Record<string, unknown>) => request(app).post(`/api/missions/${id}/resume`).set(as(ownerId)).send(data);
+    expect((await resume({ note: "Any updates?" })).status).toBe(409);
+    expect((await resume({ note: "Completed", confirmRequestedAt: "stale-request" })).status).toBe(409);
+    const resumed = await resume({ note: "Done, Stripe is connected", confirmRequestedAt: m.steps[0]!.ownerAction!.requestedAt, completesStep });
     expect(resumed.body.status).toBe("running");
     expect(resumed.body.log.some((e: { message: string }) => e.message.includes("Stripe is connected"))).toBe(true);
     expect((await request(app).post(`/api/missions/${id}/resume`).set(as(ownerId))).status).toBe(409);
+    expect(resumed.body.steps[0].ownerAction.confirmation).toMatchObject({ note: "Done, Stripe is connected", completesStep });
+    mockComplete.mockResolvedValueOnce(reply("Recorded your confirmation that Stripe is connected."));
+    m = await runDue(id);
+    expect(mockComplete.mock.calls.at(-1)?.[0].messages[0].content).toContain("Done, Stripe is connected");
+    if (!completesStep) {
+      expect(m.steps[0]?.status).toBe("pending");
+      mockComplete
+        .mockResolvedValueOnce(toolCall("register_asset", { name: "Approved offer", classKey: "document", businessId: bizId }))
+        .mockResolvedValueOnce(reply("Saved the offer."));
+      m = await runDue(id);
+    }
+    expect(m.status).toBe("completed");
+    expect(m.steps[0]?.status).toBe("done");
   });
 
   it("does not let a paused mission be overwritten by an in-flight step", async () => {
@@ -339,6 +363,16 @@ describe("missions", () => {
     expect(m.steps[0]!.notes).toEqual([
       expect.stringContaining("Already done"), expect.stringContaining("rejected"),
     ]);
+    expect(m.steps[0]!.actions).toEqual([expect.objectContaining({ tool: "register_asset", status: "succeeded" })]);
+    mockComplete
+      .mockResolvedValueOnce({ content: "", model: "test", ...usage, toolCalls: [call("Draft A")] })
+      .mockResolvedValueOnce(reply("The approved draft is already saved."));
+    const resumed = await runDue(id);
+    expect(resumed.status).toBe("completed");
+    expect(resumed.steps[0]!.actions).toHaveLength(1);
+    const approvals = (await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.userId, ownerId)))
+      .filter(a => (a.payload as { missionId?: number }).missionId === id);
+    expect(approvals).toHaveLength(2);
   });
   it("keeps a step open when one of several same-tool calls failed, and remembers the ones that succeeded", async () => {
     await setLevel("copilot");

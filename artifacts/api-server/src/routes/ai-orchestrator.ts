@@ -1,4 +1,5 @@
 import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
+import { searchWeb } from "../lib/search-providers";
 import { transcribeAudio, audioFormatFor } from "../lib/openrouter-media";
 import { Router, type IRouter } from "express";
 import { publicErrorMessage } from "../middlewares/security";
@@ -46,7 +47,7 @@ import { hasCredits } from "../lib/credits";
 import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
 import { z } from "zod";
-import { connectorScope, runConnectorAction } from "../lib/connector-actions";
+import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
 
 const router: IRouter = Router();
 
@@ -1038,40 +1039,15 @@ function detectAutoTools(message: string): { search?: string; image?: string } {
 }
 
 async function runAutoSearch(query: string, userId: number): Promise<Record<string, unknown>> {
-  const result = await complete({
-    systemPrompt: `You are a business research assistant. Given a search query, provide concise, factual research results.
-Return ONLY valid JSON in this exact format (no markdown, no extra text):
-{
-  "query": "the search query",
-  "summary": "2-3 sentence overview of findings",
-  "findings": [
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"}
-  ],
-  "marketOpportunity": "1 sentence on the business opportunity or relevance"
-}`,
-    prompt: `Research this for a business automation context: ${query}`,
-    models: chainFor("research"),
-    userId,
-  });
-
-  try {
-    const jsonMatch = result.content.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  } catch {
-    return {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  }
+  const result = await searchWeb(query, { userId });
+  return {
+    query,
+    summary: result.content,
+    findings: (result.results ?? []).map(source => ({ point: source.snippet ?? source.title ?? "", source: source.url ?? "" })),
+    marketOpportunity: "",
+    provider: result.provider,
+    researchedAt: new Date().toISOString(),
+  };
 }
 
 function buildAutoImageUrl(prompt: string): Record<string, unknown> {
@@ -1532,16 +1508,15 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       const mediaGenCalls = allCalls.filter(c => c.type === "generate_video" || c.type === "generate_music");
 
       if (mediaGenCalls.length > 0) {
-        const credKeyRows = await db
-          .select({ credentialKey: userCredentialsTable.credentialKey })
-          .from(userCredentialsTable)
-          .where(eq(userCredentialsTable.userId, userId));
-        const userCredKeys = new Set(credKeyRows.map(r => r.credentialKey));
+        const mediaCredentials = await loadConnectorCredentials(
+          (await connectorScope(userId, null))!,
+          ["HEYGEN_API_KEY", "RUNWAY_API_KEY", "ELEVENLABS_API_KEY"],
+        );
 
         for (const call of mediaGenCalls) {
           try {
             if (call.type === "generate_video") {
-              const hasVideo = userCredKeys.has("HEYGEN_API_KEY") || userCredKeys.has("RUNWAY_API_KEY");
+              const hasVideo = mediaCredentials["HEYGEN_API_KEY"] || mediaCredentials["RUNWAY_API_KEY"];
               if (!hasVideo) {
                 send({
                   type: "tool_result",
@@ -1584,7 +1559,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
             }
 
             if (call.type === "generate_music") {
-              const hasMusic = userCredKeys.has("ELEVENLABS_API_KEY");
+              const hasMusic = mediaCredentials["ELEVENLABS_API_KEY"];
               if (!hasMusic) {
                 send({
                   type: "tool_result",

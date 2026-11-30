@@ -5,6 +5,18 @@ import { MonitorDown } from 'lucide-react';
 import { usePwaInstall } from '@/contexts/PwaInstallContext.jsx';
 import { btn, btnPrimary } from '@/components/empire/ui.jsx';
 
+const nativeDownloads = [
+  ['Windows', import.meta.env.VITE_DESKTOP_WINDOWS_DOWNLOAD_URL],
+  ['macOS', import.meta.env.VITE_DESKTOP_MACOS_DOWNLOAD_URL],
+  ['Linux', import.meta.env.VITE_DESKTOP_LINUX_DOWNLOAD_URL],
+].flatMap(([platform, value]) => {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password) return [{ platform, url: url.href }];
+  } catch { /* show only configured HTTPS downloads */ }
+  return [];
+});
+
 export default function DownloadPage() {
   const { installed, canInstall, install } = usePwaInstall();
 
@@ -16,7 +28,7 @@ export default function DownloadPage() {
         <h1 className="flex items-center gap-3 text-3xl font-semibold"><MonitorDown aria-hidden="true" className="h-8 w-8 text-cyan-300" /> Install Starks Global Group</h1>
         <section className="space-y-3 rounded-xl border border-white/15 bg-white/5 p-5">
           <h2 className="text-xl font-medium">Install from your browser</h2>
-          <p className="text-sm text-white/75">Open Starks in its own desktop window. Sign in to use the same platform and ASH conversation tools. This does not give ASH access to files or other apps.</p>
+          <p className="text-sm text-white/75">Open Starks in its own desktop window. Sign in to use the platform and your ASH conversation.</p>
           {installed ? <p role="status" className="text-sm text-emerald-200">Starks is installed.</p> : canInstall ? (
             <button type="button" className={btnPrimary} onClick={install}>Install web app</button>
           ) : (
@@ -25,7 +37,16 @@ export default function DownloadPage() {
         </section>
         <section className="space-y-2 rounded-xl border border-white/15 bg-white/5 p-5">
           <h2 className="text-xl font-medium">Native desktop app</h2>
-          <p className="text-sm text-white/75">Signed native installers are not available yet. Desktop permissions will be separate from signing in to Starks.</p>
+          {nativeDownloads.length > 0 ? (
+            <>
+              <p className="text-sm text-white/75">The desktop app opens the Starks website in its own window.</p>
+              <ul className="flex flex-wrap gap-2">
+                {nativeDownloads.map(({ platform, url }) => (
+                  <li key={platform}><a href={url} className={btn}>Download for {platform}</a></li>
+                ))}
+              </ul>
+            </>
+          ) : <p className="text-sm text-white/75">Signed native installers are pending release.</p>}
         </section>
         <Link to="/dashboard" className={btn}>Open dashboard</Link>
       </div>

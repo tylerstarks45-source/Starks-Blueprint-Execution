@@ -94,30 +94,39 @@ export async function deleteExpense(userId: number, businessId: number, id: numb
   return row ?? null;
 }
 
+/** Recorded USD costs for the same window used by the business and mission views. */
+export async function getBusinessCosts(userId: number, businessId: number, now = new Date()) {
+  const since = new Date(now.getTime() - 30 * DAY);
+  const [spend, expenses] = await Promise.all([
+    db.select({ cents: sql<number>`coalesce(sum(${ashSpendEventsTable.amountCents}), 0)` }).from(ashSpendEventsTable)
+      .where(and(eq(ashSpendEventsTable.userId, userId), eq(ashSpendEventsTable.businessId, businessId),
+        gte(ashSpendEventsTable.createdAt, since), lte(ashSpendEventsTable.createdAt, now))),
+    db.select({ cents: sql<number>`coalesce(sum(${businessExpensesTable.amountCents}), 0)` }).from(businessExpensesTable)
+      .where(and(eq(businessExpensesTable.userId, userId), eq(businessExpensesTable.businessId, businessId),
+        gte(businessExpensesTable.occurredAt, since), lte(businessExpensesTable.occurredAt, now))),
+  ]);
+  return { spendCents: Number(spend[0]?.cents ?? 0), expenseCents: Number(expenses[0]?.cents ?? 0) };
+}
+
 /** Workspace, memory, team, ledger and missions for one business. Revenue is provider-verified only. */
 export async function getVenture(userId: number, businessId: number) {
   if (!(await ensureVenture(userId, businessId))) return null;
   const now = new Date();
-  const since = new Date(now.getTime() - 30 * DAY);
-  const [workspace, memory, team, overview, spend, expenses, expenseTotal, missions] = await Promise.all([
+  const [workspace, memory, team, overview, costs, expenses, missions] = await Promise.all([
     db.select({ id: businessWorkspaces.id, name: businessWorkspaces.workspaceName, status: businessWorkspaces.status }).from(businessWorkspaces)
       .where(and(eq(businessWorkspaces.userId, userId), eq(businessWorkspaces.businessId, businessId))).limit(1),
     db.select({ businessModel: businessMemoryTable.businessModel, revenueGoals: businessMemoryTable.revenueGoals, marketingStrategy: businessMemoryTable.marketingStrategy, customers: businessMemoryTable.customers })
       .from(businessMemoryTable).where(eq(businessMemoryTable.businessId, businessId)),
     listTeam(userId, businessId),
     getEmpireOverview(userId),
-    db.select({ cents: sql<number>`coalesce(sum(${ashSpendEventsTable.amountCents}), 0)::int` }).from(ashSpendEventsTable)
-      .where(and(eq(ashSpendEventsTable.userId, userId), eq(ashSpendEventsTable.businessId, businessId), gte(ashSpendEventsTable.createdAt, since))),
+    getBusinessCosts(userId, businessId, now),
     db.select().from(businessExpensesTable).where(and(eq(businessExpensesTable.userId, userId), eq(businessExpensesTable.businessId, businessId)))
       .orderBy(desc(businessExpensesTable.occurredAt)).limit(50),
-    db.select({ cents: sql<number>`coalesce(sum(${businessExpensesTable.amountCents}), 0)::int` }).from(businessExpensesTable)
-      .where(and(eq(businessExpensesTable.userId, userId), eq(businessExpensesTable.businessId, businessId), gte(businessExpensesTable.occurredAt, since), lte(businessExpensesTable.occurredAt, now))),
     db.select({ id: ashMissionsTable.id, goal: ashMissionsTable.goal, status: ashMissionsTable.status, steps: ashMissionsTable.steps }).from(ashMissionsTable)
       .where(and(eq(ashMissionsTable.userId, userId), eq(ashMissionsTable.businessId, businessId))).orderBy(desc(ashMissionsTable.createdAt)).limit(10),
   ]);
   const verified = overview.businesses.find((b) => b.id === businessId)?.verifiedRevenueCents ?? null;
-  const spendCents = Number(spend[0]?.cents ?? 0);
-  const expenseCents = Number(expenseTotal[0]?.cents ?? 0);
+  const { spendCents, expenseCents } = costs;
   const activeMission = missions.find((m) => !["completed", "failed", "cancelled"].includes(m.status));
   return {
     businessId,

@@ -34,6 +34,11 @@ export interface IncomePlanDetail {
   milestones: string[];
   /** Capability keys the plan needs (see the API's capability registry). Older plans have none. */
   capabilities?: string[];
+  research?: {
+    provider: string;
+    researchedAt: string;
+    sources: Array<{ title?: string; url: string }>;
+  };
   startupCostCents: number;
   monthlyCostCents: number;
 }

@@ -1,6 +1,6 @@
 // Background runner for ASH missions. Each run claims a few due missions with a
 // lease (safe across replicas), does one step of each, and writes progress back.
-import { db, ashMissionsTable, pendingApprovalsTable, usersTable, type AshMission, type MissionStep } from "@workspace/db";
+import { db, missionLockPool, ashMissionsTable, pendingApprovalsTable, usersTable, type AshMission, type MissionStep } from "@workspace/db";
 import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { complete } from "../openrouter";
 import { chainFor, chainForAgentMode } from "../models";
@@ -40,20 +40,22 @@ export async function claimDueMissions(limit = BATCH): Promise<AshMission[]> {
 // Writes the run's outcome unless the owner paused/cancelled the mission meanwhile.
 // Returns false when the owner's status was kept.
 async function finish(m: AshMission, patch: Partial<AshMission>): Promise<boolean> {
-  const updated = await db.update(ashMissionsTable)
-    .set({ ...patch, leaseUntil: null, updatedAt: new Date() })
-    .where(and(eq(ashMissionsTable.id, m.id), inArray(ashMissionsTable.status, ["planning", "running"])))
-    .returning({ id: ashMissionsTable.id });
-  if (updated.length) return true;
-  // Owner changed the status mid-run: keep their status, record what happened.
-  const [current] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, m.id));
-  if (!current) return false;
-  const newEntries = (patch.log ?? []).slice((m.log ?? []).length);
-  await db.update(ashMissionsTable).set({
-    leaseUntil: null, updatedAt: new Date(), log: withLog(current.log, ...newEntries),
-    ...(patch.steps ? { steps: patch.steps } : {}),
-  }).where(eq(ashMissionsTable.id, m.id));
-  return false;
+  return db.transaction(async tx => {
+    const [current] = await tx.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, m.id)).for("update");
+    if (!current || current.leaseUntil?.getTime() !== m.leaseUntil?.getTime()) return false;
+    const activeStatus = ["planning", "running"].includes(current.status);
+    const steps = (patch.steps ?? current.steps).map((step, index) => ({
+      ...step,
+      actions: current.steps[index]?.actions ?? step.actions,
+      notes: [...new Set([...(current.steps[index]?.notes ?? []), ...(step.notes ?? [])])],
+    }));
+    const newEntries = (patch.log ?? []).slice((m.log ?? []).length);
+    await tx.update(ashMissionsTable).set({
+      ...(activeStatus ? patch : {}), steps,
+      leaseUntil: null, updatedAt: new Date(), log: withLog(current.log, ...newEntries),
+    }).where(eq(ashMissionsTable.id, m.id));
+    return activeStatus;
+  });
 }
 
 // Approvals the owner decided while the step was still running found the mission "running" and
@@ -118,6 +120,14 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
     return { status: "paused", waitingFor: "Step budget used up. Resume to let ASH keep going.", log: withLog(m.log, logEntry("status", "Paused: step budget used up")) };
   }
   const notes = m.steps[idx]!.notes ?? [];
+  if (m.steps[idx]!.actions?.some(a => a.status === "started")) {
+    return { status: "waiting_owner", waitingFor: "An interrupted action needs reconciliation. Check the destination service and resolve it below before resuming." };
+  }
+  const completedActions = (m.steps[idx]!.actions ?? []).filter(a => a.status === "succeeded");
+  const retries = (m.steps[idx]!.actions ?? []).filter(a => a.status === "retry_required");
+  const retryNote = retries.map(a => `${a.tool} ${a.input ? JSON.stringify(a.input) : "Original input is unavailable on this older record. Ask the owner to complete it in the destination service and confirm completion on Missions."} (action ${a.key})`).join("\n");
+  const ownerConfirmation = m.steps[idx]!.ownerAction?.confirmation;
+  const recorded = completedActions.map(a => `Previously completed ${a.tool}: ${a.result?.slice(0, 1500)}`).join("\n");
   const done = m.steps.map((s, i) => `${i + 1}. [${s.status}] ${s.title}${s.result ? ` → ${s.result.slice(0, 300)}` : ""}`).join("\n");
   const recent = (m.log ?? []).slice(-8).map((e) => `- ${e.kind}: ${e.message.slice(0, 300)}`).join("\n");
   const result = await runAshAgent({
@@ -125,12 +135,12 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
     systemPrompt: `You are ASH working on a long-running mission for the owner, in the background (the owner isn't watching). Do only the current step, using tools. Never invent results. If the step needs something only the owner can do (log in, pay, verify identity, accept terms), call request_owner_action. Finish with a 1-3 sentence summary of what you did.\n${await levelNote(m)}`,
     messages: [{
       role: "user",
-      content: `Mission goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}\n\nPlan:\n${done}\n\nRecent activity:\n${recent || "- none"}\n\nCurrent step ${idx + 1}: ${m.steps[idx]!.title}${notes.length ? `\nAlready handled in this step:\n${notes.map((n) => `- ${n}`).join("\n")}` : ""}`,
+      content: `Mission goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}\n\nPlan:\n${done}\n\nRecent activity:\n${recent || "- none"}\n\nCurrent step ${idx + 1}: ${m.steps[idx]!.title}${notes.length ? `\nAlready handled in this step:\n${notes.map((n) => `- ${n}`).join("\n")}` : ""}\nAlready completed actions, use these results and do not repeat them with different arguments:\n${recorded || "none"}\nActions the owner confirmed safe to retry, complete these exact calls before finishing:\n${retryNote || "none"}\nOwner confirmation for this step:\n${ownerConfirmation ? `${ownerConfirmation.completesStep ? "The owner confirmed the whole milestone." : "The owner confirmed the requested prerequisite. Continue any remaining work."} ${ownerConfirmation.note}` : "none"}`,
     }],
     models: chainForAgentMode("business"),
     maxSteps: 6,
     toolNames: MISSION_TOOL_NAMES,
-    control: { interactive: false, missionId: m.id, businessId: m.businessId },
+    control: { interactive: false, missionId: m.id, businessId: m.businessId, stepIndex: idx },
   });
   const toolLog = result.steps.filter((s) => s.tool !== "request_owner_action")
     .map((s) => logEntry("tool", `${s.tool}${s.approvalId ? " → queued for approval" : s.ok ? "" : " failed"}`));
@@ -138,6 +148,10 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   const approval = approvals[0];
   const ownerAsk = result.steps.find((s) => s.tool === "request_owner_action" && s.note);
   const base = { stepRuns: m.stepRuns + 1, failureCount: 0 };
+  if (result.steps.some(s => s.reconciliationRequired)) {
+    return { ...base, status: "waiting_owner", waitingFor: result.content.slice(0, 1000),
+      log: withLog(m.log, ...toolLog, logEntry("owner", "Action result uncertain. Waiting for owner reconciliation.")) };
+  }
   // What already succeeded in this attempt, so a resume or retry doesn't redo it.
   const doneNotes = result.steps.filter((s) => s.ok && s.args != null && s.approvalId == null && toolActionKind(s.tool) !== "read")
     .map((s) => `Already done in an earlier attempt, do not repeat: ${s.tool} ${s.args!.slice(0, 200)}`);
@@ -147,11 +161,21 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
       log: withLog(m.log, ...toolLog, logEntry("approval", `Waiting for approval: ${result.content.slice(0, 500)}`)) };
   }
   if (ownerAsk) {
+    notedSteps[idx] = { ...notedSteps[idx]!, ownerAction: { request: ownerAsk.note!.slice(0, 1000), requestedAt: new Date().toISOString() } };
     return { ...base, steps: notedSteps, status: "waiting_owner", waitingFor: ownerAsk.note!.slice(0, 1000),
       log: withLog(m.log, ...toolLog, logEntry("owner", `Needs the owner: ${ownerAsk.note!}`)) };
   }
   const failed = unresolvedFailures(result.steps);
   if (failed.length) throw new StepIncomplete(`Step not finished: ${failed.join(", ")} failed`, notedSteps);
+  const [latest] = await db.select({ steps: ashMissionsTable.steps }).from(ashMissionsTable).where(eq(ashMissionsTable.id, m.id));
+  if (latest?.steps[idx]?.actions?.some(action => action.status !== "succeeded")) {
+    throw new StepIncomplete("Step not finished: a saved action still requires retry or reconciliation.", notedSteps);
+  }
+  const hasPriorEvidence = !ownerConfirmation && completedActions.length > 0;
+  const hasToolEvidence = result.steps.some(s => s.ok && s.args != null && (!ownerConfirmation || !s.replayed));
+  if (!ownerConfirmation?.completesStep && !hasPriorEvidence && !hasToolEvidence) {
+    throw new StepIncomplete("Step not finished: ASH did not produce a successful tool result.", notedSteps);
+  }
   const steps = m.steps.map((s, i) => (i === idx ? { ...s, status: "done" as const, result: result.content.slice(0, 1500) } : s));
   const allDone = steps.every((s) => s.status !== "pending");
   return {
@@ -164,7 +188,7 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   };
 }
 
-export async function runMissionOnce(m: AshMission): Promise<void> {
+async function runClaimedMission(m: AshMission): Promise<void> {
   try {
     const { rows } = await db.execute(sql`select now() as now`);
     const startedAt = new Date((rows[0] as { now: string | Date }).now);
@@ -199,11 +223,39 @@ export async function runMissionOnce(m: AshMission): Promise<void> {
   }
 }
 
+// A long provider call can outlast its lease. Keep another replica out until it finishes.
+export async function runMissionOnce(m: AshMission): Promise<void> {
+  const client = await missionLockPool.connect();
+  let locked = false;
+  try {
+    const { rows } = await client.query<{ locked: boolean }>("select pg_try_advisory_lock(hashtext('ash_mission_run'), $1::int) as locked", [m.id]);
+    locked = rows[0]?.locked === true;
+    if (!locked) return;
+    const [current] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, m.id));
+    if (!current || current.leaseUntil?.getTime() !== m.leaseUntil?.getTime()) return;
+    if (!["planning", "running"].includes(current.status)) {
+      await finish(current, {});
+      return;
+    }
+    await runClaimedMission(current);
+  } finally {
+    try {
+      if (locked) await client.query("select pg_advisory_unlock(hashtext('ash_mission_run'), $1::int)", [m.id]);
+    } finally {
+      client.release();
+    }
+  }
+}
+
 async function poll(): Promise<void> {
   try {
-    const missions = await claimDueMissions();
+    const capacity = BATCH - active.size;
+    if (capacity <= 0) return;
+    const missions = await claimDueMissions(capacity);
     for (const m of missions) {
-      const p = runMissionOnce(m).finally(() => active.delete(p));
+      const p = runMissionOnce(m)
+        .catch(err => logger.error({ err, missionId: m.id }, "Mission run interrupted before saving its outcome"))
+        .finally(() => active.delete(p));
       active.add(p);
     }
   } catch (err) {

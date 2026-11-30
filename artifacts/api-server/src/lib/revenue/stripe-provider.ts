@@ -29,6 +29,7 @@ export class StripeRevenueProvider implements RevenueProvider {
     if (!stripe) return { ok: false, transactions: [], error: "Missing stripe_secret_key credential" };
 
     const transactions: RevenueTransaction[] = [];
+    const testMode = /^(?:sk|rk)_test_/.test(creds["stripe_secret_key"] ?? "");
     try {
       const sinceTs = since ? Math.floor(since.getTime() / 1000) : undefined;
 
@@ -53,6 +54,7 @@ export class StripeRevenueProvider implements RevenueProvider {
               externalId: `stripe_${tx.id}`,
               amountCents: tx.amount,
               currency: tx.currency,
+              ...(testMode ? { disposition: "test" as const } : {}),
               description: tx.description ?? `Stripe ${tx.amount < 0 ? "refund" : "payment"} ${tx.id}`,
               occurredAt: new Date(tx.created * 1000),
             });

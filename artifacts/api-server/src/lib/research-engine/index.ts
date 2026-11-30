@@ -82,6 +82,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
 
     // Step 3: gather (reuses the existing search primitive, see gatherer.ts).
     const rawFindings = await gatherInformation(plan.steps, request.userId);
+    if (!rawFindings.length) throw new Error("No web evidence was retrieved. Retry when a search provider is available.");
 
     // Step 4: dedupe.
     const dedupedFindings = removeDuplicateFindings(rawFindings);

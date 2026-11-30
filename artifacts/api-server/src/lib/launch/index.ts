@@ -1,14 +1,13 @@
 // Launch tools: the fixed set of connector actions ASH may run server-side (also inside background
 // missions) to put things live on outside sites with the owner's own connected accounts. Each action
 // carries its ASH Control kind, so publishing and customer emails follow the owner's approval rules.
-import { and, eq, isNull } from "drizzle-orm";
-import { db, userCredentialsTable, canonicalAssets } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+import { db, businessesTable, canonicalAssets } from "@workspace/db";
 import { createHash } from "node:crypto";
-import { decrypt } from "../crypto";
+import { connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { getConnector } from "../connectors/registry";
 import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { registerAsset } from "../empire/assets";
-import { ownedBusinessIds } from "../empire/assets";
 import type { ToolActionKind } from "../ash-control/policy";
 
 interface LaunchDef { kind: ToolActionKind; asset: string; label: string; params: string }
@@ -17,6 +16,7 @@ export const LAUNCH_ACTIONS: Record<string, LaunchDef> = {
   "wordpress:createPost": { kind: "publish", asset: "page", label: "Blog post (WordPress)", params: "title, content (HTML), excerpt, status: draft|publish" },
   "shopify:createProduct": { kind: "publish", asset: "product", label: "Store product (Shopify)", params: "title, description, price, sku, vendor, type, status: draft|active" },
   "shopify:createCollection": { kind: "publish", asset: "product", label: "Store collection (Shopify)", params: "title, description, published" },
+  "stripe:createCheckout": { kind: "publish", asset: "product", label: "One-time checkout session (Stripe)", params: "productName, amountCents (USD, at least 50), currency: usd" },
   "beehiiv:createPost": { kind: "publish", asset: "campaign", label: "Newsletter post (Beehiiv)", params: "title, subtitle, contentJson" },
   "beehiiv:sendPost": { kind: "email_customers", asset: "campaign", label: "Send newsletter (Beehiiv)", params: "postId" },
   "mailchimp:sendCampaign": { kind: "email_customers", asset: "campaign", label: "Email campaign (Mailchimp)", params: "listId, subject, fromName, replyTo, html, sendNow" },
@@ -31,27 +31,22 @@ export function launchActionKind(args: Record<string, unknown>): ToolActionKind 
   return LAUNCH_ACTIONS[`${String(args["connectorId"])}:${String(args["action"])}`]?.kind ?? "publish";
 }
 
-/** The owner's own (account-level) credentials for one connector, renamed to what the connector reads. */
-async function connectorCredentials(userId: number, connectorId: string): Promise<Record<string, string>> {
+/** Scope credentials to the destination business workspace, then map connector aliases. */
+function connectorCredentials(rows: Record<string, string>, connectorId: string): Record<string, string> {
   const prefix = `${connectorId.toUpperCase()}_`;
-  const rows = await db.select({ key: userCredentialsTable.credentialKey, v: userCredentialsTable.encryptedValue }).from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId),
-      eq(userCredentialsTable.status, "connected")));
   const creds: Record<string, string> = {};
-  for (const r of rows) {
-    const m = CATALOG_CONNECTOR_MAP[r.key];
-    if (!(m?.connectorId === connectorId || r.key.startsWith(prefix))) continue;
-    try { creds[m?.keyMap?.[r.key] ?? r.key] = decrypt(r.v); } catch { /* unreadable row: the connector reports it missing */ }
+  for (const [key, value] of Object.entries(rows)) {
+    const m = CATALOG_CONNECTOR_MAP[key];
+    if (!(m?.connectorId === connectorId || key.startsWith(prefix))) continue;
+    creds[m?.keyMap?.[key] ?? key] = value;
   }
   return creds;
 }
 
 /** Each launch action and whether the owner has connected what it needs. */
 export async function launchOptions(userId: number) {
-  const ready = new Map<string, boolean>();
-  await Promise.all(LAUNCH_CONNECTORS.map(async (id) => {
-    ready.set(id, getConnector(id, await connectorCredentials(userId, id))?.validateCredentials() ?? false);
-  }));
+  const rows = await loadConnectorCredentials((await connectorScope(userId, null))!);
+  const ready = new Map(LAUNCH_CONNECTORS.map(id => [id, getConnector(id, connectorCredentials(rows, id))?.validateCredentials() ?? false]));
   return Object.entries(LAUNCH_ACTIONS).map(([key, d]) => {
     const [connectorId, action] = key.split(":") as [string, string];
     const c = getConnector(connectorId, {});
@@ -63,7 +58,7 @@ export async function launchOptions(userId: number) {
 const urlIn = (data: unknown): string | null => {
   if (!data || typeof data !== "object") return null;
   const d = data as Record<string, unknown>;
-  const u = [d["url"], d["link"], d["permalink"], d["web_url"]].find((x) => typeof x === "string" && /^https:\/\//.test(x));
+  const u = [d["url"], d["link"], d["permalink"], d["web_url"], d["checkoutUrl"]].find((x) => typeof x === "string" && /^https:\/\//.test(x));
   return (u as string | undefined)?.slice(0, 1000) ?? null;
 };
 
@@ -88,25 +83,43 @@ function accountScope(creds: Record<string, string>): string {
 export async function runLaunchAction(userId: number, a: { connectorId: string; action: string; params?: Record<string, unknown>; businessId?: number | null; assetName?: string | null }) {
   const key = `${a.connectorId}:${a.action}`;
   const def = LAUNCH_ACTIONS[key];
-  if (!def) return { error: `Not a launch action. Use one of: ${Object.keys(LAUNCH_ACTIONS).join(", ")}` };
+  if (!Object.hasOwn(LAUNCH_ACTIONS, key) || !def) return { actionAttempted: false, error: `Not a launch action. Use one of: ${Object.keys(LAUNCH_ACTIONS).join(", ")}` };
   const businessId = a.businessId ?? null;
-  if (businessId != null && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) return { error: "Business not found" };
   const params = a.params ?? {};
-  if (JSON.stringify(params).length > MAX_PARAMS_CHARS) return { error: "The content is too large to send in one action." };
-  const creds = await connectorCredentials(userId, a.connectorId);
-  const connector = getConnector(a.connectorId, creds);
-  if (!connector || connector.describe().actionMeta[a.action] !== "automated") return { error: `${def.label} isn't available to run automatically.` };
-  if (!connector.validateCredentials()) {
-    return { error: `Connect ${connector.displayName} in Connections first (needs ${connector.requiredCredentials.join(", ")}).`, needsConnection: a.connectorId };
+  if (JSON.stringify(params).length > MAX_PARAMS_CHARS) return { actionAttempted: false, error: "The content is too large to send in one action." };
+  let scope: ConnectorScope | null = await connectorScope(userId, null);
+  if (businessId != null) {
+    const [business] = await db.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
+      .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
+    if (!business) return { actionAttempted: false, error: "Business not found" };
+    if (business.status !== "active") return { actionAttempted: false, error: "The business is paused or archived." };
+    if (business.systemId != null) {
+      scope = await connectorScope(userId, business.systemId);
+      if (!scope || scope.businessId !== businessId) return { actionAttempted: false, error: "The business's system connection is no longer available." };
+    }
   }
-  const r = await connector.execute(a.action, params);
+  if (key === "stripe:createCheckout" && (
+    typeof params["productName"] !== "string" || !params["productName"].trim()
+    || typeof params["amountCents"] !== "number" || !Number.isInteger(params["amountCents"])
+    || params["amountCents"] < 50 || params["amountCents"] > 99_999_999
+    || (params["currency"] ?? "usd") !== "usd"
+  )) return { actionAttempted: false, error: "Provide a product name and an explicit USD price between 50 and 99,999,999 cents." };
+  const creds = connectorCredentials(await loadConnectorCredentials(scope!), a.connectorId);
+  const connector = getConnector(a.connectorId, creds);
+  if (!connector || connector.describe().actionMeta[a.action] !== "automated") return { actionAttempted: false, error: `${def.label} isn't available to run automatically.` };
+  if (!connector.validateCredentials()) {
+    return { actionAttempted: false, error: `Connect ${connector.displayName} in Connections first (needs ${connector.requiredCredentials.join(", ")}).`, needsConnection: a.connectorId };
+  }
+  const r = await connector.execute(a.action, key === "stripe:createCheckout"
+    ? { productName: params["productName"], amountCents: params["amountCents"], currency: "usd" }
+    : params);
   if (!r.ok) return { error: `${connector.displayName}: ${r.error ?? "the action failed"}`.slice(0, 500) };
   const url = urlIn(r.data);
-  const title = typeof params["title"] === "string" ? params["title"] : typeof params["subject"] === "string" ? params["subject"] : null;
+  const title = [params["title"], params["subject"], params["productName"]].find((value): value is string => typeof value === "string");
   const status = launchedStatus(key, params, r.data);
   // One vault entry per outside object, so sending a newsletter updates the draft it was created as.
   const d = (r.data && typeof r.data === "object" ? r.data : {}) as Record<string, unknown>;
-  const objId = [d["id"], d["campaignId"], params["postId"]].find((x) => typeof x === "string" || typeof x === "number");
+  const objId = [d["id"], d["campaignId"], d["sessionId"], params["postId"]].find((x) => typeof x === "string" || typeof x === "number");
   const builderObjectId = objId != null ? `${a.connectorId}:${accountScope(creds)}:${def.asset}:${String(objId)}` : `${key}:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const [prev] = objId != null ? await db.select({ name: canonicalAssets.canonicalName }).from(canonicalAssets)
     .where(and(eq(canonicalAssets.userId, userId), eq(canonicalAssets.builderSource, "ash_launch"), eq(canonicalAssets.builderObjectId, builderObjectId))).limit(1) : [];
@@ -114,5 +127,7 @@ export async function runLaunchAction(userId: number, a: { connectorId: string; 
     userId, businessId, classKey: def.asset, name: (a.assetName || title || prev?.name || def.label).slice(0, 200),
     description: `${def.label} launched by ASH`, externalUrl: url, builderSource: "ash_launch", status, builderObjectId,
   });
-  return { launched: true, status, what: def.label, url, assetId, result: JSON.stringify(r.data ?? null).slice(0, 1500) };
+  return { launched: true, status, what: def.label, url, assetId,
+    ...(key === "stripe:createCheckout" ? { note: "This checkout is a single-use session with an expiry. Revenue is recorded after a completed payment syncs." } : {}),
+    result: JSON.stringify(r.data ?? null).slice(0, 1500) };
 }

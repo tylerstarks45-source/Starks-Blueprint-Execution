@@ -5,6 +5,13 @@
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
+vi.mock("../lib/search-providers", () => ({
+  searchWeb: vi.fn().mockResolvedValue({
+    content: "Demand research from official sources.",
+    provider: "sandbox",
+    results: [{ title: "Market source", url: "https://example.com/market" }],
+  }),
+}));
 
 const { queued } = vi.hoisted(() => ({ queued: vi.fn() }));
 vi.mock("../lib/openrouter", () => ({
@@ -73,6 +80,10 @@ describe("Income plans", () => {
       .send({ goal: "ASH, I want to make $5,000 a month. Find a business opportunity, build it, and run it for me." });
     expect(d.status).toBe(201);
     expect(d.body.status).toBe("draft");
+    expect(d.body.plan.research).toMatchObject({
+      provider: "sandbox", sources: [{ url: "https://example.com/market" }],
+    });
+    expect(queued.mock.calls[0]![0].prompt).toContain("Demand research from official sources.");
     expect(d.body.objective.targetMonthlyRevenueCents).toBe(500000);
     expect(d.body.options).toHaveLength(3);
     expect(d.body.options[0].newType).toBe(true);

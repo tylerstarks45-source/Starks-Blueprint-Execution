@@ -5,7 +5,8 @@ import { db, businessesTable, ashControlSettingsTable, ASH_CONTROL_LEVELS, ASH_A
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { DEFAULT_CONTROL, spendSummary, isLevel, isActionKind } from "../lib/ash-control/policy";
-import { createMission, listMissions, getMission, ownerMissionAction, MAX_GOAL_CHARS } from "../lib/ash-missions";
+import { createMission, listMissions, getMission, ownerMissionAction, missionView, MAX_GOAL_CHARS } from "../lib/ash-missions";
+import { resolveMissionAction } from "../lib/ash-missions/action-journal";
 
 const router: IRouter = Router();
 
@@ -104,7 +105,7 @@ router.delete("/ash-control/businesses/:id", async (req, res): Promise<void> => 
 router.get("/missions", async (req, res): Promise<void> => {
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
-  res.json(serialize(await listMissions(caller.id)));
+  res.json(serialize((await listMissions(caller.id)).map(missionView)));
 });
 
 router.post("/missions", async (req, res): Promise<void> => {
@@ -114,7 +115,7 @@ router.post("/missions", async (req, res): Promise<void> => {
   if (!body.success) return bad(res, zerr(body.error));
   const r = await createMission(caller.id, body.data);
   if ("error" in r) return bad(res, r.error, r.error === "Business not found" ? 404 : 400);
-  res.status(201).json(serialize(r.mission));
+  res.status(201).json(serialize(missionView(r.mission)));
 });
 
 router.get("/missions/:id", async (req, res): Promise<void> => {
@@ -124,7 +125,20 @@ router.get("/missions/:id", async (req, res): Promise<void> => {
   if (!id) return bad(res, "Invalid mission id");
   const m = await getMission(caller.id, id);
   if (!m) return bad(res, "Not found", 404);
-  res.json(serialize(m));
+  res.json(serialize(missionView(m)));
+});
+
+router.post("/missions/:id/actions/:key/resolve", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idParam(req);
+  const key = String(req.params["key"]);
+  if (!id || !/^[a-f0-9]{64}$/.test(key)) return bad(res, "Invalid action");
+  const body = z.object({ resolution: z.enum(["done", "retry"]), note: z.string().trim().min(3).max(1000) }).safeParse(req.body);
+  if (!body.success) return bad(res, zerr(body.error));
+  const result = await resolveMissionAction(caller.id, id, key, body.data.resolution, body.data.note);
+  if ("error" in result && result.error) return bad(res, result.error, result.status);
+  res.json(serialize(missionView(result.mission)));
 });
 
 router.post("/missions/:id/:action", async (req, res): Promise<void> => {
@@ -135,9 +149,10 @@ router.post("/missions/:id/:action", async (req, res): Promise<void> => {
   if (!id) return bad(res, "Invalid mission id");
   if (action !== "pause" && action !== "resume" && action !== "cancel") return bad(res, "Unknown action", 404);
   const note = typeof req.body?.note === "string" ? req.body.note : undefined;
-  const r = await ownerMissionAction(caller.id, id, action, note);
+  const confirmRequestedAt = typeof req.body?.confirmRequestedAt === "string" ? req.body.confirmRequestedAt : undefined;
+  const r = await ownerMissionAction(caller.id, id, action, note, confirmRequestedAt, req.body?.completesStep === true);
   if ("error" in r) return bad(res, r.error, r.status);
-  res.json(serialize(r.mission));
+  res.json(serialize(missionView(r.mission)));
 });
 
 export default router;

@@ -1,3 +1,6 @@
+vi.mock("../lib/search-providers", () => ({
+  searchWeb: vi.fn().mockResolvedValue({ content: "Sandbox market evidence", provider: "sandbox", results: [] }),
+}));
 /**
  * Capability registry: live status per owner, plan checks, requests opened on approval,
  * auto-resolution once a service is connected, and owner isolation.
@@ -16,8 +19,9 @@ vi.mock("../lib/openrouter", () => ({
 
 import app from "../app";
 import { db, usersTable, businessesTable, userCredentialsTable } from "@workspace/db";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { capabilitiesForPlan } from "../lib/capabilities";
+import { encrypt } from "../lib/crypto";
 
 let ownerId: number;
 let otherId: number;
@@ -60,7 +64,8 @@ describe("capability registry", () => {
     const r = await request(app).get("/api/capabilities").set(as(ownerId));
     expect(r.status).toBe(200);
     const by = Object.fromEntries(r.body.capabilities.map((c: { key: string }) => [c.key, c]));
-    expect(by.research.status).toBe("ready");
+    expect(by.research).toMatchObject({ status: "ready", execution: "background", example: expect.any(String) });
+    expect(by.video).toMatchObject({ status: "connect", execution: "builder", approvalMayApply: true });
     expect(by.payments.status).toBe("connect");
     expect(by.payments.providers.map((p: { id: string }) => p.id)).toContain("stripe");
     expect(by.advertising.status).toBe("manual");
@@ -99,7 +104,11 @@ describe("capability registry", () => {
     await request(app).post("/api/capability-requests").set(as(ownerId)).send({ capability: "podcast_hosting" });
     expect((await request(app).get(`/api/missions/${a.body.missionId}/dashboard`).set(as(ownerId))).body.blockers).toContain("ASH can't do yet: podcast hosting");
 
-    await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY", encryptedValue: "x", status: "connected" });
+    const [expired] = await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY",
+      encryptedValue: encrypt("sk_test_fixture"), status: "connected", expiresAt: new Date(Date.now() - 5000) }).returning();
+    const expiredCaps = await request(app).get("/api/capabilities").set(as(ownerId));
+    expect(expiredCaps.body.capabilities.find((c: { key: string }) => c.key === "payments").status).toBe("connect");
+    await db.update(userCredentialsTable).set({ expiresAt: null }).where(eq(userCredentialsTable.id, expired!.id));
     // A Shopify token without its shop domain isn't a working store connection.
     await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "SHOPIFY_ACCESS_TOKEN", encryptedValue: "x", status: "connected" });
     caps = await request(app).get("/api/capabilities").set(as(ownerId));
@@ -107,5 +116,21 @@ describe("capability registry", () => {
     expect(caps.body.capabilities.find((c: { key: string }) => c.key === "online_store").status).toBe("connect");
     expect((await request(app).get(`/api/missions/${a.body.missionId}/dashboard`).set(as(ownerId))).body.blockers).not.toContain("Connect: Take payments");
     expect(caps.body.requests.map((r: { capability: string }) => r.capability).sort()).toEqual(["email_marketing", "podcast_hosting"]);
+  });
+
+  it("matches video readiness to active media keys and removes readiness when keys expire or disconnect", async () => {
+    for (const key of ["HEYGEN_API_KEY", "RUNWAY_API_KEY"]) {
+      const [credential] = await db.insert(userCredentialsTable).values({
+        userId: ownerId, credentialKey: key, encryptedValue: encrypt("video_fixture"), status: "connected",
+      }).returning();
+      const video = async () => (await request(app).get("/api/capabilities").set(as(ownerId)))
+        .body.capabilities.find((capability: { key: string }) => capability.key === "video");
+      expect(await video()).toMatchObject({ status: "ready", execution: "builder" });
+      await db.update(userCredentialsTable).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(userCredentialsTable.id, credential!.id));
+      expect(await video()).toMatchObject({ status: "connect" });
+      await db.update(userCredentialsTable).set({ expiresAt: null, status: "disconnected" }).where(eq(userCredentialsTable.id, credential!.id));
+      expect(await video()).toMatchObject({ status: "connect" });
+      await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, credential!.id));
+    }
   });
 });

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Zap, X, Plus, FlaskConical, Check, Trash2, Ban } from 'lucide-react';
+import { Zap, X, Plus, FlaskConical, Check, Trash2, Ban, Search } from 'lucide-react';
 import AuthLayout from '@/components/AuthLayout.jsx';
 import { Card, Badge, btn, btnPrimary, input, Modal, Spinner, ErrorBox } from '@/components/empire/ui.jsx';
 import { CAP_LABEL } from '@/components/empire/IncomeMission.jsx';
@@ -10,6 +10,7 @@ import { controlApi } from '@/lib/empireApi.js';
 
 const TONE = { ready: 'green', connect: 'amber', manual: 'violet', missing: 'rose' };
 const ORDER = ['connect', 'manual', 'missing', 'ready'];
+const EXECUTION = { background: 'Chat and missions', builder: 'Builder', connector: 'Connector tools', owner: 'Owner action' };
 const INT_TONE = { draft: 'slate', tested: 'cyan', approved: 'green', disabled: 'rose' };
 const EXAMPLE = JSON.stringify({
   name: 'Acme Podcasts', docsUrl: 'https://docs.acme.com/api', baseUrl: 'https://api.acme.com/v1',
@@ -107,13 +108,19 @@ function LaunchTools() {
 export default function CapabilitiesPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
   const load = useCallback(() => controlApi.capabilities().then(setData).catch((e) => setError(e.message)), []);
   useEffect(() => { load(); }, [load]);
 
   const dismiss = async (r) => {
     try { await controlApi.dismissCapabilityRequest(r.id); toast.success('Request dismissed'); load(); } catch (e) { toast.error(e.message); }
   };
-  const caps = [...(data?.capabilities ?? [])].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+  const term = query.trim().toLowerCase();
+  const caps = (data?.capabilities ?? [])
+    .filter(c => (!status || c.status === status) && [c.name, c.key, c.note, c.detail, c.example, ...c.providers.map(p => p.name)]
+      .some(value => value?.toLowerCase().includes(term)))
+    .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
 
   return (
     <AuthLayout>
@@ -127,6 +134,33 @@ export default function CapabilitiesPage() {
         {!data && !error && <Spinner className="w-5 h-5" />}
         {data && (
           <>
+            <Card title="ASH skills">
+              <div className="mb-3 flex flex-wrap gap-2">
+                <label className="relative grow min-w-44">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-white/40 pointer-events-none" aria-hidden="true" />
+                  <input className={`${input} w-full pl-9`} value={query} onChange={e => setQuery(e.target.value)} placeholder="Search skills or services" aria-label="Search ASH skills" />
+                </label>
+                <select className={input} value={status} onChange={e => setStatus(e.target.value)} aria-label="Filter by skill readiness">
+                  <option value="">All readiness levels</option>
+                  {ORDER.map(key => <option key={key} value={key}>{CAP_LABEL[key]}</option>)}
+                </select>
+              </div>
+              {caps.length === 0 ? <p className="text-sm text-white/50">No skills match those filters.</p> : (
+                <ul className="grid md:grid-cols-2 gap-2">
+                  {caps.map((c) => (
+                    <li key={c.key} className="rounded-lg border border-white/10 p-3 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-white">{c.name}</span><Badge tone={TONE[c.status]}>{CAP_LABEL[c.status]}</Badge></div>
+                      <p className="text-xs text-white/60 mt-1">{c.detail || c.note}</p>
+                      {(EXECUTION[c.execution] || c.approvalMayApply) && (
+                        <p className="text-[11px] text-white/45 mt-1">{[EXECUTION[c.execution], c.approvalMayApply && 'Approval may apply'].filter(Boolean).join(' · ')}</p>
+                      )}
+                      {c.providers.length > 0 && <p className="text-[11px] text-white/45 mt-1">{c.providers.map((p) => `${p.name}${p.connected ? ' (connected)' : ''}`).join(' · ')}</p>}
+                      {c.example && <blockquote className="mt-2 text-xs text-cyan-200">“{c.example}”</blockquote>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
             <Card title={`Requests (${data.requests.length})`}>
               {data.requests.length === 0 ? <p className="text-sm text-white/50">Nothing is waiting. When a plan or mission needs something ASH can't do yet, it shows up here.</p> : (
                 <ul className="divide-y divide-white/5">
@@ -147,17 +181,6 @@ export default function CapabilitiesPage() {
             </Card>
             <LaunchTools />
             <Integrations onChange={load} />
-            <Card title="Everything ASH can do">
-              <ul className="grid md:grid-cols-2 gap-2">
-                {caps.map((c) => (
-                  <li key={c.key} className="rounded-lg border border-white/10 p-3 text-sm">
-                    <div className="flex items-center justify-between gap-2"><span className="text-white">{c.name}</span><Badge tone={TONE[c.status]}>{CAP_LABEL[c.status]}</Badge></div>
-                    <p className="text-xs text-white/50 mt-1">{c.note}</p>
-                    {c.providers.length > 0 && <p className="text-[11px] text-white/40 mt-1">{c.providers.map((p) => `${p.name}${p.connected ? ' (connected)' : ''}`).join(' · ')}</p>}
-                  </li>
-                ))}
-              </ul>
-            </Card>
           </>
         )}
       </div>

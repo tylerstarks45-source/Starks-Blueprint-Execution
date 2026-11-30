@@ -6,9 +6,9 @@ import { lookup } from "node:dns/promises";
 import https from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { z } from "zod";
-import { and, asc, eq, isNull } from "drizzle-orm";
-import { db, customIntegrationsTable, userCredentialsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
-import { decrypt } from "../crypto";
+import { and, asc, eq } from "drizzle-orm";
+import { db, customIntegrationsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { slugifyKey } from "../empire/business-types";
 
@@ -121,35 +121,33 @@ export const transport = {
 };
 
 async function credentialValue(userId: number, key: string): Promise<string | null> {
-  const [row] = await db.select({ v: userCredentialsTable.encryptedValue }).from(userCredentialsTable).where(and(
-    eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, key),
-    isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId)));
-  return row ? decrypt(row.v) : null;
+  const scope = (await connectorScope(userId, null))!;
+  return (await loadConnectorCredentials(scope, [key]))[key] ?? null;
 }
 
-export interface CallResult { ok: boolean; status: number | null; data?: unknown; error?: string }
+export interface CallResult { ok: boolean; status: number | null; data?: unknown; error?: string; actionAttempted?: boolean }
 
 /** Performs one declared action. Params fill {placeholders}, declared query params, and `body` for writes. */
 export async function callAction(userId: number, integ: CustomIntegration, actionName: string, params: Record<string, unknown> = {}): Promise<CallResult> {
   const action = integ.actions.find((a) => a.name === actionName);
-  if (!action) return { ok: false, status: null, error: `Unknown action "${actionName}". Declared: ${integ.actions.map((a) => a.name).join(", ")}` };
+  if (!action) return { ok: false, status: null, actionAttempted: false, error: `Unknown action "${actionName}". Declared: ${integ.actions.map((a) => a.name).join(", ")}` };
   let missing: string | null = null;
   const path = action.path.replace(/\{([A-Za-z0-9_]+)\}/g, (_, k: string) => {
     const v = params[k];
     if (v == null || v === "") { missing = k; return ""; }
     return encodeURIComponent(String(v));
   });
-  if (missing) return { ok: false, status: null, error: `Missing param "${missing}"` };
+  if (missing) return { ok: false, status: null, actionAttempted: false, error: `Missing param "${missing}"` };
   const url = new URL(integ.baseUrl + path);
   const base = new URL(integ.baseUrl);
   if (url.origin !== base.origin || url.pathname !== base.pathname.replace(/\/$/, "") + path) {
-    return { ok: false, status: null, error: "Params can't change the action's declared path" };
+    return { ok: false, status: null, actionAttempted: false, error: "Params can't change the action's declared path" };
   }
   for (const q of action.query ?? []) if (params[q] != null) url.searchParams.set(q, String(params[q]));
   const headers: Record<string, string> = { accept: "application/json" };
   if (integ.auth.type !== "none") {
     const secret = await credentialValue(userId, integ.auth.credentialKey!);
-    if (!secret) return { ok: false, status: null, error: `Save the credential ${integ.auth.credentialKey} in Connections first` };
+    if (!secret) return { ok: false, status: null, actionAttempted: false, error: `Save the credential ${integ.auth.credentialKey} in Connections first` };
     if (integ.auth.type === "bearer") headers["authorization"] = `Bearer ${secret}`;
     else if (integ.auth.type === "header") headers[integ.auth.name!.toLowerCase()] = secret;
     else url.searchParams.set(integ.auth.name!, secret);
@@ -158,12 +156,14 @@ export async function callAction(userId: number, integ: CustomIntegration, actio
   if (action.method !== "GET" && params["body"] != null) {
     headers["content-type"] = "application/json";
     body = JSON.stringify(params["body"]);
-    if (body.length > 100_000) return { ok: false, status: null, error: "Request body is over 100,000 characters" };
+    if (body.length > 100_000) return { ok: false, status: null, actionAttempted: false, error: "Request body is over 100,000 characters" };
   }
+  let actionAttempted = false;
   try {
     const host = url.hostname.replace(/^\[|\]$/g, "");
     if (isIP(host)) throw new Error("Integrations must use a hostname, not an IP address");
     if (isBlockedUrl(url.toString())) throw new Error("Blocked address");
+    actionAttempted = true;
     const res = await transport.send(url, { method: action.method, headers, body });
     if (res.status >= 300 && res.status < 400) return { ok: false, status: res.status, error: "The API redirected; redirects aren't followed" };
     const text = res.text.slice(0, 20_000);
@@ -172,7 +172,7 @@ export async function callAction(userId: number, integ: CustomIntegration, actio
     const ok = res.status >= 200 && res.status < 300;
     return ok ? { ok: true, status: res.status, data } : { ok: false, status: res.status, data, error: `HTTP ${res.status}` };
   } catch (err) {
-    return { ok: false, status: null, error: err instanceof Error ? err.message : "Request failed" };
+    return { ok: false, status: null, actionAttempted, error: err instanceof Error ? err.message : "Request failed" };
   }
 }
 
@@ -216,10 +216,10 @@ export async function deleteIntegration(userId: number, id: number) {
 /** Runs an action on an approved integration (ASH tool and approvals). */
 export async function runIntegrationAction(userId: number, key: string, actionName: string, params: Record<string, unknown>) {
   const integ = await getIntegration(userId, slugifyKey(key));
-  if (!integ) return { error: `No custom integration "${key}"` };
-  if (integ.status !== "approved") return { error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
+  if (!integ) return { actionAttempted: false, error: `No custom integration "${key}"` };
+  if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
   const r = await callAction(userId, integ, actionName, params);
-  return r.ok ? { status: r.status, data: r.data } : { error: r.error ?? "Request failed", status: r.status, data: r.data };
+  return r.ok ? { status: r.status, data: r.data } : { error: r.error ?? "Request failed", status: r.status, data: r.data, actionAttempted: r.actionAttempted };
 }
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */
@@ -231,14 +231,12 @@ export async function integrationActionKind(userId: number, args: Record<string,
 
 /** Approved integrations by the capability keys they provide. */
 export async function approvedCapabilityProviders(userId: number): Promise<Map<string, { id: string; name: string }[]>> {
-  const [rows, creds] = await Promise.all([
-    db.select({ key: customIntegrationsTable.key, name: customIntegrationsTable.name, capabilities: customIntegrationsTable.capabilities, auth: customIntegrationsTable.auth })
-      .from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.status, "approved"))),
-    db.select({ k: userCredentialsTable.credentialKey }).from(userCredentialsTable).where(and(
-      eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId), isNull(userCredentialsTable.clientWorkspaceId))),
-  ]);
-  const saved = new Set(creds.map((r) => r.k));
+  const rows = await db.select({ key: customIntegrationsTable.key, name: customIntegrationsTable.name, capabilities: customIntegrationsTable.capabilities, auth: customIntegrationsTable.auth })
+    .from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.status, "approved")));
+  const keys = [...new Set(rows.map(r => r.auth.credentialKey).filter((key): key is string => Boolean(key)))];
+  const scope = (await connectorScope(userId, null))!;
+  const saved = keys.length ? await loadConnectorCredentials(scope, keys) : Object.create(null);
   const out = new Map<string, { id: string; name: string }[]>();
-  for (const r of rows) if (r.auth.type === "none" || saved.has(r.auth.credentialKey!)) for (const c of r.capabilities) out.set(c, [...(out.get(c) ?? []), { id: `custom:${r.key}`, name: r.name }]);
+  for (const r of rows) if (r.auth.type === "none" || saved[r.auth.credentialKey!]) for (const c of r.capabilities) out.set(c, [...(out.get(c) ?? []), { id: `custom:${r.key}`, name: r.name }]);
   return out;
 }

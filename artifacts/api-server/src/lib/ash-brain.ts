@@ -158,7 +158,7 @@ async function runDistillation(): Promise<{ lessons: number; scanned: number }> 
     LEFT JOIN (
       SELECT system_instance_id, SUM(amount_cents) AS total_cents
       FROM system_activity_events
-      WHERE event_type = 'revenue'
+      WHERE event_type = 'revenue' AND revenue_provider IS NOT NULL
       GROUP BY system_instance_id
     ) rev ON rev.system_instance_id = si.id
     LEFT JOIN LATERAL (

@@ -39,7 +39,8 @@ export function scoreSourceReliability(finding: RawFinding): ScoredSource {
     // as its strongest supporting source.
     const scored = finding.sourceResults.map((r) => scoreText(r.url ?? r.title ?? ""));
     const best = scored.reduce((a, b) => (b.score > a.score ? b : a), scored[0]);
-    return { label: finding.query, reliability: best.score, reasoning: `${best.reasoning} (${finding.sourceResults.length} source(s) returned by provider)` };
+    return { label: finding.query, reliability: best.score, reasoning: `${best.reasoning} (${finding.sourceResults.length} source(s) returned by provider)`,
+      urls: finding.sourceResults.map(s => s.url).filter((url): url is string => Boolean(url && /^https?:\/\//i.test(url))) };
   }
 
   const { score, reasoning } = scoreText(finding.content);

@@ -10,10 +10,11 @@ const { resolved } = vi.hoisted(() => ({ resolved: { address: "93.184.216.34", f
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [resolved]) }));
 
 import app from "../app";
-import { db, usersTable, userCredentialsTable } from "@workspace/db";
+import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { runIntegrationAction, testIntegration, transport, publicLookup } from "../lib/custom-integrations";
+import { runMissionAction } from "../lib/ash-missions/action-journal";
 
 let ownerId: number;
 let otherId: number;
@@ -49,6 +50,27 @@ afterEach(() => { fetchSpy.mockReset(); resolved.address = "93.184.216.34"; });
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 describe("custom integrations", () => {
+  it("lets a mission correct missing integration input while retaining uncertain transport outcomes", async () => {
+    await db.insert(customIntegrationsTable).values({ ...def, userId: ownerId, key: "retry_podcasts", status: "approved",
+      auth: { type: "bearer", credentialKey: "ACME_API_KEY" },
+      actions: def.actions.map(action => ({ ...action, method: action.method as "GET" | "POST", description: "Test action" })),
+    });
+    const [mission] = await db.insert(ashMissionsTable).values({
+      userId: ownerId, goal: "Publish an episode", status: "running", steps: [{ title: "Publish", status: "pending" }],
+    }).returning();
+    const args = { integration: "retry_podcasts", action: "createEpisode", params: {} };
+    const run = (params: Record<string, unknown>) => runMissionAction(ownerId, mission!.id, 0, "run_integration_action", { ...args, params },
+      () => runIntegrationAction(ownerId, args.integration, args.action, params));
+    expect(await run({})).toMatchObject({ error: 'Missing param "showId"', actionAttempted: false });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const [rejected] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission!.id));
+    expect(rejected?.steps[0]?.actions).toHaveLength(0);
+    fetchSpy.mockRejectedValueOnce(new Error("Connection lost after send"));
+    expect(await run({ showId: "show_1" })).toMatchObject({ reconciliationRequired: true });
+    const [uncertain] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission!.id));
+    expect(uncertain?.steps[0]?.actions?.[0]?.status).toBe("started");
+    await db.delete(customIntegrationsTable).where(eq(customIntegrationsTable.key, "retry_podcasts"));
+  });
   it("rejects private hosts, plain http and paths that escape the host", async () => {
     for (const bad of [
       { ...def, baseUrl: "http://api.acme.example" },

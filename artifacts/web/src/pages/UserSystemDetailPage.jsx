@@ -988,6 +988,7 @@ function AutomationSchedulePanel({ instanceId }) {
   const STATUS_COLORS = {
     success:  { text: 'text-emerald-400', dot: 'bg-emerald-400', label: 'OK' },
     retrying: { text: 'text-yellow-400',  dot: 'bg-yellow-400',  label: 'Retrying' },
+    held:     { text: 'text-yellow-400',  dot: 'bg-yellow-400',  label: 'Held' },
     failed:   { text: 'text-red-400',     dot: 'bg-red-400',     label: 'Failed' },
     null:     { text: 'text-gray-600',    dot: 'bg-gray-600',    label: 'Never run' },
   };
@@ -1083,8 +1084,8 @@ function AutomationSchedulePanel({ instanceId }) {
                         <span className="text-[10px] text-gray-500 font-mono">Next: {timeAgo(task.nextRunAt)}</span>
                       )}
                     </div>
-                    {task.lastRunError && task.lastRunStatus === 'failed' && (
-                      <p className="text-[10px] text-red-400 mt-1 truncate font-mono">{task.lastRunError}</p>
+                    {task.lastRunError && ['failed', 'held'].includes(task.lastRunStatus) && (
+                      <p className={`text-[10px] ${sColor.text} mt-1 truncate font-mono`}>{task.lastRunError}</p>
                     )}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -1394,6 +1395,11 @@ function RealRevenuePanel({ instanceId }) {
               </div>
 
               {/* Real revenue stats */}
+              <ul className="space-y-1 text-xs text-gray-400">
+                {linkedProviders.filter(p => p.importNotes).map(p => (
+                  <li key={p.id}>{PROVIDER_META[p.provider]?.label ?? p.provider} · {p.importNotes}</li>
+                ))}
+              </ul>
               {stats && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[

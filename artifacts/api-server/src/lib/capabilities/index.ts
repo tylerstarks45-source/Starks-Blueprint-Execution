@@ -2,11 +2,14 @@
 // connectors the owner has connected. Plans are checked against it; whatever isn't ready becomes a
 // capability request (connect a service, an owner-only step, or something the platform lacks).
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { db, userCredentialsTable, capabilityRequestsTable, type CapabilityRequest } from "@workspace/db";
+import { db, capabilityRequestsTable, type CapabilityRequest } from "@workspace/db";
 import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { getConnector } from "../connectors/registry";
 import { slugifyKey } from "../empire/business-types";
 import { approvedCapabilityProviders } from "../custom-integrations";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { LAUNCH_ACTIONS } from "../launch";
+import { toolActionKind } from "../ash-control/policy";
 
 export type CapabilityStatus = "ready" | "connect" | "manual" | "missing";
 
@@ -28,13 +31,13 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "images", name: "Image generation", tools: ["image"] },
   { key: "video", name: "Video generation", tools: ["generate_video"] },
   { key: "audio", name: "Voice-overs and music", tools: ["text_to_speech", "generate_music"] },
-  { key: "payments", name: "Take payments", providers: ["stripe:createPaymentLink"] },
+  { key: "payments", name: "Take payments", providers: ["stripe:createCheckout"] },
   { key: "revenue_tracking", name: "Verified revenue tracking", providers: ["stripe:listPayments"] },
   { key: "email_marketing", name: "Email lists and campaigns", providers: ["mailchimp:sendCampaign", "beehiiv:sendPost", "sendgrid:sendEmail", "convertkit:addSubscriber"] },
   { key: "social_posting", name: "Social media posting", providers: ["twitter:postTweet", "meta:publishPost", "linkedin:createPost", "tiktok:createPost", "youtube:uploadVideo"] },
   { key: "website", name: "Website or blog publishing", providers: ["wordpress:createPost"] },
   { key: "online_store", name: "Online store and products", providers: ["shopify:createProduct"] },
-  { key: "domain_dns", name: "Domains and DNS", providers: ["cloudflare:getDNS"] },
+  { key: "domain_dns", name: "Domain and DNS lookup", providers: ["cloudflare:getDNS"] },
   { key: "courses", name: "Online courses", providers: ["teachable:createCourse"] },
   { key: "funnels", name: "Sales funnels", providers: ["clickfunnels:createPage"] },
   { key: "crm_data", name: "CRM and data sheets", providers: ["airtable:createRecord", "notion:createPage", "google_sheets:appendRow", "gohighlevel:createContact"] },
@@ -44,6 +47,21 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "outreach", name: "Direct outreach to prospects", providers: ["gmail:sendEmail"] },
 ];
 const BY_KEY = new Map(CAPABILITIES.map((c) => [c.key, c]));
+const EXAMPLES: Record<string, { prompt: string; detail?: string }> = {
+  research: { prompt: "Research demand for a budgeting template and show me the sources.", detail: "Requires a configured search provider. Use the returned links to check claims." },
+  business_workspace: { prompt: "Create a business workspace for my template shop and add a digital product income stream." },
+  content_writing: { prompt: "Draft the sales copy for my template and save it as a document.", detail: "File export runs in the Builder." },
+  payments: { prompt: "Help me set up a Stripe checkout for my template.", detail: "A Stripe connection and the applicable approval are required. Payment receipts are tracked separately." },
+  revenue_tracking: { prompt: "Show verified USD receipts and the revenue source for my business.", detail: "Connect and sync a payment provider on the system before treating revenue as measured." },
+  website: { prompt: "Draft a WordPress landing page for my template shop for review." },
+  online_store: { prompt: "Create a draft Shopify product for my template using the approved price." },
+  email_marketing: { prompt: "Draft a newsletter announcing my new template for review.", detail: "Available actions differ by provider. Sending follows ASH Control and your provider's permissions." },
+  social_posting: { prompt: "Draft a LinkedIn announcement for my template launch." },
+  domain_dns: { prompt: "Check the DNS records for my site.", detail: "This skill covers lookup. Domain purchase and DNS changes have separate requirements." },
+  video: { prompt: "Create a short demo video for my offer in the Builder.", detail: "Requires a supported video provider connected in the Builder." },
+  audio: { prompt: "Turn my product demo script into a voice-over.", detail: "Music needs a separate ElevenLabs connection in the Builder." },
+};
+const BUILDER_TOOLS = new Set(["file", "image", "generate_video", "generate_music", "text_to_speech"]);
 
 // Words in a plan that imply a capability, for plans whose model reply didn't list capabilities.
 const HINTS: [RegExp, string][] = [
@@ -78,19 +96,23 @@ const automated = (provider: string) => {
   return !!meta && meta.available && meta.actions.includes(action) && meta.actionMeta[action] === "automated";
 };
 
-/** Connectors with a connected catalog key and every credential the connector needs. */
-async function connectedConnectors(userId: number): Promise<Set<string>> {
-  const rows = await db.select({ key: userCredentialsTable.credentialKey }).from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.status, "connected")));
-  const keys = new Set(rows.map((r) => r.key));
-  const names = new Set(keys);
+/** Account-scoped credentials that the launch and media tools can use. */
+type Connections = { connectors: Set<string>; credentials: Set<string> };
+
+async function connectedConnectors(userId: number): Promise<Connections> {
+  const scope = (await connectorScope(userId, null))!;
+  const credentials = await loadConnectorCredentials(scope);
+  const names = new Set(Object.keys(credentials));
   const candidates = new Set<string>();
   for (const [key, m] of Object.entries(CATALOG_CONNECTOR_MAP)) {
-    if (!keys.has(key)) continue;
+    if (!credentials[key]) continue;
     candidates.add(m.connectorId);
     names.add(m.keyMap?.[key] ?? key);
   }
-  return new Set([...candidates].filter((id) => (getConnector(id, {})?.requiredCredentials ?? []).every((k) => names.has(k))));
+  return {
+    connectors: new Set([...candidates].filter((id) => (getConnector(id, {})?.requiredCredentials ?? []).every((k) => names.has(k)))),
+    credentials: new Set(Object.keys(credentials)),
+  };
 }
 
 export interface CapabilityView {
@@ -100,18 +122,31 @@ export interface CapabilityView {
   tools: string[];
   providers: { id: string; name: string; connected: boolean; credentialKeys: string[] }[];
   note: string;
+  example?: string;
+  detail?: string;
+  execution: "background" | "builder" | "connector" | "owner" | "unavailable";
+  approvalMayApply: boolean;
 }
 
 type Custom = Map<string, { id: string; name: string }[]>;
 
-function view(def: CapabilityDef | undefined, key: string, connected: Set<string>, custom: Custom): CapabilityView {
+function readiness(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): Omit<CapabilityView, "execution" | "approvalMayApply"> {
   const own = (custom.get(key) ?? []).map((c) => ({ ...c, connected: true, credentialKeys: [] as string[] }));
   const viaCustom = `Through your approved integration ${own.map((c) => c.name).join(", ")}.`;
   if (!def && own.length) return { key, name: key.replace(/_/g, " "), status: "ready", tools: [], providers: own, note: viaCustom };
   if (!def) return { key, name: key.replace(/_/g, " "), status: "missing", tools: [], providers: [], note: "ASH has no tool or connector for this yet." };
   const providers = [...new Set((def.providers ?? []).filter(automated).map((p) => p.split(":")[0]!))].map((id) => ({
-    id, name: getConnector(id, {})!.displayName, connected: connected.has(id), credentialKeys: connectorKeys(id),
+    id, name: getConnector(id, {})!.displayName, connected: connected.connectors.has(id), credentialKeys: connectorKeys(id),
   })).concat(def.ownerOnly ? [] : own);
+  if (def.key === "video") {
+    providers.push(...[
+      { id: "heygen", name: "HeyGen", credentialKey: "HEYGEN_API_KEY" },
+      { id: "runway", name: "Runway", credentialKey: "RUNWAY_API_KEY" },
+    ].map(provider => ({ id: provider.id, name: provider.name, connected: connected.credentials.has(provider.credentialKey), credentialKeys: [provider.credentialKey] })));
+    if (!providers.some(provider => provider.connected)) {
+      return { key, name: def.name, status: "connect", tools: def.tools ?? [], providers, note: "Connect HeyGen or Runway in Connections." };
+    }
+  }
   if (def.tools?.length) return { key, name: def.name, status: "ready", tools: def.tools, providers, note: "ASH can do this now." };
   if (def.ownerOnly) return { key, name: def.name, status: "manual", tools: [], providers, note: "Only you can do this. ASH prepares the work and asks you." };
   if (own.length) return { key, name: def.name, status: "ready", tools: [], providers, note: viaCustom };
@@ -120,6 +155,20 @@ function view(def: CapabilityDef | undefined, key: string, connected: Set<string
   return { key, name: def.name, status: "missing", tools: [], providers: [], note: "ASH has no tool or connector for this yet." };
 }
 
+function view(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): CapabilityView {
+  const status = readiness(def, key, connected, custom);
+  const launch = (def?.providers ?? []).some(action => action in LAUNCH_ACTIONS && automated(action)
+    && (status.status === "connect" || connected.connectors.has(action.split(":")[0]!)));
+  const customAction = status.providers.some(provider => provider.id.startsWith("custom:"));
+  const execution = status.status === "manual" ? "owner" : status.status === "missing" ? "unavailable"
+    : status.tools.some(tool => BUILDER_TOOLS.has(tool)) ? "builder"
+      : status.tools.length || launch || customAction ? "background" : "connector";
+  return {
+    ...status, execution, example: EXAMPLES[key]?.prompt, detail: EXAMPLES[key]?.detail,
+    approvalMayApply: execution !== "owner" && execution !== "unavailable"
+      && (status.providers.length > 0 || status.tools.some(tool => toolActionKind(tool) !== "read")),
+  };
+}
 export async function getCapabilityMap(userId: number): Promise<CapabilityView[]> {
   const [connected, custom] = await Promise.all([connectedConnectors(userId), approvedCapabilityProviders(userId)]);
   const extra = [...custom.keys()].filter((k) => !BY_KEY.has(k));

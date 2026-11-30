@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import { clientWorkspacesTable, db, milestoneEventsTable, systemActivityEventsTable, systemInstancesTable, systemRevenueProvidersTable, userCredentialsTable, usersTable } from "@workspace/db";
@@ -202,6 +202,22 @@ it("replays a partial sync window and imports each transaction once across overl
     ] });
     expect(await sync()).toMatchObject({ synced: 2, errors: [] });
     expect(await readMilestones()).toEqual([{ amountCents: 100 }]);
+
+    const disputeDebit = { ...payment, externalId: "stripe_dispute_debit", amountCents: -500, providerFeeCents: 150, reportingCategory: "dispute" };
+    const disputeCredit = { ...payment, externalId: "stripe_dispute_credit", providerFeeCents: -150, reportingCategory: "dispute_reversal" };
+    const credits = () => db.select({ type: systemActivityEventsTable.eventType }).from(systemActivityEventsTable)
+      .where(and(eq(systemActivityEventsTable.systemInstanceId, system!.id), eq(systemActivityEventsTable.externalTxId, disputeCredit.externalId)));
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeCredit, disposition: "unreconciled" }] });
+    expect(await sync()).toMatchObject({ synced: 1, errors: [] });
+    expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
+
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [{ ...disputeDebit, providerFeeCents: 2 ** 31 }, disputeCredit] });
+    expect(await sync()).toMatchObject({ synced: 0, errors: [expect.any(String)] });
+    expect(await credits()).toEqual([{ type: "revenue_unreconciled" }]);
+
+    fetchTransactions.mockResolvedValue({ ok: true, transactions: [disputeDebit, disputeCredit] });
+    expect(await sync()).toMatchObject({ synced: 1, errors: [] });
+    expect(await credits()).toEqual([{ type: "revenue" }]);
   } finally {
     fetchTransactions.mockRestore();
   }

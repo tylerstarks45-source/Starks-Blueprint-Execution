@@ -2,6 +2,7 @@ import { db, systemRevenueProvidersTable, systemActivityEventsTable, usersTable 
 import { and, eq, sql } from "drizzle-orm";
 import { connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { getRevenueProvider } from "./registry";
+import { isStripeReversalCategory } from "./stripe-provider";
 import { logger } from "../logger";
 import { notifyAdmins } from "../admin-alerts";
 import { runIfLockAcquired, REVENUE_SYNC_LOCK_KEY } from "../runtime/single-runner";
@@ -50,6 +51,7 @@ async function insertRevenueOnce(event: typeof systemActivityEventsTable.$inferI
       id: systemActivityEventsTable.id,
       metadata: systemActivityEventsTable.metadata,
       provider: systemActivityEventsTable.revenueProvider,
+      type: systemActivityEventsTable.eventType,
       fee: systemActivityEventsTable.providerFeeCents,
     })
       .from(systemActivityEventsTable)
@@ -59,7 +61,9 @@ async function insertRevenueOnce(event: typeof systemActivityEventsTable.$inferI
       )).limit(1);
     if (existing) {
       const reconcileStripe = event.revenueProvider === "stripe" && existing.provider === "stripe"
-        && event.providerFeeCents != null && existing.fee == null;
+        && event.providerFeeCents != null
+        && ((existing.fee == null && event.eventType !== "revenue_unreconciled")
+          || (existing.type === "revenue_unreconciled" && event.eventType === "revenue"));
       if (reconcileStripe || event.revenueProvider === "gumroad" || event.revenueProvider === "paypal") {
         // Replace corrected provider snapshots and held legacy rows. The newest fetch wins.
         let previousAt = 0;
@@ -123,6 +127,8 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
   const errors: string[] = [];
 
   for (const tx of result.transactions) {
+    // Stripe emits the matching debits first. Retry a reversal if its debit may have failed to save.
+    if (errors.length > 0 && isStripeReversalCategory(tx.reportingCategory)) continue;
     try {
       // Revenue totals are reported in USD. Other currencies are kept on record, outside those totals,
       // until they can be converted at the provider's settlement rate.
@@ -177,7 +183,7 @@ export async function syncProvider(providerId: number): Promise<{ synced: number
       syncStatus: errors.length > 0 ? "error" : "ok",
       syncMessage: errors.length > 0
         ? errors[0]
-        : `Synced ${synced} transactions${unconverted ? ` (${unconverted} in other currencies, excluded from USD totals)` : ""}${unreconciled ? ` (${unreconciled} partial refunds require reconciliation and are excluded)` : ""}`,
+        : `Synced ${synced} transactions${unconverted ? ` (${unconverted} in other currencies, excluded from USD totals)` : ""}${unreconciled ? ` (${unreconciled} transactions require reconciliation and are excluded)` : ""}`,
       // Keep the window open after a partial import and catch arrivals during a successful fetch.
       ...(errors.length === 0 ? {
         lastSyncAt: sql`greatest(${systemRevenueProvidersTable.lastSyncAt}, ${fetchStartedAt.toISOString()}::timestamptz)`,

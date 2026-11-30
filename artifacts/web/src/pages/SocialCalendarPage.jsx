@@ -63,7 +63,6 @@ function PostModal({ initial, defaultDate, onClose, onSaved, onDeleted }) {
     if (!content.trim()) { toast.error('Post content is required'); return; }
     const date = new Date(scheduledAt);
     if (!Number.isFinite(date.getTime())) { toast.error('Choose a valid date and time'); return; }
-    if (rescheduling && schedule && date.getTime() <= Date.now()) { toast.error('Choose a future time to reschedule this post'); return; }
     setSaving(true);
     try {
       const body = {

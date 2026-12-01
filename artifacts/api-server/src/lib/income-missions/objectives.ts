@@ -43,6 +43,8 @@ export function parseIncomeGoal(text: string): IncomeObjective {
   const monthlyCosts = [
     ...t.matchAll(new RegExp(`\\bmonthly\\s+(?:(?:running|operating)\\s+)?(?:costs?|spend(?:ing)?|budget)(?:\\s+limit)?(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
     ...t.matchAll(new RegExp(`\\bspend(?:\\s+${SPEND_LIMIT})?\\s*(${AMOUNT})\\s*(?:${MONTHLY})`, "gi")),
+    // A standalone cost heading can introduce a monthly amount on the next line.
+    ...t.matchAll(new RegExp(`^${space}*(?:(?:operating|running|business|advertising)${space}+)?(?:costs?|expenses?)${space}*:?${space}*\\r?\\n${space}*(${AMOUNT})${space}*(?:${MONTHLY})${space}*[.]?${space}*$`, "gim")),
   ];
   const commitments = [...reserves, ...monthlyCosts];
   const availableForGoal = (candidate: RegExpMatchArray) => !commitments.some(match => overlaps(candidate, match));

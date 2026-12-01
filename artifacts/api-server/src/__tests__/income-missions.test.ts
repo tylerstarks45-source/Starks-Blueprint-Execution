@@ -121,6 +121,17 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I could invest $5,000 next year.").budgetCents).toBeNull();
     expect(parseIncomeGoal("I can invest $500.").budgetCents).toBe(50000);
   });
+
+  it("reads an amount under an operating costs heading as a monthly cost", () => {
+    const objective = parseIncomeGoal("I have $500.\nOperating costs:\n$50 per month\nAim for $5,000 monthly net profit.");
+    expect(objective).toMatchObject({
+      budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyNetProfitCents: 500000,
+    });
+    expect(assessIncomePlan(objective, { startupCostCents: 0, monthlyCostCents: 5001 }).status).toBe("over_budget");
+    expect(parseIncomeGoal("Operating costs\n$5,000 per month net profit")).toMatchObject({
+      targetMonthlyNetProfitCents: 500000,
+    });
+  });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({
       targetMonthlyRevenueCents: 500000, budgetCents: null, timelineMonths: null, constraints: ["Any legitimate business model"],

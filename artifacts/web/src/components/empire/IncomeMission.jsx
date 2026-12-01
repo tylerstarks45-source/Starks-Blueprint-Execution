@@ -107,10 +107,12 @@ export function IncomePlanCard({ plan, onDecided }) {
   );
 }
 
+const EMPTY_PLANNING_PREFERENCES = { targetMetric: '', targetMonthlyCents: '', budgetCents: '', reserveCents: '', monthlyCostLimitCents: '', riskTolerance: '', resources: '' };
+
 export function CreateIncomeMission({ onDrafted }) {
   const [goal, setGoal] = useState('');
   const [busy, setBusy] = useState(false);
-  const [preferences, setPreferences] = useState({ targetMetric: '', targetMonthlyCents: '', budgetCents: '', reserveCents: '', monthlyCostLimitCents: '', riskTolerance: '', resources: '' });
+  const [preferences, setPreferences] = useState(EMPTY_PLANNING_PREFERENCES);
   const changePreference = (key, value) => setPreferences(current => ({ ...current, [key]: value }));
   const submit = async (e) => {
     e.preventDefault();
@@ -122,7 +124,16 @@ export function CreateIncomeMission({ onDrafted }) {
     if (preferences.targetMetric) values.targetMetric = preferences.targetMetric;
     if (preferences.riskTolerance) values.riskTolerance = preferences.riskTolerance;
     if (preferences.resources.trim()) values.resources = preferences.resources.split('\n').map(value => value.trim()).filter(Boolean);
-    try { const p = await controlApi.draftIncomePlan(goal, values); setGoal(''); onDrafted?.(p); } catch (err) { toast.error(err.message); } finally { setBusy(false); }
+    try {
+      const plan = await controlApi.draftIncomePlan(goal, values);
+      setGoal('');
+      setPreferences(EMPTY_PLANNING_PREFERENCES);
+      onDrafted?.(plan);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <Card title="Create income mission" icon={TrendingUp}>

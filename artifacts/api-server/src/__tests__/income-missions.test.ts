@@ -185,6 +185,15 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I have $2,000 saved. I can invest up to $500 to launch ads.").budgetCents).toBe(200000);
   });
 
+  it("distinguishes investment timing and scope from the revenue goal", () => {
+    expect(parseIncomeGoal("I can invest $500 in this business, but next year I want to earn $5,000 per month."))
+      .toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
+    expect(parseIncomeGoal("I can invest $500 in this business, but next year.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I can invest $500 to get started, not today but next month.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I have $2,000 available. I can invest $500 in this business today on advertising alone.")
+      .budgetCents).toBe(200000);
+  });
+
   it("reads an amount under an operating costs heading as a monthly cost", () => {
     const objective = parseIncomeGoal("I have $500.\nOperating costs:\n$50 per month\nAim for $5,000 monthly net profit.");
     expect(objective).toMatchObject({

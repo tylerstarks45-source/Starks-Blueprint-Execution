@@ -175,16 +175,18 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   const doneNotes = result.steps.filter((s) => s.ok && s.args != null && s.approvalId == null && toolActionKind(s.tool) !== "read")
     .map((s) => `Already done in an earlier attempt, do not repeat: ${s.tool} ${s.args!.slice(0, 200)}`);
   const notedSteps = m.steps.map((s, i) => (i === idx && doneNotes.length ? { ...s, notes: [...(s.notes ?? []), ...doneNotes].slice(-20) } : s));
-  if (approval) {
-    return { ...base, steps: notedSteps, status: "waiting_approval", approvalId: approval.approvalId!, waitingFor: approvals.length > 1 ? `${approvals.length} actions waiting in your Approvals inbox` : "Your approval in the Approvals inbox",
-      log: withLog(m.log, ...toolLog, logEntry("approval", `Waiting for approval: ${result.content.slice(0, 500)}`)) };
-  }
   const connection = result.steps.find(s => s.connectionRequired && s.args);
   if (connection?.args) {
     const input = JSON.parse(connection.args) as Record<string, unknown>;
     const key = actionKey("launch", input);
     if (retries.some(a => a.key !== key)) throw new StepIncomplete("Resolve the outstanding action before waiting for another connection.", notedSteps);
     notedSteps[idx] = { ...notedSteps[idx]!, connectionWait: { input } };
+  }
+  if (approval) {
+    return { ...base, steps: notedSteps, status: "waiting_approval", approvalId: approval.approvalId!, waitingFor: approvals.length > 1 ? `${approvals.length} actions waiting in your Approvals inbox` : "Your approval in the Approvals inbox",
+      log: withLog(m.log, ...toolLog, logEntry("approval", `Waiting for approval: ${result.content.slice(0, 500)}`)) };
+  }
+  if (connection) {
     return { steps: notedSteps, status: "waiting_connection", waitingFor: result.content.slice(0, 1000),
       log: withLog(m.log, ...toolLog, logEntry("status", "Waiting for the owner to verify a provider connection.")) };
   }

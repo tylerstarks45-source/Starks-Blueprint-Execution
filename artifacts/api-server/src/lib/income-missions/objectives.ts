@@ -75,7 +75,7 @@ export function parseIncomeGoal(text: string): IncomeObjective {
     if (!suffix && new RegExp(`^${DEFERRED}[.?!]?$`).test(nextLine.trim())) return false;
     // A line-item investment is not a total spending limit.
     return !/^(?:in|into|on|for|towards?)\b/.test(suffix)
-      || /^(?:in|into|for)\s+(?:(?:this|the)\s+)?(?:business|startup|venture)\b/.test(suffix);
+      || /^(?:in (?:total|all)\b|(?:in|into|for)\s+(?:(?:this|the)\s+)?(?:business|startup|venture)\b)/.test(suffix);
   });
   const cashMatch = startingCapital ?? availableCash;
   const cashCents = cashMatch ? money(cashMatch[1]!) : null;

@@ -129,6 +129,8 @@ describe("parseIncomeGoal", () => {
       expect(assessIncomePlan(objective, { startupCostCents: 50001, monthlyCostCents: 0 }).status).toBe("over_budget");
     }
     expect(parseIncomeGoal("I have $500 and can invest up to $5,000.").budgetCents).toBe(50000);
+    expect(parseIncomeGoal("I have $5,000 in savings and can invest up to $500 in total.").budgetCents).toBe(50000);
+    expect(parseIncomeGoal("I can invest up to $500 in total.").budgetCents).toBe(50000);
     const buffered = parseIncomeGoal("I have $1,000 in savings. Keep $200 in reserve. I can invest up to $500.");
     expect(buffered).toMatchObject({ budgetCents: 70000, reserveCents: 20000 });
     expect(assessIncomePlan(buffered, { startupCostCents: 45000, monthlyCostCents: 5000 }).status).toBe("within_budget");

@@ -31,7 +31,7 @@ const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
   candidate.index! < match.index! + match[0].length && match.index! < candidate.index! + candidate[0].length;
 
 /** Conservative extraction. Explicit form values can correct these interpretations. */
-export function parseIncomeGoal(text: string): IncomeObjective {
+export function parseIncomeGoal(text: string, reserveOverrideCents?: number): IncomeObjective {
   const t = text.toLowerCase();
   const startingCapital = t.match(new RegExp(`\\b(?:start(?:ing)?\\s+with|(?:starting|startup|initial)\\s+(?:budget|capital|funding)(?:\\s+(?:of|is)|:)?)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "i"));
   // Keep reserve labels within their line. Funds explicitly designated for startup
@@ -81,7 +81,7 @@ export function parseIncomeGoal(text: string): IncomeObjective {
   const cashCents = cashMatch ? money(cashMatch[1]!) : null;
   const investmentCents = investment ? money(investment[1]!) : null;
   const reserve = reserves[0];
-  const reserveCents = reserve ? money(reserve[1]!) : null;
+  const reserveCents = reserveOverrideCents ?? (reserve ? money(reserve[1]!) : null);
   // When cash and a separate investment limit are both stated, preserve any
   // reserve in the effective total because feasibility subtracts it from cash.
   const budgetCents = cashCents == null ? investmentCents
@@ -118,11 +118,11 @@ export function objectiveTarget(objective: IncomeObjective) {
 }
 
 export function resolveObjective(goal: string, preferences: PlanningPreferencesInput = {}): IncomeObjective {
-  const parsed = parseIncomeGoal(goal);
+  const parsed = parseIncomeGoal(goal, preferences.reserveCents);
   const target = objectiveTarget(parsed);
   const metric = preferences.targetMetric ?? target.metric;
   const amount = preferences.targetMonthlyCents ?? target.amountCents;
-  const { targetMetric: _metric, targetMonthlyCents: _amount, ...resources } = preferences;
+  const { targetMetric: _metric, targetMonthlyCents: _amount, reserveCents: _reserve, ...resources } = preferences;
   return {
     ...parsed,
     ...resources,

@@ -146,6 +146,16 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I have $2,000 today. I can invest $500\nnext year.").budgetCents).toBe(200000);
   });
 
+  it("uses the confirmed reserve when combining cash with an investment cap", () => {
+    const goal = "I have $1,000 in savings. Keep $200 in reserve. I can invest up to $500.";
+    for (const reserveCents of [0, 10000, 40000]) {
+      const objective = resolveObjective(goal, { reserveCents });
+      expect(objective).toMatchObject({ budgetCents: 50000 + reserveCents, reserveCents });
+      expect(assessIncomePlan(objective, { startupCostCents: 45000, monthlyCostCents: 5000 }).status).toBe("within_budget");
+      expect(assessIncomePlan(objective, { startupCostCents: 45001, monthlyCostCents: 5000 }).status).toBe("over_budget");
+    }
+  });
+
   it("keeps optional line-item investments out of total startup capital", () => {
     expect(parseIncomeGoal("My starting budget is $1,000. I don't want to invest $50 in ads.").budgetCents).toBe(100000);
     expect(parseIncomeGoal("I have $1,000 available. I could invest up to $50 in advertising.").budgetCents).toBe(100000);

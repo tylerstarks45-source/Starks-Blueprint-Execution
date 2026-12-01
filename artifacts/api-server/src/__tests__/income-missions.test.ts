@@ -94,6 +94,11 @@ describe("parseIncomeGoal", () => {
       expect(capped).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: null });
       expect(assessIncomePlan(capped, { startupCostCents: 30000, monthlyCostCents: 5001 }).status).toBe("over_budget");
     }
+    for (const reserve of ["keep $200 in reserves", "keep $200 as a cash reserve", "cash reserves of $200"]) {
+      const buffered = parseIncomeGoal(`I have $500 available. Please ${reserve}.`);
+      expect(buffered).toMatchObject({ budgetCents: 50000, reserveCents: 20000 });
+      expect(assessIncomePlan(buffered, { startupCostCents: 30000, monthlyCostCents: 5000 }).status).toBe("over_budget");
+    }
   });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({

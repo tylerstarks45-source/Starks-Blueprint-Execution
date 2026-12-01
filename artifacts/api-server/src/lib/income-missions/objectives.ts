@@ -30,8 +30,8 @@ const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
 export function parseIncomeGoal(text: string): IncomeObjective {
   const t = text.toLowerCase();
   const reserves = [
-    ...t.matchAll(new RegExp(`\\breserve(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
-    ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?reserve\\b`, "gi")),
+    ...t.matchAll(new RegExp(`\\breserves?\\b(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
+    ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:in\\s+|as\\s+(?:a\\s+)?)?(?:cash\\s+)?reserves?\\b`, "gi")),
   ];
   const monthlyCosts = [
     ...t.matchAll(new RegExp(`\\bmonthly\\s+(?:(?:running|operating)\\s+)?(?:costs?|spend(?:ing)?|budget)(?:\\s+limit)?(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),

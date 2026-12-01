@@ -37,7 +37,7 @@ import {
   landingPagesTable,
   usersTable,
 } from "@workspace/db";
-import { publish, PUBLISHING_CHANNELS } from "../lib/publishing";
+import { publishForOwnedSystem, PUBLISHING_CHANNELS } from "../lib/publishing";
 import { computeNextRunAt as _computeNextRunAt } from "./scheduled-tasks";
 import { complete, streamCompletion } from "../lib/openrouter";
 import { MODELS, chainFor, chainForAgentMode, depthNoteForAgentMode, resolveAgentMode } from "../lib/models";
@@ -1937,19 +1937,6 @@ Return ONLY valid JSON: {"emails":[{"stepNumber":1,"delayDays":0,"subject":"subj
 
       if (owned) {
         try {
-          // Load + decrypt user credentials
-          const credRows = await db
-            .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-            .from(userCredentialsTable)
-            .where(eq(userCredentialsTable.userId, userId));
-
-          const creds: Record<string, string> = {};
-          for (const row of credRows) {
-            if (row.encryptedValue) {
-              try { creds[row.credentialKey] = await decrypt(row.encryptedValue); } catch { /* skip */ }
-            }
-          }
-
           const channel     = (structuredData.channel as string) ?? "";
           const contentType = (structuredData.contentType as string) ?? "post";
           const title       = (structuredData.title as string | null) ?? null;
@@ -1986,11 +1973,11 @@ Return ONLY valid JSON: {"emails":[{"stepNumber":1,"delayDays":0,"subject":"subj
           const publishArgs = { channel, contentType, title: title ?? undefined, content, imageUrl, listId, siteUrl, videoId, tags, categoryId };
 
           // Attempt publish — auto-retry once on first failure
-          let result = await publish(channel, creds, publishArgs);
+          let result = await publishForOwnedSystem(userId, instanceId, publishArgs);
           let autoRetried = false;
           if (!result.ok) {
             await new Promise(r => setTimeout(r, 2000));
-            result = await publish(channel, creds, publishArgs);
+            result = await publishForOwnedSystem(userId, instanceId, publishArgs);
             autoRetried = true;
           }
 

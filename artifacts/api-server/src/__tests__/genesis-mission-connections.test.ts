@@ -5,7 +5,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, canonicalAssets, clientWorkspacesTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 
 const model = vi.hoisted(() => vi.fn());
-vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
+const streamModel = vi.hoisted(() => vi.fn());
+vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: streamModel }));
 import app from "../app";
 import { runMissionOnce } from "../lib/ash-missions/runner";
 import { encrypt } from "../lib/crypto";
@@ -27,7 +28,7 @@ beforeAll(async () => {
   businessId = business!.id;
 });
 
-afterEach(() => { vi.restoreAllMocks(); model.mockReset(); });
+afterEach(() => { vi.restoreAllMocks(); model.mockReset(); streamModel.mockReset(); });
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 async function run(id: number) {
@@ -63,6 +64,31 @@ it("finds exact launch actions and checks business ownership", async () => {
   const sheets = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId, q: "Google Sheets" });
   expect(sheets.body.capabilities.flatMap((c: { actions: unknown[] }) => c.actions))
     .toContainEqual(expect.objectContaining({ id: "google_sheets:appendRow", connection: "required" }));
+});
+
+it("uses only active system credentials in Builder publishing and manual retries", async () => {
+  const [system] = await db.insert(systemInstancesTable).values({ userId: ownerId, name: "Publisher" }).returning();
+  const credentials = { WORDPRESS_SITE_URL: "https://blog.example.com", WORDPRESS_USERNAME: "owner", WORDPRESS_APP_PASSWORD: "saved-but-disconnected" };
+  await db.insert(userCredentialsTable).values(Object.entries(credentials).map(([credentialKey, secret]) => ({
+    userId: ownerId, systemInstanceId: system!.id, credentialKey, encryptedValue: encrypt(secret),
+    status: credentialKey === "WORDPRESS_APP_PASSWORD" ? "disconnected" : "connected",
+  })));
+  const action = { channel: "wordpress", contentType: "blog_post", content: "Ready to publish" };
+  streamModel.mockImplementation(async function* () {
+    yield `<SBEP_DATA>${JSON.stringify({ action: "publish_content", ...action })}</SBEP_DATA>`;
+  });
+  const stream = await request(app).post("/api/ai-orchestrator/stream").set(auth(ownerId))
+    .send({ message: "Publish my post", systemInstanceId: system!.id });
+  expect(stream.status).toBe(200);
+  expect(stream.text).toContain("WORDPRESS_USERNAME and WORDPRESS_APP_PASSWORD credentials required.");
+  const base = `/api/system-instances/${system!.id}`;
+  const direct = await request(app).post(`${base}/publish`).set(auth(ownerId)).send(action);
+  expect(direct.status).toBe(422);
+  expect(direct.body.errorMessage).toContain("WORDPRESS_APP_PASSWORD credentials required.");
+  const retry = await request(app).post(`${base}/published-content/${direct.body.id}/retry`).set(auth(ownerId)).send({});
+  expect(retry.status).toBe(200);
+  expect(retry.body.status).toBe("failed");
+  expect(retry.body.errorMessage).toContain("WORDPRESS_APP_PASSWORD credentials required.");
 });
 
 it("only shows workspace and system credentials in the owning business scope", async () => {

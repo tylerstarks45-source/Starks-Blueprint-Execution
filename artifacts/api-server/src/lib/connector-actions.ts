@@ -1,4 +1,4 @@
-import { businessesTable, db, systemInstancesTable, userCredentialsTable } from "@workspace/db";
+import { businessesTable, clientWorkspacesTable, db, systemInstancesTable, userCredentialsTable } from "@workspace/db";
 import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { createPendingApproval } from "./approvals";
 import { decide, toolActionKind, type Decision } from "./ash-control/policy";
@@ -46,12 +46,21 @@ export async function connectorScope(userId: number, systemInstanceId: number | 
 
 export async function businessConnectorScope(userId: number, businessId: number | null, client: Pick<typeof db, "select"> = db): Promise<ConnectorScope | null> {
   if (businessId === null) return connectorScope(userId, null, client);
-  const [business] = await client.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
+  const [business] = await client.select({
+    systemId: businessesTable.systemInstanceId, workspaceId: businessesTable.clientWorkspaceId, status: businessesTable.status,
+  })
     .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
   if (!business) return null;
   const scope = await connectorScope(userId, business.systemId, client);
   if (!scope || (business.systemId != null && scope.businessId !== businessId)) return null;
-  return { ...scope, businessId, businessActive: business.status === "active" && scope.businessActive };
+  if (business.systemId != null && business.workspaceId != null && business.workspaceId !== scope.workspaceId) return null;
+  const workspaceId = business.workspaceId ?? scope.workspaceId;
+  if (workspaceId != null) {
+    const [workspace] = await client.select({ id: clientWorkspacesTable.id }).from(clientWorkspacesTable)
+      .where(and(eq(clientWorkspacesTable.id, workspaceId), eq(clientWorkspacesTable.agencyUserId, userId)));
+    if (!workspace) return null;
+  }
+  return { ...scope, businessId, workspaceId, businessActive: business.status === "active" && scope.businessActive };
 }
 
 export function decideConnectorAction(scope: ConnectorScope): Promise<Decision> {
@@ -120,4 +129,28 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
   } catch {
     return { ...base, ok: false, latencyMs: Date.now() - started, error: `${connector.displayName} could not complete the action.` };
   }
+}
+
+/** Read-only connector actions reviewed for use in ASH chat and missions. */
+export const SERVICE_READ_ACTIONS = {
+  "shopify:getOrders": "Read a count of recent Shopify orders",
+  "shopify:getProducts": "Read a sample of Shopify products",
+  "youtube:getChannelInfo": "Read the connected YouTube channel details",
+} as const;
+
+export async function readConnectedService(userId: number, args: Record<string, unknown>) {
+  const connectorId = String(args["connectorId"]);
+  const action = String(args["action"]);
+  if (!Object.hasOwn(SERVICE_READ_ACTIONS, `${connectorId}:${action}`)) {
+    return { error: "This action is unavailable through the read-only connected-service tool." };
+  }
+  const businessId = typeof args["businessId"] === "number" ? args["businessId"] : null;
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope?.businessActive) return { error: "The business is unavailable." };
+  const keys = getConnector(connectorId, {})?.requiredCredentials ?? [];
+  const connector = getConnector(connectorId, await loadConnectorCredentials(scope, [...keys]));
+  if (!connector?.validateCredentials()) return { error: "The service is missing credentials. Check Connections." };
+  const result = await connector.execute(action, {});
+  return result.ok ? { service: connector.displayName, action, data: result.data }
+    : { error: `${connector.displayName} could not complete this read. Check the connection and provider permissions.` };
 }

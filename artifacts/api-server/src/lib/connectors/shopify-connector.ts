@@ -7,6 +7,7 @@ export class ShopifyConnector extends BaseConnector {
   readonly category = "ecommerce";
   readonly authType = "api_key" as const;
   readonly requiredCredentials = ["SHOPIFY_SHOP_DOMAIN", "SHOPIFY_ACCESS_TOKEN"];
+  readonly actionSupport = { syncInventory: "manual_required" } as const;
   readonly actions = ["createProduct", "getOrders", "getProducts", "syncInventory", "updateProduct", "createCollection"];
 
   private base() {
@@ -49,7 +50,8 @@ export class ShopifyConnector extends BaseConnector {
     }
 
     try {
-      if (action === "getProducts" || action === "syncInventory") {
+      if (action === "syncInventory") return { ok: false, error: "Inventory synchronization requires a fulfillment or inventory integration." };
+      if (action === "getProducts") {
         const res = await fetch(`${this.base()}/products.json?limit=10`, { headers: this.headers() });
         if (!res.ok) return { ok: false, error: `Shopify ${res.status}` };
         const data = await res.json() as { products?: Array<{ id?: number; title?: string }> };

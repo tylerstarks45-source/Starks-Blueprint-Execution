@@ -7,7 +7,7 @@ import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { getConnector } from "../connectors/registry";
 import { slugifyKey } from "../empire/business-types";
 import { approvedCapabilityProviders } from "../custom-integrations";
-import { businessConnectorScope, connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
+import { SERVICE_READ_ACTIONS, businessConnectorScope, connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { LAUNCH_ACTIONS, launchConnectorCredentials } from "../launch";
 import { toolActionKind } from "../ash-control/policy";
 
@@ -38,6 +38,8 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "website", name: "Website or blog publishing", providers: ["wordpress:createPage", "wordpress:createPost"] },
   { key: "hosting", name: "Website deployment and hosting", providers: ["cloudflare:deploySite"] },
   { key: "online_store", name: "Online store and products", providers: ["shopify:createProduct"] },
+  { key: "store_reports", name: "Shopify recent orders and product sample", providers: ["shopify:getOrders", "shopify:getProducts"] },
+  { key: "youtube_channel", name: "YouTube channel details", providers: ["youtube:getChannelInfo"] },
   { key: "domain_dns", name: "Domain and DNS lookup", providers: ["cloudflare:getDNS"] },
   { key: "courses", name: "Online courses", providers: ["teachable:createCourse"] },
   { key: "funnels", name: "Sales funnels", providers: ["clickfunnels:createPage"] },
@@ -125,7 +127,7 @@ export interface CapabilityView {
   detail?: string;
   execution: "background" | "builder" | "connector" | "owner" | "unavailable";
   approvalMayApply: boolean;
-  actions: { id: string; label: string; connection: "configured" | "required"; execution: "launch" | "connector" }[];
+  actions: { id: string; label: string; connection: "configured" | "required"; execution: "launch" | "read" | "connector" }[];
 }
 
 type Custom = Map<string, { id: string; name: string }[]>;
@@ -159,19 +161,20 @@ function view(def: CapabilityDef | undefined, key: string, connected: Connection
   const status = readiness(def, key, connected, custom);
   const launch = (def?.providers ?? []).some(action => action in LAUNCH_ACTIONS && automated(action)
     && (status.status === "connect" || connected.connectors.has(action.split(":")[0]!)));
+  const serviceRead = Object.keys(SERVICE_READ_ACTIONS).some(id => def?.providers?.includes(id) && automated(id));
   const customAction = status.providers.some(provider => provider.id.startsWith("custom:"));
   const execution = status.status === "manual" ? "owner" : status.status === "missing" ? "unavailable"
     : status.tools.some(tool => BUILDER_TOOLS.has(tool)) ? "builder"
-      : status.tools.length || launch || customAction ? "background" : "connector";
+      : status.tools.length || launch || customAction || serviceRead ? "background" : "connector";
   return {
     ...status, execution, example: EXAMPLES[key]?.prompt, detail: EXAMPLES[key]?.detail,
     actions: (def?.providers ?? []).filter(automated).map(id => ({
-      id, label: LAUNCH_ACTIONS[id]?.label ?? id,
+      id, label: LAUNCH_ACTIONS[id]?.label ?? SERVICE_READ_ACTIONS[id as keyof typeof SERVICE_READ_ACTIONS] ?? id,
       connection: connected.connectors.has(id.split(":")[0]!) ? "configured" : "required",
-      execution: Object.hasOwn(LAUNCH_ACTIONS, id) ? "launch" : "connector",
+      execution: Object.hasOwn(LAUNCH_ACTIONS, id) ? "launch" : Object.hasOwn(SERVICE_READ_ACTIONS, id) ? "read" : "connector",
     })),
     approvalMayApply: execution !== "owner" && execution !== "unavailable"
-      && (status.providers.length > 0 || status.tools.some(tool => toolActionKind(tool) !== "read")),
+      && (status.providers.length > 0 && !serviceRead || status.tools.some(tool => toolActionKind(tool) !== "read")),
   };
 }
 async function capabilitiesInScope(scope: ConnectorScope): Promise<CapabilityView[]> {

@@ -22,7 +22,7 @@ const TOOL_KINDS: Record<string, ToolActionKind> = {
   define_integration: "build", test_integration: "connect_service", run_integration_action: "connect_service",
   create_business: "build", add_income_stream: "build", register_asset: "build",
   image: "build", generate_video: "build", generate_music: "build", text_to_speech: "build", file: "build",
-  schedule_post: "publish", connector_action: "connect_service",
+  schedule_post: "publish", connector_action: "connect_service", read_connected_service: "read",
 };
 
 export function toolActionKind(tool: string): ToolActionKind {

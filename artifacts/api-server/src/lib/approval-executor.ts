@@ -1,8 +1,9 @@
-import { db, pool, systemActivityEventsTable, ashMissionsTable, type PendingApproval } from "@workspace/db";
+import { db, pool, systemActivityEventsTable, ashMissionsTable, pendingApprovalsTable, type PendingApproval } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { getTool, checkToolArgs } from "./ash-agent/tools";
 import { connectorScope, runConnectorAction } from "./connector-actions";
 import { runMissionAction } from "./ash-missions/action-journal";
+import { launchInput, runLaunchAction } from "./launch";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -67,7 +68,8 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   }
   const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
-  const run = () => tool.run!(approval.userId, checked.args);
+  const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
+  const run = () => fingerprint ? runLaunchAction(approval.userId, launchInput(checked.args), fingerprint) : tool.run!(approval.userId, checked.args);
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0
@@ -75,6 +77,22 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
     : await run();
   if (result && typeof result === "object" && "error" in result) {
     const detail = String(result.error);
+    if (fingerprint && "needsConnection" in result && result.needsConnection) {
+      await db.transaction(async tx => {
+        const [mission] = await tx.select().from(ashMissionsTable).where(and(eq(ashMissionsTable.id, missionId),
+          eq(ashMissionsTable.userId, approval.userId))).for("update");
+        const step = stepIndex == null ? undefined : mission?.steps[stepIndex];
+        if (!mission || !step?.connectionWait || step.connectionWait.fingerprint !== fingerprint ||
+          !["running", "waiting_approval", "paused"].includes(mission.status)) return;
+        step.connectionWait = { input: step.connectionWait.input };
+        await tx.update(ashMissionsTable).set({
+          steps: mission.steps, approvalId: null, waitingFor: detail, updatedAt: new Date(),
+          ...(mission.status === "paused" ? {} : { status: "waiting_connection" }),
+        }).where(eq(ashMissionsTable.id, missionId));
+        await tx.update(pendingApprovalsTable).set({ status: "rejected", resolvedAt: new Date() })
+          .where(and(eq(pendingApprovalsTable.id, approval.id), eq(pendingApprovalsTable.status, "pending")));
+      });
+    }
     if ("reconciliationRequired" in result && result.reconciliationRequired) {
       await db.update(ashMissionsTable).set({ status: "waiting_owner", waitingFor: detail, updatedAt: new Date() })
         .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, approval.userId),
@@ -82,7 +100,9 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
     }
     return { executed: false, reversible: false, detail };
   }
-  return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500) };
+  const checkoutUrl = tool.name === "launch" && checked.args.connectorId === "stripe" &&
+    result && typeof result === "object" && "url" in result && typeof result.url === "string" ? result.url : undefined;
+  return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500), checkoutUrl };
 }
 
 // A connector action ASH proposed in chat or the Builder. It runs with the owner's credentials as they are at approval time.

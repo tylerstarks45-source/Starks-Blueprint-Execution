@@ -9,8 +9,8 @@ import { useEmpire, useOverview, notifyEmpireChanged } from '@/components/empire
 import { controlApi, label } from '@/lib/empireApi.js';
 import { CreateIncomeMission, IncomePlanCard, MissionDashboard } from '@/components/empire/IncomeMission.jsx';
 
-const TONE = { planning: 'violet', running: 'cyan', waiting_approval: 'amber', waiting_owner: 'amber', paused: 'slate', completed: 'green', failed: 'amber', cancelled: 'slate' };
-const STATUS_TEXT = { waiting_approval: 'Waiting for approval', waiting_owner: 'Needs you' };
+const TONE = { planning: 'violet', running: 'cyan', waiting_approval: 'amber', waiting_connection: 'amber', waiting_owner: 'amber', paused: 'slate', completed: 'green', failed: 'amber', cancelled: 'slate' };
+const STATUS_TEXT = { waiting_approval: 'Waiting for approval', waiting_connection: 'Needs a connection', waiting_owner: 'Needs you' };
 
 function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) {
   const [showLog, setShowLog] = useState(false);
@@ -19,7 +19,7 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
   const uncertain = unfinishedActions.filter(action => action.status === 'started');
   const ownerRequest = m.steps.find(step => step.status === 'pending')?.ownerAction;
   const needsConfirmation = ownerRequest && !ownerRequest.confirmation;
-  const can = (a) => ({ pause: ['planning', 'running', 'waiting_approval', 'waiting_owner'], resume: ['paused', 'waiting_owner', 'failed'], cancel: ['planning', 'running', 'waiting_approval', 'waiting_owner', 'paused', 'failed'] })[a].includes(m.status);
+  const can = (a) => ({ pause: ['planning', 'running', 'waiting_approval', 'waiting_connection', 'waiting_owner'], resume: ['paused', 'waiting_owner', 'failed'], cancel: ['planning', 'running', 'waiting_approval', 'waiting_connection', 'waiting_owner', 'paused', 'failed'] })[a].includes(m.status);
   return (
     <li className="rounded-xl border border-white/10 p-4 space-y-3">
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -31,6 +31,12 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
       </div>
       {m.planId != null && <MissionDashboard missionId={m.id} refreshKey={`${m.updatedAt}`} onChanged={onChanged} />}
       {m.waitingFor && <p className="text-xs text-amber-200/90 bg-amber-400/5 border border-amber-400/20 rounded-lg px-3 py-2">{m.waitingFor}{m.status === 'waiting_approval' && <> · <Link to="/approvals" className="underline">Open Approvals</Link></>}</p>}
+      {m.status === 'waiting_connection' && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Link to="/connections" className={btn}>Open Connections Hub</Link>
+          <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'test-connection')}>Verify connection and resume</button>
+        </div>
+      )}
       {unfinishedActions.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
         <div className="space-y-2 text-xs text-amber-100">
           <p>Check the destination service for each action before choosing its outcome.</p>
@@ -50,7 +56,16 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
             {m.steps.map((s, i) => (
               <li key={i} className="text-xs flex gap-2 text-white/70">
                 {s.status === 'done' ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0 mt-0.5" /> : <Circle className="w-3.5 h-3.5 text-white/30 shrink-0 mt-0.5" />}
-                <span><span className="text-white/90">{s.title}</span>{s.result && <span className="block text-white/45">{s.result}</span>}</span>
+                <div className="min-w-0">
+                  <span className="text-white/90">{s.title}</span>
+                  {s.result && <p className="text-white/45">{s.result}</p>}
+                  {(s.actions ?? []).filter(a => a.status === 'succeeded' && a.providerReceipt).map(a => (
+                    <p key={a.key} className="break-all text-white/55">
+                      {label(a.providerReceipt.provider)} receipt {a.providerReceipt.id}
+                      {a.assetId != null && <> · <Link to="/asset-vault" className="underline">Asset #{a.assetId}</Link></>}
+                    </p>
+                  ))}
+                </div>
               </li>
             ))}
           </ol>

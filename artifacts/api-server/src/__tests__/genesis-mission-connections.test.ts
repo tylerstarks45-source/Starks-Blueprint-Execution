@@ -1,0 +1,134 @@
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import { and, eq, inArray } from "drizzle-orm";
+import { db, ashMissionsTable, businessesTable, canonicalAssets, clientWorkspacesTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+
+const model = vi.hoisted(() => vi.fn());
+vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
+import app from "../app";
+import { runMissionOnce } from "../lib/ash-missions/runner";
+import { encrypt } from "../lib/crypto";
+import { StripeConnector } from "../lib/connectors/stripe-connector";
+import { WordPressConnector } from "../lib/connectors/wordpress-connector";
+
+let ownerId: number;
+let otherId: number;
+let businessId: number;
+const auth = (id: number) => ({ Authorization: `Bearer ${jwt.sign({ sub: id, role: "USER", tokenVersion: 1 }, process.env.SESSION_SECRET!)}` });
+
+beforeAll(async () => {
+  const users = await db.insert(usersTable).values(["owner", "other"].map(role => ({
+    email: `genesis-${role}-${Date.now()}@test.internal`, membershipStatus: "active",
+  }))).returning();
+  ownerId = users[0]!.id;
+  otherId = users[1]!.id;
+  const [business] = await db.insert(businessesTable).values({ ownerId, name: "Genesis", businessType: "other", origin: "imported" }).returning();
+  businessId = business!.id;
+});
+
+afterEach(() => { vi.restoreAllMocks(); model.mockReset(); });
+afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
+
+async function run(id: number) {
+  const [claimed] = await db.update(ashMissionsTable).set({ leaseUntil: new Date(Date.now() + 60_000) })
+    .where(and(eq(ashMissionsTable.id, id), eq(ashMissionsTable.status, "running"))).returning();
+  expect(claimed).toBeDefined();
+  await runMissionOnce(claimed!);
+  const [mission] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, id));
+  return mission!;
+}
+
+async function start(connectorId: string, action: string, params: Record<string, unknown>) {
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId: ownerId, businessId, goal: "Launch the offer", status: "running", steps: [{ title: "Launch", status: "pending" }],
+  }).returning();
+  model.mockResolvedValueOnce({ content: "", model: "test", toolCalls: [{ id: "launch", type: "function",
+    function: { name: "launch", arguments: JSON.stringify({ connectorId, action, params }) } }] });
+  return run(mission!.id);
+}
+
+const verify = (id: number, user = ownerId) => request(app).post(`/api/missions/${id}/test-connection`).set(auth(user)).send({});
+
+it("finds exact launch actions and checks business ownership", async () => {
+  const search = (user: number) => request(app).get("/api/capabilities").set(auth(user)).query({ businessId, q: "WordPress createPage" });
+  const res = await search(ownerId);
+  expect(res.status).toBe(200);
+  expect(res.body.capabilities[0]).toMatchObject({ key: "website", actions: expect.arrayContaining([
+    { id: "wordpress:createPage", label: expect.any(String), connection: "required", execution: "launch" },
+  ]) });
+  expect((await search(otherId)).status).toBe(404);
+});
+
+it("only shows workspace and system credentials in the owning business scope", async () => {
+  const [workspace] = await db.insert(clientWorkspacesTable).values({ agencyUserId: ownerId, name: "Managed client", portalToken: `genesis-workspace-${ownerId}` }).returning();
+  const [system] = await db.insert(systemInstancesTable).values({ userId: ownerId, clientWorkspaceId: workspace!.id, name: "Client system" }).returning();
+  const [business] = await db.insert(businessesTable).values({ ownerId, name: "Client business", systemInstanceId: system!.id }).returning();
+  await db.insert(userCredentialsTable).values({ userId: ownerId, clientWorkspaceId: workspace!.id, systemInstanceId: system!.id,
+    credentialKey: "STRIPE_SECRET_KEY", encryptedValue: encrypt("sk_test_workspace"), status: "connected" });
+  const stripeAction = async (id: number) => {
+    const response = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId: id, q: "stripe" });
+    expect(response.status).toBe(200);
+    return response.body.capabilities.find((c: { key: string }) => c.key === "payments")?.actions[0];
+  };
+  expect(await stripeAction(business!.id)).toMatchObject({ connection: "configured" });
+  expect(await stripeAction(businessId)).toMatchObject({ connection: "required" });
+});
+
+it("holds a launch until its owner verifies a connection, then requires approval and journals the exact receipt once", async () => {
+  const params = { title: "Offer", content: "private-genesis-landing-copy" };
+  const waiting = await start("wordpress", "createPage", params);
+  expect(waiting.status).toBe("waiting_connection");
+  const view = await request(app).get(`/api/missions/${waiting.id}`).set(auth(ownerId));
+  expect(JSON.stringify(view.body)).not.toContain(params.content);
+  expect((await verify(waiting.id, otherId)).status).toBe(404);
+  expect((await verify(waiting.id)).status).toBe(422);
+  await db.insert(userCredentialsTable).values(Object.entries({
+    WORDPRESS_SITE_URL: "https://blog.example.com", WORDPRESS_USERNAME: "owner", WORDPRESS_APP_PASSWORD: "fixture",
+  }).map(([credentialKey, value]) => ({ userId: ownerId, credentialKey, encryptedValue: encrypt(value), status: "connected" })));
+  const test = vi.spyOn(WordPressConnector.prototype, "testConnection")
+    .mockResolvedValueOnce({ ok: false, latencyMs: 1, message: "Unavailable" })
+    .mockResolvedValueOnce({ ok: true, latencyMs: 1, message: "OK" });
+  const execute = vi.spyOn(WordPressConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { id: 72, url: "https://blog.example.com/offer" } });
+  expect((await verify(waiting.id)).status).toBe(422);
+  expect((await verify(waiting.id)).body.status).toBe("running");
+  expect(test).toHaveBeenCalledTimes(2);
+  const held = await run(waiting.id);
+  expect(held.status).toBe("waiting_approval");
+  expect(execute).not.toHaveBeenCalled();
+  const approve = () => request(app).post(`/api/approvals/${held.approvalId}/approve`).set(auth(ownerId)).send({});
+  expect((await approve()).status).toBe(200);
+  expect((await approve()).status).toBe(400);
+  expect(execute).toHaveBeenCalledExactlyOnceWith("createPage", params);
+  const recorded = await run(waiting.id);
+  expect(recorded.steps[0]?.connectionWait).toBeUndefined();
+  const receipt = recorded.steps[0]?.actions?.[0];
+  expect(receipt).toMatchObject({ status: "succeeded", providerReceipt: { provider: "wordpress", id: "72" }, assetId: expect.any(Number) });
+  const [asset] = await db.select().from(canonicalAssets).where(eq(canonicalAssets.id, receipt!.assetId!));
+  expect(asset).toMatchObject({ userId: ownerId, businessId });
+  model.mockResolvedValueOnce({ content: "The offer draft is ready.", model: "test" });
+  expect((await run(waiting.id)).status).toBe("completed");
+  expect(execute).toHaveBeenCalledTimes(1);
+});
+
+it("invalidates an approval if the verified Stripe account changes before approval", async () => {
+  const waiting = await start("stripe", "createCheckout", { productName: "Offer", amountCents: 500 });
+  expect(waiting.status).toBe("waiting_connection");
+  const [key] = await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY",
+    encryptedValue: encrypt("sk_test_first"), status: "connected" }).returning();
+  vi.spyOn(StripeConnector.prototype, "testConnection").mockResolvedValue({ ok: true, latencyMs: 1, message: "OK" });
+  const execute = vi.spyOn(StripeConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { sessionId: "cs_test_genesis", url: "https://checkout.stripe.com/test" } });
+  expect((await verify(waiting.id)).status).toBe(200);
+  const first = await run(waiting.id);
+  expect(first.status).toBe("waiting_approval");
+  await db.update(userCredentialsTable).set({ encryptedValue: encrypt("sk_test_replacement") }).where(eq(userCredentialsTable.id, key!.id));
+  const approve = (id: number) => request(app).post(`/api/approvals/${id}/approve`).set(auth(ownerId)).send({});
+  expect((await approve(first.approvalId!)).status).toBe(400);
+  expect(execute).not.toHaveBeenCalled();
+  expect((await verify(waiting.id)).status).toBe(200);
+  const second = await run(waiting.id);
+  expect(second.status).toBe("waiting_approval");
+  expect(second.approvalId).not.toBe(first.approvalId);
+  expect((await approve(second.approvalId!)).status).toBe(200);
+  expect(execute).toHaveBeenCalledExactlyOnceWith("createCheckout", { productName: "Offer", amountCents: 500, currency: "usd" });
+});

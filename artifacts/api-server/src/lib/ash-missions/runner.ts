@@ -7,7 +7,8 @@ import { chainFor, chainForAgentMode } from "../models";
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { logger } from "../logger";
 import { notifyAdmins } from "../admin-alerts";
-import { runAshAgent, type AgentStep } from "../ash-agent";
+import { resumeMissionLaunch, runAshAgent, type AgentStep } from "../ash-agent";
+import { actionKey } from "./action-journal";
 import { MISSION_TOOL_NAMES } from "../ash-agent/tools";
 import { getEffectiveControl, toolActionKind } from "../ash-control/policy";
 import { logEntry, withLog, onApprovalResolved } from "./index";
@@ -46,6 +47,7 @@ async function finish(m: AshMission, patch: Partial<AshMission>): Promise<boolea
     const activeStatus = ["planning", "running"].includes(current.status);
     const steps = (patch.steps ?? current.steps).map((step, index) => ({
       ...step,
+      connectionWait: activeStatus ? step.connectionWait : current.steps[index]?.connectionWait,
       actions: current.steps[index]?.actions ?? step.actions,
       notes: [...new Set([...(current.steps[index]?.notes ?? []), ...(step.notes ?? [])])],
     }));
@@ -125,6 +127,23 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   }
   const completedActions = (m.steps[idx]!.actions ?? []).filter(a => a.status === "succeeded");
   const retries = (m.steps[idx]!.actions ?? []).filter(a => a.status === "retry_required");
+  const connectionWait = m.steps[idx]!.connectionWait;
+  if (connectionWait) {
+    const result = connectionWait.fingerprint
+      ? await resumeMissionLaunch(m.userId, m.id, idx, m.businessId, connectionWait.input, connectionWait.fingerprint)
+      : { connectionRequired: true, message: "Verify the provider connection to resume this action." };
+    if ("approvalId" in result && result.approvalId) {
+      return { status: "waiting_approval", approvalId: result.approvalId, waitingFor: "Your approval in the Approvals inbox" };
+    }
+    if ("connectionRequired" in result && result.connectionRequired) {
+      return { status: "waiting_connection", waitingFor: result.message,
+        steps: m.steps.map((s, i) => i === idx ? { ...s, connectionWait: { input: connectionWait.input } } : s) };
+    }
+    if (!("completed" in result && result.completed)) return { status: "waiting_owner", waitingFor: result.message };
+    return { nextRunAt: new Date(), failureCount: 0,
+      steps: m.steps.map((s, i) => i === idx ? { ...s, connectionWait: undefined } : s),
+      log: withLog(m.log, logEntry("tool", "Saved launch action recorded in the mission journal.")) };
+  }
   const retryNote = retries.map(a => `${a.tool} ${a.input ? JSON.stringify(a.input) : "Original input is unavailable on this older record. Ask the owner to complete it in the destination service and confirm completion on Missions."} (action ${a.key})`).join("\n");
   const ownerConfirmation = m.steps[idx]!.ownerAction?.confirmation;
   const recorded = completedActions.map(a => `Previously completed ${a.tool}: ${a.result?.slice(0, 1500)}`).join("\n");
@@ -159,6 +178,15 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   if (approval) {
     return { ...base, steps: notedSteps, status: "waiting_approval", approvalId: approval.approvalId!, waitingFor: approvals.length > 1 ? `${approvals.length} actions waiting in your Approvals inbox` : "Your approval in the Approvals inbox",
       log: withLog(m.log, ...toolLog, logEntry("approval", `Waiting for approval: ${result.content.slice(0, 500)}`)) };
+  }
+  const connection = result.steps.find(s => s.connectionRequired && s.args);
+  if (connection?.args) {
+    const input = JSON.parse(connection.args) as Record<string, unknown>;
+    const key = actionKey("launch", input);
+    if (retries.some(a => a.key !== key)) throw new StepIncomplete("Resolve the outstanding action before waiting for another connection.", notedSteps);
+    notedSteps[idx] = { ...notedSteps[idx]!, connectionWait: { input } };
+    return { steps: notedSteps, status: "waiting_connection", waitingFor: result.content.slice(0, 1000),
+      log: withLog(m.log, ...toolLog, logEntry("status", "Waiting for the owner to verify a provider connection.")) };
   }
   if (ownerAsk) {
     notedSteps[idx] = { ...notedSteps[idx]!, ownerAction: { request: ownerAsk.note!.slice(0, 1000), requestedAt: new Date().toISOString() } };

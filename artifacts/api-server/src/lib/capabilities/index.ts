@@ -7,8 +7,8 @@ import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { getConnector } from "../connectors/registry";
 import { slugifyKey } from "../empire/business-types";
 import { approvedCapabilityProviders } from "../custom-integrations";
-import { connectorScope, loadConnectorCredentials } from "../connector-actions";
-import { LAUNCH_ACTIONS } from "../launch";
+import { businessConnectorScope, connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
+import { LAUNCH_ACTIONS, launchConnectorCredentials } from "../launch";
 import { toolActionKind } from "../ash-control/policy";
 
 export type CapabilityStatus = "ready" | "connect" | "manual" | "missing";
@@ -35,7 +35,8 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "revenue_tracking", name: "Verified revenue tracking", providers: ["stripe:listPayments"] },
   { key: "email_marketing", name: "Email lists and campaigns", providers: ["mailchimp:sendCampaign", "beehiiv:sendPost", "sendgrid:sendEmail", "convertkit:addSubscriber"] },
   { key: "social_posting", name: "Social media posting", providers: ["twitter:postTweet", "meta:publishPost", "linkedin:createPost", "tiktok:createPost", "youtube:uploadVideo"] },
-  { key: "website", name: "Website or blog publishing", providers: ["wordpress:createPost"] },
+  { key: "website", name: "Website or blog publishing", providers: ["wordpress:createPage", "wordpress:createPost"] },
+  { key: "hosting", name: "Website deployment and hosting", providers: ["cloudflare:deploySite"] },
   { key: "online_store", name: "Online store and products", providers: ["shopify:createProduct"] },
   { key: "domain_dns", name: "Domain and DNS lookup", providers: ["cloudflare:getDNS"] },
   { key: "courses", name: "Online courses", providers: ["teachable:createCourse"] },
@@ -96,21 +97,14 @@ const automated = (provider: string) => {
   return !!meta && meta.available && meta.actions.includes(action) && meta.actionMeta[action] === "automated";
 };
 
-/** Account-scoped credentials that the launch and media tools can use. */
+/** Credentials visible in the same scope the provider action uses. */
 type Connections = { connectors: Set<string>; credentials: Set<string> };
 
-async function connectedConnectors(userId: number): Promise<Connections> {
-  const scope = (await connectorScope(userId, null))!;
+async function connectedConnectors(scope: ConnectorScope): Promise<Connections> {
   const credentials = await loadConnectorCredentials(scope);
-  const names = new Set(Object.keys(credentials));
-  const candidates = new Set<string>();
-  for (const [key, m] of Object.entries(CATALOG_CONNECTOR_MAP)) {
-    if (!credentials[key]) continue;
-    candidates.add(m.connectorId);
-    names.add(m.keyMap?.[key] ?? key);
-  }
+  const candidates = new Set(Object.values(CATALOG_CONNECTOR_MAP).map(m => m.connectorId));
   return {
-    connectors: new Set([...candidates].filter((id) => (getConnector(id, {})?.requiredCredentials ?? []).every((k) => names.has(k)))),
+    connectors: new Set([...candidates].filter(id => getConnector(id, launchConnectorCredentials(credentials, id))?.validateCredentials())),
     credentials: new Set(Object.keys(credentials)),
   };
 }
@@ -126,11 +120,12 @@ export interface CapabilityView {
   detail?: string;
   execution: "background" | "builder" | "connector" | "owner" | "unavailable";
   approvalMayApply: boolean;
+  actions: { id: string; label: string; connection: "configured" | "required"; execution: "launch" | "connector" }[];
 }
 
 type Custom = Map<string, { id: string; name: string }[]>;
 
-function readiness(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): Omit<CapabilityView, "execution" | "approvalMayApply"> {
+function readiness(def: CapabilityDef | undefined, key: string, connected: Connections, custom: Custom): Omit<CapabilityView, "execution" | "approvalMayApply" | "actions"> {
   const own = (custom.get(key) ?? []).map((c) => ({ ...c, connected: true, credentialKeys: [] as string[] }));
   const viaCustom = `Through your approved integration ${own.map((c) => c.name).join(", ")}.`;
   if (!def && own.length) return { key, name: key.replace(/_/g, " "), status: "ready", tools: [], providers: own, note: viaCustom };
@@ -165,18 +160,48 @@ function view(def: CapabilityDef | undefined, key: string, connected: Connection
       : status.tools.length || launch || customAction ? "background" : "connector";
   return {
     ...status, execution, example: EXAMPLES[key]?.prompt, detail: EXAMPLES[key]?.detail,
+    actions: (def?.providers ?? []).filter(automated).map(id => ({
+      id, label: LAUNCH_ACTIONS[id]?.label ?? id,
+      connection: connected.connectors.has(id.split(":")[0]!) ? "configured" : "required",
+      execution: Object.hasOwn(LAUNCH_ACTIONS, id) ? "launch" : "connector",
+    })),
     approvalMayApply: execution !== "owner" && execution !== "unavailable"
       && (status.providers.length > 0 || status.tools.some(tool => toolActionKind(tool) !== "read")),
   };
 }
-export async function getCapabilityMap(userId: number): Promise<CapabilityView[]> {
-  const [connected, custom] = await Promise.all([connectedConnectors(userId), approvedCapabilityProviders(userId)]);
+async function capabilitiesInScope(scope: ConnectorScope): Promise<CapabilityView[]> {
+  const [connected, custom] = await Promise.all([
+    connectedConnectors(scope),
+    scope.workspaceId == null ? approvedCapabilityProviders(scope.userId) : new Map(),
+  ]);
   const extra = [...custom.keys()].filter((k) => !BY_KEY.has(k));
   return [...CAPABILITIES.map((c) => view(c, c.key, connected, custom)), ...extra.map((k) => view(undefined, k, connected, custom))];
 }
 
+export async function getCapabilityMap(userId: number): Promise<CapabilityView[]> {
+  return capabilitiesInScope((await connectorScope(userId, null))!);
+}
+
+export async function discoverCapabilities(userId: number, businessId: number | null, query = "") {
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope) return { error: "Business not found or its system connection is unavailable." } as const;
+  if (!scope.businessActive) return { error: "The business is paused or archived." } as const;
+  const capabilities = await capabilitiesInScope(scope);
+  const terms = query.toLowerCase().match(/[a-z0-9]{2,}/g)?.slice(0, 12) ?? [];
+  if (!terms.length) return { capabilities };
+  const ranked = capabilities.map(c => {
+    const names = [c.name, c.key, ...c.actions.flatMap(a => [a.id, a.label]), ...c.providers.map(p => p.name)].join(" ").toLowerCase();
+    const detail = [c.example, c.detail, ...c.tools].join(" ").toLowerCase();
+    return { c, score: terms.reduce((score, term) => score + (names.includes(term) ? 3 : detail.includes(term) ? 1 : 0), 0) };
+  });
+  return { capabilities: ranked.filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.c) };
+}
+
 export async function checkCapabilities(userId: number, keys: string[]): Promise<CapabilityView[]> {
-  const [connected, custom] = await Promise.all([connectedConnectors(userId), approvedCapabilityProviders(userId)]);
+  const [connected, custom] = await Promise.all([
+    connectorScope(userId, null).then(scope => connectedConnectors(scope!)),
+    approvedCapabilityProviders(userId),
+  ]);
   return keys.map((k) => view(BY_KEY.get(k), k, connected, custom));
 }
 

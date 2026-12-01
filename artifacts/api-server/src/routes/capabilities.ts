@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
-import { getCapabilityMap, listCapabilityRequests, requestMissingCapabilities, dismissCapabilityRequest } from "../lib/capabilities";
+import { discoverCapabilities, listCapabilityRequests, requestMissingCapabilities, dismissCapabilityRequest } from "../lib/capabilities";
 import { slugifyKey } from "../lib/empire/business-types";
 
 const router: IRouter = Router();
@@ -10,8 +10,11 @@ const router: IRouter = Router();
 router.get("/capabilities", async (req, res): Promise<void> => {
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
-  const [capabilities, requests] = await Promise.all([getCapabilityMap(caller.id), listCapabilityRequests(caller.id)]);
-  res.json({ capabilities, requests: serialize(requests) });
+  const query = z.object({ businessId: z.coerce.number().int().positive().max(2147483647).optional(), q: z.string().max(160).optional() }).safeParse(req.query);
+  if (!query.success) { res.status(400).json({ error: "Invalid capability search." }); return; }
+  const result = await discoverCapabilities(caller.id, query.data.businessId ?? null, query.data.q);
+  if ("error" in result) { res.status(404).json({ error: result.error }); return; }
+  res.json({ capabilities: result.capabilities, requests: serialize(await listCapabilityRequests(caller.id)) });
 });
 
 router.post("/capability-requests", async (req, res): Promise<void> => {

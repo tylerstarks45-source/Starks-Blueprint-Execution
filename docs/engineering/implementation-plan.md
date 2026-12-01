@@ -331,6 +331,18 @@ The focused local run passed 37 income-mission, strategy-review and agent tests,
 
 External/provider acceptance, private Replit state, real cash/reserve enforcement, customer delivery, deployed worker persistence and native device execution remain unverified for Project Infinity. Missing provider accounts, deployment access, domain configuration, signing credentials and Unreal assets remain the owner/external dependencies listed above. The software work in phases 2–4 also remains open. Public launch readiness continues to require Phase 7 acceptance.
 
+## Project Genesis implementation
+
+The first upgrade extends the existing ASH capability registry, Missions, Connections Hub, launch adapters and Asset Vault.
+
+| Area | Status | Evidence or next requirement |
+| --- | --- | --- |
+| Action discovery | Implemented | Capabilities and ASH show registered connector actions using the selected business's credential scope. Configured credentials indicate availability for an attempt. |
+| Connection recovery | Implemented for WordPress page and post creation and Stripe checkout | Missions retain the exact pending request. The owner verifies the connection from Missions. The worker rechecks the business and credentials and applies current ASH Control. A credential change invalidates the verification and any approval tied to it. |
+| Execution evidence | Implemented for launch results with a provider object ID | The mission journal stores the provider reference and the Asset Vault ID. A checkout session is evidence of checkout creation. Payment and revenue verification still use the financial ledger. |
+| Sandbox acceptance | Pending | Run research, WordPress publishing, and Stripe checkout on the intended Replit candidate with provider test accounts. Verify delivery, settled financial reporting, and recovery. Then run the remaining Genesis business scenarios. |
+| Further Genesis development | Planned | Versioned capability contracts and isolated installation, typed business asset relationships, broader provisioning and recurring operations, resource metering, and interface expansion. |
+
 ## Historical implementation plan
 
 The earlier delivery phases below record the scope originally approved. Use the current phases and capability table above for sequencing and status.

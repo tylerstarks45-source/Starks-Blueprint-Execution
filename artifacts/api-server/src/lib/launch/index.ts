@@ -2,10 +2,11 @@
 // missions) to put things live on outside sites with the owner's own connected accounts. Each action
 // carries its ASH Control kind, so publishing and customer emails follow the owner's approval rules.
 import { and, eq } from "drizzle-orm";
-import { db, businessesTable, canonicalAssets } from "@workspace/db";
-import { createHash } from "node:crypto";
-import { connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
+import { db, canonicalAssets } from "@workspace/db";
+import { createHash, createHmac } from "node:crypto";
+import { businessConnectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { getConnector } from "../connectors/registry";
+import { WordPressConnector } from "../connectors/wordpress-connector";
 import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { registerAsset } from "../empire/assets";
 import type { ToolActionKind } from "../ash-control/policy";
@@ -32,7 +33,7 @@ export function launchActionKind(args: Record<string, unknown>): ToolActionKind 
 }
 
 /** Scope credentials to the destination business workspace, then map connector aliases. */
-function connectorCredentials(rows: Record<string, string>, connectorId: string): Record<string, string> {
+export function launchConnectorCredentials(rows: Record<string, string>, connectorId: string): Record<string, string> {
   const prefix = `${connectorId.toUpperCase()}_`;
   const creds: Record<string, string> = {};
   for (const [key, value] of Object.entries(rows)) {
@@ -44,9 +45,10 @@ function connectorCredentials(rows: Record<string, string>, connectorId: string)
 }
 
 /** Each launch action and whether the owner has connected what it needs. */
-export async function launchOptions(userId: number) {
-  const rows = await loadConnectorCredentials((await connectorScope(userId, null))!);
-  const ready = new Map(LAUNCH_CONNECTORS.map(id => [id, getConnector(id, connectorCredentials(rows, id))?.validateCredentials() ?? false]));
+export async function launchOptions(userId: number, businessId: number | null = null) {
+  const scope = await businessConnectorScope(userId, businessId);
+  const rows = scope?.businessActive ? await loadConnectorCredentials(scope) : {};
+  const ready = new Map(LAUNCH_CONNECTORS.map(id => [id, getConnector(id, launchConnectorCredentials(rows, id))?.validateCredentials() ?? false]));
   return Object.entries(LAUNCH_ACTIONS).map(([key, d]) => {
     const [connectorId, action] = key.split(":") as [string, string];
     const c = getConnector(connectorId, {});
@@ -80,36 +82,74 @@ function accountScope(creds: Record<string, string>): string {
   return createHash("sha256").update((named.length ? named : keys).map((k) => `${k}=${creds[k]}`).join("\n")).digest("hex").slice(0, 10);
 }
 
-export async function runLaunchAction(userId: number, a: { connectorId: string; action: string; params?: Record<string, unknown>; businessId?: number | null; assetName?: string | null }) {
+type LaunchInput = { connectorId: string; action: string; params?: Record<string, unknown>; businessId?: number | null; assetName?: string | null };
+export const canResumeLaunch = (a: LaunchInput) =>
+  ["wordpress:createPage", "wordpress:createPost", "stripe:createCheckout"].includes(`${a.connectorId}:${a.action}`);
+
+export function launchInput(args: Record<string, unknown>): LaunchInput {
+  return {
+    connectorId: String(args.connectorId), action: String(args.action),
+    params: args.params as Record<string, unknown> | undefined,
+    businessId: typeof args.businessId === "number" ? args.businessId : null,
+    assetName: typeof args.assetName === "string" ? args.assetName : null,
+  };
+}
+
+function credentialFingerprint(scope: ConnectorScope, creds: Record<string, string>): string {
+  return createHmac("sha256", process.env["SESSION_SECRET"]!)
+    .update(JSON.stringify([scope.userId, scope.businessId, scope.systemInstanceId, scope.workspaceId,
+      Object.entries(creds).sort(([a], [b]) => a.localeCompare(b))])).digest("hex");
+}
+
+async function prepareLaunch(userId: number, a: LaunchInput, fingerprint?: string) {
   const key = `${a.connectorId}:${a.action}`;
   const def = LAUNCH_ACTIONS[key];
   if (!Object.hasOwn(LAUNCH_ACTIONS, key) || !def) return { actionAttempted: false, error: `Not a launch action. Use one of: ${Object.keys(LAUNCH_ACTIONS).join(", ")}` };
   const businessId = a.businessId ?? null;
   const params = a.params ?? {};
   if (JSON.stringify(params).length > MAX_PARAMS_CHARS) return { actionAttempted: false, error: "The content is too large to send in one action." };
-  let scope: ConnectorScope | null = await connectorScope(userId, null);
-  if (businessId != null) {
-    const [business] = await db.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
-      .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
-    if (!business) return { actionAttempted: false, error: "Business not found" };
-    if (business.status !== "active") return { actionAttempted: false, error: "The business is paused or archived." };
-    if (business.systemId != null) {
-      scope = await connectorScope(userId, business.systemId);
-      if (!scope || scope.businessId !== businessId) return { actionAttempted: false, error: "The business's system connection is no longer available." };
-    }
-  }
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope) return { actionAttempted: false, error: "Business not found" };
+  if (!scope.businessActive) return { actionAttempted: false, error: "The business is paused or archived." };
   if (key === "stripe:createCheckout" && (
     typeof params["productName"] !== "string" || !params["productName"].trim()
     || typeof params["amountCents"] !== "number" || !Number.isInteger(params["amountCents"])
     || params["amountCents"] < 50 || params["amountCents"] > 99_999_999
     || (params["currency"] ?? "usd") !== "usd"
   )) return { actionAttempted: false, error: "Provide a product name and an explicit USD price between 50 and 99,999,999 cents." };
-  const creds = connectorCredentials(await loadConnectorCredentials(scope!), a.connectorId);
-  const connector = getConnector(a.connectorId, creds);
-  if (!connector || connector.describe().actionMeta[a.action] !== "automated") return { actionAttempted: false, error: `${def.label} isn't available to run automatically.` };
+  const creds = launchConnectorCredentials(await loadConnectorCredentials(scope), a.connectorId);
+  const connector = fingerprint && a.connectorId === "wordpress" ? new WordPressConnector(creds, true) : getConnector(a.connectorId, creds);
+  const meta = connector?.describe();
+  if (!connector || !meta?.available || meta.actionMeta[a.action] !== "automated") return { actionAttempted: false, error: `${def.label} isn't available to run automatically.` };
   if (!connector.validateCredentials()) {
     return { actionAttempted: false, error: `Connect ${connector.displayName} in Connections first (needs ${connector.requiredCredentials.join(", ")}).`, needsConnection: a.connectorId };
   }
+  if (fingerprint && fingerprint !== credentialFingerprint(scope, creds)) {
+    return { actionAttempted: false, error: "The connection changed. Verify the current account before continuing.", needsConnection: a.connectorId };
+  }
+  return { key, def, params, creds, connector, scope };
+}
+
+export async function checkLaunchConnection(userId: number, a: LaunchInput, fingerprint?: string) {
+  const prepared = await prepareLaunch(userId, a, fingerprint);
+  return "error" in prepared ? prepared : null;
+}
+
+export async function verifyLaunchConnection(userId: number, a: LaunchInput) {
+  if (!canResumeLaunch(a)) return { error: "Connection verification is unavailable for this action." };
+  const prepared = await prepareLaunch(userId, a);
+  if ("error" in prepared) return { error: prepared.error };
+  const { creds, scope, connector } = prepared;
+  const checked = a.connectorId === "wordpress" ? new WordPressConnector(creds, true) : connector;
+  if (!(await checked.testConnection()).ok) return { error: `${checked.displayName} could not verify this connection. Check its credentials and try again.` };
+  return { fingerprint: credentialFingerprint(scope, creds) };
+}
+
+export async function runLaunchAction(userId: number, a: LaunchInput, fingerprint?: string) {
+  const prepared = await prepareLaunch(userId, a, fingerprint);
+  if ("error" in prepared) return prepared;
+  const { key, def, params, creds, connector, scope } = prepared;
+  const businessId = scope.businessId;
   const r = await connector.execute(a.action, key === "stripe:createCheckout"
     ? { productName: params["productName"], amountCents: params["amountCents"], currency: "usd" }
     : params);
@@ -128,6 +168,7 @@ export async function runLaunchAction(userId: number, a: { connectorId: string; 
     description: `${def.label} launched by ASH`, externalUrl: url, builderSource: "ash_launch", status, builderObjectId,
   });
   return { launched: true, status, what: def.label, url, assetId,
+    ...(objId != null ? { providerReceipt: { provider: a.connectorId, id: String(objId) } } : {}),
     ...(key === "stripe:createCheckout" ? { note: "This checkout is a single-use session with an expiry. Revenue is recorded after a completed payment syncs." } : {}),
     result: JSON.stringify(r.data ?? null).slice(0, 1500) };
 }

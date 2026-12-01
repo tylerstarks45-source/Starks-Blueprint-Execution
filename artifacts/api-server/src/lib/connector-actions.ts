@@ -44,6 +44,16 @@ export async function connectorScope(userId: number, systemInstanceId: number | 
   };
 }
 
+export async function businessConnectorScope(userId: number, businessId: number | null): Promise<ConnectorScope | null> {
+  if (businessId === null) return connectorScope(userId, null);
+  const [business] = await db.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
+    .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
+  if (!business) return null;
+  const scope = await connectorScope(userId, business.systemId);
+  if (!scope || (business.systemId != null && scope.businessId !== businessId)) return null;
+  return { ...scope, businessId, businessActive: business.status === "active" && scope.businessActive };
+}
+
 export function decideConnectorAction(scope: ConnectorScope): Promise<Decision> {
   if (!scope.businessActive) return Promise.resolve({ decision: "block", reason: "The linked business is paused or archived." });
   return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive: true });

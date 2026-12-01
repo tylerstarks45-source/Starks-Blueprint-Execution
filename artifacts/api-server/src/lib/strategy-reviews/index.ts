@@ -15,7 +15,7 @@ import { buildLearnedPatternsNote } from "../ash-brain";
 export const REVIEW_INTERVAL_MS = 7 * 86_400_000;
 const MAX_ADJUSTMENTS = 5;
 const MAX_MISSION_STEPS = 40;
-const REVIEWABLE = ["running", "waiting_approval", "waiting_owner", "paused", "completed", "failed"];
+const REVIEWABLE = ["running", "waiting_approval", "waiting_connection", "waiting_owner", "paused", "completed", "failed"];
 
 const ReviewOut = z.object({
   verdict: z.enum(["on_track", "behind", "no_data"]),

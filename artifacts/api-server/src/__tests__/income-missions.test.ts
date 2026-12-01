@@ -100,6 +100,20 @@ describe("parseIncomeGoal", () => {
       expect(assessIncomePlan(buffered, { startupCostCents: 30000, monthlyCostCents: 5000 }).status).toBe("over_budget");
     }
   });
+
+  it("keeps reserve labels on their line and separates funding drawn from reserves", () => {
+    expect(parseIncomeGoal("I have $500\nReserve\n$5,000 monthly net profit")).toMatchObject({
+      budgetCents: 50000, targetMonthlyNetProfitCents: 500000,
+    });
+    expect(parseIncomeGoal("I have $500\nReserve: $100\n$5,000 monthly net profit")).toMatchObject({
+      budgetCents: 50000, reserveCents: 10000, targetMonthlyNetProfitCents: 500000,
+    });
+    for (const wording of ["Start with $500 in cash reserves", "Starting capital is $500 in reserves"]) {
+      const objective = parseIncomeGoal(`${wording}. Keep $100 in reserve. Aim for $5,000 per month.`);
+      expect(objective).toMatchObject({ budgetCents: 50000, reserveCents: 10000, targetMonthlyRevenueCents: 500000 });
+      expect(assessIncomePlan(objective, { startupCostCents: 40000, monthlyCostCents: 5000 }).status).toEqual("over_budget");
+    }
+  });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({
       targetMonthlyRevenueCents: 500000, budgetCents: null, timelineMonths: null, constraints: ["Any legitimate business model"],

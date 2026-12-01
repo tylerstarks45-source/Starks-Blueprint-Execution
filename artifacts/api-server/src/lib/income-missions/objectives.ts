@@ -24,15 +24,15 @@ const INLINE_SPACE = String.raw`[^\S\r\n]`;
 const AMOUNT = String.raw`\$${INLINE_SPACE}?\d[\d,]*(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
-const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b)`;
+const PAYDAY = String.raw`after[ \t]+(?:(?:my|the)[ \t]+)?(?:next[ \t]+)?(?:payday|paycheck)\b`;
+const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b|${PAYDAY})`;
 const IMMEDIATE = String.raw`(?:now|today|up\s*front|immediately)\b`;
 const IMMEDIATE_PREFIX = new RegExp(String.raw`^${IMMEDIATE}\s*`);
-// Timing attached directly to the investment qualifies it. After a comma or
-// "but", a bare time is a qualifier, while a new clause can describe the goal.
-const DEFERRED_INVESTMENT = new RegExp(
-  String.raw`^(?:${DEFERRED}|,?\s*(?:but\s+)?not\s+(?:until\b|${IMMEDIATE})|(?:,\s*(?:but\s+)?|but\s+)${DEFERRED}[.?!]?$)`,
+const DEFERRED_PREFIX = new RegExp(String.raw`^${DEFERRED}`);
+const NEGATED_IMMEDIATE = new RegExp(String.raw`^not\s+(?:until\b|${IMMEDIATE})`);
+const DEFERRED_CONTINUATION = new RegExp(
+  String.raw`^${DEFERRED}(?:[ \t]+${PAYDAY})?[.?!]?$`,
 );
-const DEFERRED_CONTINUATION = new RegExp(String.raw`^${DEFERRED}[.?!]?$`);
 const INVESTMENT_TOTAL = new RegExp(
   String.raw`^(?:in\s+total\b|in\s+all(?=$|[.,;!?]|\s+(?:${IMMEDIATE}|${DEFERRED}|to\b|and\b|but\b|not\b)))\s*`,
 );
@@ -86,10 +86,11 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
       .replace(/^usd\b\s*/, "")
       .replace(INVESTMENT_TOTAL, "")
       .replace(STARTUP_SCOPE, "");
-    if (DEFERRED_INVESTMENT.test(suffix)) return false;
-    // A bare timing continuation belongs to the investment. A new goal sentence
-    // introduced by a time phrase and a comma has its own timing.
-    if (!suffix && DEFERRED_CONTINUATION.test(nextLine.trim())) return false;
+    if (DEFERRED_PREFIX.test(suffix)) return false;
+    // After a separator, a standalone time still qualifies the investment.
+    // A complete new clause can describe the goal instead.
+    const continuation = suffix.replace(/^,?\s*(?:but\s+)?/, "") || nextLine.trim();
+    if (NEGATED_IMMEDIATE.test(continuation) || DEFERRED_CONTINUATION.test(continuation)) return false;
     // A line-item investment is not a total spending limit.
     return !/^(?:in|into|on|for|across|to|towards?)\b/.test(suffix.replace(IMMEDIATE_PREFIX, ""));
   });

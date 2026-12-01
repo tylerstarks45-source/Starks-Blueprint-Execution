@@ -190,6 +190,9 @@ describe("parseIncomeGoal", () => {
       .toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
     expect(parseIncomeGoal("I can invest $500 in this business, but next year.").budgetCents).toBeNull();
     expect(parseIncomeGoal("I can invest $500 to get started, not today but next month.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I can invest $500 in this business, but next month after payday.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I can invest $500 in this business, but next month after payday I want to earn $5,000 per month."))
+      .toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
     expect(parseIncomeGoal("I have $2,000 available. I can invest $500 in this business today on advertising alone.")
       .budgetCents).toBe(200000);
   });

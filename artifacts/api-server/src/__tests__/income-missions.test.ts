@@ -114,6 +114,13 @@ describe("parseIncomeGoal", () => {
       expect(assessIncomePlan(objective, { startupCostCents: 40000, monthlyCostCents: 5000 }).status).toEqual("over_budget");
     }
   });
+
+  it("keeps future investments out of today's starting capital", () => {
+    expect(parseIncomeGoal("I have $500 available now. I plan to invest $5,000 next year.").budgetCents).toBe(50000);
+    expect(parseIncomeGoal("I could invest $5,000 next year. I have $500 today.").budgetCents).toBe(50000);
+    expect(parseIncomeGoal("I could invest $5,000 next year.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I can invest $500.").budgetCents).toBe(50000);
+  });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({
       targetMonthlyRevenueCents: 500000, budgetCents: null, timelineMonths: null, constraints: ["Any legitimate business model"],

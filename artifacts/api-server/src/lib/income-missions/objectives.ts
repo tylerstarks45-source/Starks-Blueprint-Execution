@@ -32,7 +32,7 @@ const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
 /** Conservative extraction. Explicit form values can correct these interpretations. */
 export function parseIncomeGoal(text: string): IncomeObjective {
   const t = text.toLowerCase();
-  const startingCapital = t.match(new RegExp(`\\b(?:start(?:ing)?\\s+with|(?:starting|startup|initial)\\s+(?:budget|capital|funding)(?:\\s+(?:of|is)|:)?|invest(?:ing)?)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "i"));
+  const startingCapital = t.match(new RegExp(`\\b(?:start(?:ing)?\\s+with|(?:starting|startup|initial)\\s+(?:budget|capital|funding)(?:\\s+(?:of|is)|:)?)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "i"));
   // Keep reserve labels within their line. Funds explicitly designated for startup
   // are available capital even when the owner says they are drawing from reserves.
   const space = INLINE_SPACE;
@@ -61,7 +61,12 @@ export function parseIncomeGoal(text: string): IncomeObjective {
     || /\b(?:net\s+)?profit(?:\s+(?:target|goal))?(?:\s+of)?\s*$/.test(t.slice(0, target.index))
     || /^\s*(?:in\s+)?(?:net\s+)?profit\b/.test(t.slice(target.index! + target[0].length)));
   // Avoid matching a prefix of an amount or treating a monthly target as startup capital.
-  const budget = startingCapital ?? [...t.matchAll(new RegExp(`\\b(?:with|budget(?:\\s+(?:of|is)|:)?|spend(?:\\s+${SPEND_LIMIT})?|(?:only\\s+)?(?:i\\s+)?have)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(availableForGoal);
+  const availableCash = [...t.matchAll(new RegExp(`\\b(?:with|budget(?:\\s+(?:of|is)|:)?|spend(?:\\s+${SPEND_LIMIT})?|(?:only\\s+)?(?:i\\s+)?have)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(availableForGoal);
+  const investment = () => [...t.matchAll(new RegExp(`\\binvest(?:ing)?\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(candidate => {
+    const after = t.slice(candidate.index! + candidate[0].length);
+    return availableForGoal(candidate) && !/^\s*(?:usd\s+)?(?:later\b|next\s+(?:week|month|quarter|year)\b|in\s+(?:\d+\s+)?(?:weeks?|months?|years?)\b)/.test(after);
+  });
+  const budget = startingCapital ?? availableCash ?? investment();
   const months = t.match(/(?:in|within)\s+(\d{1,2})\s+months?/) ?? t.match(/(\d{1,2})[-\s]months?\s+(?:timeline|timeframe)/);
   const years = t.match(/(?:in|within)\s+(\d)\s+years?/);
   const reserve = reserves[0];

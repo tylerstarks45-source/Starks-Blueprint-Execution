@@ -51,7 +51,7 @@ describe("strategy reviews", () => {
     expect(r.body.autoApplied).toBe(false);
     expect(r.body.review).toMatchObject({ verdict: "no_data", status: "proposed" });
     expect(r.body.review.adjustments).toEqual(["Connect Stripe to measure revenue", "Build the offer page", "Launch a pricing page"]);
-    expect(r.body.review.metrics).toMatchObject({ revenueTracked: false, targetMonthlyRevenueCents: 500_000, milestonesDone: 1 });
+    expect(r.body.review.metrics).toMatchObject({ revenueTracked: false, targetMetric: "revenue", targetMonthlyCents: 500_000, targetMonthlyRevenueCents: 500_000, milestonesDone: 1 });
 
     expect((await request(app).post(`/api/strategy-reviews/${r.body.review.id}/apply`).set(as(otherId))).status).toBe(404);
     expect((await request(app).get(`/api/missions/${missionId}/strategy-reviews`).set(as(otherId))).body).toEqual([]);

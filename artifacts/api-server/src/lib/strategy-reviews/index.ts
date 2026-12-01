@@ -43,6 +43,7 @@ export async function reviewMission(userId: number, missionId: number): Promise<
   const metrics: StrategyReviewMetrics = {
     revenueTracked: r.revenueTracked, verifiedLast30Cents: r.verifiedLast30Cents, netLast30Cents: r.netLast30Cents,
     targetMonthlyRevenueCents: r.targetMonthlyRevenueCents, progressPct: r.progressPct,
+    targetMetric: r.targetMetric, targetMonthlyCents: r.targetMonthlyCents,
     milestonesDone: d.milestones.done, milestonesTotal: d.milestones.total,
   };
   const usd = (c: number | null) => (c == null ? "unknown" : `$${(c / 100).toFixed(2)}`);
@@ -53,13 +54,15 @@ export async function reviewMission(userId: number, missionId: number): Promise<
     systemPrompt: [
       "You are ASH reviewing how one of the owner's businesses is doing against its income target. Use only the measured numbers given; never invent revenue.",
       "If revenue isn't tracked, the verdict is no_data and the first adjustment should be connecting a payment provider (unless that is already a blocker).",
+      "Evaluate progress using the specified target metric. For net-profit targets use recorded net after fees and recorded costs. Missing costs mean profit evidence is incomplete. Use planning resources and risk tolerance when proposing adjustments, and preserve configurations with successful measured results unless an experiment has a justified hypothesis and rollback.",
       `Propose at most ${MAX_ADJUSTMENTS} concrete next steps ASH can carry out with platform tools (research, build pages/offers, launch on connected sites, campaigns, pricing changes), each one short imperative sentence. Don't repeat steps already pending.`,
       'Reply with JSON only: {"verdict":"on_track"|"behind"|"no_data","summary":"2-3 sentences","adjustments":["..."]}',
     ].join("\n"),
     prompt: [
       `Goal: ${d.mission.goal}`,
       `Plan: ${d.plan.plan.businessName}. Strategy: ${d.plan.plan.strategy}. Timeline: ${d.plan.plan.timeline}.`,
-      `Target monthly revenue: ${usd(r.targetMonthlyRevenueCents)}. Revenue tracked: ${r.revenueTracked ? "yes" : "no"}. Verified USD receipts after imported reversals last 30 days: ${usd(r.verifiedLast30Cents)}. Business action spend: ${usd(r.businessSpendLast30Cents)}. Recorded business expenses: ${usd(r.businessExpensesLast30Cents)}. Recorded net: ${usd(r.netLast30Cents)}. Provider fees and costs are included only when recorded in the expense ledger.`,
+      `Target metric: ${r.targetMetric}. Monthly target: ${usd(r.targetMonthlyCents)}. Progress: ${r.progressPct ?? "unknown"} percent. Revenue tracked: ${r.revenueTracked ? "yes" : "no"}. Verified USD receipts after imported reversals last 30 days: ${usd(r.verifiedLast30Cents)}. Imported provider fees: ${usd(r.importedProviderFeesLast30Cents)}. Business action spend: ${usd(r.businessSpendLast30Cents)}. Recorded business expenses: ${usd(r.businessExpensesLast30Cents)}. Recorded net: ${usd(r.netLast30Cents)}. Costs are included only when imported or recorded. Available cash is unknown.`,
+      `Owner's planning resources and target: ${JSON.stringify(d.plan.objective)}. This does not grant financial authorization.`,
       `Mission status: ${d.mission.status}. Milestones done: ${d.milestones.done}/${d.milestones.total}. Pending: ${d.nextActions.join("; ") || "none"}.`,
       `Blockers: ${d.blockers.join("; ") || "none"}. Assets: ${d.assets.length}.`,
       lessons,

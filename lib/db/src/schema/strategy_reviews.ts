@@ -8,6 +8,8 @@ export interface StrategyReviewMetrics {
   verifiedLast30Cents: number | null;
   netLast30Cents: number | null;
   targetMonthlyRevenueCents: number | null;
+  targetMetric?: "revenue" | "net_profit";
+  targetMonthlyCents?: number | null;
   progressPct: number | null;
   milestonesDone: number;
   milestonesTotal: number;

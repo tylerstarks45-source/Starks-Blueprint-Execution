@@ -27,12 +27,14 @@ export function CapabilityChecklist({ items }) {
   );
 }
 
-const usd = (c) => (c == null ? '—' : `$${(c / 100).toLocaleString('en-US', { maximumFractionDigits: 0 })}`);
+const usd = (c) => (c == null ? '—' : `$${(c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}`);
 
 export function IncomePlanCard({ plan, onDecided }) {
   const [busy, setBusy] = useState(false);
   const p = plan.plan;
   const o = plan.objective;
+  const target = o.targetMetric === 'net_profit' ? o.targetMonthlyNetProfitCents : o.targetMonthlyRevenueCents;
+  const assessment = plan.planningAssessment;
   const decide = async (action) => {
     if (action === 'approve' && !window.confirm('Approve this plan? ASH creates the business and starts the mission. Spending and launches still follow your ASH Control settings.')) return;
     setBusy(true);
@@ -43,10 +45,18 @@ export function IncomePlanCard({ plan, onDecided }) {
       <div className="space-y-3 text-sm text-white/75">
         <div className="flex flex-wrap gap-2 text-xs">
           <Badge tone={plan.status === 'approved' ? 'green' : plan.status === 'rejected' ? 'slate' : 'amber'}>{plan.status}</Badge>
-          <span>Target {usd(o.targetMonthlyRevenueCents)}/mo</span><span>· Budget {usd(o.budgetCents)}</span>
+          <span>Target {usd(target)}/mo {o.targetMetric === 'net_profit' ? 'net profit' : 'revenue'}</span><span>· Planning budget {usd(o.budgetCents)}</span>
           <span>· Startup ~{usd(p.startupCostCents)}</span><span>· Running ~{usd(p.monthlyCostCents)}/mo</span>
           {p.newType && <Badge tone="violet">New business type: {p.newType.name}</Badge>}
         </div>
+        {assessment && <div className="rounded-lg border border-white/10 p-3 text-xs space-y-1" role="status">
+          <p>Estimated startup and first month {usd(assessment.firstMonthCostCents)} · Reserve {usd(assessment.reserveCents)} · Unallocated planning budget {usd(assessment.remainingBudgetCents)}</p>
+          {assessment.status === 'budget_unknown' && <p className="text-amber-200">Starting budget is unspecified. Add it when researching a new plan to check affordability.</p>}
+          {assessment.issues.map(issue => <p key={issue} className="text-amber-200">{issue}</p>)}
+          {o.monthlyCostLimitCents != null && <p>Monthly planning limit {usd(o.monthlyCostLimitCents)}</p>}
+          {o.riskTolerance && <p>Risk tolerance {o.riskTolerance}</p>}
+          {o.resources?.length > 0 && <p>Existing resources {o.resources.join(' · ')}</p>}
+        </div>}
         <div>
           <div className="text-xs text-white/50 mb-1">Opportunities ASH compared</div>
           <ul className="space-y-1">
@@ -54,6 +64,14 @@ export function IncomePlanCard({ plan, onDecided }) {
               <li key={i} className={`text-xs rounded-lg border px-3 py-2 ${op.typeKey === p.typeKey && op.name ? 'border-cyan-400/30' : 'border-white/10'}`}>
                 <span className="text-white/90 font-medium">{op.name}</span> · score {Math.round(op.score)} · startup ~{usd(op.startupCostCents)}{op.monthsToTarget != null && ` · ~${op.monthsToTarget} mo to target`}
                 {op.why && <span className="block text-white/45">{op.why}</span>}
+                {op.planningAssessment?.status === 'over_budget' && <span className="block text-amber-200">Exceeds planning limits</span>}
+                {op.evaluation && <details className="mt-1 text-white/60">
+                  <summary className="cursor-pointer">Opportunity evidence and feasibility</summary>
+                  <dl className="space-y-1 mt-1">
+                    {Object.entries({ Demand: op.evaluation.demand, Competition: op.evaluation.competition, Feasibility: op.evaluation.feasibility, 'Risks and regulation': op.evaluation.risksAndRegulation, 'Growth and automation': op.evaluation.growthAndAutomation }).map(([label, value]) => <div key={label}><dt className="text-white/80">{label}</dt><dd>{value || 'Needs research'}</dd></div>)}
+                  </dl>
+                  {op.evaluation.evidenceUrls?.filter(url => /^https?:\/\//i.test(url)).map(url => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block text-cyan-300 underline break-all mt-1">{url}</a>)}
+                </details>}
               </li>
             ))}
           </ul>
@@ -80,7 +98,7 @@ export function IncomePlanCard({ plan, onDecided }) {
         <p className="text-[11px] text-white/40">Estimates, not promises. Income isn't guaranteed; only revenue from connected payment providers counts as real.</p>
         {plan.status === 'draft' && (
           <div className="flex gap-2">
-            <button type="button" className={btnPrimary} disabled={busy} onClick={() => decide('approve')}>{busy ? <Spinner /> : <Check className="w-3.5 h-3.5" />} Approve and start</button>
+            <button type="button" className={btnPrimary} disabled={busy || assessment?.status === 'over_budget'} onClick={() => decide('approve')}>{busy ? <Spinner /> : <Check className="w-3.5 h-3.5" />} Approve and start</button>
             <button type="button" className={btn} disabled={busy} onClick={() => decide('reject')}><X className="w-3.5 h-3.5" /> Reject</button>
           </div>
         )}
@@ -92,10 +110,19 @@ export function IncomePlanCard({ plan, onDecided }) {
 export function CreateIncomeMission({ onDrafted }) {
   const [goal, setGoal] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preferences, setPreferences] = useState({ targetMetric: '', targetMonthlyCents: '', budgetCents: '', reserveCents: '', monthlyCostLimitCents: '', riskTolerance: '', resources: '' });
+  const changePreference = (key, value) => setPreferences(current => ({ ...current, [key]: value }));
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
-    try { const p = await controlApi.draftIncomePlan(goal); setGoal(''); onDrafted?.(p); } catch (err) { toast.error(err.message); } finally { setBusy(false); }
+    const values = {};
+    for (const key of ['targetMonthlyCents', 'budgetCents', 'reserveCents', 'monthlyCostLimitCents']) {
+      if (preferences[key] !== '') values[key] = Math.round(Number(preferences[key]) * 100);
+    }
+    if (preferences.targetMetric) values.targetMetric = preferences.targetMetric;
+    if (preferences.riskTolerance) values.riskTolerance = preferences.riskTolerance;
+    if (preferences.resources.trim()) values.resources = preferences.resources.split('\n').map(value => value.trim()).filter(Boolean);
+    try { const p = await controlApi.draftIncomePlan(goal, values); setGoal(''); onDrafted?.(p); } catch (err) { toast.error(err.message); } finally { setBusy(false); }
   };
   return (
     <Card title="Create income mission" icon={TrendingUp}>
@@ -103,6 +130,16 @@ export function CreateIncomeMission({ onDrafted }) {
         <Field label="Income goal" hint="e.g. I want to make $5,000 a month. Find the best opportunity, build it and run it. I can invest $500.">
           <textarea className={`${input} min-h-[70px]`} value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={2000} minLength={8} required />
         </Field>
+        <details className="text-xs text-white/65">
+          <summary className="cursor-pointer">Planning resources and target</summary>
+          <div className="grid sm:grid-cols-2 gap-3 mt-3">
+            <Field label="Target metric"><select className={input} value={preferences.targetMetric} onChange={e => changePreference('targetMetric', e.target.value)}><option value="">Read from goal</option><option value="revenue">Monthly revenue</option><option value="net_profit">Monthly net profit</option></select></Field>
+            {Object.entries({ targetMonthlyCents: 'Monthly target (USD)', budgetCents: 'Starting budget (USD)', reserveCents: 'Reserve (USD)', monthlyCostLimitCents: 'Monthly running-cost limit (USD)' }).map(([key, label]) => <Field key={key} label={label}><input type="number" min={key === 'targetMonthlyCents' ? '0.01' : '0'} max="100000000" step="0.01" className={input} value={preferences[key]} onChange={e => changePreference(key, e.target.value)} /></Field>)}
+            <Field label="Risk tolerance"><select className={input} value={preferences.riskTolerance} onChange={e => changePreference('riskTolerance', e.target.value)}><option value="">Unspecified</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option></select></Field>
+            <div className="sm:col-span-2"><Field label="Existing resources" hint="One per line, up to 20. Include skills, assets, accounts or time available."><textarea className={input} maxLength={6000} value={preferences.resources} onChange={e => changePreference('resources', e.target.value)} /></Field></div>
+          </div>
+          <p className="mt-2">These values override amounts read from your goal. The affordability check covers startup, one month of running costs and your reserve. Spending authorization is configured in ASH Control.</p>
+        </details>
         <button type="submit" className={btnPrimary} disabled={busy || goal.trim().length < 8}>{busy ? <><Spinner /> ASH is researching…</> : <><TrendingUp className="w-3.5 h-3.5" /> Research and plan</>}</button>
         <p className="text-[11px] text-white/35">ASH compares opportunities and shows you a plan. Nothing is built until you approve it.</p>
       </form>
@@ -124,7 +161,7 @@ export function MissionDashboard({ missionId, refreshKey, onChanged }) {
         {stat('Business costs (30d)', usd((r.businessSpendLast30Cents ?? r.recordedSpendLast30Cents) + (r.businessExpensesLast30Cents ?? 0)))}
         {stat('Imported provider fees (30d)', r.importedProviderFeesLast30Cents == null ? '—' : usd(r.importedProviderFeesLast30Cents))}
         {stat('Recorded net (30d)', r.netLast30Cents == null ? '—' : usd(r.netLast30Cents))}
-        {stat('Toward target', r.progressPct == null ? `Target ${usd(r.targetMonthlyRevenueCents)}/mo` : `${r.progressPct}% of ${usd(r.targetMonthlyRevenueCents)}`)}
+        {stat(`Toward ${r.targetMetric === 'net_profit' ? 'net-profit' : 'revenue'} target`, r.progressPct == null ? `Target ${usd(r.targetMonthlyCents ?? r.targetMonthlyRevenueCents)}/mo` : `${r.progressPct}% of ${usd(r.targetMonthlyCents ?? r.targetMonthlyRevenueCents)}`)}
       </div>
       <p className="text-[11px] text-white/40">Recorded net is USD receipts after imported reversals, minus imported fees and recorded business costs.</p>
       <div className="text-xs text-white/55 flex flex-wrap gap-x-3">

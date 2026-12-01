@@ -1,0 +1,115 @@
+import { z } from "zod";
+import type { IncomeObjective } from "@workspace/db";
+
+const cents = z.number().int().min(0).max(1e10);
+export const PlanningPreferences = z.object({
+  targetMetric: z.enum(["revenue", "net_profit"]).optional(),
+  targetMonthlyCents: cents.positive().optional(),
+  budgetCents: cents.optional(),
+  reserveCents: cents.optional(),
+  monthlyCostLimitCents: cents.optional(),
+  riskTolerance: z.enum(["low", "moderate", "high"]).optional(),
+  resources: z.array(z.string().trim().min(1).max(300)).max(20).optional(),
+}).strict();
+export type PlanningPreferencesInput = z.infer<typeof PlanningPreferences>;
+
+const money = (s: string) => {
+  const m = s.replace(/,/g, "").match(/^\$?\s*(\d+(?:\.\d+)?)\s*(?:(k|thousand)\b)?$/i);
+  if (!m) return null;
+  const amount = Math.round(Number(m[1]) * (m[2] ? 1000 : 1) * 100);
+  return amount <= 1e10 ? amount : null;
+};
+const MAGNITUDE = String.raw`(?:k|thousand)\b`;
+const AMOUNT = String.raw`\$\s?\d[\d,]*(?:\.\d+)?(?:\s?${MAGNITUDE})?`;
+const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
+
+/** Conservative extraction. Explicit form values can correct these interpretations. */
+export function parseIncomeGoal(text: string): IncomeObjective {
+  const t = text.toLowerCase();
+  const targets = [
+    ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:usd\\s*)?(?:(?:in\\s+)?(?:monthly\\s+)?(?:net\\s+profit|profit|revenue|income)\\s*)?(?:${MONTHLY})`, "gi")),
+    ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?monthly\\s+(?:net\\s+profit|profit|revenue|income)`, "gi")),
+  ];
+  const target = targets.find(candidate => {
+    const before = t.slice(0, candidate.index);
+    const after = t.slice(candidate.index! + candidate[0].length);
+    return !/\b(?:costs?|expenses?|spend(?:ing)?|budget|limit|reserve)(?:\s+(?:of|is|up\s+to))?\s*$/.test(before)
+      && !/^\s*(?:(?:in|for|on)\s+)?(?:(?:running|operating|business|advertising|ad)\s+)?(?:costs?|expenses?|spend(?:ing)?|budget|limit|reserve)\b/.test(after);
+  });
+  const net = target != null && (/\bprofit\b/.test(target[0])
+    || /\b(?:net\s+)?profit(?:\s+(?:target|goal))?(?:\s+of)?\s*$/.test(t.slice(0, target.index))
+    || /^\s*(?:in\s+)?(?:net\s+)?profit\b/.test(t.slice(target.index! + target[0].length)));
+  // Avoid matching a prefix of an amount or treating a monthly target as startup capital.
+  const budget = t.match(new RegExp(`(?:with|(?:starting\\s+)?budget(?:\\s+of)?|invest(?:ing)?|start(?:ing)?\\s+with|spend(?:\\s+up\\s+to)?|(?:only\\s+)?(?:i\\s+)?have)\\s*(?:about|around|up to)?\\s*(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`, "i"));
+  const months = t.match(/(?:in|within)\s+(\d{1,2})\s+months?/) ?? t.match(/(\d{1,2})[-\s]months?\s+(?:timeline|timeframe)/);
+  const years = t.match(/(?:in|within)\s+(\d)\s+years?/);
+  const reserve = t.match(new RegExp(`reserve(?:\\s+of)?\\s*(${AMOUNT})`, "i"))
+    ?? t.match(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?reserve`, "i"));
+  const reserveCents = reserve ? money(reserve[1]!.trim()) : null;
+  // A standalone "spend $500" is starting capital. Recurring spend must state its period.
+  const monthlyCost = t.match(new RegExp(`monthly\\s+(?:(?:running|operating)\\s+)?(?:cost|spend|budget)(?:\\s+limit)?(?:\\s+of)?\\s*(${AMOUNT})`, "i"))
+    ?? t.match(new RegExp(`spend(?:\\s+up\\s+to)?\\s*(${AMOUNT})\\s*(?:${MONTHLY})`, "i"));
+  const monthlyCostCents = monthlyCost ? money(monthlyCost[1]!.trim()) : null;
+  const risk = t.match(/\b(low|moderate|high)[-\s]+risk\b/);
+  const constraints = [
+    /don'?t care what kind|any kind of business|any business/.test(t) ? "Any legitimate business model" : null,
+    /no (?:inventory|physical)/.test(t) ? "No physical inventory" : null,
+    /part[- ]time|few hours/.test(t) ? "Owner has limited time" : null,
+  ].filter((x): x is string => !!x);
+  const amount = target ? money(target[1]!.trim()) : null;
+  return {
+    targetMonthlyRevenueCents: net ? null : amount,
+    ...(net ? { targetMetric: "net_profit" as const, targetMonthlyNetProfitCents: amount } : {}),
+    budgetCents: budget ? money(budget[1]!.trim()) : null,
+    ...(reserveCents != null ? { reserveCents } : {}),
+    ...(monthlyCostCents != null ? { monthlyCostLimitCents: monthlyCostCents } : {}),
+    ...(risk ? { riskTolerance: risk[1] as "low" | "moderate" | "high" } : {}),
+    timelineMonths: months ? Number(months[1]) : years ? Number(years[1]) * 12 : null,
+    constraints,
+  };
+}
+
+export function objectiveTarget(objective: IncomeObjective) {
+  const metric = objective.targetMetric ?? "revenue";
+  const amountCents = metric === "net_profit"
+    ? objective.targetMonthlyNetProfitCents ?? null
+    : objective.targetMonthlyRevenueCents;
+  return { metric, amountCents };
+}
+
+export function resolveObjective(goal: string, preferences: PlanningPreferencesInput = {}): IncomeObjective {
+  const parsed = parseIncomeGoal(goal);
+  const target = objectiveTarget(parsed);
+  const metric = preferences.targetMetric ?? target.metric;
+  const amount = preferences.targetMonthlyCents ?? target.amountCents;
+  const { targetMetric: _metric, targetMonthlyCents: _amount, ...resources } = preferences;
+  return {
+    ...parsed,
+    ...resources,
+    targetMetric: metric,
+    targetMonthlyRevenueCents: metric === "revenue" ? amount : null,
+    targetMonthlyNetProfitCents: metric === "net_profit" ? amount : null,
+  };
+}
+
+/** A planning estimate, independent of the owner's dispatch-time spending authorization. */
+export function assessIncomePlan(objective: IncomeObjective, costs: { startupCostCents: number; monthlyCostCents: number }) {
+  const reserveCents = objective.reserveCents ?? 0;
+  const firstMonthCostCents = costs.startupCostCents + costs.monthlyCostCents;
+  const requiredCapitalCents = firstMonthCostCents + reserveCents;
+  const issues: string[] = [];
+  if (objective.budgetCents != null && requiredCapitalCents > objective.budgetCents) {
+    issues.push("Estimated startup costs, first-month running costs and reserve exceed the starting budget. Research a lower-cost plan or revise the planning budget.");
+  }
+  if (objective.monthlyCostLimitCents != null && costs.monthlyCostCents > objective.monthlyCostLimitCents) {
+    issues.push("Estimated monthly costs exceed the monthly planning limit. Research a lower-cost plan or revise the limit.");
+  }
+  return {
+    firstMonthCostCents,
+    reserveCents,
+    requiredCapitalCents,
+    remainingBudgetCents: objective.budgetCents == null ? null : objective.budgetCents - requiredCapitalCents,
+    status: issues.length ? "over_budget" : objective.budgetCents == null ? "budget_unknown" : "within_budget",
+    issues,
+  };
+}

@@ -22,12 +22,15 @@ vi.mock("../lib/openrouter", () => ({
 }));
 
 import app from "../app";
-import { db, usersTable, businessesTable, customBusinessTypesTable, ashMissionsTable, incomePlansTable } from "@workspace/db";
+import { db, usersTable, businessesTable, customBusinessTypesTable, ashMissionsTable, incomePlansTable, systemInstancesTable, systemActivityEventsTable, businessExpensesTable, ashSpendEventsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { parseIncomeGoal } from "../lib/income-missions";
+import { assessIncomePlan, resolveObjective } from "../lib/income-missions/objectives";
+import { getTool } from "../lib/ash-agent/tools";
 
 let ownerId: number;
 let otherId: number;
+let financeId: number;
 const token = (id: number) => jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!);
 const as = (id: number) => ({ Authorization: `Bearer ${token(id)}` });
 const reply = (obj: unknown) => ({ content: "Here is the plan:\n" + JSON.stringify(obj), model: "test", promptTokens: 0, completionTokens: 0, totalTokens: 0, estimatedCost: null });
@@ -44,22 +47,43 @@ const planBody = (selectedTypeKey: string, newType: unknown = null) => ({
 
 beforeAll(async () => {
   const stamp = Date.now();
-  const [owner, other] = await db.insert(usersTable).values([
+  const [owner, other, finance] = await db.insert(usersTable).values([
     { email: `inc_owner_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
     { email: `inc_other_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+    { email: `inc_finance_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
   ]).returning({ id: usersTable.id });
   ownerId = owner!.id;
   otherId = other!.id;
+  financeId = finance!.id;
 }, 120_000);
 
 afterAll(async () => {
-  await db.delete(businessesTable).where(inArray(businessesTable.ownerId, [ownerId, otherId]));
-  await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId]));
+  await db.delete(businessesTable).where(inArray(businessesTable.ownerId, [ownerId, otherId, financeId]));
+  await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId, financeId]));
 });
 
 beforeEach(() => queued.mockReset());
 
 describe("parseIncomeGoal", () => {
+  it("reads the Infinity example and distinguishes profit from revenue", () => {
+    expect(parseIncomeGoal("Ash, I have a starting budget of $500. My objective is to build online revenue streams that can eventually generate $5,000 per month.")).toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
+    expect(parseIncomeGoal("I have $500 available. Pursue $5,000 in monthly net profit.")).toMatchObject({ budgetCents: 50000, targetMetric: "net_profit", targetMonthlyRevenueCents: null, targetMonthlyNetProfitCents: 500000 });
+    expect(parseIncomeGoal("Aim for $5k per month in net profit").targetMonthlyNetProfitCents).toBe(500000);
+    expect(parseIncomeGoal("Profit target of $5k a month").targetMonthlyNetProfitCents).toBe(500000);
+    expect(parseIncomeGoal("Revenue target of $5k a month, reinvest profit").targetMonthlyRevenueCents).toBe(500000);
+    expect(parseIncomeGoal("I have $500. Keep $100 in reserve. Monthly running cost limit of $50. Aim for $5k per month in net profit with low risk.")).toMatchObject({ budgetCents: 50000, reserveCents: 10000, monthlyCostLimitCents: 5000, targetMonthlyNetProfitCents: 500000, riskTolerance: "low" });
+    expect(parseIncomeGoal("I have $500. Spend up to $50 per month on operating costs. Aim for $5k per month.")).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: 500000 });
+    expect(parseIncomeGoal("I have $500 kept in a separate account. Spend $300 up front and spend $50 per month. Aim for $5k per month.")).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: 500000 });
+    expect(resolveObjective("Make $5k a month with $500", { targetMetric: "net_profit", budgetCents: 70000, reserveCents: 10000 })).toMatchObject({ targetMonthlyRevenueCents: null, targetMonthlyNetProfitCents: 500000, budgetCents: 70000, reserveCents: 10000 });
+  });
+
+  it("checks the first month and reserve without treating estimates as available cash", () => {
+    const objective = resolveObjective("Build a legitimate online business", { budgetCents: 50000, reserveCents: 10000, monthlyCostLimitCents: 5000 });
+    expect(assessIncomePlan(objective, { startupCostCents: 35000, monthlyCostCents: 5000 })).toMatchObject({ status: "within_budget", requiredCapitalCents: 50000, remainingBudgetCents: 0 });
+    expect(assessIncomePlan(objective, { startupCostCents: 35001, monthlyCostCents: 5000 }).status).toBe("over_budget");
+    expect(assessIncomePlan(objective, { startupCostCents: 0, monthlyCostCents: 5001 }).issues).toHaveLength(1);
+    expect(assessIncomePlan(parseIncomeGoal("Build a business"), { startupCostCents: 0, monthlyCostCents: 0 }).status).toBe("budget_unknown");
+  });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({
       targetMonthlyRevenueCents: 500000, budgetCents: null, timelineMonths: null, constraints: ["Any legitimate business model"],
@@ -74,6 +98,84 @@ describe("parseIncomeGoal", () => {
 });
 
 describe("Income plans", () => {
+  it("persists owner resources and rejects an unaffordable plan at approval", async () => {
+    queued.mockResolvedValueOnce(reply(planBody("digital_products")));
+    const d = await request(app).post("/api/income-plans").set(as(otherId)).send({
+      goal: "I have $500. Build toward $5,000 per month.",
+      preferences: { targetMetric: "net_profit", reserveCents: 5000, monthlyCostLimitCents: 9000, riskTolerance: "low", resources: ["Existing website"] },
+    });
+    expect(d.status).toBe(201);
+    expect(d.body.objective).toMatchObject({ targetMetric: "net_profit", targetMonthlyNetProfitCents: 500000, budgetCents: 50000, resources: ["Existing website"] });
+    expect(d.body.planningAssessment).toMatchObject({ status: "over_budget", requiredCapitalCents: 65000, remainingBudgetCents: -15000 });
+    expect(d.body.options[0].planningAssessment.status).toBe("over_budget");
+    const approve = await request(app).post(`/api/income-plans/${d.body.id}/approve`).set(as(otherId));
+    expect(approve.status).toBe(409);
+    expect(approve.body.error).toContain("monthly planning limit");
+    expect((await db.select().from(incomePlansTable).where(eq(incomePlansTable.id, d.body.id)))[0]!.status).toBe("draft");
+    expect(await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.planId, d.body.id))).toHaveLength(0);
+    const listed = await request(app).get("/api/income-plans").set(as(otherId));
+    expect(listed.body.find((p: { id: number }) => p.id === d.body.id).planningAssessment.status).toBe("over_budget");
+    await request(app).post(`/api/income-plans/${d.body.id}/reject`).set(as(otherId));
+  });
+
+  it("validates planning inputs before running research", async () => {
+    for (const preferences of [{ budgetCents: -1 }, { reserveCents: 0.5 }, { targetMonthlyCents: 0 }, { riskTolerance: "unlimited" }, { level: "autopilot" }]) {
+      const r = await request(app).post("/api/income-plans").set(as(ownerId)).send({ goal: "Build an income stream", preferences });
+      expect(r.status).toBe(400);
+    }
+    expect(queued).not.toHaveBeenCalled();
+    expect(await getTool("plan_income_mission")!.run!(ownerId, { goal: "Build an income stream", preferences: { reserveCents: -1 } })).toHaveProperty("error");
+    expect(queued).not.toHaveBeenCalled();
+  });
+
+  it("retains researched evaluations and measures net-profit targets after recorded fees and costs", async () => {
+    const body = planBody("digital_products");
+    const evaluation = { demand: "Early demand signal", competition: "Research needed", feasibility: "Uncertain margins", risksAndRegulation: "Tax review", growthAndAutomation: "Test first", evidenceUrls: ["https://example.com/market", "https://invented.example/claim"] };
+    queued.mockResolvedValueOnce(reply({ ...body, options: body.options.map(o => ({ ...o, startupCostCents: 30000, evaluation })) }));
+    const d = await request(app).post("/api/income-plans").set(as(financeId)).send({
+      goal: "Ash, I have a starting budget of $500. My objective is to build online revenue streams that can eventually generate $5,000 per month. Research the opportunities, decide what to build, and manage the operations within my authorized budget.",
+      preferences: { targetMetric: "net_profit", reserveCents: 10000 },
+    });
+    expect(d.status).toBe(201);
+    expect(d.body.planningAssessment).toMatchObject({ status: "within_budget", requiredCapitalCents: 50000, remainingBudgetCents: 0 });
+    expect(d.body.options[0].evaluation.evidenceUrls).toEqual(["https://example.com/market"]);
+    const a = await request(app).post(`/api/income-plans/${d.body.id}/approve`).set(as(financeId));
+    expect(a.status).toBe(200);
+    const [system] = await db.insert(systemInstancesTable).values({ userId: financeId, name: "Infinity finance fixture" }).returning();
+    await db.update(businessesTable).set({ systemInstanceId: system!.id }).where(eq(businessesTable.id, a.body.businessId));
+    await db.insert(systemActivityEventsTable).values({ systemInstanceId: system!.id, eventType: "revenue", amountCents: 500000, providerFeeCents: 25000, revenueProvider: "stripe", externalTxId: `infinity_${d.body.id}`, description: "Test fixture" });
+    await db.insert(businessExpensesTable).values({ userId: financeId, businessId: a.body.businessId, amountCents: 10000, description: "Simulated hosting cost" });
+    await db.insert(ashSpendEventsTable).values({ userId: financeId, businessId: a.body.businessId, missionId: a.body.missionId, amountCents: 5000, description: "Simulated action cost" });
+    const dash = await request(app).get(`/api/missions/${a.body.missionId}/dashboard`).set(as(financeId));
+    expect(dash.body.revenue).toMatchObject({ targetMetric: "net_profit", targetMonthlyCents: 500000, targetMonthlyRevenueCents: null, netLast30Cents: 460000, progressPct: 92 });
+    queued.mockResolvedValueOnce(reply({ verdict: "behind", summary: "Recorded net is below the target.", adjustments: [] }));
+    const review = await request(app).post(`/api/missions/${a.body.missionId}/strategy-reviews`).set(as(financeId));
+    expect(review.status).toBe(201);
+    expect(review.body.review.metrics).toMatchObject({ targetMetric: "net_profit", targetMonthlyCents: 500000, netLast30Cents: 460000, progressPct: 92 });
+    expect(queued.mock.calls.at(-1)![0].prompt).toContain("Target metric: net_profit");
+    const [mission] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, a.body.missionId));
+    expect(mission!.goal).toContain('"reserveCents":10000');
+  });
+
+  it("uses the same planning preferences through ASH's income-mission tool", async () => {
+    queued.mockResolvedValueOnce(reply(planBody("digital_products")));
+    const result = await getTool("plan_income_mission")!.run!(financeId, {
+      goal: "Build toward $5,000 per month with $500",
+      preferences: { targetMetric: "net_profit", budgetCents: 70000, reserveCents: 10000, resources: ["Existing domain"] },
+    }) as { planId: number; objective: Record<string, unknown>; planningAssessment: { status: string } };
+    expect(result.objective).toMatchObject({ targetMetric: "net_profit", targetMonthlyNetProfitCents: 500000, budgetCents: 70000, resources: ["Existing domain"] });
+    expect(result.planningAssessment.status).toBe("within_budget");
+    await request(app).post(`/api/income-plans/${result.planId}/reject`).set(as(financeId));
+  });
+
+  it("rejects unknown model cost estimates instead of treating them as free", async () => {
+    for (const cost of [null, "  ", false]) {
+      const body = planBody("digital_products");
+      queued.mockResolvedValue(reply({ ...body, options: body.options.map(option => ({ ...option, startupCostCents: cost })) }));
+      const response = await request(app).post("/api/income-plans").set(as(financeId)).send({ goal: "Build a business with $500" });
+      expect(response.status).toBe(502);
+    }
+  });
   it("drafts a plan for an unregistered business type and builds it only after approval", async () => {
     queued.mockResolvedValueOnce(reply(planBody("ai_voice_receptionist", { name: "AI voice receptionist", category: "services", description: "AI answers calls for local businesses", streamTypes: ["retainers", "bogus"] })));
     const d = await request(app).post("/api/income-plans").set(as(ownerId))

@@ -5,10 +5,11 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable } from "@workspace/db";
+import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { runAshTurn } from "../lib/ash-agent";
+import { runAshTurn, runAshAgent } from "../lib/ash-agent";
+import { SPECIALIST_MAX_CONSULTATIONS } from "../lib/ash-agent/specialists";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 let userId: number;
@@ -215,5 +216,60 @@ describe("POST /api/ash/agent", () => {
     expect(res.body.steps).toEqual([{ tool: "consult_specialist", ok: false }]);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(sentBody(1).messages.find((m: { role: string }) => m.role === "tool").content).toContain("specialist must be one of");
+  });
+
+  it("consults an unfamiliar discipline with bounded read-only tools and reuses identical reports", async () => {
+    const consultation = { specialist: "custom", expertise: "Museum membership engineering", task: "Research a membership API", businessId: ownBiz };
+    fetchSpy
+      .mockResolvedValueOnce(reply({ content: null, tool_calls: [call("d1", "consult_specialist", consultation), call("d2", "consult_specialist", consultation)] }))
+      .mockResolvedValueOnce(reply({ content: null, tool_calls: [call("s1", "create_business", { name: "Unauthorized" }), call("s2", "consult_specialist", { specialist: "strategy", task: "Recurse" })] }))
+      .mockResolvedValueOnce(reply({ content: "Read the official documentation, then sandbox-test membership provisioning." }))
+      .mockResolvedValueOnce(reply({ content: "A membership implementation requires a sandbox test." }));
+    const res = await ask("Plan an unfamiliar membership business");
+    expect(res.status).toBe(200);
+    expect(res.body.structuredData).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(4);
+    expect(JSON.stringify(sentBody(1).messages)).toContain("Museum membership engineering");
+    expect(sentBody(1).tools.map((tool: { function: { name: string } }) => tool.function.name).sort()).toEqual(["get_business_context", "get_learned_patterns", "list_businesses", "research"]);
+    expect(res.body.steps.at(-1)).toMatchObject({ tool: "consult_specialist", specialist: "custom", replayed: true });
+    const reports = sentBody(3).messages.filter((m: { role: string }) => m.role === "tool");
+    expect(reports[0].content).toBe(reports[1].content);
+  });
+
+  it("rejects missing expertise and foreign businesses before delegation", async () => {
+    fetchSpy
+      .mockResolvedValueOnce(reply({ content: null, tool_calls: [call("d1", "consult_specialist", { specialist: "custom", task: "Research" }), call("d2", "consult_specialist", { specialist: "custom", expertise: "Architecture", task: "Research", businessId: otherBiz })] }))
+      .mockResolvedValueOnce(reply({ content: "Specify an authorized task." }));
+    const res = await ask("Research the architecture");
+    expect(res.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(res.body.steps.every((step: { ok: boolean }) => !step.ok)).toBe(true);
+  });
+
+  it("honors the operations employee's pause for temporary custom consultations", async () => {
+    const [member] = await db.insert(businessTeamTable).values({ userId, businessId: ownBiz, role: "operations", status: "paused" }).returning();
+    try {
+      fetchSpy
+        .mockResolvedValueOnce(reply({ content: null, tool_calls: [call("d1", "consult_specialist", { specialist: "custom", expertise: "Software engineering", task: "Design a service", businessId: ownBiz })] }))
+        .mockResolvedValueOnce(reply({ content: "The operations employee is paused." }));
+      expect((await ask("Design a service")).status).toBe(200);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      expect(sentBody(1).messages.find((m: { role: string }) => m.role === "tool").content).toContain("paused");
+    } finally { await db.delete(businessTeamTable).where(eq(businessTeamTable.id, member!.id)); }
+  });
+
+  it("caps distinct consultations and enforces the tool-round limit even if a model keeps calling tools", async () => {
+    fetchSpy.mockResolvedValueOnce(reply({ content: null, tool_calls: Array.from({ length: SPECIALIST_MAX_CONSULTATIONS + 1 }, (_, i) => call(`d${i}`, "consult_specialist", { specialist: "custom", expertise: `Discipline ${i}`, task: "Research official documentation" })) }));
+    for (let i = 0; i < SPECIALIST_MAX_CONSULTATIONS; i++) fetchSpy.mockResolvedValueOnce(reply({ content: "A bounded report." }));
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Use the available reports." }));
+    const res = await ask("Study the unfamiliar requirements");
+    expect(res.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(SPECIALIST_MAX_CONSULTATIONS + 2);
+    expect(res.body.steps.at(-1)).toMatchObject({ tool: "consult_specialist", ok: false });
+    fetchSpy.mockReset();
+    fetchSpy.mockImplementation(async () => reply({ content: "No authorized tool round remains.", tool_calls: [call("loop", "list_businesses", {})] }));
+    const bounded = await runAshAgent({ userId, models: ["test/model"], systemPrompt: "Research", messages: [{ role: "user", content: "Research" }], maxSteps: 1 });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(bounded.steps).toHaveLength(1);
   });
 });

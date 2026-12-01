@@ -2,7 +2,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, eq, inArray } from "drizzle-orm";
-import { db, ashMissionsTable, businessesTable, canonicalAssets, clientWorkspacesTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, canonicalAssets, clientWorkspacesTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 
 const model = vi.hoisted(() => vi.fn());
 vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
@@ -49,6 +49,8 @@ async function start(connectorId: string, action: string, params: Record<string,
 }
 
 const verify = (id: number, user = ownerId) => request(app).post(`/api/missions/${id}/test-connection`).set(auth(user)).send({});
+const saveConnection = (id: number, credentials: Record<string, string>, user = ownerId) =>
+  request(app).post(`/api/missions/${id}/connection-credentials`).set(auth(user)).send(credentials);
 
 it("finds exact launch actions and checks business ownership", async () => {
   const search = (user: number) => request(app).get("/api/capabilities").set(auth(user)).query({ businessId, q: "WordPress createPage" });
@@ -59,15 +61,27 @@ it("finds exact launch actions and checks business ownership", async () => {
   ]) });
   expect((await search(otherId)).status).toBe(404);
   const sheets = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId, q: "Google Sheets" });
-  expect(sheets.body.capabilities[0]?.actions).toContainEqual(expect.objectContaining({ id: "google_sheets:appendRow", connection: "required" }));
+  expect(sheets.body.capabilities.flatMap((c: { actions: unknown[] }) => c.actions))
+    .toContainEqual(expect.objectContaining({ id: "google_sheets:appendRow", connection: "required" }));
 });
 
 it("only shows workspace and system credentials in the owning business scope", async () => {
   const [workspace] = await db.insert(clientWorkspacesTable).values({ agencyUserId: ownerId, name: "Managed client", portalToken: `genesis-workspace-${ownerId}` }).returning();
   const [system] = await db.insert(systemInstancesTable).values({ userId: ownerId, clientWorkspaceId: workspace!.id, name: "Client system" }).returning();
   const [business] = await db.insert(businessesTable).values({ ownerId, name: "Client business", systemInstanceId: system!.id }).returning();
-  await db.insert(userCredentialsTable).values({ userId: ownerId, clientWorkspaceId: workspace!.id, systemInstanceId: system!.id,
-    credentialKey: "STRIPE_SECRET_KEY", encryptedValue: encrypt("sk_test_workspace"), status: "connected" });
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId: ownerId, businessId: business!.id, goal: "Client checkout", status: "waiting_connection",
+    steps: [{ title: "Launch", status: "pending", connectionWait: { input: { businessId: business!.id,
+      connectorId: "stripe", action: "createCheckout", params: { productName: "Offer", amountCents: 500 } } } }],
+  }).returning();
+  expect((await request(app).get(`/api/missions/${mission!.id}`).set(auth(ownerId))).body.connectionProvider).toBe("stripe");
+  const credentials = { STRIPE_SECRET_KEY: "sk_test_workspace" };
+  expect((await saveConnection(mission!.id, credentials, otherId)).status).toBe(404);
+  expect((await saveConnection(mission!.id, { ...credentials, WORDPRESS_APP_PASSWORD: "wrong" })).status).toBe(400);
+  expect((await saveConnection(mission!.id, credentials)).body).toEqual({ saved: true });
+  vi.spyOn(StripeConnector.prototype, "testConnection").mockResolvedValue({ ok: true, latencyMs: 1, message: "OK" });
+  expect((await verify(mission!.id)).body.status).toBe("running");
+  expect((await saveConnection(mission!.id, credentials)).status).toBe(409);
   const stripeAction = async (id: number) => {
     const response = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId: id, q: "stripe" });
     expect(response.status).toBe(200);
@@ -75,6 +89,24 @@ it("only shows workspace and system credentials in the owning business scope", a
   };
   expect(await stripeAction(business!.id)).toMatchObject({ connection: "configured" });
   expect(await stripeAction(businessId)).toMatchObject({ connection: "required" });
+});
+
+it("keeps an exact pending launch when an earlier tool queues approval in the same turn", async () => {
+  const [business] = await db.insert(businessesTable).values({ ownerId, name: "Approval test", businessType: "other" }).returning();
+  await db.insert(ashControlSettingsTable).values({ userId: ownerId, businessId: business!.id, level: "advisor" });
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId: ownerId, businessId: business!.id, goal: "Draft assets and a page", status: "running", steps: [{ title: "Launch", status: "pending" }],
+  }).returning();
+  const params = { title: "Saved offer", content: "Use this exact draft" };
+  model.mockResolvedValueOnce({ content: "", model: "test", toolCalls: [
+    { id: "asset", type: "function", function: { name: "register_asset", arguments: JSON.stringify({ name: "Draft", classKey: "document" }) } },
+    { id: "launch", type: "function", function: { name: "launch", arguments: JSON.stringify({ connectorId: "wordpress", action: "createPage", params }) } },
+  ] });
+  const held = await run(mission!.id);
+  expect(held.status).toBe("waiting_approval");
+  expect(held.steps[0]?.connectionWait?.input).toMatchObject({ connectorId: "wordpress", action: "createPage", params, businessId: business!.id });
+  expect((await request(app).post(`/api/approvals/${held.approvalId}/approve`).set(auth(ownerId)).send({})).status).toBe(200);
+  expect((await run(held.id)).status).toBe("waiting_connection");
 });
 
 it("holds a launch until its owner verifies a connection, then requires approval and journals the exact receipt once", async () => {

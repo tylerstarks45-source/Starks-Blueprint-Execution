@@ -42,6 +42,7 @@ export const controlApi = {
   saveBusiness: (id, body) => call('PUT', `/api/ash-control/businesses/${id}`, body),
   clearBusiness: (id) => call('DELETE', `/api/ash-control/businesses/${id}`),
   missions: () => call('GET', '/api/missions'),
+  mission: (id) => call('GET', `/api/missions/${id}`),
   createMission: (body) => call('POST', '/api/missions', body),
   missionAction: (id, action, data) => call('POST', `/api/missions/${id}/${action}`, data ?? {}),
   resolveMissionAction: (id, key, resolution, note) => call('POST', `/api/missions/${id}/actions/${key}/resolve`, { resolution, note }),

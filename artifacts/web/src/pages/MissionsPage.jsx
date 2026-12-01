@@ -33,7 +33,7 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
       {m.waitingFor && <p className="text-xs text-amber-200/90 bg-amber-400/5 border border-amber-400/20 rounded-lg px-3 py-2">{m.waitingFor}{m.status === 'waiting_approval' && <> · <Link to="/approvals" className="underline">Open Approvals</Link></>}</p>}
       {m.status === 'waiting_connection' && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <Link to="/connections" className={btn}>Open Connections Hub</Link>
+          <Link to={`/connections?mission=${m.id}`} className={btn}>Open Connections Hub</Link>
           <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'test-connection')}>Verify connection and resume</button>
         </div>
       )}

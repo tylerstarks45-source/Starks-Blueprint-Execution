@@ -23,15 +23,15 @@ type ConnectorActionResult = ExecResult & {
   approvalId?: number;
 };
 
-export async function connectorScope(userId: number, systemInstanceId: number | null): Promise<ConnectorScope | null> {
+export async function connectorScope(userId: number, systemInstanceId: number | null, client: Pick<typeof db, "select"> = db): Promise<ConnectorScope | null> {
   if (systemInstanceId === null) {
     return { userId, systemInstanceId, businessId: null, workspaceId: null, businessActive: true };
   }
-  const [system] = await db.select({ workspaceId: systemInstancesTable.clientWorkspaceId })
+  const [system] = await client.select({ workspaceId: systemInstancesTable.clientWorkspaceId })
     .from(systemInstancesTable)
     .where(and(eq(systemInstancesTable.id, systemInstanceId), eq(systemInstancesTable.userId, userId)));
   if (!system) return null;
-  const businesses = await db.select({ id: businessesTable.id, status: businessesTable.status })
+  const businesses = await client.select({ id: businessesTable.id, status: businessesTable.status })
     .from(businessesTable)
     .where(and(eq(businessesTable.systemInstanceId, systemInstanceId), eq(businessesTable.ownerId, userId)))
     .limit(2);
@@ -44,12 +44,12 @@ export async function connectorScope(userId: number, systemInstanceId: number | 
   };
 }
 
-export async function businessConnectorScope(userId: number, businessId: number | null): Promise<ConnectorScope | null> {
-  if (businessId === null) return connectorScope(userId, null);
-  const [business] = await db.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
+export async function businessConnectorScope(userId: number, businessId: number | null, client: Pick<typeof db, "select"> = db): Promise<ConnectorScope | null> {
+  if (businessId === null) return connectorScope(userId, null, client);
+  const [business] = await client.select({ systemId: businessesTable.systemInstanceId, status: businessesTable.status })
     .from(businessesTable).where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId)));
   if (!business) return null;
-  const scope = await connectorScope(userId, business.systemId);
+  const scope = await connectorScope(userId, business.systemId, client);
   if (!scope || (business.systemId != null && scope.businessId !== businessId)) return null;
   return { ...scope, businessId, businessActive: business.status === "active" && scope.businessActive };
 }

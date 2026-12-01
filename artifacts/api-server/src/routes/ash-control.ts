@@ -5,7 +5,7 @@ import { db, businessesTable, ashControlSettingsTable, ASH_CONTROL_LEVELS, ASH_A
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { DEFAULT_CONTROL, spendSummary, isLevel, isActionKind } from "../lib/ash-control/policy";
-import { createMission, listMissions, getMission, ownerMissionAction, verifyMissionConnection, missionView, MAX_GOAL_CHARS } from "../lib/ash-missions";
+import { createMission, listMissions, getMission, ownerMissionAction, saveMissionCredentials, verifyMissionConnection, missionView, MAX_GOAL_CHARS } from "../lib/ash-missions";
 import { resolveMissionAction } from "../lib/ash-missions/action-journal";
 
 const router: IRouter = Router();
@@ -139,6 +139,19 @@ router.post("/missions/:id/actions/:key/resolve", async (req, res): Promise<void
   const result = await resolveMissionAction(caller.id, id, key, body.data.resolution, body.data.note);
   if ("error" in result && result.error) return bad(res, result.error, result.status);
   res.json(serialize(missionView(result.mission)));
+});
+
+const ConnectionCredentials = z.record(z.string().max(80), z.string().trim().min(1).max(4096));
+router.post("/missions/:id/connection-credentials", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idParam(req);
+  if (!id) return bad(res, "Invalid mission id");
+  const parsed = ConnectionCredentials.safeParse(req.body);
+  if (!parsed.success) return bad(res, "Invalid connection credentials");
+  const result = await saveMissionCredentials(caller.id, id, parsed.data);
+  if ("error" in result && result.error) return bad(res, result.error, result.status);
+  res.json({ saved: true });
 });
 
 router.post("/missions/:id/test-connection", async (req, res): Promise<void> => {

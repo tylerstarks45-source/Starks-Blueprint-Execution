@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import AuthLayout from '@/components/AuthLayout.jsx';
+import { controlApi } from '@/lib/empireApi.js';
 
 const authHeaders = () => {
   const token = localStorage.getItem('sbep_auth_token');
@@ -220,7 +221,7 @@ function timeAgo(iso) {
 
 // ─── CONNECT / EDIT SLIDE-OVER ────────────────────────────────────────────────
 
-function ConnectSlideOver({ integration, existingData, userId, onClose, onSaved }) {
+function ConnectSlideOver({ integration, existingData, userId, onClose, onSaved, saveCredentials, scopeNote }) {
   const extraFields = integration.extraFields ?? [];
   const [value, setValue] = useState('');
   const [extraValues, setExtraValues] = useState(() => Object.fromEntries(extraFields.map(f => [f.key, ''])));
@@ -246,23 +247,27 @@ function ConnectSlideOver({ integration, existingData, userId, onClose, onSaved 
         { credentialKey: integration.key, value: value.trim() },
         ...extraFields.map(f => ({ credentialKey: f.key, value: extraValues[f.key].trim() })),
       ];
-      for (const field of fieldsToSave) {
-        const res = await fetch('/api/user-credentials', {
-          method: 'POST',
-          headers: authHeaders(),
-          body: JSON.stringify({
-            userId: userId != null ? Number(userId) : undefined,
-            credentialKey: field.credentialKey,
-            encryptedValue: btoa(field.value),
-          }),
-        });
-        if (!res.ok) {
-          const body = await res.json().catch(() => null);
-          throw new Error(body?.error || `Failed to save (${res.status})`);
+      if (saveCredentials) {
+        await saveCredentials(Object.fromEntries(fieldsToSave.map(field => [field.credentialKey, field.value])));
+      } else {
+        for (const field of fieldsToSave) {
+          const res = await fetch('/api/user-credentials', {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({
+              userId: userId != null ? Number(userId) : undefined,
+              credentialKey: field.credentialKey,
+              encryptedValue: btoa(field.value),
+            }),
+          });
+          if (!res.ok) {
+            const body = await res.json().catch(() => null);
+            throw new Error(body?.error || `Failed to save (${res.status})`);
+          }
         }
       }
-      toast.success(`${integration.name} ${existingData ? 'updated' : 'connected'}`);
-      onSaved();
+      toast.success(saveCredentials ? `${integration.name} credentials saved` : `${integration.name} ${existingData ? 'updated' : 'connected'}`);
+      onSaved?.();
       onClose();
     } catch (err) {
       toast.error(err.message);
@@ -317,6 +322,7 @@ function ConnectSlideOver({ integration, existingData, userId, onClose, onSaved 
         </div>
 
         <div className="flex-1 px-6 py-6 space-y-5">
+          {scopeNote && <p className="text-sm text-white/80 break-words">{scopeNote}</p>}
           <p className="text-sm text-gray-400 leading-relaxed">{integration.description}</p>
 
           {existingData && (
@@ -722,7 +728,47 @@ function CustomConnectionCard({ credData, onConnect, onDelete }) {
 
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
 
+function MissionConnection({ missionId }) {
+  const navigate = useNavigate();
+  const [mission, setMission] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let current = true;
+    controlApi.mission(missionId).then(result => { if (current) setMission(result); })
+      .catch(err => { if (current) setError(err.message); });
+    return () => { current = false; };
+  }, [missionId]);
+  const key = { stripe: 'STRIPE_SECRET_KEY', wordpress: 'WORDPRESS_APP_PASSWORD' }[mission?.connectionProvider];
+  const integration = key && CATALOG.find(i => i.key === key);
+
+  return (
+    <AuthLayout>
+      <div className="max-w-xl mx-auto px-6 py-10 space-y-4">
+        <h1 className="text-xl font-semibold text-white">Mission connection</h1>
+        {error && <p role="alert" className="text-red-300">{error}</p>}
+        {!mission && !error && <p role="status">Loading mission connection…</p>}
+        {mission && !integration && <p>This mission is no longer waiting for a connection.</p>}
+        <Link to="/missions" className="text-sky-300 underline">Back to Missions</Link>
+      </div>
+      {integration && (
+        <ConnectSlideOver
+          integration={integration}
+          scopeNote={<>These credentials will be saved for the connection used by “{mission.goal}”. Verify the connection on Missions after saving.</>}
+          saveCredentials={body => controlApi.missionAction(missionId, 'connection-credentials', body)}
+          onClose={() => navigate('/missions')}
+        />
+      )}
+    </AuthLayout>
+  );
+}
+
 export default function ConnectionsHubPage() {
+  const [searchParams] = useSearchParams();
+  const missionId = searchParams.get('mission');
+  return missionId ? <MissionConnection key={missionId} missionId={missionId} /> : <AccountConnectionsHub />;
+}
+
+function AccountConnectionsHub() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

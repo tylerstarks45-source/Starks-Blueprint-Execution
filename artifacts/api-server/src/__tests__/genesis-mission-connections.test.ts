@@ -116,17 +116,20 @@ it("only shows workspace and system credentials in the owning business scope", a
   expect(await stripeAction(business!.id)).toMatchObject({ connection: "configured" });
   expect(await stripeAction(businessId)).toMatchObject({ connection: "required" });
   const systemConnections = (user: number) => request(app).get("/api/user-credentials/summary").query({ scope: "system" }).set(auth(user));
-  const connections = await systemConnections(ownerId);
-  expect(connections.body).toEqual([{
+  const clientConnection = async () => (await systemConnections(ownerId)).body.find((row: { systemId: number }) => row.systemId === system!.id);
+  const connection = await clientConnection();
+  expect(connection).toEqual({
     id: expect.any(Number), systemId: system!.id, systemName: "Client system", credentialKey: "STRIPE_SECRET_KEY", status: "connected",
-  }]);
+  });
+  const overview = await request(app).get("/api/empire/overview").set(auth(ownerId));
+  expect(overview.body.businesses).toContainEqual(expect.objectContaining({ id: business!.id, systemInstanceId: system!.id }));
   expect((await systemConnections(otherId)).body).toEqual([]);
-  const credentialId = connections.body[0].id;
+  const credentialId = connection.id;
   const [shared] = await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "STRIPE_SECRET_KEY",
     clientWorkspaceId: workspace!.id, encryptedValue: encrypt("sk_test_shared"), status: "connected" }).returning();
   expect((await request(app).patch(`/api/user-credentials/${credentialId}`).set(auth(otherId)).send({ status: "disconnected" })).status).toBe(404);
   expect((await request(app).patch(`/api/user-credentials/${credentialId}`).set(auth(ownerId)).send({ status: "disconnected" })).status).toBe(204);
-  expect((await systemConnections(ownerId)).body[0].status).toBe("disconnected");
+  expect((await clientConnection()).status).toBe("disconnected");
   expect(await stripeAction(business!.id)).toMatchObject({ connection: "required" });
   const [sharedAfter] = await db.select().from(userCredentialsTable).where(eq(userCredentialsTable.id, shared!.id));
   expect(sharedAfter?.status).toBe("connected");

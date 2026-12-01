@@ -8,26 +8,32 @@ import {
 import { checkCapabilities, capabilitiesForPlan } from "../lib/capabilities";
 import type { IncomePlan } from "@workspace/db";
 import { listStrategyReviews, reviewMission, decideStrategyReview } from "../lib/strategy-reviews";
+import { PlanningPreferences, assessIncomePlan } from "../lib/income-missions/objectives";
 
 const router: IRouter = Router();
 const bad = (res: Response, error: string, status = 400) => void res.status(status).json({ error });
 // The plan with a live check of what ASH can do for it, so the owner sees what to connect before approving.
-const withCheck = async (userId: number, p: IncomePlan) =>
-  ({ ...serialize(p), capabilityCheck: await checkCapabilities(userId, p.plan.capabilities ?? capabilitiesForPlan(p.plan)) });
+const withAssessment = (p: IncomePlan) => ({ ...serialize(p),
+  planningAssessment: assessIncomePlan(p.objective, p.plan),
+  options: p.options.map(option => ({ ...option, planningAssessment: assessIncomePlan(p.objective, option) })),
+});
+const withCheck = async (userId: number, p: IncomePlan) => ({ ...withAssessment(p),
+  capabilityCheck: await checkCapabilities(userId, p.plan.capabilities ?? capabilitiesForPlan(p.plan)),
+});
 const idOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
 router.get("/income-plans", async (req, res): Promise<void> => {
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
-  res.json(serialize(await listIncomePlans(caller.id)));
+  res.json((await listIncomePlans(caller.id)).map(withAssessment));
 });
 
 router.post("/income-plans", async (req, res): Promise<void> => {
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
-  const body = z.object({ goal: z.string().min(8).max(2000) }).safeParse(req.body);
-  if (!body.success) return bad(res, "Describe the income goal (8 to 2000 characters)");
-  const r = await draftIncomePlan(caller.id, body.data.goal);
+  const body = z.object({ goal: z.string().trim().min(8).max(2000), preferences: PlanningPreferences.optional() }).safeParse(req.body);
+  if (!body.success) return bad(res, "Provide an income goal (8 to 2000 characters) and valid planning preferences. Money values must be nonnegative whole cents.");
+  const r = await draftIncomePlan(caller.id, body.data.goal, body.data.preferences);
   if ("error" in r) return bad(res, r.error, 502);
   res.status(201).json(await withCheck(caller.id, r.plan));
 });

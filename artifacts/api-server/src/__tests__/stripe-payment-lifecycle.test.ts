@@ -41,10 +41,8 @@ async function send(type: string, object: unknown) {
     .set("Content-Type", "application/json").send("{}");
 }
 const user = async (id: number) => (await db.select().from(usersTable).where(eq(usersTable.id, id)))[0]!;
-const adminAlerts = async () => {
-  await new Promise((r) => setTimeout(r, 50));
-  return db.select().from(notificationsTable).where(eq(notificationsTable.userId, admin));
-};
+const alerts = (userId: number) =>
+  db.select().from(notificationsTable).where(eq(notificationsTable.userId, userId));
 
 beforeAll(async () => {
   process.env["STRIPE_WEBHOOK_SECRET"] = "whsec_test";
@@ -81,7 +79,7 @@ describe("Stripe refunds, chargebacks and failed renewals", () => {
     const res = await send("charge.refunded", { id: `ch_${tag}_w`, amount: 1000, amount_refunded: 1000, payment_intent: "pi_w" });
     expect(res.status).toBe(200);
     expect((await user(buyer)).walletBalance).toBe(0);
-    expect((await adminAlerts()).some((n) => n.title.startsWith("Stripe refund"))).toBe(true);
+    await expect.poll(async () => (await alerts(admin)).some(n => n.title.startsWith("Stripe refund")), { timeout: 5000 }).toBe(true);
   });
 
   it("partial refund leaves access alone and alerts admins", async () => {
@@ -90,7 +88,7 @@ describe("Stripe refunds, chargebacks and failed renewals", () => {
     expect(res.status).toBe(200);
     expect(stripeMock.sessionsList).toHaveBeenCalledTimes(1);
     expect((await user(buyer)).walletBalance).toBe(300);
-    expect((await adminAlerts()).some((n) => n.title.startsWith("Partial Stripe refund"))).toBe(true);
+    await expect.poll(async () => (await alerts(admin)).some(n => n.title.startsWith("Partial Stripe refund")), { timeout: 5000 }).toBe(true);
   });
 
   it("preserves an older blueprint purchase and creator credits when the refund cannot be matched to it", async () => {
@@ -119,9 +117,7 @@ describe("Stripe refunds, chargebacks and failed renewals", () => {
     const [sub] = await db.select().from(subscriptionsTable).where(eq(subscriptionsTable.userId, subscriber));
     expect(sub!.status).toBe("past_due");
     expect((await user(subscriber)).membershipStatus).toBe("inactive");
-    await new Promise((r) => setTimeout(r, 50));
-    const mine = await db.select().from(notificationsTable).where(eq(notificationsTable.userId, subscriber));
-    expect(mine.some((n) => n.title.includes("payment didn't go through"))).toBe(true);
+    await expect.poll(async () => (await alerts(subscriber)).some(n => n.title.includes("payment didn't go through")), { timeout: 5000 }).toBe(true);
   });
 
   it("dispute pauses membership; winning it restores access", async () => {
@@ -170,8 +166,7 @@ describe("Stripe refunds, chargebacks and failed renewals", () => {
     const u = await user(subscriber);
     expect(u.membershipTier).toBe("free");
     expect(u.creditsBalance).toBeLessThan(5000);
-    await new Promise((r) => setTimeout(r, 50));
-    expect(stripeMock.subscriptionsCancel).toHaveBeenCalledWith(`sub_${tag}`);
+    await vi.waitFor(() => expect(stripeMock.subscriptionsCancel).toHaveBeenCalledWith(`sub_${tag}`), { timeout: 5000 });
   });
 
   it("an open dispute holds the sale's creator earning; winning it releases the hold", async () => {

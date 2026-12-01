@@ -15,7 +15,7 @@ import { db, usersTable, ashMissionsTable, userMemoryTable } from "@workspace/db
 import { eq } from "drizzle-orm";
 import { chainForAgentMode, resolveAgentMode } from "../models";
 import { isFounderAdmin } from "../auth";
-import { SPECIALISTS, SPECIALIST_MAX_STEPS, type SpecialistKey } from "./specialists";
+import { SPECIALISTS, SPECIALIST_MAX_STEPS, SPECIALIST_MAX_CONSULTATIONS, customSpecialist, type SpecialistKey } from "./specialists";
 import { replayMissionAction, runMissionAction } from "../ash-missions/action-journal";
 
 export interface ClientToolCall {
@@ -108,6 +108,7 @@ export interface AgentResult {
   clientCalls: ClientToolCall[];
   steps: AgentStep[];
   model: string;
+  toolLimitReached?: true;
 }
 
 const MAX_RESULT_CHARS = 12_000;
@@ -139,6 +140,7 @@ export async function runAshAgent(opts: {
   const messages: ChatMessage[] = [...opts.messages];
   const clientCalls: ClientToolCall[] = [];
   const steps: AgentStep[] = [];
+  const consultations = new Map<string, { content: string; ok: boolean }>();
 
   for (let round = 0; ; round++) {
     opts.signal?.throwIfAborted();
@@ -149,6 +151,9 @@ export async function runAshAgent(opts: {
     const calls = result.toolCalls ?? [];
     if (calls.length === 0) {
       return { content: result.content, clientCalls, steps, model: result.model };
+    }
+    if (round >= maxSteps) {
+      return { content: result.content || "The tool limit was reached with work remaining.", clientCalls, steps, model: result.model, toolLimitReached: true };
     }
 
     messages.push({ role: "assistant", content: result.content || null, tool_calls: calls });
@@ -193,36 +198,73 @@ export async function runAshAgent(opts: {
       }
       if (spec.kind === "delegate") {
         const checked = checkToolArgs(spec.name, args);
-        const key = checked.ok ? (checked.args["specialist"] as SpecialistKey) : undefined;
+        const key = checked.ok ? (checked.args["specialist"] as SpecialistKey | "custom") : undefined;
         if (!checked.ok || !key) {
           messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: checked.ok ? "Unknown specialist" : checked.error }) });
           steps.push({ tool: spec.name, ok: false });
           continue;
         }
-        const specialist = SPECIALISTS[key];
+        const expertise = String(checked.args["expertise"] ?? "").trim();
+        const task = String(checked.args["task"] ?? "").trim();
+        if (!task || task.length > 6000 || (key === "custom" && (expertise.length < 3 || expertise.length > 160))) {
+          messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Provide a task of 1 to 6000 characters and, for custom specialists, an expertise discipline of 3 to 160 characters." }) });
+          steps.push({ tool: spec.name, ok: false });
+          continue;
+        }
+        const specialist = key === "custom" ? customSpecialist(expertise) : SPECIALISTS[key];
+        const teamRole = key === "custom" ? "operations" : key;
         const businessId = checked.args["businessId"];
         const teamBiz = Number.isInteger(businessId) ? Number(businessId) : control.businessId ?? null;
-        if (teamBiz != null && (await isTeamMemberPaused(opts.userId, teamBiz, key))) {
+        if (teamBiz != null && (!(await ownedBusinessIds(opts.userId, [teamBiz])).has(teamBiz)
+          || (control.missionId != null && control.businessId != null && teamBiz !== control.businessId))) {
+          messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Business is outside this consultation's scope" }) });
+          steps.push({ tool: spec.name, ok: false, specialist: key });
+          continue;
+        }
+        if (teamBiz != null && (await isTeamMemberPaused(opts.userId, teamBiz, teamRole))) {
           messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: `The owner paused the ${specialist.title} employee for this business. Do the work yourself or ask the owner.` }) });
           // An owner pause is a policy outcome, not a failed action, so missions shouldn't retry it.
           steps.push({ tool: spec.name, ok: true, specialist: key });
           continue;
         }
+        const authorization = await gate(opts.userId, control, spec, checked.args, opts.signal);
+        if (!authorization.allowed) {
+          messages.push({ role: "tool", tool_call_id: call.id, content: toResult(authorization.result) });
+          steps.push(authorization.step);
+          continue;
+        }
+        const consultationKey = JSON.stringify([key, expertise, task, teamBiz]);
+        const previous = consultations.get(consultationKey);
+        if (previous !== undefined) {
+          messages.push({ role: "tool", tool_call_id: call.id, content: previous.content });
+          steps.push({ tool: spec.name, ok: previous.ok, specialist: key, replayed: true });
+          continue;
+        }
+        if (consultations.size >= SPECIALIST_MAX_CONSULTATIONS) {
+          messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "The consultation limit for this turn is reached. Use the reports already obtained and record remaining research needs." }) });
+          steps.push({ tool: spec.name, ok: false, specialist: key });
+          continue;
+        }
+        // Reserve the slot before starting so failed consultations also consume the work limit.
+        consultations.set(consultationKey, { content: toResult({ error: "This consultation failed. Use another approach or retry in a later turn." }), ok: false });
         try {
           const report = await runAshAgent({
             userId: opts.userId,
             systemPrompt: specialist.prompt,
-            messages: [{ role: "user", content: `${String(checked.args["task"])}${businessId != null ? `\n(Business id: ${String(businessId)})` : ""}` }],
+            messages: [{ role: "user", content: `${key === "custom" ? `Requested discipline: ${expertise}\n` : ""}${task}${teamBiz != null ? `\n(Business id: ${teamBiz})` : ""}` }],
             models: opts.models,
             maxSteps: SPECIALIST_MAX_STEPS,
             toolNames: specialist.tools,
             control,
             signal: opts.signal,
           });
-          messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ specialist: specialist.title, report: report.content }) });
-          if (teamBiz != null) await recordTeamActivity(opts.userId, teamBiz, key, String(checked.args["task"])).catch(() => undefined);
+          const ok = !report.toolLimitReached;
+          const reportContent = toResult({ specialist: specialist.title, report: report.content, ...(ok ? {} : { error: "Specialist reached the tool limit with research remaining" }) });
+          consultations.set(consultationKey, { content: reportContent, ok });
+          messages.push({ role: "tool", tool_call_id: call.id, content: reportContent });
+          if (teamBiz != null) await recordTeamActivity(opts.userId, teamBiz, teamRole, `${key === "custom" ? `${expertise}: ` : ""}${task}`).catch(() => undefined);
           // The specialist's own calls (failures, queued approvals) count toward this turn.
-          steps.push(...report.steps.map((s) => ({ ...s, specialist: s.specialist ?? key })), { tool: spec.name, ok: true, specialist: key });
+          steps.push(...report.steps.map((s) => ({ ...s, specialist: s.specialist ?? key })), { tool: spec.name, ok, specialist: key });
         } catch (err) {
           if (opts.signal?.aborted || err instanceof OutOfCreditsError) throw err;
           logger.warn({ specialist: key, err: err instanceof Error ? err.message : String(err) }, "ASH specialist failed");
@@ -288,7 +330,7 @@ Use tools to ground every answer in the user's real data: call list_businesses /
 Never invent metrics; if a value isn't measured, say so.
 For the user's empire (all businesses, income streams, assets, verified vs projected revenue) call get_empire_overview. When the user asks you to start a business, add an income stream or save an asset, do it with create_business / add_income_stream / register_asset instead of telling them how. Never present projected revenue as earned.
 For multi-step goals the owner wants carried out over time ("build me 3 income streams", "launch a store"), call start_mission so you keep working on it in the background; list_missions shows progress. The owner controls how much you may do alone (get_ash_control). When a tool returns awaiting_approval, tell the owner it's waiting in their Approvals inbox; when it returns not_allowed, explain and suggest the steps instead.
-For in-depth or cross-functional questions (a growth plan, pricing review, launch plan), call consult_specialist for the relevant specialists (finance, marketing, operations, research, strategy), then combine their reports into one answer.
+For in-depth or cross-functional questions (a growth plan, pricing review, launch plan), call consult_specialist for the relevant specialists (finance, marketing, operations, research, strategy), then combine their reports into one answer. For unfamiliar disciplines, use specialist custom and specify the expertise needed. These temporary consultants research and propose implementation and validation steps within the same owner scope.
 Use navigate when the user asks to go to a page (e.g. "take me to my stats" → /stats).
 Use workspace tools (image, file, schedule_post, connector_action, ...) only when the user asks for that output or clearly wants it produced.
 Be direct and concise.`;

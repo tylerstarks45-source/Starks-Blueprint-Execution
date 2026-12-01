@@ -17,6 +17,7 @@ import { createEmpireBusiness, createIncomeStream } from "../empire/actions";
 import { registerAsset, syncUserAssets, ownedBusinessIds } from "../empire/assets";
 import { createMission, listMissions } from "../ash-missions";
 import { draftIncomePlan } from "../income-missions";
+import { PlanningPreferences, assessIncomePlan } from "../income-missions/objectives";
 import { getCapabilityMap, listCapabilityRequests, requestMissingCapabilities } from "../capabilities";
 import { defineIntegration, listIntegrations, testIntegration, runIntegrationAction } from "../custom-integrations";
 import { getVenture } from "../ventures";
@@ -158,14 +159,28 @@ const SPECS: ToolSpec[] = [
   {
     name: "plan_income_mission",
     description: "Use when the owner states an income or business goal and wants ASH to find, build and run the business (e.g. 'I want to make $5,000 a month, find a business and run it'). Researches and compares opportunities (any business model, not just known types) and saves a plan the owner approves on the Missions page; approving creates the business and a background mission. Don't answer income goals with advice or idea lists; call this.",
-    parameters: obj({ goal: str("The goal in the owner's words, with target income, budget, timeline and constraints") }, ["goal"]),
+    parameters: obj({
+      goal: str("The goal in the owner's words, with target income, budget, timeline and constraints"),
+      preferences: obj({
+        targetMetric: { type: "string", enum: ["revenue", "net_profit"] },
+        targetMonthlyCents: int("Explicit monthly objective in USD cents"),
+        budgetCents: int("Starting planning budget in USD cents"),
+        reserveCents: int("Capital to keep in reserve in USD cents"),
+        monthlyCostLimitCents: int("Monthly running-cost planning limit in USD cents"),
+        riskTolerance: { type: "string", enum: ["low", "moderate", "high"] },
+        resources: { type: "array", items: str("An existing asset, skill, account or time constraint") },
+      }),
+    }, ["goal"]),
     kind: "server",
     run: async (userId, a) => {
-      const r = await draftIncomePlan(userId, String(a["goal"]));
+      const preferences = PlanningPreferences.safeParse(a["preferences"] ?? {});
+      if (!preferences.success) return { error: "Invalid planning preferences. Use nonnegative whole USD cents and the owner's stated resources and risk tolerance." };
+      const r = await draftIncomePlan(userId, String(a["goal"]), preferences.data);
       if ("error" in r) return r;
       const p = r.plan;
       return {
         planId: p.id, objective: p.objective, options: p.options, plan: p.plan,
+        planningAssessment: assessIncomePlan(p.objective, p.plan),
         note: `Summarise the comparison and the chosen plan for the owner, say revenue isn't guaranteed, and tell them to review and approve it at /missions?plan=${p.id}. Nothing is built until they approve.`,
       };
     },
@@ -401,10 +416,11 @@ const SPECS: ToolSpec[] = [
   {
     name: "consult_specialist",
     description:
-      "Delegate a focused sub-task to a specialist agent (finance, marketing, operations, research, strategy) that investigates with its own tools and reports back. Use for in-depth or multi-domain questions; call several specialists for cross-functional plans.",
+      "Delegate a focused sub-task to a specialist agent that investigates and reports back. Use finance, marketing, operations, research or strategy, or custom with an expertise discipline for unfamiliar requirements. Custom consultations use the operations employee's pause control. Up to five distinct consultations per turn. Repeated identical consultations reuse their report.",
     parameters: obj(
       {
-        specialist: { type: "string", enum: [...SPECIALIST_KEYS] },
+        specialist: { type: "string", enum: [...SPECIALIST_KEYS, "custom"] },
+        expertise: str("Required for custom. A discipline such as accessibility engineering or museum membership operations, 3 to 160 characters"),
         task: str("What the specialist should work out, with any context it needs"),
         businessId: int("Optional business id from list_businesses"),
       },

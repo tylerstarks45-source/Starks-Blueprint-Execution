@@ -5,7 +5,14 @@ import { businessesTable } from "./businesses";
 /** What the owner asked for, read from their words. Money in cents; null = not stated. */
 export interface IncomeObjective {
   targetMonthlyRevenueCents: number | null;
+  /** Absent on older goals, which measure revenue. */
+  targetMetric?: "revenue" | "net_profit";
+  targetMonthlyNetProfitCents?: number | null;
   budgetCents: number | null;
+  reserveCents?: number;
+  monthlyCostLimitCents?: number | null;
+  riskTolerance?: "low" | "moderate" | "high";
+  resources?: string[];
   timelineMonths: number | null;
   constraints: string[];
 }
@@ -20,6 +27,14 @@ export interface IncomeOpportunity {
   monthsToTarget: number | null;
   score: number;
   why: string;
+  evaluation?: {
+    demand: string;
+    competition: string;
+    feasibility: string;
+    risksAndRegulation: string;
+    growthAndAutomation: string;
+    evidenceUrls: string[];
+  };
 }
 
 export interface IncomePlanDetail {

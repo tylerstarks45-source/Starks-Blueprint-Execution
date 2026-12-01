@@ -80,7 +80,7 @@ export async function getEmpireOverview(userId: number) {
     const rev = b.systemInstanceId != null ? revByInstance.get(b.systemInstanceId) : undefined;
     const tracked = rev != null || (b.systemInstanceId != null && connected.has(b.systemInstanceId));
     return {
-      id: b.id, name: b.name, status: b.status, origin: b.origin, websiteUrl: b.websiteUrl,
+      id: b.id, name: b.name, status: b.status, origin: b.origin, websiteUrl: b.websiteUrl, systemInstanceId: b.systemInstanceId,
       typeKey: b.typeKey ?? b.businessType, typeName: typeNameFor(types, b.typeKey, b.businessType),
       incomeStreams: own.length,
       activeStreams: own.filter((s) => s.status === "active").length,

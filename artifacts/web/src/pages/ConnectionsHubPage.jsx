@@ -764,11 +764,14 @@ function MissionConnection({ missionId }) {
 
 function SystemConnections() {
   const { hash } = useLocation();
+  const [searchParams] = useSearchParams();
+  const systemId = searchParams.get('system');
   const sectionRef = useRef(null);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [disconnecting, setDisconnecting] = useState(null);
+  const visible = systemId === null ? rows : rows.filter(row => String(row.systemId) === systemId);
   useEffect(() => {
     if (hash === '#system-connections') sectionRef.current?.scrollIntoView();
   }, [hash]);
@@ -796,21 +799,22 @@ function SystemConnections() {
   return (
     <section ref={sectionRef} id="system-connections" className="rounded-xl border border-white/10 bg-black/80 p-4 space-y-3 scroll-mt-24">
       <h2 className="text-sm font-semibold text-white">System connections</h2>
+      {systemId !== null && <Link to="/connections#system-connections" className="text-xs text-sky-300 underline">Show all systems</Link>}
       <p className="text-xs text-gray-400">Disconnecting here stops ASH from using the provider for that system. This can affect other missions using the same system.</p>
       {loading && <p role="status" className="text-xs text-gray-400">Loading system connections…</p>}
       {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
-      {!loading && !error && !rows.length && <p className="text-xs text-gray-400">No system connections saved.</p>}
-      {rows.length > 0 && (
+      {!loading && !error && !visible.length && <p className="text-xs text-gray-400">No system connections saved.</p>}
+      {visible.length > 0 && (
         <ul className="space-y-2">
-          {rows.map(row => {
+          {visible.map(row => {
             const provider = CATALOG.find(integration => integration.key === row.credentialKey)?.name ?? row.credentialKey;
             return (
               <li key={row.id} className="flex flex-wrap items-center gap-2 text-xs text-gray-200">
-                <span className="mr-auto">{row.systemName} · {provider}</span>
+                <span className="mr-auto">{row.systemName} (#{row.systemId}) · {provider}</span>
                 <span>{STATUS_CONFIG[row.status]?.label ?? row.status}</span>
                 {row.status !== 'disconnected' && (
                   <button type="button" className="px-3 py-2 rounded-xl bg-red-500/10 text-red-300 disabled:opacity-50"
-                    disabled={disconnecting !== null} onClick={() => disconnect(row)} aria-label={`Disconnect ${provider} for ${row.systemName}`}>
+                    disabled={disconnecting !== null} onClick={() => disconnect(row)} aria-label={`Disconnect ${provider} for ${row.systemName}, system ${row.systemId}`}>
                     {disconnecting === row.id ? 'Disconnecting…' : 'Disconnect'}
                   </button>
                 )}

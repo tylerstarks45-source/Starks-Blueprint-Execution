@@ -12,7 +12,7 @@ import { CreateIncomeMission, IncomePlanCard, MissionDashboard } from '@/compone
 const TONE = { planning: 'violet', running: 'cyan', waiting_approval: 'amber', waiting_connection: 'amber', waiting_owner: 'amber', paused: 'slate', completed: 'green', failed: 'amber', cancelled: 'slate' };
 const STATUS_TEXT = { waiting_approval: 'Waiting for approval', waiting_connection: 'Needs a connection', waiting_owner: 'Needs you' };
 
-function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) {
+function MissionCard({ m, business, onAction, onResolve, onChanged, busy }) {
   const [showLog, setShowLog] = useState(false);
   const done = m.steps.filter((s) => s.status === 'done').length;
   const unfinishedActions = m.steps.flatMap(step => (step.actions ?? []).filter(action => action.status !== 'succeeded'));
@@ -25,7 +25,7 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <div className="text-sm text-white font-medium break-words">{m.goal}</div>
-          <div className="text-xs text-white/40 mt-1">{businessName ?? 'Whole empire'} · started {new Date(m.createdAt).toLocaleString()}</div>
+          <div className="text-xs text-white/40 mt-1">{business?.name ?? 'Whole empire'} · started {new Date(m.createdAt).toLocaleString()}</div>
         </div>
         <Badge tone={TONE[m.status] ?? 'slate'}>{STATUS_TEXT[m.status] ?? label(m.status)}</Badge>
       </div>
@@ -37,8 +37,8 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
           <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'test-connection')}>Verify connection and resume</button>
         </div>
       )}
-      {m.businessId != null && m.status !== 'waiting_connection' && (
-        <Link to="/connections#system-connections" className="text-xs text-sky-300 underline">Manage system connections</Link>
+      {business?.systemInstanceId != null && m.status !== 'waiting_connection' && (
+        <Link to={`/connections?system=${business.systemInstanceId}#system-connections`} className="text-xs text-sky-300 underline">Manage system connections</Link>
       )}
       {unfinishedActions.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
         <div className="space-y-2 text-xs text-amber-100">
@@ -155,7 +155,7 @@ export default function MissionsPage() {
       document.removeEventListener('visibilitychange', refresh);
     };
   }, [active, reviewable, reload]);
-  const nameFor = (id) => businesses.find((b) => b.id === id)?.name;
+  const businessesById = new Map(businesses.map(business => [business.id, business]));
 
   return (
     <AuthLayout>
@@ -205,7 +205,7 @@ export default function MissionsPage() {
         {missions.error && <ErrorBox>{missions.error}</ErrorBox>}
         {missions.loading && !missions.data ? <div className="py-10 flex justify-center text-white/50"><Spinner className="w-5 h-5" /></div>
           : !rows.length ? <p className="text-sm text-white/50">No missions yet.</p>
-          : <ul className="space-y-3">{rows.map((m) => <MissionCard key={m.id} m={m} businessName={nameFor(m.businessId)} onAction={act} onResolve={resolve} onChanged={reload} busy={busy === m.id} />)}</ul>}
+          : <ul className="space-y-3">{rows.map((m) => <MissionCard key={m.id} m={m} business={businessesById.get(m.businessId)} onAction={act} onResolve={resolve} onChanged={reload} busy={busy === m.id} />)}</ul>}
       </div>
     </AuthLayout>
   );

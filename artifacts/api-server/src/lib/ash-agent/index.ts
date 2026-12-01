@@ -6,7 +6,7 @@ import { logger } from "../logger";
 import { OutOfCreditsError } from "../credits";
 import { ASH_TOOLS, ALL_TOOL_DEFS, getTool, checkToolArgs, editableMemoryFilter } from "./tools";
 import { decide, toolActionKind } from "../ash-control/policy";
-import { integrationActionKind } from "../custom-integrations";
+import { customIntegrationScopeError, integrationActionKind } from "../custom-integrations";
 import { isTeamMemberPaused, recordTeamActivity } from "../ventures";
 import { canResumeLaunch, checkLaunchConnection, launchActionKind, launchInput, runLaunchAction } from "../launch";
 import { createPendingApproval } from "../approvals";
@@ -314,7 +314,18 @@ export async function runAshAgent(opts: {
             steps.push({ tool: spec.name, ok: false });
             continue;
           }
-          args = { ...args, businessId: control.businessId };
+          if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
+        }
+        // Preserve the saved action's arguments for replay and retry matching.
+        const actionArgs = spec.name === "run_integration_action" && control.businessId != null
+          ? { ...args, businessId: control.businessId } : args;
+        if (spec.name === "run_integration_action") {
+          const scopeError = await customIntegrationScopeError(opts.userId, typeof actionArgs.businessId === "number" ? actionArgs.businessId : null);
+          if (scopeError) {
+            messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: scopeError }) });
+            steps.push({ tool: spec.name, ok: false });
+            continue;
+          }
         }
         const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
           : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
@@ -342,8 +353,8 @@ export async function runAshAgent(opts: {
           continue;
         }
         const value = control.missionId != null && control.stepIndex != null && kind !== "read"
-          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, args))
-          : await spec.run!(opts.userId, args);
+          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, actionArgs))
+          : await spec.run!(opts.userId, actionArgs);
         if (value && typeof value === "object" && "reconciliationRequired" in value && value.reconciliationRequired && "error" in value) {
           steps.push({ tool: spec.name, ok: false, reconciliationRequired: true });
           return { content: String(value.error), clientCalls, steps, model: result.model };

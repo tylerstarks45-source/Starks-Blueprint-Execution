@@ -163,13 +163,17 @@ export async function deleteIntegration(userId: number, id: number) {
   return row ?? null;
 }
 
+export async function customIntegrationScopeError(userId: number, businessId: number | null): Promise<string | undefined> {
+  if (businessId == null) return;
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope?.businessActive) return "The business is unavailable.";
+  if (scope.workspaceId != null) return "Account custom integrations are unavailable in client workspaces.";
+}
+
 /** Runs an action on an approved integration (ASH tool and approvals). */
 export async function runIntegrationAction(userId: number, key: string, actionName: string, params: Record<string, unknown>, businessId: number | null = null) {
-  if (businessId != null) {
-    const scope = await businessConnectorScope(userId, businessId);
-    if (!scope?.businessActive) return { actionAttempted: false, error: "The business is unavailable." };
-    if (scope.workspaceId != null) return { actionAttempted: false, error: "Account custom integrations are unavailable in client workspaces." };
-  }
+  const scopeError = await customIntegrationScopeError(userId, businessId);
+  if (scopeError) return { actionAttempted: false, error: scopeError };
   const integ = await getIntegration(userId, slugifyKey(key));
   if (!integ) return { actionAttempted: false, error: `No custom integration "${key}"` };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };

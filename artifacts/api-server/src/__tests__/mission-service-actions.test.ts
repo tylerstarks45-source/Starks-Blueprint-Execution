@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, eq, inArray } from "drizzle-orm";
-import { db, ashMissionsTable, businessesTable, clientWorkspacesTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, customIntegrationsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 
 const model = vi.hoisted(() => vi.fn());
 vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
@@ -13,6 +13,7 @@ import { encrypt } from "../lib/crypto";
 import { readConnectedService } from "../lib/connector-actions";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
 import { transport } from "../lib/connectors/public-https";
+import { actionKey } from "../lib/ash-missions/action-journal";
 
 let ownerId: number;
 let otherId: number;
@@ -41,12 +42,16 @@ beforeAll(async () => {
 afterEach(() => { vi.restoreAllMocks(); model.mockReset(); });
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
-async function missionCalling(args: Record<string, unknown>) {
+async function missionCalling(args: Record<string, unknown>, options: { tool?: string; businessId?: number; retry?: boolean } = {}) {
+  const tool = options.tool ?? "read_connected_service";
   const [mission] = await db.insert(ashMissionsTable).values({
-    userId: ownerId, businessId, goal: "Keep the store running", status: "running", steps: [{ title: "Operate", status: "pending" }],
+    userId: ownerId, businessId: options.businessId ?? businessId, goal: "Keep the store running", status: "running",
+    steps: [{ title: "Operate", status: "pending", ...(options.retry ? {
+      actions: [{ key: actionKey(tool, args), tool, input: args, status: "retry_required" }],
+    } : {}) }],
   }).returning();
   model.mockResolvedValueOnce({ content: "", model: "test", toolCalls: [{ id: "svc", type: "function",
-    function: { name: "read_connected_service", arguments: JSON.stringify(args) } }] })
+    function: { name: tool, arguments: JSON.stringify(args) } }] })
     .mockResolvedValue({ content: "Done.", model: "test", toolCalls: [] });
   const [claimed] = await db.update(ashMissionsTable).set({ leaseUntil: new Date(Date.now() + 60_000) })
     .where(eq(ashMissionsTable.id, mission!.id)).returning();
@@ -132,4 +137,30 @@ it("uses the protected HTTPS transport and refuses Shopify redirects", async () 
   expect(await connector.execute("getOrders", {})).toMatchObject({ ok: false, error: "Shopify 302" });
   expect(send).toHaveBeenCalledTimes(1);
   expect(send.mock.calls[0]?.[0].searchParams.get("fields")).toBe("id");
+});
+
+it("keeps legacy integration retry keys and refuses to queue a client-workspace integration", async () => {
+  const tool = "run_integration_action";
+  const args = { integration: "health", action: "getStatus", params: {} };
+  await db.insert(customIntegrationsTable).values({
+    userId: ownerId, name: "Health", key: "health", status: "approved", baseUrl: "https://example.com",
+    auth: { type: "none" }, actions: [{ name: "getStatus", path: "/status", method: "GET", description: "Read status" }],
+  });
+  const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
+  await db.insert(ashControlSettingsTable).values({ userId: ownerId, level: "operator", approvalRequired: [] });
+  const completed = await missionCalling(args, { tool, retry: true });
+  expect(completed.steps[0]?.actions).toMatchObject([{ key: actionKey(tool, args), status: "succeeded" }]);
+  expect(send).toHaveBeenCalledTimes(1);
+
+  const [workspace] = await db.insert(clientWorkspacesTable).values({
+    agencyUserId: ownerId, name: "Another client", portalToken: `service-other-client-${ownerId}`,
+  }).returning();
+  const [client] = await db.insert(businessesTable).values({
+    ownerId, name: "Client podcast", clientWorkspaceId: workspace!.id,
+  }).returning();
+  await db.update(ashControlSettingsTable).set({ level: "advisor" }).where(eq(ashControlSettingsTable.userId, ownerId));
+  const blocked = await missionCalling(args, { tool, businessId: client!.id });
+  expect(blocked.approvalId).toBeNull();
+  expect(blocked.steps[0]?.status).toBe("pending");
+  expect(send).toHaveBeenCalledTimes(1);
 });

@@ -33,6 +33,9 @@ export class WordPressConnector extends BaseConnector {
     if (url.protocol !== "https:" || url.username || url.password || isIP(url.hostname.replace(/^\[|\]$/g, ""))) {
       throw new Error("A public HTTPS WordPress hostname is required.");
     }
+    // WordPress ordinarily echoes the full rendered post. Request only the
+    // evidence needed for the launch so long content fits the response limit.
+    url.searchParams.set("_fields", method === "GET" ? "id" : "id,link,status,title.rendered");
     const response = await transport.send(url, { method, headers, body });
     return new Response(response.text, { status: response.status });
   }

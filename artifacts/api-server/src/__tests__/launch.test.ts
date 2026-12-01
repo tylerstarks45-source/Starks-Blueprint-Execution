@@ -10,6 +10,7 @@ import { runLaunchAction, launchActionKind } from "../lib/launch";
 import { WordPressConnector } from "../lib/connectors/wordpress-connector";
 import { BeehiivConnector } from "../lib/connectors/beehiiv-connector";
 import { StripeConnector } from "../lib/connectors/stripe-connector";
+import { transport } from "../lib/connectors/public-https";
 
 let ownerId: number;
 let otherId: number;
@@ -34,6 +35,20 @@ beforeAll(async () => {
 afterAll(async () => { vi.restoreAllMocks(); await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 describe("launch tools", () => {
+  it("asks WordPress for a compact receipt even when publishing a long post", async () => {
+    const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 201, text: '{"id":19,"status":"draft"}' });
+    try {
+      const connector = new WordPressConnector({ WORDPRESS_SITE_URL: "https://blog.example.com",
+        WORDPRESS_USERNAME: "owner", WORDPRESS_APP_PASSWORD: "app-pass" }, true);
+      const content = "x".repeat(70 * 1024);
+      expect(await connector.execute("createPost", { title: "Long article", content })).toMatchObject({ ok: true, data: { id: 19 } });
+      expect(send.mock.calls[0]?.[0].searchParams.get("_fields")).toBe("id,link,status,title.rendered");
+      expect(JSON.parse(send.mock.calls[0]![1].body!).content).toBe(content);
+    } finally {
+      send.mockRestore();
+    }
+  });
+
   it("runs an allow-listed action with the owner's credentials and saves it to the vault", async () => {
     const spy = vi.spyOn(WordPressConnector.prototype, "execute").mockImplementation(async function (this: WordPressConnector) {
       expect((this as unknown as { creds: Record<string, string> }).creds["WORDPRESS_APP_PASSWORD"]).toBe("app-pass");

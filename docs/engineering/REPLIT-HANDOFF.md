@@ -2,19 +2,14 @@
 
 Read this first if you are the Replit AI (or a developer) picking up this repository after it comes back from GitHub. It says what changed, what the owner must configure, how to update the database safely, and what not to touch.
 
-## 0. Start here (Replit AI): bring GitHub `main` into Replit, in this order
+## 0. Integrate and verify the GitHub release candidate
 
-The Replit project already has a production database with real users. Nothing below deletes data. Do the steps in order and stop to ask the owner if a step doesn't behave as described.
-
-1. **Save Replit-side work first.** If the Replit workspace has changes that never went to GitHub, commit them on a branch (for example `replit-local`) before pulling. Don't discard them.
-2. **Pull GitHub `main`.** `git fetch origin && git merge origin/main` (or Replit's Git pane "Pull"). If the Replit branch also had changes, resolve conflicts by keeping both sides' features. Don't revert files to an older Replit copy: `main` contains PRs #1–#32 (section 1), and an older copy of a file silently removes their fixes.
-3. **Back up the database:** `pnpm --filter @workspace/scripts run db:backup`.
-4. **Install and update the schema.** Replit runs `scripts/post-merge.sh` after a merge: `pnpm install --frozen-lockfile`, then `pnpm --filter db push`. The new schema is only additive (new tables and one column made nullable), so push applies it without prompting. If push asks to **drop or rename** anything, answer no and ask the owner; it usually means the Replit database has a table the GitHub schema doesn't know about, and the fix is to add that table to `lib/db/src/schema/`, not to drop it.
-5. **Switch to versioned migrations (one time).** Run `pnpm --filter @workspace/scripts run db:baseline` to record the migrations reflected in the database schema. Then run `pnpm --filter @workspace/scripts run db:migrate` to apply remaining migrations, including data updates such as the revenue currency backfill. After that, change the last line of `scripts/post-merge.sh` to `pnpm --filter @workspace/scripts run db:migrate`.
-6. **Set the Secrets** in section 2 (the server refuses to start without the required ones), restart, and run the checks in section 4.
-7. **Hand the owner the owner-only list** in section 2. Don't do those steps yourself.
-
-For private acceptance before merging the release stack, use the exact GitHub candidate commit in a separate Replit workspace with a protected database copy. The [implementation plan](implementation-plan.md#phase-1--integrate-and-stabilize) records the original dependency order. The [Stripe ledger candidate](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/44) follows PRs #42 and #43 and includes the entire stack by ancestry. After the stack lands, record the resulting `main` SHA and verify that revision before the single public rollout.
+1. **Save Replit-side work.** Commit unpublished changes to a private branch before importing the candidate.
+2. **Integrate in a separate Replit workspace.** Fetch the head of the [Project Genesis release candidate](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/46), which includes the earlier release PRs by ancestry. Check out the full GitHub SHA selected for handoff. If Replit has unpublished changes, integrate them on a branch, preserve both sets of features, and rerun acceptance for the resulting commit. Record `git rev-parse HEAD` for the final build.
+3. **Back up and rehearse.** Use a protected database copy for private acceptance. Run `pnpm --filter @workspace/scripts run db:backup` and verify restore before changing production. Use test provider accounts on the acceptance environment.
+4. **Install and migrate explicitly.** The Replit post-merge hook installs dependencies with the frozen lockfile. Use the steps in [Database migrations](database-migrations.md) to baseline an existing push-managed database with no migration records. Run `pnpm --filter @workspace/scripts run db:migrate`, then `pnpm --filter @workspace/scripts run db:migrate:check`.
+5. **Deploy and verify the same commit.** Set the secrets in section 2, deploy web and API together, then run the checks in section 4 and the provider acceptance in the [implementation plan](implementation-plan.md#phase-7--exact-candidate-acceptance-and-one-public-release). Keep `PUBLIC_ROLLOUT_OPEN` closed during acceptance. If the code is merged into GitHub `main` after testing a PR build, verify the resulting revision too.
+6. **Open once.** Restore HTTPS on both public hostnames and confirm the recovery and monitoring checks before opening signup and new billing together.
 
 Where to find things: section 1 maps every feature to its files; section 5 lists the rules that keep the codebase consistent. Engineering docs live in `docs/engineering/` (architecture map, migrations, backups, launch checklist, security runbook).
 
@@ -58,12 +53,11 @@ Every backend feature also has a page in the web app, a sidebar link, a link in 
 Section 0 has the exact order. Background:
 
 - The schema source of truth is `lib/db/src/schema/*.ts`. Versioned migrations are in `lib/db/drizzle/`, applied by `db:migrate` and recorded in `drizzle.__drizzle_migrations`.
-- The Replit database was created with `drizzle-kit push`, so it has no migration history yet. `db:migrate` refuses to run on such a database until `db:baseline` has been run, so it can never try to re-create existing tables.
-- `db:baseline` stops at the first missing table or column, or a migration marked `-- @requires-execution`. `db:migrate` applies the remaining migrations.
+- Check the actual Replit database before baselining. `db:migrate` refuses an existing application schema with an empty migration journal. If the journal already has records, use versioned migrations directly.
+- `db:baseline` stops at the first missing table or column, or a migration marked `-- @requires-execution`. `db:migrate` applies the remaining migrations. Rehearse this transition on a copy to identify partial migrations or schema drift.
 - Revenue migrations hold legacy Gumroad and PayPal entries outside verified USD totals. Sync Gumroad to reconcile its available sale history. Sync PayPal to reimport supported merchant events from the last 31 days. Reconcile older held PayPal entries and Gumroad partial refunds against provider statements.
 - Migration `0017_stripe_transaction_fees` reopens at least 30 days of history for existing Stripe syncs. After migrating, check that Stripe sync succeeds and compare charges, reversals, and transaction fees with the Stripe balance report for the same dates. Test-mode rows, other-currency rows, and credits for won disputes or failed refunds without a matching debit stay outside verified USD totals. Review any processing fees previously entered as manual expenses so the same cost is only counted once. Older Stripe fees, account-level fees, and payouts still require statement reconciliation.
 - New tables in this release: `media_blobs`, `asset_business_shares`, `custom_business_types`, `ash_control_settings`, `ash_missions`, `ash_spend_events`, `creator_earnings`, `creator_payout_accounts`, `creator_payouts`. Changed: `businesses.type_key` added; `pending_approvals.business_id` made nullable.
-- Optional: `lib/db/manual-migrations/0001_health_unmeasured_and_signal_index.sql` (idempotent) is only needed if the database is not updated with `push`.
 
 Fresh databases: `pnpm --filter @workspace/scripts run db:migrate` then `pnpm --filter @workspace/scripts run seed`.
 
@@ -80,7 +74,17 @@ pnpm --filter @workspace/api-server run dev            # API on 8080
 pnpm --filter @workspace/web run dev                   # web app
 ```
 
-After deploy, check: `GET /api/healthz` and `/api/readyz` return 200; sign-up and log-in work; the ASH dock answers on any page; `/empire`, `/missions`, `/approvals`, `/ash-control`, `/creator-payouts` load; a Stripe test-mode checkout grants the plan, and a test refund moves the user back to free.
+Build both artifacts from a clean checkout. If the build environment receives a source archive without Git metadata, set `RELEASE_SHA` to the full source SHA in both artifact build environments. After deploying, run the following from the release checkout against the canonical HTTPS origin.
+
+```bash
+pnpm --filter @workspace/scripts run release:smoke https://starksglobalgroup.net "$(git rev-parse HEAD)"
+```
+
+The smoke check verifies the web and API revisions, deep links, JavaScript serving, database connectivity, and the public rollout setting. It makes read-only requests and expects the rollout to be closed by default. Pass `open` as the last argument for the post-launch check. Run `db:migrate:check` against the deployment database separately to confirm its migration journal.
+
+Use verified tester accounts to check signup, sign-in, email delivery, password reset, the ASH dock, `/empire`, `/missions`, `/approvals`, `/ash-control`, and `/creator-payouts`. Verify a Stripe test-mode checkout grants the plan and a test refund moves the user back to free. Check a WordPress publish and Stripe checkout resumed from the same saved mission, with provider receipts and linked Asset Vault records. Follow the full acceptance matrix in the implementation plan.
+
+The current Replit configuration uses Autoscale. Verify that a mission and a scheduled task continue without browser traffic and recover after an instance restart. If the runtime suspends the in-process workers, use an always-on runtime for those workers before advertising continuous ASH operations.
 
 If browsers get `Origin not allowed`, add the site origin to `ALLOWED_ORIGINS` (comma-separated).
 

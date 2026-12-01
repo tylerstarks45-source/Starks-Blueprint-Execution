@@ -9,6 +9,7 @@ Schema source of truth: `lib/db/src/schema/*.ts` (Drizzle). Versioned SQL migrat
 ```bash
 export DATABASE_URL=...
 pnpm --filter @workspace/scripts run db:migrate
+pnpm --filter @workspace/scripts run db:migrate:check
 pnpm --filter @workspace/scripts run seed   # tool catalog + skills; safe to re-run
 ```
 
@@ -17,13 +18,13 @@ pnpm --filter @workspace/scripts run seed   # tool catalog + skills; safe to re-
 Do this once, in order:
 
 1. Back up the database: `pnpm --filter @workspace/scripts run db:backup` (see `backup-restore.md`).
-2. Bring the schema up to date. On Replit, `scripts/post-merge.sh` already ran `pnpm --filter db push` after the merge. (Without push, apply `lib/db/manual-migrations/0001_health_unmeasured_and_signal_index.sql` instead; it is idempotent.)
-3. `pnpm --filter @workspace/scripts run db:baseline` records existing schema migrations in order. It stops at the first missing table or column, or a migration marked `-- @requires-execution`.
-4. `pnpm --filter @workspace/scripts run db:migrate` applies the remaining migrations, including data updates after a schema push.
+2. Rehearse the upgrade on a protected database copy. Confirm the starting schema and use `pnpm --filter @workspace/scripts run db:baseline` only if the existing schema has no migration records. The script records existing schema migrations in order. It stops at the first missing table or column, or a migration marked `-- @requires-execution`. It checks for tables and added columns. Review schema drift separately, especially if a migration was only partially applied by an earlier push.
+3. Run `pnpm --filter @workspace/scripts run db:migrate` to apply the remaining changes, including data backfills. If an existing object conflicts with a migration, compare the copy against the SQL and reconcile the schema before deploying.
+4. Run `pnpm --filter @workspace/scripts run db:migrate:check` and verify the affected records. The check compares database migration timestamps and hashes with the checkout. It is read-only and reports journal mismatches.
 
 `db:migrate` refuses to run on a database that has tables but no migration history, so it can never try to re-create existing tables.
 
-After step 4, change `scripts/post-merge.sh` from `pnpm --filter db push` to `pnpm --filter @workspace/scripts run db:migrate`.
+Replit's post-merge hook installs dependencies. Apply database migrations explicitly from the release checkout after the rehearsal and backup.
 
 ## Changing the schema
 

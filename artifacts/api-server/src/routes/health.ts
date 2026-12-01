@@ -1,8 +1,17 @@
 import { Router, type IRouter } from "express";
 import { HealthCheckResponse } from "@workspace/api-zod";
 import { probeDatabase } from "@workspace/db";
+import { publicRolloutOpen } from "../lib/rollout";
 
+declare const __RELEASE_SHA__: string | null;
 const router: IRouter = Router();
+
+router.use(["/healthz", "/readyz"], (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  if (typeof __RELEASE_SHA__ === "string") res.set("X-Starks-Release", __RELEASE_SHA__);
+  res.set("X-Starks-Public-Rollout", publicRolloutOpen() ? "open" : "closed");
+  next();
+});
 
 router.get("/healthz", (_req, res) => {
   const data = HealthCheckResponse.parse({ status: "ok" });

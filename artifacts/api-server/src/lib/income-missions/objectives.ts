@@ -24,6 +24,7 @@ const INLINE_SPACE = String.raw`[^\S\r\n]`;
 const AMOUNT = String.raw`\$${INLINE_SPACE}?\d[\d,]*(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
+const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b)`;
 const CAPITAL_AMOUNT = `(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`;
 const ESTIMATE = String.raw`(?:(?:about|around|up to)\s+)?`;
 const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
@@ -65,19 +66,28 @@ export function parseIncomeGoal(text: string): IncomeObjective {
   // Avoid matching a prefix of an amount or treating a monthly target as startup capital.
   const availableCash = [...t.matchAll(new RegExp(`\\b(?:with|budget(?:\\s+(?:of|is)|:)?|spend(?:\\s+${SPEND_LIMIT})?|(?:only\\s+)?(?:i\\s+)?have)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(availableForGoal);
   const investment = [...t.matchAll(new RegExp(`\\binvest(?:ing)?(?:\\s+${SPEND_LIMIT})?\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(candidate => {
-    const after = t.slice(candidate.index! + candidate[0].length).split(/[\r\n]/, 1)[0]!;
-    return availableForGoal(candidate) && !/^\s*(?:usd\s+)?(?:later\b|next\s+(?:week|month|quarter|year)\b|in\s+(?:\d+\s+)?(?:weeks?|months?|years?)\b)/.test(after);
+    if (!availableForGoal(candidate)) return false;
+    const [restOfLine = "", nextLine = ""] = t.slice(candidate.index! + candidate[0].length).split(/\r\n|[\r\n]/, 2);
+    const suffix = restOfLine.trim().replace(/^usd\b\s*/, "");
+    if (new RegExp(`^${DEFERRED}`).test(suffix)) return false;
+    // A bare timing continuation belongs to the investment. A new goal sentence
+    // introduced by a time phrase and a comma has its own timing.
+    if (!suffix && new RegExp(`^${DEFERRED}[.?!]?$`).test(nextLine.trim())) return false;
+    // A line-item investment is not a total spending limit.
+    return !/^(?:in|into|on|for|towards?)\b/.test(suffix)
+      || /^(?:in|into|for)\s+(?:(?:this|the)\s+)?(?:business|startup|venture)\b/.test(suffix);
   });
   const cashMatch = startingCapital ?? availableCash;
   const cashCents = cashMatch ? money(cashMatch[1]!) : null;
   const investmentCents = investment ? money(investment[1]!) : null;
-  // When both amounts are given, the plan must fit the cash and the investment limit.
+  const reserve = reserves[0];
+  const reserveCents = reserve ? money(reserve[1]!) : null;
+  // When cash and a separate investment limit are both stated, preserve any
+  // reserve in the effective total because feasibility subtracts it from cash.
   const budgetCents = cashCents == null ? investmentCents
-    : investmentCents == null ? cashCents : Math.min(cashCents, investmentCents);
+    : investmentCents == null ? cashCents : Math.min(cashCents, investmentCents + (reserveCents ?? 0));
   const months = t.match(/(?:in|within)\s+(\d{1,2})\s+months?/) ?? t.match(/(\d{1,2})[-\s]months?\s+(?:timeline|timeframe)/);
   const years = t.match(/(?:in|within)\s+(\d)\s+years?/);
-  const reserve = reserves[0];
-  const reserveCents = reserve ? money(reserve[1]!.trim()) : null;
   const monthlyCost = monthlyCosts[0];
   const monthlyCostCents = monthlyCost ? money(monthlyCost[1]!.trim()) : null;
   const risk = t.match(/\b(low|moderate|high)[-\s]+risk\b/);

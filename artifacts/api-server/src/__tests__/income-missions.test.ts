@@ -129,6 +129,10 @@ describe("parseIncomeGoal", () => {
       expect(assessIncomePlan(objective, { startupCostCents: 50001, monthlyCostCents: 0 }).status).toBe("over_budget");
     }
     expect(parseIncomeGoal("I have $500 and can invest up to $5,000.").budgetCents).toBe(50000);
+    const buffered = parseIncomeGoal("I have $1,000 in savings. Keep $200 in reserve. I can invest up to $500.");
+    expect(buffered).toMatchObject({ budgetCents: 70000, reserveCents: 20000 });
+    expect(assessIncomePlan(buffered, { startupCostCents: 45000, monthlyCostCents: 5000 }).status).toBe("within_budget");
+    expect(assessIncomePlan(buffered, { startupCostCents: 45001, monthlyCostCents: 5000 }).status).toBe("over_budget");
   });
 
   it("keeps an investment budget when the next line starts with the income goal's timeline", () => {
@@ -136,6 +140,13 @@ describe("parseIncomeGoal", () => {
       budgetCents: 50000, targetMonthlyRevenueCents: 500000, timelineMonths: 6,
     });
     expect(parseIncomeGoal("I can invest $500\nIn 6 months, aim for $5,000 per month.").budgetCents).toBe(50000);
+    expect(parseIncomeGoal("I can invest $500\nin 6 months").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I have $2,000 today. I can invest $500\nnext year.").budgetCents).toBe(200000);
+  });
+
+  it("keeps optional line-item investments out of total startup capital", () => {
+    expect(parseIncomeGoal("My starting budget is $1,000. I don't want to invest $50 in ads.").budgetCents).toBe(100000);
+    expect(parseIncomeGoal("I have $1,000 available. I could invest up to $50 in advertising.").budgetCents).toBe(100000);
   });
 
   it("reads an amount under an operating costs heading as a monthly cost", () => {

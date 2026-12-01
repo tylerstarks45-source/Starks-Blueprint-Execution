@@ -164,10 +164,11 @@ export async function deleteIntegration(userId: number, id: number) {
 }
 
 export async function customIntegrationScopeError(userId: number, businessId: number | null): Promise<string | undefined> {
-  if (businessId == null) return;
+  if (businessId == null) return undefined;
   const scope = await businessConnectorScope(userId, businessId);
   if (!scope?.businessActive) return "The business is unavailable.";
   if (scope.workspaceId != null) return "Account custom integrations are unavailable in client workspaces.";
+  return undefined;
 }
 
 /** Runs an action on an approved integration (ASH tool and approvals). */

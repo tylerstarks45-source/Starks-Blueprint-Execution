@@ -271,5 +271,6 @@ describe("POST /api/ash/agent", () => {
     const bounded = await runAshAgent({ userId, models: ["test/model"], systemPrompt: "Research", messages: [{ role: "user", content: "Research" }], maxSteps: 1 });
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(bounded.steps).toHaveLength(1);
+    expect(bounded.toolLimitReached).toBe(true);
   });
 });

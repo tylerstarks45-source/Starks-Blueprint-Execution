@@ -145,3 +145,20 @@ it("keeps a safe retry as unfinished work even when a prior draft succeeded", as
   expect(await runMissionAction(userId, missionId, 0, "launch", input, provider)).toMatchObject({ error: expect.any(String) });
   expect(provider).toHaveBeenCalledTimes(2);
 });
+
+it("leaves the milestone open when the final model response requests an undispatched action", async () => {
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId, goal: "Find the business and publish the approved offer", status: "running",
+    steps: [{ title: "Publish the offer", status: "pending" }],
+  }).returning();
+  const answer = (name: string) => ({ content: "", model: "test", toolCalls: [{ id: `call-${name}`, type: "function", function: { name, arguments: "{}" } }] });
+  for (let round = 0; round < 6; round++) model.mockResolvedValueOnce(answer("list_businesses"));
+  model.mockResolvedValueOnce(answer("launch"));
+  const claimed = (await claimDueMissions(100)).find(m => m.id === mission!.id)!;
+  await runMissionOnce(claimed);
+  const [saved] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission!.id));
+  expect(saved?.status).toBe("running");
+  expect(saved?.steps[0]?.status).toBe("pending");
+  expect(saved?.failureCount).toBe(1);
+  expect(saved?.log?.at(-1)?.message).toContain("tool limit with work remaining");
+});

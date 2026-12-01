@@ -167,6 +167,7 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
   }
   const failed = unresolvedFailures(result.steps);
   if (failed.length) throw new StepIncomplete(`Step not finished: ${failed.join(", ")} failed`, notedSteps);
+  if (result.toolLimitReached) throw new StepIncomplete("Step not finished: ASH reached the tool limit with work remaining.", notedSteps);
   const [latest] = await db.select({ steps: ashMissionsTable.steps }).from(ashMissionsTable).where(eq(ashMissionsTable.id, m.id));
   if (latest?.steps[idx]?.actions?.some(action => action.status !== "succeeded")) {
     throw new StepIncomplete("Step not finished: a saved action still requires retry or reconciliation.", notedSteps);

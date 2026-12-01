@@ -108,6 +108,7 @@ export interface AgentResult {
   clientCalls: ClientToolCall[];
   steps: AgentStep[];
   model: string;
+  toolLimitReached?: true;
 }
 
 const MAX_RESULT_CHARS = 12_000;
@@ -148,8 +149,11 @@ export async function runAshAgent(opts: {
     const result = await complete({ systemPrompt: opts.systemPrompt, messages, tools, models: opts.models, userId: opts.userId, signal: opts.signal });
     opts.signal?.throwIfAborted();
     const calls = result.toolCalls ?? [];
-    if (calls.length === 0 || round >= maxSteps) {
+    if (calls.length === 0) {
       return { content: result.content, clientCalls, steps, model: result.model };
+    }
+    if (round >= maxSteps) {
+      return { content: result.content || "The tool limit was reached with work remaining.", clientCalls, steps, model: result.model, toolLimitReached: true };
     }
 
     messages.push({ role: "assistant", content: result.content || null, tool_calls: calls });
@@ -254,12 +258,13 @@ export async function runAshAgent(opts: {
             control,
             signal: opts.signal,
           });
-          const reportContent = toResult({ specialist: specialist.title, report: report.content });
-          consultations.set(consultationKey, { content: reportContent, ok: true });
+          const ok = !report.toolLimitReached;
+          const reportContent = toResult({ specialist: specialist.title, report: report.content, ...(ok ? {} : { error: "Specialist reached the tool limit with research remaining" }) });
+          consultations.set(consultationKey, { content: reportContent, ok });
           messages.push({ role: "tool", tool_call_id: call.id, content: reportContent });
           if (teamBiz != null) await recordTeamActivity(opts.userId, teamBiz, teamRole, `${key === "custom" ? `${expertise}: ` : ""}${task}`).catch(() => undefined);
           // The specialist's own calls (failures, queued approvals) count toward this turn.
-          steps.push(...report.steps.map((s) => ({ ...s, specialist: s.specialist ?? key })), { tool: spec.name, ok: true, specialist: key });
+          steps.push(...report.steps.map((s) => ({ ...s, specialist: s.specialist ?? key })), { tool: spec.name, ok, specialist: key });
         } catch (err) {
           if (opts.signal?.aborted || err instanceof OutOfCreditsError) throw err;
           logger.warn({ specialist: key, err: err instanceof Error ? err.message : String(err) }, "ASH specialist failed");

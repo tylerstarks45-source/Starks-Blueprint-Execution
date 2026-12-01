@@ -1,4 +1,5 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
+import { transport } from "./public-https";
 import { isBlockedUrl } from "./ssrf-guard";
 
 export class ShopifyConnector extends BaseConnector {
@@ -51,16 +52,19 @@ export class ShopifyConnector extends BaseConnector {
 
     try {
       if (action === "syncInventory") return { ok: false, error: "Inventory synchronization requires a fulfillment or inventory integration." };
+      if (["getProducts", "getOrders"].includes(action) && !/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(domain)) {
+        return { ok: false, error: "Use the store's myshopify.com domain for Admin API reads." };
+      }
       if (action === "getProducts") {
-        const res = await fetch(`${this.base()}/products.json?limit=10`, { headers: this.headers() });
-        if (!res.ok) return { ok: false, error: `Shopify ${res.status}` };
-        const data = await res.json() as { products?: Array<{ id?: number; title?: string }> };
+        const res = await transport.send(new URL(`${this.base()}/products.json?limit=10&fields=id,title`), { method: "GET", headers: this.headers() });
+        if (res.status !== 200) return { ok: false, error: `Shopify ${res.status}` };
+        const data = JSON.parse(res.text) as { products?: Array<{ id?: number; title?: string }> };
         return { ok: true, data: { count: data.products?.length ?? 0, products: data.products?.slice(0, 3).map(p => ({ id: p.id, title: p.title })) } };
       }
       if (action === "getOrders") {
-        const res = await fetch(`${this.base()}/orders.json?status=any&limit=10`, { headers: this.headers() });
-        if (!res.ok) return { ok: false, error: `Shopify ${res.status}` };
-        const data = await res.json() as { orders?: unknown[] };
+        const res = await transport.send(new URL(`${this.base()}/orders.json?status=any&limit=10&fields=id`), { method: "GET", headers: this.headers() });
+        if (res.status !== 200) return { ok: false, error: `Shopify ${res.status}` };
+        const data = JSON.parse(res.text) as { orders?: unknown[] };
         return { ok: true, data: { count: data.orders?.length ?? 0, message: `Retrieved ${data.orders?.length ?? 0} recent orders` } };
       }
       if (action === "createProduct") {

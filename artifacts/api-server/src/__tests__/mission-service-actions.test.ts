@@ -12,6 +12,7 @@ import { runMissionOnce } from "../lib/ash-missions/runner";
 import { encrypt } from "../lib/crypto";
 import { readConnectedService } from "../lib/connector-actions";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
+import { transport } from "../lib/connectors/public-https";
 
 let ownerId: number;
 let otherId: number;
@@ -123,4 +124,12 @@ it("reports Shopify inventory sync as manual and never reports a product listing
   const fetchSpy = vi.spyOn(globalThis, "fetch");
   expect(await connector.execute("syncInventory", {})).toMatchObject({ ok: false, error: expect.stringContaining("requires") });
   expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+it("uses the protected HTTPS transport and refuses Shopify redirects", async () => {
+  const connector = new ShopifyConnector({ SHOPIFY_SHOP_DOMAIN: "store.myshopify.com", SHOPIFY_ACCESS_TOKEN: "shpat_owner" });
+  const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 302, text: "" });
+  expect(await connector.execute("getOrders", {})).toMatchObject({ ok: false, error: "Shopify 302" });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]?.[0].searchParams.get("fields")).toBe("id");
 });

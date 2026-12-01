@@ -368,7 +368,7 @@ Remaining:
 Done: service-worker deep links, duplicate index, `/analytics`, typecheck, stale test, honest health scores, versioned migrations + baseline tooling, tracked `scheduler_state`, idempotent tool/skill seeds, CI.
 
 Remaining:
-- **2a. Owner:** back up the Replit database, apply `manual-migrations/0001`, run `db:baseline`.
+- **2a. Owner:** back up the Replit database and follow the [versioned migration handoff](database-migrations.md), which includes the earlier manual health repair.
 - **2b.** Switch `scripts/post-merge.sh` to `db:migrate`. Depends on 2a. Effort <0.1.
 - **2c. Backup/restore drill.** Script `pg_dump` and restore into a scratch database, run migrate + smoke test against it, document RPO/RTO. Effort 0.2.
 - **2d. Blueprint seed.** Needs the owner to export production blueprints or confirm a canonical list. Effort 0.1 once data exists.

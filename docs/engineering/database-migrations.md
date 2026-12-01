@@ -26,6 +26,8 @@ Do this once, in order:
 
 Replit's post-merge hook installs dependencies. Apply database migrations explicitly from the release checkout after the rehearsal and backup.
 
+Migration `0018_reconcile_legacy_health_schema` includes the earlier manual health repair. It allows unmeasured scores to be stored as NULL and creates the corrected signal index if needed.
+
 ## Changing the schema
 
 1. Edit `lib/db/src/schema/*.ts`.

@@ -68,14 +68,16 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
   const investment = [...t.matchAll(new RegExp(`\\binvest(?:ing)?(?:\\s+${SPEND_LIMIT})?\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(candidate => {
     if (!availableForGoal(candidate)) return false;
     const [restOfLine = "", nextLine = ""] = t.slice(candidate.index! + candidate[0].length).split(/\r\n|[\r\n]/, 2);
-    const suffix = restOfLine.trim().replace(/^usd\b\s*/, "");
+    const suffix = restOfLine.trim()
+      .replace(/^usd\b\s*/, "")
+      .replace(/^(?:in\s+total\b|in\s+all(?=$|[.,;!?]))\s*/, "");
     if (new RegExp(`^${DEFERRED}`).test(suffix)) return false;
     // A bare timing continuation belongs to the investment. A new goal sentence
     // introduced by a time phrase and a comma has its own timing.
     if (!suffix && new RegExp(`^${DEFERRED}[.?!]?$`).test(nextLine.trim())) return false;
     // A line-item investment is not a total spending limit.
-    return !/^(?:in|into|on|for|towards?)\b/.test(suffix)
-      || /^(?:in (?:total|all)\b|(?:in|into|for)\s+(?:(?:this|the)\s+)?(?:business|startup|venture)\b)/.test(suffix);
+    return !/^(?:in|into|on|for|across|towards?)\b/.test(suffix)
+      || /^(?:in|into|for)\s+(?:(?:this|the)\s+)?(?:business|startup|venture)\b/.test(suffix);
   });
   const cashMatch = startingCapital ?? availableCash;
   const cashCents = cashMatch ? money(cashMatch[1]!) : null;

@@ -23,7 +23,8 @@ const MAGNITUDE = String.raw`(?:k|thousand)\b`;
 const INLINE_SPACE = String.raw`[^\S\r\n]`;
 const AMOUNT = String.raw`\$${INLINE_SPACE}?\d(?:[\d,]*\d)?(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
-const MONTHLY_CADENCE = String.raw`\s*(?:usd\b\s*)?,?\s*(?:${MONTHLY})\b`;
+const MONTHLY_COST_LABEL = String.raw`monthly\s+(?:(?:running|operating)\s+)?(?:costs?|spend(?:ing)?|budget)(?:\s+limit)?(?:\s+of|:)?`;
+const MONTHLY_CADENCE = String.raw`\s*(?:usd\b\s*)?,?\s*(?!${MONTHLY_COST_LABEL}\s*\$)(?:${MONTHLY})\b`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
 const PAYDAY = String.raw`after[ \t]+(?:(?:my|the)[ \t]+)?(?:next[ \t]+)?(?:payday|paycheck)\b`;
 const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b|${PAYDAY})`;
@@ -51,7 +52,8 @@ const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
 
 /** Conservative extraction. Explicit form values can correct these interpretations. */
 export function parseIncomeGoal(text: string, reserveOverrideCents?: number): IncomeObjective {
-  const t = text.toLowerCase();
+  // Normalize pasted spaces without changing where clauses break across lines.
+  const t = text.toLowerCase().replace(/[^\S\r\n\u2028\u2029]+/g, " ");
   const startingCapital = t.match(new RegExp(`\\b(?:start(?:ing)?\\s+with|(?:starting|startup|initial)\\s+(?:budget|capital|funding)(?:\\s+(?:of|is)|:)?)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "i"));
   // Keep reserve labels within their line. Funds explicitly designated for startup
   // are available capital even when the owner says they are drawing from reserves.
@@ -61,7 +63,7 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
     ...t.matchAll(new RegExp(`(${AMOUNT})${space}*(?:in${space}+|as${space}+(?:a${space}+)?)?(?:cash${space}+)?reserves?\\b`, "gi")),
   ].filter(match => startingCapital == null || !overlaps(match, startingCapital));
   const monthlyCosts = [
-    ...t.matchAll(new RegExp(`\\bmonthly\\s+(?:(?:running|operating)\\s+)?(?:costs?|spend(?:ing)?|budget)(?:\\s+limit)?(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
+    ...t.matchAll(new RegExp(`\\b${MONTHLY_COST_LABEL}\\s*(${AMOUNT})`, "gi")),
     ...t.matchAll(new RegExp(`\\bspend(?:\\s+${SPEND_LIMIT})?\\s*(${AMOUNT})${MONTHLY_CADENCE}`, "gi")),
     // A standalone cost heading can introduce a monthly amount on the next line.
     ...t.matchAll(new RegExp(`^${space}*(?:(?:operating|running|business|advertising)${space}+)?(?:costs?|expenses?)${space}*:?${space}*\\r?\\n${space}*(${AMOUNT})${space}*(?:${MONTHLY})${space}*[.]?${space}*$`, "gim")),

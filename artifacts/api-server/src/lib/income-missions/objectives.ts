@@ -23,15 +23,20 @@ const MAGNITUDE = String.raw`(?:k|thousand)\b`;
 const INLINE_SPACE = String.raw`[^\S\r\n]`;
 const AMOUNT = String.raw`\$${INLINE_SPACE}?\d(?:[\d,]*\d)?(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
+const MONTHLY_CADENCE = String.raw`\s*(?:usd\b\s*)?,?\s*(?:${MONTHLY})\b`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
 const PAYDAY = String.raw`after[ \t]+(?:(?:my|the)[ \t]+)?(?:next[ \t]+)?(?:payday|paycheck)\b`;
 const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b|${PAYDAY})`;
+const CALENDAR_MONTH = String.raw`(?:january|february|march|april|may|june|july|august|september|october|november|december)(?:[ \t]+\d{4})?`;
 const IMMEDIATE = String.raw`(?:now|today|up\s*front|immediately)\b`;
+const NOT_NOW = String.raw`not[ \t]+${IMMEDIATE}`;
+const NOT_UNTIL = String.raw`not[ \t]+until\b`;
+const DEFERRED_TIME = String.raw`${DEFERRED}(?:[ \t]+${PAYDAY})?`;
 const IMMEDIATE_PREFIX = new RegExp(String.raw`^${IMMEDIATE}\s*`);
 const DEFERRED_PREFIX = new RegExp(String.raw`^${DEFERRED}`);
-const NEGATED_IMMEDIATE = new RegExp(String.raw`^not\s+(?:until\b|${IMMEDIATE})`);
+const NEGATED_IMMEDIATE = new RegExp(String.raw`^(?:${NOT_NOW}|${NOT_UNTIL})`);
 const DEFERRED_CONTINUATION = new RegExp(
-  String.raw`^(?:not[ \t]+until[ \t]+)?${DEFERRED}(?:[ \t]+${PAYDAY})?[.?!]?$`,
+  String.raw`^(?:${DEFERRED_TIME}|${NOT_NOW}(?:[ \t]+but[ \t]+${DEFERRED_TIME})?|${NOT_UNTIL}[ \t]+(?:${DEFERRED_TIME}|${CALENDAR_MONTH}))[.?!]?$`,
 );
 const INVESTMENT_TOTAL = new RegExp(
   String.raw`^(?:in\s+total\b|in\s+all(?=$|[.,;!?]|\s+(?:${IMMEDIATE}|${DEFERRED}|to\b|and\b|but\b|not\b)))\s*`,
@@ -39,7 +44,7 @@ const INVESTMENT_TOTAL = new RegExp(
 const STARTUP_SCOPE = new RegExp(
   String.raw`^(?:(?:in|into|on|for)\s+(?:(?:this|the|my|our)\s+)?(?:business|startup|venture)|to\s+(?:get\s+started|start|launch)(?:\s+(?:this|the)\s+(?:business|startup|venture))?)(?=$|[.,;!?]|\s+(?:${DEFERRED}|${IMMEDIATE}|and\b|but\b|not\b))\s*`,
 );
-const CAPITAL_AMOUNT = `(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`;
+const CAPITAL_AMOUNT = `(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|${MONTHLY_CADENCE}|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`;
 const ESTIMATE = String.raw`(?:(?:about|around|up to)\s+)?`;
 const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
   candidate.index! < match.index! + match[0].length && match.index! < candidate.index! + candidate[0].length;
@@ -57,7 +62,7 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
   ].filter(match => startingCapital == null || !overlaps(match, startingCapital));
   const monthlyCosts = [
     ...t.matchAll(new RegExp(`\\bmonthly\\s+(?:(?:running|operating)\\s+)?(?:costs?|spend(?:ing)?|budget)(?:\\s+limit)?(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
-    ...t.matchAll(new RegExp(`\\bspend(?:\\s+${SPEND_LIMIT})?\\s*(${AMOUNT})\\s*(?:${MONTHLY})`, "gi")),
+    ...t.matchAll(new RegExp(`\\bspend(?:\\s+${SPEND_LIMIT})?\\s*(${AMOUNT})${MONTHLY_CADENCE}`, "gi")),
     // A standalone cost heading can introduce a monthly amount on the next line.
     ...t.matchAll(new RegExp(`^${space}*(?:(?:operating|running|business|advertising)${space}+)?(?:costs?|expenses?)${space}*:?${space}*\\r?\\n${space}*(${AMOUNT})${space}*(?:${MONTHLY})${space}*[.]?${space}*$`, "gim")),
   ];

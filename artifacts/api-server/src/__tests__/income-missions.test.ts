@@ -73,6 +73,8 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("Revenue target of $5k a month, reinvest profit").targetMonthlyRevenueCents).toBe(500000);
     expect(parseIncomeGoal("I have $500. Keep $100 in reserve. Monthly running cost limit of $50. Aim for $5k per month in net profit with low risk.")).toMatchObject({ budgetCents: 50000, reserveCents: 10000, monthlyCostLimitCents: 5000, targetMonthlyNetProfitCents: 500000, riskTolerance: "low" });
     expect(parseIncomeGoal("I have $500. Spend up to $50 per month on operating costs. Aim for $5k per month.")).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: 500000 });
+    expect(parseIncomeGoal("I can spend $50, monthly.")).toMatchObject({ budgetCents: null, monthlyCostLimitCents: 5000 });
+    expect(parseIncomeGoal("I can spend $50 USD, monthly. I have $500 to start.")).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000 });
     expect(parseIncomeGoal("I have $500 kept in a separate account. Spend $300 up front and spend $50 per month. Aim for $5k per month.")).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: 500000 });
     expect(resolveObjective("Make $5k a month with $500", { targetMetric: "net_profit", budgetCents: 70000, reserveCents: 10000 })).toMatchObject({ targetMonthlyRevenueCents: null, targetMonthlyNetProfitCents: 500000, budgetCents: 70000, reserveCents: 10000 });
   });
@@ -196,6 +198,11 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I can invest $500\nNot until next year, aim for $5,000 per month."))
       .toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
     expect(parseIncomeGoal("I can invest $500\nNot until next year.").budgetCents).toBeNull();
+    for (const timing of ["Not today.", "Not today but next month.", "Not until January."]) {
+      expect(parseIncomeGoal(`I can invest $500\n${timing}`).budgetCents).toBeNull();
+    }
+    expect(parseIncomeGoal("I can invest $500\nNot until January, aim for $5,000 per month."))
+      .toMatchObject({ budgetCents: 50000, targetMonthlyRevenueCents: 500000 });
     expect(parseIncomeGoal("I can invest $1,500, after payday I want to earn $5,000 per month."))
       .toMatchObject({ budgetCents: 150000, targetMonthlyRevenueCents: 500000 });
     expect(parseIncomeGoal("I can invest $500, after payday.").budgetCents).toBeNull();

@@ -22,10 +22,23 @@ const money = (s: string) => {
 const MAGNITUDE = String.raw`(?:k|thousand)\b`;
 const AMOUNT = String.raw`\$\s?\d[\d,]*(?:\.\d+)?(?:\s?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
+const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
+const overlaps = (candidate: RegExpMatchArray, match: RegExpMatchArray) =>
+  candidate.index! < match.index! + match[0].length && match.index! < candidate.index! + candidate[0].length;
 
 /** Conservative extraction. Explicit form values can correct these interpretations. */
 export function parseIncomeGoal(text: string): IncomeObjective {
   const t = text.toLowerCase();
+  const reserves = [
+    ...t.matchAll(new RegExp(`\\breserve(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
+    ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?reserve\\b`, "gi")),
+  ];
+  const monthlyCosts = [
+    ...t.matchAll(new RegExp(`\\bmonthly\\s+(?:(?:running|operating)\\s+)?(?:costs?|spend(?:ing)?|budget)(?:\\s+limit)?(?:\\s+of|:)?\\s*(${AMOUNT})`, "gi")),
+    ...t.matchAll(new RegExp(`\\bspend(?:\\s+${SPEND_LIMIT})?\\s*(${AMOUNT})\\s*(?:${MONTHLY})`, "gi")),
+  ];
+  const commitments = [...reserves, ...monthlyCosts];
+  const availableForGoal = (candidate: RegExpMatchArray) => !commitments.some(match => overlaps(candidate, match));
   const targets = [
     ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:usd\\s*)?(?:(?:in\\s+)?(?:monthly\\s+)?(?:net\\s+profit|profit|revenue|income)\\s*)?(?:${MONTHLY})`, "gi")),
     ...t.matchAll(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?monthly\\s+(?:net\\s+profit|profit|revenue|income)`, "gi")),
@@ -33,22 +46,20 @@ export function parseIncomeGoal(text: string): IncomeObjective {
   const target = targets.find(candidate => {
     const before = t.slice(0, candidate.index);
     const after = t.slice(candidate.index! + candidate[0].length);
-    return !/\b(?:costs?|expenses?|spend(?:ing)?|budget|limit|reserve)(?:\s+(?:of|is|up\s+to))?\s*$/.test(before)
+    return availableForGoal(candidate)
+      && !/\b(?:costs?|expenses?|spend(?:ing)?|budget|limit|reserve)(?:\s+(?:of|is|up\s+to))?\s*$/.test(before)
       && !/^\s*(?:(?:in|for|on)\s+)?(?:(?:running|operating|business|advertising|ad)\s+)?(?:costs?|expenses?|spend(?:ing)?|budget|limit|reserve)\b/.test(after);
   });
   const net = target != null && (/\bprofit\b/.test(target[0])
     || /\b(?:net\s+)?profit(?:\s+(?:target|goal))?(?:\s+of)?\s*$/.test(t.slice(0, target.index))
     || /^\s*(?:in\s+)?(?:net\s+)?profit\b/.test(t.slice(target.index! + target[0].length)));
   // Avoid matching a prefix of an amount or treating a monthly target as startup capital.
-  const budget = t.match(new RegExp(`(?:with|(?:starting\\s+)?budget(?:\\s+of)?|invest(?:ing)?|start(?:ing)?\\s+with|spend(?:\\s+up\\s+to)?|(?:only\\s+)?(?:i\\s+)?have)\\s*(?:about|around|up to)?\\s*(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`, "i"));
+  const budget = [...t.matchAll(new RegExp(`\\b(?:with|(?:starting\\s+)?budget(?:\\s+of|:)?|invest(?:ing)?|start(?:ing)?\\s+with|spend(?:\\s+${SPEND_LIMIT})?|(?:only\\s+)?(?:i\\s+)?have)\\s*(?:about|around|up to)?\\s*(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`, "gi"))].find(availableForGoal);
   const months = t.match(/(?:in|within)\s+(\d{1,2})\s+months?/) ?? t.match(/(\d{1,2})[-\s]months?\s+(?:timeline|timeframe)/);
   const years = t.match(/(?:in|within)\s+(\d)\s+years?/);
-  const reserve = t.match(new RegExp(`reserve(?:\\s+of)?\\s*(${AMOUNT})`, "i"))
-    ?? t.match(new RegExp(`(${AMOUNT})\\s*(?:in\\s+)?reserve`, "i"));
+  const reserve = reserves[0];
   const reserveCents = reserve ? money(reserve[1]!.trim()) : null;
-  // A standalone "spend $500" is starting capital. Recurring spend must state its period.
-  const monthlyCost = t.match(new RegExp(`monthly\\s+(?:(?:running|operating)\\s+)?(?:cost|spend|budget)(?:\\s+limit)?(?:\\s+of)?\\s*(${AMOUNT})`, "i"))
-    ?? t.match(new RegExp(`spend(?:\\s+up\\s+to)?\\s*(${AMOUNT})\\s*(?:${MONTHLY})`, "i"));
+  const monthlyCost = monthlyCosts[0];
   const monthlyCostCents = monthlyCost ? money(monthlyCost[1]!.trim()) : null;
   const risk = t.match(/\b(low|moderate|high)[-\s]+risk\b/);
   const constraints = [

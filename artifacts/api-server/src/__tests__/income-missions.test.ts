@@ -84,6 +84,17 @@ describe("parseIncomeGoal", () => {
     expect(assessIncomePlan(objective, { startupCostCents: 0, monthlyCostCents: 5001 }).issues).toHaveLength(1);
     expect(assessIncomePlan(parseIncomeGoal("Build a business"), { startupCostCents: 0, monthlyCostCents: 0 }).status).toBe("budget_unknown");
   });
+
+  it("separates startup capital from earlier reserves and recurring spending caps", () => {
+    const objective = parseIncomeGoal("I have $100 in reserve. Monthly budget of $50. I can start with $500. Aim for $5,000 per month.");
+    expect(objective).toMatchObject({ budgetCents: 50000, reserveCents: 10000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: 500000 });
+    expect(assessIncomePlan(objective, { startupCostCents: 30000, monthlyCostCents: 5000 }).status).toBe("within_budget");
+    for (const limit of ["no more than", "at most", "up to"]) {
+      const capped = parseIncomeGoal(`Spend ${limit} $50 per month. I have $500 available to start.`);
+      expect(capped).toMatchObject({ budgetCents: 50000, monthlyCostLimitCents: 5000, targetMonthlyRevenueCents: null });
+      expect(assessIncomePlan(capped, { startupCostCents: 30000, monthlyCostCents: 5001 }).status).toBe("over_budget");
+    }
+  });
   it("reads target, budget, timeline and constraints", () => {
     expect(parseIncomeGoal("ASH, I want to make $5,000 per month. I don't care what kind of business it is.")).toEqual({
       targetMonthlyRevenueCents: 500000, budgetCents: null, timelineMonths: null, constraints: ["Any legitimate business model"],

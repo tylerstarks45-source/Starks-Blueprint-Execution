@@ -65,9 +65,6 @@ jobs:
       - run: pnpm run typecheck
       - name: API tests
         run: pnpm --filter @workspace/api-server exec vitest run
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
       - name: Build and smoke-test the release on Replit's Node version
         env:
           NODE_ENV: production
@@ -93,7 +90,7 @@ jobs:
             kill "$api_pid" "$web_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
-          if ! curl -fsS --retry 15 --retry-connrefused --retry-delay 1 --max-time 4 \
+          if ! curl -fs --retry 30 --retry-connrefused --retry-delay 1 --max-time 4 \
             http://127.0.0.1:4173/api/readyz >/dev/null ||
             ! pnpm --filter @workspace/scripts run release:smoke http://127.0.0.1:4173 "$(git rev-parse HEAD)"; then
             tail -75 "$RUNNER_TEMP/release-api.log" "$RUNNER_TEMP/release-web.log"

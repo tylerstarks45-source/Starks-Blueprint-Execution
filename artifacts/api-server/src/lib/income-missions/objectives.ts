@@ -25,8 +25,15 @@ const AMOUNT = String.raw`\$${INLINE_SPACE}?\d[\d,]*(?:\.\d+)?(?:${INLINE_SPACE}
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
 const DEFERRED = String.raw`(?:later\b|next[ \t]+(?:week|month|quarter|year)\b|in[ \t]+(?:\d+[ \t]+)?(?:weeks?|months?|years?)\b)`;
+const FUTURE_INVESTMENT_SUFFIX = new RegExp(
+  String.raw`^,?\s*(?:but\s+)?(?:${DEFERRED}|not\s+until\b)`,
+);
+const IMMEDIATE = String.raw`(?:now|today|up\s*front|immediately)\b`;
+const INVESTMENT_TOTAL = new RegExp(
+  String.raw`^(?:in\s+total\b|in\s+all(?=$|[.,;!?]|\s+(?:${IMMEDIATE}|${DEFERRED}|to\b|and\b|but\b|not\b)))\s*`,
+);
 const STARTUP_SCOPE = new RegExp(
-  String.raw`^(?:(?:in|into|on|for)\s+(?:(?:this|the|my|our)\s+)?(?:business|startup|venture)|to\s+(?:get\s+started|start|launch)(?:\s+(?:this|the)\s+(?:business|startup|venture))?)(?=$|[.,;!?]|\s+(?:${DEFERRED}|and\b|but\b))\s*`,
+  String.raw`^(?:(?:in|into|on|for)\s+(?:(?:this|the|my|our)\s+)?(?:business|startup|venture)|to\s+(?:get\s+started|start|launch)(?:\s+(?:this|the)\s+(?:business|startup|venture))?)(?=$|[.,;!?]|\s+(?:${DEFERRED}|${IMMEDIATE}|and\b|but\b|not\b))\s*`,
 );
 const CAPITAL_AMOUNT = `(${AMOUNT})(?!\\d|[,.]\\d|\\s?${MAGNITUDE}|\\s*(?:usd\\s*)?(?:${MONTHLY})|\\s*(?:in\\s+)?(?:net\\s+profit|profit|revenue|income)\\b)`;
 const ESTIMATE = String.raw`(?:(?:about|around|up to)\s+)?`;
@@ -73,9 +80,9 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
     const [restOfLine = "", nextLine = ""] = t.slice(candidate.index! + candidate[0].length).split(/\r\n|[\r\n]/, 2);
     const suffix = restOfLine.trim()
       .replace(/^usd\b\s*/, "")
-      .replace(/^(?:in\s+total\b|in\s+all(?=$|[.,;!?]|\s+(?:to|next|later|and|but)\b))\s*/, "")
+      .replace(INVESTMENT_TOTAL, "")
       .replace(STARTUP_SCOPE, "");
-    if (new RegExp(`^${DEFERRED}`).test(suffix)) return false;
+    if (FUTURE_INVESTMENT_SUFFIX.test(suffix)) return false;
     // A bare timing continuation belongs to the investment. A new goal sentence
     // introduced by a time phrase and a comma has its own timing.
     if (!suffix && new RegExp(`^${DEFERRED}[.?!]?$`).test(nextLine.trim())) return false;

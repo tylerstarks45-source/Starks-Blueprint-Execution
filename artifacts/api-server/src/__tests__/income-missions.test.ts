@@ -175,7 +175,13 @@ describe("parseIncomeGoal", () => {
       const goal = `I have $2,000 saved. I can invest up to $500 ${purpose}`;
       expect(parseIncomeGoal(`${goal}.`).budgetCents).toBe(50000);
       expect(parseIncomeGoal(`${goal} next year.`).budgetCents).toBe(200000);
+      expect(parseIncomeGoal(`${goal}, but not until next year.`).budgetCents).toBe(200000);
+      for (const timing of ["now", "today", "up front"]) {
+        expect(parseIncomeGoal(`${goal} ${timing}.`).budgetCents).toBe(50000);
+      }
     }
+    expect(parseIncomeGoal("I can invest $500 on this business, but not until next year.").budgetCents).toBeNull();
+    expect(parseIncomeGoal("I can invest $500 in all today.").budgetCents).toBe(50000);
     expect(parseIncomeGoal("I have $2,000 saved. I can invest up to $500 to launch ads.").budgetCents).toBe(200000);
   });
 

@@ -104,7 +104,12 @@ async function connectedConnectors(scope: ConnectorScope): Promise<Connections> 
   const credentials = await loadConnectorCredentials(scope);
   const candidates = new Set(Object.values(CATALOG_CONNECTOR_MAP).map(m => m.connectorId));
   return {
-    connectors: new Set([...candidates].filter(id => getConnector(id, launchConnectorCredentials(credentials, id))?.validateCredentials())),
+    connectors: new Set([...candidates].filter(id => {
+      const creds = launchConnectorCredentials(credentials, id);
+      // The catalog lists appendRow, which requires a write-capable service account.
+      if (id === "google_sheets") return !!creds["GOOGLE_SHEETS_SERVICE_ACCOUNT"]?.trim();
+      return getConnector(id, creds)?.validateCredentials();
+    })),
     credentials: new Set(Object.keys(credentials)),
   };
 }

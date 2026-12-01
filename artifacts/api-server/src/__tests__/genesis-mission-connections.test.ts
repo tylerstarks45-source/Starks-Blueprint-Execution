@@ -58,6 +58,8 @@ it("finds exact launch actions and checks business ownership", async () => {
     { id: "wordpress:createPage", label: expect.any(String), connection: "required", execution: "launch" },
   ]) });
   expect((await search(otherId)).status).toBe(404);
+  const sheets = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId, q: "Google Sheets" });
+  expect(sheets.body.capabilities[0]?.actions).toContainEqual(expect.objectContaining({ id: "google_sheets:appendRow", connection: "required" }));
 });
 
 it("only shows workspace and system credentials in the owning business scope", async () => {

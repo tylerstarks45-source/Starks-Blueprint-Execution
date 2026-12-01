@@ -21,7 +21,7 @@ const money = (s: string) => {
 };
 const MAGNITUDE = String.raw`(?:k|thousand)\b`;
 const INLINE_SPACE = String.raw`[^\S\r\n]`;
-const AMOUNT = String.raw`\$${INLINE_SPACE}?\d[\d,]*(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
+const AMOUNT = String.raw`\$${INLINE_SPACE}?\d(?:[\d,]*\d)?(?:\.\d+)?(?:${INLINE_SPACE}?${MAGNITUDE})?`;
 const MONTHLY = String.raw`(?:a|per|\/|each)\s*(?:month|mo)\b|monthly`;
 const SPEND_LIMIT = String.raw`(?:up\s+to|no\s+more\s+than|at\s+most)`;
 const PAYDAY = String.raw`after[ \t]+(?:(?:my|the)[ \t]+)?(?:next[ \t]+)?(?:payday|paycheck)\b`;
@@ -31,7 +31,7 @@ const IMMEDIATE_PREFIX = new RegExp(String.raw`^${IMMEDIATE}\s*`);
 const DEFERRED_PREFIX = new RegExp(String.raw`^${DEFERRED}`);
 const NEGATED_IMMEDIATE = new RegExp(String.raw`^not\s+(?:until\b|${IMMEDIATE})`);
 const DEFERRED_CONTINUATION = new RegExp(
-  String.raw`^${DEFERRED}(?:[ \t]+${PAYDAY})?[.?!]?$`,
+  String.raw`^(?:not[ \t]+until[ \t]+)?${DEFERRED}(?:[ \t]+${PAYDAY})?[.?!]?$`,
 );
 const INVESTMENT_TOTAL = new RegExp(
   String.raw`^(?:in\s+total\b|in\s+all(?=$|[.,;!?]|\s+(?:${IMMEDIATE}|${DEFERRED}|to\b|and\b|but\b|not\b)))\s*`,
@@ -89,8 +89,8 @@ export function parseIncomeGoal(text: string, reserveOverrideCents?: number): In
     if (DEFERRED_PREFIX.test(suffix)) return false;
     // After a separator, a standalone time still qualifies the investment.
     // A complete new clause can describe the goal instead.
-    const continuation = suffix.replace(/^,?\s*(?:but\s+)?/, "") || nextLine.trim();
-    if (NEGATED_IMMEDIATE.test(continuation) || DEFERRED_CONTINUATION.test(continuation)) return false;
+    const continuation = suffix.replace(/^,?\s*(?:but\s+)?/, "");
+    if (NEGATED_IMMEDIATE.test(continuation) || DEFERRED_CONTINUATION.test(continuation || nextLine.trim())) return false;
     // A line-item investment is not a total spending limit.
     return !/^(?:in|into|on|for|across|to|towards?)\b/.test(suffix.replace(IMMEDIATE_PREFIX, ""));
   });

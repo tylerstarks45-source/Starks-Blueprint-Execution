@@ -170,6 +170,15 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I can invest up to $500 in total\nnext year.").budgetCents).toBeNull();
   });
 
+  it("recognizes investment caps for the whole startup and keeps their timing", () => {
+    for (const purpose of ["in all to get started", "in total on this business", "into the venture"]) {
+      const goal = `I have $2,000 saved. I can invest up to $500 ${purpose}`;
+      expect(parseIncomeGoal(`${goal}.`).budgetCents).toBe(50000);
+      expect(parseIncomeGoal(`${goal} next year.`).budgetCents).toBe(200000);
+    }
+    expect(parseIncomeGoal("I have $2,000 saved. I can invest up to $500 to launch ads.").budgetCents).toBe(200000);
+  });
+
   it("reads an amount under an operating costs heading as a monthly cost", () => {
     const objective = parseIncomeGoal("I have $500.\nOperating costs:\n$50 per month\nAim for $5,000 monthly net profit.");
     expect(objective).toMatchObject({

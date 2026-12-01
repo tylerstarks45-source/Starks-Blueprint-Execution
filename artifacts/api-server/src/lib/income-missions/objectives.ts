@@ -64,11 +64,16 @@ export function parseIncomeGoal(text: string): IncomeObjective {
     || /^\s*(?:in\s+)?(?:net\s+)?profit\b/.test(t.slice(target.index! + target[0].length)));
   // Avoid matching a prefix of an amount or treating a monthly target as startup capital.
   const availableCash = [...t.matchAll(new RegExp(`\\b(?:with|budget(?:\\s+(?:of|is)|:)?|spend(?:\\s+${SPEND_LIMIT})?|(?:only\\s+)?(?:i\\s+)?have)\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(availableForGoal);
-  const investment = () => [...t.matchAll(new RegExp(`\\binvest(?:ing)?\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(candidate => {
-    const after = t.slice(candidate.index! + candidate[0].length);
+  const investment = [...t.matchAll(new RegExp(`\\binvest(?:ing)?(?:\\s+${SPEND_LIMIT})?\\s*${ESTIMATE}${CAPITAL_AMOUNT}`, "gi"))].find(candidate => {
+    const after = t.slice(candidate.index! + candidate[0].length).split(/[\r\n]/, 1)[0]!;
     return availableForGoal(candidate) && !/^\s*(?:usd\s+)?(?:later\b|next\s+(?:week|month|quarter|year)\b|in\s+(?:\d+\s+)?(?:weeks?|months?|years?)\b)/.test(after);
   });
-  const budget = startingCapital ?? availableCash ?? investment();
+  const cashMatch = startingCapital ?? availableCash;
+  const cashCents = cashMatch ? money(cashMatch[1]!) : null;
+  const investmentCents = investment ? money(investment[1]!) : null;
+  // When both amounts are given, the plan must fit the cash and the investment limit.
+  const budgetCents = cashCents == null ? investmentCents
+    : investmentCents == null ? cashCents : Math.min(cashCents, investmentCents);
   const months = t.match(/(?:in|within)\s+(\d{1,2})\s+months?/) ?? t.match(/(\d{1,2})[-\s]months?\s+(?:timeline|timeframe)/);
   const years = t.match(/(?:in|within)\s+(\d)\s+years?/);
   const reserve = reserves[0];
@@ -85,7 +90,7 @@ export function parseIncomeGoal(text: string): IncomeObjective {
   return {
     targetMonthlyRevenueCents: net ? null : amount,
     ...(net ? { targetMetric: "net_profit" as const, targetMonthlyNetProfitCents: amount } : {}),
-    budgetCents: budget ? money(budget[1]!.trim()) : null,
+    budgetCents,
     ...(reserveCents != null ? { reserveCents } : {}),
     ...(monthlyCostCents != null ? { monthlyCostLimitCents: monthlyCostCents } : {}),
     ...(risk ? { riskTolerance: risk[1] as "low" | "moderate" | "high" } : {}),

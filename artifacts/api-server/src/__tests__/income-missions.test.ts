@@ -122,6 +122,22 @@ describe("parseIncomeGoal", () => {
     expect(parseIncomeGoal("I can invest $500.").budgetCents).toBe(50000);
   });
 
+  it("caps starting capital at the amount the owner is willing to invest", () => {
+    for (const limit of ["only invest", "invest no more than", "invest at most", "invest up to"]) {
+      const objective = parseIncomeGoal(`I have $5,000 in savings, but I can ${limit} $500.`);
+      expect(objective.budgetCents).toBe(50000);
+      expect(assessIncomePlan(objective, { startupCostCents: 50001, monthlyCostCents: 0 }).status).toBe("over_budget");
+    }
+    expect(parseIncomeGoal("I have $500 and can invest up to $5,000.").budgetCents).toBe(50000);
+  });
+
+  it("keeps an investment budget when the next line starts with the income goal's timeline", () => {
+    expect(parseIncomeGoal("I can invest $500.\nIn 6 months, aim for $5,000 per month.")).toMatchObject({
+      budgetCents: 50000, targetMonthlyRevenueCents: 500000, timelineMonths: 6,
+    });
+    expect(parseIncomeGoal("I can invest $500\nIn 6 months, aim for $5,000 per month.").budgetCents).toBe(50000);
+  });
+
   it("reads an amount under an operating costs heading as a monthly cost", () => {
     const objective = parseIncomeGoal("I have $500.\nOperating costs:\n$50 per month\nAim for $5,000 monthly net profit.");
     expect(objective).toMatchObject({

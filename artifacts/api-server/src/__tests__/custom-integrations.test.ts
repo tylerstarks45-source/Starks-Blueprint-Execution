@@ -10,7 +10,7 @@ const { resolved } = vi.hoisted(() => ({ resolved: { address: "93.184.216.34", f
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [resolved]) }));
 
 import app from "../app";
-import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable } from "@workspace/db";
+import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable, businessesTable, clientWorkspacesTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { runIntegrationAction, testIntegration, transport, publicLookup } from "../lib/custom-integrations";
@@ -50,6 +50,19 @@ afterEach(() => { fetchSpy.mockReset(); resolved.address = "93.184.216.34"; });
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 describe("custom integrations", () => {
+  it("rejects using an account custom integration in an owned client workspace before transport", async () => {
+    const [workspace] = await db.insert(clientWorkspacesTable).values({
+      agencyUserId: ownerId, name: "Podcast client", portalToken: `podcast-${ownerId}`,
+    }).returning();
+    const [business] = await db.insert(businessesTable).values({
+      ownerId, name: "Podcast client", clientWorkspaceId: workspace!.id,
+    }).returning();
+    expect(await runIntegrationAction(ownerId, "acme_podcasts", "listShows", {}, business!.id)).toMatchObject({
+      actionAttempted: false, error: expect.stringContaining("unavailable in client workspaces"),
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("lets a mission correct missing integration input while retaining uncertain transport outcomes", async () => {
     await db.insert(customIntegrationsTable).values({ ...def, userId: ownerId, key: "retry_podcasts", status: "approved",
       auth: { type: "bearer", credentialKey: "ACME_API_KEY" },

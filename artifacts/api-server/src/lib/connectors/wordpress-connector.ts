@@ -1,5 +1,7 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { validateExternalUrl } from "./ssrf-guard";
+import { transport } from "./public-https";
+import { isIP } from "node:net";
 
 export class WordPressConnector extends BaseConnector {
   readonly id = "wordpress";
@@ -8,6 +10,10 @@ export class WordPressConnector extends BaseConnector {
   readonly authType = "api_key" as const;
   readonly requiredCredentials = ["WORDPRESS_SITE_URL", "WORDPRESS_USERNAME", "WORDPRESS_APP_PASSWORD"];
   readonly actions = ["createPost", "updatePost", "getPosts", "createPage", "uploadMedia", "getCategories"];
+
+  constructor(creds: Record<string, string>, private readonly publicHttpsOnly = false) {
+    super(creds);
+  }
 
   private base() {
     const url = this.creds["WORDPRESS_SITE_URL"]?.replace(/\/$/, "");
@@ -18,6 +24,20 @@ export class WordPressConnector extends BaseConnector {
       `${this.creds["WORDPRESS_USERNAME"]}:${this.creds["WORDPRESS_APP_PASSWORD"]}`
     ).toString("base64");
     return { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" };
+  }
+
+  private async request(path: string, method: "GET" | "POST", body?: string) {
+    const url = new URL(`${this.base()}${path}`);
+    const headers = this.headers();
+    if (!this.publicHttpsOnly) return fetch(url.href, { method, headers, body });
+    if (url.protocol !== "https:" || url.username || url.password || isIP(url.hostname.replace(/^\[|\]$/g, ""))) {
+      throw new Error("A public HTTPS WordPress hostname is required.");
+    }
+    // WordPress ordinarily echoes the full rendered post. Request only the
+    // evidence needed for the launch so long content fits the response limit.
+    url.searchParams.set("_fields", method === "GET" ? "id" : "id,link,status,title.rendered");
+    const response = await transport.send(url, { method, headers, body });
+    return new Response(response.text, { status: response.status });
   }
 
   async testConnection(): Promise<TestResult> {
@@ -31,7 +51,7 @@ export class WordPressConnector extends BaseConnector {
     if (ssrfErr) return { ok: false, latencyMs: 0, message: ssrfErr };
     const start = Date.now();
     try {
-      const res = await fetch(`${this.base()}/users/me`, { headers: this.headers() });
+      const res = await this.request("/users/me", "GET");
       const latencyMs = Date.now() - start;
       if (res.ok) {
         const data = await res.json() as { name?: string; slug?: string };
@@ -67,9 +87,7 @@ export class WordPressConnector extends BaseConnector {
           categories: Array.isArray(params["categories"]) ? params["categories"] : [],
           tags: Array.isArray(params["tags"]) ? params["tags"] : [],
         };
-        const res = await fetch(`${this.base()}/posts`, {
-          method: "POST", headers: this.headers(), body: JSON.stringify(body),
-        });
+        const res = await this.request("/posts", "POST", JSON.stringify(body));
         if (!res.ok) { const e = await res.text(); return { ok: false, error: `WordPress ${res.status}: ${e.slice(0, 200)}` }; }
         const data = await res.json() as { id?: number; link?: string; title?: { rendered?: string }; status?: string };
         return { ok: true, data: { id: data.id, url: data.link, title: data.title?.rendered, status: data.status, message: `Post "${data.title?.rendered}" created as ${data.status}` } };
@@ -94,12 +112,10 @@ export class WordPressConnector extends BaseConnector {
           content: (params["content"] as string) ?? "",
           status: (params["status"] as string) ?? "draft",
         };
-        const res = await fetch(`${this.base()}/pages`, {
-          method: "POST", headers: this.headers(), body: JSON.stringify(body),
-        });
+        const res = await this.request("/pages", "POST", JSON.stringify(body));
         if (!res.ok) { const e = await res.text(); return { ok: false, error: `WordPress ${res.status}: ${e.slice(0, 200)}` }; }
-        const data = await res.json() as { id?: number; link?: string; title?: { rendered?: string } };
-        return { ok: true, data: { id: data.id, url: data.link, title: data.title?.rendered, message: `Page "${data.title?.rendered}" created` } };
+        const data = await res.json() as { id?: number; link?: string; status?: string; title?: { rendered?: string } };
+        return { ok: true, data: { id: data.id, url: data.link, status: data.status, title: data.title?.rendered, message: `Page "${data.title?.rendered}" created` } };
       }
       if (action === "getCategories") {
         const res = await fetch(`${this.base()}/categories?per_page=20`, { headers: this.headers() });

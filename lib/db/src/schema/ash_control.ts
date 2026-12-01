@@ -43,7 +43,7 @@ export const ashSpendEventsTable = pgTable("ash_spend_events", {
   index("ash_spend_events_user_created_idx").on(t.userId, t.createdAt),
 ]);
 
-export const MISSION_STATUSES = ["planning", "running", "waiting_approval", "waiting_owner", "paused", "completed", "failed", "cancelled"] as const;
+export const MISSION_STATUSES = ["planning", "running", "waiting_approval", "waiting_connection", "waiting_owner", "paused", "completed", "failed", "cancelled"] as const;
 export type MissionStatus = (typeof MISSION_STATUSES)[number];
 
 export interface MissionStep {
@@ -59,6 +59,8 @@ export interface MissionStep {
     status: "started" | "succeeded" | "retry_required";
     result?: string;
     approvalId?: number;
+    assetId?: number;
+    providerReceipt?: { provider: string; id: string };
     /** Server-side retry input, omitted from public mission views. */
     input?: Record<string, unknown>;
   }>;
@@ -67,6 +69,8 @@ export interface MissionStep {
     requestedAt: string;
     confirmation?: { note: string; at: string; completesStep?: boolean };
   };
+  /** Exact server-side launch input and a proof bound to the tested credential set. */
+  connectionWait?: { input: Record<string, unknown>; fingerprint?: string };
 }
 
 export interface MissionLogEntry {

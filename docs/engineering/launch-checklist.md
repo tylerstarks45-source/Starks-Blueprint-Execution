@@ -1,4 +1,6 @@
-# Backend launch checklist
+# Launch checklist
+
+Use the [current Replit handoff](REPLIT-HANDOFF.md) and [exact-candidate acceptance matrix](implementation-plan.md#phase-7--exact-candidate-acceptance-and-one-public-release) for release decisions. The sections below record the original backend hardening sequence from before the integration branch landed.
 
 Status of each launch area, which PR covers it, and what only the owner can do.
 "Open PR" means the fix exists and is tested but is **not on `main` or the live site** until merged.
@@ -42,12 +44,12 @@ Merge top to bottom. An arrow means the second PR is built on the first.
 
 Later PRs may need a rebase after earlier ones merge; ask Devin to resolve conflicts.
 
-## 3. Owner-only actions before launch
+## 3. Original owner-only actions
 
 - Rotate `ADMIN_BOOTSTRAP_TOKEN` (it is committed in `.replit` on `main` until #1 merges), admin passwords, and the OpenRouter key that was shared in chat.
 - Make the repositories private.
 - Replit Secrets (production): `DATABASE_URL`, `SESSION_SECRET` (≥32 chars), `CREDENTIAL_ENCRYPTION_KEY` (64 hex), `OPENROUTER_API_KEY` are **required** — after #24 the server refuses to start without them. Also set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `APP_URL=https://starksglobalgroup.net`.
-- Database: back up production, follow the baseline steps in `database-migrations.md` (`pnpm --filter @workspace/scripts run db:baseline`), then switch `scripts/post-merge.sh` from `pnpm --filter db push` to `pnpm --filter @workspace/scripts run db:migrate` (see `database-migrations.md`). Do not switch before the baseline.
+- Database: follow the current [versioned migration and verification procedure](database-migrations.md) on a protected copy and back up production before applying it.
 - Run one real backup + restore drill against a copy of production (#7).
 - Point an uptime monitor at `https://starksglobalgroup.net/api/readyz` (503 = database unreachable).
 - In Stripe, confirm the webhook endpoint and signing secret match `STRIPE_WEBHOOK_SECRET`. Subscribe it to the events listed in `REPLIT-HANDOFF.md` (including refunds, disputes and failed invoices) and enable Connect for creator payouts.

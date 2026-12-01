@@ -127,6 +127,13 @@
       "when": 1796056664500,
       "tag": "0017_stripe_transaction_fees",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796109860182,
+      "tag": "0018_reconcile_legacy_health_schema",
+      "breakpoints": true
     }
   ]
 }

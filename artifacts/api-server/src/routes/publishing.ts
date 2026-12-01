@@ -1,18 +1,16 @@
 import { Router, type IRouter } from "express";
 import { z } from "zod";
 import { eq, desc, and } from "drizzle-orm";
-import { db, publishedContentTable, systemInstancesTable, userCredentialsTable, systemActivityEventsTable, notificationsTable } from "@workspace/db";
-import { requireAuthActive, getActiveCallerPayload, isAdminRole } from "../lib/auth";
+import { db, publishedContentTable, systemInstancesTable, systemActivityEventsTable, notificationsTable } from "@workspace/db";
+import { getActiveCallerPayload, isAdminRole } from "../lib/auth";
 import { serialize } from "../lib/serialize";
-import { decrypt } from "../lib/crypto";
-import { publish, PUBLISHING_CHANNELS } from "../lib/publishing";
+import { publishForOwnedSystem, PUBLISHING_CHANNELS } from "../lib/publishing";
 
 const router: IRouter = Router();
 
 // ── Access guard ───────────────────────────────────────────────────────────────
 
-async function checkAccess(instanceId: number, userId: number, role: string): Promise<boolean> {
-  if (isAdminRole(role)) return true;
+async function ownsSystem(instanceId: number, userId: number): Promise<boolean> {
   const [row] = await db
     .select({ id: systemInstancesTable.id })
     .from(systemInstancesTable)
@@ -37,7 +35,7 @@ router.get("/system-instances/:id/published-content", async (req, res): Promise<
   const instanceId = Number(req.params["id"]);
   if (!Number.isInteger(instanceId)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  if (!(await checkAccess(instanceId, caller.id, caller.role))) {
+  if (!isAdminRole(caller.role) && !(await ownsSystem(instanceId, caller.id))) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
@@ -60,7 +58,7 @@ router.post("/system-instances/:id/publish", async (req, res): Promise<void> => 
   const instanceId = Number(req.params["id"]);
   if (!Number.isInteger(instanceId)) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  if (!(await checkAccess(instanceId, caller.id, caller.role))) {
+  if (!(await ownsSystem(instanceId, caller.id))) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
@@ -110,28 +108,15 @@ router.post("/system-instances/:id/publish", async (req, res): Promise<void> => 
     metadata: publishMeta,
   }).returning();
 
-  // Load + decrypt user credentials
-  const credRows = await db
-    .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-    .from(userCredentialsTable)
-    .where(eq(userCredentialsTable.userId, caller.id));
-
-  const creds: Record<string, string> = {};
-  for (const row of credRows) {
-    if (row.encryptedValue) {
-      try { creds[row.credentialKey] = await decrypt(row.encryptedValue); } catch { /* skip */ }
-    }
-  }
-
   const publishArgs = { channel, contentType: contentType ?? "post", title, content, imageUrl, listId, siteUrl, videoId, tags, categoryId };
 
   // Attempt publish — auto-retry once on first failure
-  let result = await publish(channel, creds, publishArgs);
+  let result = await publishForOwnedSystem(caller.id, instanceId, publishArgs);
   let autoRetried = false;
   if (!result.ok) {
     // Wait 2s then retry once automatically
     await new Promise(r => setTimeout(r, 2000));
-    result = await publish(channel, creds, publishArgs);
+    result = await publishForOwnedSystem(caller.id, instanceId, publishArgs);
     autoRetried = true;
   }
 
@@ -181,7 +166,7 @@ router.post("/system-instances/:id/published-content/:contentId/retry", async (r
     res.status(400).json({ error: "Invalid id" }); return;
   }
 
-  if (!(await checkAccess(instanceId, caller.id, caller.role))) {
+  if (!(await ownsSystem(instanceId, caller.id))) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
@@ -198,23 +183,10 @@ router.post("/system-instances/:id/published-content/:contentId/retry", async (r
   if (existing.status === "published") { res.status(400).json({ error: "Content was already published successfully" }); return; }
   if (existing.retryCount >= 3) { res.status(400).json({ error: "Maximum retry attempts (3) reached" }); return; }
 
-  // Load creds and retry
-  const credRows = await db
-    .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-    .from(userCredentialsTable)
-    .where(eq(userCredentialsTable.userId, caller.id));
-
-  const creds: Record<string, string> = {};
-  for (const row of credRows) {
-    if (row.encryptedValue) {
-      try { creds[row.credentialKey] = await decrypt(row.encryptedValue); } catch { /* skip */ }
-    }
-  }
-
   let metadata: Record<string, unknown> = {};
   try { metadata = existing.metadata ? JSON.parse(existing.metadata) : {}; } catch { /* ignore */ }
 
-  const result = await publish(existing.channel, creds, {
+  const result = await publishForOwnedSystem(caller.id, instanceId, {
     channel: existing.channel,
     contentType: existing.contentType,
     title: existing.title ?? undefined,
@@ -261,7 +233,7 @@ router.delete("/system-instances/:id/published-content/:contentId", async (req, 
     res.status(400).json({ error: "Invalid id" }); return;
   }
 
-  if (!(await checkAccess(instanceId, caller.id, caller.role))) {
+  if (!isAdminRole(caller.role) && !(await ownsSystem(instanceId, caller.id))) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 

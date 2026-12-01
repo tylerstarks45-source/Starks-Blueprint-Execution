@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { VitePWA } from "vite-plugin-pwa";
+import { getReleaseSha } from "../../scripts/release-sha.mjs";
 
 // PORT is only used by the dev/preview server — it is not needed during
 // `vite build`, so fall back to a sensible default when it is absent.
@@ -18,6 +19,14 @@ export default defineConfig({
   plugins: [
     react(),
     runtimeErrorOverlay(),
+    {
+      name: "starks-release",
+      apply: "build",
+      transformIndexHtml() {
+        const sha = getReleaseSha();
+        return sha ? [{ tag: "meta", attrs: { name: "starks-release", content: sha }, injectTo: "head" }] : [];
+      },
+    },
     // Minimal offline-fallback service worker. `injectRegister: false` means
     // no auto-registration script is injected — registration happens
     // manually in `src/main.jsx`, gated on `import.meta.env.PROD`, so normal

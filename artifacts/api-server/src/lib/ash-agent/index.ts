@@ -6,9 +6,9 @@ import { logger } from "../logger";
 import { OutOfCreditsError } from "../credits";
 import { ASH_TOOLS, ALL_TOOL_DEFS, getTool, checkToolArgs, editableMemoryFilter } from "./tools";
 import { decide, toolActionKind } from "../ash-control/policy";
-import { integrationActionKind } from "../custom-integrations";
+import { customIntegrationScopeError, integrationActionKind } from "../custom-integrations";
 import { isTeamMemberPaused, recordTeamActivity } from "../ventures";
-import { launchActionKind } from "../launch";
+import { canResumeLaunch, checkLaunchConnection, launchActionKind, launchInput, runLaunchAction } from "../launch";
 import { createPendingApproval } from "../approvals";
 import { ownedBusinessIds } from "../empire/assets";
 import { db, usersTable, ashMissionsTable, userMemoryTable } from "@workspace/db";
@@ -34,6 +34,7 @@ export interface AgentStep {
   args?: string;
   replayed?: boolean;
   reconciliationRequired?: boolean;
+  connectionRequired?: boolean;
 }
 
 export interface AgentControl {
@@ -58,7 +59,7 @@ function describeCall(tool: string, args: Record<string, unknown>): string {
 }
 
 /** Applies the owner's ASH Control settings to one tool call. */
-async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal):
+async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string):
   Promise<{ allowed: true } | { allowed: false; result: unknown; step: AgentStep }> {
   const kind = spec.name === "run_integration_action" ? await integrationActionKind(userId, args)
     : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
@@ -94,13 +95,39 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     riskLevel: kind === "spend" || kind === "delete" || kind === "legal" ? "high" : "low",
     title,
     description: d.reason,
-    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}) },
+    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
+      ...(connectionFingerprint ? { connectionFingerprint } : {}) },
   });
   return {
     allowed: false,
     result: { status: "awaiting_approval", approvalId: approval!.id, reason: d.reason, note: "Queued in the owner's Approvals inbox. It runs when they approve." },
     step: { tool: spec.name, ok: true, approvalId: approval!.id },
   };
+}
+
+/** Run the exact action that waited for a connection, through the usual policy and journal. */
+export async function resumeMissionLaunch(userId: number, missionId: number, stepIndex: number, businessId: number | null,
+  args: Record<string, unknown>, fingerprint: string) {
+  if ((args.businessId ?? null) !== businessId || !canResumeLaunch(launchInput(args))) {
+    return { message: "The saved launch action no longer matches this mission." };
+  }
+  const previous = await replayMissionAction(userId, missionId, stepIndex, "launch", args);
+  if (previous) return { completed: true };
+  const input = launchInput(args);
+  const blocked = await checkLaunchConnection(userId, input, fingerprint);
+  if (blocked) return { message: blocked.error, connectionRequired: !!blocked.needsConnection };
+  const authorization = await gate(userId, { interactive: false, missionId, stepIndex, businessId },
+    { name: "launch", kind: "server" }, args, undefined, fingerprint);
+  if (!authorization.allowed) {
+    const detail = authorization.result as { reason?: string; note?: string };
+    return { approvalId: authorization.step.approvalId, message: detail.reason ?? detail.note ?? "The owner must authorize this action." };
+  }
+  const result = await runMissionAction(userId, missionId, stepIndex, "launch", args, () => runLaunchAction(userId, input, fingerprint));
+  if (result && typeof result === "object" && "error" in result) {
+    return { message: String(result.error), connectionRequired: "needsConnection" in result && !!result.needsConnection,
+      reconciliationRequired: "reconciliationRequired" in result && !!result.reconciliationRequired };
+  }
+  return { completed: true };
 }
 
 export interface AgentResult {
@@ -281,13 +308,24 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
-        if (spec.name === "launch" && control.missionId != null && control.businessId != null) {
+        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options"].includes(spec.name) && control.missionId != null && control.businessId != null) {
           if (args.businessId != null && args.businessId !== control.businessId) {
-            messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Launch actions must use the mission's business." }) });
+            messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Use the mission's business for this action." }) });
             steps.push({ tool: spec.name, ok: false });
             continue;
           }
-          args = { ...args, businessId: control.businessId };
+          if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
+        }
+        // Preserve the saved action's arguments for replay and retry matching.
+        const actionArgs = spec.name === "run_integration_action" && control.businessId != null
+          ? { ...args, businessId: control.businessId } : args;
+        if (spec.name === "run_integration_action") {
+          const scopeError = await customIntegrationScopeError(opts.userId, typeof actionArgs.businessId === "number" ? actionArgs.businessId : null);
+          if (scopeError) {
+            messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: scopeError }) });
+            steps.push({ tool: spec.name, ok: false });
+            continue;
+          }
         }
         const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
           : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
@@ -299,6 +337,14 @@ export async function runAshAgent(opts: {
             continue;
           }
         }
+        if (control.missionId != null && spec.name === "launch" &&
+          (args.businessId ?? null) === (control.businessId ?? null) && canResumeLaunch(launchInput(args))) {
+          const blocked = await checkLaunchConnection(opts.userId, launchInput(args));
+          if (blocked?.needsConnection) {
+            steps.push({ tool: spec.name, ok: false, args: JSON.stringify(args), connectionRequired: true });
+            return { content: blocked.error!, clientCalls, steps, model: result.model };
+          }
+        }
         const g = await gate(opts.userId, control, spec, args, opts.signal);
         opts.signal?.throwIfAborted();
         if (!g.allowed) {
@@ -307,10 +353,16 @@ export async function runAshAgent(opts: {
           continue;
         }
         const value = control.missionId != null && control.stepIndex != null && kind !== "read"
-          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, args))
-          : await spec.run!(opts.userId, args);
+          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, actionArgs))
+          : await spec.run!(opts.userId, actionArgs);
         if (value && typeof value === "object" && "reconciliationRequired" in value && value.reconciliationRequired && "error" in value) {
           steps.push({ tool: spec.name, ok: false, reconciliationRequired: true });
+          return { content: String(value.error), clientCalls, steps, model: result.model };
+        }
+        if (control.missionId != null && spec.name === "launch" &&
+          (args.businessId ?? null) === (control.businessId ?? null) && canResumeLaunch(launchInput(args)) &&
+          value && typeof value === "object" && "needsConnection" in value && value.needsConnection && "error" in value) {
+          steps.push({ tool: spec.name, ok: false, args: JSON.stringify(args), connectionRequired: true });
           return { content: String(value.error), clientCalls, steps, model: result.model };
         }
         messages.push({ role: "tool", tool_call_id: call.id, content: toResult(value) });

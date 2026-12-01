@@ -1,8 +1,12 @@
 // ASH missions: long-running goals ASH works on in the background, one step
 // per run, persisted so they survive restarts. The runner lives in runner.ts.
-import { db, ashMissionsTable, pendingApprovalsTable, type AshMission, type MissionLogEntry, type PendingApproval } from "@workspace/db";
-import { and, asc, desc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
+import { db, ashMissionsTable, clientWorkspacesTable, pendingApprovalsTable, userCredentialsTable, type AshMission, type MissionLogEntry, type PendingApproval } from "@workspace/db";
+import { and, asc, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
 import { ownedBusinessIds } from "../empire/assets";
+import { canResumeLaunch, launchInput, verifyLaunchConnection } from "../launch";
+import { businessConnectorScope } from "../connector-actions";
+import { getConnector } from "../connectors/registry";
+import { encrypt } from "../crypto";
 
 const MAX_LOG = 200;
 export const MAX_GOAL_CHARS = 2000;
@@ -17,10 +21,12 @@ export const withLog = (log: MissionLogEntry[] | null | undefined, ...entries: M
   [...(log ?? []), ...entries].slice(-MAX_LOG);
 
 /** Retry inputs belong to the worker, not the mission API or dashboard. */
-export function missionView(mission: AshMission): AshMission {
+export function missionView(mission: AshMission) {
+  const wait = mission.steps.find(step => step.status === "pending")?.connectionWait;
   return {
     ...mission,
-    steps: mission.steps.map(step => ({
+    connectionProvider: mission.status === "waiting_connection" && wait ? launchInput(wait.input).connectorId : undefined,
+    steps: mission.steps.map(({ connectionWait: _connectionWait, ...step }) => ({
       ...step,
       actions: step.actions?.map(({ input: _input, ...action }) => action),
     })),
@@ -58,10 +64,74 @@ export async function getMission(userId: number, id: number) {
 export type OwnerMissionAction = "pause" | "resume" | "cancel";
 
 const FROM: Record<OwnerMissionAction, string[]> = {
-  pause: ["planning", "running", "waiting_approval", "waiting_owner"],
+  pause: ["planning", "running", "waiting_approval", "waiting_connection", "waiting_owner"],
   resume: ["paused", "waiting_owner", "failed"],
-  cancel: ["planning", "running", "waiting_approval", "waiting_owner", "paused", "failed"],
+  cancel: ["planning", "running", "waiting_approval", "waiting_connection", "waiting_owner", "paused", "failed"],
 };
+
+/** Update only the provider this mission is waiting for, in its execution scope. */
+export async function saveMissionCredentials(userId: number, id: number, credentials: Record<string, string>) {
+  return db.transaction(async tx => {
+    const [mission] = await tx.select().from(ashMissionsTable)
+      .where(and(eq(ashMissionsTable.id, id), eq(ashMissionsTable.userId, userId))).for("update");
+    if (!mission) return { error: "Not found", status: 404 };
+    const wait = mission.steps.find(step => step.status === "pending")?.connectionWait;
+    if (mission.status !== "waiting_connection" || !wait || (wait.input.businessId ?? null) !== mission.businessId) {
+      return { error: "This mission is no longer waiting for a connection.", status: 409 };
+    }
+    const input = launchInput(wait.input);
+    const connector = canResumeLaunch(input) ? getConnector(input.connectorId, credentials) : undefined;
+    const keys = connector?.requiredCredentials;
+    if (!keys?.length || Object.keys(credentials).length !== keys.length || !keys.every(key => credentials[key])) {
+      return { error: "Provide all required credentials for the requested provider.", status: 400 };
+    }
+    const scope = await businessConnectorScope(userId, mission.businessId, tx);
+    if (!scope?.businessActive) return { error: "The business connection scope is no longer available.", status: 409 };
+    if (scope.workspaceId != null) {
+      const [workspace] = await tx.select({ id: clientWorkspacesTable.id }).from(clientWorkspacesTable)
+        .where(and(eq(clientWorkspacesTable.id, scope.workspaceId), eq(clientWorkspacesTable.agencyUserId, userId)));
+      if (!workspace) return { error: "The client workspace is no longer available.", status: 409 };
+    }
+    // Serialize saves from two missions attached to the same system or account.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('ash_mission_connection'), ${userId}::int)`);
+    const now = new Date();
+    for (const key of keys) {
+      const values = { encryptedValue: encrypt(credentials[key]!), status: "connected", connectedAt: now, lastSyncAt: null, expiresAt: null, updatedAt: now };
+      const updated = await tx.update(userCredentialsTable).set(values).where(and(eq(userCredentialsTable.userId, userId),
+        eq(userCredentialsTable.credentialKey, key),
+        scope.workspaceId == null ? isNull(userCredentialsTable.clientWorkspaceId) : eq(userCredentialsTable.clientWorkspaceId, scope.workspaceId),
+        scope.systemInstanceId == null ? isNull(userCredentialsTable.systemInstanceId) : eq(userCredentialsTable.systemInstanceId, scope.systemInstanceId),
+      )).returning({ id: userCredentialsTable.id });
+      if (!updated.length) await tx.insert(userCredentialsTable).values({ ...values, userId,
+        credentialKey: key, clientWorkspaceId: scope.workspaceId, systemInstanceId: scope.systemInstanceId });
+    }
+    await tx.update(ashMissionsTable).set({ updatedAt: now }).where(eq(ashMissionsTable.id, mission.id));
+    return { saved: true };
+  });
+}
+
+export async function verifyMissionConnection(userId: number, id: number): Promise<{ mission: AshMission } | { error: string; status: number }> {
+  const mission = await getMission(userId, id);
+  if (!mission) return { error: "Not found", status: 404 };
+  const index = mission.steps.findIndex(s => s.status === "pending");
+  const wait = mission.steps[index]?.connectionWait;
+  if (mission.status !== "waiting_connection" || !wait || (wait.input.businessId ?? null) !== mission.businessId) {
+    return { error: "This mission is no longer waiting for this connection.", status: 409 };
+  }
+  const verified = await verifyLaunchConnection(userId, launchInput(wait.input));
+  if (!verified.fingerprint) return { error: verified.error ?? "Connection verification failed.", status: 422 };
+  // The provider call is outside the transaction. A pause, cancellation or change
+  // in the pending action during the test invalidates the result.
+  const [row] = await db.update(ashMissionsTable).set({
+    status: "running", waitingFor: null, nextRunAt: new Date(), updatedAt: new Date(),
+    steps: mission.steps.map((step, i) => i === index ? { ...step, connectionWait: { ...wait, fingerprint: verified.fingerprint } } : step),
+    log: withLog(mission.log, logEntry("status", "Connection verified. The saved action is queued to resume.")),
+  }).where(and(eq(ashMissionsTable.id, id), eq(ashMissionsTable.userId, userId),
+    eq(ashMissionsTable.status, "waiting_connection"), eq(ashMissionsTable.updatedAt, mission.updatedAt),
+    mission.businessId === null ? sql`${ashMissionsTable.businessId} is null` : eq(ashMissionsTable.businessId, mission.businessId),
+  )).returning();
+  return row ? { mission: row } : { error: "The mission changed during the test. Refresh the mission.", status: 409 };
+}
 
 export async function ownerMissionAction(userId: number, id: number, action: OwnerMissionAction,
   note?: string, confirmRequestedAt?: string, completesStep = false):
@@ -134,7 +204,11 @@ export async function onApprovalResolved(approval: PendingApproval, approved: bo
       ? `Already done (owner approved, do not repeat): ${approval.title}`
       : `Owner rejected, do not retry: ${approval.title}`;
     const idx = m.steps.findIndex((s) => s.status === "pending");
-    const steps = idx < 0 ? m.steps : m.steps.map((s, i) => (i === idx ? { ...s, notes: [...(s.notes ?? []), note].slice(-20) } : s));
+    const proof = (approval.payload as Record<string, unknown> | null)?.connectionFingerprint;
+    const abandoned = !approved && typeof proof === "string" && m.steps[idx]?.connectionWait?.fingerprint === proof;
+    const steps = idx < 0 ? m.steps : m.steps.map((s, i) => i === idx ? {
+      ...s, notes: [...(s.notes ?? []), note].slice(-20), ...(abandoned ? { connectionWait: undefined } : {}),
+    } : s);
     // One step can queue several actions; keep waiting until all of them are decided.
     const [next] = await tx.select({ id: pendingApprovalsTable.id }).from(pendingApprovalsTable)
       .where(and(eq(pendingApprovalsTable.userId, approval.userId), eq(pendingApprovalsTable.status, "pending"),

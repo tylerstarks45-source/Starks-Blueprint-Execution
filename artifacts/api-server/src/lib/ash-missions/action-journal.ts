@@ -16,7 +16,7 @@ const uncertain = (key: string) => ({
   reconciliationRequired: true, actionKey: key,
 });
 
-function actionKey(tool: string, args: Record<string, unknown>): string {
+export function actionKey(tool: string, args: Record<string, unknown>): string {
   return createHash("sha256").update(JSON.stringify([tool, canonical(args)])).digest("hex");
 }
 
@@ -94,6 +94,14 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
       if (!m || !action) throw new Error("Mission action record disappeared");
       action.status = "succeeded";
       action.result = result;
+      if (tool === "launch" && value && typeof value === "object" && "launched" in value && value.launched === true) {
+        if ("assetId" in value && typeof value.assetId === "number") action.assetId = value.assetId;
+        if ("providerReceipt" in value && value.providerReceipt && typeof value.providerReceipt === "object" &&
+          "provider" in value.providerReceipt && typeof value.providerReceipt.provider === "string" &&
+          "id" in value.providerReceipt && typeof value.providerReceipt.id === "string") {
+          action.providerReceipt = { provider: value.providerReceipt.provider, id: value.providerReceipt.id };
+        }
+      }
       await tx.update(ashMissionsTable).set({ steps: m.steps, updatedAt: new Date() }).where(eq(ashMissionsTable.id, missionId));
     });
     return value;

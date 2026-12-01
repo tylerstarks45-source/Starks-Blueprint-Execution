@@ -331,6 +331,20 @@ The focused local run passed 37 income-mission, strategy-review and agent tests,
 
 External/provider acceptance, private Replit state, real cash/reserve enforcement, customer delivery, deployed worker persistence and native device execution remain unverified for Project Infinity. Missing provider accounts, deployment access, domain configuration, signing credentials and Unreal assets remain the owner/external dependencies listed above. The software work in phases 2–4 also remains open. Public launch readiness continues to require Phase 7 acceptance.
 
+## Project Genesis implementation
+
+The first upgrade extends the existing ASH capability registry, Missions, Connections Hub, launch adapters and Asset Vault.
+
+| Area | Status | Evidence or next requirement |
+| --- | --- | --- |
+| Action discovery | Implemented | Capabilities and ASH show registered connector actions using the selected business's credential scope. Configured credentials indicate availability for an attempt. |
+| Connection recovery | Implemented for WordPress page and post creation and Stripe checkout | Missions retain the exact pending request. The owner verifies the connection from Missions. The worker rechecks the business and credentials and applies current ASH Control. A credential change invalidates the verification and any approval tied to it. |
+| Execution evidence | Implemented for launch results with a provider object ID | The mission journal stores the provider reference and the Asset Vault ID. A checkout session is evidence of checkout creation. Payment and revenue verification still use the financial ledger. |
+| Connected-service reporting | Implemented for three read actions | ASH chat and Missions can read recent Shopify order counts, a Shopify product sample, and YouTube channel metadata through the business's active credentials. Capabilities shows these as background reads. Test both providers with business-scoped accounts before rollout. Shopify inventory synchronization remains manual. |
+| Client workspace credential routing | Implemented | A client business uses workspace credentials even without a linked system. If the business and its linked system specify different workspace scopes, the resolver rejects the connection instead of choosing an account. |
+| Sandbox acceptance | Pending | Run research, WordPress publishing, and Stripe checkout on the intended Replit candidate with provider test accounts. Verify delivery, settled financial reporting, and recovery. Then run the remaining Genesis business scenarios. |
+| Further Genesis development | Planned | Versioned capability contracts and isolated installation, typed business asset relationships, broader provisioning and recurring operations, resource metering, and interface expansion. |
+
 ## Historical implementation plan
 
 The earlier delivery phases below record the scope originally approved. Use the current phases and capability table above for sequencing and status.
@@ -356,7 +370,7 @@ Remaining:
 Done: service-worker deep links, duplicate index, `/analytics`, typecheck, stale test, honest health scores, versioned migrations + baseline tooling, tracked `scheduler_state`, idempotent tool/skill seeds, CI.
 
 Remaining:
-- **2a. Owner:** back up the Replit database, apply `manual-migrations/0001`, run `db:baseline`.
+- **2a. Owner:** back up the Replit database and follow the [versioned migration handoff](database-migrations.md), which includes the earlier manual health repair.
 - **2b.** Switch `scripts/post-merge.sh` to `db:migrate`. Depends on 2a. Effort <0.1.
 - **2c. Backup/restore drill.** Script `pg_dump` and restore into a scratch database, run migrate + smoke test against it, document RPO/RTO. Effort 0.2.
 - **2d. Blueprint seed.** Needs the owner to export production blueprints or confirm a canonical list. Effort 0.1 once data exists.

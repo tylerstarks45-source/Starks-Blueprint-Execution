@@ -7,6 +7,7 @@ import AuthLayout from '@/components/AuthLayout.jsx';
 import { Card, Badge, btn, btnPrimary, input, Modal, Spinner, ErrorBox } from '@/components/empire/ui.jsx';
 import { CAP_LABEL } from '@/components/empire/IncomeMission.jsx';
 import { controlApi } from '@/lib/empireApi.js';
+import { useBusiness } from '@/contexts/BusinessContext.jsx';
 
 const TONE = { ready: 'green', connect: 'amber', manual: 'violet', missing: 'rose' };
 const ORDER = ['connect', 'manual', 'missing', 'ready'];
@@ -106,19 +107,32 @@ function LaunchTools() {
 }
 
 export default function CapabilitiesPage() {
+  const { activeBusiness } = useBusiness();
+  const [accountScope, setAccountScope] = useState(false);
+  const businessId = accountScope ? null : activeBusiness?.id ?? null;
+  const [revision, setRevision] = useState(0);
+  const load = useCallback(() => setRevision(n => n + 1), []);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const load = useCallback(() => controlApi.capabilities().then(setData).catch((e) => setError(e.message)), []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    let current = true;
+    setData(null);
+    setError(null);
+    controlApi.capabilities(businessId)
+      .then(result => { if (current) setData({ ...result, businessId }); })
+      .catch(e => { if (current) setError(e.message); });
+    return () => { current = false; };
+  }, [businessId, revision]);
+  const scopedData = data?.businessId === businessId ? data : null;
 
   const dismiss = async (r) => {
     try { await controlApi.dismissCapabilityRequest(r.id); toast.success('Request dismissed'); load(); } catch (e) { toast.error(e.message); }
   };
   const term = query.trim().toLowerCase();
-  const caps = (data?.capabilities ?? [])
-    .filter(c => (!status || c.status === status) && [c.name, c.key, c.note, c.detail, c.example, ...c.providers.map(p => p.name)]
+  const caps = (scopedData?.capabilities ?? [])
+    .filter(c => (!status || c.status === status) && [c.name, c.key, c.note, c.detail, c.example, ...c.providers.map(p => p.name), ...(c.actions ?? []).flatMap(a => [a.id, a.label])]
       .some(value => value?.toLowerCase().includes(term)))
     .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
 
@@ -130,9 +144,15 @@ export default function CapabilitiesPage() {
           <h1 className="text-2xl font-bold text-white flex items-center gap-2"><Zap className="w-6 h-6 text-cyan-300" /> Capabilities</h1>
           <p className="text-sm text-white/50 mt-1">What ASH can do for you right now. Plans are checked against this before you approve them. Connect services in <Link to="/connections" className="text-cyan-300 hover:underline">Connections</Link>.</p>
         </div>
+        {activeBusiness && (
+          <select className={input} aria-label="Capability scope" value={accountScope ? 'account' : 'business'} onChange={e => setAccountScope(e.target.value === 'account')}>
+            <option value="business">{activeBusiness.name}</option>
+            <option value="account">Account connections</option>
+          </select>
+        )}
         {error && <ErrorBox>{error}</ErrorBox>}
-        {!data && !error && <Spinner className="w-5 h-5" />}
-        {data && (
+        {!scopedData && !error && <Spinner className="w-5 h-5" />}
+        {scopedData && (
           <>
             <Card title="ASH skills">
               <div className="mb-3 flex flex-wrap gap-2">
@@ -154,17 +174,22 @@ export default function CapabilitiesPage() {
                       {(EXECUTION[c.execution] || c.approvalMayApply) && (
                         <p className="text-[11px] text-white/45 mt-1">{[EXECUTION[c.execution], c.approvalMayApply && 'Approval may apply'].filter(Boolean).join(' · ')}</p>
                       )}
-                      {c.providers.length > 0 && <p className="text-[11px] text-white/45 mt-1">{c.providers.map((p) => `${p.name}${p.connected ? ' (connected)' : ''}`).join(' · ')}</p>}
+                      {c.providers.length > 0 && <p className="text-[11px] text-white/45 mt-1">{c.providers.map((p) => `${p.name}${p.connected ? ' (configured)' : ''}`).join(' · ')}</p>}
+                      {(c.actions ?? []).length > 0 && (
+                        <ul className="mt-2 space-y-1 text-xs text-white/60">
+                          {c.actions.map(a => <li key={a.id}>{a.label} · {a.connection === 'configured' ? 'Configured' : 'Connect provider'}</li>)}
+                        </ul>
+                      )}
                       {c.example && <blockquote className="mt-2 text-xs text-cyan-200">“{c.example}”</blockquote>}
                     </li>
                   ))}
                 </ul>
               )}
             </Card>
-            <Card title={`Requests (${data.requests.length})`}>
-              {data.requests.length === 0 ? <p className="text-sm text-white/50">Nothing is waiting. When a plan or mission needs something ASH can't do yet, it shows up here.</p> : (
+            <Card title={`Requests (${scopedData.requests.length})`}>
+              {scopedData.requests.length === 0 ? <p className="text-sm text-white/50">Nothing is waiting. When a plan or mission needs something ASH can't do yet, it shows up here.</p> : (
                 <ul className="divide-y divide-white/5">
-                  {data.requests.map((r) => (
+                  {scopedData.requests.map((r) => (
                     <li key={r.id} className="py-2 flex items-start justify-between gap-3 text-sm">
                       <div>
                         <div className="flex items-center gap-2"><Badge tone={TONE[r.kind]}>{CAP_LABEL[r.kind]}</Badge><span className="text-white">{r.name}</span></div>

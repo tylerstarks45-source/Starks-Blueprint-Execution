@@ -69,7 +69,10 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
   const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
-  const run = () => fingerprint ? runLaunchAction(approval.userId, launchInput(checked.args), fingerprint) : tool.run!(approval.userId, checked.args);
+  // Legacy custom-integration approvals may predate the business argument.
+  const runArgs = tool.name === "run_integration_action" && approval.businessId != null
+    ? { ...checked.args, businessId: approval.businessId } : checked.args;
+  const run = () => fingerprint ? runLaunchAction(approval.userId, launchInput(checked.args), fingerprint) : tool.run!(approval.userId, runArgs);
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0

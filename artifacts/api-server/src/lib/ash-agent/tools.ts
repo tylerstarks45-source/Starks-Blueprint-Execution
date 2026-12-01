@@ -302,9 +302,10 @@ const SPECS: ToolSpec[] = [
   {
     name: "run_integration_action",
     description: "Run a declared action on one of the owner's approved custom integrations. Params fill {path} placeholders and declared query params; put a JSON request body under params.body.",
-    parameters: obj({ integration: str("Integration key"), action: str("Action name"), params: { type: "object", additionalProperties: true } }, ["integration", "action"]),
+    parameters: obj({ integration: str("Integration key"), action: str("Action name"), params: { type: "object", additionalProperties: true }, businessId: int("Business this belongs to") }, ["integration", "action"]),
     kind: "server",
-    run: async (userId, a) => runIntegrationAction(userId, String(a["integration"]), String(a["action"]), (a["params"] ?? {}) as Record<string, unknown>),
+    run: async (userId, a) => runIntegrationAction(userId, String(a["integration"]), String(a["action"]),
+      (a["params"] ?? {}) as Record<string, unknown>, typeof a["businessId"] === "number" ? a["businessId"] : null),
   },
   {
     name: "read_connected_service",

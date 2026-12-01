@@ -6,7 +6,7 @@ import { isIP } from "node:net";
 import { z } from "zod";
 import { and, asc, eq } from "drizzle-orm";
 import { db, customIntegrationsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
-import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { businessConnectorScope, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
 import { slugifyKey } from "../empire/business-types";
@@ -164,7 +164,12 @@ export async function deleteIntegration(userId: number, id: number) {
 }
 
 /** Runs an action on an approved integration (ASH tool and approvals). */
-export async function runIntegrationAction(userId: number, key: string, actionName: string, params: Record<string, unknown>) {
+export async function runIntegrationAction(userId: number, key: string, actionName: string, params: Record<string, unknown>, businessId: number | null = null) {
+  if (businessId != null) {
+    const scope = await businessConnectorScope(userId, businessId);
+    if (!scope?.businessActive) return { actionAttempted: false, error: "The business is unavailable." };
+    if (scope.workspaceId != null) return { actionAttempted: false, error: "Account custom integrations are unavailable in client workspaces." };
+  }
   const integ = await getIntegration(userId, slugifyKey(key));
   if (!integ) return { actionAttempted: false, error: `No custom integration "${key}"` };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };

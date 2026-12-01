@@ -43,6 +43,8 @@ export const controlApi = {
   clearBusiness: (id) => call('DELETE', `/api/ash-control/businesses/${id}`),
   missions: () => call('GET', '/api/missions'),
   mission: (id) => call('GET', `/api/missions/${id}`),
+  systemConnections: () => call('GET', '/api/user-credentials/summary?scope=system'),
+  disconnectSystemConnection: (id) => call('PATCH', `/api/user-credentials/${id}`, { status: 'disconnected' }),
   createMission: (body) => call('POST', '/api/missions', body),
   missionAction: (id, action, data) => call('POST', `/api/missions/${id}/${action}`, data ?? {}),
   resolveMissionAction: (id, key, resolution, note) => call('POST', `/api/missions/${id}/actions/${key}/resolve`, { resolution, note }),

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import AuthLayout from '@/components/AuthLayout.jsx';
@@ -762,6 +762,67 @@ function MissionConnection({ missionId }) {
   );
 }
 
+function SystemConnections() {
+  const { hash } = useLocation();
+  const sectionRef = useRef(null);
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [disconnecting, setDisconnecting] = useState(null);
+  useEffect(() => {
+    if (hash === '#system-connections') sectionRef.current?.scrollIntoView();
+  }, [hash]);
+
+  useEffect(() => {
+    let current = true;
+    controlApi.systemConnections().then(result => { if (current) setRows(result); })
+      .catch(err => { if (current) setError(err.message); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
+  }, []);
+
+  const disconnect = async row => {
+    setDisconnecting(row.id);
+    try {
+      await controlApi.disconnectSystemConnection(row.id);
+      setRows(previous => previous.map(connection => connection.id === row.id ? { ...connection, status: 'disconnected' } : connection));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setDisconnecting(null);
+    }
+  };
+
+  return (
+    <section ref={sectionRef} id="system-connections" className="rounded-xl border border-white/10 bg-black/80 p-4 space-y-3 scroll-mt-24">
+      <h2 className="text-sm font-semibold text-white">System connections</h2>
+      <p className="text-xs text-gray-400">Disconnecting here stops ASH from using the provider for that system. This can affect other missions using the same system.</p>
+      {loading && <p role="status" className="text-xs text-gray-400">Loading system connections…</p>}
+      {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
+      {!loading && !error && !rows.length && <p className="text-xs text-gray-400">No system connections saved.</p>}
+      {rows.length > 0 && (
+        <ul className="space-y-2">
+          {rows.map(row => {
+            const provider = CATALOG.find(integration => integration.key === row.credentialKey)?.name ?? row.credentialKey;
+            return (
+              <li key={row.id} className="flex flex-wrap items-center gap-2 text-xs text-gray-200">
+                <span className="mr-auto">{row.systemName} · {provider}</span>
+                <span>{STATUS_CONFIG[row.status]?.label ?? row.status}</span>
+                {row.status !== 'disconnected' && (
+                  <button type="button" className="px-3 py-2 rounded-xl bg-red-500/10 text-red-300 disabled:opacity-50"
+                    disabled={disconnecting !== null} onClick={() => disconnect(row)} aria-label={`Disconnect ${provider} for ${row.systemName}`}>
+                    {disconnecting === row.id ? 'Disconnecting…' : 'Disconnect'}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export default function ConnectionsHubPage() {
   const [searchParams] = useSearchParams();
   const missionId = searchParams.get('mission');
@@ -958,6 +1019,8 @@ function AccountConnectionsHub() {
             <span className="text-base leading-none">+</span> Custom Integration
           </button>
         </div>
+
+        <SystemConnections />
 
         {/* ── HEALTH DASHBOARD ── */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

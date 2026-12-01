@@ -37,6 +37,9 @@ function MissionCard({ m, businessName, onAction, onResolve, onChanged, busy }) 
           <button type="button" className={btn} disabled={busy} onClick={() => onAction(m, 'test-connection')}>Verify connection and resume</button>
         </div>
       )}
+      {m.businessId != null && m.status !== 'waiting_connection' && (
+        <Link to="/connections#system-connections" className="text-xs text-sky-300 underline">Manage system connections</Link>
+      )}
       {unfinishedActions.length > 0 && ['waiting_owner', 'paused', 'failed'].includes(m.status) && (
         <div className="space-y-2 text-xs text-amber-100">
           <p>Check the destination service for each action before choosing its outcome.</p>

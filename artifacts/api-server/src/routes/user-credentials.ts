@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { encrypt, decrypt, isEncrypted } from "../lib/crypto";
-import { eq, and, inArray, isNull } from "drizzle-orm";
+import { eq, and, desc, inArray, isNull, sql } from "drizzle-orm";
 import {
   db,
   userCredentialsTable,
@@ -64,6 +64,28 @@ router.get("/user-credentials/summary", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
+  if (req.query.scope === "system") {
+    // Show the primary credential that controls each recoverable launch
+    // connection. Disconnecting it via PATCH keeps shared keys from taking over.
+    const rows = await db.selectDistinctOn([systemInstancesTable.id, userCredentialsTable.credentialKey], {
+      id: userCredentialsTable.id,
+      systemId: systemInstancesTable.id,
+      systemName: systemInstancesTable.name,
+      credentialKey: userCredentialsTable.credentialKey,
+      status: userCredentialsTable.status,
+    }).from(userCredentialsTable)
+      .innerJoin(systemInstancesTable, and(
+        eq(systemInstancesTable.id, userCredentialsTable.systemInstanceId),
+        eq(systemInstancesTable.userId, userId),
+        sql`${systemInstancesTable.clientWorkspaceId} is not distinct from ${userCredentialsTable.clientWorkspaceId}`,
+      ))
+      .where(and(eq(userCredentialsTable.userId, userId),
+        inArray(userCredentialsTable.credentialKey, ["STRIPE_SECRET_KEY", "WORDPRESS_APP_PASSWORD"])))
+      .orderBy(systemInstancesTable.id, userCredentialsTable.credentialKey, desc(userCredentialsTable.id));
+    res.json(rows);
+    return;
+  }
+
   const rows = await db
     .select({
       id: userCredentialsTable.id,
@@ -79,8 +101,7 @@ router.get("/user-credentials/summary", async (req, res): Promise<void> => {
       updatedAt: userCredentialsTable.updatedAt,
     })
     .from(userCredentialsTable)
-    // Connections Hub manages shared, user-level credentials only. Instance-scoped
-    // build credentials (systemInstanceId set) belong to a specific system, not the Hub.
+    // Account catalog statistics describe shared credentials only.
     .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId)))
     .orderBy(userCredentialsTable.credentialKey);
 

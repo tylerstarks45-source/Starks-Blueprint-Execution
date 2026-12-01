@@ -14,6 +14,7 @@ import { readConnectedService } from "../lib/connector-actions";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
 import { transport } from "../lib/connectors/public-https";
 import { actionKey } from "../lib/ash-missions/action-journal";
+import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 
 let ownerId: number;
 let otherId: number;
@@ -163,4 +164,19 @@ it("keeps legacy integration retry keys and refuses to queue a client-workspace 
   expect(blocked.approvalId).toBeNull();
   expect(blocked.steps[0]?.status).toBe("pending");
   expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("never promotes a deleted workspace's credentials to the owner account", async () => {
+  const [workspace] = await db.insert(clientWorkspacesTable).values({
+    agencyUserId: ownerId, name: "Departing client", portalToken: `departing-${ownerId}`,
+  }).returning();
+  const key = "STRIPE_SECRET_KEY";
+  await db.insert(userCredentialsTable).values([
+    { userId: ownerId, credentialKey: key, encryptedValue: encrypt("test_account"), status: "connected" },
+    { userId: ownerId, credentialKey: key, encryptedValue: encrypt("test_client"), status: "connected", clientWorkspaceId: workspace!.id },
+  ]);
+  const url = `/api/clients/${workspace!.id}`;
+  expect((await request(app).delete(url).set(auth(otherId))).status).toBe(403);
+  expect((await request(app).delete(url).set(auth(ownerId))).status).toBe(204);
+  expect(await loadConnectorCredentials((await connectorScope(ownerId, null))!, [key])).toEqual({ [key]: "test_account" });
 });

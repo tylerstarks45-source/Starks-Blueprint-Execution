@@ -38,7 +38,7 @@ export interface PublicResponse {
 function decodeResponseBody(body: Buffer, headers: IncomingHttpHeaders, maxBytes: number) {
   const rawEncoding = Object.entries(headers).find(([name]) => name.toLowerCase() === "content-encoding")?.[1];
   const encoding = (Array.isArray(rawEncoding) ? rawEncoding.join(",") : rawEncoding ?? "").trim().toLowerCase();
-  if (!encoding || encoding === "identity") return { body, headers };
+  if (!encoding || encoding === "identity" || body.length === 0) return { body, headers };
 
   let decoded: Buffer;
   try {

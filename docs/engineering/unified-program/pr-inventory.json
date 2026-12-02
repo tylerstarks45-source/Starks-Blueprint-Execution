@@ -1,0 +1,142 @@
+[
+  {
+    "number": 33,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/33",
+    "state": "open",
+    "branches": "devin/1794590556-review-followups → main",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "2058c95749337dfa1a54604cff241d62ccc8adea",
+    "base_sha": "9ac901be8104163e56d4b271fdb2d80151fb6c23",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 34,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/34",
+    "state": "open",
+    "branches": "devin/1794990984-income-missions → devin/1794590556-review-followups",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "7136c6c3a60b6dbc307105dc190e2b78514e8ba2",
+    "base_sha": "2058c95749337dfa1a54604cff241d62ccc8adea",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 35,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/35",
+    "state": "open",
+    "branches": "devin/1794993260-capability-discovery → devin/1794990984-income-missions",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "9854bf888c183ad3a657c6341556b5ba48a0effc",
+    "base_sha": "7136c6c3a60b6dbc307105dc190e2b78514e8ba2",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 36,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/36",
+    "state": "open",
+    "branches": "devin/1794994352-custom-integrations → devin/1794993260-capability-discovery",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "2a34fd7b8df1ad8a476d0b30cb0ea5f6abe4d16b",
+    "base_sha": "9854bf888c183ad3a657c6341556b5ba48a0effc",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 37,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/37",
+    "state": "open",
+    "branches": "devin/1794995500-venture-factory → devin/1794994352-custom-integrations",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "dbc768bd969d2962cdd9282d864f0e7a71f26a79",
+    "base_sha": "2a34fd7b8df1ad8a476d0b30cb0ea5f6abe4d16b",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 38,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/38",
+    "state": "open",
+    "branches": "devin/1794996425-launch-tools → devin/1794995500-venture-factory",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "b6c922a8fb310533219ed2046673b5121df8b13b",
+    "base_sha": "dbc768bd969d2962cdd9282d864f0e7a71f26a79",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 39,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/39",
+    "state": "open",
+    "branches": "devin/1795520040-strategy-reviews → devin/1794996425-launch-tools",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "664fcb3f07303e12425e2d51b12ea5ff93131afe",
+    "base_sha": "b6c922a8fb310533219ed2046673b5121df8b13b",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 40,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/40",
+    "state": "open",
+    "branches": "devin/1795539168-ash-realtime → devin/1795520040-strategy-reviews",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "97f3b544b6f68fd5c2d3b26f407d2bac648fc978",
+    "base_sha": "664fcb3f07303e12425e2d51b12ea5ff93131afe",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 41,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/41",
+    "state": "open",
+    "branches": "devin/1795554907-ash-shared-conversation → devin/1795539168-ash-realtime",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "2e54520a7baf0fb1c340710d4ac1e3f324ba27c5",
+    "base_sha": "97f3b544b6f68fd5c2d3b26f407d2bac648fc978",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 42,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/42",
+    "state": "open",
+    "branches": "devin/1795679997-ash-release-roadmap → devin/1795554907-ash-shared-conversation",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "0890215f35d9d73660304bc3636855e4f8a5f32b",
+    "base_sha": "2e54520a7baf0fb1c340710d4ac1e3f324ba27c5",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 43,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/43",
+    "state": "open",
+    "branches": "devin/1795894000-ash-completion → devin/1795679997-ash-release-roadmap",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "526a7ee9f999cbc808a7042c3d0777fc53483d92",
+    "base_sha": "0890215f35d9d73660304bc3636855e4f8a5f32b",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 44,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/44",
+    "state": "open",
+    "branches": "devin/1796056615-stripe-ledger-reconciliation → devin/1795894000-ash-completion",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "63c2f0702de3090c98d30c88b59ac947ffc50ad6",
+    "base_sha": "526a7ee9f999cbc808a7042c3d0777fc53483d92",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 45,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/45",
+    "state": "open",
+    "branches": "devin/1796100531-project-infinity-goals → devin/1796056615-stripe-ledger-reconciliation",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "e4b7a0e9236de1a15d88e84592b6bbe7b20c8395",
+    "base_sha": "63c2f0702de3090c98d30c88b59ac947ffc50ad6",
+    "included_in_working_candidate": true
+  },
+  {
+    "number": 46,
+    "url": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/46",
+    "state": "open",
+    "branches": "devin/1796106828-genesis-capability-missions → devin/1796100531-project-infinity-goals",
+    "mergeStatus": "Mergeable (no conflicts)",
+    "head_sha": "4872910b3c4ef9397a769448dfb35bd78a2cb6de",
+    "base_sha": "e4b7a0e9236de1a15d88e84592b6bbe7b20c8395",
+    "included_in_working_candidate": true
+  }
+]

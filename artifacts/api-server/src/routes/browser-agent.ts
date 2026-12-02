@@ -1,8 +1,10 @@
 import { Router, type IRouter } from "express";
 import { requireAuthActive } from "../lib/auth";
-import { runBrowserAgent } from "../lib/browser/agent";
+import { redactSecrets, runBrowserAgent } from "../lib/browser/agent";
 import { complete } from "../lib/openrouter";
 import { logEvent } from "../lib/log-event";
+import { decide } from "../lib/ash-control/policy";
+import { ownedBusinessIds } from "../lib/empire/assets";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -10,6 +12,7 @@ const router: IRouter = Router();
 const RunSchema = z.object({
   task: z.string().min(1).max(500),
   startUrl: z.string().url(),
+  businessId: z.number().int().positive().optional(),
 });
 
 router.post("/browser-agent/run", async (req, res): Promise<void> => {
@@ -22,7 +25,17 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
     return;
   }
 
-  const { task, startUrl } = parsed.data;
+  const { task, startUrl, businessId } = parsed.data;
+  if (businessId !== undefined && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
+  const control = await decide({ userId, businessId: businessId ?? null, kind: "publish", interactive: true, clientTool: true });
+  if (control.decision !== "allow") {
+    res.status(403).json({ error: "ASH Control does not allow this", reason: control.reason });
+    return;
+  }
+  const startHost = new URL(startUrl).host;
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
@@ -46,8 +59,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
     severity: "info",
     component: "browser-agent",
     action: "run",
-    message: `Browser agent started: "${task.slice(0, 120)}" at ${startUrl}`,
-    metadata: { startUrl },
+    message: `Browser agent started at ${startHost}`,
+    metadata: { startHost, taskLength: task.length },
   });
 
   try {
@@ -61,8 +74,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
           severity: "error",
           component: "browser-agent",
           action: "error",
-          message: event.message ?? "Browser agent error",
-          metadata: { startUrl },
+          message: `Browser agent error at ${startHost}`,
+          metadata: { startHost },
         });
       }
       if (event.type === "done" || event.type === "error") {
@@ -73,8 +86,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
             severity: "info",
             component: "browser-agent",
             action: "done",
-            message: `Browser agent finished: ${(event.result ?? "completed").slice(0, 200)}`,
-            metadata: { startUrl },
+            message: "Browser agent finished",
+            metadata: { startHost },
           });
         }
         break;
@@ -89,8 +102,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
       severity: "error",
       component: "browser-agent",
       action: "error",
-      message: msg,
-      metadata: { startUrl },
+      message: `Browser agent error at ${startHost}`,
+      metadata: { startHost },
     });
   } finally {
     clearInterval(keepAlive);
@@ -110,6 +123,7 @@ const CredentialFetchSchema = z.object({
   platformUrl: z.string().url(),
   loginEmail: z.string().min(1).max(300),
   loginPassword: z.string().min(1).max(300),
+  businessId: z.number().int().positive().optional(),
 });
 
 router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> => {
@@ -122,16 +136,27 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
     return;
   }
 
-  const { toolName, credentialLabel, platformUrl, loginEmail, loginPassword } = parsed.data;
+  const { toolName, credentialLabel, platformUrl, loginEmail, loginPassword, businessId } = parsed.data;
+  if (businessId !== undefined && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
+  const control = await decide({ userId, businessId: businessId ?? null, kind: "connect_service", interactive: true, clientTool: true });
+  if (control.decision !== "allow") {
+    res.status(403).json({ error: "ASH Control does not allow this", reason: control.reason });
+    return;
+  }
+  const platformHost = new URL(platformUrl).host;
 
   const task =
     `CREDENTIAL EXTRACTION TASK — ${toolName} / ${credentialLabel}\n\n` +
     `Your ONLY goal is to retrieve the exact value of the "${credentialLabel}" from ${toolName}.\n\n` +
     `STEP-BY-STEP PLAN:\n` +
     `1. Navigate to ${platformUrl}\n` +
-    `2. Log in:\n` +
-    `   - Email / username: ${loginEmail}\n` +
-    `   - Password: ${loginPassword}\n` +
+    `2. Log in by typing these exact placeholders when prompted:\n` +
+    `   - Email / username: {{LOGIN_EMAIL}}\n` +
+    `   - Password: {{LOGIN_PASSWORD}}\n` +
+    `   The browser fills these with saved login details only on ${platformHost}; never type them on another site.\n` +
     `3. After logging in, look for navigation items or menu entries such as:\n` +
     `   "API", "API Keys", "Developer", "Keys", "Access Tokens", "Credentials", "Security", "Settings"\n` +
     `4. Click into the API / developer section\n` +
@@ -166,14 +191,16 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
     severity: "info",
     component: "credential-fetch",
     action: "start",
-    message: `Credential fetch started: ${toolName} / ${credentialLabel} at ${platformUrl}`,
-    metadata: { toolName, platformUrl },
+    message: `Credential fetch started: ${toolName} / ${credentialLabel} at ${platformHost}`,
+    metadata: { toolName, platformHost },
   });
 
   let doneResult = "";
 
   try {
-    for await (const event of runBrowserAgent(task, platformUrl, userId, cancelled.signal)) {
+    for await (const event of runBrowserAgent(task, platformUrl, userId, cancelled.signal, {
+      secrets: { "{{LOGIN_EMAIL}}": loginEmail, "{{LOGIN_PASSWORD}}": loginPassword },
+    })) {
       if (cancelled.signal.aborted) break;
       send(event);
       if (event.type === "done") doneResult = event.result ?? "";
@@ -185,7 +212,7 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
       const directMatch = doneResult.match(/CREDENTIAL_FOUND:\s*([^\n\r]+)/);
       if (directMatch?.[1]?.trim()) {
         send({ type: "credential_extracted", value: directMatch[1].trim() });
-        void logEvent({ userId, category: "browser", severity: "info", component: "credential-fetch", action: "extracted", message: `Credential extracted for ${toolName} (direct match)`, metadata: { toolName } });
+        void logEvent({ userId, category: "browser", severity: "info", component: "credential-fetch", action: "extracted", message: `Credential extracted for ${toolName}`, metadata: { toolName, platformHost } });
       } else {
         // 2nd pass — AI extraction from the full result text
         try {
@@ -203,7 +230,7 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
           const extracted = extractResult.content.trim().replace(/^["']|["']$/g, "");
           if (extracted && extracted !== "NOT_FOUND" && extracted.length > 3) {
             send({ type: "credential_extracted", value: extracted });
-            void logEvent({ userId, category: "browser", severity: "info", component: "credential-fetch", action: "extracted", message: `Credential extracted for ${toolName} (AI parse)`, metadata: { toolName } });
+            void logEvent({ userId, category: "browser", severity: "info", component: "credential-fetch", action: "extracted", message: `Credential extracted for ${toolName}`, metadata: { toolName, platformHost } });
           } else {
             send({
               type: "credential_not_found",
@@ -220,8 +247,8 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
     }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : "Credential fetch failed";
-    send({ type: "error", message: msg });
-    void logEvent({ userId, category: "browser", severity: "error", component: "credential-fetch", action: "error", message: msg, metadata: { toolName } });
+    send({ type: "error", message: redactSecrets(msg, { "{{LOGIN_EMAIL}}": loginEmail, "{{LOGIN_PASSWORD}}": loginPassword }) });
+    void logEvent({ userId, category: "browser", severity: "error", component: "credential-fetch", action: "error", message: "Credential fetch failed", metadata: { toolName, platformHost } });
   } finally {
     clearInterval(keepAlive);
     send({ type: "end" });

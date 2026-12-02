@@ -201,7 +201,7 @@ export async function getPageData(page: Page, originalUrl: string): Promise<Page
               name: name,
               type: el.type || "text",
               placeholder: el.placeholder || undefined,
-              value: el.value || undefined,
+              value: el.type === "password" ? "" : (el.value || undefined),
               label: labelEl ? labelEl.textContent.trim() : undefined
             });
           });

@@ -45,6 +45,7 @@ onlyBuiltDependencies:
 
 overrides:
   postcss: ^8.5.23
+  qs: ^6.17.1
   vite: ^7.3.6
   '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
   '@expo/ngrok-bin>@expo/ngrok-bin-darwin-arm64': '-'

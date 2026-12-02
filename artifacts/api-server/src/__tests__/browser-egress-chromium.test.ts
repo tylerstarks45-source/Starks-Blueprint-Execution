@@ -34,6 +34,19 @@ const server = http.createServer((req, res) => {
     <script>fetch("http://127.0.0.1:${port}/secret").then(() => document.title = "leaked", () => document.title = "blocked")</script>`);
 });
 
+async function closedPort(): Promise<number> {
+  const listener = http.createServer();
+  await new Promise<void>((resolve, reject) => {
+    listener.once("error", reject);
+    listener.listen(0, "127.0.0.1", resolve);
+  });
+  const closedPort = (listener.address() as AddressInfo).port;
+  await new Promise<void>((resolve, reject) => {
+    listener.close((error) => error ? reject(error) : resolve());
+  });
+  return closedPort;
+}
+
 describe.skipIf(!existsSync(executable))("Chromium egress policy", () => {
   beforeAll(async () => {
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -67,4 +80,13 @@ describe.skipIf(!existsSync(executable))("Chromium egress policy", () => {
     const result = await fetchPage("http://169.254.169.254/latest/meta-data");
     expect(result.error).toContain("public web addresses");
   });
+
+  it("reports navigation status and upstream connection failures", async () => {
+    const loaded = await fetchPage(`http://fixture.test:${port}/`);
+    expect(loaded.statusCode).toBe(200);
+    expect(loaded.error).toBeUndefined();
+
+    const failed = await fetchPage(`http://fixture.test:${await closedPort()}/`);
+    expect(failed.error).toBeDefined();
+  }, 30_000);
 });

@@ -262,11 +262,11 @@ export async function fetchPage(url: string): Promise<PageData> {
     assertPublicNavigation(url);
     context = await createBrowserContext();
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
+    const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
     // Give JS-heavy SPAs time to render (Gmail, Google, etc.)
     await page.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    return await getPageData(page, url);
+    return { ...(await getPageData(page, url)), statusCode: response?.status() ?? 0 };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
     return { url, finalUrl: url, title: "Error", text: "", html: "", links: [], forms: [], inputs: [], statusCode: 0, error: message };

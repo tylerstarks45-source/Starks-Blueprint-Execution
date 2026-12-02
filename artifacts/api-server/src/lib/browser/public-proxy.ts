@@ -68,10 +68,7 @@ export async function createPublicBrowserProxy() {
       response.pipe(res);
     });
     upstream.on("socket", trackSocket);
-    upstream.on("error", () => {
-      if (!res.headersSent) res.writeHead(502).end("Public destination unavailable");
-      else res.destroy();
-    });
+    upstream.on("error", () => res.destroy());
     req.on("aborted", () => upstream.destroy());
     req.on("error", () => upstream.destroy());
     res.on("close", () => upstream.destroy());

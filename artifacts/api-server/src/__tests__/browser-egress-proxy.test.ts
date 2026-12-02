@@ -52,6 +52,19 @@ function connect(target: string, headers: Record<string, string>): Promise<numbe
   });
 }
 
+async function closedPort(): Promise<number> {
+  const listener = http.createServer();
+  await new Promise<void>((resolve, reject) => {
+    listener.once("error", reject);
+    listener.listen(0, "127.0.0.1", resolve);
+  });
+  const port = (listener.address() as AddressInfo).port;
+  await new Promise<void>((resolve, reject) => {
+    listener.close((error) => error ? reject(error) : resolve());
+  });
+  return port;
+}
+
 beforeAll(async () => {
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
   upstreamPort = (upstream.address() as AddressInfo).port;
@@ -78,6 +91,11 @@ describe("browser egress proxy", () => {
     const res = await viaProxy(`http://fixture.test:${upstreamPort}/page?q=1`, { "proxy-authorization": auth });
     expect(res).toEqual({ status: 200, body: "public page" });
     expect(seen).toEqual([{ url: "/page?q=1", host: `fixture.test:${upstreamPort}`, proxyAuth: undefined }]);
+  });
+
+  it("destroys the client response when a public HTTP upstream is unavailable", async () => {
+    const port = await closedPort();
+    await expect(viaProxy(`http://fixture.test:${port}/`, { "proxy-authorization": auth })).rejects.toThrow();
   });
 
   it("rejects private destinations for HTTP and CONNECT before contacting them", async () => {

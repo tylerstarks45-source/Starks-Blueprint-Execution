@@ -3,7 +3,7 @@
  * Uses system Chromium via PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH env var.
  */
 import { complete } from "../openrouter";
-import { createBrowserContext, getPageData, isPageClosedError } from "./crawler";
+import { assertPublicNavigation, createBrowserContext, getPageData, isPageClosedError } from "./crawler";
 import type { BrowserContext, Page } from "playwright";
 
 export type BrowserEventType =
@@ -177,6 +177,7 @@ async function executeAction(
   try {
     switch (decision.action) {
       case "navigate": {
+        assertPublicNavigation(decision.url ?? "");
         await page.goto(decision.url!, { waitUntil: "domcontentloaded", timeout: 25000 });
         const activePage = await settleNavigation(context, page);
         return { ok: true, description: `Navigated to ${decision.url}`, page: activePage };
@@ -226,7 +227,7 @@ async function executeAction(
           return { ok: false, description: `Could not type into ${sel}`, error: err instanceof Error ? err.message : String(err), page };
         }
         await sleep(400);
-        return { ok: true, description: `Typed into ${sel}: "${decision.value}"`, page };
+        return { ok: true, description: `Typed ${(decision.value ?? "").length} characters into ${sel}`, page };
       }
 
       case "type_label": {
@@ -239,7 +240,7 @@ async function executeAction(
           return { ok: false, description: `Could not type into label "${label}"`, error: err instanceof Error ? err.message : String(err), page };
         }
         await sleep(400);
-        return { ok: true, description: `Typed "${decision.value}" into field labeled "${label}"`, page };
+        return { ok: true, description: `Typed ${(decision.value ?? "").length} characters into field labeled "${label}"`, page };
       }
 
       case "key": {
@@ -311,13 +312,15 @@ async function executeAction(
 export async function* runBrowserAgent(
   task: string,
   startUrl: string,
-  userId: number
+  userId: number,
+  signal?: AbortSignal,
 ): AsyncGenerator<BrowserEvent> {
   const steps: string[] = [];
   let context: BrowserContext | null = null;
   let page: Page | null = null;
 
   try {
+    assertPublicNavigation(startUrl);
     yield { type: "thinking", description: "Starting Chromium browser…" };
 
     context = await createBrowserContext();
@@ -334,6 +337,7 @@ export async function* runBrowserAgent(
     page = await settleNavigation(context, page);
 
     for (let step = 0; step < MAX_STEPS; step++) {
+      if (signal?.aborted) return;
       const activePage: Page = context.pages().at(-1) ?? page!;
       page = activePage;
 
@@ -446,6 +450,7 @@ export async function* runBrowserAgent(
         return;
       }
 
+      if (signal?.aborted) return;
       const actionResult = await executeAction(context, page!, decision as Parameters<typeof executeAction>[2]);
       page = actionResult.page;
 

@@ -4,6 +4,8 @@
  * no separate `npx playwright install` download needed.
  */
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { isBlockedUrl } from "../connectors/ssrf-guard";
+import { createPublicBrowserProxy } from "./public-proxy";
 
 export interface InputField {
   tag: string;
@@ -61,6 +63,9 @@ async function getBrowser(): Promise<Browser> {
       "--disable-infobars",
       "--excludeSwitches=enable-automation",
       "--window-size=1280,800",
+      // All page traffic must use the context proxy, which checks the connected address.
+      "--disable-quic",
+      "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
     ],
   });
   _browser.on("disconnected", () => { _browser = null; });
@@ -80,9 +85,20 @@ const STEALTH_INIT_SCRIPT = `
       : origQuery(p);
 `;
 
+const LOCAL_SCHEMES = new Set(["about:", "data:", "blob:"]);
+
+/** Throws when a page navigation target is not a public http(s) URL. */
+export function assertPublicNavigation(url: string): void {
+  if (isBlockedUrl(url)) throw new Error("Browser navigation is limited to public web addresses");
+}
+
 export async function createBrowserContext(): Promise<BrowserContext> {
   const browser = await getBrowser();
-  const ctx = await browser.newContext({
+  const proxy = await createPublicBrowserProxy();
+  let ctx: BrowserContext;
+  try {
+    ctx = await browser.newContext({
+      proxy: proxy.settings,
     userAgent:
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     viewport: { width: 1280, height: 800 },
@@ -90,10 +106,32 @@ export async function createBrowserContext(): Promise<BrowserContext> {
     extraHTTPHeaders: {
       "Accept-Language": "en-US,en;q=0.9",
     },
-  });
-  // Remove navigator.webdriver on every new page before any scripts run
-  await ctx.addInitScript(STEALTH_INIT_SCRIPT);
+    });
+  } catch (err) {
+    await proxy.close();
+    throw err;
+  }
+  ctx.on("close", () => { void proxy.close(); });
+  try {
+    await ctx.route("**/*", (route) => {
+      const url = route.request().url();
+      const scheme = url.slice(0, url.indexOf(":") + 1).toLowerCase();
+      if (!LOCAL_SCHEMES.has(scheme) && isBlockedUrl(url)) return route.abort("blockedbyclient");
+      return route.continue();
+    });
+    // Remove navigator.webdriver on every new page before any scripts run
+    await ctx.addInitScript(STEALTH_INIT_SCRIPT);
+  } catch (err) {
+    await ctx.close().catch(() => undefined);
+    throw err;
+  }
   return ctx;
+}
+
+export async function closeBrowser(): Promise<void> {
+  const browser = _browser;
+  _browser = null;
+  await browser?.close().catch(() => undefined);
 }
 
 export function isPageClosedError(err: unknown): boolean {
@@ -221,6 +259,7 @@ export async function getPageData(page: Page, originalUrl: string): Promise<Page
 export async function fetchPage(url: string): Promise<PageData> {
   let context: BrowserContext | null = null;
   try {
+    assertPublicNavigation(url);
     context = await createBrowserContext();
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 20000 });
@@ -243,6 +282,7 @@ export async function submitForm(
 ): Promise<PageData> {
   let context: BrowserContext | null = null;
   try {
+    assertPublicNavigation(formAction);
     context = await createBrowserContext();
     const page = await context.newPage();
     await page.goto(formAction, { waitUntil: "domcontentloaded", timeout: 20000 });

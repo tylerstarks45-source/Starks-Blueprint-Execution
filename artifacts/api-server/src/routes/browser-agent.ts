@@ -37,6 +37,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
   const keepAlive = setInterval(() => {
     res.write(": keepalive\n\n");
   }, 15000);
+  const cancelled = new AbortController();
+  res.on("close", () => cancelled.abort());
 
   void logEvent({
     userId,
@@ -49,7 +51,8 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
   });
 
   try {
-    for await (const event of runBrowserAgent(task, startUrl, userId)) {
+    for await (const event of runBrowserAgent(task, startUrl, userId, cancelled.signal)) {
+      if (cancelled.signal.aborted) break;
       send(event);
       if (event.type === "error") {
         void logEvent({
@@ -154,6 +157,8 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
   const keepAlive = setInterval(() => {
     res.write(": keepalive\n\n");
   }, 15000);
+  const cancelled = new AbortController();
+  res.on("close", () => cancelled.abort());
 
   void logEvent({
     userId,
@@ -168,7 +173,8 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
   let doneResult = "";
 
   try {
-    for await (const event of runBrowserAgent(task, platformUrl, userId)) {
+    for await (const event of runBrowserAgent(task, platformUrl, userId, cancelled.signal)) {
+      if (cancelled.signal.aborted) break;
       send(event);
       if (event.type === "done") doneResult = event.result ?? "";
       if (event.type === "done" || event.type === "error") break;

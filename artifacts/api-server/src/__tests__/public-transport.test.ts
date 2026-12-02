@@ -1,5 +1,6 @@
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 // fixture.test stands in for a public host and resolves to the local fixture server.
@@ -34,6 +35,25 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/plain" });
     res.write("partial");
     setTimeout(() => res.socket?.destroy(), 20);
+    return;
+  }
+  if (req.url === "/gzip-json") {
+    const body = gzipSync(Buffer.from(JSON.stringify({ ok: true, source: "compressed" })));
+    res.writeHead(200, { "Content-Type": "application/json", "Content-Encoding": "gzip", "Content-Length": String(body.length) }).end(body);
+    return;
+  }
+  if (req.url === "/brotli") {
+    const body = brotliCompressSync(Buffer.from("brotli text"));
+    res.writeHead(200, { "Content-Type": "text/plain", "Content-Encoding": "br", "Content-Length": String(body.length) }).end(body);
+    return;
+  }
+  if (req.url === "/gzip-large") {
+    const body = gzipSync(Buffer.alloc(1024 * 1024));
+    res.writeHead(200, { "Content-Encoding": "gzip", "Content-Length": String(body.length) }).end(body);
+    return;
+  }
+  if (req.url === "/unknown-encoding") {
+    res.writeHead(200, { "Content-Encoding": "compress" }).end("encoded");
     return;
   }
   if (req.url === "/redirect") { res.writeHead(302, { Location: `${base}/target` }).end(); return; }
@@ -82,6 +102,20 @@ describe("protected public transport", () => {
     await expect(publicFetch(`${base}/json`, { method: "TRACE" }, { allowHttp: true })).rejects.toThrow("method");
     await expect(publicFetch("http://[::1]/", {}, { allowHttp: true })).rejects.toThrow();
   });
+
+  it("decodes brotli responses and removes stale encoding headers", async () => {
+    const res = await publicFetch(`${base}/brotli`, {}, { allowHttp: true });
+    expect(await res.text()).toBe("brotli text");
+    expect(res.headers.get("content-encoding")).toBeNull();
+    expect(res.headers.get("content-length")).toBeNull();
+  });
+
+  it("bounds decompressed output and rejects unsupported encodings", async () => {
+    await expect(publicFetch(`${base}/gzip-large`, {}, { allowHttp: true, maxResponseBytes: 64 * 1024 }))
+      .rejects.toThrow("Response exceeds the configured size limit");
+    await expect(publicFetch(`${base}/unknown-encoding`, {}, { allowHttp: true }))
+      .rejects.toThrow("Unsupported response encoding");
+  });
 });
 
 describe("connectors on protected transport", () => {
@@ -90,6 +124,11 @@ describe("connectors on protected transport", () => {
     expect(text).toMatchObject({ ok: true, data: { status: 200, response: "accepted" } });
     const empty = await new WebhookConnector({ WEBHOOK_URL: `${base}/no-content` }).execute("trigger", {});
     expect(empty).toMatchObject({ ok: true, data: { status: 204, response: null } });
+  });
+
+  it("webhook parses gzip-compressed JSON responses", async () => {
+    const result = await new WebhookConnector({ WEBHOOK_URL: `${base}/gzip-json` }).execute("trigger", { event: "x" });
+    expect(result).toMatchObject({ ok: true, data: { response: { ok: true, source: "compressed" } } });
   });
 
   it("webhook GET appends query parameters and rejects other methods", async () => {

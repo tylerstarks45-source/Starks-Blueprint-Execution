@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises";
 import https from "node:https";
 import http, { type IncomingHttpHeaders } from "node:http";
 import type { LookupFunction } from "node:net";
+import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
 import { isBlockedUrl, isPublicAddress } from "./ssrf-guard";
 
 /** DNS lookup used by the connection itself, so the address checked is the address connected to (no rebinding). */
@@ -32,6 +33,44 @@ export interface PublicResponse {
   status: number;
   headers: IncomingHttpHeaders;
   body: Buffer;
+}
+
+function decodeResponseBody(body: Buffer, headers: IncomingHttpHeaders, maxBytes: number) {
+  const rawEncoding = Object.entries(headers).find(([name]) => name.toLowerCase() === "content-encoding")?.[1];
+  const encoding = (Array.isArray(rawEncoding) ? rawEncoding.join(",") : rawEncoding ?? "").trim().toLowerCase();
+  if (!encoding || encoding === "identity") return { body, headers };
+
+  let decoded: Buffer;
+  try {
+    switch (encoding) {
+      case "gzip":
+      case "x-gzip":
+        decoded = gunzipSync(body, { maxOutputLength: maxBytes });
+        break;
+      case "deflate":
+        decoded = inflateSync(body, { maxOutputLength: maxBytes });
+        break;
+      case "br":
+        decoded = brotliDecompressSync(body, { maxOutputLength: maxBytes });
+        break;
+      default:
+        throw new Error("Unsupported response encoding");
+    }
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+    if (error instanceof RangeError || code === "ERR_BUFFER_TOO_LARGE") {
+      throw new Error("Response exceeds the configured size limit");
+    }
+    throw error instanceof Error ? error : new Error(String(error));
+  }
+
+  const decodedHeaders: IncomingHttpHeaders = { ...headers };
+  for (const name of Object.keys(decodedHeaders)) {
+    if (name.toLowerCase() === "content-encoding" || name.toLowerCase() === "content-length") {
+      delete decodedHeaders[name];
+    }
+  }
+  return { body: decoded, headers: decodedHeaders };
 }
 
 /** DNS is checked by the socket itself. Redirect responses are returned to the caller. */
@@ -87,9 +126,16 @@ export function publicRequest(
       });
       res.on("end", () => {
         if (settled) return;
+        let decoded: ReturnType<typeof decodeResponseBody>;
+        try {
+          decoded = decodeResponseBody(Buffer.concat(chunks), res.headers, maxBytes);
+        } catch (error) {
+          fail(error instanceof Error ? error : new Error(String(error)));
+          return;
+        }
         settled = true;
         clearTimeout(timer);
-        resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks) });
+        resolve({ status: res.statusCode ?? 0, ...decoded });
       });
       res.on("error", fail);
       res.on("close", () => {

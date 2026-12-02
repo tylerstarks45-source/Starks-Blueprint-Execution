@@ -1,0 +1,18 @@
+{
+  "repository": "tylerstarks45-source/Starks-Blueprint-Execution",
+  "baseline_head": "4872910b3c4ef9397a769448dfb35bd78a2cb6de",
+  "working_branch": "devin/1796171000-unified-backend-program",
+  "main_head": "9ac901be8104163e56d4b271fdb2d80151fb6c23",
+  "current_head": "4872910b3c4ef9397a769448dfb35bd78a2cb6de",
+  "source": "December 1 Reports A-H plus current GitHub branch and PR queries",
+  "baseline_tests": {
+    "api_files": 53,
+    "api_tests": 350,
+    "migrations": 19,
+    "provider_evidence": "controlled fixtures; previous Perplexity live research separately recorded"
+  },
+  "missing_specs": [
+    "BUILD-042",
+    "SPEC-R26"
+  ]
+}

@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { inArray } from "drizzle-orm";
 import app from "../app";
 import { db, usersTable } from "@workspace/db";
+import { buildUCIESummary } from "../lib/unified-customer-intelligence/ucie-orchestrator";
 
 let victimId: number;
 let attackerId: number;
@@ -38,5 +39,12 @@ describe("customer intelligence tenant isolation", () => {
     expect((await request(app).get("/api/customers/quality").query({ customerId }).set(auth(attackerId))).status).toBe(404);
     expect((await request(app).get("/api/customers/lifecycle").query({ customerId }).set(auth(victimId))).status).toBe(200);
     expect((await request(app).get("/api/customers/quality").query({ customerId }).set(auth(victimId))).status).toBe(200);
+
+    const victimOrg = await request(app).post("/api/customers/organizations").set(auth(victimId)).send({ orgType: "company", name: "Victim Org" });
+    expect(victimOrg.status).toBe(201);
+    const victimSummary = await buildUCIESummary(victimId);
+    expect(victimSummary.totalOrganizations).toBe(1);
+    const attackerSummary = await buildUCIESummary(attackerId);
+    expect(attackerSummary.totalOrganizations).toBe(0);
   });
 });

@@ -9,7 +9,7 @@ export async function buildUCIESummary(userId?: number): Promise<UCIESummary> {
 
     const totals = await db.execute(sql`
       SELECT COUNT(*) AS total_customers,
-             COUNT(CASE WHEN is_active = true THEN 1 END) AS active_customers,
+             COUNT(CASE WHEN current_stage NOT IN ('inactive', 'archived') THEN 1 END) AS active_customers,
              AVG(COALESCE(engagement_score, 0)) AS avg_engagement,
              AVG(COALESCE(lifetime_value, 0))   AS avg_ltv,
              COUNT(CASE WHEN duplicate_flag = true THEN 1 END) AS dup_count
@@ -51,9 +51,9 @@ export async function buildUCIESummary(userId?: number): Promise<UCIESummary> {
       entityTypeBreakdown[row.entity_type] = Number(row.cnt);
     }
 
-    const orgCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM organization_profiles`);
-    const intCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM customer_interactions`);
-    const segCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM customer_segments`);
+    const orgCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM organization_profiles ${whereClause}`);
+    const intCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM customer_interactions ${whereClause}`);
+    const segCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM customer_segments ${whereClause}`);
 
     return {
       totalCustomers:       Number(r.total_customers ?? 0),

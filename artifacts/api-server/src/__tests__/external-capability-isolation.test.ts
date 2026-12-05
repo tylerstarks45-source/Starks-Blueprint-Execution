@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { inArray } from "drizzle-orm";
 import app from "../app";
 import { db, usersTable, providerHealth, providerDiagnostics } from "@workspace/db";
+import { buildUECIOSSummary } from "../lib/unified-external-capability/uecios-orchestrator";
 
 let victimId: number;
 let attackerId: number;
@@ -41,5 +42,9 @@ describe("external capability tenant isolation", () => {
     const connectionId = made.body.connection.connectionId as string;
     const sync = await request(app).post("/api/capabilities/sync").set(auth(attackerId)).send({ providerId: "victim-provider", connectionId });
     expect(sync.status).toBe(404);
+
+    const attackerSummary = await buildUECIOSSummary(attackerId);
+    expect(attackerSummary.activeConnections).toBe(0);
+    expect(attackerSummary.degradedProviders).toBe(0);
   });
 });

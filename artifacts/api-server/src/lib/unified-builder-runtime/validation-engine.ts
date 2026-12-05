@@ -1,7 +1,7 @@
 // ── Build 049: Validation Engine ──────────────────────────────────────────────
 // Runs builder-independent validation pipeline before publish.
 import { db } from "@workspace/db";
-import { builderValidation, builderEvents, runtimeRegistry } from "@workspace/db/schema";
+import { builderValidation, builderEvents, runtimeRegistry, builderSessions } from "@workspace/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 import type { BuilderType } from "./types";
 
@@ -104,7 +104,11 @@ export async function runValidation(params: {
   warningCount: number;
   isPublishBlocked: boolean;
   results: ValidationResult[];
-}> {
+} | null> {
+  const [session] = await db.select({ id: builderSessions.id, builderType: builderSessions.builderType }).from(builderSessions)
+    .where(and(eq(builderSessions.id, params.sessionId), eq(builderSessions.userId, params.userId))).limit(1);
+  if (!session || session.builderType !== params.builderType) return null;
+
   // Run applicable rules
   const results: ValidationResult[] = [];
   let errorCount = 0;

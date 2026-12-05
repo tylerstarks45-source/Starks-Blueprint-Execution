@@ -1,7 +1,7 @@
 // ── Build 049: History Engine ─────────────────────────────────────────────────
 // Maintains deterministic undo/redo chains per builder session.
 import { db } from "@workspace/db";
-import { builderHistory, builderEvents, runtimeRegistry } from "@workspace/db/schema";
+import { builderHistory, builderEvents, runtimeRegistry, builderSessions } from "@workspace/db/schema";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export async function recordOperation(params: {
@@ -49,6 +49,10 @@ export async function recordOperation(params: {
 }
 
 export async function undo(sessionId: number, userId: number): Promise<{ success: boolean; restoredState?: Record<string, unknown>; operationLabel?: string }> {
+  const [session] = await db.select({ id: builderSessions.id }).from(builderSessions)
+    .where(and(eq(builderSessions.id, sessionId), eq(builderSessions.userId, userId))).limit(1);
+  if (!session) return { success: false };
+
   // Find the last non-undone operation
   const rows = await db.select().from(builderHistory).where(
     and(
@@ -83,6 +87,10 @@ export async function undo(sessionId: number, userId: number): Promise<{ success
 }
 
 export async function redo(sessionId: number, userId: number): Promise<{ success: boolean; restoredState?: Record<string, unknown>; operationLabel?: string }> {
+  const [session] = await db.select({ id: builderSessions.id }).from(builderSessions)
+    .where(and(eq(builderSessions.id, sessionId), eq(builderSessions.userId, userId))).limit(1);
+  if (!session) return { success: false };
+
   // Find the most recent undone (not yet re-done) operation
   const rows = await db.select().from(builderHistory).where(
     and(
@@ -116,9 +124,9 @@ export async function redo(sessionId: number, userId: number): Promise<{ success
   return { success: true, restoredState: op.afterState as Record<string, unknown>, operationLabel: op.operationLabel };
 }
 
-export async function getHistory(sessionId: number, limit: number = 50) {
+export async function getHistory(sessionId: number, userId: number, limit: number = 50) {
   return db.select().from(builderHistory)
-    .where(eq(builderHistory.sessionId, sessionId))
+    .where(and(eq(builderHistory.sessionId, sessionId), eq(builderHistory.userId, userId)))
     .orderBy(desc(builderHistory.sequenceNumber))
     .limit(limit);
 }

@@ -192,7 +192,7 @@ router.use(executiveGoalRouter);
 // Build 009: Executive Planning Engine — generate, milestone, steps, history, dependencies, scoring
 router.use(executivePlanRouter);
 // Build 010: Executive Execution Engine — state machine, coordinator, steps, history, recovery, adapters
-router.use(executiveExecutionRouter);
+router.use("/executive-execution", executiveExecutionRouter);
 // Build 011: Executive Observation Engine — ingest, chains, signals, trends, anomalies, correlations
 router.use(["/executive-observation", "/api/executive-observation"], executiveObservationRouter);
 // Build 012: Executive Reflection Engine — cases, timelines, reports, factors, scores, evidence

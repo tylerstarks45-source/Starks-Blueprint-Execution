@@ -64,9 +64,9 @@ export async function businessConnectorScope(userId: number, businessId: number 
   return { ...scope, businessId, workspaceId, businessActive: business.status === "active" && scope.businessActive };
 }
 
-export function decideConnectorAction(scope: ConnectorScope): Promise<Decision> {
+export function decideConnectorAction(scope: ConnectorScope, interactive = true): Promise<Decision> {
   if (!scope.businessActive) return Promise.resolve({ decision: "block", reason: "The linked business is paused or archived." });
-  return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive: true });
+  return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive });
 }
 
 export async function loadConnectorCredentials(scope: ConnectorScope, keys?: string[]): Promise<Record<string, string>> {
@@ -102,7 +102,7 @@ export function connectorCredentialFingerprint(scope: ConnectorScope, creds: Rec
       Object.entries(creds).sort(([a], [b]) => a.localeCompare(b))])).digest("hex");
 }
 
-export async function runConnectorAction(scope: ConnectorScope, connectorId: string, action: string, params: Record<string, unknown>, approved = false, expectedCredentialFingerprint?: string): Promise<ConnectorActionResult> {
+export async function runConnectorAction(scope: ConnectorScope, connectorId: string, action: string, params: Record<string, unknown>, approved = false, expectedCredentialFingerprint?: string, interactive = true): Promise<ConnectorActionResult> {
   const metadata = getConnector(connectorId)?.describe();
   const base = { connectorId, connectorName: metadata?.displayName ?? connectorId, action, latencyMs: 0 };
   if (!metadata?.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
@@ -111,7 +111,7 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
   const proposalCreds = await loadConnectorCredentials(scope);
   const proposalConnector = getConnector(connectorId, proposalCreds);
   const credentialsValid = proposalConnector?.validateCredentials() === true;
-  const control = await decideConnectorAction(scope);
+  const control = await decideConnectorAction(scope, interactive);
   if (control.decision === "block") return { ...base, ok: false, status: "not_allowed", error: control.reason };
   if (!credentialsValid) {
     return { ...base, ok: false, error: `${base.connectorName} is missing credentials. Check Connections.` };

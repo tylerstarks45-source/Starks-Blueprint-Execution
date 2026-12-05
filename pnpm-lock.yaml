@@ -232,6 +232,9 @@ importers:
       stripe-replit-sync:
         specifier: 1.0.0
         version: 1.0.0(stripe@22.2.0(@types/node@25.6.2))
+      tldts:
+        specifier: ^7.6.4
+        version: 7.6.4
       ws:
         specifier: ^8.23.1
         version: 8.23.1
@@ -4817,6 +4820,13 @@ packages:
   tinyrainbow@3.1.0:
     resolution: {integrity: sha512-Bf+ILmBgretUrdJxzXM0SgXLZ3XfiaUuOj/IKQHuTXip+05Xn+uyEYdVg0kYDipTBcLrCVyUzAPz7QmArb0mmw==}
     engines: {node: '>=14.0.0'}
+
+  tldts-core@7.6.4:
+    resolution: {integrity: sha512-QywQ9lgQyZMuc3NVlqmuxHOhlwirSdvgD/vDLvX8dZYcYgy1cdri5rY/TXDHcF4J3VBSdJLcJNIJI6zGJ7jE+w==}
+
+  tldts@7.6.4:
+    resolution: {integrity: sha512-wp+ZdvQyov404xynNcjbXoJyeGM28W/aCwMmry/rJ+Y0SsObukJYkWwuxWGbNpIjeqMaEbNUtXPNtPPfI5cTFA==}
+    hasBin: true
 
   to-regex-range@5.0.1:
     resolution: {integrity: sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ==}
@@ -9630,6 +9640,12 @@ snapshots:
       picomatch: 4.0.4
 
   tinyrainbow@3.1.0: {}
+
+  tldts-core@7.6.4: {}
+
+  tldts@7.6.4:
+    dependencies:
+      tldts-core: 7.6.4
 
   to-regex-range@5.0.1:
     dependencies:

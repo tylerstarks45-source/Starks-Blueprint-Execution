@@ -11,14 +11,14 @@ ROOT = HERE.parents[2]
 
 
 def read_csv(name):
-    with (HERE / name).open(newline="") as source:
+    with (HERE / name).open(newline="", encoding="utf-8") as source:
         return list(csv.DictReader(source))
 
 
 requirements = read_csv("requirements.csv")
 assert len({row["requirement_id"] for row in requirements}) == len(requirements)
 assert {int(row["requirement_id"][3:5]) for row in requirements} == set(range(1, 35))
-source = (HERE / "sources/pasted-1796170246709.txt").read_text().splitlines()
+source = (HERE / "sources/pasted-1796170246709.txt").read_text(encoding="utf-8").splitlines()
 covered_lines = set()
 for row in requirements:
     number = int(row["source_line"])
@@ -53,23 +53,24 @@ assert {row["id"] for row in inherited} == (
     | {f"INF-{i:02d}" for i in range(1, 25)}
     | {f"GEN-{i:02d}" for i in range(1, 31)}
 )
-phases = json.loads((HERE / "phase-ledger.json").read_text())
+phases = json.loads((HERE / "phase-ledger.json").read_text(encoding="utf-8"))
 assert [p["phase"] for p in phases] == list(range(16))
 for phase in phases:
     assert phase["acceptance_criteria"] and phase["deliverables"]
     assert phase["dependencies"] == ([] if phase["phase"] == 0 else [f"Phase {phase['phase']-1} accepted"])
-prs = json.loads((HERE / "pr-inventory.json").read_text())
+prs = json.loads((HERE / "pr-inventory.json").read_text(encoding="utf-8"))
 assert [row["number"] for row in prs] == list(range(33, 47))
 for row in prs:
     assert row["state"] == "open"
     assert re.fullmatch(r"[0-9a-f]{40}", row["head_sha"])
     assert row["included_in_working_candidate"]
     subprocess.run(["git", "merge-base", "--is-ancestor", row["head_sha"], "HEAD"], cwd=ROOT, check=True)
-for entry in json.loads((HERE / "source-inventory.json").read_text()):
+for entry in json.loads((HERE / "source-inventory.json").read_text(encoding="utf-8")):
     archived = HERE / "sources" / entry["filename"]
     if archived.exists():
-        assert hashlib.sha256(archived.read_bytes()).hexdigest() == entry["sha256"]
-diagram = (HERE / "architecture.puml").read_text()
+        archived_bytes = archived.read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(archived_bytes).hexdigest() == entry["sha256"]
+diagram = (HERE / "architecture.puml").read_text(encoding="utf-8")
 assert "C4_Container.puml" in diagram and "C4_Component.puml" in diagram
 assert diagram.index("Person(") < diagram.index("System_Boundary(")
 print(json.dumps({

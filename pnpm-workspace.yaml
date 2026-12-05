@@ -1,5 +1,6 @@
 packages:
-  - 'artifacts/!(mobile)'
+  - artifacts/*
+  - '!artifacts/mobile'
   - lib/*
   - lib/integrations/*
   - scripts

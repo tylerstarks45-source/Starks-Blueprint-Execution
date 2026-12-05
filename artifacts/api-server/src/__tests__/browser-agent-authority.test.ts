@@ -31,7 +31,7 @@ vi.mock("../lib/openrouter", async (importOriginal) => {
 
 import app from "../app";
 import * as logEventModule from "../lib/log-event";
-import { fillSecretPlaceholders, redactSecrets, secretHostAllowed, secretSite } from "../lib/browser/agent";
+import { extractJsonObject, fillSecretPlaceholders, redactSecrets, secretHostAllowed, secretSite } from "../lib/browser/agent";
 import { db, usersTable, businessesTable, ashControlSettingsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 
@@ -107,6 +107,16 @@ describe("browser agent authority", () => {
     expect(runState.calls).toHaveLength(0);
   });
 
+  it("blocks credential fetch when publish requires approval even though connection is interactive", async () => {
+    await db.insert(ashControlSettingsTable).values({ userId, level: "operator", approvalRequired: ["publish"] });
+
+    const response = await request(app).post("/api/browser-agent/credential-fetch").set(auth()).send(credentialBody());
+
+    expect(response.status).toBe(403);
+    expect(response.body.reason).toContain("approval");
+    expect(runState.calls).toHaveLength(0);
+  });
+
   it("hides another user's business before starting the browser", async () => {
     const response = await request(app).post("/api/browser-agent/run").set(auth()).send(runBody(otherBusinessId));
 
@@ -175,6 +185,13 @@ describe("browser agent saved-login helpers", () => {
     expect(secretSite("https://login.example.co.uk/login")).toBe("example.co.uk");
   });
 
+  it("keeps shared-hosting tenants isolated using private public suffixes", () => {
+    expect(secretSite("https://user-one.github.io/login")).toBe("user-one.github.io");
+    expect(secretHostAllowed("user-two.github.io", "user-one.github.io")).toBe(false);
+    expect(secretSite("https://shop-one.myshopify.com/admin")).toBe("shop-one.myshopify.com");
+    expect(secretHostAllowed("shop-two.myshopify.com", "shop-one.myshopify.com")).toBe(false);
+  });
+
   it("allows only the site and its subdomains", () => {
     expect(secretHostAllowed("accounts.example.com", "example.com")).toBe(true);
     expect(secretHostAllowed("evil-example.com", "example.com")).toBe(false);
@@ -196,5 +213,20 @@ describe("browser agent saved-login helpers", () => {
       .toEqual({ ok: true, value: "Login owner@example.test" });
     expect(fillSecretPlaceholders("literal text", secrets, "evil-example.com", "example.com"))
       .toEqual({ ok: true, value: "literal text" });
+  });
+
+  it("parses a balanced decision object when placeholders contain braces", () => {
+    expect(extractJsonObject(
+      'prose {"action":"type","selector":"#password","value":"{{LOGIN_PASSWORD}}","reason":"use saved login"} trailing',
+    )).toEqual({
+      action: "type",
+      selector: "#password",
+      value: "{{LOGIN_PASSWORD}}",
+      reason: "use saved login",
+    });
+    expect(extractJsonObject('{"action":"type","value":"nested \\"{not json}\\" text"}')).toEqual({
+      action: "type",
+      value: 'nested "{not json}" text',
+    });
   });
 });

@@ -32,6 +32,7 @@
     "resend": "^6.12.4",
     "stripe": "^22.2.0",
     "stripe-replit-sync": "1.0.0",
+    "tldts": "^7.6.4",
     "ws": "^8.23.1",
     "zod": "catalog:"
   },

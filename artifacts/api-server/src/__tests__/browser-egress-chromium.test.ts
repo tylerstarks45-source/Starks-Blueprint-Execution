@@ -11,7 +11,7 @@ vi.mock("node:dns/promises", () => ({
 vi.mock("../lib/connectors/ssrf-guard", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/connectors/ssrf-guard")>();
   const fixture = (url: string) => {
-    try { return new URL(url).hostname === "fixture.test"; } catch { return false; }
+    try { return ["fixture.test", "other-fixture.test"].includes(new URL(url).hostname); } catch { return false; }
   };
   return {
     ...actual,
@@ -21,6 +21,7 @@ vi.mock("../lib/connectors/ssrf-guard", async (importOriginal) => {
 });
 
 import { closeBrowser, createBrowserContext, fetchPage } from "../lib/browser/crawler";
+import { fillSecretValueInCurrentPage } from "../lib/browser/agent";
 
 const executable = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || chromium.executablePath();
 let port = 0;
@@ -29,6 +30,7 @@ const server = http.createServer((req, res) => {
   seen.push(req.url ?? "");
   if (req.url === "/redirect") { res.writeHead(302, { Location: `http://127.0.0.1:${port}/secret` }).end(); return; }
   if (req.url === "/secret") { res.end("internal"); return; }
+  if (req.url === "/login") { res.writeHead(200, { "Content-Type": "text/html" }).end(`<!doctype html><title>Login</title><input id="password" type="password">`); return; }
   res.writeHead(200, { "Content-Type": "text/html" }).end(`<!doctype html><title>Public</title>
     <img src="http://127.0.0.1:${port}/secret">
     <script>fetch("http://127.0.0.1:${port}/secret").then(() => document.title = "leaked", () => document.title = "blocked")</script>`);
@@ -75,6 +77,25 @@ describe.skipIf(!existsSync(executable))("Chromium egress policy", () => {
     expect(seen).toContain("/");
     expect(seen).not.toContain("/secret");
   }, 30_000);
+
+  it("checks the current host inside the page before filling saved-login values", async () => {
+    const context = await createBrowserContext();
+    try {
+      const page = await context.newPage();
+      await page.goto(`http://fixture.test:${port}/login`);
+      const allowed = await fillSecretValueInCurrentPage(page.locator("#password"), "saved-login-secret", "fixture.test");
+      expect(allowed).toEqual({ ok: true });
+      expect(await page.inputValue("#password")).toBe("saved-login-secret");
+
+      await page.goto(`http://other-fixture.test:${port}/login`);
+      const refused = await fillSecretValueInCurrentPage(page.locator("#password"), "saved-login-secret", "fixture.test");
+      expect(refused).toMatchObject({ ok: false, host: "other-fixture.test", reason: "host_changed" });
+      expect(await page.inputValue("#password")).toBe("");
+    } finally {
+      await context.close();
+    }
+  }, 30_000);
+
 
   it("refuses private start URLs before launching a page", async () => {
     const result = await fetchPage("http://169.254.169.254/latest/meta-data");

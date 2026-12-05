@@ -141,9 +141,16 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
     res.status(404).json({ error: "Business not found" });
     return;
   }
-  const control = await decide({ userId, businessId: businessId ?? null, kind: "connect_service", interactive: true, clientTool: true });
-  if (control.decision !== "allow") {
-    res.status(403).json({ error: "ASH Control does not allow this", reason: control.reason });
+  const connectControl = await decide({ userId, businessId: businessId ?? null, kind: "connect_service", interactive: true, clientTool: true });
+  if (connectControl.decision !== "allow") {
+    res.status(403).json({ error: "ASH Control does not allow this", reason: connectControl.reason });
+    return;
+  }
+  // The browser can submit forms and mutate external sites while retrieving a
+  // credential, so connection permission alone is insufficient authority.
+  const publishControl = await decide({ userId, businessId: businessId ?? null, kind: "publish", interactive: true, clientTool: true });
+  if (publishControl.decision !== "allow") {
+    res.status(403).json({ error: "ASH Control does not allow this", reason: publishControl.reason });
     return;
   }
   const platformHost = new URL(platformUrl).host;

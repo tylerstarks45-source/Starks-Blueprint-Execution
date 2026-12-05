@@ -18,10 +18,41 @@ import { produceManifest, getLatestManifest } from "../lib/unified-asset/asset-m
 import { listCapabilitiesForUser } from "../lib/unified-asset/capability-engine";
 import { getRelationshipsForUser, getRelationshipsForAsset } from "../lib/unified-asset/relationship-engine";
 import { db } from "@workspace/db";
-import { assetSnapshots } from "@workspace/db/schema";
-import { desc } from "drizzle-orm";
+import { assetSnapshots, canonicalAssets, businessesTable, businessWorkspaces, businessProjects } from "@workspace/db/schema";
+import { and, desc, eq } from "drizzle-orm";
 
 const router = Router();
+
+async function ownsBusiness(userId: number, businessId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessesTable.id }).from(businessesTable)
+    .where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId))).limit(1);
+  return !!row;
+}
+
+async function ownsWorkspace(userId: number, workspaceId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessWorkspaces.id }).from(businessWorkspaces)
+    .where(and(eq(businessWorkspaces.id, workspaceId), eq(businessWorkspaces.userId, userId))).limit(1);
+  return !!row;
+}
+
+async function ownsProject(userId: number, projectId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessProjects.id }).from(businessProjects)
+    .where(and(eq(businessProjects.id, projectId), eq(businessProjects.userId, userId))).limit(1);
+  return !!row;
+}
+
+async function ownsCanonicalAsset(userId: number, assetId: number): Promise<boolean> {
+  const [row] = await db.select({ id: canonicalAssets.id }).from(canonicalAssets)
+    .where(and(eq(canonicalAssets.id, assetId), eq(canonicalAssets.userId, userId))).limit(1);
+  return !!row;
+}
+
+async function validateAssetLinks(userId: number, links: { businessId?: number; projectId?: number; workspaceId?: number }): Promise<string | null> {
+  if (links.businessId != null && !(await ownsBusiness(userId, links.businessId))) return "Business not found";
+  if (links.projectId != null && !(await ownsProject(userId, links.projectId))) return "Project not found";
+  if (links.workspaceId != null && !(await ownsWorkspace(userId, links.workspaceId))) return "Workspace not found";
+  return null;
+}
 
 // ── POST /assets/register ─────────────────────────────────────────────────────
 router.post("/register", async (req: Request, res: Response) => {
@@ -30,6 +61,15 @@ router.post("/register", async (req: Request, res: Response) => {
   const { classKey, canonicalName, description, businessId, projectId, workspaceId, tags, externalUrl } = req.body;
   if (!classKey || !canonicalName) {
     res.status(400).json({ error: "classKey and canonicalName are required" });
+    return;
+  }
+  const linkError = await validateAssetLinks(userId, {
+    businessId: businessId ? Number(businessId) : undefined,
+    projectId: projectId ? Number(projectId) : undefined,
+    workspaceId: workspaceId ? Number(workspaceId) : undefined,
+  });
+  if (linkError) {
+    res.status(404).json({ error: linkError });
     return;
   }
   const result = await registerCanonicalAsset({
@@ -68,6 +108,15 @@ router.post("/translate", async (req: Request, res: Response) => {
     res.status(400).json({ error: "builderSource, builderObjectId, builderObjectType, rawPayload are required" });
     return;
   }
+  const linkError = await validateAssetLinks(userId, {
+    businessId: businessId ? Number(businessId) : undefined,
+    projectId: projectId ? Number(projectId) : undefined,
+    workspaceId: workspaceId ? Number(workspaceId) : undefined,
+  });
+  if (linkError) {
+    res.status(404).json({ error: linkError });
+    return;
+  }
   const result = await translateBuilderObject({
     userId,
     builderSource,
@@ -88,6 +137,10 @@ router.post("/manifest", async (req: Request, res: Response) => {
   const { assetId } = req.body;
   if (!assetId) {
     res.status(400).json({ error: "assetId is required" });
+    return;
+  }
+  if (!(await ownsCanonicalAsset(userId, Number(assetId)))) {
+    res.status(404).json({ error: "Asset not found" });
     return;
   }
   const result = await produceManifest(Number(assetId), userId);
@@ -118,6 +171,10 @@ router.get("/relationships", async (req: Request, res: Response) => {
   if (!userId) return;
   const { assetId } = req.query;
   if (assetId) {
+    if (!(await ownsCanonicalAsset(userId, Number(assetId)))) {
+      res.status(404).json({ error: "Asset not found" });
+      return;
+    }
     const rels = await getRelationshipsForAsset(Number(assetId));
     res.json(rels);
     return;
@@ -156,7 +213,8 @@ router.get("/search", async (req: Request, res: Response) => {
 });
 
 // ── GET /assets/snapshots ─────────────────────────────────────────────────────
-router.get("/snapshots", async (_req: Request, res: Response) => {
+router.get("/snapshots", async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
   const rows = await db.select().from(assetSnapshots).orderBy(desc(assetSnapshots.createdAt)).limit(20);
   res.json(rows);
 });
@@ -168,6 +226,10 @@ router.get("/lifecycle", async (req: Request, res: Response) => {
   const { assetId } = req.query;
   if (!assetId) {
     res.status(400).json({ error: "assetId query parameter is required" });
+    return;
+  }
+  if (!(await ownsCanonicalAsset(userId, Number(assetId)))) {
+    res.status(404).json({ error: "Asset not found" });
     return;
   }
   const events = await getAssetLifecycle(Number(assetId));

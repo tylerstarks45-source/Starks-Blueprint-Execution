@@ -9,6 +9,7 @@ import {
 }                        from "../lib/unified-platform/workspace-engine";
 import {
   platformProjects,
+  platformWorkspaces,
   platformNotifications,
   platformActivity,
   platformSnapshots,
@@ -70,7 +71,7 @@ unifiedPlatformRouter.post("/workspaces", async (req, res): Promise<void> => {
 
 // ── POST /platform/projects ───────────────────────────────────────────────────
 const CreateProjectSchema = z.object({
-  workspaceId:  z.number().int().optional(),
+  workspaceId:  z.number().int().positive(),
   appId:        z.string().optional(),
   projectName:  z.string().min(1).max(200),
   projectType:  z.enum(["website", "crm", "automation", "dashboard", "custom"]),
@@ -84,6 +85,12 @@ unifiedPlatformRouter.post("/projects", async (req, res): Promise<void> => {
     const parsed = CreateProjectSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "Invalid request body", details: parsed.error.flatten() });
+      return;
+    }
+    const [ownedWorkspace] = await db.select({ id: platformWorkspaces.id }).from(platformWorkspaces)
+      .where(and(eq(platformWorkspaces.id, parsed.data.workspaceId), eq(platformWorkspaces.userId, userId))).limit(1);
+    if (!ownedWorkspace) {
+      res.status(404).json({ error: "Workspace not found" });
       return;
     }
     const projectRows: any[] = await db

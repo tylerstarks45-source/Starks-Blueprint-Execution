@@ -2,6 +2,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../lib/auth";
+import { db, businessesTable, businessWorkspaces, businessProjects } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
 import {
   createBusinessWorkspace,
   listBusinessWorkspaces,
@@ -36,7 +38,24 @@ import { appendActivity } from "../lib/unified-workspace/workspace-activity-engi
 import { upsertProjectRegistry } from "../lib/unified-workspace/project-lifecycle-engine";
 
 export const unifiedWorkspaceRouter = Router();
-unifiedWorkspaceRouter.use(requireAuth);
+
+async function ownsBusiness(userId: number, businessId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessesTable.id }).from(businessesTable)
+    .where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId))).limit(1);
+  return !!row;
+}
+
+async function ownsWorkspace(userId: number, workspaceId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessWorkspaces.id }).from(businessWorkspaces)
+    .where(and(eq(businessWorkspaces.id, workspaceId), eq(businessWorkspaces.userId, userId))).limit(1);
+  return !!row;
+}
+
+async function ownsProject(userId: number, projectId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessProjects.id }).from(businessProjects)
+    .where(and(eq(businessProjects.id, projectId), eq(businessProjects.userId, userId))).limit(1);
+  return !!row;
+}
 
 // ── POST /workspace/businesses — create a business workspace ─────────────────
 const CreateWorkspaceSchema = z.object({
@@ -48,9 +67,14 @@ const CreateWorkspaceSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/businesses", async (req, res) => {
-  const userId = (req as any).user?.id;
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const parsed = CreateWorkspaceSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
+  if (parsed.data.businessId != null && !(await ownsBusiness(userId, parsed.data.businessId))) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
   const workspace = await createBusinessWorkspace({ userId, ...parsed.data });
   await appendActivity(userId, "workspace_created",
     { workspaceName: workspace.workspaceName, workspaceId: workspace.id },
@@ -60,7 +84,8 @@ unifiedWorkspaceRouter.post("/businesses", async (req, res) => {
 
 // ── GET /workspace/businesses — list workspaces ───────────────────────────────
 unifiedWorkspaceRouter.get("/businesses", async (req, res) => {
-  const userId     = (req as any).user?.id;
+  const userId     = requireAuth(req, res);
+  if (!userId) return;
   const businessId = req.query.businessId ? Number(req.query.businessId) : undefined;
   const workspaces = await listBusinessWorkspaces(userId, businessId);
   res.json({ success: true, workspaces, count: workspaces.length });
@@ -79,9 +104,18 @@ const CreateProjectSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/projects", async (req, res) => {
-  const userId = (req as any).user?.id;
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const parsed = CreateProjectSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
+  if (parsed.data.businessId != null && !(await ownsBusiness(userId, parsed.data.businessId))) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
+  if (parsed.data.workspaceId != null && !(await ownsWorkspace(userId, parsed.data.workspaceId))) {
+    res.status(404).json({ error: "Workspace not found" });
+    return;
+  }
   const project = await createProject({ userId, ...parsed.data });
   await appendActivity(userId, "project_created",
     { projectName: project.projectName, projectId: project.id, projectType: project.projectType },
@@ -91,7 +125,8 @@ unifiedWorkspaceRouter.post("/projects", async (req, res) => {
 
 // ── GET /workspace/projects — list projects ───────────────────────────────────
 unifiedWorkspaceRouter.get("/projects", async (req, res) => {
-  const userId     = (req as any).user?.id;
+  const userId     = requireAuth(req, res);
+  if (!userId) return;
   const businessId = req.query.businessId ? Number(req.query.businessId) : undefined;
   const workspaceId = req.query.workspaceId ? Number(req.query.workspaceId) : undefined;
   const projects   = await listProjects(userId, businessId, workspaceId);
@@ -115,9 +150,22 @@ const RegisterAssetSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/assets", async (req, res) => {
-  const userId = (req as any).user?.id;
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const parsed = RegisterAssetSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
+  if (!(await ownsProject(userId, parsed.data.projectId))) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
+  if (parsed.data.businessId != null && !(await ownsBusiness(userId, parsed.data.businessId))) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
+  if (parsed.data.workspaceId != null && !(await ownsWorkspace(userId, parsed.data.workspaceId))) {
+    res.status(404).json({ error: "Workspace not found" });
+    return;
+  }
   const asset = await registerAsset({ userId, ...parsed.data });
   await appendActivity(userId, "asset_added",
     { assetName: asset.assetName, assetId: asset.id, assetType: asset.assetType },
@@ -127,7 +175,8 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
 
 // ── GET /workspace/assets — list assets ──────────────────────────────────────
 unifiedWorkspaceRouter.get("/assets", async (req, res) => {
-  const userId    = (req as any).user?.id;
+  const userId    = requireAuth(req, res);
+  if (!userId) return;
   const projectId = req.query.projectId ? Number(req.query.projectId) : undefined;
   const assetType = req.query.assetType as any;
   const assets    = projectId
@@ -137,7 +186,8 @@ unifiedWorkspaceRouter.get("/assets", async (req, res) => {
 });
 
 // ── POST /workspace/templates — create a template (admin) ────────────────────
-unifiedWorkspaceRouter.post("/templates", requireAdmin, async (req, res) => {
+unifiedWorkspaceRouter.post("/templates", async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const seeded = await seedProjectTemplates();
   const all    = await listTemplates();
   res.json({ success: true, seeded, templates: all, count: all.length });
@@ -145,7 +195,8 @@ unifiedWorkspaceRouter.post("/templates", requireAdmin, async (req, res) => {
 
 // ── GET /workspace/activity — activity timeline ───────────────────────────────
 unifiedWorkspaceRouter.get("/activity", async (req, res) => {
-  const userId    = (req as any).user?.id;
+  const userId    = requireAuth(req, res);
+  if (!userId) return;
   const limit     = req.query.limit ? Number(req.query.limit) : 50;
   const projectId = req.query.projectId ? Number(req.query.projectId) : undefined;
   const activity  = await getRecentActivity(userId, limit, projectId);
@@ -154,14 +205,16 @@ unifiedWorkspaceRouter.get("/activity", async (req, res) => {
 
 // ── GET /workspace/health — project health scores ─────────────────────────────
 unifiedWorkspaceRouter.get("/health", async (req, res) => {
-  const userId = (req as any).user?.id;
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const health  = await getAllProjectHealth(userId);
   res.json({ success: true, health, count: health.length });
 });
 
 // ── POST /workspace/health/compute — trigger health computation ───────────────
 unifiedWorkspaceRouter.post("/health/compute", async (req, res) => {
-  const userId    = (req as any).user?.id;
+  const userId    = requireAuth(req, res);
+  if (!userId) return;
   const { projectId } = req.body;
   if (!projectId) { res.status(400).json({ error: "projectId required" }); return; }
   const projectRows = await listProjects(userId);
@@ -176,14 +229,16 @@ unifiedWorkspaceRouter.post("/health/compute", async (req, res) => {
 
 // ── GET /workspace/registry — project registry ────────────────────────────────
 unifiedWorkspaceRouter.get("/registry", async (req, res) => {
-  const userId   = (req as any).user?.id;
+  const userId   = requireAuth(req, res);
+  if (!userId) return;
   const registry = await getProjectRegistry(userId);
   res.json({ success: true, registry, count: registry.length });
 });
 
 // ── GET /workspace/search — cross-object search ───────────────────────────────
 unifiedWorkspaceRouter.get("/search", async (req, res) => {
-  const userId = (req as any).user?.id;
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const q      = req.query.q as string;
   const kinds  = req.query.kinds ? String(req.query.kinds).split(",") : undefined;
   const limit  = req.query.limit ? Number(req.query.limit) : 20;
@@ -193,7 +248,8 @@ unifiedWorkspaceRouter.get("/search", async (req, res) => {
 });
 
 // ── GET /workspace/snapshots — workspace snapshots (admin) ───────────────────
-unifiedWorkspaceRouter.get("/snapshots", requireAdmin, async (req, res) => {
+unifiedWorkspaceRouter.get("/snapshots", async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = req.query.limit ? Number(req.query.limit) : 10;
   const rows  = await db_snapshotsAdmin(limit);
   res.json({ success: true, snapshots: rows, count: rows.length });
@@ -212,13 +268,15 @@ async function db_snapshotsAdmin(limit: number): Promise<any[]> {
 
 // ── GET /workspace/summary — UWPS summary ────────────────────────────────────
 unifiedWorkspaceRouter.get("/summary", async (req, res) => {
-  const userId  = (req as any).user?.id;
+  const userId  = requireAuth(req, res);
+  if (!userId) return;
   const summary = await buildUWPSSummary(userId);
   res.json({ success: true, summary });
 });
 
 // ── POST /workspace/initialize — admin re-seed ───────────────────────────────
-unifiedWorkspaceRouter.post("/initialize", requireAdmin, async (req, res) => {
+unifiedWorkspaceRouter.post("/initialize", async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const { initializeUWPS } = await import("../lib/unified-workspace/uwps-orchestrator");
   const result = await initializeUWPS();
   res.json({ success: true, ...result });

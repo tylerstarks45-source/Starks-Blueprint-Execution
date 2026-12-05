@@ -172,10 +172,14 @@ router.get("/quality", async (req, res) => {
   if (!userId) return;
   try {
     if (req.query.customerId) {
+      const customerId = String(req.query.customerId);
+      if (!(await ownsCustomer(Number(userId), customerId))) return res.status(404).json({ error: "Customer not found" });
+      const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.query.businessId);
+      if (ownedBusinessId === null) return res.status(404).json({ error: "Business not found" });
       const result = await analyzeDataQuality(
-        String(req.query.customerId),
+        customerId,
         Number(userId),
-        req.query.businessId ? Number(req.query.businessId) : undefined,
+        ownedBusinessId,
       );
       return res.json({ success: true, quality: result });
     }

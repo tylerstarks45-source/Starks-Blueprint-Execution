@@ -35,6 +35,8 @@ describe("customer intelligence tenant isolation", () => {
     expect((await request(app).get("/api/customers/lifecycle").query({ customerId }).set(auth(attackerId))).status).toBe(404);
     expect((await request(app).get("/api/customers/engagement").query({ customerId }).set(auth(attackerId))).status).toBe(404);
     expect((await request(app).get("/api/customers/relationships").query({ customerId }).set(auth(attackerId))).status).toBe(404);
+    expect((await request(app).get("/api/customers/quality").query({ customerId }).set(auth(attackerId))).status).toBe(404);
     expect((await request(app).get("/api/customers/lifecycle").query({ customerId }).set(auth(victimId))).status).toBe(200);
+    expect((await request(app).get("/api/customers/quality").query({ customerId }).set(auth(victimId))).status).toBe(200);
   });
 });

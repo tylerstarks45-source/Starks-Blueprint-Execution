@@ -120,7 +120,10 @@ export async function fillSecretValueInCurrentPage(
 
     if (typeof target.value === "string") {
       target.focus?.();
-      target.value = args.value;
+      const prototype = Object.getPrototypeOf(target) as object;
+      const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
+      if (descriptor?.set) descriptor.set.call(target, args.value);
+      else target.value = args.value;
       dispatch("input");
       dispatch("change");
       return { ok: true as const };

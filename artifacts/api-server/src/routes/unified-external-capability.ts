@@ -22,7 +22,7 @@ import {
   providerPolicies,
   providerAudits,
 } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { requireAuth } from "../lib/auth.js";
 import { userOwnsBusiness } from "../lib/tenant-access.js";
@@ -31,6 +31,12 @@ import { buildUECIOSSummary, captureUECIOSSnapshot } from "../lib/unified-extern
 const router = Router();
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
+
+async function ownsConnection(userId: number, connectionId: string): Promise<boolean> {
+  const [row] = await db.select({ connectionId: providerConnections.connectionId }).from(providerConnections)
+    .where(and(eq(providerConnections.connectionId, connectionId), eq(providerConnections.userId, userId))).limit(1);
+  return !!row;
+}
 
 function isFounderOrSuperAdmin(role: string | undefined): boolean {
   return role === "FOUNDER_ADMIN" || role === "SUPER_ADMIN";
@@ -200,7 +206,7 @@ router.get("/health", async (req, res) => {
   if (!userId) return;
   try {
     const { providerId, status: healthStatus } = req.query as Record<string, any>;
-    let where = sql`WHERE 1=1`;
+    let where = sql`WHERE user_id = ${userId}`;
     if (providerId)    where = sql`${where} AND provider_id = ${providerId}`;
     if (healthStatus)  where = sql`${where} AND health_status = ${healthStatus}`;
     const result = await db.execute(sql`
@@ -222,7 +228,7 @@ router.get("/diagnostics", async (req, res) => {
   if (!userId) return;
   try {
     const { severity, providerId } = req.query as Record<string, any>;
-    let where = sql`WHERE is_resolved = false`;
+    let where = sql`WHERE user_id = ${userId} AND is_resolved = false`;
     if (severity)   where = sql`${where} AND severity = ${severity}`;
     if (providerId) where = sql`${where} AND provider_id = ${providerId}`;
     const result = await db.execute(sql`
@@ -285,7 +291,7 @@ router.get("/snapshots", async (req, res) => {
   if (!userId) return;
   try {
     const result = await db.execute(sql`
-      SELECT * FROM provider_snapshots ORDER BY created_at DESC LIMIT 30
+      SELECT * FROM provider_snapshots WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 30
     `);
     res.json({ snapshots: (result as any).rows ?? [] });
   } catch (err: any) {
@@ -350,6 +356,11 @@ router.post("/sync", async (req, res) => {
   try {
     const { providerId, syncType = "health_check", connectionId } = req.body as Record<string, any>;
     if (!providerId) { res.status(400).json({ error: "providerId is required" }); return; }
+
+    if (connectionId != null && !(await ownsConnection(userId, String(connectionId)))) {
+      res.status(404).json({ error: "Connection not found" });
+      return;
+    }
 
     const rows = (await db.insert(providerSyncJobs).values({
       syncJobId:    `sync-${randomUUID()}`,

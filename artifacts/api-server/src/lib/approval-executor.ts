@@ -4,6 +4,7 @@ import { getTool, checkToolArgs } from "./ash-agent/tools";
 import { connectorScope, runConnectorAction } from "./connector-actions";
 import { runMissionAction } from "./ash-missions/action-journal";
 import { launchInput, runLaunchAction } from "./launch";
+import { integrationExecutionFingerprint } from "./custom-integrations";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -68,6 +69,16 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   }
   const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
+  if (tool.name === "run_integration_action") {
+    const expectedIntegrationFingerprint = payload["integrationFingerprint"];
+    if (typeof expectedIntegrationFingerprint !== "string") {
+      return { executed: false, reversible: false, detail: "This integration approval predates revision binding. Request a new approval." };
+    }
+    const currentIntegrationFingerprint = await integrationExecutionFingerprint(approval.userId, String(checked.args["integration"] ?? ""));
+    if (currentIntegrationFingerprint !== expectedIntegrationFingerprint) {
+      return { executed: false, reversible: false, detail: "The integration or its credential changed after approval. Request a new approval." };
+    }
+  }
   const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
   // Legacy custom-integration approvals may predate the business argument.
   const runArgs = tool.name === "run_integration_action" && approval.businessId != null

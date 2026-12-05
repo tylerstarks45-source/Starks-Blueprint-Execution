@@ -6,7 +6,7 @@ import { isIP } from "node:net";
 import { z } from "zod";
 import { and, asc, eq } from "drizzle-orm";
 import { db, customIntegrationsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
-import { businessConnectorScope, connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
 import { slugifyKey } from "../empire/business-types";
@@ -180,6 +180,19 @@ export async function runIntegrationAction(userId: number, key: string, actionNa
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
   const r = await callAction(userId, integ, actionName, params);
   return r.ok ? { status: r.status, data: r.data } : { error: r.error ?? "Request failed", status: r.status, data: r.data, actionAttempted: r.actionAttempted };
+}
+
+
+/** Stable binding for an approval to the integration revision and effective credential state. */
+export async function integrationExecutionFingerprint(userId: number, key: string): Promise<string | null> {
+  const integ = await getIntegration(userId, slugifyKey(key));
+  if (!integ) return null;
+  const scope = (await connectorScope(userId, null))!;
+  const creds = integ.auth.type === "none" ? {} : await loadConnectorCredentials(scope, [integ.auth.credentialKey!]);
+  return connectorCredentialFingerprint(scope, {
+    ...creds,
+    __integrationRevision: `${integ.id}:${integ.updatedAt.toISOString()}`,
+  });
 }
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */

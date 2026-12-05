@@ -1,5 +1,5 @@
 import { db, businessDomainEventsTable, businessTimelineEventsTable, type BusinessDomainEvent } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq, lt, lte, or, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { insertDomainEvent, insertTimelineEvent, markDomainEventProcessed } from "../governance/writes/events-writes";
 import { resolveBusinessOwnerUserId } from "../governance/ownership";
@@ -114,8 +114,47 @@ export async function publishBusinessEventTx(tx: DbExecutor, input: PublishBusin
 // write timeline rows ad hoc) and every registered subscriber. A subscriber
 // throwing never blocks timeline recording, and never blocks other
 // subscribers; failures are logged and reflected in the event's status.
+const MAX_EVENT_PROCESSING_ATTEMPTS = 5;
+const EVENT_PROCESSING_TIMEOUT_MS = 5 * 60 * 1000;
+const EVENT_RETRY_BASE_DELAY_MS = 30 * 1000;
+
+function eventRetryDelayMs(attempt: number): number {
+  return EVENT_RETRY_BASE_DELAY_MS * 2 ** Math.max(0, attempt - 1);
+}
+
+function dueEventCondition(now: Date) {
+  return or(
+    eq(businessDomainEventsTable.status, "pending"),
+    and(
+      eq(businessDomainEventsTable.status, "failed"),
+      lt(businessDomainEventsTable.processingAttempts, MAX_EVENT_PROCESSING_ATTEMPTS),
+      lte(businessDomainEventsTable.nextRetryAt, now),
+    ),
+    // A crash after claiming leaves the event in processing. Its timeout was
+    // stored in nextRetryAt, so only expired claims are eligible to be redriven.
+    and(
+      eq(businessDomainEventsTable.status, "processing"),
+      lte(businessDomainEventsTable.nextRetryAt, now),
+    ),
+  );
+}
+
+async function claimBusinessEvent(eventId: number, now = new Date()): Promise<BusinessDomainEvent | null> {
+  const [claimed] = await db
+    .update(businessDomainEventsTable)
+    .set({
+      status: "processing",
+      processingAttempts: sql`${businessDomainEventsTable.processingAttempts} + 1`,
+      nextRetryAt: new Date(now.getTime() + EVENT_PROCESSING_TIMEOUT_MS),
+      errorMessage: null,
+    })
+    .where(and(eq(businessDomainEventsTable.id, eventId), dueEventCondition(now)))
+    .returning();
+  return claimed ?? null;
+}
+
 export async function processBusinessEvent(eventId: number): Promise<void> {
-  const [event] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, eventId));
+  const event = await claimBusinessEvent(eventId);
   if (!event) return;
 
   let timelineError: unknown = null;
@@ -127,21 +166,54 @@ export async function processBusinessEvent(eventId: number): Promise<void> {
   }
 
   const handlers = subscribers.get(event.eventType) ?? [];
-  const results = await Promise.allSettled(handlers.map((handler) => handler(event)));
+  const results = await Promise.allSettled(
+    handlers.map((handler) => Promise.resolve().then(() => handler(event))),
+  );
   const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
   for (const failure of failures) {
     logger.warn({ err: failure.reason, eventId, eventType: event.eventType }, "Business Intelligence: event subscriber failed");
   }
 
   const anyFailure = failures.length > 0 || timelineError != null;
+  const attempts = event.processingAttempts;
+  const exhausted = attempts >= MAX_EVENT_PROCESSING_ATTEMPTS;
+  const now = new Date();
   // Audit-exempt by design: this only flips the outbox's own delivery
   // status after an already-audited event runs its subscribers — see
   // markDomainEventProcessed's doc comment.
   await markDomainEventProcessed(db, event.id, {
     status: anyFailure ? "failed" : "processed",
-    processedAt: new Date(),
-    errorMessage: failures.length > 0 ? String(failures[0]!.reason).slice(0, 500) : null,
+    processedAt: now,
+    errorMessage: failures.length > 0 ? String(failures[0]!.reason).slice(0, 500) : timelineError ? String(timelineError).slice(0, 500) : null,
+    nextRetryAt: anyFailure && !exhausted ? new Date(now.getTime() + eventRetryDelayMs(attempts)) : null,
   }).catch(() => {});
+}
+
+/** Redrive durable outbox events whose initial post-commit processing was lost,
+ * whose retry deadline elapsed, or whose processing claim expired after a crash.
+ * Claims are atomic in Postgres, so overlapping scheduler ticks do not execute
+ * the same event concurrently. */
+export async function redriveDueBusinessEvents(limit = 50): Promise<{ candidates: number; processed: number; failed: number }> {
+  const now = new Date();
+  const rows = await db
+    .select({ id: businessDomainEventsTable.id })
+    .from(businessDomainEventsTable)
+    .where(dueEventCondition(now))
+    .limit(limit);
+
+  let processed = 0;
+  let failed = 0;
+  for (const row of rows) {
+    await processBusinessEvent(row.id);
+    const [after] = await db
+      .select({ status: businessDomainEventsTable.status })
+      .from(businessDomainEventsTable)
+      .where(eq(businessDomainEventsTable.id, row.id))
+      .limit(1);
+    if (after?.status === "processed") processed++;
+    else if (after?.status === "failed") failed++;
+  }
+  return { candidates: rows.length, processed, failed };
 }
 
 async function recordTimelineForEvent(event: BusinessDomainEvent): Promise<void> {
@@ -151,8 +223,15 @@ async function recordTimelineForEvent(event: BusinessDomainEvent): Promise<void>
     : `${event.eventType.replaceAll(".", " ")} recorded by ${event.source}`;
 
   const ctx = await eventGovernanceContext(db, event.businessId, event.source);
+  const [existing] = await db
+    .select({ id: businessTimelineEventsTable.id })
+    .from(businessTimelineEventsTable)
+    .where(eq(businessTimelineEventsTable.domainEventId, event.id))
+    .limit(1);
+  if (existing) return;
   await insertTimelineEvent(db, ctx, {
     businessId: event.businessId,
+    domainEventId: event.id,
     projectId: event.projectId,
     eventType: event.eventType,
     source: event.source,

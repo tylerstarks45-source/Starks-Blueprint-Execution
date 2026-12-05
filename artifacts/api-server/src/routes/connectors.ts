@@ -33,7 +33,7 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
   }
 
   const schema = z.object({
-    credentials: z.record(z.string()).optional(),
+    credentials: z.record(z.string(), z.string()).optional(),
     systemInstanceId: z.number().int().optional(),
     async: z.boolean().optional(),
   });

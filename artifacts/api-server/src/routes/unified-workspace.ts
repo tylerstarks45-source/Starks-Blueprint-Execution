@@ -44,7 +44,7 @@ const CreateWorkspaceSchema = z.object({
   orgId:         z.number().optional(),
   workspaceName: z.string().min(1).max(200),
   workspaceType: z.enum(["business", "personal", "team"]).optional(),
-  configuration: z.record(z.unknown()).optional(),
+  configuration: z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedWorkspaceRouter.post("/businesses", async (req, res) => {
@@ -75,7 +75,7 @@ const CreateProjectSchema = z.object({
   description: z.string().optional(),
   tags:        z.array(z.string()).optional(),
   templateId:  z.number().optional(),
-  metadata:    z.record(z.unknown()).optional(),
+  metadata:    z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedWorkspaceRouter.post("/projects", async (req, res) => {
@@ -111,7 +111,7 @@ const RegisterAssetSchema = z.object({
     "brand_kit", "logo", "image", "video", "document", "source_code",
   ]),
   externalRef: z.string().optional(),
-  metadata:    z.record(z.unknown()).optional(),
+  metadata:    z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedWorkspaceRouter.post("/assets", async (req, res) => {

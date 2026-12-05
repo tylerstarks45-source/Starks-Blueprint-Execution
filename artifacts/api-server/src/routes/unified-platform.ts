@@ -49,7 +49,7 @@ export const unifiedPlatformRouter = Router();
 const CreateWorkspaceSchema = z.object({
   workspaceName:  z.string().min(1).max(200),
   workspaceType:  z.enum(["personal", "team", "organization"]).optional(),
-  configuration:  z.record(z.unknown()).optional(),
+  configuration:  z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedPlatformRouter.post("/workspaces", async (req, res): Promise<void> => {
@@ -74,7 +74,7 @@ const CreateProjectSchema = z.object({
   appId:        z.string().optional(),
   projectName:  z.string().min(1).max(200),
   projectType:  z.enum(["website", "crm", "automation", "dashboard", "custom"]),
-  metadata:     z.record(z.unknown()).optional(),
+  metadata:     z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedPlatformRouter.post("/projects", async (req, res): Promise<void> => {
@@ -123,7 +123,7 @@ const RegisterAppSchema = z.object({
   permissions:  z.array(z.string()).optional(),
   projectTypes: z.array(z.string()).optional(),
   assetTypes:   z.array(z.string()).optional(),
-  manifest:     z.record(z.unknown()).optional(),
+  manifest:     z.record(z.string(), z.unknown()).optional(),
 });
 
 unifiedPlatformRouter.post("/applications", async (req, res): Promise<void> => {
@@ -164,7 +164,7 @@ const RegisterCommandsSchema = z.object({
     requiredPermissions:z.array(z.string()).optional(),
     route:              z.string().optional(),
     method:             z.enum(["GET","POST","PUT","PATCH","DELETE"]).optional(),
-    parameters:         z.record(z.unknown()).optional(),
+    parameters:         z.record(z.string(), z.unknown()).optional(),
   })).min(1),
 });
 

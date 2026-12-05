@@ -290,7 +290,7 @@ router.post("/ai-orchestrator/connector-action", async (req, res): Promise<void>
   const schema = z.object({
     connectorId: z.string().min(1).max(64),
     action: z.string().min(1).max(64),
-    params: z.record(z.unknown()).optional().default({}),
+    params: z.record(z.string(), z.unknown()).optional().default({}),
     systemInstanceId: z.number().int().optional(),
   });
 
@@ -448,7 +448,7 @@ router.post("/ai-orchestrator/platform-action", async (req, res): Promise<void> 
 
   const schema = z.object({
     tool:   z.enum(["update_system_status", "trigger_system_rebuild", "create_business_note", "schedule_social_post", "send_email_blast"]),
-    params: z.record(z.unknown()),
+    params: z.record(z.string(), z.unknown()),
   });
 
   const parsed = schema.safeParse(req.body);

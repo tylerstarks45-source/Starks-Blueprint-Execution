@@ -1,7 +1,7 @@
 // Venture Factory: every business gets a workspace, business memory, a team of AI employees (ASH's
 // specialists) and a ledger. Setup is idempotent: it runs when a business is created and again
 // lazily for businesses created before this existed.
-import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   db, businessesTable, businessWorkspaces, businessMemoryTable, businessTeamTable, businessExpensesTable,
   ashMissionsTable, ashSpendEventsTable, revenueStreams, type IncomePlanDetail,
@@ -12,7 +12,6 @@ import { ownedBusinessIds } from "../empire/assets";
 import { SPECIALISTS, type SpecialistKey } from "../ash-agent/specialists";
 import { logger } from "../logger";
 
-const DAY = 86_400_000;
 export const DEFAULT_TEAM: { role: SpecialistKey; focus: string }[] = [
   { role: "strategy", focus: "Priorities, growth bets and sequencing" },
   { role: "research", focus: "Market, competitors and demand" },
@@ -94,16 +93,16 @@ export async function deleteExpense(userId: number, businessId: number, id: numb
   return row ?? null;
 }
 
-/** Recorded USD costs for the same window used by the business and mission views. */
-export async function getBusinessCosts(userId: number, businessId: number, now = new Date()) {
-  const since = new Date(now.getTime() - 30 * DAY);
+/** Recorded USD costs for the same window used by the business and mission views.
+ * Uses the database clock because expense timestamps default in the database and may skew from app time. */
+export async function getBusinessCosts(userId: number, businessId: number) {
   const [spend, expenses] = await Promise.all([
     db.select({ cents: sql<number>`coalesce(sum(${ashSpendEventsTable.amountCents}), 0)` }).from(ashSpendEventsTable)
       .where(and(eq(ashSpendEventsTable.userId, userId), eq(ashSpendEventsTable.businessId, businessId),
-        gte(ashSpendEventsTable.createdAt, since), lte(ashSpendEventsTable.createdAt, now))),
+        sql`${ashSpendEventsTable.createdAt} >= now() - interval '30 days'`, sql`${ashSpendEventsTable.createdAt} <= now()`)),
     db.select({ cents: sql<number>`coalesce(sum(${businessExpensesTable.amountCents}), 0)` }).from(businessExpensesTable)
       .where(and(eq(businessExpensesTable.userId, userId), eq(businessExpensesTable.businessId, businessId),
-        gte(businessExpensesTable.occurredAt, since), lte(businessExpensesTable.occurredAt, now))),
+        sql`${businessExpensesTable.occurredAt} >= now() - interval '30 days'`, sql`${businessExpensesTable.occurredAt} <= now()`)),
   ]);
   return { spendCents: Number(spend[0]?.cents ?? 0), expenseCents: Number(expenses[0]?.cents ?? 0) };
 }
@@ -111,7 +110,6 @@ export async function getBusinessCosts(userId: number, businessId: number, now =
 /** Workspace, memory, team, ledger and missions for one business. Revenue is provider-verified only. */
 export async function getVenture(userId: number, businessId: number) {
   if (!(await ensureVenture(userId, businessId))) return null;
-  const now = new Date();
   const [workspace, memory, team, overview, costs, expenses, missions] = await Promise.all([
     db.select({ id: businessWorkspaces.id, name: businessWorkspaces.workspaceName, status: businessWorkspaces.status }).from(businessWorkspaces)
       .where(and(eq(businessWorkspaces.userId, userId), eq(businessWorkspaces.businessId, businessId))).limit(1),
@@ -119,7 +117,7 @@ export async function getVenture(userId: number, businessId: number) {
       .from(businessMemoryTable).where(eq(businessMemoryTable.businessId, businessId)),
     listTeam(userId, businessId),
     getEmpireOverview(userId),
-    getBusinessCosts(userId, businessId, now),
+    getBusinessCosts(userId, businessId),
     db.select().from(businessExpensesTable).where(and(eq(businessExpensesTable.userId, userId), eq(businessExpensesTable.businessId, businessId)))
       .orderBy(desc(businessExpensesTable.occurredAt)).limit(50),
     db.select({ id: ashMissionsTable.id, goal: ashMissionsTable.goal, status: ashMissionsTable.status, steps: ashMissionsTable.steps }).from(ashMissionsTable)

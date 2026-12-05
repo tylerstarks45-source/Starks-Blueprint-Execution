@@ -30,8 +30,10 @@ describe("admin operational routes", () => {
     expect((await request(app).patch("/api/admin/platform-config").set(auth(adminId)).send({ monthlyInfraCents: 0 })).status).toBe(200);
     expect((await request(app).get("/api/admin/marketplace-stats").set(auth(adminId))).status).toBe(200);
     expect((await request(app).post("/api/admin/push-platform-update").set(auth(adminId)).send({ title: "Test", body: "Test body" })).status).toBe(200);
+    expect((await request(app).get("/api/adapter-framework/adapters").set(auth(adminId))).status).toBe(200);
 
     expect((await request(app).get("/api/admin/platform-config").set(auth(userId))).status).toBe(403);
     expect((await request(app).get("/api/admin/marketplace-stats").set(auth(userId))).status).toBe(403);
+    expect((await request(app).get("/api/adapter-framework/adapters").set(auth(userId))).status).toBe(403);
   });
 });

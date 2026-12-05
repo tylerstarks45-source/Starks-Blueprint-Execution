@@ -178,6 +178,15 @@ router.post("/ai-orchestrator/files", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.systemInstanceId != null) {
+    const [ownedSystem] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+      .where(and(eq(systemInstancesTable.id, parsed.data.systemInstanceId), eq(systemInstancesTable.userId, userId)));
+    if (!ownedSystem) {
+      res.status(404).json({ error: "System instance not found" });
+      return;
+    }
+  }
+
   const [row] = await db
     .insert(generatedFilesTable)
     .values({
@@ -220,7 +229,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [existing] = await db
     .select({ id: generatedFilesTable.id })
     .from(generatedFilesTable)
-    .where(eq(generatedFilesTable.id, fileId));
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)));
 
   if (!existing) {
     res.status(404).json({ error: "File not found" });
@@ -235,7 +244,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(generatedFilesTable)
     .set(updates)
-    .where(eq(generatedFilesTable.id, fileId))
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)))
     .returning();
 
   res.json(serialize(updated));
@@ -266,7 +275,7 @@ router.delete("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const caller = getTokenPayload(req);
   const admin = caller && isAdminRole(caller.role);
   if (!admin && existing.userId !== userId) {
-    res.status(403).json({ error: "Access denied" });
+    res.status(404).json({ error: "File not found" });
     return;
   }
 

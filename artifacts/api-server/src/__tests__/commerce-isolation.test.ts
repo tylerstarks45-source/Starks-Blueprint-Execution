@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { inArray } from "drizzle-orm";
 import app from "../app";
 import { db, usersTable, businessesTable } from "@workspace/db";
+import { buildURCMPSummary } from "../lib/unified-revenue-commerce/urcmp-orchestrator";
 
 let victimId: number;
 let attackerId: number;
@@ -34,10 +35,19 @@ describe("commerce tenant isolation", () => {
     });
     expect(stolen.status).toBe(404);
 
+    const victimCatalog = await request(app).post("/api/commerce/catalogs").set(auth(victimId)).send({
+      title: "victim catalog", businessId: victimBusinessId,
+    });
+    expect(victimCatalog.status).toBe(200);
+
     const owned = await request(app).post("/api/commerce/products").set(auth(victimId)).send({
       title: "victim product", productType: "digital", businessId: victimBusinessId,
     });
     expect(owned.status).toBe(200);
     expect(owned.body.product.businessId).toBe(victimBusinessId);
+
+    const attackerSummary = await buildURCMPSummary(attackerId);
+    expect(attackerSummary.totalProducts).toBe(0);
+    expect(attackerSummary.catalogHealthScore).toBe(0);
   });
 });

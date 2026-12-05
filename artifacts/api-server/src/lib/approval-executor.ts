@@ -120,7 +120,11 @@ async function runApprovedConnectorAction(approval: PendingApproval, payload: Ac
   if (!scope || scope.businessId !== approval.businessId || scope.workspaceId !== workspaceId) {
     return { executed: false, reversible: false, detail: "The connector action's system or business changed. Request a new approval." };
   }
-  const result = await runConnectorAction(scope, connectorId, connectorAction, params as Record<string, unknown>, true);
+  const expectedFingerprint = payload["credentialFingerprint"];
+  if (typeof expectedFingerprint !== "string") {
+    return { executed: false, reversible: false, detail: "This connector approval predates credential binding. Request a new approval." };
+  }
+  const result = await runConnectorAction(scope, connectorId, connectorAction, params as Record<string, unknown>, true, expectedFingerprint);
   if (!result.ok) return { executed: false, reversible: false, detail: result.error ?? "The connector action failed." };
   const outcome = { executed: true, reversible: false, detail: `${result.connectorName} reported success for ${connectorAction}.` };
   if (connectorId === "stripe" && (connectorAction === "createCheckout" || connectorAction === "createPaymentLink")) {

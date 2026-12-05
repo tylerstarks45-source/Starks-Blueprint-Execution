@@ -42,12 +42,15 @@ export async function buildUBPESummary(userId?: number): Promise<UBPESummary> {
       if (row.status) statusBreakdown[row.status] = Number(row.cnt);
     }
 
+    const approvalScope = userId ? sql`AND user_id = ${userId}` : sql``;
     const pendingApprovals = await db.execute(sql`
       SELECT COUNT(*) AS cnt FROM process_rules
        WHERE rule_type = 'approval_gate' AND is_active = true
+       ${approvalScope}
     `);
 
-    const templateCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM process_templates`);
+    const templateScope = userId ? sql`WHERE is_platform = true OR user_id = ${userId}` : sql`WHERE 1=1`;
+    const templateCount = await db.execute(sql`SELECT COUNT(*) AS cnt FROM process_templates ${templateScope}`);
 
     return {
       totalProcesses:     Number(r.total ?? 0),

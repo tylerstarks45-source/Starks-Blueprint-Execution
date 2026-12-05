@@ -30,8 +30,9 @@ function requestIsAdmin(req: Parameters<typeof getTokenPayload>[0]): boolean {
   return caller != null && isAdminRole(caller.role);
 }
 
-async function canAccessCanvasRecord(userId: number, canvas: typeof canvasRegistry.$inferSelect, isAdmin: boolean): Promise<boolean> {
-  if (isAdmin || canvas.isPublic || canvas.ownerType === "system") return true;
+async function canAccessCanvasRecord(userId: number, canvas: typeof canvasRegistry.$inferSelect, isAdmin: boolean, write = false): Promise<boolean> {
+  if (isAdmin) return true;
+  if (!write && (canvas.isPublic || canvas.ownerType === "system")) return true;
   if (canvas.ownerType === "user" && canvas.ownerId === String(userId)) return true;
   if (canvas.ownerType === "business" && canvas.ownerId != null) {
     const businessId = Number(canvas.ownerId);
@@ -40,9 +41,9 @@ async function canAccessCanvasRecord(userId: number, canvas: typeof canvasRegist
   return false;
 }
 
-async function canAccessCanvas(userId: number, canvasId: string, isAdmin: boolean): Promise<boolean> {
+async function canAccessCanvas(userId: number, canvasId: string, isAdmin: boolean, write = false): Promise<boolean> {
   const [canvas] = await db.select().from(canvasRegistry).where(eq(canvasRegistry.canvasId, canvasId)).limit(1);
-  return canvas != null && await canAccessCanvasRecord(userId, canvas, isAdmin);
+  return canvas != null && await canAccessCanvasRecord(userId, canvas, isAdmin, write);
 }
 
 async function accessibleCanvases(userId: number, isAdmin: boolean): Promise<Array<typeof canvasRegistry.$inferSelect>> {
@@ -61,7 +62,7 @@ universalCanvasEngineRouter.post("/session", (async (req, res) => {
   if (!userId) return;
   const { canvasId, viewportX, viewportY, zoomLevel } = req.body;
   if (!canvasId) return res.status(400).json({ error: "canvasId required" });
-  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
+  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req), true))) return res.status(404).json({ error: "Canvas not found" });
   const session = await startSession(canvasId, userId, { x: viewportX ?? 0, y: viewportY ?? 0, zoom: zoomLevel ?? 100 });
   // Update registry last session timestamp
   await db.update(canvasRegistry).set({ lastSessionAt: new Date(), updatedAt: new Date() })
@@ -86,7 +87,7 @@ universalCanvasEngineRouter.post("/history", (async (req, res) => {
   if (!canvasId || !operationType || !operationTitle) {
     return res.status(400).json({ error: "canvasId, operationType, operationTitle required" });
   }
-  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
+  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req), true))) return res.status(404).json({ error: "Canvas not found" });
   const entry = await recordOperation({
     canvasId, sessionId, operationType, operationTitle,
     affectedNodeIds: affectedNodeIds ?? [],

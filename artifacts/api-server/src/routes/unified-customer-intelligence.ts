@@ -7,11 +7,19 @@ import { createSegment, listSegments } from "../lib/unified-customer-intelligenc
 import { createInteraction, listInteractions, computeEngagementScore, getEngagement } from "../lib/unified-customer-intelligence/engagement-engine.js";
 import { analyzeDataQuality, listDuplicateFlags } from "../lib/unified-customer-intelligence/data-quality-engine.js";
 import { buildUCIESummary, captureUCIESnapshot } from "../lib/unified-customer-intelligence/ucie-orchestrator.js";
+import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { db } from "@workspace/db";
 import { customerRegistry, customerSnapshots } from "@workspace/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 
 const router = Router();
+
+async function validOwnedBusinessId(userId: number, value: unknown): Promise<number | undefined | null> {
+  if (value == null) return undefined;
+  const businessId = Number(value);
+  if (!Number.isInteger(businessId) || businessId <= 0) return null;
+  return (await userOwnsBusiness(userId, businessId)) ? businessId : null;
+}
 
 async function ownsCustomer(userId: number, customerId: string): Promise<boolean> {
   const [row] = await db.select({ customerId: customerRegistry.customerId }).from(customerRegistry)
@@ -25,9 +33,11 @@ router.post("/profiles", async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
   try {
-    const profile = await createCustomerProfile({ ...req.body, userId: Number(userId) });
+    const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
+    if (ownedBusinessId === null) return res.status(404).json({ error: "Business not found" });
+    const profile = await createCustomerProfile({ ...req.body, userId: Number(userId), businessId: ownedBusinessId });
     // Initialize lifecycle
-    await initLifecycle(profile.customerId, Number(userId), req.body.businessId ? Number(req.body.businessId) : undefined);
+    await initLifecycle(profile.customerId, Number(userId), ownedBusinessId);
     return res.status(201).json({ success: true, profile });
   } catch (err: any) {
     return res.status(400).json({ error: err.message });
@@ -39,7 +49,9 @@ router.post("/organizations", async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
   try {
-    const org = await createOrganizationProfile({ ...req.body, userId: Number(userId) });
+    const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
+    if (ownedBusinessId === null) return res.status(404).json({ error: "Business not found" });
+    const org = await createOrganizationProfile({ ...req.body, userId: Number(userId), businessId: ownedBusinessId });
     return res.status(201).json({ success: true, org });
   } catch (err: any) {
     return res.status(400).json({ error: err.message });
@@ -51,7 +63,9 @@ router.post("/segments", async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
   try {
-    const segment = await createSegment({ ...req.body, userId: Number(userId) });
+    const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
+    if (ownedBusinessId === null) return res.status(404).json({ error: "Business not found" });
+    const segment = await createSegment({ ...req.body, userId: Number(userId), businessId: ownedBusinessId });
     return res.status(201).json({ success: true, segment });
   } catch (err: any) {
     return res.status(400).json({ error: err.message });
@@ -63,9 +77,12 @@ router.post("/interactions", async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
   try {
-    const interaction = await createInteraction({ ...req.body, userId: Number(userId) });
+    const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
+    if (ownedBusinessId === null) return res.status(404).json({ error: "Business not found" });
+    if (!req.body.customerId || !(await ownsCustomer(Number(userId), String(req.body.customerId)))) return res.status(404).json({ error: "Customer not found" });
+    const interaction = await createInteraction({ ...req.body, userId: Number(userId), businessId: ownedBusinessId });
     // Recompute engagement after each interaction
-    await computeEngagementScore(req.body.customerId, Number(userId), req.body.businessId ? Number(req.body.businessId) : undefined).catch(() => null);
+    await computeEngagementScore(req.body.customerId, Number(userId), ownedBusinessId).catch(() => null);
     return res.status(201).json({ success: true, interaction });
   } catch (err: any) {
     return res.status(400).json({ error: err.message });

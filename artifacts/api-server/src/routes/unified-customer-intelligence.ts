@@ -9,9 +9,16 @@ import { analyzeDataQuality, listDuplicateFlags } from "../lib/unified-customer-
 import { buildUCIESummary, captureUCIESnapshot } from "../lib/unified-customer-intelligence/ucie-orchestrator.js";
 import { db } from "@workspace/db";
 import { customerRegistry, customerSnapshots } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 const router = Router();
+
+async function ownsCustomer(userId: number, customerId: string): Promise<boolean> {
+  const [row] = await db.select({ customerId: customerRegistry.customerId }).from(customerRegistry)
+    .where(and(eq(customerRegistry.customerId, customerId), eq(customerRegistry.userId, userId))).limit(1);
+  return !!row;
+}
+
 
 // ─── POST /customers/profiles ────────────────────────────────────────────────
 router.post("/profiles", async (req, res) => {
@@ -86,6 +93,7 @@ router.get("/relationships", async (req, res) => {
   const customerId = String(req.query.customerId ?? "");
   if (!customerId) return res.status(400).json({ error: "customerId required" });
   try {
+    if (!(await ownsCustomer(Number(userId), customerId))) return res.status(404).json({ error: "Customer not found" });
     const graph = await buildRelationshipGraph(customerId);
     return res.json({ success: true, ...graph });
   } catch (err: any) {
@@ -99,7 +107,9 @@ router.get("/lifecycle", async (req, res) => {
   if (!userId) return;
   try {
     if (req.query.customerId) {
-      const records = await getLifecycle(String(req.query.customerId));
+      const customerId = String(req.query.customerId);
+      if (!(await ownsCustomer(Number(userId), customerId))) return res.status(404).json({ error: "Customer not found" });
+      const records = await getLifecycle(customerId);
       return res.json({ success: true, lifecycle: records[0] ?? null });
     }
     const summary = await getLifecycleSummary(Number(userId), req.query.businessId ? Number(req.query.businessId) : undefined);
@@ -116,6 +126,7 @@ router.get("/engagement", async (req, res) => {
   const customerId = String(req.query.customerId ?? "");
   if (!customerId) return res.status(400).json({ error: "customerId required" });
   try {
+    if (!(await ownsCustomer(Number(userId), customerId))) return res.status(404).json({ error: "Customer not found" });
     const records = await getEngagement(customerId);
     return res.json({ success: true, engagement: records[0] ?? null });
   } catch (err: any) {
@@ -125,9 +136,12 @@ router.get("/engagement", async (req, res) => {
 
 // ─── GET /customers/registry ─────────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   try {
-    const summary = await buildUCIESummary();
+    const summary = await buildUCIESummary(Number(userId));
     const recent  = await db.select().from(customerRegistry)
+      .where(eq(customerRegistry.userId, Number(userId)))
       .orderBy(sql`created_at DESC`).limit(10);
     return res.json({ success: true, summary, recentCustomers: recent });
   } catch (err: any) {
@@ -171,6 +185,7 @@ router.get("/search", async (req, res) => {
 
 // ─── GET /customers/snapshots ────────────────────────────────────────────────
 router.get("/snapshots", async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   try {
     const snapshots = await db.select().from(customerSnapshots)
       .orderBy(sql`created_at DESC`).limit(20);

@@ -1,0 +1,40 @@
+/** Customer intelligence records are authenticated and tenant-scoped. */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import request from "supertest";
+import jwt from "jsonwebtoken";
+import { inArray } from "drizzle-orm";
+import app from "../app";
+import { db, usersTable } from "@workspace/db";
+
+let victimId: number;
+let attackerId: number;
+const auth = (id: number) => ({ Authorization: `Bearer ${jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` });
+
+beforeAll(async () => {
+  const stamp = Date.now();
+  const users = await db.insert(usersTable).values([
+    { email: `cust_victim_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+    { email: `cust_attacker_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+  ]).returning({ id: usersTable.id });
+  victimId = users[0]!.id;
+  attackerId = users[1]!.id;
+}, 120_000);
+
+afterAll(async () => {
+  await db.delete(usersTable).where(inArray(usersTable.id, [victimId, attackerId]));
+});
+
+describe("customer intelligence tenant isolation", () => {
+  it("requires auth for registry and hides another tenant's customer lifecycle", async () => {
+    expect((await request(app).get("/api/customers/registry")).status).toBe(401);
+
+    const created = await request(app).post("/api/customers/profiles").set(auth(victimId)).send({ entityType: "individual", firstName: "Victim" });
+    expect(created.status).toBe(201);
+    const customerId = created.body.profile.customerId as string;
+
+    expect((await request(app).get("/api/customers/lifecycle").query({ customerId }).set(auth(attackerId))).status).toBe(404);
+    expect((await request(app).get("/api/customers/engagement").query({ customerId }).set(auth(attackerId))).status).toBe(404);
+    expect((await request(app).get("/api/customers/relationships").query({ customerId }).set(auth(attackerId))).status).toBe(404);
+    expect((await request(app).get("/api/customers/lifecycle").query({ customerId }).set(auth(victimId))).status).toBe(200);
+  });
+});

@@ -2,7 +2,7 @@
 // Creates managed execution sessions with full lifecycle tracking.
 import { db } from "@workspace/db";
 import { dolExecutionSessions as executionSessions, digitalWorkspaces, operatingRegistry } from "@workspace/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 import type { ExecutionChannelType, SessionStatus, OperatingSession } from "./types";
 
 const DEFAULT_SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
@@ -33,7 +33,7 @@ export async function createSession(params: {
   await db
     .update(operatingRegistry)
     .set({
-      sessionCount: db.execute(`SELECT COALESCE(session_count, 0) + 1 FROM operating_registry WHERE domain = '${params.sessionType}'` as any) as any,
+      sessionCount: sql`${operatingRegistry.sessionCount} + 1`,
       lastActive: new Date(),
     })
     .where(eq(operatingRegistry.domain, params.sessionType))

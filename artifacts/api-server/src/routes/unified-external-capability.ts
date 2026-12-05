@@ -25,6 +25,7 @@ import {
 import { sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { requireAuth } from "../lib/auth.js";
+import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { buildUECIOSSummary, captureUECIOSSnapshot } from "../lib/unified-external-capability/uecios-orchestrator.js";
 
 const router = Router();
@@ -140,10 +141,20 @@ router.post("/connections", async (req, res) => {
     const { providerId, authMethod = "api_key", businessId } = req.body as Record<string, any>;
     if (!providerId) { res.status(400).json({ error: "providerId is required" }); return; }
 
+    let ownedBusinessId: number | undefined;
+    if (businessId != null) {
+      const parsedBusinessId = Number(businessId);
+      if (!Number.isInteger(parsedBusinessId) || parsedBusinessId <= 0 || !(await userOwnsBusiness(userId, parsedBusinessId))) {
+        res.status(404).json({ error: "Business not found" });
+        return;
+      }
+      ownedBusinessId = parsedBusinessId;
+    }
+
     const rows = (await db.insert(providerConnections).values({
       connectionId: `conn-${randomUUID()}`,
       userId, providerId, authMethod,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       status: "pending",
     }).returning()) as any[];
 

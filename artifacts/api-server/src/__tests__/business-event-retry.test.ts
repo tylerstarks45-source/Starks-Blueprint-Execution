@@ -165,6 +165,50 @@ describe("business event outbox retry", () => {
     expect(matching[0]!.domainEventId).toBe(event!.id);
   });
 
+  it("does not claim one legacy timeline row when multiple matching events exist", async () => {
+    const stamp = Date.now();
+    const occurredAt = new Date();
+    const eventType = `test.legacy_event_ambiguous_${stamp}`;
+    const values = (dedupeKey: string, status: string) => ({
+      businessId,
+      eventType,
+      source: "test",
+      payload: { description: "multi-event legacy recovery" },
+      dedupeKey,
+      status,
+      processingAttempts: 1,
+      nextRetryAt: status === "failed" ? null : null,
+      processedAt: status === "processed" ? occurredAt : null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+      createdAt: occurredAt,
+    });
+    const [first] = await db.insert(businessDomainEventsTable).values(values(`legacy-multi-a-${stamp}`, "processed")).returning({ id: businessDomainEventsTable.id });
+    const [second] = await db.insert(businessDomainEventsTable).values(values(`legacy-multi-b-${stamp}`, "failed")).returning({ id: businessDomainEventsTable.id });
+    await db.insert(businessTimelineEventsTable).values({
+      businessId,
+      eventType,
+      source: "test",
+      description: "multi-event legacy recovery",
+      trigger: eventType,
+      relatedObjects: {},
+      domainEventId: null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+      occurredAt,
+    });
+
+    await redriveDueBusinessEvents(100);
+    const [failed] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, second!.id));
+    expect(failed.status).toBe("failed");
+    expect(failed.errorMessage).toContain("Ambiguous legacy timeline rows");
+    const rows = (await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId)))
+      .filter((row) => row.eventType === eventType);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.domainEventId).toBeNull();
+    expect(first).toBeTruthy();
+  });
+
   it("does not guess when multiple identical legacy timeline rows are ambiguous", async () => {
     const stamp = Date.now();
     const occurredAt = new Date();

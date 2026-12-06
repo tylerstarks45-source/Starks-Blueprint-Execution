@@ -26,6 +26,7 @@ export async function resolveActiveProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  deterministic?: boolean;
 }): Promise<{ project: AshProject; isNew: boolean }> {
   const { userId, message, systemInstanceId } = params;
 
@@ -52,7 +53,7 @@ export async function resolveActiveProject(params: {
     return { project: mostRecentActive, isNew: false };
   }
 
-  const project = await createProject({ userId, message, systemInstanceId });
+  const project = await createProject({ userId, message, systemInstanceId, deterministic: params.deterministic });
   return { project, isNew: true };
 }
 
@@ -60,9 +61,10 @@ async function createProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  deterministic?: boolean;
 }): Promise<AshProject> {
   const { userId, message, systemInstanceId } = params;
-  const name = await deriveProjectName(message, params.userId);
+  const name = params.deterministic ? message.slice(0, 60) : await deriveProjectName(message, params.userId);
 
   const [project] = await db
     .insert(ashProjectsTable)

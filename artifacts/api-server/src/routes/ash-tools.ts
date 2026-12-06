@@ -682,6 +682,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
       steps: result.steps,
       model: result.model,
+      ...(result.brain ? { brain: result.brain } : {}),
     });
   } catch (err) {
     if (err instanceof DailyAiLimitError) {

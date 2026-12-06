@@ -1,5 +1,5 @@
 import { db, ashTasksTable, type AshTask, ASH_TASK_ENGINES, type AshTaskEngine } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, inArray } from "drizzle-orm";
 import { complete } from "../openrouter";
 import { MODELS } from "../models";
 import { logger } from "../logger";
@@ -29,6 +29,22 @@ function guessEngine(description: string): AshTaskEngine {
   return "ai_orchestrator";
 }
 
+
+function deterministicPlan(message: string): PlannedTask[] {
+  const normalized = message.replace(/\s+/g, " ").trim();
+  const explicit = normalized
+    .split(/(?:\n+|;+|\bthen\b|\band then\b)/i)
+    .map((part) => part.trim().replace(/^(?:and|also|please)\s+/i, ""))
+    .filter((part) => part.length >= 12);
+  const parts = explicit.length > 1 ? explicit : [normalized];
+  return parts.slice(0, 4).map((part, index) => ({
+    description: part.slice(0, 500),
+    priority: index === 0 ? "high" as const : "medium" as const,
+    assignedEngine: guessEngine(part),
+    dependsOnIndexes: index === 0 ? [] : [index - 1],
+  }));
+}
+
 /**
  * Plans one or more tasks for a request. Large/multi-step requests get an AI
  * decomposition call; short requests get a single task with no AI round trip.
@@ -40,12 +56,15 @@ export async function planTasks(params: {
   goalId: number | null;
   message: string;
   userId?: number;
+  deterministic?: boolean;
 }): Promise<AshTask[]> {
   const { projectId, goalId, message, userId } = params;
 
-  const planned = message.length >= DECOMPOSE_THRESHOLD_CHARS
-    ? await decomposeIntoTasks(message, userId)
-    : [{ description: message.slice(0, 500), priority: "medium" as const, assignedEngine: guessEngine(message), dependsOnIndexes: [] }];
+  const planned = params.deterministic
+    ? deterministicPlan(message)
+    : message.length >= DECOMPOSE_THRESHOLD_CHARS
+      ? await decomposeIntoTasks(message, userId)
+      : [{ description: message.slice(0, 500), priority: "medium" as const, assignedEngine: guessEngine(message), dependsOnIndexes: [] }];
 
   // Insert sequentially so earlier tasks get real ids before later ones
   // reference them via `dependencies`.
@@ -54,6 +73,19 @@ export async function planTasks(params: {
     const dependencies = task.dependsOnIndexes
       .map((i) => inserted[i]?.id)
       .filter((id): id is number => typeof id === "number");
+    const [existing] = await db
+      .select()
+      .from(ashTasksTable)
+      .where(and(
+        eq(ashTasksTable.projectId, projectId),
+        eq(ashTasksTable.description, task.description),
+        inArray(ashTasksTable.status, ["pending", "in_progress"]),
+      ))
+      .limit(1);
+    if (existing) {
+      inserted.push(existing);
+      continue;
+    }
     const [row] = await db
       .insert(ashTasksTable)
       .values({

@@ -5,10 +5,10 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable } from "@workspace/db";
+import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { runAshTurn, runAshAgent } from "../lib/ash-agent";
+import { runAshTurn, runAshAgent, requestNeedsExecutiveBrain } from "../lib/ash-agent";
 import { SPECIALIST_MAX_CONSULTATIONS } from "../lib/ash-agent/specialists";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -69,6 +69,57 @@ it("does not persist a tool call returned after the user interrupts a turn", asy
   });
   await expect(runAshTurn({ userId, message: "Remember this", history: [], signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
   expect(await db.select().from(userMemoryTable).where(eq(userMemoryTable.userId, userId))).toEqual([]);
+});
+
+
+describe("unified executive brain composition", () => {
+  it("keeps casual turns conversational without creating project scaffolding", async () => {
+    expect(requestNeedsExecutiveBrain("hey, how are you?", [])).toBe(false);
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Doing well." }));
+    const res = await ask("hey, how are you?");
+    expect(res.status).toBe(200);
+    expect(res.body.brain).toBeUndefined();
+    expect(await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId))).toEqual([]);
+    expect(String(sentBody(0).messages[0].content ?? sentBody(0).system ?? "")).not.toContain("EXECUTIVE BRAIN PLAN");
+  });
+
+  it("resolves a complex informal request into durable project, goal and task context", async () => {
+    fetchSpy.mockResolvedValueOnce(reply({ content: "I can build that out." }));
+    const message = "yo can you build me a small online store and start figuring out how to get customers?";
+    const res = await ask(message);
+    expect(res.status).toBe(200);
+    expect(res.body.brain.projectId).toBeGreaterThan(0);
+    expect(res.body.brain.goalId).toBeGreaterThan(0);
+    expect(res.body.brain.taskIds.length).toBeGreaterThan(0);
+
+    const [project] = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.id, res.body.brain.projectId));
+    expect(project.userId).toBe(userId);
+    expect(project.objective).toBe(message);
+    const goals = await db.select().from(ashGoalsTable).where(eq(ashGoalsTable.projectId, project.id));
+    const tasks = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, project.id));
+    expect(goals).toHaveLength(1);
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]!.assignedEngine).toBe("build_engine");
+
+    const system = String(sentBody(0).messages.find((m: { role: string }) => m.role === "system")?.content ?? "");
+    expect(system).toContain("EXECUTIVE BRAIN PLAN");
+    expect(system).toContain("Current goal:");
+  });
+
+  it("treats a short confirmation as a follow-up to the active complex request", async () => {
+    const history = [
+      { role: "user" as const, content: "build me a website for my business" },
+      { role: "assistant" as const, content: "I can do that." },
+    ];
+    expect(requestNeedsExecutiveBrain("yes", history)).toBe(true);
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Continuing." }));
+    const res = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "yes", history });
+    expect(res.status).toBe(200);
+    expect(res.body.brain.projectId).toBeGreaterThan(0);
+    const projects = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    expect(projects.length).toBe(1);
+    expect(res.body.brain.projectId).toBe(projects[0]!.id);
+  });
 });
 
 describe("POST /api/ash/agent", () => {

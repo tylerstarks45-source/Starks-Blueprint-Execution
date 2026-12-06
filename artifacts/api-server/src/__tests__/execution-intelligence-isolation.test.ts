@@ -5,7 +5,7 @@ import jwt from "jsonwebtoken";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
 import {
-  db, usersTable, businessesTable, authorityReports, executionRiskReports, executionSimulationReports,
+  db, usersTable, businessesTable, authorityReports, executionRiskReports, executionSimulationReports, executiveExecutionsTable,
 } from "@workspace/db";
 
 let victimId: number;
@@ -67,5 +67,12 @@ describe("execution intelligence isolation", () => {
     expect((await request(app).get(`/api/authority-resolution/reports/${ids.authority}`).set(auth(victimId))).status).toBe(200);
     expect((await request(app).get(`/api/execution-risk/reports/${ids.risk}`).set(auth(victimId))).status).toBe(200);
     expect((await request(app).get(`/api/execution-simulation/reports/${ids.simulation}`).set(auth(victimId))).status).toBe(200);
+  });
+
+  it("does not let request bodies forge executive execution ownership", async () => {
+    const created = await request(app).post("/api/executive-execution").set(auth(attackerId)).send({ userId: victimId, metadata: { test: true } });
+    expect(created.status).toBe(201);
+    expect(created.body.execution.userId).toBe(attackerId);
+    await db.delete(executiveExecutionsTable).where(eq(executiveExecutionsTable.id, created.body.execution.id));
   });
 });

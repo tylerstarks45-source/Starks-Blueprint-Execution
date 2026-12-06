@@ -1,5 +1,5 @@
 import { db, businessDomainEventsTable, businessTimelineEventsTable, type BusinessDomainEvent } from "@workspace/db";
-import { and, eq, lt, lte, or, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { insertDomainEvent, insertTimelineEvent, markDomainEventProcessed } from "../governance/writes/events-writes";
 import { resolveBusinessOwnerUserId } from "../governance/ownership";
@@ -128,7 +128,7 @@ function dueEventCondition(now: Date) {
     and(
       eq(businessDomainEventsTable.status, "failed"),
       lt(businessDomainEventsTable.processingAttempts, MAX_EVENT_PROCESSING_ATTEMPTS),
-      lte(businessDomainEventsTable.nextRetryAt, now),
+      or(lte(businessDomainEventsTable.nextRetryAt, now), isNull(businessDomainEventsTable.nextRetryAt)),
     ),
     // A crash after claiming leaves the event in processing. Its timeout was
     // stored in nextRetryAt, so only expired claims are eligible to be redriven.
@@ -222,22 +222,24 @@ async function recordTimelineForEvent(event: BusinessDomainEvent): Promise<void>
     ? payload.description
     : `${event.eventType.replaceAll(".", " ")} recorded by ${event.source}`;
 
-  const ctx = await eventGovernanceContext(db, event.businessId, event.source);
-  const [existing] = await db
-    .select({ id: businessTimelineEventsTable.id })
-    .from(businessTimelineEventsTable)
-    .where(eq(businessTimelineEventsTable.domainEventId, event.id))
-    .limit(1);
-  if (existing) return;
-  await insertTimelineEvent(db, ctx, {
-    businessId: event.businessId,
-    domainEventId: event.id,
-    projectId: event.projectId,
-    eventType: event.eventType,
-    source: event.source,
-    description,
-    trigger: event.eventType,
-    relatedObjects: payload.relatedObjects ?? {},
-    occurredAt: event.createdAt,
+  await db.transaction(async (tx) => {
+    const ctx = await eventGovernanceContext(tx, event.businessId, event.source);
+    const [existing] = await tx
+      .select({ id: businessTimelineEventsTable.id })
+      .from(businessTimelineEventsTable)
+      .where(eq(businessTimelineEventsTable.domainEventId, event.id))
+      .limit(1);
+    if (existing) return;
+    await insertTimelineEvent(tx, ctx, {
+      businessId: event.businessId,
+      domainEventId: event.id,
+      projectId: event.projectId,
+      eventType: event.eventType,
+      source: event.source,
+      description,
+      trigger: event.eventType,
+      relatedObjects: payload.relatedObjects ?? {},
+      occurredAt: event.createdAt,
+    });
   });
 }

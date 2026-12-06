@@ -123,6 +123,13 @@ describe("route authorization sweep", () => {
     }
   });
 
+  it("does not register duplicate mutating routes that shadow each other", () => {
+    const counts = new Map<string, number>();
+    for (const r of routes) counts.set(key(r), (counts.get(key(r)) ?? 0) + 1);
+    const duplicates = [...counts.entries()].filter(([, count]) => count > 1).map(([route]) => route);
+    expect(duplicates).toEqual([]);
+  });
+
   it("rejects anonymous callers on every non-public mutating route", async () => {
     const open: string[] = [];
     for (const r of routes) {

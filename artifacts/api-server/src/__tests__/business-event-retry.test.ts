@@ -2,13 +2,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, inArray } from "drizzle-orm";
 import {
-  db, usersTable, businessesTable, businessDomainEventsTable, businessTimelineEventsTable,
+  db, usersTable, businessesTable, businessDomainEventsTable, businessTimelineEventsTable, auditTrailEntriesTable,
 } from "@workspace/db";
 import {
   publishBusinessEvent,
   publishBusinessEventTx,
   redriveDueBusinessEvents,
   registerBusinessEventSubscriber,
+  processBusinessEvent,
 } from "../lib/business-intelligence";
 
 let userId: number;
@@ -79,6 +80,70 @@ describe("business event outbox retry", () => {
     expect(retried).toMatchObject({ status: "processed", processingAttempts: 2, nextRetryAt: null, errorMessage: null });
     const timeline = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.domainEventId, initial.id));
     expect(timeline).toHaveLength(1);
+  });
+
+  it("redrives legacy failed events that predate retry deadlines", async () => {
+    const stamp = Date.now();
+    const [legacy] = await db.insert(businessDomainEventsTable).values({
+      businessId,
+      eventType: `test.legacy_failed_${stamp}`,
+      source: "test",
+      payload: { description: "legacy failed recovery" },
+      dedupeKey: `legacy-failed-${stamp}`,
+      status: "failed",
+      processingAttempts: 1,
+      nextRetryAt: null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+    }).returning({ id: businessDomainEventsTable.id });
+
+    const result = await redriveDueBusinessEvents(100);
+    expect(result.candidates).toBeGreaterThan(0);
+    const [recovered] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, legacy!.id));
+    expect(recovered.status).toBe("processed");
+    expect(await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.domainEventId, legacy!.id))).toHaveLength(1);
+  });
+
+  it("keeps timeline insertion and audit recording atomic across retries", async () => {
+    const stamp = Date.now();
+    const eventId = await publishBusinessEventTx(db, {
+      businessId,
+      eventType: `test.audit_atomic_${stamp}`,
+      source: "test",
+      payload: { description: "audit atomic retry" },
+      dedupeKey: `audit-atomic-${stamp}`,
+    });
+    expect(eventId).toBeTruthy();
+
+    await db.execute(`CREATE OR REPLACE FUNCTION fail_timeline_audit_for_test() RETURNS trigger AS $func$
+      BEGIN
+        IF NEW.record_table = 'business_timeline_events' AND NEW.business_id = ${businessId} THEN
+          RAISE EXCEPTION 'forced audit failure';
+        END IF;
+        RETURN NEW;
+      END;
+      $func$ LANGUAGE plpgsql` as any);
+    await db.execute(`DROP TRIGGER IF EXISTS fail_timeline_audit_for_test ON audit_trail_entries` as any);
+    await db.execute(`CREATE TRIGGER fail_timeline_audit_for_test BEFORE INSERT ON audit_trail_entries FOR EACH ROW EXECUTE FUNCTION fail_timeline_audit_for_test()` as any);
+
+    try {
+      await processBusinessEvent(eventId!);
+      const [failed] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, eventId!));
+      expect(failed.status).toBe("failed");
+      expect(await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.domainEventId, eventId!))).toHaveLength(0);
+    } finally {
+      await db.execute(`DROP TRIGGER IF EXISTS fail_timeline_audit_for_test ON audit_trail_entries` as any);
+      await db.execute(`DROP FUNCTION IF EXISTS fail_timeline_audit_for_test()` as any);
+    }
+
+    await db.update(businessDomainEventsTable).set({ nextRetryAt: new Date(Date.now() - 1000) }).where(eq(businessDomainEventsTable.id, eventId!));
+    await processBusinessEvent(eventId!);
+    const [processed] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, eventId!));
+    expect(processed.status).toBe("processed");
+    const timeline = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.domainEventId, eventId!));
+    expect(timeline).toHaveLength(1);
+    const audits = await db.select().from(auditTrailEntriesTable).where(eq(auditTrailEntriesTable.recordId, timeline[0]!.id));
+    expect(audits.filter((a) => a.recordTable === "business_timeline_events")).toHaveLength(1);
   });
 
   it("stops retrying after the bounded attempt ceiling", async () => {

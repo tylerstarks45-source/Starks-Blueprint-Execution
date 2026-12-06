@@ -141,6 +141,13 @@
       "when": 1796493796288,
       "tag": "0019_business_event_retry",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796575014577,
+      "tag": "0020_recover_legacy_business_events",
+      "breakpoints": true
     }
   ]
 }

@@ -397,11 +397,16 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
 
   if (!endpoint) { res.status(404).json({ error: "Webhook not found" }); return; }
 
+  const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body)
+    ? req.body as Record<string, unknown>
+    : {};
+  const { interactiveExecution: _interactiveExecutionInput, ...samplePayload } = requestBody;
+  const interactiveExecution = requestBody["interactiveExecution"] === true;
   const testPayload: Record<string, unknown> = {
     event: "test",
     source: "sbep_ui",
     timestamp: new Date().toISOString(),
-    ...(req.body ?? {}),
+    ...samplePayload,
   };
 
   const start = Date.now();
@@ -414,7 +419,7 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
     },
     testPayload,
     ctx.caller.id,
-    true,
+    interactiveExecution,
   );
   const processingMs = Date.now() - start;
 
@@ -428,7 +433,15 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
     error: status >= 400 ? message : null,
   });
 
-  res.json({ ok: status < 400, status, message, payload: testPayload, processingMs });
+  res.json({
+    ok: status < 400,
+    status,
+    message,
+    payload: testPayload,
+    processingMs,
+    policyMode: interactiveExecution ? "interactive_test" : "live_delivery",
+    interactiveExecution,
+  });
 });
 
 // GET /api/system-instances/:id/webhooks/:webhookId/logs — recent 50 logs

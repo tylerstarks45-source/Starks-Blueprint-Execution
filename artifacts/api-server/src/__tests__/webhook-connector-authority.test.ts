@@ -1,6 +1,7 @@
 /** Inbound webhooks that trigger connector actions must use centralized credential scoping and ASH Control approval. */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import app from "../app";
 import {
@@ -59,6 +60,39 @@ describe("webhook connector authority", () => {
       expect(execute).not.toHaveBeenCalled();
     } finally {
       execute.mockRestore();
+    }
+  });
+
+  it("applies the live background approval policy to webhook tests by default", async () => {
+    const stamp = Date.now();
+    const [copilot] = await db.insert(usersTable).values({ email: `webhook_copilot_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" }).returning({ id: usersTable.id });
+    const [system] = await db.insert(systemInstancesTable).values({ userId: copilot!.id, name: "Copilot webhook fixture" }).returning({ id: systemInstancesTable.id });
+    await db.insert(userCredentialsTable).values({
+      userId: copilot!.id,
+      credentialKey: "SLACK_WEBHOOK_URL",
+      encryptedValue: encrypt("https://hooks.slack.com/services/test/test/copilot"),
+      status: "connected",
+    });
+    const [endpoint] = await db.insert(webhookEndpointsTable).values({
+      systemInstanceId: system!.id,
+      token: `wh_copilot_${stamp}`,
+      name: "copilot connector fixture",
+      actionType: "connector_action",
+      actionConfig: { connectorId: "slack", action: "postMessage", params: { text: "copilot webhook test" } },
+    }).returning({ id: webhookEndpointsTable.id });
+
+    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    try {
+      const auth = { Authorization: `Bearer ${jwt.sign({ sub: copilot!.id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
+      const res = await request(app).post(`/api/system-instances/${system!.id}/webhooks/${endpoint!.id}/test`).set(auth).send({});
+      expect(res.status).toBe(200);
+      expect(res.body.message).toContain("approval");
+      expect(execute).not.toHaveBeenCalled();
+      const approvals = await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.userId, copilot!.id));
+      expect(approvals.filter((approval) => (approval.payload as Record<string, unknown>)["action"] === "run_connector_action")).toHaveLength(1);
+    } finally {
+      execute.mockRestore();
+      await db.delete(usersTable).where(eq(usersTable.id, copilot!.id));
     }
   });
 });

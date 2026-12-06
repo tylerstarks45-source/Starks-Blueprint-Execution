@@ -4,7 +4,7 @@ import { getTool, checkToolArgs } from "./ash-agent/tools";
 import { connectorScope, runConnectorAction } from "./connector-actions";
 import { runMissionAction } from "./ash-missions/action-journal";
 import { launchInput, runLaunchAction } from "./launch";
-import { integrationExecutionFingerprint } from "./custom-integrations";
+import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-integrations";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -83,7 +83,20 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   // Legacy custom-integration approvals may predate the business argument.
   const runArgs = tool.name === "run_integration_action" && approval.businessId != null
     ? { ...checked.args, businessId: approval.businessId } : checked.args;
-  const run = () => fingerprint ? runLaunchAction(approval.userId, launchInput(checked.args), fingerprint) : tool.run!(approval.userId, runArgs);
+  const run = () => {
+    if (fingerprint) return runLaunchAction(approval.userId, launchInput(checked.args), fingerprint);
+    if (tool.name === "run_integration_action") {
+      return runIntegrationAction(
+        approval.userId,
+        String(checked.args["integration"] ?? ""),
+        String(checked.args["action"] ?? ""),
+        ((checked.args["params"] ?? {}) as Record<string, unknown>),
+        approval.businessId ?? null,
+        String(payload["integrationFingerprint"] ?? ""),
+      );
+    }
+    return tool.run!(approval.userId, runArgs);
+  };
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0

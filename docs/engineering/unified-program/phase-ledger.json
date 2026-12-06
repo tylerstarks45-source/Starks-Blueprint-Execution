@@ -38,16 +38,53 @@
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
     "deliverables": "Authorization and scope repair, generated-content isolation, provider network safety, financial events, retry behavior, API validation, dependency/runtime/migration fixes. Existing routes, connector scope, public HTTPS transport, approvals, journal, webhook and middleware modules",
     "acceptance_criteria": "Reproduce each critical defect before repair, pass its regression and the relevant security suites, typecheck, dependency triage, fresh and existing-data migrations, restore, full API suite and both builds. Zero known unresolved Phase 1 critical defects",
-    "implementation_status": "PENDING",
+    "implementation_status": "COMPLETE",
     "dependencies": [
       "Phase 0 accepted"
     ],
-    "tests": [],
-    "results": [],
-    "evidence": [],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm audit --prod",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase1_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase1_fresh corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS \u2014 80 files passed, 1 skipped; 448 tests passed, 4 skipped",
+      "PASS \u2014 libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS \u2014 including prerender, sitemap and robots generation",
+      "PASS \u2014 no known vulnerabilities",
+      "PASS \u2014 fresh database migrated",
+      "PASS \u2014 verified 21 migration records",
+      "PASS \u2014 verified 21 migration records after applying the final recovery migration to the existing test database",
+      "PASS \u2014 572 tables and 1,403 rows restored identically",
+      "PASS \u2014 React client and zod generated; library typecheck passed",
+      "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS \u2014 2/2 checks green; no unresolved review findings"
+    ],
+    "evidence": [
+      "phase1-validation.json",
+      "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+      "artifacts/api-server/src/__tests__/business-event-retry.test.ts",
+      "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+      "artifacts/api-server/src/__tests__/engine-tenant-isolation.test.ts",
+      "artifacts/api-server/src/__tests__/connector-authority.test.ts",
+      "artifacts/api-server/src/__tests__/custom-integrations.test.ts",
+      "artifacts/api-server/src/__tests__/webhook-connector-authority.test.ts",
+      "artifacts/api-server/src/__tests__/public-network-policy.test.ts",
+      "artifacts/api-server/src/__tests__/browser-egress-chromium.test.ts"
+    ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "PENDING"
+    "final_status": "ACCEPTED \u2014 Phase 1 backend stabilization and security only; production/provider acceptance remains a later gate"
   },
   {
     "phase": 2,

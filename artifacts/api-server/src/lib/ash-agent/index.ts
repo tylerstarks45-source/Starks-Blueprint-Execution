@@ -6,7 +6,7 @@ import { logger } from "../logger";
 import { OutOfCreditsError } from "../credits";
 import { ASH_TOOLS, ALL_TOOL_DEFS, getTool, checkToolArgs, editableMemoryFilter } from "./tools";
 import { decide, toolActionKind } from "../ash-control/policy";
-import { customIntegrationScopeError, integrationActionKind } from "../custom-integrations";
+import { customIntegrationScopeError, integrationActionKind, integrationExecutionFingerprint } from "../custom-integrations";
 import { isTeamMemberPaused, recordTeamActivity } from "../ventures";
 import { canResumeLaunch, checkLaunchConnection, launchActionKind, launchInput, runLaunchAction } from "../launch";
 import { createPendingApproval } from "../approvals";
@@ -88,6 +88,12 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     title = `${spec.name === "forget_memory" ? "Forget" : "Correct"} memory #${id}: ${topic}`;
   }
   signal?.throwIfAborted();
+  const integrationFingerprint = spec.name === "run_integration_action"
+    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""))
+    : null;
+  if (spec.name === "run_integration_action" && !integrationFingerprint) {
+    return { allowed: false, result: { error: "The custom integration is unavailable. Define it again before approving this action." }, step: { tool: spec.name, ok: false } };
+  }
   const approval = await createPendingApproval({
     businessId,
     userId,
@@ -96,7 +102,7 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     title,
     description: d.reason,
     payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
-      ...(connectionFingerprint ? { connectionFingerprint } : {}) },
+      ...(connectionFingerprint ? { connectionFingerprint } : {}), ...(integrationFingerprint ? { integrationFingerprint } : {}) },
   });
   return {
     allowed: false,

@@ -5,6 +5,7 @@ import { decide, toolActionKind, type Decision } from "./ash-control/policy";
 import type { ExecResult } from "./connectors/base";
 import { getConnector } from "./connectors/registry";
 import { decrypt } from "./crypto";
+import { createHmac } from "node:crypto";
 
 export type ConnectorScope = {
   userId: number;
@@ -63,9 +64,9 @@ export async function businessConnectorScope(userId: number, businessId: number 
   return { ...scope, businessId, workspaceId, businessActive: business.status === "active" && scope.businessActive };
 }
 
-export function decideConnectorAction(scope: ConnectorScope): Promise<Decision> {
+export function decideConnectorAction(scope: ConnectorScope, interactive = true): Promise<Decision> {
   if (!scope.businessActive) return Promise.resolve({ decision: "block", reason: "The linked business is paused or archived." });
-  return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive: true });
+  return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive });
 }
 
 export async function loadConnectorCredentials(scope: ConnectorScope, keys?: string[]): Promise<Record<string, string>> {
@@ -95,14 +96,30 @@ export async function loadConnectorCredentials(scope: ConnectorScope, keys?: str
   return creds;
 }
 
-export async function runConnectorAction(scope: ConnectorScope, connectorId: string, action: string, params: Record<string, unknown>, approved = false): Promise<ConnectorActionResult> {
+export function connectorCredentialFingerprint(scope: ConnectorScope, creds: Record<string, string>): string {
+  return createHmac("sha256", process.env["SESSION_SECRET"]!)
+    .update(JSON.stringify([scope.userId, scope.businessId, scope.systemInstanceId, scope.workspaceId,
+      Object.entries(creds).sort(([a], [b]) => a.localeCompare(b))])).digest("hex");
+}
+
+export async function runConnectorAction(scope: ConnectorScope, connectorId: string, action: string, params: Record<string, unknown>, approved = false, expectedCredentialFingerprint?: string, interactive = true): Promise<ConnectorActionResult> {
   const metadata = getConnector(connectorId)?.describe();
   const base = { connectorId, connectorName: metadata?.displayName ?? connectorId, action, latencyMs: 0 };
   if (!metadata?.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
     return { ...base, ok: false, error: "This service action is unavailable for automated execution." };
   }
-  const control = await decideConnectorAction(scope);
+  const proposalCreds = await loadConnectorCredentials(scope);
+  const proposalConnector = getConnector(connectorId, proposalCreds);
+  const credentialsValid = proposalConnector?.validateCredentials() === true;
+  const control = await decideConnectorAction(scope, interactive);
   if (control.decision === "block") return { ...base, ok: false, status: "not_allowed", error: control.reason };
+  if (!credentialsValid) {
+    return { ...base, ok: false, error: `${base.connectorName} is missing credentials. Check Connections.` };
+  }
+  const credentialFingerprint = connectorCredentialFingerprint(scope, proposalCreds);
+  if (expectedCredentialFingerprint !== undefined && credentialFingerprint !== expectedCredentialFingerprint) {
+    return { ...base, ok: false, error: "The connector credentials changed after approval. Request a new approval." };
+  }
   if (control.decision === "approve" && !approved) {
     const approval = await createPendingApproval({
       businessId: scope.businessId,
@@ -113,12 +130,12 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
       description: control.reason,
       payload: {
         action: "run_connector_action", connectorId, connectorAction: action, params,
-        systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId,
+        systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId, credentialFingerprint,
       },
     });
     return { ...base, ok: false, status: "awaiting_approval", approvalId: approval!.id, error: `Waiting for your approval in the Approvals inbox. ${control.reason}` };
   }
-  const connector = getConnector(connectorId, await loadConnectorCredentials(scope))!;
+  const connector = getConnector(connectorId, proposalCreds)!;
   if (!connector.validateCredentials()) {
     return { ...base, ok: false, error: `${connector.displayName} is missing credentials. Check Connections.` };
   }

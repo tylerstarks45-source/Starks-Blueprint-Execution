@@ -134,6 +134,20 @@
       "when": 1796109860182,
       "tag": "0018_reconcile_legacy_health_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796493796288,
+      "tag": "0019_business_event_retry",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796575014577,
+      "tag": "0020_recover_legacy_business_events",
+      "breakpoints": true
     }
   ]
 }

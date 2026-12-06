@@ -21,26 +21,37 @@ afterAll(async () => { await db.delete(usersTable).where(eq(usersTable.id, userI
 
 describe("connector action authority", () => {
   it("queues a connector action for approval when ASH is set to Advisor", async () => {
-    const res = await request(app).post("/api/ash/connector-action").set(auth()).send({ connectorId: "slack", action: "postMessage", params: { text: "hi" } });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ ok: false, status: "awaiting_approval" });
-    expect(res.body.error).toContain("Advisor");
+    const credentialKey = new SlackConnector({}).requiredCredentials[0]!;
+    const [credential] = await db.insert(userCredentialsTable)
+      .values({ userId, credentialKey, encryptedValue: encrypt("test-credential"), status: "connected" })
+      .returning({ id: userCredentialsTable.id });
+    try {
+      const res = await request(app).post("/api/ash/connector-action").set(auth()).send({ connectorId: "slack", action: "postMessage", params: { text: "hi" } });
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ ok: false, status: "awaiting_approval" });
+      expect(res.body.error).toContain("Advisor");
+    } finally {
+      await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, credential!.id));
+    }
   });
 
   it("queues it for approval when the owner requires approval for connected services", async () => {
     await db.update(ashControlSettingsTable).set({ level: "operator", approvalRequired: ["connect_service"] }).where(eq(ashControlSettingsTable.userId, userId));
+    const credentialKey = new SlackConnector({}).requiredCredentials[0]!;
+    const [credential] = await db.insert(userCredentialsTable)
+      .values({ userId, credentialKey, encryptedValue: encrypt("test-credential"), status: "connected" })
+      .returning({ id: userCredentialsTable.id });
     const res = await request(app).post("/api/ash/connector-action").set(auth()).send({ connectorId: "slack", action: "postMessage", params: { text: "hi" } });
     expect(res.body).toMatchObject({ ok: false, status: "awaiting_approval" });
     const [approval] = await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.id, res.body.approvalId));
     expect(approval).toMatchObject({ userId, status: "pending" });
     expect(approval!.payload).toMatchObject({ action: "run_connector_action", connectorId: "slack", connectorAction: "postMessage", params: { text: "hi" } });
+    expect(typeof (approval!.payload as Record<string, unknown>)["credentialFingerprint"]).toBe("string");
 
     const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true });
     try {
       const approve = () => request(app).post(`/api/approvals/${approval!.id}/approve`).set(auth());
-      const [credential] = await db.insert(userCredentialsTable)
-        .values({ userId, credentialKey: new SlackConnector({}).requiredCredentials[0]!, encryptedValue: encrypt("test-credential"), status: "disconnected" })
-        .returning({ id: userCredentialsTable.id });
+      await db.update(userCredentialsTable).set({ status: "disconnected" }).where(eq(userCredentialsTable.id, credential!.id));
       expect((await approve()).status).toBe(400);
       expect(execute).not.toHaveBeenCalled();
 
@@ -77,13 +88,39 @@ describe("connector action authority", () => {
     expect(res.status).toBe(404);
   });
 
-  it("requires a connected tenant credential before running an approved Stripe action", async () => {
+  it("does not queue an unbound Stripe approval before a tenant credential exists", async () => {
     const pending = await request(app).post("/api/ash/connector-action").set(auth())
       .send({ connectorId: "stripe", action: "getBalance" });
-    expect(pending.body).toMatchObject({ status: "awaiting_approval" });
-    const res = await request(app).post(`/api/approvals/${pending.body.approvalId}/approve`).set(auth());
-    expect(res.status).toBe(400);
-    expect(res.body.error).toContain("missing credentials");
+    expect(pending.body).toMatchObject({ ok: false, error: expect.stringContaining("missing credentials") });
+    expect(pending.body.approvalId).toBeUndefined();
+  });
+
+  it("invalidates a connector approval when its credential changes", async () => {
+    const [credential] = await db.insert(userCredentialsTable).values({
+      userId, credentialKey: "STRIPE_SECRET_KEY", encryptedValue: encrypt("original-stripe-key"), status: "connected",
+    }).returning({ id: userCredentialsTable.id });
+    const execute = vi.spyOn(StripeConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    try {
+      const pending = await request(app).post("/api/ash/connector-action").set(auth())
+        .send({ connectorId: "stripe", action: "createCheckout", params: { productName: "Bound", amountCents: 500 } });
+      expect(pending.body).toMatchObject({ status: "awaiting_approval" });
+
+      await db.update(userCredentialsTable).set({ encryptedValue: encrypt("rotated-stripe-key") })
+        .where(eq(userCredentialsTable.id, credential!.id));
+      const stale = await request(app).post(`/api/approvals/${pending.body.approvalId}/approve`).set(auth());
+      expect(stale.status).toBe(400);
+      expect(stale.body.error).toContain("credentials changed");
+      expect(execute).not.toHaveBeenCalled();
+
+      const fresh = await request(app).post("/api/ash/connector-action").set(auth())
+        .send({ connectorId: "stripe", action: "createCheckout", params: { productName: "Bound", amountCents: 500 } });
+      const approved = await request(app).post(`/api/approvals/${fresh.body.approvalId}/approve`).set(auth());
+      expect(approved.status, JSON.stringify(approved.body)).toBe(200);
+      expect(execute).toHaveBeenCalledTimes(1);
+    } finally {
+      execute.mockRestore();
+      await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, credential!.id));
+    }
   });
 
   it("keeps the Stripe checkout link on the executed approval", async () => {

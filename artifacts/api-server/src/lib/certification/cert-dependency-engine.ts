@@ -2,6 +2,7 @@
 // Verifies cross-engine dependencies, registries, and data consistency.
 // NEVER modifies platform state. Read-only.
 import { db } from "@workspace/db";
+import { sql } from "drizzle-orm";
 import type { ValidationFinding } from "./types";
 
 interface DependencyCheck {
@@ -13,7 +14,7 @@ interface DependencyCheck {
 // Verify a table has at least N rows.
 async function tableHasRows(table: string, minRows = 1): Promise<{ ok: boolean; count: number }> {
   try {
-    const result = await db.execute(`SELECT COUNT(*) AS c FROM ${table}` as any);
+    const result = await db.execute(sql`SELECT COUNT(*) AS c FROM ${sql.identifier(table)}`);
     const count  = parseInt(String((result as any).rows?.[0]?.c ?? (result as any)[0]?.c ?? 0), 10);
     return { ok: count >= minRows, count };
   } catch {

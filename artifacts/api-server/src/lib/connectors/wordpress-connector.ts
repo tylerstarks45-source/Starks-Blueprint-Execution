@@ -1,6 +1,6 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { validateExternalUrl } from "./ssrf-guard";
-import { transport } from "./public-https";
+import { publicFetch, transport } from "./public-https";
 import { isIP } from "node:net";
 
 export class WordPressConnector extends BaseConnector {
@@ -26,10 +26,13 @@ export class WordPressConnector extends BaseConnector {
     return { Authorization: `Basic ${credentials}`, "Content-Type": "application/json" };
   }
 
-  private async request(path: string, method: "GET" | "POST", body?: string) {
+  private async request(path: string, method: "GET" | "POST", body?: string, fields?: string) {
     const url = new URL(`${this.base()}${path}`);
     const headers = this.headers();
-    if (!this.publicHttpsOnly) return fetch(url.href, { method, headers, body });
+    if (!this.publicHttpsOnly) {
+      if (fields) url.searchParams.set("_fields", fields);
+      return publicFetch(url, { method, headers, body }, { allowHttp: true });
+    }
     if (url.protocol !== "https:" || url.username || url.password || isIP(url.hostname.replace(/^\[|\]$/g, ""))) {
       throw new Error("A public HTTPS WordPress hostname is required.");
     }
@@ -51,7 +54,7 @@ export class WordPressConnector extends BaseConnector {
     if (ssrfErr) return { ok: false, latencyMs: 0, message: ssrfErr };
     const start = Date.now();
     try {
-      const res = await this.request("/users/me", "GET");
+      const res = await this.request("/users/me", "GET", undefined, "name,slug");
       const latencyMs = Date.now() - start;
       if (res.ok) {
         const data = await res.json() as { name?: string; slug?: string };
@@ -73,7 +76,7 @@ export class WordPressConnector extends BaseConnector {
 
     try {
       if (action === "getPosts") {
-        const res = await fetch(`${this.base()}/posts?per_page=10&status=any`, { headers: this.headers() });
+        const res = await this.request("/posts?per_page=10&status=any", "GET", undefined, "id,title.rendered,status,link");
         if (!res.ok) return { ok: false, error: `WordPress ${res.status}` };
         const posts = await res.json() as Array<{ id?: number; title?: { rendered?: string }; status?: string; link?: string }>;
         return { ok: true, data: { count: posts.length, posts: posts.slice(0, 5).map(p => ({ id: p.id, title: p.title?.rendered, status: p.status, link: p.link })), message: `Retrieved ${posts.length} posts` } };
@@ -87,21 +90,19 @@ export class WordPressConnector extends BaseConnector {
           categories: Array.isArray(params["categories"]) ? params["categories"] : [],
           tags: Array.isArray(params["tags"]) ? params["tags"] : [],
         };
-        const res = await this.request("/posts", "POST", JSON.stringify(body));
+        const res = await this.request("/posts", "POST", JSON.stringify(body), "id,link,status,title.rendered");
         if (!res.ok) { const e = await res.text(); return { ok: false, error: `WordPress ${res.status}: ${e.slice(0, 200)}` }; }
         const data = await res.json() as { id?: number; link?: string; title?: { rendered?: string }; status?: string };
         return { ok: true, data: { id: data.id, url: data.link, title: data.title?.rendered, status: data.status, message: `Post "${data.title?.rendered}" created as ${data.status}` } };
       }
       if (action === "updatePost") {
-        const postId = params["postId"] as string;
-        if (!postId) return { ok: false, error: "postId required" };
+        const postId = String(params["postId"] ?? "");
+        if (!/^[1-9]\d*$/.test(postId)) return { ok: false, error: "postId must be a positive number" };
         const body: Record<string, unknown> = {};
         if (params["title"]) body["title"] = params["title"];
         if (params["content"]) body["content"] = params["content"];
         if (params["status"]) body["status"] = params["status"];
-        const res = await fetch(`${this.base()}/posts/${postId}`, {
-          method: "POST", headers: this.headers(), body: JSON.stringify(body),
-        });
+        const res = await this.request(`/posts/${postId}`, "POST", JSON.stringify(body), "id,link,status");
         if (!res.ok) return { ok: false, error: `WordPress ${res.status}` };
         const data = await res.json() as { id?: number; link?: string; status?: string };
         return { ok: true, data: { id: data.id, url: data.link, status: data.status, message: `Post ${postId} updated to ${data.status}` } };
@@ -112,13 +113,13 @@ export class WordPressConnector extends BaseConnector {
           content: (params["content"] as string) ?? "",
           status: (params["status"] as string) ?? "draft",
         };
-        const res = await this.request("/pages", "POST", JSON.stringify(body));
+        const res = await this.request("/pages", "POST", JSON.stringify(body), "id,link,status,title.rendered");
         if (!res.ok) { const e = await res.text(); return { ok: false, error: `WordPress ${res.status}: ${e.slice(0, 200)}` }; }
         const data = await res.json() as { id?: number; link?: string; status?: string; title?: { rendered?: string } };
         return { ok: true, data: { id: data.id, url: data.link, status: data.status, title: data.title?.rendered, message: `Page "${data.title?.rendered}" created` } };
       }
       if (action === "getCategories") {
-        const res = await fetch(`${this.base()}/categories?per_page=20`, { headers: this.headers() });
+        const res = await this.request("/categories?per_page=20", "GET", undefined, "id,name,slug");
         if (!res.ok) return { ok: false, error: `WordPress ${res.status}` };
         const cats = await res.json() as Array<{ id?: number; name?: string; slug?: string }>;
         return { ok: true, data: { count: cats.length, categories: cats.map(c => ({ id: c.id, name: c.name, slug: c.slug })), message: `Found ${cats.length} categories` } };

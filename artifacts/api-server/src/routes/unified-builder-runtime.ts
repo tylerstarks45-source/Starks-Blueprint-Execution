@@ -1,7 +1,7 @@
 // ── Build 049: UBRE REST routes ───────────────────────────────────────────────
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { requireAuth } from "../lib/auth";
+import { requireAuth, requireAdmin } from "../lib/auth";
 import {
   startSession, endSession, getActiveSession, listActiveSessions,
 } from "../lib/unified-builder-runtime/runtime-session-engine";
@@ -46,6 +46,10 @@ router.post("/session", async (req: Request, res: Response) => {
     businessId:  businessId ? Number(businessId) : undefined,
     metadata,
   });
+  if ("error" in result) {
+    res.status(404).json({ error: result.error });
+    return;
+  }
 
   res.status(201).json(result);
 });
@@ -71,6 +75,10 @@ router.post("/autosave", async (req: Request, res: Response) => {
     isAutosave:   isAutosave !== false, // default true
   });
 
+  if (!result) {
+    res.status(404).json({ error: "Builder session not found" });
+    return;
+  }
   res.status(201).json(result);
 });
 
@@ -94,6 +102,10 @@ router.post("/validate", async (req: Request, res: Response) => {
     validationType: (validationType ?? "manual") as "pre_publish" | "on_save" | "manual" | "autosave",
   });
 
+  if (!result) {
+    res.status(404).json({ error: "Builder session not found" });
+    return;
+  }
   res.status(result.overallStatus === "fail" ? 422 : 200).json(result);
 });
 
@@ -162,7 +174,7 @@ router.get("/history", async (req: Request, res: Response) => {
   const { sessionId, limit } = req.query;
   if (!sessionId) { res.status(400).json({ error: "sessionId is required" }); return; }
 
-  const history = await getHistory(Number(sessionId), limit ? Number(limit) : 50);
+  const history = await getHistory(Number(sessionId), userId, limit ? Number(limit) : 50);
   res.json(history);
 });
 
@@ -174,7 +186,7 @@ router.get("/drafts", async (req: Request, res: Response) => {
   const { sessionId, limit } = req.query;
   if (!sessionId) { res.status(400).json({ error: "sessionId is required" }); return; }
 
-  const drafts = await getDraftHistory(Number(sessionId), limit ? Number(limit) : 20);
+  const drafts = await getDraftHistory(Number(sessionId), userId, limit ? Number(limit) : 20);
   res.json(drafts);
 });
 
@@ -216,19 +228,22 @@ router.get("/recovery", async (req: Request, res: Response) => {
 });
 
 // ── GET /runtime/snapshots ────────────────────────────────────────────────────
-router.get("/snapshots", async (_req: Request, res: Response) => {
+router.get("/snapshots", async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
   const snapshots = await getSnapshots(20);
   res.json(snapshots);
 });
 
 // ── GET /runtime/diagnostics ──────────────────────────────────────────────────
-router.get("/diagnostics", async (_req: Request, res: Response) => {
+router.get("/diagnostics", async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
   const diagnostics = await getDiagnostics(50);
   res.json(diagnostics);
 });
 
-// ── GET /runtime/health ───────────────────────────────────────────────────────
-router.get("/health", async (_req: Request, res: Response) => {
+// ── GET /runtime/builder-health ───────────────────────────────────────────────
+router.get("/builder-health", async (req: Request, res: Response) => {
+  if (!(await requireAdmin(req, res))) return;
   const health = await getBuilderHealth();
   res.json(health);
 });

@@ -11,8 +11,9 @@ import {
   executionEvidence,
   executionTimelines,
   executionRegistry,
+  businessesTable,
 } from "@workspace/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { requireAuthActive } from "../lib/auth";
 import { executeWorkflow } from "../lib/universal-execution/execution-orchestrator";
 
@@ -20,15 +21,34 @@ const router = Router();
 const p = (v: string | string[] | undefined): string =>
   Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
 
+async function ownsBusiness(userId: number, businessId: number): Promise<boolean> {
+  const [row] = await db.select({ id: businessesTable.id }).from(businessesTable)
+    .where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId))).limit(1);
+  return !!row;
+}
+
+async function getOwnedSession(sessionId: string, userId: number) {
+  const [session] = await db.select().from(executionSessions)
+    .where(eq(executionSessions.id, sessionId)).limit(1);
+  if (!session) return null;
+  if (session.userId != null) return session.userId === userId ? session : null;
+  return (await ownsBusiness(userId, session.businessId)) ? session : null;
+}
+
 // POST /api/universal-execution/execute/:businessId
 // Triggers a full execution run against the latest approved workflow.
-router.post("/api/universal-execution/execute/:businessId", async (req, res) => {
+router.post("/universal-execution/execute/:businessId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await ownsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -45,21 +65,16 @@ router.post("/api/universal-execution/execute/:businessId", async (req, res) => 
 });
 
 // POST /api/universal-execution/sessions/:sessionId/pause
-router.post("/api/universal-execution/sessions/:sessionId/pause", async (req, res) => {
+router.post("/universal-execution/sessions/:sessionId/pause", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
-    const rows = await db
-      .select()
-      .from(executionSessions)
-      .where(eq(executionSessions.id, p(req.params["sessionId"])))
-      .limit(1);
-    if (!rows[0]) {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
       res.status(404).json({ error: "Session not found" });
       return;
     }
-    const session = rows[0];
     if (session.status !== "running" && session.status !== "waiting") {
       res.status(409).json({ error: `Cannot pause a session in state: ${session.status}` });
       return;
@@ -75,21 +90,16 @@ router.post("/api/universal-execution/sessions/:sessionId/pause", async (req, re
 });
 
 // POST /api/universal-execution/sessions/:sessionId/resume
-router.post("/api/universal-execution/sessions/:sessionId/resume", async (req, res) => {
+router.post("/universal-execution/sessions/:sessionId/resume", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
-    const rows = await db
-      .select()
-      .from(executionSessions)
-      .where(eq(executionSessions.id, p(req.params["sessionId"])))
-      .limit(1);
-    if (!rows[0]) {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
       res.status(404).json({ error: "Session not found" });
       return;
     }
-    const session = rows[0];
     if (session.status !== "paused") {
       res.status(409).json({ error: `Cannot resume a session in state: ${session.status}` });
       return;
@@ -105,21 +115,16 @@ router.post("/api/universal-execution/sessions/:sessionId/resume", async (req, r
 });
 
 // POST /api/universal-execution/sessions/:sessionId/cancel
-router.post("/api/universal-execution/sessions/:sessionId/cancel", async (req, res) => {
+router.post("/universal-execution/sessions/:sessionId/cancel", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
-    const rows = await db
-      .select()
-      .from(executionSessions)
-      .where(eq(executionSessions.id, p(req.params["sessionId"])))
-      .limit(1);
-    if (!rows[0]) {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
       res.status(404).json({ error: "Session not found" });
       return;
     }
-    const session = rows[0];
     if (session.status === "succeeded" || session.status === "cancelled" || session.status === "rolled_back") {
       res.status(409).json({ error: `Cannot cancel a session in terminal state: ${session.status}` });
       return;
@@ -135,32 +140,33 @@ router.post("/api/universal-execution/sessions/:sessionId/cancel", async (req, r
 });
 
 // GET /api/universal-execution/sessions/:sessionId
-router.get("/api/universal-execution/sessions/:sessionId", async (req, res) => {
+router.get("/universal-execution/sessions/:sessionId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
-    const rows = await db
-      .select()
-      .from(executionSessions)
-      .where(eq(executionSessions.id, p(req.params["sessionId"])))
-      .limit(1);
-    if (!rows[0]) {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
       res.status(404).json({ error: "Session not found" });
       return;
     }
-    res.json({ session: rows[0] });
+    res.json({ session });
   } catch (err) {
     res.status(500).json({ error: "Failed to fetch session" });
   }
 });
 
 // GET /api/universal-execution/sessions/:sessionId/events
-router.get("/api/universal-execution/sessions/:sessionId/events", async (req, res) => {
+router.get("/universal-execution/sessions/:sessionId/events", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionEvents)
@@ -173,11 +179,16 @@ router.get("/api/universal-execution/sessions/:sessionId/events", async (req, re
 });
 
 // GET /api/universal-execution/sessions/:sessionId/evidence
-router.get("/api/universal-execution/sessions/:sessionId/evidence", async (req, res) => {
+router.get("/universal-execution/sessions/:sessionId/evidence", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionEvidence)
@@ -190,11 +201,16 @@ router.get("/api/universal-execution/sessions/:sessionId/evidence", async (req, 
 });
 
 // GET /api/universal-execution/sessions/:sessionId/timeline
-router.get("/api/universal-execution/sessions/:sessionId/timeline", async (req, res) => {
+router.get("/universal-execution/sessions/:sessionId/timeline", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const session = await getOwnedSession(p(req.params["sessionId"]), userId);
+    if (!session) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionTimelines)
@@ -212,13 +228,18 @@ router.get("/api/universal-execution/sessions/:sessionId/timeline", async (req, 
 });
 
 // GET /api/universal-execution/businesses/:businessId/registry
-router.get("/api/universal-execution/businesses/:businessId/registry", async (req, res) => {
+router.get("/universal-execution/businesses/:businessId/registry", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await ownsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 

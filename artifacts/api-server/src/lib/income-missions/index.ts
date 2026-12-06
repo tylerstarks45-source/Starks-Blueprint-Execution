@@ -65,7 +65,7 @@ const PlannerOut = z.object({
     market: prose(2000), strategy: prose(3000), timeline: prose(1000),
     risks: list(10, 300), permissions: list(10, 300),
     milestones: list(10, 300).pipe(z.array(z.string()).min(3)),
-    capabilities: list(16, 60),
+    capabilities: list(16, 60).optional(),
   }),
 }).transform((out) => {
   // Keep at most 6 options without dropping the one the plan was written for.

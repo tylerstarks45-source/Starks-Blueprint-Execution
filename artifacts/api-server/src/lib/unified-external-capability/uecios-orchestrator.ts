@@ -49,8 +49,9 @@ async function computeIntegrationReadiness(
 
 // ─── Summary builder ─────────────────────────────────────────────────────────
 
-export async function buildUECIOSSummary(_userId?: number): Promise<UECIOSSummary> {
+export async function buildUECIOSSummary(userId?: number): Promise<UECIOSSummary> {
   try {
+    const tenantScope = userId ? sql`user_id = ${userId}` : sql`TRUE`;
     const [
       totalProviders,
       activeProviders,
@@ -67,16 +68,16 @@ export async function buildUECIOSSummary(_userId?: number): Promise<UECIOSSummar
     ] = await Promise.all([
       count("capability_providers"),
       count("capability_providers", sql`status = 'active'`),
-      count("provider_connections",  sql`status = 'connected'`),
+      count("provider_connections",  sql`${tenantScope} AND status = 'connected'`),
       count("capability_providers",  sql`existing_connector = true`),
-      count("provider_health",       sql`health_status = 'healthy'`),
-      count("provider_health",       sql`health_status = 'degraded'`),
-      count("provider_credentials",  sql`status = 'expired'`),
-      count("provider_sync_jobs",    sql`status = 'pending'`),
+      count("provider_health",       sql`${tenantScope} AND health_status = 'healthy'`),
+      count("provider_health",       sql`${tenantScope} AND health_status = 'degraded'`),
+      count("provider_credentials",  sql`${tenantScope} AND status = 'expired'`),
+      count("provider_sync_jobs",    sql`${tenantScope} AND status = 'pending'`),
       count("uecios_capabilities"),
-      count("provider_connections",  sql`status = 'connected'`),
+      count("provider_connections",  sql`${tenantScope} AND status = 'connected'`),
       count("provider_recommendations", sql`status = 'open'`),
-      count("provider_diagnostics",  sql`severity = 'critical' AND is_resolved = false`),
+      count("provider_diagnostics",  sql`${tenantScope} AND severity = 'critical' AND is_resolved = false`),
     ]);
 
     const coveredResult = await db.execute(sql`

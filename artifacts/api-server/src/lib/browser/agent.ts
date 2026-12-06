@@ -3,8 +3,9 @@
  * Uses system Chromium via PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH env var.
  */
 import { complete } from "../openrouter";
-import { createBrowserContext, getPageData, isPageClosedError } from "./crawler";
-import type { BrowserContext, Page } from "playwright";
+import { getDomain } from "tldts";
+import { assertPublicNavigation, createBrowserContext, getPageData, isPageClosedError } from "./crawler";
+import type { BrowserContext, Locator, Page } from "playwright";
 
 export type BrowserEventType =
   | "navigate"
@@ -27,6 +28,160 @@ export interface BrowserEvent {
 }
 
 const MAX_STEPS = 20;
+
+export interface BrowserAgentOptions {
+  secrets?: Record<string, string>;
+}
+
+export function secretSite(platformUrl: string): string {
+  const hostname = new URL(platformUrl).hostname.toLowerCase().replace(/\.$/, "");
+  // Private/public-suffix rules keep separate shared-host tenants isolated:
+  // user-one.github.io and user-two.github.io must not share saved logins.
+  return getDomain(hostname, { allowPrivateDomains: true }) ?? hostname;
+}
+
+export function secretHostAllowed(host: string, site: string): boolean {
+  const normalizedHost = host.toLowerCase().replace(/\.$/, "");
+  const normalizedSite = site.toLowerCase().replace(/\.$/, "");
+  if (!normalizedHost || !normalizedSite) return false;
+  return normalizedHost === normalizedSite || normalizedHost.endsWith(`.${normalizedSite}`);
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function redactSecrets(text: string, secrets: Record<string, string>): string {
+  const entries = Object.entries(secrets)
+    .filter(([, secret]) => secret.length >= 3)
+    .sort(([, a], [, b]) => b.length - a.length);
+  if (!entries.length) return text;
+  const placeholderBySecret = new Map<string, string>();
+  for (const [placeholder, secret] of entries) {
+    if (!placeholderBySecret.has(secret)) placeholderBySecret.set(secret, placeholder);
+  }
+  const pattern = new RegExp(entries.map(([, secret]) => escapeRegExp(secret)).join("|"), "g");
+  return text.replace(pattern, (secret) => placeholderBySecret.get(secret) ?? secret);
+}
+
+export function fillSecretPlaceholders(
+  value: string,
+  secrets: Record<string, string>,
+  host: string,
+  site: string,
+): { ok: true; value: string } | { ok: false } {
+  const placeholders = Object.keys(secrets)
+    .filter((placeholder) => placeholder.length > 0 && value.includes(placeholder))
+    .sort((a, b) => b.length - a.length);
+  if (!placeholders.length) return { ok: true, value };
+  if (!secretHostAllowed(host, site)) return { ok: false };
+  const secretsByPlaceholder = new Map(Object.entries(secrets));
+  const pattern = new RegExp(placeholders.map(escapeRegExp).join("|"), "g");
+  return {
+    ok: true,
+    value: value.replace(pattern, (placeholder) => secretsByPlaceholder.get(placeholder) ?? placeholder),
+  };
+}
+
+function hasSecretPlaceholder(value: string, secrets: Record<string, string>): boolean {
+  return Object.keys(secrets).some((placeholder) => placeholder.length > 0 && value.includes(placeholder));
+}
+
+type SecureFillResult =
+  | { ok: true }
+  | { ok: false; host?: string; reason?: string };
+
+export async function fillSecretValueInCurrentPage(
+  locator: Locator,
+  value: string,
+  site: string,
+): Promise<SecureFillResult> {
+  return locator.evaluate((element, args) => {
+    const g = globalThis as unknown as {
+      location?: { hostname?: string };
+      Event?: new (type: string, init?: { bubbles?: boolean }) => unknown;
+    };
+    const normalize = (host: string) => host.toLowerCase().replace(/\.$/, "");
+    const host = normalize(String(g.location?.hostname ?? ""));
+    const expectedSite = normalize(args.site);
+    const allowed = !!host && !!expectedSite && (host === expectedSite || host.endsWith(`.${expectedSite}`));
+    if (!allowed) return { ok: false as const, host, reason: "host_changed" };
+
+    const target = element as unknown as {
+      value?: unknown;
+      textContent?: unknown;
+      isContentEditable?: boolean;
+      focus?: () => void;
+      dispatchEvent?: (event: unknown) => void;
+    };
+    const dispatch = (type: string) => {
+      if (target.dispatchEvent && g.Event) target.dispatchEvent(new g.Event(type, { bubbles: true }));
+    };
+
+    if (typeof target.value === "string") {
+      target.focus?.();
+      const prototype = Object.getPrototypeOf(target) as object;
+      const descriptor = Object.getOwnPropertyDescriptor(prototype, "value");
+      if (descriptor?.set) descriptor.set.call(target, args.value);
+      else target.value = args.value;
+      dispatch("input");
+      dispatch("change");
+      return { ok: true as const };
+    }
+    if (target.isContentEditable) {
+      target.focus?.();
+      target.textContent = args.value;
+      dispatch("input");
+      return { ok: true as const };
+    }
+    return { ok: false as const, host, reason: "unsupported_element" };
+  }, { value, site });
+}
+
+function extractBalancedJsonObjectAt(text: string, start: number): string | null {
+  let depth = 0;
+  let inString = false;
+  let escaping = false;
+  for (let index = start; index < text.length; index++) {
+    const char = text[index]!;
+    if (inString) {
+      if (escaping) escaping = false;
+      else if (char === "\\") escaping = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    else if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, index + 1);
+      if (depth < 0) return null;
+    }
+  }
+  return null;
+}
+
+export function extractJsonObject(text: string): Record<string, unknown> | null {
+  for (let start = text.indexOf("{"); start >= 0; start = text.indexOf("{", start + 1)) {
+    const candidate = extractBalancedJsonObjectAt(text, start);
+    if (!candidate) continue;
+    try {
+      const parsed = JSON.parse(candidate) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as Record<string, unknown>;
+    } catch {
+      // Try the next opening brace; model output can contain prose or partial fragments.
+    }
+  }
+  return null;
+}
+
+function redactEvent(event: BrowserEvent, secrets: Record<string, string>): BrowserEvent {
+  const redacted = { ...event };
+  for (const key of ["description", "result", "message", "title", "url", "html"] as const) {
+    if (typeof redacted[key] === "string") redacted[key] = redactSecrets(redacted[key]!, secrets);
+  }
+  return redacted;
+}
 
 function sleep(ms: number) {
   return new Promise<void>(r => setTimeout(r, ms));
@@ -172,11 +327,14 @@ async function executeAction(
     timeout?: number;
     reason?: string;
     result?: string;
-  }
+  },
+  secrets?: Record<string, string>,
+  site?: string,
 ): Promise<{ ok: boolean; description: string; error?: string; page: Page }> {
   try {
     switch (decision.action) {
       case "navigate": {
+        assertPublicNavigation(decision.url ?? "");
         await page.goto(decision.url!, { waitUntil: "domcontentloaded", timeout: 25000 });
         const activePage = await settleNavigation(context, page);
         return { ok: true, description: `Navigated to ${decision.url}`, page: activePage };
@@ -215,9 +373,26 @@ async function executeAction(
 
       case "type": {
         const sel = decision.selector!;
+        const modelValue = decision.value ?? "";
+        const useSecrets = !!secrets && hasSecretPlaceholder(modelValue, secrets);
+        let value = modelValue;
+        if (secrets && useSecrets) {
+          const host = new URL(page.url()).hostname;
+          const filled = fillSecretPlaceholders(modelValue, secrets, host, site ?? "");
+          if (!filled.ok) return { ok: false, description: `Refused to enter saved login details on ${host}`, page };
+          value = filled.value;
+        }
         try {
           await page.waitForSelector(sel, { timeout: 8000, state: "visible" });
-          await page.fill(sel, decision.value ?? "");
+          if (useSecrets && secrets) {
+            const secure = await fillSecretValueInCurrentPage(page.locator(sel).first(), value, site ?? "");
+            if (!secure.ok) {
+              const host = secure.host ?? new URL(page.url()).hostname;
+              return { ok: false, description: `Refused to enter saved login details on ${host}`, error: secure.reason, page };
+            }
+          } else {
+            await page.fill(sel, value);
+          }
         } catch (err) {
           if (isPageClosedError(err)) {
             const activePage = await settleNavigation(context, page);
@@ -226,20 +401,37 @@ async function executeAction(
           return { ok: false, description: `Could not type into ${sel}`, error: err instanceof Error ? err.message : String(err), page };
         }
         await sleep(400);
-        return { ok: true, description: `Typed into ${sel}: "${decision.value}"`, page };
+        return { ok: true, description: `Typed ${modelValue.length} characters into ${sel}`, page };
       }
 
       case "type_label": {
         const label = decision.label!;
+        const modelValue = decision.value ?? "";
+        const useSecrets = !!secrets && hasSecretPlaceholder(modelValue, secrets);
+        let value = modelValue;
+        if (secrets && useSecrets) {
+          const host = new URL(page.url()).hostname;
+          const filled = fillSecretPlaceholders(modelValue, secrets, host, site ?? "");
+          if (!filled.ok) return { ok: false, description: `Refused to enter saved login details on ${host}`, page };
+          value = filled.value;
+        }
         const labelEl = page.getByLabel(label, { exact: false }).first();
         try {
           await labelEl.waitFor({ timeout: 8000 });
-          await labelEl.fill(decision.value ?? "");
+          if (useSecrets && secrets) {
+            const secure = await fillSecretValueInCurrentPage(labelEl, value, site ?? "");
+            if (!secure.ok) {
+              const host = secure.host ?? new URL(page.url()).hostname;
+              return { ok: false, description: `Refused to enter saved login details on ${host}`, error: secure.reason, page };
+            }
+          } else {
+            await labelEl.fill(value);
+          }
         } catch (err) {
           return { ok: false, description: `Could not type into label "${label}"`, error: err instanceof Error ? err.message : String(err), page };
         }
         await sleep(400);
-        return { ok: true, description: `Typed "${decision.value}" into field labeled "${label}"`, page };
+        return { ok: true, description: `Typed ${modelValue.length} characters into field labeled "${label}"`, page };
       }
 
       case "key": {
@@ -308,16 +500,25 @@ async function executeAction(
   }
 }
 
-export async function* runBrowserAgent(
+async function* runBrowserAgentInternal(
   task: string,
   startUrl: string,
-  userId: number
+  userId: number,
+  signal?: AbortSignal,
+  options?: BrowserAgentOptions,
 ): AsyncGenerator<BrowserEvent> {
   const steps: string[] = [];
+  const secrets = options?.secrets;
+  const hasSecrets = !!secrets && Object.keys(secrets).length > 0;
+  const redactText = (text: string) => hasSecrets ? redactSecrets(text, secrets!) : text;
+  const addStep = (step: string) => steps.push(redactText(step));
   let context: BrowserContext | null = null;
   let page: Page | null = null;
+  let site = "";
 
   try {
+    assertPublicNavigation(startUrl);
+    site = secretSite(startUrl);
     yield { type: "thinking", description: "Starting Chromium browser…" };
 
     context = await createBrowserContext();
@@ -334,6 +535,7 @@ export async function* runBrowserAgent(
     page = await settleNavigation(context, page);
 
     for (let step = 0; step < MAX_STEPS; step++) {
+      if (signal?.aborted) return;
       const activePage: Page = context.pages().at(-1) ?? page!;
       page = activePage;
 
@@ -388,18 +590,20 @@ export async function* runBrowserAgent(
 
       yield { type: "thinking", description: "Deciding next action…" };
 
-      const pageInfo = formatPageForAI(pageData);
-      const decisionPrompt = buildDecisionPrompt(pageInfo, task, steps);
+      const pageInfo = redactText(formatPageForAI(pageData));
+      const decisionPrompt = buildDecisionPrompt(pageInfo, redactText(task), steps);
 
       // Try up to 3 times: first with vision (gpt-4o + screenshot), then fall
       // back to text-only if the vision call fails, then try once more text-only.
       let decisionText = "";
       let aiError: string | null = null;
-      const attempts: Array<{ model: string; image?: string }> = [
-        { model: "openai/gpt-4o", image: pageData.screenshot },
-        { model: "openai/gpt-4o", image: undefined },
-        { model: "openai/gpt-4o-mini", image: undefined },
-      ];
+      const attempts: Array<{ model: string; image?: string }> = hasSecrets
+        ? [{ model: "openai/gpt-4o" }, { model: "openai/gpt-4o-mini" }]
+        : [
+          { model: "openai/gpt-4o", image: pageData.screenshot },
+          { model: "openai/gpt-4o", image: undefined },
+          { model: "openai/gpt-4o-mini", image: undefined },
+        ];
       for (const attempt of attempts) {
         try {
           const result = await complete({
@@ -419,44 +623,48 @@ export async function* runBrowserAgent(
       }
       if (aiError) {
         // All attempts failed — log and skip this step rather than killing the session
-        steps.push(`  ⚠ AI unavailable: ${aiError.slice(0, 100)}`);
+        addStep(`  ⚠ AI unavailable: ${aiError.slice(0, 100)}`);
         yield { type: "thinking", description: "AI temporarily unavailable — waiting before next attempt…" };
         await sleep(3000);
         continue;
       }
 
-      // Extract JSON robustly — accept responses that have extra prose around it
-      let decision: Record<string, unknown>;
-      const jsonMatch = decisionText.match(/\{[\s\S]*?\}/);
-      try {
-        const cleaned = jsonMatch
-          ? jsonMatch[0]
-          : decisionText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim();
-        decision = JSON.parse(cleaned);
-      } catch {
+      // Extract the first balanced parseable object. Braces can appear inside
+      // string values such as {{LOGIN_EMAIL}}, so a non-greedy regex is unsafe.
+      const extractedDecision = extractJsonObject(decisionText)
+        ?? extractJsonObject(decisionText.replace(/```json\s*/gi, "").replace(/```\s*/g, "").trim());
+      if (!extractedDecision) {
         // Can't parse at all — log and skip (don't kill the session)
-        steps.push(`  ⚠ Could not parse AI response: ${decisionText.slice(0, 120)}`);
+        addStep(`  ⚠ Could not parse AI response: ${decisionText.slice(0, 120)}`);
         yield { type: "thinking", description: "Response wasn't valid JSON — retrying next step…" };
         await sleep(1500);
         continue;
       }
+      const decision: Record<string, unknown> = extractedDecision;
 
       if (decision.action === "done") {
         yield { type: "done", result: String(decision.result ?? "Task completed.") };
         return;
       }
 
-      const actionResult = await executeAction(context, page!, decision as Parameters<typeof executeAction>[2]);
+      if (signal?.aborted) return;
+      const actionResult = await executeAction(
+        context,
+        page!,
+        decision as Parameters<typeof executeAction>[2],
+        hasSecrets ? secrets : undefined,
+        site,
+      );
       page = actionResult.page;
 
       yield {
         type: "action",
         description: `${actionResult.description}${decision.reason ? ` — ${decision.reason}` : ""}`,
       };
-      steps.push(actionResult.description);
+      addStep(actionResult.description);
 
       if (!actionResult.ok && actionResult.error) {
-        steps.push(`  ⚠ Error: ${actionResult.error}`);
+        addStep(`  ⚠ Error: ${actionResult.error}`);
         yield { type: "thinking", description: `Action had an issue — recovering and continuing…` };
       }
     }
@@ -467,5 +675,18 @@ export async function* runBrowserAgent(
   } finally {
     await page?.close().catch(() => undefined);
     await context?.close().catch(() => undefined);
+  }
+}
+
+export async function* runBrowserAgent(
+  task: string,
+  startUrl: string,
+  userId: number,
+  signal?: AbortSignal,
+  options?: BrowserAgentOptions,
+): AsyncGenerator<BrowserEvent> {
+  const secrets = options?.secrets;
+  for await (const event of runBrowserAgentInternal(task, startUrl, userId, signal, options)) {
+    yield secrets && Object.keys(secrets).length > 0 ? redactEvent(event, secrets) : event;
   }
 }

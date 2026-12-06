@@ -28,7 +28,7 @@ import { measureRecommendationOutcomes } from "../recommendation-outcomes";
 import { runOpportunityScan } from "../research-engine/opportunity-scan";
 import { runDueStrategyReviews, applyHeldReviews } from "../strategy-reviews";
 import { runMemoryMaintenance } from "../memory-engine";
-import { initializeBusinessDna, publishBusinessEvent } from "../business-intelligence";
+import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents } from "../business-intelligence";
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
 
@@ -984,6 +984,22 @@ async function processBusinessIntelligenceReconciliation(): Promise<void> {
   }
 }
 
+const BUSINESS_EVENT_OUTBOX_INTERVAL_MS = 60 * 1000;
+
+async function processBusinessEventOutbox(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("business_event_outbox") < BUSINESS_EVENT_OUTBOX_INTERVAL_MS) return;
+  await setState("business_event_outbox", now);
+  try {
+    const result = await redriveDueBusinessEvents(100);
+    if (result.candidates > 0) {
+      logger.info(result, "Business event outbox redrive complete");
+    }
+  } catch (err) {
+    logger.warn({ err }, "Business event outbox redrive failed");
+  }
+}
+
 // ─── Hung-job watchdog tick ───────────────────────────────────────────────────
 // Runs every 5 minutes. Finds jobs that have been stuck in 'active' status
 // longer than their per-type timeout (e.g. a handler awaiting a call that
@@ -1239,6 +1255,7 @@ export function startScheduler(): void {
     await processDuePosts();
     await processHealthMonitoring();
     await processHungJobWatchdog();
+    await processBusinessEventOutbox();
     await processImprovementPasses();
     await processBrainDistillation();
     await processScheduledResearch();

@@ -4,6 +4,7 @@ import { getTool, checkToolArgs } from "./ash-agent/tools";
 import { connectorScope, runConnectorAction } from "./connector-actions";
 import { runMissionAction } from "./ash-missions/action-journal";
 import { launchInput, runLaunchAction } from "./launch";
+import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-integrations";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -68,11 +69,34 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   }
   const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
+  if (tool.name === "run_integration_action") {
+    const expectedIntegrationFingerprint = payload["integrationFingerprint"];
+    if (typeof expectedIntegrationFingerprint !== "string") {
+      return { executed: false, reversible: false, detail: "This integration approval predates revision binding. Request a new approval." };
+    }
+    const currentIntegrationFingerprint = await integrationExecutionFingerprint(approval.userId, String(checked.args["integration"] ?? ""));
+    if (currentIntegrationFingerprint !== expectedIntegrationFingerprint) {
+      return { executed: false, reversible: false, detail: "The integration or its credential changed after approval. Request a new approval." };
+    }
+  }
   const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
   // Legacy custom-integration approvals may predate the business argument.
   const runArgs = tool.name === "run_integration_action" && approval.businessId != null
     ? { ...checked.args, businessId: approval.businessId } : checked.args;
-  const run = () => fingerprint ? runLaunchAction(approval.userId, launchInput(checked.args), fingerprint) : tool.run!(approval.userId, runArgs);
+  const run = () => {
+    if (fingerprint) return runLaunchAction(approval.userId, launchInput(checked.args), fingerprint);
+    if (tool.name === "run_integration_action") {
+      return runIntegrationAction(
+        approval.userId,
+        String(checked.args["integration"] ?? ""),
+        String(checked.args["action"] ?? ""),
+        ((checked.args["params"] ?? {}) as Record<string, unknown>),
+        approval.businessId ?? null,
+        String(payload["integrationFingerprint"] ?? ""),
+      );
+    }
+    return tool.run!(approval.userId, runArgs);
+  };
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0
@@ -120,7 +144,11 @@ async function runApprovedConnectorAction(approval: PendingApproval, payload: Ac
   if (!scope || scope.businessId !== approval.businessId || scope.workspaceId !== workspaceId) {
     return { executed: false, reversible: false, detail: "The connector action's system or business changed. Request a new approval." };
   }
-  const result = await runConnectorAction(scope, connectorId, connectorAction, params as Record<string, unknown>, true);
+  const expectedFingerprint = payload["credentialFingerprint"];
+  if (typeof expectedFingerprint !== "string") {
+    return { executed: false, reversible: false, detail: "This connector approval predates credential binding. Request a new approval." };
+  }
+  const result = await runConnectorAction(scope, connectorId, connectorAction, params as Record<string, unknown>, true, expectedFingerprint);
   if (!result.ok) return { executed: false, reversible: false, detail: result.error ?? "The connector action failed." };
   const outcome = { executed: true, reversible: false, detail: `${result.connectorName} reported success for ${connectorAction}.` };
   if (connectorId === "stripe" && (connectorAction === "createCheckout" || connectorAction === "createPaymentLink")) {

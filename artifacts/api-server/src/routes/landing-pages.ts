@@ -135,6 +135,15 @@ router.post("/landing-pages", async (req, res): Promise<void> => {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
+  if (parsed.data.systemInstanceId != null) {
+    const [ownedSystem] = await db.select({ id: systemInstancesTable.id })
+      .from(systemInstancesTable)
+      .where(and(eq(systemInstancesTable.id, parsed.data.systemInstanceId), eq(systemInstancesTable.userId, userId)));
+    if (!ownedSystem) {
+      res.status(404).json({ error: "System instance not found" });
+      return;
+    }
+  }
   const slug = parsed.data.slug ?? generateSlug(parsed.data.title);
   const existing = await db.select({ id: landingPagesTable.id }).from(landingPagesTable).where(eq(landingPagesTable.slug, slug));
   if (existing.length > 0) {

@@ -1,0 +1,217 @@
+1. Online businesses ASH can build
+#	Business type	What ASH would create and operate
+001	AI SaaS companies	AI-powered subscription software
+002	Traditional SaaS	Subscription-based business applications
+003	Micro-SaaS	Small, specialized software businesses
+004	AI agent businesses	Specialized AI agents sold as services
+005	AI automation agencies	Automated business services for clients
+006	Web development agencies	Websites and web applications for customers
+007	Mobile app businesses	iOS and Android applications
+008	Desktop software businesses	Downloadable desktop applications
+009	API businesses	Paid access to software APIs
+010	Software licensing businesses	Software sold through licenses
+011	White-label software	Software other businesses can rebrand
+012	Shopify stores	Fully managed e-commerce storefronts
+013	Dropshipping businesses	Product stores using third-party fulfillment
+014	Print-on-demand businesses	Custom merchandise sold without owned inventory
+015	Digital product stores	Stores selling downloadable products
+016	Private-label brands	Branded products using external manufacturers
+017	Subscription commerce	Recurring product or service subscriptions
+018	Affiliate marketing websites	Websites earning referral commissions
+019	Lead generation businesses	Websites that acquire qualified customer leads
+020	SEO agencies	Search optimization services
+021	Advertising agencies	Paid advertising management services
+022	Social media agencies	Content and account management services
+023	Email marketing agencies	Email campaign and automation services
+024	YouTube channels	Monetized video content businesses
+025	Faceless media channels	AI-assisted video production and publishing
+026	Blogging businesses	Advertising, affiliate and subscription revenue
+027	Newsletter businesses	Paid subscriptions, sponsorships and advertising
+028	Podcast businesses	Sponsorships, memberships and advertising
+029	Online course businesses	Educational content and course sales
+030	E-book publishing businesses	Digital books and downloadable publications
+031	Membership websites	Paid communities and member-only resources
+032	Online directories	Listings, advertising and subscription revenue
+033	Job board businesses	Paid job listings and employer subscriptions
+034	Online marketplaces	Transaction fees and seller subscriptions
+035	Consulting businesses	Specialized consulting and advisory services
+036	Digital service agencies	Recurring or project-based client services
+037	Website template businesses	Premium website and landing-page templates
+038	AI prompt and workflow stores	Reusable AI workflows, tools and templates
+039	Data and research businesses	Paid reports, dashboards and data services
+040	Browser extension businesses	Paid browser tools and subscriptions
+041	WordPress plugin businesses	Paid plugins and recurring licenses
+042	Customer support services	AI-powered support for other companies
+043	Content production studios	Videos, images, articles and branded media
+044	Website maintenance businesses	Recurring website monitoring and support
+045	Business automation platforms	Subscription access to automation systems
+046	Digital asset marketplaces	Selling licensed creative and software assets
+047	Booking and scheduling platforms	Booking fees and software subscriptions
+048	Online education platforms	Courses, memberships and learning services
+049	Cloud software services	Hosted applications and managed services
+050	Custom hybrid businesses	New business models combining several revenue sources
+
+These 50 categories are the starting catalog. The Business Type Registry should allow ASH to support additional business models as their requirements and integrations become available.
+2. Revenue streams ASH can create and manage
+ASH should be able to establish multiple revenue streams inside one business.
+Revenue stream	How money is generated
+Monthly subscriptions	Customers pay recurring monthly fees
+Annual subscriptions	Customers pay yearly fees
+One-time software sales	Customers purchase software
+Software licensing	Businesses pay to license technology
+Usage-based billing	Customers pay per API call, task or usage
+Product sales	Physical products sold online
+Dropshipping profits	Margin between selling price and fulfillment costs
+Print-on-demand profits	Margin on custom merchandise
+Digital product sales	E-books, templates, tools and downloads
+Affiliate commissions	Revenue from qualified referrals
+Advertising revenue	Revenue from monetized websites or content
+Sponsorship revenue	Brands pay for promotional placements
+Membership fees	Paid access to communities or content
+Course sales	Revenue from online education
+Service contracts	Client payments for business services
+Agency retainers	Recurring monthly service contracts
+Lead generation fees	Qualified leads sold or referred under compliant agreements
+Marketplace commissions	Percentage of marketplace transactions
+Transaction fees	Fees for eligible transactions processed through a platform
+White-label licensing	Businesses pay to rebrand software
+Support subscriptions	Recurring technical support services
+Premium feature upgrades	Customers pay to unlock features
+Content licensing	Revenue from licensed media and assets
+Newsletter subscriptions	Paid subscriber access
+Data subscriptions	Recurring access to reports or datasets
+
+The objective is diversification: ASH could build one SaaS company with subscription revenue, API usage fees, premium upgrades, and licensing income rather than relying on one revenue source.
+3. ASH's autonomous business-building abilities
+These are the actual actions ASH needs to perform to turn those business models into functioning companies.
+Business research and creation
+51. Independently research profitable market opportunities.
+52. Identify underserved markets and customer problems.
+53. Analyze competitors and their pricing.
+54. Discover trending products and services.
+55. Estimate startup expenses and potential profitability.
+56. Select appropriate business models.
+57. Develop business plans and growth strategies.
+58. Create new business records and operating environments.
+59. Build multiple businesses simultaneously.
+60. Clone successful business systems into new authorized ventures.
+61. Create multiple income streams within one business.
+62. Identify new markets for expansion.
+63. Automatically organize every new business and asset.
+64. Import and take over management of existing authorized businesses.
+65. Maintain a portfolio of businesses with different revenue models.
+Websites, software and products
+66. Build complete websites.
+67. Build conversion-focused landing pages.
+68. Build SaaS applications.
+69. Build AI-powered applications.
+70. Build mobile and desktop applications.
+71. Build online stores.
+72. Create customer dashboards and portals.
+73. Develop APIs and integrations.
+74. Build AI agents for commercial use.
+75. Create subscription and membership systems.
+76. Build payment and checkout integrations.
+77. Create digital products and downloadable assets.
+78. Develop custom automation software.
+79. Test and debug software.
+80. Deploy and host completed applications.
+81. Maintain and upgrade existing software.
+82. Register and store all created assets automatically.
+83. Create and manage domains and website infrastructure.
+Marketing, customer acquisition and sales
+84. Create advertising campaigns.
+85. Generate promotional videos and images.
+86. Produce product advertisements.
+87. Manage authorized TikTok Ads campaigns.
+88. Manage authorized Meta Ads campaigns.
+89. Manage authorized Google Ads campaigns.
+90. Create and publish social media content.
+91. Operate faceless content channels.
+92. Create SEO-optimized website content.
+93. Build automated email marketing campaigns.
+94. Create and test sales funnels.
+95. Manage affiliate marketing campaigns.
+96. Generate and qualify sales leads.
+97. Manage customer relationships through CRM.
+98. Create sales proposals and service packages.
+99. Monitor conversion rates.
+100. Test different advertisements and landing pages.
+101. Optimize eligible campaigns based on performance.
+102. Identify opportunities to reduce customer acquisition costs.
+E-commerce and store management
+103. Research products for online stores.
+104. Identify suitable suppliers.
+105. Import products into supported storefronts.
+106. Generate product titles, descriptions and images.
+107. Set and optimize product pricing.
+108. Manage product variations.
+109. Monitor inventory.
+110. Synchronize supplier availability.
+111. Process and monitor orders through authorized integrations.
+112. Coordinate fulfillment and shipping.
+113. Track refunds, returns and customer complaints.
+114. Identify underperforming products.
+115. Expand successful product catalogs.
+116. Compare performance across multiple stores.
+117. Generate store performance reports.
+Business operations and management
+118. Create specialist AI employees.
+119. Assign AI employees to businesses.
+120. Coordinate multi-agent teams.
+121. Execute scheduled business tasks.
+122. Monitor websites and applications.
+123. Handle routine customer support.
+124. Manage customer communications.
+125. Track subscriptions and renewals.
+126. Detect operational problems.
+127. Execute approved recovery workflows.
+128. Maintain business records.
+129. Generate financial and operational reports.
+130. Monitor business performance continuously.
+131. Identify business growth opportunities.
+132. Improve workflows using verified outcomes.
+133. Continue authorized operations when the user is offline.
+4. ASH's independent economy and financial capabilities
+These are some of the distinctive capabilities we've planned for ASH beyond ordinary business automation.
+Feature	Intended capability
+ASH Independent Revenue Engine	Develop and operate authorized revenue-generating ventures to fund eligible ASH operating expenses
+ASH Crypto Wallet	Maintain a dedicated wallet with controlled transaction permissions and transaction records
+ASH Treasury	Track funds allocated to ASH's independent operations separately from user business funds
+Self-Funding Operations	Use authorized earnings to pay eligible expenses such as advertising, hosting and AI services
+Capital Allocation Brain	Evaluate how available operating capital should be distributed
+Reinvestment Engine	Reinvest permitted earnings into business growth
+Revenue Optimization Brain	Analyze revenue sources and identify improvement opportunities
+Cost Intelligence	Track model usage, hosting, advertising and operating costs
+Financial Forecasting	Estimate cash flow, profitability and future operating expenses
+Business Portfolio Intelligence	Compare businesses to identify stronger and weaker performers
+Financial Risk Controls	Enforce spending limits, transaction approvals and risk policies
+Economic Memory	Learn from verified business results and prior decisions
+
+ASH's wallet is a planned system capability, not a guarantee that ASH can legally own assets as an independent person. The actual funds and accounts must remain under an appropriate legal owner or entity, with enforceable controls.
+
+The goal is to give ASH operational independence within those boundaries.
+5. ASH's continuous growth and learning capabilities
+We also planned for ASH to become more effective as she gains experience.
+134. Maintain persistent memory across business operations.
+135. Remember successful business strategies.
+136. Record failed experiments and avoid repeating them unnecessarily.
+137. Compare performance across different industries.
+138. Identify patterns in profitable products.
+139. Improve business creation workflows.
+140. Develop reusable business templates.
+141. Maintain a knowledge base for each business.
+142. Evaluate new tools and integrations.
+143. Identify missing execution capabilities.
+144. Initiate authorized software improvement tasks.
+145. Test new business strategies before broad deployment.
+146. Coordinate multiple specialist brains.
+147. Manage long-running business missions.
+148. Prioritize work based on objectives, budgets and expected value.
+149. Automatically generate performance reports.
+150. Recommend or execute eligible expansion strategies.
+151. Detect declining revenue and investigate causes.
+152. Monitor customer retention and subscription churn.
+153. Identify opportunities to launch complementary products.
+154. Track the results of reinvestment decisions.
+155. Adapt future business strategies based on measured outcomes.

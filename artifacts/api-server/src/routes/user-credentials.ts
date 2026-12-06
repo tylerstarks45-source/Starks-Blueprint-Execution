@@ -399,7 +399,13 @@ router.post("/user-credentials/:id/test", async (req, res): Promise<void> => {
       const allRows = await db
         .select()
         .from(userCredentialsTable)
-        .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId)));
+        .where(and(
+          eq(userCredentialsTable.userId, userId),
+          isNull(userCredentialsTable.systemInstanceId),
+          cred.clientWorkspaceId == null
+            ? isNull(userCredentialsTable.clientWorkspaceId)
+            : eq(userCredentialsTable.clientWorkspaceId, cred.clientWorkspaceId),
+        ));
 
       const creds: Record<string, string> = {};
       for (const row of allRows) {

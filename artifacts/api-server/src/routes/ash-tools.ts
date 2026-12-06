@@ -178,6 +178,15 @@ router.post("/ai-orchestrator/files", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.systemInstanceId != null) {
+    const [ownedSystem] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+      .where(and(eq(systemInstancesTable.id, parsed.data.systemInstanceId), eq(systemInstancesTable.userId, userId)));
+    if (!ownedSystem) {
+      res.status(404).json({ error: "System instance not found" });
+      return;
+    }
+  }
+
   const [row] = await db
     .insert(generatedFilesTable)
     .values({
@@ -220,7 +229,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [existing] = await db
     .select({ id: generatedFilesTable.id })
     .from(generatedFilesTable)
-    .where(eq(generatedFilesTable.id, fileId));
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)));
 
   if (!existing) {
     res.status(404).json({ error: "File not found" });
@@ -235,7 +244,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(generatedFilesTable)
     .set(updates)
-    .where(eq(generatedFilesTable.id, fileId))
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)))
     .returning();
 
   res.json(serialize(updated));
@@ -266,7 +275,7 @@ router.delete("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const caller = getTokenPayload(req);
   const admin = caller && isAdminRole(caller.role);
   if (!admin && existing.userId !== userId) {
-    res.status(403).json({ error: "Access denied" });
+    res.status(404).json({ error: "File not found" });
     return;
   }
 
@@ -290,7 +299,7 @@ router.post("/ai-orchestrator/connector-action", async (req, res): Promise<void>
   const schema = z.object({
     connectorId: z.string().min(1).max(64),
     action: z.string().min(1).max(64),
-    params: z.record(z.unknown()).optional().default({}),
+    params: z.record(z.string(), z.unknown()).optional().default({}),
     systemInstanceId: z.number().int().optional(),
   });
 
@@ -448,7 +457,7 @@ router.post("/ai-orchestrator/platform-action", async (req, res): Promise<void> 
 
   const schema = z.object({
     tool:   z.enum(["update_system_status", "trigger_system_rebuild", "create_business_note", "schedule_social_post", "send_email_blast"]),
-    params: z.record(z.unknown()),
+    params: z.record(z.string(), z.unknown()),
   });
 
   const parsed = schema.safeParse(req.body);

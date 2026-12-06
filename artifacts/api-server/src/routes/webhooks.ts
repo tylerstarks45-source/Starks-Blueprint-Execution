@@ -1,13 +1,12 @@
 import { Router, type IRouter } from "express";
 import crypto from "crypto";
 import { eq, and, desc } from "drizzle-orm";
-import { db, pool, systemInstancesTable, webhookEndpointsTable, webhookLogsTable, systemActivityEventsTable, publishedContentTable } from "@workspace/db";
+import { db, systemInstancesTable, webhookEndpointsTable, webhookLogsTable, systemActivityEventsTable, publishedContentTable } from "@workspace/db";
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { z } from "zod/v4";
 import { enqueue } from "../lib/runtime/jobs";
-import { getConnector } from "../lib/connectors/registry";
-import { decrypt } from "../lib/crypto";
+import { connectorScope, runConnectorAction } from "../lib/connector-actions";
 import { handleSendGridWebhook } from "./email-marketing";
 
 const router: IRouter = Router();
@@ -46,22 +45,6 @@ function generateToken(): string {
   return crypto.randomBytes(24).toString("base64url");
 }
 
-// ─── CREDENTIAL LOADER ────────────────────────────────────────────────────────
-
-async function loadUserCredentials(userId: number): Promise<Record<string, string>> {
-  const rows = await pool.query<{ credential_key: string; encrypted_value: string | null }>(
-    `SELECT credential_key, encrypted_value FROM user_credentials WHERE user_id = $1`,
-    [userId],
-  );
-  const creds: Record<string, string> = {};
-  for (const row of rows.rows) {
-    if (row.encrypted_value) {
-      try { creds[row.credential_key] = await decrypt(row.encrypted_value); } catch { /* skip malformed */ }
-    }
-  }
-  return creds;
-}
-
 // ─── ACTION DISPATCHER ────────────────────────────────────────────────────────
 // Called fire-and-forget after the receiver has already responded 202.
 // Logs a "webhook fired" activity event for every action so the feed always shows it.
@@ -70,6 +53,7 @@ async function dispatchWebhookAction(
   endpoint: { id: number; systemInstanceId: number; actionType: string; actionConfig: Record<string, unknown> },
   payload: Record<string, unknown>,
   userId: number | null,
+  interactive = false,
 ): Promise<{ status: number; message: string }> {
   const { actionType, actionConfig, systemInstanceId } = endpoint;
 
@@ -161,13 +145,15 @@ async function dispatchWebhookAction(
         return { status: 400, message: "connector_action requires connectorId and action in actionConfig" };
       }
 
-      const creds = userId != null ? await loadUserCredentials(userId) : {};
-      const connector = getConnector(connectorId, creds);
-      if (!connector) {
-        return { status: 400, message: `Unknown connector: ${connectorId}` };
+      if (userId == null) {
+        return { status: 400, message: "Webhook system has no owning user" };
+      }
+      const scope = await connectorScope(userId, systemInstanceId);
+      if (!scope) {
+        return { status: 400, message: "Webhook system is unavailable for connector execution" };
       }
 
-      const result = await connector.execute(action, { ...params, payload });
+      const result = await runConnectorAction(scope, connectorId, action, { ...params, payload }, false, undefined, interactive);
 
       await db.insert(systemActivityEventsTable).values({
         systemInstanceId,
@@ -179,7 +165,9 @@ async function dispatchWebhookAction(
       }).catch(() => { /* non-fatal */ });
 
       if (result.ok) return { status: 200, message: `${connectorId}.${action} executed` };
-      return { status: 500, message: result.error ?? `${connectorId}.${action} failed` };
+      if (result.status === "awaiting_approval") return { status: 202, message: result.error ?? "Connector action awaiting approval" };
+      if (result.status === "not_allowed") return { status: 403, message: result.error ?? "Connector action not allowed" };
+      return { status: result.error?.includes("missing credentials") ? 400 : 500, message: result.error ?? `${connectorId}.${action} failed` };
     }
 
     return { status: 400, message: `Unknown action type: ${actionType}` };
@@ -409,11 +397,16 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
 
   if (!endpoint) { res.status(404).json({ error: "Webhook not found" }); return; }
 
+  const requestBody = req.body && typeof req.body === "object" && !Array.isArray(req.body)
+    ? req.body as Record<string, unknown>
+    : {};
+  const { interactiveExecution: _interactiveExecutionInput, ...samplePayload } = requestBody;
+  const interactiveExecution = requestBody["interactiveExecution"] === true;
   const testPayload: Record<string, unknown> = {
     event: "test",
     source: "sbep_ui",
     timestamp: new Date().toISOString(),
-    ...(req.body ?? {}),
+    ...samplePayload,
   };
 
   const start = Date.now();
@@ -426,6 +419,7 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
     },
     testPayload,
     ctx.caller.id,
+    interactiveExecution,
   );
   const processingMs = Date.now() - start;
 
@@ -439,7 +433,15 @@ router.post("/system-instances/:id/webhooks/:webhookId/test", async (req, res): 
     error: status >= 400 ? message : null,
   });
 
-  res.json({ ok: status < 400, status, message, payload: testPayload, processingMs });
+  res.json({
+    ok: status < 400,
+    status,
+    message,
+    payload: testPayload,
+    processingMs,
+    policyMode: interactiveExecution ? "interactive_test" : "live_delivery",
+    interactiveExecution,
+  });
 });
 
 // GET /api/system-instances/:id/webhooks/:webhookId/logs — recent 50 logs

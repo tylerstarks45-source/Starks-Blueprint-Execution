@@ -14,6 +14,7 @@ import {
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { requireAuthActive } from "../lib/auth";
+import { tenantRecordVisible, userOwnsBusiness } from "../lib/tenant-access";
 import { runRiskAssessment } from "../lib/execution-risk/risk-orchestrator";
 
 const router = Router();
@@ -21,13 +22,18 @@ const p = (v: string | string[] | undefined): string =>
   Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
 
 // POST /api/execution-risk/assess-risk/:businessId
-router.post("/api/execution-risk/assess-risk/:businessId", async (req, res) => {
+router.post("/execution-risk/assess-risk/:businessId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -44,13 +50,18 @@ router.post("/api/execution-risk/assess-risk/:businessId", async (req, res) => {
 });
 
 // GET /api/execution-risk/businesses/:businessId/reports
-router.get("/api/execution-risk/businesses/:businessId/reports", async (req, res) => {
+router.get("/execution-risk/businesses/:businessId/reports", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -68,7 +79,7 @@ router.get("/api/execution-risk/businesses/:businessId/reports", async (req, res
 });
 
 // GET /api/execution-risk/reports/:reportId
-router.get("/api/execution-risk/reports/:reportId", async (req, res) => {
+router.get("/execution-risk/reports/:reportId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
@@ -78,7 +89,7 @@ router.get("/api/execution-risk/reports/:reportId", async (req, res) => {
       .from(executionRiskReports)
       .where(eq(executionRiskReports.id, p(req.params["reportId"])))
       .limit(1);
-    if (!rows[0]) {
+    if (!rows[0] || !(await tenantRecordVisible(rows[0], userId))) {
       res.status(404).json({ error: "Report not found" });
       return;
     }
@@ -89,11 +100,17 @@ router.get("/api/execution-risk/reports/:reportId", async (req, res) => {
 });
 
 // GET /api/execution-risk/plans/:planId/risk — profiles for a report (planId = reportId here)
-router.get("/api/execution-risk/plans/:planId/risk", async (req, res) => {
+router.get("/execution-risk/plans/:planId/risk", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [report] = await db.select().from(executionRiskReports)
+      .where(eq(executionRiskReports.id, p(req.params["planId"]))).limit(1);
+    if (!report || !(await tenantRecordVisible(report, userId))) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionRiskProfiles)
@@ -106,11 +123,17 @@ router.get("/api/execution-risk/plans/:planId/risk", async (req, res) => {
 });
 
 // GET /api/execution-risk/plans/:planId/mitigations
-router.get("/api/execution-risk/plans/:planId/mitigations", async (req, res) => {
+router.get("/execution-risk/plans/:planId/mitigations", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [report] = await db.select().from(executionRiskReports)
+      .where(eq(executionRiskReports.id, p(req.params["planId"]))).limit(1);
+    if (!report || !(await tenantRecordVisible(report, userId))) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionRiskMitigations)
@@ -122,11 +145,17 @@ router.get("/api/execution-risk/plans/:planId/mitigations", async (req, res) => 
 });
 
 // GET /api/execution-risk/plans/:planId/safety
-router.get("/api/execution-risk/plans/:planId/safety", async (req, res) => {
+router.get("/execution-risk/plans/:planId/safety", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [report] = await db.select().from(executionRiskReports)
+      .where(eq(executionRiskReports.id, p(req.params["planId"]))).limit(1);
+    if (!report || !(await tenantRecordVisible(report, userId))) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(executionSafetyScores)
@@ -143,11 +172,17 @@ router.get("/api/execution-risk/plans/:planId/safety", async (req, res) => {
 });
 
 // GET /api/execution-risk/plans/:planId/reversibility — category breakdown (proxy via profiles)
-router.get("/api/execution-risk/plans/:planId/reversibility", async (req, res) => {
+router.get("/execution-risk/plans/:planId/reversibility", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [report] = await db.select().from(executionRiskReports)
+      .where(eq(executionRiskReports.id, p(req.params["planId"]))).limit(1);
+    if (!report || !(await tenantRecordVisible(report, userId))) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
     const rows = await db
       .select({
         assignmentId: executionRiskProfiles.assignmentId,
@@ -166,13 +201,18 @@ router.get("/api/execution-risk/plans/:planId/reversibility", async (req, res) =
 });
 
 // GET /api/execution-risk/businesses/:businessId/registry
-router.get("/api/execution-risk/businesses/:businessId/registry", async (req, res) => {
+router.get("/execution-risk/businesses/:businessId/registry", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 

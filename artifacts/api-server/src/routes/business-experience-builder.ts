@@ -4,7 +4,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuth, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
+import { userOwnsBusiness } from "../lib/tenant-access";
 import {
   createExperience, createPage, listExperiences,
   listPages, listSections,
@@ -27,10 +28,23 @@ import {
   experienceTemplates, experienceDiagnostics,
 } from "@workspace/db/schema";
 import { db } from "@workspace/db";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { and, eq, ilike, or, desc } from "drizzle-orm";
 import { randomUUID } from "crypto";
 
 export const businessExperienceBuilderRouter = Router();
+
+businessExperienceBuilderRouter.use((req, res, next) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  next();
+});
+
+async function ownsExperience(userId: number, experienceId: string): Promise<boolean> {
+  const [row] = await db.select({ experienceId: experienceRegistry.experienceId }).from(experienceRegistry)
+    .where(and(eq(experienceRegistry.experienceId, experienceId), eq(experienceRegistry.userId, userId))).limit(1);
+  return !!row;
+}
+
 
 // ── POST /experiences ─────────────────────────────────────────────────────────
 businessExperienceBuilderRouter.post("/", (async (req, res) => {
@@ -40,8 +54,16 @@ businessExperienceBuilderRouter.post("/", (async (req, res) => {
   if (!title || !experienceType || !slug) {
     return res.status(400).json({ error: "title, experienceType, slug required" });
   }
+  let ownedBusinessId: number | undefined;
+  if (businessId != null) {
+    const parsedBusinessId = Number(businessId);
+    if (!Number.isInteger(parsedBusinessId) || parsedBusinessId <= 0 || !(await userOwnsBusiness(userId, parsedBusinessId))) {
+      return res.status(404).json({ error: "Business not found" });
+    }
+    ownedBusinessId = parsedBusinessId;
+  }
   const exp = await createExperience({
-    title, experienceType, slug, businessId, userId,
+    title, experienceType, slug, businessId: ownedBusinessId, userId,
     domain, description, targetAudience, brandSummary,
   });
   return res.status(201).json(exp);
@@ -54,6 +76,9 @@ businessExperienceBuilderRouter.post("/pages", (async (req, res) => {
   const { experienceId, title, slug, pageType, isHomePage, seoTitle, seoDescription, sortOrder } = req.body;
   if (!experienceId || !title || !slug) {
     return res.status(400).json({ error: "experienceId, title, slug required" });
+  }
+  if (!(await ownsExperience(userId, String(experienceId)))) {
+    return res.status(404).json({ error: "Experience not found" });
   }
   const page = await createPage({ experienceId, title, slug, pageType, isHomePage, seoTitle, seoDescription, sortOrder });
   return res.status(201).json(page);
@@ -103,7 +128,8 @@ businessExperienceBuilderRouter.get("/", (async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
   const businessId = req.query.businessId ? parseInt(req.query.businessId as string, 10) : undefined;
-  const all = req.query.all === "true";
+  const caller = getTokenPayload(req);
+  const all = req.query.all === "true" && caller != null && isAdminRole(caller.role);
   const experiences = await listExperiences(all ? undefined : userId, businessId);
   return res.json({ experiences, total: experiences.length });
 }) as RequestHandler);
@@ -112,6 +138,9 @@ businessExperienceBuilderRouter.get("/", (async (req, res) => {
 businessExperienceBuilderRouter.get("/pages", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const pages = await listPages(experienceId);
   return res.json({ pages, total: pages.length });
 }) as RequestHandler);
@@ -120,6 +149,9 @@ businessExperienceBuilderRouter.get("/pages", (async (req, res) => {
 businessExperienceBuilderRouter.get("/navigation", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const nav = await db.select().from(experienceNavigation)
     .where(eq(experienceNavigation.experienceId, experienceId));
   return res.json({ navigation: nav[0] ?? null });
@@ -129,13 +161,17 @@ businessExperienceBuilderRouter.get("/navigation", (async (req, res) => {
 businessExperienceBuilderRouter.get("/seo", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const seoProfiles = await listSeoProfiles(experienceId);
   const audit = runSeoAudit(seoProfiles[0] ?? {});
   return res.json({ seo: seoProfiles[0] ?? null, audit });
 }) as RequestHandler);
 
 // ── GET /experiences/registry ─────────────────────────────────────────────────
-businessExperienceBuilderRouter.get("/registry", (async (_req, res) => {
+businessExperienceBuilderRouter.get("/registry", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const summary = await buildBEBSummary();
   const registry = await db.select().from(experienceRegistry);
   res.json({ ...summary, registry });
@@ -143,6 +179,7 @@ businessExperienceBuilderRouter.get("/registry", (async (_req, res) => {
 
 // ── GET /experiences/diagnostics ──────────────────────────────────────────────
 businessExperienceBuilderRouter.get("/diagnostics", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
   const diags = await db.select().from(experienceDiagnostics)
     .orderBy(desc(experienceDiagnostics.createdAt)).limit(limit);
@@ -153,16 +190,22 @@ businessExperienceBuilderRouter.get("/diagnostics", (async (req, res) => {
 businessExperienceBuilderRouter.get("/search", (async (req, res) => {
   const q = (req.query.q as string) ?? "";
   if (!q.trim()) return res.status(400).json({ error: "query parameter 'q' required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
   const results = await db.select().from(experienceRegistry)
-    .where(or(
-      ilike(experienceRegistry.title, `%${q}%`),
-      ilike(experienceRegistry.experienceType, `%${q}%`),
+    .where(and(
+      eq(experienceRegistry.userId, userId),
+      or(
+        ilike(experienceRegistry.title, `%${q}%`),
+        ilike(experienceRegistry.experienceType, `%${q}%`),
+      ),
     ));
   return res.json({ results, total: results.length });
 }) as RequestHandler);
 
 // ── GET /experiences/snapshots ────────────────────────────────────────────────
 businessExperienceBuilderRouter.get("/snapshots", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "10", 10), 50);
   const snaps = await listSnapshots(limit);
   res.json({ snapshots: snaps, total: snaps.length });
@@ -172,6 +215,7 @@ businessExperienceBuilderRouter.get("/snapshots", (async (req, res) => {
 businessExperienceBuilderRouter.get("/templates", (async (req, res) => {
   const type = req.query.type as string | undefined;
   let templates = await db.select().from(experienceTemplates)
+    .where(eq(experienceTemplates.isPlatform, true))
     .orderBy(desc(experienceTemplates.usageCount));
   if (type) templates = templates.filter((t: any) => t.experienceType === type || t.templateType === type);
   res.json({ templates, total: templates.length });

@@ -4,7 +4,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuth, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
+import { userOwnsBusiness } from "../lib/tenant-access";
 import { startSession, listViews, saveView } from "../lib/universal-canvas-engine/viewport-engine";
 import { serializeSelection } from "../lib/universal-canvas-engine/selection-engine";
 import { recordOperation, listHistory } from "../lib/universal-canvas-engine/history-engine";
@@ -14,9 +15,46 @@ import { listRenderers, seedPlatformRenderers } from "../lib/universal-canvas-en
 import { buildUCESummary, listSnapshots } from "../lib/universal-canvas-engine/uce-orchestrator";
 import { canvasRegistry, canvasLayers, canvasDiagnostics, canvasPreferences } from "@workspace/db/schema";
 import { db } from "@workspace/db";
-import { eq, ilike, or } from "drizzle-orm";
+import { and, eq, ilike, or } from "drizzle-orm";
 
 export const universalCanvasEngineRouter = Router();
+
+universalCanvasEngineRouter.use((req, res, next) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  next();
+});
+
+function requestIsAdmin(req: Parameters<typeof getTokenPayload>[0]): boolean {
+  const caller = getTokenPayload(req);
+  return caller != null && isAdminRole(caller.role);
+}
+
+async function canAccessCanvasRecord(userId: number, canvas: typeof canvasRegistry.$inferSelect, isAdmin: boolean, write = false): Promise<boolean> {
+  if (isAdmin) return true;
+  if (!write && (canvas.isPublic || canvas.ownerType === "system")) return true;
+  if (canvas.ownerType === "user" && canvas.ownerId === String(userId)) return true;
+  if (canvas.ownerType === "business" && canvas.ownerId != null) {
+    const businessId = Number(canvas.ownerId);
+    return Number.isInteger(businessId) && businessId > 0 && await userOwnsBusiness(userId, businessId);
+  }
+  return false;
+}
+
+async function canAccessCanvas(userId: number, canvasId: string, isAdmin: boolean, write = false): Promise<boolean> {
+  const [canvas] = await db.select().from(canvasRegistry).where(eq(canvasRegistry.canvasId, canvasId)).limit(1);
+  return canvas != null && await canAccessCanvasRecord(userId, canvas, isAdmin, write);
+}
+
+async function accessibleCanvases(userId: number, isAdmin: boolean): Promise<Array<typeof canvasRegistry.$inferSelect>> {
+  const rows = await db.select().from(canvasRegistry);
+  const visible = [];
+  for (const row of rows) {
+    if (await canAccessCanvasRecord(userId, row, isAdmin)) visible.push(row);
+  }
+  return visible;
+}
+
 
 // ── POST /canvas/session ──────────────────────────────────────────────────────
 universalCanvasEngineRouter.post("/session", (async (req, res) => {
@@ -24,6 +62,7 @@ universalCanvasEngineRouter.post("/session", (async (req, res) => {
   if (!userId) return;
   const { canvasId, viewportX, viewportY, zoomLevel } = req.body;
   if (!canvasId) return res.status(400).json({ error: "canvasId required" });
+  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req), true))) return res.status(404).json({ error: "Canvas not found" });
   const session = await startSession(canvasId, userId, { x: viewportX ?? 0, y: viewportY ?? 0, zoom: zoomLevel ?? 100 });
   // Update registry last session timestamp
   await db.update(canvasRegistry).set({ lastSessionAt: new Date(), updatedAt: new Date() })
@@ -48,6 +87,7 @@ universalCanvasEngineRouter.post("/history", (async (req, res) => {
   if (!canvasId || !operationType || !operationTitle) {
     return res.status(400).json({ error: "canvasId, operationType, operationTitle required" });
   }
+  if (!(await canAccessCanvas(userId, String(canvasId), requestIsAdmin(req), true))) return res.status(404).json({ error: "Canvas not found" });
   const entry = await recordOperation({
     canvasId, sessionId, operationType, operationTitle,
     affectedNodeIds: affectedNodeIds ?? [],
@@ -78,8 +118,11 @@ universalCanvasEngineRouter.post("/layout", (async (req, res) => {
 
 // ── GET /canvas ───────────────────────────────────────────────────────────────
 universalCanvasEngineRouter.get("/", (async (req, res) => {
-  const canvases = await db.select().from(canvasRegistry)
-    .where(req.query.mode ? eq(canvasRegistry.canvasMode, req.query.mode as string) : undefined!);
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const mode = req.query.mode as string | undefined;
+  const canvases = (await accessibleCanvases(userId, requestIsAdmin(req)))
+    .filter((canvas) => !mode || canvas.canvasMode === mode);
   res.json({ canvases, total: canvases.length });
 }) as RequestHandler);
 
@@ -87,6 +130,9 @@ universalCanvasEngineRouter.get("/", (async (req, res) => {
 universalCanvasEngineRouter.get("/views", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const views = await listViews(canvasId);
   return res.json({ views, total: views.length });
 }) as RequestHandler);
@@ -95,12 +141,16 @@ universalCanvasEngineRouter.get("/views", (async (req, res) => {
 universalCanvasEngineRouter.get("/layers", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const layers = await db.select().from(canvasLayers).where(eq(canvasLayers.canvasId, canvasId));
   return res.json({ layers, total: layers.length });
 }) as RequestHandler);
 
 // ── GET /canvas/registry ──────────────────────────────────────────────────────
-universalCanvasEngineRouter.get("/registry", (async (_req, res) => {
+universalCanvasEngineRouter.get("/registry", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const summary = await buildUCESummary();
   const registry = await db.select().from(canvasRegistry);
   res.json({ ...summary, registry });
@@ -111,6 +161,9 @@ universalCanvasEngineRouter.get("/history", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const history = await listHistory(canvasId, limit);
   return res.json({ history, total: history.length });
 }) as RequestHandler);
@@ -135,6 +188,7 @@ universalCanvasEngineRouter.get("/renderers", (async (req, res) => {
 
 // ── GET /canvas/diagnostics ───────────────────────────────────────────────────
 universalCanvasEngineRouter.get("/diagnostics", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
   const diags = await db.select().from(canvasDiagnostics)
     .orderBy(canvasDiagnostics.createdAt)
@@ -146,7 +200,9 @@ universalCanvasEngineRouter.get("/diagnostics", (async (req, res) => {
 universalCanvasEngineRouter.get("/search", (async (req, res) => {
   const q = (req.query.q as string) ?? "";
   if (!q.trim()) return res.status(400).json({ error: "query parameter 'q' required" });
-  const results = await db.select().from(canvasRegistry)
-    .where(or(ilike(canvasRegistry.title, `%${q}%`), ilike(canvasRegistry.canvasMode, `%${q}%`)));
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const results = (await accessibleCanvases(userId, requestIsAdmin(req)))
+    .filter((canvas) => canvas.title.toLowerCase().includes(q.toLowerCase()) || canvas.canvasMode.toLowerCase().includes(q.toLowerCase()));
   return res.json({ results, total: results.length });
 }) as RequestHandler);

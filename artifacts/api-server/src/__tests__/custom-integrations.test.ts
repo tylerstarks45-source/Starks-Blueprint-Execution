@@ -10,10 +10,11 @@ const { resolved } = vi.hoisted(() => ({ resolved: { address: "93.184.216.34", f
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [resolved]) }));
 
 import app from "../app";
-import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable, businessesTable, clientWorkspacesTable } from "@workspace/db";
+import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, pendingApprovalsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
-import { runIntegrationAction, testIntegration, transport, publicLookup } from "../lib/custom-integrations";
+import { runIntegrationAction, testIntegration, transport, publicLookup, integrationExecutionFingerprint } from "../lib/custom-integrations";
+import { executeApprovedAction } from "../lib/approval-executor";
 import { runMissionAction } from "../lib/ash-missions/action-journal";
 
 let ownerId: number;
@@ -164,4 +165,40 @@ describe("custom integrations", () => {
     expect(await runIntegrationAction(ownerId, "acme_podcasts", "listShows", {})).toMatchObject({ error: expect.stringContaining("isn't approved") });
     expect((await request(app).delete(`/api/custom-integrations/${id}`).set(as(ownerId))).status).toBe(204);
   });
+
+  it("binds integration approvals to the integration revision and credential state", async () => {
+    await db.insert(customIntegrationsTable).values({ ...def, userId: ownerId, key: "bound_podcasts", status: "approved",
+      auth: { type: "bearer", credentialKey: "ACME_API_KEY" },
+      actions: def.actions.map(action => ({ ...action, method: action.method as "GET" | "POST", description: "Test action" })),
+    });
+    const fingerprint = await integrationExecutionFingerprint(ownerId, "bound_podcasts");
+    expect(typeof fingerprint).toBe("string");
+    const approvalPayload = {
+      action: "ash_tool", tool: "run_integration_action",
+      args: { integration: "bound_podcasts", action: "listShows", params: {} }, integrationFingerprint: fingerprint,
+    };
+    const insertApproval = () => db.insert(pendingApprovalsTable).values({
+      userId: ownerId, category: "ashAction", riskLevel: "low", title: "Run integration", payload: approvalPayload,
+    }).returning();
+
+    fetchSpy.mockResolvedValueOnce(ok({ shows: [] }));
+    const [approval] = await insertApproval();
+    expect(await executeApprovedAction(approval!)).toMatchObject({ executed: true });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const [stale] = await insertApproval();
+    await db.update(customIntegrationsTable).set({ updatedAt: new Date(Date.now() + 1000) })
+      .where(eq(customIntegrationsTable.key, "bound_podcasts"));
+    expect(await executeApprovedAction(stale!)).toMatchObject({ executed: false, detail: expect.stringContaining("changed after approval") });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    const [legacy] = await db.insert(pendingApprovalsTable).values({
+      userId: ownerId, category: "ashAction", riskLevel: "low", title: "Run legacy integration",
+      payload: { ...approvalPayload, integrationFingerprint: undefined },
+    }).returning();
+    expect(await executeApprovedAction(legacy!)).toMatchObject({ executed: false, detail: expect.stringContaining("predates revision binding") });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    await db.delete(customIntegrationsTable).where(eq(customIntegrationsTable.key, "bound_podcasts"));
+  });
+
 });

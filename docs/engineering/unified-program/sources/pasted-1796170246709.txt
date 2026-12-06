@@ -1,0 +1,1715 @@
+# STARKS GLOBAL GROUP / ASH
+## FINAL UNIFIED MASTER ENGINEERING DIRECTIVE
+### Complete Audit Reconciliation, 100% Phase-Gated Backend Development, Autonomous Business Creation, Universal Tool Infrastructure, Self-Improving Intelligence & GitHub-to-Replit Integration
+
+**TO:** Devin AI Development Team  
+**PROJECT:** STARKS Global Group — starksglobalgroup.net  
+**SOURCE REPOSITORY:** tylerstarks45-source/Starks-Blueprint-Execution  
+**DEVELOPMENT APPROACH:** Sequential, phase-gated engineering with mandatory verification  
+**FINAL OBJECTIVE:** Deliver one professionally engineered, fully integrated backend release candidate, followed by a complete implementation directive for Replit AI.
+
+---
+
+# SECTION 1 — READ THIS DIRECTIVE AND THE DECEMBER 1 AUDIT COMPLETELY
+
+Devin,
+
+I have now reviewed your December 1, 2026, STARKS Global Group and ASH Platform Audit, including Reports A through H, the complete capability inventory, the remaining development work, the launch-readiness assessment, and the original development requirements.
+
+I have also reviewed our previous master engineering directives covering ASH, Project Helix, the original numbered intelligence builds, Genesis, Infinity, the Universal Business Tool Ecosystem, Venture Factory, Business Workspaces, Dynamic Integration Builder, Asset Vault, advertising, autonomous business operations, memory, learning, and self-improvement.
+
+I want you to combine all of these requirements into **one definitive, dependency-ordered engineering implementation program**.
+
+The purpose of this directive is to move the project beyond repeated audits, incomplete integrations, disconnected features, and unfinished execution systems.
+
+**I want you to create the complete implementation plan and then begin completing the entire backend, one phase at a time, until every defined backend engineering requirement has passed its acceptance tests.**
+
+This is not permission to start the platform over.
+
+This is not permission to discard earlier features.
+
+This is not permission to replace our existing architecture with a separate system.
+
+You must upgrade, repair, complete, organize, and integrate what we have already built.
+
+## ABSOLUTE DEVELOPMENT RULES
+
+1. Preserve existing working functionality.
+2. Do not delete features to make implementation easier.
+3. Do not restart ASH from scratch.
+4. Do not replace completed systems unnecessarily.
+5. Do not introduce duplicate services or competing Executive Brains.
+6. Preserve all existing customer, business, and asset data.
+7. Keep OpenRouter as the centralized AI model gateway.
+8. Integrate everything into the existing STARKS Global Group architecture.
+9. Implement real execution rather than creating more planning-only modules.
+10. Keep the repository professionally organized and maintainable.
+11. Complete one development phase before beginning the next.
+12. Require evidence-based acceptance for every phase.
+13. Never represent mocked tests as live-provider verification.
+14. Never claim 100% completion with known unfinished requirements.
+15. Do not push unverified development into the Replit production environment.
+16. Do not enable unauthorized financial spending or live custody.
+17. Prepare the final cumulative GitHub candidate only after all defined backend engineering phases are accepted.
+18. Write a complete Replit AI upgrade directive after backend completion.
+
+**The most important rule is that no phase advances until its mandatory engineering acceptance criteria are 100% satisfied.**
+
+---
+
+# SECTION 2 — THE DECEMBER 1 AUDIT IS OUR OFFICIAL DEVELOPMENT BASELINE
+
+Use the December 1 audit as the initial evidence baseline.
+
+Do not begin another broad audit from zero.
+
+Use the findings and verify any changes that occurred afterward.
+
+The audit reported the following:
+
+### Repository and codebase
+
+- The populated source repository is Starks-Blueprint-Execution.
+- PRs #29–#32 were merged into main at the time of the audit.
+- PRs #33–#46 remained in an open dependency stack.
+- PR #46 was the cumulative candidate.
+- The reported candidate head was `4872910b3c4ef9397a769448dfb35bd78a2cb6de`.
+- The backend contained 123 API route modules.
+- The web application contained 78 page entries.
+- The candidate included React/PWA, Expo mobile sources, Tauri desktop sources, and existing deployment scripts.
+- The local development environment used Node 24, pnpm, and PostgreSQL 16.
+
+### Verified engineering evidence
+
+The audit reported:
+
+- 350 automated tests passing across 53 test files.
+- 19 SQL migration records verified.
+- Successful local type checking.
+- Successful API and web builds.
+- A local production-mode smoke test.
+- Local backup and recovery testing.
+- Several targeted business and workspace isolation repairs.
+
+These are meaningful foundations.
+
+However, they are not proof that every business operation works end to end.
+
+### Critical findings
+
+Your audit confirms:
+
+1. No complete real-provider business lifecycle was verified.
+2. Historical Executive Brain and ASH agent execution paths require further unification.
+3. Several original engines are not proven to affect actual tool execution.
+4. The Venture Factory remains incomplete.
+5. Dynamic capabilities are not yet a complete self-extending engineering system.
+6. Existing integrations do not provide all required mission actions.
+7. Full-stack application creation remains incomplete.
+8. Customer delivery and product entitlements remain incomplete.
+9. Shopify inventory synchronization is not implemented as a verified mission capability.
+10. Advertising campaign creation and management remain incomplete.
+11. Specialist AI employees do not yet have comprehensive durable task delegation.
+12. Business learning is not yet proven to improve subsequent execution across full business lifecycles.
+13. ASH's independent economic systems remain substantially incomplete.
+14. Replit production and real-provider verification remain outstanding.
+
+The original 50-business assessment reported:
+
+- 28 partially supported business types.
+- 13 planning-only business types.
+- 9 missing business types.
+- Zero fully verified end-to-end business lifecycles.
+
+Use this as a historical coverage baseline and update it with verified evidence.
+
+### Important corrections to preserve
+
+Your latest audit also clarified two issues.
+
+**A/B testing:** Existing landing-page and email-subject variant functionality already exists. Do not rebuild it. Connect its actual results to mission decisions, financial outcomes, and strategy reviews.
+
+**Shopify inventory:** Product and order reads do not constitute inventory synchronization. Preserve the existing bounded Shopify read tools, but do not label inventory synchronization operational until a proper typed integration has been implemented and verified.
+
+Preserve the recent business-scope, workspace-credential, protected HTTPS, approval-retry, and credential-deletion security improvements.
+
+Do not lose these protections during refactoring.
+
+---
+
+# SECTION 3 — WHAT I EXPECT FROM THE FINAL PLATFORM
+
+We are building a platform where users can give ASH business and financial objectives, and ASH can independently carry out the technical and operational work.
+
+The user should be able to say:
+
+**"ASH, I want you to build an online business that targets $5,000 per month. Choose the best opportunity, build the business, launch it, advertise it, run it, and keep improving it."**
+
+ASH should:
+
+1. Understand the objective.
+2. Research the market.
+3. Evaluate opportunities.
+4. Identify a feasible business model.
+5. Calculate expected costs and risks.
+6. Develop an execution strategy.
+7. Present necessary approvals.
+8. Create the business workspace.
+9. Identify all required tools.
+10. Research missing capabilities.
+11. Create required software and assets.
+12. Build websites and landing pages.
+13. Configure domains and hosting.
+14. Prepare products and services.
+15. Establish sales and customer delivery.
+16. Prepare marketing materials.
+17. Configure authorized advertising.
+18. Manage business social media operations.
+19. Launch using verified provider integrations.
+20. Handle recurring business operations.
+21. Monitor revenue and expenses.
+22. Identify problems and growth opportunities.
+23. Make approved improvements.
+24. Learn from verified outcomes.
+25. Continue operating within authorized limits.
+
+The user should not need to manually perform routine development, advertising, publishing, support, or business-management tasks.
+
+The user must retain control over account ownership, financial authority, sensitive approvals, and legal obligations.
+
+Financial results must never be guaranteed or fabricated.
+
+---
+
+# SECTION 4 — CREATE ONE AUTHORITATIVE SYSTEM ARCHITECTURE
+
+The backend must be organized around one coherent execution architecture.
+
+The desired logical flow is:
+
+**User Conversation or Scheduled Objective**
+
+↓
+
+**ASH Main Executive Brain**
+
+↓
+
+**Intent, Goal, Research, Strategy and Planning**
+
+↓
+
+**Capability and Dependency Discovery**
+
+↓
+
+**Specialist Brain Delegation**
+
+↓
+
+**Authorized Tool Execution**
+
+↓
+
+**Business, Website, Product and Asset Creation**
+
+↓
+
+**External Provider Verification**
+
+↓
+
+**Operational Monitoring and Financial Measurement**
+
+↓
+
+**Memory, Learning, Optimization and Scaling**
+
+↓
+
+**Updated Dashboard and Natural ASH Conversation**
+
+Do not create separate, incompatible versions of this pipeline.
+
+The existing Executive Brain, ASH agent, Project Helix, Genesis, Infinity, mission system, Venture Factory, capability registry, and historical engines must be reconciled into this architecture.
+
+Each subsystem should have a defined responsibility and interface.
+
+Any legacy engine that only produces plans should either be connected to the appropriate live decision or execution path, or accurately classified as an analysis capability.
+
+Do not describe a planning-only engine as an execution engine.
+
+---
+
+# SECTION 5 — MAIN EXECUTIVE BRAIN AND SPECIALIST INTELLIGENCE
+
+ASH must have one Main Executive Brain supervising a coordinated network of specialist brains.
+
+The Main Brain must control:
+
+- Goal interpretation.
+- Conversation context.
+- Research selection.
+- Strategic planning.
+- Task decomposition.
+- Specialist assignment.
+- Tool discovery.
+- Execution coordination.
+- Budget and permission compliance.
+- Result verification.
+- Operational monitoring.
+- Memory retrieval.
+- Learning.
+- Error recovery.
+- Business optimization.
+
+The specialist network must support research, software engineering, website development, e-commerce, affiliate marketing, advertising, social media, content creation, finance, sales, customer support, automation, business strategy, cybersecurity, quality assurance, and other business functions.
+
+Use the existing Brain Registry wherever possible.
+
+Specialists must share consistent task contracts, business scope, permissions, execution status, and relevant memory.
+
+The Main Brain must be able to supervise work across multiple businesses.
+
+Do not create competing executive controllers.
+
+### Mandatory verification
+
+Demonstrate a multi-step mission where the Main Brain researches a problem, delegates specialized work, receives verified results, and uses those results to determine subsequent authorized actions.
+
+---
+
+# SECTION 6 — NATURAL CONVERSATIONAL INTELLIGENCE
+
+ASH must communicate naturally, clearly, and intelligently.
+
+The conversational experience should be comparable in quality and usefulness to a strong general-purpose AI assistant, while remaining integrated with real business tools.
+
+Support:
+
+- Natural language.
+- Informal requests.
+- Long conversations.
+- Complex instructions.
+- Contextual reasoning.
+- Follow-up questions.
+- Relevant memory retrieval.
+- Topic changes.
+- Streaming responses.
+- Voice conversations.
+- Conversation interruptions.
+- Cross-device continuity.
+- Mission status reporting.
+- Accurate distinction between completed and pending actions.
+
+ASH must understand a request like:
+
+"ASH, remember the affiliate site we built? Change the landing pages, research better products, and figure out why the advertising isn't performing."
+
+She should retrieve the correct business context and organize the necessary work.
+
+The user should not need to repeat previously established information unnecessarily.
+
+ASH must not falsely claim to be human or report unverified execution as completed work.
+
+---
+
+# SECTION 7 — UNIVERSAL TOOL AND CAPABILITY ECOSYSTEM
+
+Expand the existing Capability Registry and Connection Hub into one expandable Universal Business Tool Ecosystem.
+
+The purpose is to support thousands of possible business actions without building thousands of disconnected modules.
+
+Complete:
+
+- Universal Tool Registry.
+- Capability Discovery.
+- Provider Directory.
+- Integration Marketplace.
+- Custom API Builder.
+- Tool Development Engine.
+- Secure Execution Gateway.
+- Credential Management.
+- Permission Enforcement.
+- Capability Versioning.
+- Capability Health Monitoring.
+- Dependency Resolution.
+- Workflow Composition.
+- Tool Cost Tracking.
+- Provider Rate-Limit Management.
+- Verification Evidence.
+- Reusable Capability Packages.
+
+Each supported operation must declare:
+
+- Provider.
+- Action.
+- Input schema.
+- Output schema.
+- Authentication type.
+- Required permissions.
+- Business and workspace scope.
+- Estimated cost.
+- Risk category.
+- Idempotency or reconciliation behavior.
+- Retry rules.
+- Verification method.
+- Readiness status.
+
+The registry must distinguish capabilities that can only be used interactively from capabilities that can execute in durable background missions.
+
+A connected provider does not automatically mean every provider action is supported.
+
+---
+
+# SECTION 8 — EXPAND THE BUSINESS TOOL CATALOG
+
+Create an extensible catalog covering the major tools needed to create and operate online businesses.
+
+Research current official API documentation and supported actions before implementation.
+
+Organize capabilities by category.
+
+## Website and software development
+
+WordPress, Webflow, Wix, Squarespace, Framer, Shopify, WooCommerce, React, Next.js, Astro, Vercel, Netlify, Cloudflare, GitHub, Replit, databases, authentication, hosting, software builds, testing, deployments, version control, and maintenance.
+
+## Domains and DNS
+
+Cloudflare, Namecheap, GoDaddy, Porkbun, domain search, registration, DNS, subdomains, SSL/TLS, renewals, hosting, CDN services, and uptime monitoring.
+
+## Affiliate marketing
+
+ClickBank, Digistore24, Amazon Associates, CJ Affiliate, Impact, Awin, PartnerStack, Rakuten Advertising, affiliate links, product research, attribution, commission reporting, and affiliate disclosures.
+
+## E-commerce
+
+Shopify, WooCommerce, BigCommerce, DSers, AutoDS, CJdropshipping, Spocket, Printful, Printify, supplier research, catalog creation, inventory, fulfillment, tracking, returns, and profitability.
+
+## Paid advertising
+
+Meta Ads, Google Ads, YouTube Ads, TikTok Ads, Microsoft Advertising, Pinterest Ads, LinkedIn Ads, X Ads, Reddit Ads, campaign creation, creative production, budgeting, attribution, and optimization.
+
+## Social media
+
+Facebook, Instagram, TikTok, YouTube, X, LinkedIn, Pinterest, Threads, Reddit, account preparation, publishing, content scheduling, analytics, and business management.
+
+## Content and media
+
+Image generation, video generation, video editing, audio generation, voiceovers, captions, animation, ad creative production, product graphics, blog content, newsletters, e-books, courses, and multimedia publishing.
+
+## Marketing and automation
+
+Zapier, Make, n8n, Activepieces, Mailchimp, Brevo, Kit, Beehiiv, Klaviyo, ActiveCampaign, HubSpot, GoHighLevel, ClickFunnels, Google Analytics, Search Console, Tag Manager, Meta conversion tracking, SEO, email, SMS, funnels, and experiments.
+
+## Sales and operations
+
+CRM, customer support, helpdesk, scheduling, invoicing, contracts, onboarding, membership management, software licensing, digital delivery, customer portals, accounting, analytics, reporting, and operations monitoring.
+
+## Research and engineering
+
+Market research, competitor analysis, product trends, documentation discovery, data processing, browser automation, code development, deployment, software testing, and security analysis.
+
+These are starting categories, not a permanent limit.
+
+Prioritize capabilities based on verified business workflows they enable.
+
+Do not waste resources implementing unused connectors solely to inflate a tool count.
+
+---
+
+# SECTION 9 — DYNAMIC INTEGRATION AND SELF-EXTENDING CAPABILITY ENGINE
+
+ASH must be able to handle missing tools without requiring a developer to modify the core platform for every new integration.
+
+Expand the existing custom integration infrastructure.
+
+When ASH encounters a missing capability, she should:
+
+1. Determine what operation is required.
+2. Search existing capabilities.
+3. Research appropriate providers.
+4. Read official API documentation.
+5. Identify authentication and permissions.
+6. Generate an integration specification.
+7. Create an adapter or declarative connection.
+8. Validate inputs and outputs.
+9. Test the integration in isolation.
+10. Evaluate security.
+11. Obtain required authorization.
+12. Register the verified capability.
+13. Connect it to the correct business.
+14. Resume the original mission.
+15. Store reusable technical knowledge.
+
+Generated integrations must use controlled environments, scoped credentials, network restrictions, tests, and rollback.
+
+Never permit generated code to bypass the platform's authority system.
+
+Build a capability lifecycle:
+
+**Discovered → Designed → Developed → Tested → Approved → Registered → Available → Monitored → Improved or Retired.**
+
+---
+
+# SECTION 10 — UNIVERSAL BUSINESS WORKFLOW COMPOSER
+
+ASH must understand how complete businesses work.
+
+Create a reusable workflow system that connects all necessary business operations.
+
+For example, an affiliate marketing business may require:
+
+**Research → Product Selection → Affiliate Enrollment → Business Workspace → Website → Landing Pages → Domain → Content → Social Accounts → Advertising → Tracking → Commissions → Optimization.**
+
+A SaaS business may require:
+
+**Research → Requirements → Software → Database → Authentication → Billing → Hosting → Customer Onboarding → Support → Marketing → Analytics → Maintenance.**
+
+A dropshipping business may require:
+
+**Product Research → Supplier → Store → Catalog → Inventory → Advertising → Order → Fulfillment → Shipping → Support → Profitability.**
+
+The composer must support dependencies, budgets, authorizations, persistent tasks, verification, error recovery, and reusable workflow definitions.
+
+ASH should be able to assemble unfamiliar business workflows from known capabilities and newly verified extensions.
+
+---
+
+# SECTION 11 — UNIVERSAL BUSINESS CREATION
+
+The original 50 business categories must remain on the implementation checklist.
+
+The broader ambition is open-ended adaptability.
+
+When a user requests a legitimate business not in the catalog, ASH should research the business model, understand the revenue mechanism, determine required tools, develop or configure missing capabilities, build the required assets, and assemble the operational workflow.
+
+She must be able to create new business-type definitions dynamically.
+
+Do not require a manual source-code change merely to recognize a new business category.
+
+However, a newly registered category must not be considered fully executable until its required actions are actually supported and verified.
+
+For every business category, maintain a lifecycle coverage matrix covering:
+
+- Research.
+- Creation.
+- Product or service development.
+- Customer acquisition.
+- Payments.
+- Fulfillment.
+- Support.
+- Operations.
+- Measurement.
+- Scaling.
+
+---
+
+# SECTION 12 — COMPLETE THE VENTURE FACTORY
+
+Your audit identifies this as a major incomplete system.
+
+Complete the full Venture Factory lifecycle:
+
+1. Opportunity discovery.
+2. Market validation.
+3. Strategy.
+4. Financial feasibility.
+5. Business registration.
+6. Workspace creation.
+7. Specialist assignment.
+8. Product development.
+9. Website and software development.
+10. Branding.
+11. Payments.
+12. Customer provisioning.
+13. Marketing.
+14. Testing.
+15. Launch.
+16. Customer acquisition.
+17. Fulfillment.
+18. Support.
+19. Financial measurement.
+20. Strategy review.
+21. Improvement.
+22. Scaling.
+23. Reusable learning.
+
+Use actual business milestone records and verified completion evidence.
+
+A business record and a plan are not a completed venture.
+
+---
+
+# SECTION 13 — INDIVIDUAL BUSINESS WORKSPACES AND EMPIRE DASHBOARD
+
+The main Dashboard must provide a complete overview of the user's business portfolio.
+
+Each business should have its own workspace.
+
+A business workspace must provide access to its:
+
+- ASH conversation.
+- Builder.
+- Websites.
+- Landing pages.
+- Domains.
+- Applications.
+- Products.
+- Advertising Studio.
+- Social media.
+- Content Studio.
+- Funnels.
+- CRM.
+- Customer support.
+- Email marketing.
+- Automations.
+- AI employees.
+- Integrations.
+- Revenue streams.
+- Expenses.
+- Finance.
+- Asset Vault.
+- Mission Control.
+- Research.
+- Growth experiments.
+- Activity history.
+- Monitoring.
+- Settings and permissions.
+
+The backend must support dynamically composed workspace modules.
+
+Every business must have isolated credentials, finances, data, and appropriate user permissions.
+
+ASH must maintain the correct business context throughout conversations and execution.
+
+Replit will later create or upgrade the corresponding frontend screens using the backend contracts Devin provides.
+
+---
+
+# SECTION 14 — UNIVERSAL ASSET VAULT
+
+Complete one centralized asset system.
+
+Automatically register and associate:
+
+- Websites.
+- Landing pages.
+- Domains.
+- Applications.
+- Source code.
+- Digital products.
+- Store products.
+- Advertising creatives.
+- Campaigns.
+- Videos.
+- Images.
+- Social accounts.
+- Automation workflows.
+- Integrations.
+- Research.
+- Documents.
+- Deployment records.
+- Customer delivery artifacts.
+
+Every asset must belong to the correct owner, business, and relevant mission.
+
+Support version history, ownership, lifecycle status, recoverability, and access controls.
+
+Do not create duplicate asset databases for each product category.
+
+---
+
+# SECTION 15 — COMPLETE WEBSITE AND SOFTWARE ENGINEERING
+
+The audit confirms that full-stack software generation remains incomplete.
+
+Complete reusable engineering infrastructure for:
+
+- Website generation.
+- Landing pages.
+- Full-stack applications.
+- SaaS products.
+- APIs.
+- Customer portals.
+- Membership platforms.
+- Online marketplaces.
+- Booking systems.
+- E-commerce applications.
+- Mobile application projects.
+- Desktop application projects.
+- Browser extensions.
+- Custom business applications.
+
+Implement appropriate requirements analysis, code generation, isolated builds, testing, debugging, deployment adapters, versioning, and maintenance.
+
+Do not mark generated prototypes as deployed production applications.
+
+Build safe verification and deployment receipts.
+
+The system must preserve source code and relevant artifacts.
+
+---
+
+# SECTION 16 — DOMAINS, HOSTING AND INFRASTRUCTURE
+
+Complete the backend interfaces for:
+
+- Domain search.
+- Registrar integrations.
+- Domain purchasing workflows.
+- Domain connection.
+- DNS management.
+- Subdomain creation.
+- Hosting selection.
+- Website deployment.
+- SSL/TLS checks.
+- Uptime monitoring.
+- Renewals.
+- Hosting expenses.
+
+Remember that the public STARKS Global Group domain configuration will be handled in Replit.
+
+However, ASH must still have the backend capability to manage authorized domains for businesses she creates.
+
+Domain purchases and renewals require appropriate owner permissions and spending limits.
+
+---
+
+# SECTION 17 — ADVERTISING AND MEDIA STUDIO
+
+The audit identifies paid advertising as a major missing execution capability.
+
+Complete the reusable advertising backend.
+
+Support:
+
+- Advertising research.
+- Campaign planning.
+- Creative generation.
+- Image ads.
+- Video ads.
+- Advertising copy.
+- Audience targeting.
+- Campaign creation.
+- Campaign publishing.
+- Authorized spending.
+- Budget controls.
+- Campaign monitoring.
+- Conversion tracking.
+- A/B testing.
+- Performance optimization.
+- Campaign pausing.
+- Scaling.
+
+Create appropriate adapters for supported providers.
+
+Do not confuse organic posting with paid ad campaign management.
+
+Each advertising capability must have its own verification status and permission requirements.
+
+---
+
+# SECTION 18 — SOCIAL MEDIA AND CONTENT OPERATIONS
+
+Complete recurring business content and social media workflows.
+
+Include:
+
+- Business profile preparation.
+- Branding.
+- Media creation.
+- Content calendars.
+- Video publishing.
+- Social posts.
+- Email campaigns.
+- Newsletters.
+- Content performance.
+- Lead generation.
+- Audience analytics.
+
+ASH should handle routine production and posting through authorized APIs.
+
+Provider-required account creation, identity verification, or permissions must be completed by the owner when necessary.
+
+---
+
+# SECTION 19 — COMPLETE COMMERCE, PAYMENTS, DELIVERY AND LICENSING
+
+Your audit identifies customer entitlements and product delivery as especially important gaps.
+
+Complete reusable backend services for:
+
+- One-time purchases.
+- Subscriptions.
+- Memberships.
+- Customer entitlements.
+- Digital product delivery.
+- Software licensing.
+- Usage-based billing where supported.
+- Customer access.
+- Refund revocation.
+- Failed renewals.
+- Cancellations.
+- Disputes.
+- Provider settlement.
+- Fees.
+- Payouts.
+- Revenue attribution.
+
+Separate platform subscription billing from billing for products sold by ASH-created businesses.
+
+Correct incomplete business-sale delivery workflows.
+
+The final live Stripe configuration will happen in Replit, but Devin must finish and test the application logic and required provider contracts.
+
+Do not leave incomplete billing or fulfillment code for Replit to invent.
+
+---
+
+# SECTION 20 — E-COMMERCE, SUPPLIERS AND FULFILLMENT
+
+Complete the missing operating infrastructure for:
+
+- Store creation workflows.
+- Product catalogs.
+- Product variants.
+- Supplier integrations.
+- Supplier inventory.
+- Inventory synchronization.
+- Pricing.
+- Orders.
+- Fulfillment.
+- Shipping.
+- Returns.
+- Customer communication.
+- Store analytics.
+- Profitability tracking.
+
+Preserve the existing Shopify read tools and security improvements.
+
+Build genuine inventory synchronization rather than treating product-list retrieval as synchronization.
+
+Verify each supported action separately.
+
+---
+
+# SECTION 21 — CRM, CUSTOMER SUPPORT AND BUSINESS DELIVERY
+
+Complete reusable services for:
+
+- Lead capture.
+- Lead qualification.
+- CRM.
+- Sales pipelines.
+- Consent management.
+- Scheduling.
+- Proposals.
+- Contracts.
+- Invoices.
+- Customer onboarding.
+- Service delivery.
+- Support tickets.
+- Customer communications.
+- Refund workflows.
+- Customer retention.
+- Satisfaction monitoring.
+
+A functioning business must be capable of serving customers, not merely collecting leads or payments.
+
+---
+
+# SECTION 22 — PERSISTENT AI EMPLOYEES
+
+The audit confirms that specialist consultation exists, but durable AI employee operation remains incomplete.
+
+Complete employee records, responsibilities, delegated permissions, task queues, scheduling, budgets, performance monitoring, and escalation.
+
+The Main Brain should assign employees to businesses and supervise their work.
+
+Employees must be able to perform appropriate authorized recurring operations without the user remaining logged in.
+
+---
+
+# SECTION 23 — BACKGROUND AUTONOMY AND MISSION RECOVERY
+
+Complete reliable execution for:
+
+- Persistent missions.
+- Scheduled research.
+- Daily operations.
+- Content publishing.
+- Business monitoring.
+- Customer support.
+- Financial synchronization.
+- Advertising checks.
+- AI employee assignments.
+- Retries.
+- Worker restarts.
+- Duplicate prevention.
+- Cancellation.
+- Emergency stop.
+
+Keep the existing mission action journal and recovery architecture.
+
+Expand typed actions with actual provider receipts.
+
+A timeout must not cause duplicate spending, publishing, purchases, or destructive operations.
+
+Prepare the configuration required for an always-on Replit runtime, but leave live hosting and runtime selection for the Replit phase.
+
+---
+
+# SECTION 24 — MEMORY, BUSINESS KNOWLEDGE AND SELF-IMPROVEMENT
+
+ASH must have durable, organized memory.
+
+Support:
+
+- User memory.
+- Conversation memory.
+- Business memory.
+- Mission memory.
+- Research memory.
+- Procedural memory.
+- Economic memory.
+- Capability memory.
+- Episodic history.
+- Verified reusable knowledge.
+
+Complete the Business Knowledge Compiler.
+
+When ASH successfully creates a new business type, she should capture the verified architecture, required tools, workflows, code, testing, operating procedures, and lessons.
+
+Convert the reusable portions into versioned capability packages.
+
+ASH should later retrieve and reuse those packages.
+
+Do not share confidential customer records or credentials across accounts.
+
+### Continuous learning
+
+Implement:
+
+- Daily operational learning.
+- Weekly business research.
+- Weekly advertising research.
+- Technology research.
+- Tool evaluations.
+- Strategy experiments.
+- Failure analysis.
+- Controlled tool development.
+- Verified workflow upgrades.
+- Regression testing.
+- Rollback.
+
+Measure improvements rather than merely counting stored memories.
+
+---
+
+# SECTION 25 — BUSINESS GROWTH AND FINANCIAL INTELLIGENCE
+
+Complete:
+
+- Revenue tracking.
+- Expense tracking.
+- Profitability.
+- Advertising costs.
+- Customer acquisition costs.
+- Conversion rates.
+- Retention.
+- Recurring revenue.
+- Cash-flow analysis.
+- Portfolio comparisons.
+- Growth experiments.
+- Strategy reviews.
+- Authorized scaling.
+
+Connect A/B experiments to income missions and actual outcomes.
+
+ASH should use measurable results to make subsequent decisions.
+
+Do not claim learning or optimization has occurred unless the next decision actually uses relevant evidence.
+
+---
+
+# SECTION 26 — ASH'S INDEPENDENT ECONOMIC ARCHITECTURE
+
+Preserve the original requirement for ASH's independent economic intelligence.
+
+Complete feasible infrastructure for:
+
+- Independent Opportunity Scanner.
+- Revenue Engine.
+- Treasury Ledger.
+- Wallet Interface.
+- Economic Memory.
+- Capital Allocation.
+- Reinvestment Simulation.
+- Operating Cost Intelligence.
+- Self-Sustainability Modeling.
+- Financial Risk Management.
+- Capital Deployment Bridge.
+
+Keep this economic system separate from users' business finances and platform subscription funds.
+
+Use simulation and test-mode accounting until appropriate legal, custody, provider, and owner decisions are made.
+
+Do not activate live transfers or cryptocurrency custody without explicit authorization.
+
+---
+
+# SECTION 27 — SECURITY AND PROFESSIONAL ENGINEERING QUALITY
+
+The entire codebase must be professionally organized.
+
+Address:
+
+- Duplicate services.
+- Conflicting execution paths.
+- Inconsistent API contracts.
+- Dead code.
+- Unused modules.
+- Incomplete type definitions.
+- Weak error handling.
+- Missing tests.
+- Unsafe generated content.
+- Credential security.
+- Tenant isolation.
+- Cross-business authorization.
+- Incorrect financial aggregation.
+- Incomplete webhook protection.
+- Unsafe retries.
+- Dependency vulnerabilities.
+- Missing audit logs.
+
+Preserve useful existing functionality and repair it rather than deleting it.
+
+Make architecture changes through controlled migrations.
+
+Maintain a consistent source-code structure, meaningful tests, and clear documentation.
+
+No fabricated revenue or customer counts.
+
+No fake buttons.
+
+No disconnected frontend features masquerading as live tools.
+
+No simulated business activity represented as real financial success.
+
+---
+
+# SECTION 28 — DEVIN AND REPLIT RESPONSIBILITIES
+
+## DEVIN MUST COMPLETE
+
+- Backend engineering.
+- ASH intelligence.
+- Specialist orchestration.
+- Capability Registry.
+- Dynamic Integrations.
+- Business Workspace APIs.
+- Venture Factory.
+- Website and software engineering services.
+- Advertising backend.
+- Social media integrations.
+- Payment application logic.
+- Customer delivery.
+- Business operations.
+- AI workforce.
+- Memory.
+- Research.
+- Learning.
+- Financial systems.
+- Security.
+- Database migrations.
+- Automated testing.
+- Documentation.
+- GitHub release candidate.
+- Replit integration directive.
+
+Devin must also correct necessary frontend-to-backend contracts and test surfaces.
+
+## REPLIT WILL COMPLETE
+
+- Main website frontend synchronization.
+- New and upgraded dashboard pages.
+- Business Workspace interfaces.
+- Tool Marketplace frontend.
+- Dynamic Integration Builder frontend.
+- Advertising and Media Studio frontend.
+- Domain and Hosting frontend.
+- ASH Chat interface upgrades.
+- Website navigation and responsive design.
+- Public domain configuration.
+- Live Stripe account setup.
+- Production secrets.
+- Final provider connections.
+- Production database migration rehearsal.
+- Worker and hosting configuration.
+- Real-provider acceptance.
+- Public rollout.
+
+Do not shift unfinished backend engineering into the Replit stage.
+
+Replit must receive well-defined, tested backend contracts.
+
+---
+
+# SECTION 29 — MANDATORY SEQUENTIAL PHASES
+
+This is the most important operational instruction.
+
+I want every development phase completed in sequence.
+
+**No phase may be marked complete until all of its defined backend engineering deliverables and mandatory tests pass.**
+
+If a phase fails, continue repairing that phase.
+
+If an external dependency makes the phase impossible to finish, report the blocker and the exact owner action needed. Do not pretend it passed or silently advance to the next phase.
+
+Separate portable backend completion from later live-provider and Replit acceptance so those external checks are never misrepresented.
+
+## PHASE 0 — COMPLETE ARCHITECTURE PLAN AND BASELINE
+
+Create:
+
+- Full requirements inventory.
+- Current source and PR inventory.
+- Original-build reconciliation.
+- System dependency map.
+- Executive Brain architecture.
+- Shared data architecture.
+- Tool and adapter architecture.
+- Security boundaries.
+- Phase implementation schedule.
+- Acceptance matrix.
+- Progress ledger.
+- Rollback strategy.
+
+Reconcile PRs #33–#46 and verify the actual current branch heads rather than assuming the audit is still current.
+
+**100% PASS REQUIREMENT:** Every requirement is mapped to an existing implementation, a new work item, an external dependency, or an explicitly identified missing historical specification. Architecture dependencies and phase acceptance criteria must be documented.
+
+Do not start Phase 1 before completing Phase 0.
+
+## PHASE 1 — BACKEND STABILIZATION AND SECURITY
+
+Repair:
+
+- Conflicting services.
+- Inconsistent authorization.
+- Workspace isolation.
+- Credential handling.
+- Generated content isolation.
+- API validation.
+- Financial event processing.
+- Retry safety.
+- Runtime compatibility.
+- Dependency vulnerabilities.
+- Migration defects.
+
+**100% PASS REQUIREMENT:** All Phase 1 code-level requirements pass security, typecheck, migration, and regression tests. No unresolved Phase 1 critical defect remains.
+
+## PHASE 2 — EXECUTIVE BRAIN AND CONVERSATIONAL INTELLIGENCE
+
+Unify:
+
+- Executive Brain.
+- ASH Agent.
+- Specialist delegation.
+- Research routing.
+- Goal interpretation.
+- Context management.
+- Natural conversation.
+- Tool selection.
+- Mission creation.
+
+**100% PASS REQUIREMENT:** Representative user requests move through the unified brain into correctly scoped plans and authorized execution, with verified specialist coordination and conversation continuity.
+
+## PHASE 3 — RESEARCH, MEMORY AND OPPORTUNITY INTELLIGENCE
+
+Complete:
+
+- Shared research service.
+- Source verification.
+- Opportunity discovery.
+- Scheduled research.
+- Business memory.
+- Economic memory.
+- Memory retrieval.
+- Research provenance.
+
+**100% PASS REQUIREMENT:** Research and memory evaluations pass, with business isolation, source attribution, reliable retrieval, and successful unfamiliar-business planning.
+
+## PHASE 4 — UNIVERSAL TOOL ECOSYSTEM
+
+Complete:
+
+- Tool Registry.
+- Capability metadata.
+- Provider Directory.
+- Permission enforcement.
+- Secure execution gateway.
+- Tool health.
+- Action contracts.
+- Cost tracking.
+- Provider readiness.
+
+**100% PASS REQUIREMENT:** ASH discovers, selects, and executes verified supported tools through the unified gateway. Unsupported actions cannot be falsely advertised or invoked.
+
+## PHASE 5 — DYNAMIC INTEGRATION BUILDER
+
+Complete:
+
+- Missing-capability detection.
+- Official documentation research.
+- Custom adapter generation.
+- Sandbox tests.
+- Credential scoping.
+- Integration approval.
+- Capability registration.
+- Versioning.
+- Revocation.
+- Rollback.
+
+**100% PASS REQUIREMENT:** ASH can create or configure an unfamiliar supported integration in a controlled environment and register it after successful testing and authorization.
+
+## PHASE 6 — BUSINESS WORKSPACES AND ASSET VAULT
+
+Complete:
+
+- Business Workspace APIs.
+- Dynamic business types.
+- Income streams.
+- Asset relationships.
+- Business-scoped missions.
+- Business-scoped credentials.
+- Portfolio aggregation.
+- Asset versioning.
+- Ownership controls.
+
+**100% PASS REQUIREMENT:** Multiple businesses operate with correctly isolated records, missions, finances, integrations, and assets.
+
+## PHASE 7 — WEBSITE, DOMAIN AND SOFTWARE FACTORIES
+
+Complete:
+
+- Website Builder backend.
+- Landing page generation.
+- Software project generation.
+- Full-stack build environment.
+- Database and auth generation.
+- Domain management adapters.
+- Hosting adapters.
+- Deployment contracts.
+- Testing and rollback.
+
+**100% PASS REQUIREMENT:** Representative websites and applications build successfully, pass their functional tests, and produce verifiable artifacts or supported sandbox deployment records.
+
+## PHASE 8 — MONETIZATION, COMMERCE AND CUSTOMER DELIVERY
+
+Complete:
+
+- Customer checkout logic.
+- Subscriptions.
+- Entitlements.
+- Licensing.
+- Digital delivery.
+- Commerce workflows.
+- Orders.
+- Fulfillment.
+- Refunds.
+- Renewals.
+- Financial reconciliation.
+
+**100% PASS REQUIREMENT:** Representative purchase-to-delivery and subscription lifecycle tests pass using the appropriate available test environments, with correct accounting and customer access.
+
+## PHASE 9 — ADVERTISING, SOCIAL MEDIA AND CONTENT
+
+Complete:
+
+- Advertising Studio backend.
+- Media generation workflows.
+- Paid advertising adapters.
+- Organic social publishing.
+- Content scheduling.
+- Campaign attribution.
+- Budget enforcement.
+- Campaign monitoring.
+- Optimization logic.
+
+**100% PASS REQUIREMENT:** Verified test workflows demonstrate campaign preparation, authorized execution where supported, correct tracking, and spending-limit enforcement.
+
+## PHASE 10 — COMPLETE VENTURE FACTORY AND AI WORKFORCE
+
+Complete:
+
+- Business workflow composer.
+- Venture Factory.
+- Durable specialist assignments.
+- AI employee work queues.
+- Business creation.
+- Ongoing operations.
+- Customer service.
+- Scheduled workflows.
+- Failure recovery.
+
+**100% PASS REQUIREMENT:** A representative business completes the supported lifecycle from objective through creation, sandbox operation, verified delivery, and subsequent strategy review.
+
+## PHASE 11 — LEARNING, KNOWLEDGE COMPILER AND SELF-IMPROVEMENT
+
+Complete:
+
+- Business Knowledge Compiler.
+- Procedural memory.
+- Capability reuse.
+- Daily learning.
+- Weekly research.
+- Measured experiments.
+- Controlled self-extension.
+- Capability evaluation.
+- Rollback.
+
+**100% PASS REQUIREMENT:** ASH learns a new supported business workflow, preserves reusable knowledge, and successfully applies it to a later test with measurable benefits and no customer-data leakage.
+
+## PHASE 12 — ECONOMIC INTELLIGENCE AND BUSINESS SCALING
+
+Complete:
+
+- Portfolio analysis.
+- Growth experiments.
+- Financial attribution.
+- Cost intelligence.
+- Simulated treasury.
+- Simulated capital allocation.
+- Reinvestment modeling.
+- Self-sustainability analysis.
+- Risk controls.
+
+**100% PASS REQUIREMENT:** Actual test ledger evidence drives correct operating decisions, and simulated economic operations reconcile without unauthorized live-money actions.
+
+## PHASE 13 — CROSS-DEVICE BACKEND AND ASH LIVE
+
+Complete available engineering for:
+
+- Shared conversations.
+- ASH Live.
+- Mobile-compatible APIs.
+- Desktop permissions.
+- Device session management.
+- Unreal service adapter.
+- Event synchronization.
+- Authentication.
+- Connection recovery.
+
+**100% PASS REQUIREMENT:** All backend contracts and available protocol tests pass, with unavailable hardware, signing, and external assets distinctly recorded.
+
+## PHASE 14 — COMPLETE REGRESSION AND INTEGRATION VERIFICATION
+
+Run:
+
+- Full typecheck.
+- API builds.
+- Web compatibility builds.
+- SQL migration tests.
+- Security tests.
+- Financial tests.
+- Multi-business isolation tests.
+- Tool integration tests.
+- AI workforce tests.
+- Conversation evaluations.
+- Business lifecycle tests.
+- Learning tests.
+- Background recovery tests.
+- Load and reliability checks within the available test environment.
+
+**100% PASS REQUIREMENT:** Every backend phase remains passing under full integration. Any regression must be fixed before handoff.
+
+## PHASE 15 — FINAL GITHUB CANDIDATE AND REPLIT HANDOFF
+
+Prepare:
+
+- Final integrated development branch.
+- Exact commit SHA.
+- Complete documentation.
+- Migrations.
+- API specifications.
+- Environment requirements.
+- Verified test reports.
+- Provider acceptance requirements.
+- Replit upgrade directive.
+- Rollback instructions.
+
+**100% PASS REQUIREMENT:** The candidate is reproducible, all scoped backend acceptance gates pass, and Replit receives an exact implementation and verification plan.
+
+---
+
+# SECTION 30 — PHASE COMPLETION ENFORCEMENT
+
+For every phase, follow this process.
+
+**PLAN → IMPLEMENT → INTEGRATE → TEST → REPAIR → RETEST → VERIFY → MARK COMPLETE → BEGIN NEXT PHASE.**
+
+The acceptance requirements are mandatory.
+
+Use a progress ledger containing:
+
+- Phase number.
+- Task identifier.
+- Original requirement.
+- Source files.
+- Implementation status.
+- Dependencies.
+- Tests.
+- Results.
+- Evidence.
+- Known defects.
+- External blockers.
+- Final status.
+
+A phase cannot receive a passing status because the code builds alone.
+
+A phase cannot receive a passing status while its defined acceptance tests fail.
+
+A phase cannot receive a passing status when required functionality is still simulated or planning-only.
+
+Do not silently remove requirements from the phase to make it pass.
+
+If the implementation plan needs a material scope change, document the change and request the appropriate approval.
+
+**Do not begin the next phase until the previous phase's defined backend acceptance gate is satisfied.**
+
+External production verification must remain a separate final Replit release gate, not an excuse for an inaccurate backend completion claim.
+
+---
+
+# SECTION 31 — REQUIRED MASTER ACCEPTANCE SCENARIOS
+
+Beyond phase-specific tests, run comprehensive business scenarios.
+
+### Scenario A — Financial objective
+
+ASH receives an income objective, performs research, prepares an executable plan, obtains the necessary approval, builds business infrastructure, and establishes a persistent mission.
+
+### Scenario B — Affiliate marketing
+
+ASH researches an opportunity, prepares a business, creates landing pages, connects tracking, produces marketing assets, and establishes supported operations.
+
+### Scenario C — SaaS
+
+ASH generates a functional application, tests it, establishes customer access and subscription logic, and prepares a supported deployment.
+
+### Scenario D — E-commerce
+
+ASH establishes products, storefront operations, representative supplier or inventory workflows, order processing, and financial tracking.
+
+### Scenario E — Unfamiliar business
+
+ASH receives a business model absent from the catalog, researches its requirements, identifies missing capabilities, creates a viable workflow, and develops supported components.
+
+### Scenario F — Dynamic integration
+
+ASH researches a new provider, creates a constrained adapter, tests it, registers it, and uses it within a mission.
+
+### Scenario G — Capability learning
+
+After completing Scenario E, ASH receives a similar request and reuses verified knowledge.
+
+### Scenario H — Autonomous advertising
+
+ASH creates campaign assets, applies spending rules, exercises supported test-account advertising functions, and interprets performance data.
+
+### Scenario I — Multiple businesses
+
+ASH manages separate businesses with isolated assets, finances, missions, employees, and credentials.
+
+### Scenario J — Offline operations
+
+ASH continues authorized operations after logout and recovers from worker interruption.
+
+### Scenario K — Conversation quality
+
+ASH understands complex discussions, references relevant memory, maintains context, and communicates accurate execution status.
+
+### Scenario L — Security and recovery
+
+Verify permission revocation, isolated credentials, spending limits, failed-provider reconciliation, safe retries, and emergency stop.
+
+All acceptance results must specify whether evidence came from a mock, a sandbox provider, or a real production service.
+
+---
+
+# SECTION 32 — WHAT DEVIN MUST NOT LEAVE FOR REPLIT
+
+Replit must not receive unfinished backend work presented as a frontend task.
+
+Before handoff, complete the corresponding backend engineering for:
+
+- ASH Main Brain.
+- Specialist brains.
+- Tool execution.
+- Custom integrations.
+- Business Workspace APIs.
+- Mission execution.
+- Website generation.
+- Asset storage.
+- Advertising.
+- Content production.
+- Payments.
+- Customer delivery.
+- Financial accounting.
+- AI workforce.
+- Research.
+- Memory.
+- Learning.
+- Continuous operations.
+- Security.
+
+Replit will handle visual integration and production-specific configuration, not invent missing backend architecture.
+
+If code depends on live provider credentials, supply functional interfaces, tests, configuration validation, and exact acceptance instructions.
+
+---
+
+# SECTION 33 — FINAL REPLIT AI IMPLEMENTATION MESSAGE
+
+After all backend phases are completed, prepare a separate message addressed directly to Replit AI.
+
+This is mandatory.
+
+The message must explain exactly how to integrate the new GitHub candidate into the existing STARKS Global Group website.
+
+It must cover:
+
+## GitHub integration
+
+- Exact repository.
+- Branch.
+- Commit SHA.
+- PR dependencies.
+- Existing Replit source comparison.
+- Protection of Replit-only work.
+- Migration procedure.
+- Conflict handling.
+- Rollback.
+
+## Frontend page upgrades
+
+Identify every required new or upgraded page:
+
+- Empire Dashboard.
+- Business Portfolio.
+- Dedicated Business Workspaces.
+- ASH Chat.
+- ASH Live.
+- Main Brain and Intelligence.
+- Tool Marketplace.
+- Dynamic Integration Builder.
+- Website Builder.
+- Landing Page Builder.
+- Domain and Hosting Center.
+- Software Builder.
+- Advertising Studio.
+- Media Studio.
+- Social Media Manager.
+- Marketing and Funnels.
+- E-commerce.
+- CRM.
+- Customer Support.
+- AI Workforce.
+- Mission Control.
+- Automations.
+- Asset Vault.
+- Financial Dashboard.
+- Revenue Streams.
+- Treasury views.
+- Research.
+- Learning and Knowledge.
+- Connections.
+- Permissions.
+- Owner Administration.
+
+Do not duplicate existing pages.
+
+Upgrade and connect them where possible.
+
+## API wiring
+
+For each page, identify:
+
+- Required backend routes.
+- Authentication.
+- User and business scope.
+- Request schemas.
+- Response schemas.
+- Loading states.
+- Error handling.
+- Background task updates.
+- Live events.
+- Permission controls.
+- Account readiness.
+- Provider requirements.
+
+## Visual design
+
+Preserve our existing dark, futuristic STARKS Global Group visual identity.
+
+Make the platform organized, intuitive, professional, and consistent.
+
+Avoid excessive navigation clutter.
+
+Provide clear movement from the main Empire Dashboard to each business's dedicated workspace.
+
+Every business should feel like it has its own complete operating environment.
+
+## Production configuration
+
+Provide precise instructions for:
+
+- starksglobalgroup.net.
+- HTTPS.
+- Node/runtime compatibility.
+- Database migrations.
+- Always-on workers.
+- OpenRouter.
+- Stripe.
+- Search providers.
+- Email.
+- Advertising integrations.
+- Social media.
+- Business providers.
+- Secrets.
+- Monitoring.
+- Backup and recovery.
+
+## Final acceptance
+
+List the required live-provider, browser, mobile, billing, security, and background-operation tests.
+
+The final Replit message must be detailed enough that Replit AI can integrate the completed backend without guessing what was implemented.
+
+---
+
+# SECTION 34 — FINAL REPORT REQUIREMENTS
+
+After every development phase, provide a concise engineering completion report.
+
+At the end of the full backend program, provide:
+
+1. Complete ASH backend architecture.
+2. Original roadmap reconciliation.
+3. Final phase acceptance ledger.
+4. Executive Brain integration status.
+5. Specialist Brain integration status.
+6. Universal Tool Registry.
+7. Dynamic Integration Builder.
+8. Business Workspace architecture.
+9. Venture Factory completion.
+10. Website and Software Factory.
+11. Advertising and Media Studio.
+12. Social Media integrations.
+13. E-commerce and fulfillment.
+14. Customer delivery and licensing.
+15. AI Workforce.
+16. Research and Memory.
+17. Business Knowledge Compiler.
+18. Continuous Learning.
+19. Economic Intelligence.
+20. Security.
+21. Complete test results.
+22. Remaining external dependencies.
+23. Exact GitHub candidate.
+24. Replit AI upgrade directive.
+
+Do not replace implementation with another general progress report.
+
+Do not claim completion without actual evidence.
+
+---
+
+# FINAL EXECUTIVE DIRECTIVE — BEGIN THE COMPLETE PHASED DEVELOPMENT PROGRAM
+
+Devin,
+
+I want STARKS Global Group to become a comprehensive autonomous online business operating platform.
+
+ASH must have one powerful Main Executive Brain coordinating multiple specialist brains.
+
+She must communicate naturally.
+
+She must remember relevant context.
+
+She must understand complex user objectives.
+
+She must independently research business opportunities.
+
+She must build websites, software, products, online stores, marketing systems, and revenue streams.
+
+She must create advertising content and operate authorized campaigns.
+
+She must manage supported social media workflows.
+
+She must coordinate durable AI employees.
+
+She must manage customer operations.
+
+She must track financial results.
+
+She must identify problems and perform authorized improvements.
+
+She must continue operating when users are offline.
+
+She must learn from verified outcomes.
+
+She must develop reusable business knowledge.
+
+She must be able to research unfamiliar business models and extend her capabilities through controlled tool development.
+
+She must not be limited to the 50 originally evaluated business types.
+
+The platform must have one organized Empire Dashboard, with a complete workspace for every business.
+
+Every asset, tool, domain, product, campaign, income stream, and financial record must be associated with the correct business.
+
+The backend must be professionally engineered, maintainable, secure, and fully integrated.
+
+**We are not building disconnected AI features. We are building one unified autonomous business intelligence and execution system.**
+
+Your assignment is now clear:
+
+**FIRST:** Review the existing audit and all previous directives.
+
+**SECOND:** Create the complete unified architecture, dependency map, task inventory, and phase-by-phase implementation plan.
+
+**THIRD:** Begin Phase 0 and complete its acceptance criteria.
+
+**FOURTH:** Move to Phase 1 only after Phase 0 has passed.
+
+**FIFTH:** Continue sequentially through every remaining phase, correcting defects and completing all defined engineering requirements before advancing.
+
+**SIXTH:** When all backend phases have passed, perform complete integration and regression testing.
+
+**SEVENTH:** Prepare one cumulative, tested GitHub release candidate.
+
+**EIGHTH:** Write the complete Replit AI frontend and production integration directive.
+
+**NINTH:** Hand over the exact candidate, documentation, tests, remaining external dependencies, and Replit upgrade message for review before production deployment.
+
+The final sequence must be:
+
+**AUDIT RECONCILIATION → MASTER ARCHITECTURE PLAN → PHASE 0 → 100% ACCEPTANCE → PHASE 1 → 100% ACCEPTANCE → CONTINUE THROUGH ALL PHASES → FULL BACKEND REGRESSION → FINAL GITHUB CANDIDATE → REPLIT AI INTEGRATION DIRECTIVE → REPLIT FRONTEND UPGRADES → LIVE PROVIDER CONFIGURATION → FINAL ACCEPTANCE → AUTHORIZED PUBLIC LAUNCH.**
+
+Do not skip phases.
+
+Do not mark incomplete phases as completed.
+
+Do not overwrite existing work.
+
+Do not make up operational success.
+
+Do not move unfinished backend engineering into Replit.
+
+**Begin planning immediately, then start implementation of Phase 0 and proceed through the program under the phase-completion rules above.**
+
+Our goal is to finish and professionally integrate the entire platform we have already started—not build another one.

@@ -1,0 +1,341 @@
+[
+  {
+    "phase": 0,
+    "task_id": "ARCH",
+    "original_requirement": "Directive section 29 phase 0",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Requirements ledger, PR/source inventory, original-build crosswalk, architecture, dependency map, 50-business lifecycle matrix, revenue inventory, acceptance ledger and rollback plan",
+    "acceptance_criteria": "Every current clause and inherited requirement has a source, assigned implementation/work item, dependency or explicit missing specification. Verify branch ancestry, file references and all 16 gates",
+    "implementation_status": "COMPLETE",
+    "dependencies": [],
+    "tests": [
+      "python3 docs/engineering/unified-program/verify.py",
+      "PlantUML 1.2024.5 PNG rendering and lead visual review",
+      "Lead architecture, phase dependencies and inherited requirement review"
+    ],
+    "results": [
+      "PASS \u2014 source clauses, 500 lifecycle cells, revenue identities, original builds, inherited crosswalk and 16 gates",
+      "PASS \u2014 C4 diagram renders with readable boundaries and planned additions identified",
+      "PASS \u2014 missing Build 042 and revenue stream R26 explicitly retained"
+    ],
+    "evidence": [
+      "phase0-validation.json",
+      "requirements.csv",
+      "pr-inventory.json",
+      "architecture.puml",
+      "MASTER-PLAN.md"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Original Build 042 specification and revenue stream R26 identity remain unresolved requirements for later program completion"
+    ],
+    "final_status": "ACCEPTED \u2014 Phase 0 architecture and baseline only"
+  },
+  {
+    "phase": 1,
+    "task_id": "SAFE",
+    "original_requirement": "Directive section 29 phase 1",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Authorization and scope repair, generated-content isolation, provider network safety, financial events, retry behavior, API validation, dependency/runtime/migration fixes. Existing routes, connector scope, public HTTPS transport, approvals, journal, webhook and middleware modules",
+    "acceptance_criteria": "Reproduce each critical defect before repair, pass its regression and the relevant security suites, typecheck, dependency triage, fresh and existing-data migrations, restore, full API suite and both builds. Zero known unresolved Phase 1 critical defects",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 0 accepted"
+    ],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm audit --prod",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase1_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase1_fresh corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS \u2014 80 files passed, 1 skipped; 448 tests passed, 4 skipped",
+      "PASS \u2014 libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS \u2014 including prerender, sitemap and robots generation",
+      "PASS \u2014 no known vulnerabilities",
+      "PASS \u2014 fresh database migrated",
+      "PASS \u2014 verified 21 migration records",
+      "PASS \u2014 verified 21 migration records after applying the final recovery migration to the existing test database",
+      "PASS \u2014 572 tables and 1,403 rows restored identically",
+      "PASS \u2014 React client and zod generated; library typecheck passed",
+      "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS \u2014 2/2 checks green; no unresolved review findings"
+    ],
+    "evidence": [
+      "phase1-validation.json",
+      "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+      "artifacts/api-server/src/__tests__/business-event-retry.test.ts",
+      "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+      "artifacts/api-server/src/__tests__/engine-tenant-isolation.test.ts",
+      "artifacts/api-server/src/__tests__/connector-authority.test.ts",
+      "artifacts/api-server/src/__tests__/custom-integrations.test.ts",
+      "artifacts/api-server/src/__tests__/webhook-connector-authority.test.ts",
+      "artifacts/api-server/src/__tests__/public-network-policy.test.ts",
+      "artifacts/api-server/src/__tests__/browser-egress-chromium.test.ts"
+    ],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "ACCEPTED \u2014 Phase 1 backend stabilization and security only; production/provider acceptance remains a later gate"
+  },
+  {
+    "phase": 2,
+    "task_id": "BRAIN",
+    "original_requirement": "Directive section 29 phase 2",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Executive Brain service composed into ASH agent, consistent specialist contracts, goals, natural follow-ups, streaming, conversation continuity and status. Existing executive-brain, cognitive-foundation, ash-agent, ash-live and conversation services",
+    "acceptance_criteria": "Complex and informal requests resolve the correct business, delegate, consume specialist evidence and perform only authorized actions. Test follow-up, topic change, cancellation, interrupted stream, repeated request and old client compatibility. Run recorded model evaluations separately from deterministic fixtures",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 1 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 3,
+    "task_id": "KNOW",
+    "original_requirement": "Directive section 29 phase 3",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Shared evidence retrieval, source provenance and confidence, unfamiliar opportunity planning, scheduled research, user/business/economic memory retrieval and retention",
+    "acceptance_criteria": "An unfamiliar business plan cites retained sources, uses stored relevant context and preserves tenant isolation. Check stale/conflicting source handling, missing provider behavior and recurring-job deduplication. Evaluate real retrieval with configured search/model access",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 2 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 4,
+    "task_id": "TOOLS",
+    "original_requirement": "Directive section 29 phase 4",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Extend existing capabilities and connector registry into versioned typed contracts, provider directory, gateway, readiness, costs, rate limits and health",
+    "acceptance_criteria": "Every advertised operation resolves to validated input/output, authority, current scope and evidence. Unsupported/manual actions fail before provider calls. Test stale credentials, revoked approval, provider throttling, retries and ambiguous results",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 3 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 5,
+    "task_id": "EXTEND",
+    "original_requirement": "Directive section 29 phase 5",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Documentation-grounded constrained adapter generation, test/install lifecycle, business-scoped registration, versioning, rollback and revocation",
+    "acceptance_criteria": "Acquire an unfamiliar supported declarative integration in an isolated test service, validate it, obtain approval, use it in the original mission and reuse it. Reject forbidden network access and unapproved or changed packages. Real-provider acceptance retains its separate evidence",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 4 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 6,
+    "task_id": "WORKSPACE",
+    "original_requirement": "Directive section 29 phase 6",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Workspace aggregation APIs, custom types, scoped assets and asset versions, graph links, streams and portfolio",
+    "acceptance_criteria": "Two businesses and a client workspace create, list, mutate and recover their own missions, assets and finances. Cross-scope reads and writes fail. Legacy assets remain readable and migration roundtrip preserves rows",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 5 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 7,
+    "task_id": "FACTORY",
+    "original_requirement": "Directive section 29 phase 7",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Extend Builder into requirements/source/artifact lifecycle, sandbox builds, tests, database/auth scaffolding, domains, hosting/deployment adapters, maintenance and rollback",
+    "acceptance_criteria": "Build and functionally exercise a website, authenticated database application, paid API and representative native/extension projects. Preserve source and tests. Verify supported local/sandbox deployment and rollback receipts. Domain purchase paths enforce explicit authorized cost",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 6 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 8,
+    "task_id": "COMMERCE",
+    "original_requirement": "Directive section 29 phase 8",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Business customer checkout, subscriptions, entitlements, licensing, digital delivery, usage events, product variants, inventory/supplier sync, orders, fulfillment, returns, settlement and attribution",
+    "acceptance_criteria": "Purchase-to-delivery, activation, renewal, cancellation, dispute, refund and failed-renewal flows update access and ledger exactly once. Exercise duplicate/out-of-order events, currency/fees, inventory conflicts and fulfillment uncertainty. Typed supplier sandbox verifies genuine stock updates",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 7 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 9,
+    "task_id": "ACQUIRE",
+    "original_requirement": "Directive section 29 phase 9",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Paid advertising, scoped budgets and receipts, media jobs, organic social, scheduling, analytics, conversions and performance actions",
+    "acceptance_criteria": "Prepare a campaign and creative, authorize bounded test execution where supported, import results and demonstrate pause/limit enforcement. Verify attribution and A/B results influence an authorized next action. Separate paid ads from organic publishing",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 8 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 10,
+    "task_id": "OPERATE",
+    "original_requirement": "Directive section 29 phase 10",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Workflow composition and reusable venture lifecycle, durable employees, CRM/pipelines, consent, scheduling, contracts/invoices, support, recurring service delivery and recovery",
+    "acceptance_criteria": "Complete the supported objective-to-delivery business workflow and subsequent strategy review. Verify two simultaneous businesses, isolated employee tasks, task pause, owner approval, logout, worker crash and side-effect reconciliation",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 9 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 11,
+    "task_id": "LEARN",
+    "original_requirement": "Directive section 29 phase 11",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Business Knowledge Compiler, versioned procedural/capability packages, evaluation, recurring research/learning, failure analysis, upgrades and rollback",
+    "acceptance_criteria": "Learn a new verified workflow, reuse it in a later task with measured reduction in failed/missing steps, and prove later decisions cite the prior evidence. Reject cross-tenant customer/secret leakage and rollback a failing package",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 10 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 12,
+    "task_id": "ECONOMY",
+    "original_requirement": "Directive section 29 phase 12",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Attributed business profitability, CAC/conversion/retention, portfolio comparison, growth experiments, simulated treasury/wallet/allocation/reinvestment, cost and sustainability intelligence",
+    "acceptance_criteria": "Reconcile test receipts, fees, liabilities and cash by currency. Verify concurrent reservations, insufficient funds, reversal and replay. Compare risk-limited allocation with actual test evidence. Assert simulated operations cannot dispatch live transfers",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 11 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 13,
+    "task_id": "DEVICES",
+    "original_requirement": "Directive section 29 phase 13",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Shared conversations, device-bound scopes, ASH Live events, mobile/desktop protocols, Unreal adapter, auth and reconnect",
+    "acceptance_criteria": "Protocol tests prove sequence replay, reconnect, revocation, permissions, conversation continuity and interruption. Available browsers/devices must pass the flows. Record unavailable signed native releases and real Unreal assets explicitly",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 12 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 14,
+    "task_id": "REGRESS",
+    "original_requirement": "Directive section 29 phase 14",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "All prior gates, scenarios A\u2013L, every business lifecycle and named revenue stream, compatibility, security, load/reliability and reproducibility",
+    "acceptance_criteria": "All engineering gates remain green on one revision. Each lifecycle has evidence for every applicable boundary. No skipped mandatory business journey or unresolved critical defect. Report external provider acceptance independently",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 13 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  },
+  {
+    "phase": 15,
+    "task_id": "HANDOFF",
+    "original_requirement": "Directive section 29 phase 15",
+    "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
+    "deliverables": "Cumulative tested GitHub branch and SHA, schema/API docs, environment, test ledger, rollback and page-by-page Replit directive",
+    "acceptance_criteria": "Clean-checkout reproduction, complete backend evidence and exact dependency chain. Replit message maps every required page to auth, schemas, events, errors, permissions and providers. Owner reviews before production deployment",
+    "implementation_status": "PENDING",
+    "dependencies": [
+      "Phase 14 accepted"
+    ],
+    "tests": [],
+    "results": [],
+    "evidence": [],
+    "known_defects": [],
+    "external_blockers": [],
+    "final_status": "PENDING"
+  }
+]

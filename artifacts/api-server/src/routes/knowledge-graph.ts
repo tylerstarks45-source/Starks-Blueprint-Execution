@@ -34,8 +34,8 @@ knowledgeGraphRouter.post("/rebuild", async (req, res): Promise<void> => {
 
 // ── POST /graph/query ─────────────────────────────────────────────────────
 knowledgeGraphRouter.post("/query", async (req, res): Promise<void> => {
-  const userId = await requireAuthActive(req, res);
-  if (!userId) return;
+  const caller = await requireAdmin(req, res);
+  if (!caller) return;
   try {
     const { domain, nodeType, label, limit } = req.body as {
       domain?: string;

@@ -6,7 +6,7 @@ import { isIP } from "node:net";
 import { z } from "zod";
 import { and, asc, eq } from "drizzle-orm";
 import { db, customIntegrationsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
-import { businessConnectorScope, connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
 import { slugifyKey } from "../empire/business-types";
@@ -78,7 +78,13 @@ async function credentialValue(userId: number, key: string): Promise<string | nu
 export interface CallResult { ok: boolean; status: number | null; data?: unknown; error?: string; actionAttempted?: boolean }
 
 /** Performs one declared action. Params fill {placeholders}, declared query params, and `body` for writes. */
-export async function callAction(userId: number, integ: CustomIntegration, actionName: string, params: Record<string, unknown> = {}): Promise<CallResult> {
+export async function callAction(
+  userId: number,
+  integ: CustomIntegration,
+  actionName: string,
+  params: Record<string, unknown> = {},
+  credentialOverride?: { value: string | null },
+): Promise<CallResult> {
   const action = integ.actions.find((a) => a.name === actionName);
   if (!action) return { ok: false, status: null, actionAttempted: false, error: `Unknown action "${actionName}". Declared: ${integ.actions.map((a) => a.name).join(", ")}` };
   let missing: string | null = null;
@@ -96,7 +102,7 @@ export async function callAction(userId: number, integ: CustomIntegration, actio
   for (const q of action.query ?? []) if (params[q] != null) url.searchParams.set(q, String(params[q]));
   const headers: Record<string, string> = { accept: "application/json" };
   if (integ.auth.type !== "none") {
-    const secret = await credentialValue(userId, integ.auth.credentialKey!);
+    const secret = credentialOverride ? credentialOverride.value : await credentialValue(userId, integ.auth.credentialKey!);
     if (!secret) return { ok: false, status: null, actionAttempted: false, error: `Save the credential ${integ.auth.credentialKey} in Connections first` };
     if (integ.auth.type === "bearer") headers["authorization"] = `Bearer ${secret}`;
     else if (integ.auth.type === "header") headers[integ.auth.name!.toLowerCase()] = secret;
@@ -171,15 +177,57 @@ export async function customIntegrationScopeError(userId: number, businessId: nu
   return undefined;
 }
 
-/** Runs an action on an approved integration (ASH tool and approvals). */
-export async function runIntegrationAction(userId: number, key: string, actionName: string, params: Record<string, unknown>, businessId: number | null = null) {
+async function integrationCredentialSnapshot(userId: number, integ: CustomIntegration) {
+  const scope = (await connectorScope(userId, null))!;
+  const creds = integ.auth.type === "none" ? {} : await loadConnectorCredentials(scope, [integ.auth.credentialKey!]);
+  return { scope, creds };
+}
+
+function fingerprintIntegrationSnapshot(integ: CustomIntegration, scope: unknown, creds: Record<string, string>): string {
+  return connectorCredentialFingerprint(scope as Parameters<typeof connectorCredentialFingerprint>[0], {
+    ...creds,
+    __integrationRevision: `${integ.id}:${integ.updatedAt.toISOString()}`,
+  });
+}
+
+/** Runs an action on an approved integration (ASH tool and approvals). When an
+ * approval fingerprint is supplied, the integration revision and credential are
+ * loaded once, validated as one snapshot, and that same credential snapshot is
+ * the one sent to the provider. */
+export async function runIntegrationAction(
+  userId: number,
+  key: string,
+  actionName: string,
+  params: Record<string, unknown>,
+  businessId: number | null = null,
+  expectedFingerprint?: string,
+) {
   const scopeError = await customIntegrationScopeError(userId, businessId);
   if (scopeError) return { actionAttempted: false, error: scopeError };
   const integ = await getIntegration(userId, slugifyKey(key));
   if (!integ) return { actionAttempted: false, error: `No custom integration "${key}"` };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
-  const r = await callAction(userId, integ, actionName, params);
+  const snapshot = await integrationCredentialSnapshot(userId, integ);
+  if (expectedFingerprint !== undefined) {
+    const currentFingerprint = fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
+    if (currentFingerprint !== expectedFingerprint) {
+      return { actionAttempted: false, error: "The integration or its credential changed after approval. Request a new approval." };
+    }
+  }
+  const credentialOverride = integ.auth.type === "none"
+    ? undefined
+    : { value: snapshot.creds[integ.auth.credentialKey!] ?? null };
+  const r = await callAction(userId, integ, actionName, params, credentialOverride);
   return r.ok ? { status: r.status, data: r.data } : { error: r.error ?? "Request failed", status: r.status, data: r.data, actionAttempted: r.actionAttempted };
+}
+
+
+/** Stable binding for an approval to the integration revision and effective credential state. */
+export async function integrationExecutionFingerprint(userId: number, key: string): Promise<string | null> {
+  const integ = await getIntegration(userId, slugifyKey(key));
+  if (!integ) return null;
+  const snapshot = await integrationCredentialSnapshot(userId, integ);
+  return fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
 }
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */

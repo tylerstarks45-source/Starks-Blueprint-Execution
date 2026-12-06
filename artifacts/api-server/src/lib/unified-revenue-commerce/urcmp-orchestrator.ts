@@ -28,8 +28,8 @@ async function sumColumn(table: string, column: string, where?: SQL): Promise<nu
 
 // ─── Catalog Health Engine ────────────────────────────────────────────────────
 
-async function computeCatalogHealthScore(businessId?: number): Promise<number> {
-  const bCond = businessId ? sql`business_id = ${businessId}` : sql`TRUE`;
+async function computeCatalogHealthScore(scope: SQL): Promise<number> {
+  const bCond = scope;
   const catalogs  = await count("commerce_catalogs",  bCond);
   const products  = await count("commerce_products",  sql`${bCond} AND status = 'active'`);
   const services  = await count("commerce_services",  sql`${bCond} AND status = 'available'`);
@@ -47,8 +47,8 @@ async function computeCatalogHealthScore(businessId?: number): Promise<number> {
   return Math.min(100, score);
 }
 
-async function computePricingCompletenessScore(businessId?: number): Promise<number> {
-  const bCond = businessId ? sql`business_id = ${businessId}` : sql`TRUE`;
+async function computePricingCompletenessScore(scope: SQL): Promise<number> {
+  const bCond = scope;
   const models  = await count("pricing_models", bCond);
   const offers  = await count("commerce_offers", sql`${bCond} AND price IS NOT NULL`);
   const total   = await count("commerce_offers", bCond);
@@ -61,8 +61,8 @@ async function computePricingCompletenessScore(businessId?: number): Promise<num
   return Math.min(100, score);
 }
 
-async function computeCheckoutReadinessScore(businessId?: number): Promise<number> {
-  const bCond = businessId ? sql`business_id = ${businessId}` : sql`TRUE`;
+async function computeCheckoutReadinessScore(scope: SQL): Promise<number> {
+  const bCond = scope;
   const profiles = await count("checkout_profiles", bCond);
   if (profiles === 0) return 0;
   const ready = await count("checkout_profiles", sql`${bCond} AND status = 'ready'`);
@@ -83,8 +83,8 @@ async function computeMonetizationScore(
 
 // ─── Governance Engine ────────────────────────────────────────────────────────
 
-async function findMissingMonetization(businessId?: number): Promise<string[]> {
-  const bCond = businessId ? sql`business_id = ${businessId}` : sql`TRUE`;
+async function findMissingMonetization(scope: SQL): Promise<string[]> {
+  const bCond = scope;
   const missing: string[] = [];
   const subscriptions = await count("subscription_contracts", sql`${bCond} AND status = 'active'`);
   if (subscriptions === 0) missing.push("No active subscription revenue stream");
@@ -97,8 +97,8 @@ async function findMissingMonetization(businessId?: number): Promise<string[]> {
   return missing;
 }
 
-async function findOpenOpportunities(businessId?: number): Promise<string[]> {
-  const bCond = businessId ? sql`business_id = ${businessId}` : sql`TRUE`;
+async function findOpenOpportunities(scope: SQL): Promise<string[]> {
+  const bCond = scope;
   const opps: string[] = [];
   const bundles = await count("commerce_bundles", bCond);
   if (bundles === 0) opps.push("No product bundles — bundle upsell opportunity");
@@ -155,9 +155,9 @@ export async function buildURCMPSummary(userId?: number): Promise<URCMPSummary> 
 
     const businessId = undefined; // summary is user-scoped
     const [catalogHealthScore, pricingCompletenessScore, checkoutReadinessScore] = await Promise.all([
-      computeCatalogHealthScore(),
-      computePricingCompletenessScore(),
-      computeCheckoutReadinessScore(),
+      computeCatalogHealthScore(bCond),
+      computePricingCompletenessScore(bCond),
+      computeCheckoutReadinessScore(bCond),
     ]);
 
     const monetizationScore = await computeMonetizationScore(
@@ -165,8 +165,8 @@ export async function buildURCMPSummary(userId?: number): Promise<URCMPSummary> 
     );
 
     const [missingMonetization, openOpportunities] = await Promise.all([
-      findMissingMonetization(),
-      findOpenOpportunities(),
+      findMissingMonetization(bCond),
+      findOpenOpportunities(bCond),
     ]);
 
     return {

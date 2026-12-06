@@ -20,7 +20,7 @@ WITH legacy_matches AS (
    AND e."project_id" IS NOT DISTINCT FROM t."project_id"
    AND e."event_type" = t."event_type"
    AND e."source" = t."source"
-   AND e."created_at" = t."occurred_at"
+   AND DATE_TRUNC('milliseconds', e."created_at") = t."occurred_at"
    AND t."trigger" = e."event_type"
    AND t."description" = COALESCE(
      e."payload" ->> 'description',

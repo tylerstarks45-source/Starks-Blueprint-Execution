@@ -1,6 +1,6 @@
 /** Durable business-event outbox retry: lost post-commit processing is redriven, retries are bounded, and timeline delivery stays idempotent. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -139,6 +139,12 @@ describe("business event outbox retry", () => {
     const beforeRows = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId));
     const beforeCount = beforeRows.filter((row) => row.eventType === eventType).length;
     expect(beforeCount).toBe(1);
+
+    // PostgreSQL stores event timestamps at microsecond precision, while the
+    // original writer copied them through JavaScript Date at millisecond
+    // precision. Keep the fixture honest instead of passing the same JS Date
+    // to both rows.
+    await db.execute(sql`update "business_domain_events" set "created_at" = ${occurredAt}::timestamptz + interval '456 microseconds' where "id" = ${event!.id}`);
 
     const migrationSql = readFileSync(path.resolve(process.cwd(), "../../lib/db/drizzle/0020_recover_legacy_business_events.sql"), "utf8");
     const linkStatement = migrationSql.split("--> statement-breakpoint")[0]!;

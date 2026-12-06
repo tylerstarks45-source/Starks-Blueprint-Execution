@@ -400,7 +400,7 @@ Use navigate when the user asks to go to a page (e.g. "take me to my stats" → 
 Use workspace tools (image, file, schedule_post, connector_action, ...) only when the user asks for that output or clearly wants it produced.
 Be direct and concise.`;
 
-const EXECUTIVE_INTENT = /(\b(build|create|start|launch|grow|scale|sell|automate|deploy|implement|set up)\b|\b(income stream|revenue stream|online store|marketing campaign|get customers|business plan|market research|competitor research|make money|earn money)\b)/i;
+const EXECUTIVE_INTENT = /(\b(build|create|start|launch|grow|scale|sell|automate|deploy|implement|set up)\b|\b(income stream|revenue stream|marketing campaign|get customers|business plan|pricing strategy|market research|competitor research|make money|earn money)\b)/i;
 const FOLLOW_UP = /^(yes|yeah|yep|ok|okay|continue|go ahead|do it|keep going|proceed|sounds good)[.!\s]*$/i;
 
 /** Small talk and simple reads stay conversational; action/planning requests
@@ -435,10 +435,13 @@ export async function runAshTurn(opts: {
   let brain: AgentResult["brain"];
   let brainContextNote = "";
   if (requestNeedsExecutiveBrain(opts.message, opts.history)) {
+    const brainMessage = FOLLOW_UP.test(opts.message.trim())
+      ? [...opts.history].reverse().find((item) => item.role === "user" && EXECUTIVE_INTENT.test(item.content))?.content ?? opts.message
+      : opts.message;
     try {
       const brainResult = await runExecutiveBrain({
         userId: opts.userId,
-        message: opts.message,
+        message: brainMessage,
         history: opts.history,
         planningMode: "deterministic",
         includeCognitiveCycle: false,

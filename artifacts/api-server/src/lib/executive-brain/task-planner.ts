@@ -83,6 +83,13 @@ export async function planTasks(params: {
       ))
       .limit(1);
     if (existing) {
+      const dependencies = task.dependsOnIndexes
+        .map((i) => inserted[i]?.id)
+        .filter((id): id is number => typeof id === "number");
+      if (JSON.stringify(existing.dependencies) !== JSON.stringify(dependencies)) {
+        await db.update(ashTasksTable).set({ dependencies }).where(eq(ashTasksTable.id, existing.id));
+        existing.dependencies = dependencies;
+      }
       inserted.push(existing);
       continue;
     }

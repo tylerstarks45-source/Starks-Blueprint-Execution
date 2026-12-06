@@ -251,26 +251,29 @@ async function recordTimelineForEvent(event: BusinessDomainEvent): Promise<void>
         eq(businessTimelineEventsTable.trigger, event.eventType),
         eq(businessTimelineEventsTable.occurredAt, event.createdAt),
       ));
-    const relatedObjects = JSON.stringify(payload.relatedObjects ?? {});
-    const projectCondition = event.projectId == null
-      ? sql`"project_id" is null`
-      : sql`"project_id" = ${event.projectId}`;
-    const eventCountRows = await tx.execute(sql`
-      select count(*)::int as count
-      from "business_domain_events"
-      where "business_id" = ${event.businessId}
-        and ${projectCondition}
-        and "event_type" = ${event.eventType}
-        and "source" = ${event.source}
-        and date_trunc('milliseconds', "created_at") = ${event.createdAt}
-        and coalesce("payload" ->> 'description', replace("event_type", '.', ' ') || ' recorded by ' || "source") = ${description}
-        and coalesce("payload" -> 'relatedObjects', '{}'::jsonb) = ${relatedObjects}::jsonb
-    `);
-    const matchingEventCount = Number((eventCountRows.rows[0] as { count?: number } | undefined)?.count ?? 0);
-    if (legacyMatches.length > 1 || matchingEventCount !== 1) {
+    if (legacyMatches.length > 1) {
       throw new Error(`Ambiguous legacy timeline rows for business domain event ${event.id}`);
     }
     if (legacyMatches.length === 1) {
+      const relatedObjects = JSON.stringify(payload.relatedObjects ?? {});
+      const projectCondition = event.projectId == null
+        ? sql`"project_id" is null`
+        : sql`"project_id" = ${event.projectId}`;
+      const eventCountRows = await tx.execute(sql`
+        select count(*)::int as count
+        from "business_domain_events"
+        where "business_id" = ${event.businessId}
+          and ${projectCondition}
+          and "event_type" = ${event.eventType}
+          and "source" = ${event.source}
+          and date_trunc('milliseconds', "created_at") = ${event.createdAt}
+          and coalesce("payload" ->> 'description', replace("event_type", '.', ' ') || ' recorded by ' || "source") = ${description}
+          and coalesce("payload" -> 'relatedObjects', '{}'::jsonb) = ${relatedObjects}::jsonb
+      `);
+      const matchingEventCount = Number((eventCountRows.rows[0] as { count?: number } | undefined)?.count ?? 0);
+      if (matchingEventCount !== 1) {
+        throw new Error(`Ambiguous legacy timeline rows for business domain event ${event.id}`);
+      }
       await tx
         .update(businessTimelineEventsTable)
         .set({ domainEventId: event.id })

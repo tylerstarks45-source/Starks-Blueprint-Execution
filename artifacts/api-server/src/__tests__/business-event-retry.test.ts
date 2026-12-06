@@ -165,6 +165,33 @@ describe("business event outbox retry", () => {
     expect(matching[0]!.domainEventId).toBe(event!.id);
   });
 
+  it("replays distinct events that share a timeline signature when no legacy row exists", async () => {
+    const stamp = Date.now();
+    const occurredAt = new Date();
+    const eventType = `test.shared_signature_${stamp}`;
+    for (const suffix of ["a", "b"]) {
+      await db.insert(businessDomainEventsTable).values({
+        businessId,
+        eventType,
+        source: "test",
+        payload: { description: "shared signature replay" },
+        dedupeKey: `shared-signature-${suffix}-${stamp}`,
+        status: "failed",
+        processingAttempts: 1,
+        nextRetryAt: null,
+        ownerUserId: userId,
+        sourceEngine: "test",
+        createdAt: occurredAt,
+      });
+    }
+
+    await redriveDueBusinessEvents(100);
+    const rows = (await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId)))
+      .filter((row) => row.eventType === eventType);
+    expect(rows).toHaveLength(2);
+    expect(new Set(rows.map((row) => row.domainEventId)).size).toBe(2);
+  });
+
   it("does not claim one legacy timeline row when multiple matching events exist", async () => {
     const stamp = Date.now();
     const occurredAt = new Date();

@@ -111,7 +111,7 @@ router.get("/relationships", async (req, res) => {
   if (!customerId) return res.status(400).json({ error: "customerId required" });
   try {
     if (!(await ownsCustomer(Number(userId), customerId))) return res.status(404).json({ error: "Customer not found" });
-    const graph = await buildRelationshipGraph(customerId);
+    const graph = await buildRelationshipGraph(customerId, Number(userId));
     return res.json({ success: true, ...graph });
   } catch (err: any) {
     return res.status(500).json({ error: err.message });

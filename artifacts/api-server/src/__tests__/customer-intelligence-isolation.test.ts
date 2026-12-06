@@ -4,7 +4,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { inArray } from "drizzle-orm";
 import app from "../app";
-import { db, usersTable } from "@workspace/db";
+import { db, usersTable, customerRelationships } from "@workspace/db";
 import { buildUCIESummary } from "../lib/unified-customer-intelligence/ucie-orchestrator";
 
 let victimId: number;
@@ -46,5 +46,28 @@ describe("customer intelligence tenant isolation", () => {
     expect(victimSummary.totalOrganizations).toBe(1);
     const attackerSummary = await buildUCIESummary(attackerId);
     expect(attackerSummary.totalOrganizations).toBe(0);
+  });
+
+  it("does not traverse cross-tenant customer relationships", async () => {
+    const victimCustomer = await request(app).post("/api/customers/profiles").set(auth(victimId)).send({ entityType: "individual", firstName: "Victim Root" });
+    const attackerCustomer = await request(app).post("/api/customers/profiles").set(auth(attackerId)).send({ entityType: "individual", firstName: "Attacker Root" });
+    expect(victimCustomer.status).toBe(201);
+    expect(attackerCustomer.status).toBe(201);
+    const victimCustomerId = victimCustomer.body.profile.customerId as string;
+    const attackerCustomerId = attackerCustomer.body.profile.customerId as string;
+
+    await db.insert(customerRelationships).values({
+      relationshipId: `rel_cross_${Date.now()}`,
+      sourceId: attackerCustomerId,
+      sourceType: "customer",
+      targetId: victimCustomerId,
+      targetType: "customer",
+      relationshipType: "contact",
+    });
+
+    const graph = await request(app).get("/api/customers/relationships").query({ customerId: attackerCustomerId }).set(auth(attackerId));
+    expect(graph.status).toBe(200);
+    expect(graph.body.nodes.map((node: { id: string }) => node.id)).toEqual([attackerCustomerId]);
+    expect(graph.body.edges).toEqual([]);
   });
 });

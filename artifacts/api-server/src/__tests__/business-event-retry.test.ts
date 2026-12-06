@@ -1,6 +1,8 @@
 /** Durable business-event outbox retry: lost post-commit processing is redriven, retries are bounded, and timeline delivery stays idempotent. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq, inArray } from "drizzle-orm";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
   db, usersTable, businessesTable, businessDomainEventsTable, businessTimelineEventsTable, auditTrailEntriesTable,
 } from "@workspace/db";
@@ -102,6 +104,99 @@ describe("business event outbox retry", () => {
     const [recovered] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, legacy!.id));
     expect(recovered.status).toBe("processed");
     expect(await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.domainEventId, legacy!.id))).toHaveLength(1);
+  });
+
+  it("links an unambiguous legacy timeline row instead of duplicating it on retry", async () => {
+    const stamp = Date.now();
+    const occurredAt = new Date();
+    const eventType = `test.legacy_linked_${stamp}`;
+    const [event] = await db.insert(businessDomainEventsTable).values({
+      businessId,
+      eventType,
+      source: "test",
+      payload: { description: "legacy linked recovery" },
+      dedupeKey: `legacy-linked-${stamp}`,
+      status: "failed",
+      processingAttempts: 1,
+      nextRetryAt: null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+      createdAt: occurredAt,
+    }).returning({ id: businessDomainEventsTable.id });
+    await db.insert(businessTimelineEventsTable).values({
+      businessId,
+      eventType,
+      source: "test",
+      description: "legacy linked recovery",
+      trigger: eventType,
+      relatedObjects: {},
+      domainEventId: null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+      occurredAt,
+    });
+
+    const beforeRows = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId));
+    const beforeCount = beforeRows.filter((row) => row.eventType === eventType).length;
+    expect(beforeCount).toBe(1);
+
+    const migrationSql = readFileSync(path.resolve(process.cwd(), "../../lib/db/drizzle/0020_recover_legacy_business_events.sql"), "utf8");
+    const linkStatement = migrationSql.split("--> statement-breakpoint")[0]!;
+    expect(linkStatement).toContain("WITH legacy_matches");
+    await db.execute(linkStatement as any);
+    const linkedBeforeRetry = (await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId)))
+      .filter((row) => row.eventType === eventType);
+    expect(linkedBeforeRetry).toHaveLength(1);
+    expect(linkedBeforeRetry[0]!.domainEventId).toBe(event!.id);
+
+    const result = await redriveDueBusinessEvents(100);
+    expect(result.candidates).toBeGreaterThan(0);
+    const [recovered] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, event!.id));
+    expect(recovered.status).toBe("processed");
+    const rows = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId));
+    const matching = rows.filter((row) => row.eventType === eventType);
+    expect(matching).toHaveLength(1);
+    expect(matching[0]!.domainEventId).toBe(event!.id);
+  });
+
+  it("does not guess when multiple identical legacy timeline rows are ambiguous", async () => {
+    const stamp = Date.now();
+    const occurredAt = new Date();
+    const eventType = `test.legacy_ambiguous_${stamp}`;
+    const [event] = await db.insert(businessDomainEventsTable).values({
+      businessId,
+      eventType,
+      source: "test",
+      payload: { description: "ambiguous legacy recovery" },
+      dedupeKey: `legacy-ambiguous-${stamp}`,
+      status: "failed",
+      processingAttempts: 1,
+      nextRetryAt: null,
+      ownerUserId: userId,
+      sourceEngine: "test",
+      createdAt: occurredAt,
+    }).returning({ id: businessDomainEventsTable.id });
+    for (let i = 0; i < 2; i++) {
+      await db.insert(businessTimelineEventsTable).values({
+        businessId,
+        eventType,
+        source: "test",
+        description: "ambiguous legacy recovery",
+        trigger: eventType,
+        relatedObjects: {},
+        domainEventId: null,
+        ownerUserId: userId,
+        sourceEngine: "test",
+        occurredAt,
+      });
+    }
+
+    await redriveDueBusinessEvents(100);
+    const [failed] = await db.select().from(businessDomainEventsTable).where(eq(businessDomainEventsTable.id, event!.id));
+    expect(failed.status).toBe("failed");
+    expect(failed.errorMessage).toContain("Ambiguous legacy timeline rows");
+    const rows = await db.select().from(businessTimelineEventsTable).where(eq(businessTimelineEventsTable.businessId, businessId));
+    expect(rows.filter((row) => row.eventType === eventType)).toHaveLength(2);
   });
 
   it("keeps timeline insertion and audit recording atomic across retries", async () => {

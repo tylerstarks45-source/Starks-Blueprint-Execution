@@ -3,6 +3,45 @@
 -- audit-trail write failed. The backfill is deliberately marked as a recovery
 -- reconstruction; NOT EXISTS makes the migration safe if it is replayed in a
 -- partially repaired database.
+-- Link legacy timeline rows to the domain event they originally narrated before
+-- retrying that event. A row is linked only when exactly one timeline row and
+-- exactly one domain event match on every field the original writer copied.
+-- Ambiguous matches are deliberately left unlinked; the runtime refuses to
+-- guess and therefore cannot create another user-visible duplicate.
+WITH legacy_matches AS (
+  SELECT
+    t."id" AS timeline_id,
+    e."id" AS event_id,
+    COUNT(*) OVER (PARTITION BY t."id") AS timeline_match_count,
+    COUNT(*) OVER (PARTITION BY e."id") AS event_match_count
+  FROM "business_timeline_events" t
+  JOIN "business_domain_events" e
+    ON e."business_id" = t."business_id"
+   AND e."project_id" IS NOT DISTINCT FROM t."project_id"
+   AND e."event_type" = t."event_type"
+   AND e."source" = t."source"
+   AND e."created_at" = t."occurred_at"
+   AND t."trigger" = e."event_type"
+   AND t."description" = COALESCE(
+     e."payload" ->> 'description',
+     REPLACE(e."event_type", '.', ' ') || ' recorded by ' || e."source"
+   )
+   AND t."related_objects" = COALESCE(e."payload" -> 'relatedObjects', '{}'::jsonb)
+   AND t."owner_user_id" = e."owner_user_id"
+  WHERE t."domain_event_id" IS NULL
+)
+UPDATE "business_timeline_events" t
+SET "domain_event_id" = m.event_id
+FROM legacy_matches m
+WHERE t."id" = m.timeline_id
+  AND m.timeline_match_count = 1
+  AND m.event_match_count = 1
+  AND NOT EXISTS (
+    SELECT 1
+    FROM "business_timeline_events" existing
+    WHERE existing."domain_event_id" = m.event_id
+  );--> statement-breakpoint
+
 INSERT INTO "audit_trail_entries" (
   "owner_user_id",
   "business_id",

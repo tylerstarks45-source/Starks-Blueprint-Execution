@@ -230,6 +230,38 @@ async function recordTimelineForEvent(event: BusinessDomainEvent): Promise<void>
       .where(eq(businessTimelineEventsTable.domainEventId, event.id))
       .limit(1);
     if (existing) return;
+
+    // Legacy rows written before `domainEventId` existed can already be the
+    // user-visible delivery of this event even though the link column is null.
+    // Link only a single exact match; if several identical rows/events make
+    // the mapping ambiguous, fail the delivery rather than guess or add yet
+    // another duplicate. Operators can reconcile those rows explicitly.
+    const legacyMatches = await tx
+      .select({ id: businessTimelineEventsTable.id })
+      .from(businessTimelineEventsTable)
+      .where(and(
+        isNull(businessTimelineEventsTable.domainEventId),
+        eq(businessTimelineEventsTable.businessId, event.businessId),
+        event.projectId == null
+          ? isNull(businessTimelineEventsTable.projectId)
+          : eq(businessTimelineEventsTable.projectId, event.projectId),
+        eq(businessTimelineEventsTable.eventType, event.eventType),
+        eq(businessTimelineEventsTable.source, event.source),
+        eq(businessTimelineEventsTable.description, description),
+        eq(businessTimelineEventsTable.trigger, event.eventType),
+        eq(businessTimelineEventsTable.occurredAt, event.createdAt),
+      ));
+    if (legacyMatches.length > 1) {
+      throw new Error(`Ambiguous legacy timeline rows for business domain event ${event.id}`);
+    }
+    if (legacyMatches.length === 1) {
+      await tx
+        .update(businessTimelineEventsTable)
+        .set({ domainEventId: event.id })
+        .where(and(eq(businessTimelineEventsTable.id, legacyMatches[0]!.id), isNull(businessTimelineEventsTable.domainEventId)));
+      return;
+    }
+
     await insertTimelineEvent(tx, ctx, {
       businessId: event.businessId,
       domainEventId: event.id,

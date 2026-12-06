@@ -7,7 +7,7 @@ const { spawnSync } = require("node:child_process");
 const args = process.argv.slice(2);
 const execPath = process.env.npm_execpath;
 const invokedPnpm = typeof execPath === "string" && execPath.toLowerCase().includes("pnpm");
-const jsEntryPoint = invokedPnpm && execPath.toLowerCase().endsWith(".js") || execPath.toLowerCase().endsWith(".cjs");
+const jsEntryPoint = invokedPnpm && (execPath.toLowerCase().endsWith(".js") || execPath.toLowerCase().endsWith(".cjs"));
 const result = invokedPnpm
   ? jsEntryPoint
     ? spawnSync(process.execPath, [execPath, ...args], { stdio: "inherit" })

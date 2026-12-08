@@ -183,17 +183,17 @@ async function syncConnectorProviderDirectoryUncached(): Promise<void> {
   }
 }
 
-function operationReadiness(operation: ProviderOperationContract, connected: boolean, latestHealth: { healthStatus: string; checkedAt: Date | null } | undefined) {
+function operationReadiness(operation: ProviderOperationContract, connected: boolean, latestHealth: { healthStatus: string; checkedAt: Date | null } | undefined, businessActive: boolean) {
   const credentialState = connected ? "configured" : "missing";
   const supportState = operation.support === "automated" ? "automated" : operation.support;
   const healthState = latestHealth?.healthStatus ?? "unknown";
-  const executable = operation.support === "automated" && connected && healthState !== "unavailable";
+  const executable = businessActive && operation.support === "automated" && connected && healthState !== "unavailable";
   return {
     credentialState,
     supportState,
     healthState,
     executable,
-    readiness: operation.support !== "automated" ? "unsupported" : !connected ? "connect" : healthState === "unknown" ? "unverified" : healthState === "healthy" ? "ready" : "degraded",
+    readiness: !businessActive ? "paused" : operation.support !== "automated" ? "unsupported" : !connected ? "connect" : healthState === "unknown" ? "unverified" : healthState === "healthy" ? "ready" : "degraded",
     lastHealthCheckAt: latestHealth?.checkedAt?.toISOString() ?? null,
   };
 }
@@ -231,7 +231,7 @@ export async function buildProviderDirectoryForUser(userId: number, scopeOptions
   return {
     ...directory,
     generatedAt: new Date().toISOString(),
-    scope: { businessId: scope.businessId, systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId },
+    scope: { businessId: scope.businessId, systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId, businessActive: scope.businessActive },
     providers: directory.providers.map((provider) => {
       const connector = getConnector(provider.id, credentials);
       const platform = platformCredentialState(provider.id, provider.requiredCredentials);
@@ -244,7 +244,7 @@ export async function buildProviderDirectoryForUser(userId: number, scopeOptions
         },
         operations: provider.operations.map((operation) => ({
           ...operation,
-          readiness: operationReadiness(operation, connected, latest.get(`connector:${provider.id}`)),
+          readiness: operationReadiness(operation, connected, latest.get(`connector:${provider.id}`), scope.businessActive),
         })),
       };
     }),

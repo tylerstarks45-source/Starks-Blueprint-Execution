@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../app";
-import { db, usersTable, factoryDeployments, factorySourceFiles } from "@workspace/db";
+import { db, usersTable, factoryDeployments, factorySourceFiles, projectAssets, assetVersions, canonicalAssets } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { stopFactoryDeployment } from "../lib/software-factory";
 
@@ -149,6 +149,14 @@ describe("Phase 7 software factory", () => {
     expect(afterRollback.body.artifacts).toContainEqual(expect.objectContaining({ artifactType: "maintenance_receipt" }));
     expect(new Set(afterRollback.body.sourceFiles.map((file: { version: string }) => file.version))).toEqual(new Set(["1.0.0", "1.0.1"]));
     expect(afterRollback.body.events).toContainEqual(expect.objectContaining({ eventType: "deployment_rolled_back" }));
+    const [linkedProjectAsset] = await db.select().from(projectAssets).where(eq(projectAssets.id, afterRollback.body.build.assetId));
+    expect(linkedProjectAsset).toMatchObject({ userId: ownerId, projectId: websiteScope.projectId, businessId: websiteScope.businessId, workspaceId: websiteScope.workspaceId, deploymentStatus: "deployed" });
+    expect((linkedProjectAsset.metadata as Record<string, unknown>).deployedVersion).toBe("1.0.0");
+    const linkedVersions = await db.select().from(assetVersions).where(eq(assetVersions.assetId, linkedProjectAsset.id));
+    expect(new Set(linkedVersions.map((row) => row.changeType))).toEqual(new Set(["create", "update", "deploy"]));
+    expect(linkedVersions.some((row) => row.changeSummary.includes("rollback"))).toBe(true);
+    const [linkedCanonicalAsset] = await db.select().from(canonicalAssets).where(eq(canonicalAssets.id, afterRollback.body.build.canonicalAssetId));
+    expect(linkedCanonicalAsset).toMatchObject({ userId: ownerId, businessId: websiteScope.businessId, projectId: websiteScope.projectId, workspaceId: websiteScope.workspaceId, classKey: "website", version: "1.0.1" });
     await stopDeployment(rollbackDeployment.id);
 
     const productCases = [

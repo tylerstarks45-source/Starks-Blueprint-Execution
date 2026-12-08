@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
   db,
   businessProjects,
@@ -38,6 +38,8 @@ export type FactoryDeploymentAdapter = keyof typeof FACTORY_DEPLOYMENT_ADAPTERS;
 
 type FactoryBuildRow = typeof factoryBuilds.$inferSelect;
 type FactoryDeploymentRow = typeof factoryDeployments.$inferSelect;
+
+const MAX_ACTIVE_DEPLOYMENTS_PER_USER = 5;
 
 const activeProcesses = new Map<number, ChildProcess>();
 
@@ -571,23 +573,44 @@ async function deployVersion(input: {
   if ("error" in validated) return validated;
   const { rows, digest } = validated;
 
-  const { deployment, superseded } = await db.transaction(async (tx) => {
-    const [locked] = await tx.select().from(factoryBuilds).where(eq(factoryBuilds.id, build.id)).limit(1).for("update");
-    if (!locked) throw new Error("Build not found");
-    const active = await tx.select().from(factoryDeployments)
-      .where(and(eq(factoryDeployments.buildId, build.id), inArray(factoryDeployments.status, ["starting", "active"])));
-    for (const row of active) {
-      await tx.update(factoryDeployments).set({ status: "superseded", updatedAt: new Date() }).where(eq(factoryDeployments.id, row.id));
-    }
-    const [row] = await tx.insert(factoryDeployments).values({
-      buildId: build.id,
-      userId,
-      version,
-      adapter,
-      status: "starting",
-    }).returning();
-    return { deployment: row, superseded: active };
-  });
+  let txResult: { deployment: FactoryDeploymentRow; superseded: FactoryDeploymentRow[] };
+  try {
+    txResult = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(${userId})`);
+      const [locked] = await tx.select().from(factoryBuilds).where(eq(factoryBuilds.id, build.id)).limit(1).for("update");
+      if (!locked) throw new Error("Build not found");
+      const userDeployments = await tx.select().from(factoryDeployments)
+        .where(and(eq(factoryDeployments.userId, userId), inArray(factoryDeployments.status, ["starting", "active"])));
+      const active = userDeployments.filter((row) => row.buildId === build.id);
+      if (active.some((row) => row.status === "starting")) {
+        const error = new Error("A deployment for this build is already starting") as Error & { factoryStatus?: number };
+        error.factoryStatus = 409;
+        throw error;
+      }
+      const otherActiveCount = userDeployments.length - active.length;
+      if (otherActiveCount + 1 > MAX_ACTIVE_DEPLOYMENTS_PER_USER) {
+        const error = new Error(`At most ${MAX_ACTIVE_DEPLOYMENTS_PER_USER} factory deployments may be active for one account`) as Error & { factoryStatus?: number };
+        error.factoryStatus = 409;
+        throw error;
+      }
+      for (const row of active) {
+        await tx.update(factoryDeployments).set({ status: "superseded", updatedAt: new Date() }).where(eq(factoryDeployments.id, row.id));
+      }
+      const [row] = await tx.insert(factoryDeployments).values({
+        buildId: build.id,
+        userId,
+        version,
+        adapter,
+        status: "starting",
+      }).returning();
+      return { deployment: row, superseded: active };
+    });
+  } catch (error) {
+    const status = (error as { factoryStatus?: number }).factoryStatus;
+    if (status) return { error: error instanceof Error ? error.message : "Deployment conflict", status } as const;
+    throw error;
+  }
+  const { deployment, superseded } = txResult;
 
   for (const row of superseded) {
     await stopDeploymentTarget(row);
@@ -777,6 +800,7 @@ export async function performFactoryMaintenance(userId: number, buildId: number,
     await stopDeploymentTarget(deployment);
     await db.update(factoryDeployments).set({ status: "stopped", stoppedAt: new Date(), updatedAt: new Date() }).where(eq(factoryDeployments.id, deployment.id));
     const restarted = await deployVersion({ build, userId, version: deployment.version, adapter: deployment.adapter as FactoryDeploymentAdapter });
+    if (restarted && typeof restarted === "object" && "error" in restarted) return restarted;
     return { receipt, restarted };
   }
   return { receipt };

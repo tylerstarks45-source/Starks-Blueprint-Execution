@@ -10,6 +10,7 @@ import { approvedCapabilityProviders } from "../custom-integrations";
 import { SERVICE_READ_ACTIONS, businessConnectorScope, connectorScope, loadConnectorCredentials, type ConnectorScope } from "../connector-actions";
 import { LAUNCH_ACTIONS, launchConnectorCredentials } from "../launch";
 import { toolActionKind } from "../ash-control/policy";
+import { getProviderOperationContract } from "../provider-gateway/contracts";
 
 export type CapabilityStatus = "ready" | "connect" | "manual" | "missing";
 
@@ -127,7 +128,7 @@ export interface CapabilityView {
   detail?: string;
   execution: "background" | "builder" | "connector" | "owner" | "unavailable";
   approvalMayApply: boolean;
-  actions: { id: string; label: string; connection: "configured" | "required"; execution: "launch" | "read" | "connector" }[];
+  actions: { id: string; label: string; connection: "configured" | "required"; execution: "launch" | "read" | "connector"; contractVersion?: string; authority?: string; costProfile?: unknown; rateLimit?: unknown }[];
 }
 
 type Custom = Map<string, { id: string; name: string }[]>;
@@ -168,11 +169,21 @@ function view(def: CapabilityDef | undefined, key: string, connected: Connection
       : status.tools.length || launch || customAction || serviceRead ? "background" : "connector";
   return {
     ...status, execution, example: EXAMPLES[key]?.prompt, detail: EXAMPLES[key]?.detail,
-    actions: (def?.providers ?? []).filter(automated).map(id => ({
-      id, label: LAUNCH_ACTIONS[id]?.label ?? SERVICE_READ_ACTIONS[id as keyof typeof SERVICE_READ_ACTIONS] ?? id,
-      connection: connected.connectors.has(id.split(":")[0]!) ? "configured" : "required",
-      execution: Object.hasOwn(LAUNCH_ACTIONS, id) ? "launch" : Object.hasOwn(SERVICE_READ_ACTIONS, id) ? "read" : "connector",
-    })),
+    actions: (def?.providers ?? []).filter(automated).map(id => {
+      const [connectorId, action] = id.split(":") as [string, string];
+      const contract = getProviderOperationContract(connectorId, action);
+      return {
+        id, label: LAUNCH_ACTIONS[id]?.label ?? SERVICE_READ_ACTIONS[id as keyof typeof SERVICE_READ_ACTIONS] ?? id,
+        connection: connected.connectors.has(connectorId) ? "configured" : "required",
+        execution: Object.hasOwn(LAUNCH_ACTIONS, id) ? "launch" : Object.hasOwn(SERVICE_READ_ACTIONS, id) ? "read" : "connector",
+        ...(contract ? {
+          contractVersion: contract.version,
+          authority: contract.authority,
+          costProfile: contract.costProfile,
+          rateLimit: contract.rateLimit,
+        } : {}),
+      };
+    }),
     approvalMayApply: execution !== "owner" && execution !== "unavailable"
       && (status.providers.length > 0 && !serviceRead || status.tools.some(tool => toolActionKind(tool) !== "read")),
   };

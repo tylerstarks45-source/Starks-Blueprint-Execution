@@ -27,6 +27,7 @@ import { randomUUID } from "crypto";
 import { requireAuth } from "../lib/auth.js";
 import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { buildUECIOSSummary, captureUECIOSSnapshot } from "../lib/unified-external-capability/uecios-orchestrator.js";
+import { buildProviderDirectoryForUser } from "../lib/provider-gateway/directory";
 
 const router = Router();
 
@@ -56,6 +57,19 @@ router.get("/domains", async (req, res) => {
       SELECT * FROM capability_domains ORDER BY name ASC
     `);
     res.json({ domains: (result as any).rows ?? [] });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── GET /capabilities/provider-directory ────────────────────────────────────
+// Versioned typed contracts generated from the connector registry, with user-scoped
+// credential/readiness state and persisted catalog synchronization.
+router.get("/provider-directory", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  try {
+    res.json(await buildProviderDirectoryForUser(userId));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

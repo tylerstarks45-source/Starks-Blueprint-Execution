@@ -4,6 +4,7 @@ import { logger } from "../logger";
 import { runIfLockAcquired, SCHEDULER_LOCK_KEY } from "./single-runner";
 import { getConnector } from "../connectors/registry";
 import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { executeConnectorContract } from "../provider-gateway/execution";
 import { decide } from "../ash-control/policy";
 import { complete } from "../openrouter";
 import { sendWeeklyDigestEmail } from "../email";
@@ -132,7 +133,7 @@ async function executeTask(task: typeof scheduledTasksTable.$inferSelect): Promi
     }
     if (!connector.validateCredentials()) return { ok: false, output: `${connector.displayName} is missing active credentials. Check Connections.` };
 
-    const result = await connector.execute(action, params);
+    const result = await executeConnectorContract(scope, connector, action, params);
     if (result.ok) {
       return { ok: true, output: JSON.stringify(result.data ?? { success: true }) };
     }

@@ -5,6 +5,7 @@ import { listConnectors, getConnector, isKnownConnector } from "../lib/connector
 import { buildCatalogStatus } from "../lib/connectors/catalog-map";
 import { enqueue } from "../lib/runtime/jobs";
 import { logEvent } from "../lib/log-event";
+import { recordConnectionTestHealth } from "../lib/provider-gateway/execution";
 
 const router: IRouter = Router();
 
@@ -65,6 +66,7 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
   }
 
   const result = await connector.testConnection();
+  await recordConnectionTestHealth({ userId, connectorId, systemInstanceId: systemInstanceId ?? null, ok: result.ok, latencyMs: result.latencyMs, message: result.message });
 
   void logEvent({
     systemInstanceId: systemInstanceId ?? null,

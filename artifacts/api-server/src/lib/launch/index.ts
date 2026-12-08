@@ -10,6 +10,8 @@ import { WordPressConnector } from "../connectors/wordpress-connector";
 import { CATALOG_CONNECTOR_MAP } from "../connectors/catalog-map";
 import { registerAsset } from "../empire/assets";
 import type { ToolActionKind } from "../ash-control/policy";
+import { getProviderOperationContract, validateOperationInput } from "../provider-gateway/contracts";
+import { executeContractOperation } from "../provider-gateway/execution";
 
 interface LaunchDef { kind: ToolActionKind; asset: string; label: string; params: string }
 export const LAUNCH_ACTIONS: Record<string, LaunchDef> = {
@@ -150,9 +152,14 @@ export async function runLaunchAction(userId: number, a: LaunchInput, fingerprin
   if ("error" in prepared) return prepared;
   const { key, def, params, creds, connector, scope } = prepared;
   const businessId = scope.businessId;
-  const r = await connector.execute(a.action, key === "stripe:createCheckout"
+  const contract = getProviderOperationContract(a.connectorId, a.action);
+  if (!contract) return { actionAttempted: false, error: `${def.label} has no versioned provider contract.` };
+  const executionParams = key === "stripe:createCheckout"
     ? { productName: params["productName"], amountCents: params["amountCents"], currency: "usd" }
-    : params);
+    : params;
+  const validation = validateOperationInput(contract, executionParams);
+  if (!validation.ok) return { actionAttempted: false, error: validation.error };
+  const r = await executeContractOperation(scope, contract, (validatedParams) => connector.execute(a.action, validatedParams), validation.params);
   if (!r.ok) return { error: `${connector.displayName}: ${r.error ?? "the action failed"}`.slice(0, 500) };
   const url = urlIn(r.data);
   const title = [params["title"], params["subject"], params["productName"]].find((value): value is string => typeof value === "string");

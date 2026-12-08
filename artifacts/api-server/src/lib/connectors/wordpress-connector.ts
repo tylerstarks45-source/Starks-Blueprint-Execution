@@ -10,6 +10,7 @@ export class WordPressConnector extends BaseConnector {
   readonly authType = "api_key" as const;
   readonly requiredCredentials = ["WORDPRESS_SITE_URL", "WORDPRESS_USERNAME", "WORDPRESS_APP_PASSWORD"];
   readonly actions = ["createPost", "updatePost", "getPosts", "createPage", "uploadMedia", "getCategories"];
+  readonly actionSupport = { uploadMedia: "unsupported" as const };
 
   constructor(creds: Record<string, string>, private readonly publicHttpsOnly = false) {
     super(creds);

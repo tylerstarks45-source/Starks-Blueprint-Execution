@@ -1,5 +1,6 @@
 import { claimNextJob, completeJob, failJob, upsertConnectorStatus, resetOrphanedJobs } from "./jobs";
 import { getConnector } from "../connectors/registry";
+import { executeConnectorContract } from "../provider-gateway/execution";
 import {
   db, pool, systemInstancesTable, systemActivityEventsTable, usersTable,
   businessesTable, businessHealthScoresTable, businessRecommendationsTable, toolsTable, toolCategoriesTable,
@@ -296,7 +297,10 @@ async function handleSendEmail(payload: Record<string, unknown>): Promise<unknow
   const connector = getConnector(preferredId, creds);
   if (!connector) throw new Error(`No email connector available (tried ${preferredId})`);
 
-  const result = await connector.execute("sendEmail", { to, subject, body, html: body });
+  if (userId == null) throw new Error("send_email job missing required field: userId");
+  const scope = await connectorScope(userId, systemInstanceId ?? null);
+  if (!scope) throw new Error("send_email job system is unavailable for connector execution");
+  const result = await executeConnectorContract(scope, connector, "sendEmail", { to, subject, body, html: body });
 
   await db.insert(systemActivityEventsTable).values({
     systemInstanceId,
@@ -304,7 +308,7 @@ async function handleSendEmail(payload: Record<string, unknown>): Promise<unknow
     description: result.ok
       ? `Email sent to ${to}: "${subject}"`
       : `Email to ${to} failed: ${(result.error ?? "unknown").slice(0, 150)}`,
-    metadata: JSON.stringify({ triggeredBy: "webhook_send_email", to, subject, result: result.data ?? result.error }),
+    metadata: JSON.stringify({ triggeredBy: "webhook_send_email", to, subject, result: ("data" in result ? result.data : undefined) ?? result.error }),
   });
 
   if (!result.ok) throw new Error(result.error ?? "Email send failed");

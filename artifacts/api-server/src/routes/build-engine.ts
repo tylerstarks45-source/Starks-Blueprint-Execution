@@ -25,6 +25,7 @@ import { getConnector, isKnownConnector } from "../lib/connectors/registry";
 import { logEvent } from "../lib/log-event";
 import { z } from "zod";
 import { connectorScope, decideConnectorAction, loadConnectorCredentials } from "../lib/connector-actions";
+import { executeConnectorContract } from "../lib/provider-gateway/execution";
 
 // NOTE: real revenue milestones are recorded by lib/milestones.ts's
 // checkMilestones(), invoked from the real revenue sync (lib/revenue/sync.ts).
@@ -444,7 +445,7 @@ Execute this step now. Write detailed output describing exactly what was configu
         const startMs = Date.now();
         let execResult: { ok: boolean; data?: unknown; error?: string };
         try {
-          execResult = await connector.execute(action, params.data);
+          execResult = await executeConnectorContract(scope, connector, action, params.data);
         } catch (err) {
           execResult = { ok: false, error: err instanceof Error ? err.message : String(err) };
         }

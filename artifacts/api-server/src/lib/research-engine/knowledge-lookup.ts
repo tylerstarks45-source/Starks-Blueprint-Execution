@@ -49,19 +49,30 @@ const GENERIC_RESEARCH_TOKENS = new Set([
   "competitor", "competitors", "trend", "trends", "keyword", "keywords", "product", "products",
   "sell", "selling", "create", "concise", "launch", "plan", "use", "using", "retained", "evidence",
   "cite", "citation", "source", "sources", "label", "labels", "url", "urls", "brief",
+  "audience", "first", "time", "online", "seller", "sellers",
 ]);
 
-function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number {
-  const distinctive = (text: string) => new Set(tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token)));
-  const objectiveTokens = distinctive(objective);
-  if (!objectiveTokens.size) return 1; // purely generic objectives rely on relevance score
-  const candidateTokens = distinctive(`${entry.title} ${entry.content} ${Array.isArray(entry.tags) ? entry.tags.join(" ") : ""}`);
+function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number | null {
+  const distinctiveList = (text: string) => tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token));
+  const objectiveList = distinctiveList(objective);
+  const objectiveTokens = new Set(objectiveList);
+  if (!objectiveTokens.size) return null; // purely generic objectives rely on relevance score
+  const candidateList = distinctiveList(`${entry.title} ${entry.content} ${Array.isArray(entry.tags) ? entry.tags.join(" ") : ""}`);
+  const candidateTokens = new Set(candidateList);
   if (!candidateTokens.size) return 0;
+
+  // An exact adjacent topic phrase is strong evidence even when the follow-up
+  // or the saved report adds substantial detail around it.
+  const pairs = (tokens: string[]) => new Set(tokens.slice(0, -1).map((token, index) => `${token} ${tokens[index + 1]}`));
+  const objectivePairs = pairs(objectiveList);
+  const candidatePairs = pairs(candidateList);
+  for (const pair of objectivePairs) if (candidatePairs.has(pair)) return 1;
+
+  // Otherwise require nearly all of the smaller distinctive vocabulary to
+  // overlap. This catches reordered topic words but rejects reports that only
+  // share an audience such as "first-time online sellers".
   let hits = 0;
   for (const token of objectiveTokens) if (candidateTokens.has(token)) hits++;
-  // Overlap coefficient: instructions may make the objective much longer, so
-  // compare against the smaller topic vocabulary. Reordered words still match,
-  // while an audience phrase alone is only a minority of the product topic.
   return hits / Math.min(objectiveTokens.size, candidateTokens.size);
 }
 
@@ -75,10 +86,11 @@ function bestMatch(
 
   for (const entry of rows) {
     // Generic words such as "market research" must not make two different
-    // niches the same topic. Require most of the smaller distinctive topic
-    // vocabulary to overlap; instructions do not dilute the match, but a
-    // shared audience phrase by itself is not enough.
-    if (topicalOverlapRatio(objective, entry) < 0.6) continue;
+    // niches the same topic. Accept an exact topic phrase even in a detailed
+    // follow-up, or nearly complete reorder-insensitive overlap; a shared
+    // audience phrase by itself is not enough.
+    const topicalOverlap = topicalOverlapRatio(objective, entry);
+    if (topicalOverlap != null && topicalOverlap < 0.75) continue;
     if (opts.requireFresh) {
       const ageDays = (now - new Date(entry.updatedAt).getTime()) / (24 * 60 * 60 * 1000);
       if (ageDays > opts.requireFresh.staleAfterDays) continue;
@@ -93,7 +105,11 @@ function bestMatch(
       confidenceScore: entry.confidenceScore,
       lastAccessedAt: entry.lastAccessedAt,
     });
-    if (score >= opts.minRelevance && (!best || score > best.score)) {
+    // For a specific topic, topical identity is the gate and relevance only
+    // ranks candidates; detail-heavy follow-ups must not fall below a raw
+    // keyword baseline. Purely generic objectives keep the old relevance bar.
+    if (topicalOverlap == null && score < opts.minRelevance) continue;
+    if (!best || score > best.score) {
       best = { entry, score };
     }
   }

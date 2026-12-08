@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { db, providerEvents, providerHealth } from "@workspace/db";
+import { and, eq } from "drizzle-orm";
+import { businessesTable, db, providerEvents, providerHealth } from "@workspace/db";
 import type { ExecResult } from "../connectors/base";
 import type { ConnectorScope } from "../connector-actions";
 import {
@@ -107,6 +108,15 @@ export async function recordConnectionTestHealth(input: {
   message?: string;
 }): Promise<void> {
   const status = input.ok ? "healthy" : "degraded";
+  let businessId: number | null = null;
+  try {
+    if (input.systemInstanceId != null) {
+      const businesses = await db.select({ id: businessesTable.id }).from(businessesTable)
+        .where(and(eq(businessesTable.systemInstanceId, input.systemInstanceId), eq(businessesTable.ownerId, input.userId)))
+        .limit(2);
+      if (businesses.length === 1) businessId = businesses[0]!.id;
+    }
+  } catch { /* health evidence below still records the system scope */ }
   try {
     await db.insert(providerHealth).values({
       healthId: `health-${randomUUID()}`,
@@ -117,7 +127,7 @@ export async function recordConnectionTestHealth(input: {
       latencyMs: input.latencyMs,
       authState: input.ok ? "valid" : "unknown",
       issues: input.ok ? [] : [{ message: redactEvidenceText(input.message ?? "connection test failed").slice(0, 500), at: new Date().toISOString() }],
-      metadata: { source: "connection_test", scope: { businessId: null, systemInstanceId: input.systemInstanceId ?? null, workspaceId: null } },
+      metadata: { source: "connection_test", scope: { businessId, systemInstanceId: input.systemInstanceId ?? null, workspaceId: null } },
     });
     await db.insert(providerEvents).values({
       eventId: `evt-${randomUUID()}`,
@@ -129,6 +139,7 @@ export async function recordConnectionTestHealth(input: {
         outcome: input.ok ? "success" : "failure",
         latencyMs: input.latencyMs,
         systemInstanceId: input.systemInstanceId ?? null,
+        businessId,
         message: redactEvidenceText(input.message ?? "").slice(0, 500),
       },
     });

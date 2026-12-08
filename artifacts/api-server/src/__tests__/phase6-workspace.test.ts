@@ -194,6 +194,10 @@ describe("Phase 6 workspace aggregation", () => {
     expect(newLegacyProjectAsset.status).toBe(200);
     expect(newLegacyProjectAsset.body.asset).toMatchObject({ businessId: businessA, workspaceId: workspaceA.id });
     expect((await request(app).post(`/api/workspace/assets/${newLegacyProjectAsset.body.asset.id}/relationships`).set(as(ownerId)).send({ targetAssetId: legacyAttributedAsset!.id, relationshipType: "references" })).status).toBe(201);
+    const [legacyNullAsset] = await db.insert(projectAssets).values({
+      userId: ownerId, projectId: legacyWorkspaceProject!.id, businessId: null, workspaceId: null, assetName: "Legacy null-scope asset", assetType: "document",
+    }).returning();
+    expect((await request(app).post(`/api/workspace/assets/${newLegacyProjectAsset.body.asset.id}/relationships`).set(as(ownerId)).send({ targetAssetId: legacyNullAsset!.id, relationshipType: "references" })).status).toBe(201);
 
     const [businessOnlyProject] = await db.insert(businessProjects).values({
       userId: ownerId, workspaceId: null, businessId: businessA, projectName: "Legacy business-only project", projectType: "custom",

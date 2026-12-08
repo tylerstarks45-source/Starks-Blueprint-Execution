@@ -79,6 +79,13 @@ async function getOwnedAsset(userId: number, assetId: number) {
   return row ?? null;
 }
 
+async function getEffectiveProjectScope(userId: number, project: typeof businessProjects.$inferSelect) {
+  const projectWorkspace = project.workspaceId == null ? null : await getOwnedWorkspace(userId, project.workspaceId);
+  const businessId = project.businessId ?? projectWorkspace?.businessId ?? null;
+  const workspaceCompatible = project.businessId == null || projectWorkspace?.businessId == null || projectWorkspace.businessId === project.businessId;
+  return { businessId, workspaceId: workspaceCompatible ? project.workspaceId ?? null : null };
+}
+
 // ── POST /workspace/businesses — create a business workspace ─────────────────
 const CreateWorkspaceSchema = z.object({
   businessId:    z.number().optional(),
@@ -195,10 +202,9 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
     res.status(404).json({ error: "Workspace not found" });
     return;
   }
-  const projectWorkspace = project.workspaceId == null ? null : await getOwnedWorkspace(userId, project.workspaceId);
-  const effectiveBusinessId = project.businessId ?? projectWorkspace?.businessId ?? null;
-  const workspaceCompatible = project.businessId == null || projectWorkspace?.businessId == null || projectWorkspace.businessId === project.businessId;
-  const effectiveWorkspaceId = workspaceCompatible ? project.workspaceId ?? null : null;
+  const effectiveScope = await getEffectiveProjectScope(userId, project);
+  const effectiveBusinessId = effectiveScope.businessId;
+  const effectiveWorkspaceId = effectiveScope.workspaceId;
   if (parsed.data.businessId != null && parsed.data.businessId !== effectiveBusinessId) {
     res.status(409).json({ error: "Asset business must match the project business scope" });
     return;
@@ -301,7 +307,10 @@ unifiedWorkspaceRouter.post("/assets/:id/relationships", async (req, res) => {
   const target = await getOwnedAsset(userId, parsed.data.targetAssetId);
   if (!source || !target) { res.status(404).json({ error: "Not found" }); return; }
   if (source.id === target.id) { res.status(400).json({ error: "An asset cannot relate to itself" }); return; }
-  if ((source.businessId ?? null) !== (target.businessId ?? null)) {
+  const [sourceProject, targetProject] = await Promise.all([getOwnedProject(userId, source.projectId), getOwnedProject(userId, target.projectId)]);
+  if (!sourceProject || !targetProject) { res.status(404).json({ error: "Not found" }); return; }
+  const [sourceScope, targetScope] = await Promise.all([getEffectiveProjectScope(userId, sourceProject), getEffectiveProjectScope(userId, targetProject)]);
+  if ((sourceScope.businessId ?? null) !== (targetScope.businessId ?? null)) {
     res.status(409).json({ error: "Asset relationships cannot cross business scopes" });
     return;
   }

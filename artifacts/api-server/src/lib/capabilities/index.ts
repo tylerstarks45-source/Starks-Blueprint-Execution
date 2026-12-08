@@ -191,7 +191,7 @@ function view(def: CapabilityDef | undefined, key: string, connected: Connection
 async function capabilitiesInScope(scope: ConnectorScope): Promise<CapabilityView[]> {
   const [connected, custom] = await Promise.all([
     connectedConnectors(scope),
-    scope.workspaceId == null ? approvedCapabilityProviders(scope.userId) : new Map(),
+    scope.workspaceId == null ? approvedCapabilityProviders(scope.userId, scope.businessId) : new Map(),
   ]);
   const extra = [...custom.keys()].filter((k) => !BY_KEY.has(k));
   return [...CAPABILITIES.map((c) => view(c, c.key, connected, custom)), ...extra.map((k) => view(undefined, k, connected, custom))];

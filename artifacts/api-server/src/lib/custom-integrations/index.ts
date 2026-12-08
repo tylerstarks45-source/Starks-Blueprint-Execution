@@ -447,12 +447,16 @@ export async function integrationActionKind(userId: number, args: Record<string,
   return action ? actionKind(action) : "connect_service";
 }
 
-/** Approved integrations by the capability keys they provide. */
-export async function approvedCapabilityProviders(userId: number): Promise<Map<string, { id: string; name: string }[]>> {
-  const rows = await db.select().from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.status, "approved")));
+/** Approved integrations by the capability keys they provide in this account/business scope. */
+export async function approvedCapabilityProviders(userId: number, businessId: number | null = null): Promise<Map<string, { id: string; name: string }[]>> {
+  const rows = await db.select().from(customIntegrationsTable).where(and(
+    eq(customIntegrationsTable.userId, userId),
+    eq(customIntegrationsTable.status, "approved"),
+    businessId == null ? isNull(customIntegrationsTable.businessId) : or(isNull(customIntegrationsTable.businessId), eq(customIntegrationsTable.businessId, businessId)),
+  ));
   const keys = [...new Set(rows.map(r => r.auth.credentialKey).filter((key): key is string => Boolean(key)))];
-  const scope = (await connectorScope(userId, null))!;
-  const saved = keys.length ? await loadConnectorCredentials(scope, keys) : Object.create(null);
+  const scope = await businessConnectorScope(userId, businessId);
+  const saved = scope && keys.length ? await loadConnectorCredentials(scope, keys) : Object.create(null);
   const out = new Map<string, { id: string; name: string }[]>();
   for (const r of rows) {
     const packageValid = !r.packageDigest || integrationPackageDigest(integrationDefinitionSnapshot(r)) === r.packageDigest;

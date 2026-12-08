@@ -8,7 +8,7 @@ import {
   ueciosCapabilities,
 } from "@workspace/db";
 import { listConnectors, getConnector } from "../connectors/registry";
-import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { businessConnectorScope, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { contractDirectory, PROVIDER_CONTRACT_VERSION, type ProviderOperationContract } from "./contracts";
 
 
@@ -193,32 +193,45 @@ function operationReadiness(operation: ProviderOperationContract, connected: boo
     supportState,
     healthState,
     executable,
-    readiness: executable ? "ready" : operation.support !== "automated" ? "unsupported" : !connected ? "connect" : "degraded",
+    readiness: operation.support !== "automated" ? "unsupported" : !connected ? "connect" : healthState === "unknown" ? "unverified" : healthState === "healthy" ? "ready" : "degraded",
     lastHealthCheckAt: latestHealth?.checkedAt?.toISOString() ?? null,
   };
 }
 
-export async function buildProviderDirectoryForUser(userId: number) {
+export async function buildProviderDirectoryForUser(userId: number, scopeOptions: { systemInstanceId?: number | null; businessId?: number | null } = {}) {
   await syncConnectorProviderDirectory();
   const directory = contractDirectory();
-  const scope = await connectorScope(userId, null);
-  const credentials = scope ? await loadConnectorCredentials(scope) : {};
+  if (scopeOptions.systemInstanceId != null && scopeOptions.businessId != null) throw new Error("Choose either systemInstanceId or businessId, not both");
+  const scope = scopeOptions.businessId != null
+    ? await businessConnectorScope(userId, scopeOptions.businessId)
+    : await connectorScope(userId, scopeOptions.systemInstanceId ?? null);
+  if (!scope) throw new Error("Provider scope not found");
+  const credentials = await loadConnectorCredentials(scope);
   const providerIds = directory.providers.map((provider) => `connector:${provider.id}`);
   const healthRows = providerIds.length ? await db.select({
     providerId: providerHealth.providerId,
     healthStatus: providerHealth.healthStatus,
     checkedAt: providerHealth.checkedAt,
+    metadata: providerHealth.metadata,
   }).from(providerHealth)
     .where(and(eq(providerHealth.userId, userId), inArray(providerHealth.providerId, providerIds)))
     .orderBy(desc(providerHealth.checkedAt))
     .limit(1000) : [];
+  const scopeMatches = (row: { metadata?: unknown }) => {
+    if (scope.systemInstanceId == null && scope.businessId == null) return true;
+    const metadata = row.metadata && typeof row.metadata === "object" ? row.metadata as Record<string, unknown> : {};
+    const rowScope = metadata["scope"] && typeof metadata["scope"] === "object" ? metadata["scope"] as Record<string, unknown> : {};
+    if (scope.systemInstanceId != null) return rowScope["systemInstanceId"] === scope.systemInstanceId;
+    return rowScope["businessId"] === scope.businessId;
+  };
   const latest = new Map<string, { healthStatus: string; checkedAt: Date | null }>();
   for (const row of healthRows) {
-    if (row.providerId && !latest.has(row.providerId)) latest.set(row.providerId, { healthStatus: row.healthStatus, checkedAt: row.checkedAt });
+    if (row.providerId && scopeMatches(row) && !latest.has(row.providerId)) latest.set(row.providerId, { healthStatus: row.healthStatus, checkedAt: row.checkedAt });
   }
   return {
     ...directory,
     generatedAt: new Date().toISOString(),
+    scope: { businessId: scope.businessId, systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId },
     providers: directory.providers.map((provider) => {
       const connector = getConnector(provider.id, credentials);
       const platform = platformCredentialState(provider.id, provider.requiredCredentials);

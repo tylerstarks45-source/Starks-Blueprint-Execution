@@ -7,7 +7,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { db, capabilityProviders, providerEvents, providerHealth, usersTable } from "@workspace/db";
+import { db, capabilityProviders, providerEvents, providerHealth, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 import { listConnectors } from "../lib/connectors/registry";
 import { TwitterConnector } from "../lib/connectors/twitter-connector";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
@@ -24,6 +24,7 @@ import {
 } from "../lib/provider-gateway/execution";
 import { connectorScope, runConnectorAction } from "../lib/connector-actions";
 import { resetProviderDirectorySyncForTests } from "../lib/provider-gateway/directory";
+import { encrypt } from "../lib/crypto";
 
 let userId: number;
 let otherUserId: number;
@@ -130,6 +131,47 @@ describe("provider contract directory", () => {
       .operations.find((operation: { action: string }) => operation.action === "createCheckout");
     expect(stripeCheckout.costProfile).toMatchObject({ model: "financial_transaction", amountKnownBeforeExecution: false });
   });
+  it("uses system-scoped credentials only when that scope is requested", async () => {
+    const [system] = await db.insert(systemInstancesTable).values({ userId, name: "Provider directory scope fixture" }).returning();
+    await db.insert(userCredentialsTable).values({
+      userId,
+      systemInstanceId: system!.id,
+      credentialKey: "TWITTER_BEARER_TOKEN",
+      encryptedValue: encrypt("scoped-token"),
+      status: "connected",
+    });
+
+    const account = await request(app).get("/api/capabilities/provider-directory").set(auth(userId));
+    const scoped = await request(app).get("/api/capabilities/provider-directory").set(auth(userId)).query({ systemInstanceId: system!.id });
+    const foreign = await request(app).get("/api/capabilities/provider-directory").set(auth(otherUserId)).query({ systemInstanceId: system!.id });
+    expect(account.status).toBe(200);
+    expect(scoped.status).toBe(200);
+    expect(foreign.status).toBe(404);
+    const readinessFor = (body: any) => body.providers.find((provider: { id: string }) => provider.id === "twitter")
+      .operations.find((operation: { action: string }) => operation.action === "postTweet").readiness;
+    expect(readinessFor(account.body).credentialState).toBe("missing");
+    expect(readinessFor(scoped.body)).toMatchObject({ credentialState: "configured" });
+    expect(scoped.body.scope).toMatchObject({ systemInstanceId: system!.id });
+
+    await db.insert(providerHealth).values({
+      healthId: `other-system-health-${system!.id}`,
+      providerId: "connector:twitter",
+      userId,
+      healthStatus: "unavailable",
+      metadata: { scope: { businessId: null, systemInstanceId: system!.id + 10_000, workspaceId: null } },
+    });
+    const notAffected = await request(app).get("/api/capabilities/provider-directory").set(auth(userId)).query({ systemInstanceId: system!.id });
+    expect(readinessFor(notAffected.body).healthState).toBe("unknown");
+    await db.insert(providerHealth).values({
+      healthId: `matching-system-health-${system!.id}`,
+      providerId: "connector:twitter",
+      userId,
+      healthStatus: "unavailable",
+      metadata: { scope: { businessId: null, systemInstanceId: system!.id, workspaceId: null } },
+    });
+    const affected = await request(app).get("/api/capabilities/provider-directory").set(auth(userId)).query({ systemInstanceId: system!.id });
+    expect(readinessFor(affected.body)).toMatchObject({ healthState: "unavailable", readiness: "degraded" });
+  });
 });
 
 describe("contract execution gateway", () => {
@@ -177,6 +219,7 @@ describe("contract execution gateway", () => {
       .orderBy(desc(providerHealth.checkedAt))
       .limit(1);
     expect(health).toMatchObject({ authState: "revoked", healthStatus: "unavailable" });
+    expect(health?.metadata).toMatchObject({ operationId: contract.operationId, contractVersion: contract.version, scope: { businessId: null, systemInstanceId: null, workspaceId: null } });
   });
 
   it("fails unsupported advertised actions before provider execution", async () => {

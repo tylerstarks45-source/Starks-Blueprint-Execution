@@ -110,7 +110,7 @@ export async function recordConnectionTestHealth(input: {
       latencyMs: input.latencyMs,
       authState: input.ok ? "valid" : "unknown",
       issues: input.ok ? [] : [{ message: (input.message ?? "connection test failed").slice(0, 500), at: new Date().toISOString() }],
-      metadata: { source: "connection_test", systemInstanceId: input.systemInstanceId ?? null },
+      metadata: { source: "connection_test", scope: { businessId: null, systemInstanceId: input.systemInstanceId ?? null, workspaceId: null } },
     });
     await db.insert(providerEvents).values({
       eventId: `evt-${randomUUID()}`,
@@ -148,7 +148,11 @@ async function recordHealth(scope: ConnectorScope, contract: ProviderOperationCo
       authState: input.authState ?? "unknown",
       rateLimitState: input.rateLimitState ?? "ok",
       issues: input.issue ? [{ message: input.issue.slice(0, 500), at: new Date().toISOString() }] : [],
-      metadata: { operationId: contract.operationId, contractVersion: contract.version },
+      metadata: {
+        operationId: contract.operationId,
+        contractVersion: contract.version,
+        scope: { businessId: scope.businessId, systemInstanceId: scope.systemInstanceId, workspaceId: scope.workspaceId },
+      },
     });
   } catch {
     // Same evidence-isolation rationale as operation events.

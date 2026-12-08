@@ -68,10 +68,21 @@ router.get("/domains", async (req, res) => {
 router.get("/provider-directory", async (req, res) => {
   const userId = requireAuth(req, res);
   if (!userId) return;
+  const parseId = (name: string): number | null | undefined => {
+    const raw = req.query[name];
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    return Number.isInteger(value) && value > 0 ? value : null;
+  };
+  const systemInstanceId = parseId("systemInstanceId");
+  const businessId = parseId("businessId");
+  if (systemInstanceId === null || businessId === null) return res.status(400).json({ error: "systemInstanceId and businessId must be positive integers" });
+  if (systemInstanceId !== undefined && businessId !== undefined) return res.status(400).json({ error: "Choose either systemInstanceId or businessId, not both" });
   try {
-    res.json(await buildProviderDirectoryForUser(userId));
+    return res.json(await buildProviderDirectoryForUser(userId, { systemInstanceId, businessId }));
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    const status = err.message === "Provider scope not found" ? 404 : err.message.startsWith("Choose either") ? 400 : 500;
+    return res.status(status).json({ error: err.message });
   }
 });
 

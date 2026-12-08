@@ -17,10 +17,10 @@ vi.mock("../lib/openrouter", () => ({
 }));
 
 import app from "../app";
-import { db, usersTable, businessesTable, ashMissionsTable, ashSpendEventsTable, pendingApprovalsTable } from "@workspace/db";
+import { db, usersTable, businessesTable, ashMissionsTable, ashSpendEventsTable, pendingApprovalsTable, ashKnowledgeEntriesTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { decide } from "../lib/ash-control/policy";
-import { runAshTurn } from "../lib/ash-agent";
+import { runAshAgent, runAshTurn } from "../lib/ash-agent";
 import { claimDueMissions, runMissionOnce } from "../lib/ash-missions/runner";
 
 const mockComplete = queued;
@@ -127,6 +127,78 @@ describe("ASH tool gating", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.executedAt).not.toBeNull();
     expect((await ownerBusinesses()).some((b) => b.name === "Queued Biz")).toBe(true);
+  });
+
+
+  it("queues mission research when the mission business requires build approval", async () => {
+    await setLevel("copilot");
+    expect((await request(app).put(`/api/ash-control/businesses/${bizId}`).set(as(ownerId)).send({ level: "advisor" })).status).toBe(200);
+    try {
+      const [mission] = await db.insert(ashMissionsTable).values({
+        userId: ownerId,
+        businessId: bizId,
+        goal: "Research Control Co's market",
+        status: "running",
+        steps: [{ title: "Research", status: "pending" }],
+      }).returning({ id: ashMissionsTable.id });
+      await db.update(usersTable).set({ creditsBalance: 100 }).where(eq(usersTable.id, ownerId));
+      mockComplete
+        .mockResolvedValueOnce(toolCall("research", { query: "Control Co market research" }))
+        .mockResolvedValueOnce(reply("Waiting for approval."));
+      const report = await runAshAgent({
+        userId: ownerId,
+        systemPrompt: "Test mission agent",
+        messages: [{ role: "user", content: "Research the market" }],
+        models: ["test/model"],
+        control: { interactive: false, missionId: mission!.id, stepIndex: 0, businessId: bizId },
+      });
+      const step = report.steps.find((item) => item.tool === "research");
+      expect(step?.approvalId).toBeTypeOf("number");
+    } finally {
+      await request(app).delete(`/api/ash-control/businesses/${bizId}`).set(as(ownerId));
+    }
+  });
+
+
+  it("lets a business operator override authorize mission research persistence", async () => {
+    await setLevel("advisor");
+    expect((await request(app).put(`/api/ash-control/businesses/${bizId}`).set(as(ownerId)).send({ level: "operator" })).status).toBe(200);
+    try {
+      const [mission] = await db.insert(ashMissionsTable).values({
+        userId: ownerId,
+        businessId: bizId,
+        goal: "Research Control Co's market",
+        status: "running",
+        steps: [{ title: "Research", status: "pending" }],
+      }).returning({ id: ashMissionsTable.id });
+      mockComplete
+        .mockResolvedValueOnce(toolCall("research", { query: "Control Co market research" }))
+        .mockResolvedValueOnce(reply(JSON.stringify({ steps: [{ query: "control co market", purpose: "primary" }] })))
+        .mockResolvedValueOnce(reply("According to example.com, Control Co's niche is expanding."))
+        .mockResolvedValueOnce(reply(JSON.stringify({
+          title: "Control Co market research",
+          summary: "Control Co's niche is expanding according to cited evidence.",
+          keyFindings: ["The niche is expanding"],
+          tags: ["control co"],
+          confidenceScore: 80,
+        })))
+        .mockResolvedValueOnce(reply("Research complete."));
+      const report = await runAshAgent({
+        userId: ownerId,
+        systemPrompt: "Test mission agent",
+        messages: [{ role: "user", content: "Research the market" }],
+        models: ["test/model"],
+        control: { interactive: false, missionId: mission!.id, stepIndex: 0, businessId: bizId },
+      });
+      const step = report.steps.find((item) => item.tool === "research");
+      expect(step).toMatchObject({ ok: true });
+      expect(step?.approvalId).toBeUndefined();
+      const entries = await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.userId, ownerId));
+      expect(entries.some((entry) => entry.businessId === bizId && entry.title === "Control Co market research")).toBe(true);
+    } finally {
+      await db.delete(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.userId, ownerId));
+      await request(app).delete(`/api/ash-control/businesses/${bizId}`).set(as(ownerId));
+    }
   });
 
   it("lets co-pilot build directly in chat", async () => {

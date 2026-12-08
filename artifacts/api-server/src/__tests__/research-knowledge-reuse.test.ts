@@ -32,10 +32,13 @@ import {
   usersTable,
   ashKnowledgeEntriesTable,
   ashResearchSessionsTable,
+  ashControlSettingsTable,
   type AshKnowledgeEntry,
 } from "@workspace/db";
 import { complete as _complete } from "../lib/openrouter";
 import { runResearchEngine, findReusableKnowledge, findExistingEntryForTopic } from "../lib/research-engine";
+import { getRelevantKnowledge } from "../lib/memory-engine/knowledge-memory";
+import { getTool } from "../lib/ash-agent/tools";
 
 const mockComplete = vi.mocked(_complete);
 
@@ -112,6 +115,8 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     expect(result.knowledgeAction).toBe("created");
     expect(result.confidenceScore).toBe(75);
     expect(mockComplete).toHaveBeenCalledTimes(3); // plan + gather + summary — real research happened
+    expect(String(mockComplete.mock.calls[2]?.[0]?.systemPrompt ?? "")).toContain("If findings conflict");
+    expect(result.contextNote).toContain("Sources:");
 
     const entry = await getEntry(testUserId, "ai_tool_profile");
     expect(entry).toBeDefined();
@@ -161,6 +166,7 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     expect(result.reusedExistingKnowledge).toBe(true);
     expect(result.knowledgeAction).toBe("reused");
     expect(result.knowledgeEntryId).toBe(lookup.reusable!.id);
+    expect(result.sources).toEqual(expect.any(Array));
     expect(mockComplete).not.toHaveBeenCalled(); // no plan/gather/summary calls at all — knowledge-first lookup short-circuited everything
 
     const [session] = await db
@@ -168,6 +174,179 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       .from(ashResearchSessionsTable)
       .where(eq(ashResearchSessionsTable.id, result.sessionId));
     expect(session.reusedExistingKnowledge).toBe(1);
+  });
+
+
+  it("reading knowledge updates lastAccessedAt without making stale research freshly updated", async () => {
+    const oldDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "trend_research",
+      title: "Digital planner trends",
+      content: "Old digital planner trend evidence.",
+      tags: ["digital planner"],
+      confidenceScore: 90,
+      updatedAt: oldDate,
+      lastAccessedAt: oldDate,
+    }).returning();
+
+    const rows = await getRelevantKnowledge({ userId: testUserId, message: "digital planner trends", limit: 1 });
+    expect(rows.some((row) => row.id === entry.id)).toBe(true);
+    const [after] = await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.id, entry.id));
+    expect(after.lastAccessedAt!.getTime()).toBeGreaterThan(oldDate.getTime());
+    expect(after.updatedAt.getTime()).toBe(oldDate.getTime());
+  });
+
+  it("different markets are neither reused nor overwritten by fuzzy research matching", async () => {
+    const [plannerEntry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Digital planner market research",
+      content: "Digital planners for productivity buyers.",
+      tags: ["digital planner", "productivity"],
+      confidenceScore: 90,
+    }).returning();
+
+    const objective = "Market research for selling handmade pet supplements";
+    const reuse = await findReusableKnowledge({ userId: testUserId, researchType: "market", objective });
+    const updateMatch = await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective });
+    expect(reuse.reusable).toBeNull();
+    expect(updateMatch).toBeNull();
+    expect(updateMatch?.id).not.toBe(plannerEntry.id);
+  });
+
+  it("research tool exposes failed evidence retrieval as an error to mission accounting", async () => {
+    mockComplete
+      .mockResolvedValueOnce(fakeCompletion(JSON.stringify({ steps: [{ query: "no evidence query", purpose: "primary" }] })))
+      .mockResolvedValueOnce(fakeCompletion(""));
+    const tool = getTool("research");
+    const result = await tool!.run!(testUserId, { query: "Market research for an unavailable evidence test" }) as { knowledgeAction?: string; error?: string };
+    expect(result.knowledgeAction).toBe("failed");
+    expect(result.error).toBeTruthy();
+  });
+
+
+  it("citation instructions do not dilute an otherwise exact research topic", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Niche digital planners for first-time online sellers should start narrow.",
+      tags: ["digital planners"],
+      confidenceScore: 90,
+    }).returning();
+    const objective = "Create a concise launch plan for selling niche digital planners to first-time online sellers. Use retained evidence and cite source labels or URLs.";
+    expect((await findReusableKnowledge({ userId: testUserId, researchType: "market", objective })).reusable?.id).toBe(entry.id);
+    expect((await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective }))?.id).toBe(entry.id);
+  });
+
+
+  it("matches reordered topic words without treating audience-only overlap as the same product", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Niche digital planners for first-time online sellers should start narrow.",
+      tags: ["digital planners"],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Digital planners for a niche audience of first-time online sellers",
+    }))?.id).toBe(entry.id);
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Give me pricing, packaging and launch-channel detail for niche digital planners before I build the store",
+    }))?.id).toBe(entry.id);
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Digital planner niche",
+    }))?.id).toBe(entry.id);
+    const [cookieEntry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Dog cookie market",
+      content: "Evidence for dog cookie sellers.",
+      tags: ["dog cookie"],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Dog cookies",
+    }))?.id).toBe(cookieEntry.id);
+    expect(await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Handmade pet supplements for first-time online sellers",
+    })).toBeNull();
+  });
+
+
+  it("keeps topic updates inside the exact business scope", async () => {
+    const { businessesTable } = await import("@workspace/db");
+    const [a, b] = await db.insert(businessesTable).values([
+      { ownerId: testUserId, name: "Planner Shop", businessType: "ecommerce", status: "active" },
+      { ownerId: testUserId, name: "Supplement Shop", businessType: "ecommerce", status: "active" },
+    ]).returning({ id: businessesTable.id });
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      businessId: a.id,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Planner Shop evidence.",
+      tags: ["digital planner"],
+      confidenceScore: 90,
+    }).returning();
+    const objective = "Niche digital planners market research";
+    expect((await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: a.id }))?.id).toBe(entry.id);
+    expect(await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: b.id })).toBeNull();
+    expect(await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: null })).toBeNull();
+  });
+
+  it("matches reworded equivalent topics at sixty percent distinctive overlap", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "alpha beta gamma",
+      content: "delta epsilon evidence",
+      tags: [],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "alpha gamma beta sigma theta",
+    }))?.id).toBe(entry.id);
+  });
+
+  it("advisor-mode research answers without mutating retained knowledge", async () => {
+    await db.insert(ashControlSettingsTable).values({ userId: testUserId, level: "advisor", approvalRequired: ["spend", "delete", "legal"] });
+    try {
+      queueFullResearchRun({
+        title: "AI captioning market",
+        summary: "CaptionAI is a credible captioning tool for short-form video creators.",
+        keyFindings: ["Accuracy is the primary buying criterion"],
+        tags: ["captioning"],
+        confidenceScore: 80,
+      });
+      const tool = getTool("research");
+      const result = await tool!.run!(testUserId, { query: "Best AI captioning tools" }) as { knowledgeAction?: string };
+      expect(result.knowledgeAction).toBe("skipped");
+      expect(await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.userId, testUserId))).toEqual([]);
+    } finally {
+      await db.delete(ashControlSettingsTable).where(eq(ashControlSettingsTable.userId, testUserId));
+    }
   });
 
   it("stale existing entry + successful new research: UPDATES the existing row instead of duplicating it", async () => {

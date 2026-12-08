@@ -70,7 +70,7 @@ export async function runMissionAction(userId: number, missionId: number, stepIn
     const value = await run();
     if (value && typeof value === "object" && "error" in value && value.error) {
       // Internal validation and launch preflight can reject before any side effect.
-      const rejectedBeforeAction = ["create_business", "add_income_stream", "register_asset"].includes(tool)
+      const rejectedBeforeAction = ["create_business", "add_income_stream", "register_asset", "research"].includes(tool)
         || (["launch", "run_integration_action"].includes(tool) && "actionAttempted" in value && value.actionAttempted === false);
       if (!rejectedBeforeAction) return uncertain(key);
       await db.transaction(async tx => {

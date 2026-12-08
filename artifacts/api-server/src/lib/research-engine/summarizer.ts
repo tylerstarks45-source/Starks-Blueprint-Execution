@@ -38,7 +38,7 @@ export async function generateStructuredSummary(params: {
   try {
     const result = await complete({
       userId,
-      systemPrompt: `You are ASH's Research & Knowledge Engine summarizer. Turn raw web research into a structured, reusable knowledge object. Be specific and honest — if the research doesn't support a claim, say so rather than inventing detail.
+      systemPrompt: `You are ASH's Research & Knowledge Engine summarizer. Turn raw web research into a structured, reusable knowledge object. Be specific and honest — if the research doesn't support a claim, say so rather than inventing detail. If findings conflict, preserve the conflict explicitly in summary/keyFindings, prefer higher-quality evidence, and lower confidenceScore instead of hiding uncertainty.
 ${profileInstruction}
 Return ONLY valid JSON shaped exactly like:
 {

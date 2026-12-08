@@ -82,7 +82,10 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
   // Legacy custom-integration approvals may predate the business argument.
   const runArgs = tool.name === "run_integration_action" && approval.businessId != null
-    ? { ...checked.args, businessId: approval.businessId } : checked.args;
+    ? { ...checked.args, businessId: approval.businessId }
+    : tool.name === "research"
+      ? { ...checked.args, __ownerApproved: true }
+      : checked.args;
   const run = () => {
     if (fingerprint) return runLaunchAction(approval.userId, launchInput(checked.args), fingerprint);
     if (tool.name === "run_integration_action") {

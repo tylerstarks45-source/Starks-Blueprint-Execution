@@ -1,0 +1,82 @@
+{
+  "phase": 3,
+  "task_id": "KNOW",
+  "validated_revision": "3834047a1522348963ec6a43edcf5b2b6f5134c7",
+  "result": "PASS - shared knowledge retrieval backend gate only",
+  "acceptance_evidence": {
+    "shared_evidence_retrieval": "ASH research is knowledge-first: retained fresh evidence is reused before provider calls, while cache misses run plan, gather, dedupe, reliability scoring, structured summarization and governed retention.",
+    "source_provenance_and_confidence": "Research results and ASH system context carry key findings, source labels/URLs where providers expose them, reliability reasoning and confidence scores. Retained evidence is explicitly bounded as untrusted evidence rather than instructions.",
+    "unfamiliar_opportunity_planning": "The optional live evaluation asks ASH for a launch plan in an unfamiliar digital-planner niche after real retrieval and verifies that the answer cites retained source labels or URLs.",
+    "memory_retrieval_and_retention": "The shared prompt includes tenant-scoped business context, relevant retained knowledge and economic memory; verified provider-synced revenue remains separate from projections.",
+    "tenant_and_business_isolation": "Cross-tenant knowledge remains excluded, cross-tenant business linkage is rejected, and research updates are confined to the exact business scope instead of overwriting another business's report.",
+    "stale_conflicting_and_missing_provider_behavior": "Reading knowledge no longer refreshes updatedAt; stale entries are re-researched and updated, conflicting evidence must be preserved with lower confidence, missing evidence returns an explicit failure, and failed mission research is retryable rather than uncertain reconciliation.",
+    "recurring_job_deduplication": "Scheduled weekly research retains its existing state marking, per-business replacement and failure-retry coverage; forced scheduled entries are excluded from ordinary topic-update matching.",
+    "owner_control": "Interactive research answers immediately, but memory persistence follows account/business ASH Control. Mission research is journaled as a build action, queues for required owner approval, and approved execution is authorized to persist.",
+    "real_retrieval": "RUN_LIVE_RESEARCH_EVAL=1 with configured OpenRouter access passed: live retrieval returned evidence/provenance and a real ASH planning answer cited retained evidence. Tavily/Serper-specific provider acceptance remains separate because those keys are not configured."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 81 files passed, 2 skipped; 474 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/research-knowledge-reuse.test.ts",
+      "result": "PASS - 15/15 tests"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-agent.test.ts",
+      "result": "PASS - 29/29 tests"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-control-missions.test.ts",
+      "result": "PASS - 19/19 tests"
+    },
+    {
+      "command": "RUN_LIVE_RESEARCH_EVAL=1 corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase3-live-retrieval.test.ts",
+      "result": "PASS - real configured retrieval and cited ASH planning evaluation"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 21 migration records verified"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on validated revision",
+      "result": "PASS - 2/2 checks green; automated review findings fixed or resolved"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "The live retrieval evaluation used configured OpenRouter/Perplexity fallback access; Tavily and Serper provider-specific behavior remains untested until those keys are configured.",
+    "Deterministic fixtures and the optional live evaluation do not constitute production/Replit provider acceptance.",
+    "Production/Replit release, real provider accounts, DNS, native desktop/mobile and Unreal validation remain later-phase or owner-authorized dependencies."
+  ],
+  "external_blockers": []
+}

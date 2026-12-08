@@ -14,9 +14,9 @@
       "Lead architecture, phase dependencies and inherited requirement review"
     ],
     "results": [
-      "PASS \u2014 source clauses, 500 lifecycle cells, revenue identities, original builds, inherited crosswalk and 16 gates",
-      "PASS \u2014 C4 diagram renders with readable boundaries and planned additions identified",
-      "PASS \u2014 missing Build 042 and revenue stream R26 explicitly retained"
+      "PASS - source clauses, 500 lifecycle cells, revenue identities, original builds, inherited crosswalk and 16 gates",
+      "PASS - C4 diagram renders with readable boundaries and planned additions identified",
+      "PASS - missing Build 042 and revenue stream R26 explicitly retained"
     ],
     "evidence": [
       "phase0-validation.json",
@@ -29,7 +29,7 @@
     "external_blockers": [
       "Original Build 042 specification and revenue stream R26 identity remain unresolved requirements for later program completion"
     ],
-    "final_status": "ACCEPTED \u2014 Phase 0 architecture and baseline only"
+    "final_status": "ACCEPTED - Phase 0 architecture and baseline only"
   },
   {
     "phase": 1,
@@ -57,18 +57,18 @@
       "GitHub CI and Devin Review on validated revision"
     ],
     "results": [
-      "PASS \u2014 80 files passed, 1 skipped; 448 tests passed, 4 skipped",
-      "PASS \u2014 libraries, API server, web, mockup sandbox and scripts",
+      "PASS - 80 files passed, 1 skipped; 448 tests passed, 4 skipped",
+      "PASS - libraries, API server, web, mockup sandbox and scripts",
       "PASS",
-      "PASS \u2014 including prerender, sitemap and robots generation",
-      "PASS \u2014 no known vulnerabilities",
-      "PASS \u2014 fresh database migrated",
-      "PASS \u2014 verified 21 migration records",
-      "PASS \u2014 verified 21 migration records after applying the final recovery migration to the existing test database",
-      "PASS \u2014 572 tables and 1,403 rows restored identically",
-      "PASS \u2014 React client and zod generated; library typecheck passed",
-      "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
-      "PASS \u2014 2/2 checks green; no unresolved review findings"
+      "PASS - including prerender, sitemap and robots generation",
+      "PASS - no known vulnerabilities",
+      "PASS - fresh database migrated",
+      "PASS - verified 21 migration records",
+      "PASS - verified 21 migration records after applying the final recovery migration to the existing test database",
+      "PASS - 572 tables and 1,403 rows restored identically",
+      "PASS - React client and zod generated; library typecheck passed",
+      "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS - 2/2 checks green; no unresolved review findings"
     ],
     "evidence": [
       "phase1-validation.json",
@@ -84,7 +84,7 @@
     ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "ACCEPTED \u2014 Phase 1 backend stabilization and security only; production/provider acceptance remains a later gate"
+    "final_status": "ACCEPTED - Phase 1 backend stabilization and security only; production/provider acceptance remains a later gate"
   },
   {
     "phase": 2,
@@ -110,16 +110,16 @@
       "GitHub CI and Devin Review on validated revision"
     ],
     "results": [
-      "PASS \u2014 81 files passed, 1 skipped; 461 tests passed, 4 skipped",
-      "PASS \u2014 27/27 tests",
-      "PASS \u2014 recorded evaluation suite",
-      "PASS \u2014 libraries, API server, web, mockup sandbox and scripts",
+      "PASS - 81 files passed, 1 skipped; 461 tests passed, 4 skipped",
+      "PASS - 27/27 tests",
+      "PASS - recorded evaluation suite",
+      "PASS - libraries, API server, web, mockup sandbox and scripts",
       "PASS",
-      "PASS \u2014 including prerender, sitemap and robots generation",
-      "PASS \u2014 no known vulnerabilities",
-      "PASS \u2014 React client and zod generated; library typecheck passed",
-      "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
-      "PASS \u2014 2/2 checks green; no unresolved review findings"
+      "PASS - including prerender, sitemap and robots generation",
+      "PASS - no known vulnerabilities",
+      "PASS - React client and zod generated; library typecheck passed",
+      "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS - 2/2 checks green; no unresolved review findings"
     ],
     "evidence": [
       "phase2-validation.json",
@@ -131,7 +131,7 @@
     ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "ACCEPTED \u2014 Phase 2 Executive Brain backend composition only; production/provider acceptance remains a later gate"
+    "final_status": "ACCEPTED - Phase 2 Executive Brain backend composition only; production/provider acceptance remains a later gate"
   },
   {
     "phase": 3,
@@ -140,16 +140,54 @@
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
     "deliverables": "Shared evidence retrieval, source provenance and confidence, unfamiliar opportunity planning, scheduled research, user/business/economic memory retrieval and retention",
     "acceptance_criteria": "An unfamiliar business plan cites retained sources, uses stored relevant context and preserves tenant isolation. Check stale/conflicting source handling, missing provider behavior and recurring-job deduplication. Evaluate real retrieval with configured search/model access",
-    "implementation_status": "PENDING",
+    "implementation_status": "COMPLETE",
     "dependencies": [
       "Phase 2 accepted"
     ],
-    "tests": [],
-    "results": [],
-    "evidence": [],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/research-knowledge-reuse.test.ts",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-agent.test.ts",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-control-missions.test.ts",
+      "RUN_LIVE_RESEARCH_EVAL=1 corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase3-live-retrieval.test.ts",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "corepack pnpm audit --prod",
+      "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS - 81 files passed, 2 skipped; 474 tests passed, 5 skipped",
+      "PASS - 15/15 tests",
+      "PASS - 29/29 tests",
+      "PASS - 19/19 tests",
+      "PASS - real configured retrieval and cited ASH planning evaluation",
+      "PASS - libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS - including prerender, sitemap and robots generation",
+      "PASS - React client and zod generated; library typecheck passed",
+      "PASS - no known vulnerabilities",
+      "PASS",
+      "PASS - 21 migration records verified",
+      "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS - 2/2 checks green; automated review findings fixed or resolved"
+    ],
+    "evidence": [
+      "phase3-validation.json",
+      "artifacts/api-server/src/__tests__/research-knowledge-reuse.test.ts",
+      "artifacts/api-server/src/__tests__/ash-agent.test.ts",
+      "artifacts/api-server/src/__tests__/ash-control-missions.test.ts",
+      "artifacts/api-server/src/__tests__/phase3-live-retrieval.test.ts",
+      "artifacts/api-server/src/lib/research-engine/index.ts",
+      "artifacts/api-server/src/lib/ash-agent/context.ts"
+    ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "PENDING"
+    "final_status": "ACCEPTED - Phase 3 shared knowledge retrieval backend composition only; production/provider acceptance remains a later gate"
   },
   {
     "phase": 4,
@@ -336,7 +374,7 @@
     "task_id": "REGRESS",
     "original_requirement": "Directive section 29 phase 14",
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
-    "deliverables": "All prior gates, scenarios A\u2013L, every business lifecycle and named revenue stream, compatibility, security, load/reliability and reproducibility",
+    "deliverables": "All prior gates, scenarios A-L, every business lifecycle and named revenue stream, compatibility, security, load/reliability and reproducibility",
     "acceptance_criteria": "All engineering gates remain green on one revision. Each lifecycle has evidence for every applicable boundary. No skipped mandatory business journey or unresolved critical defect. Report external provider acceptance independently",
     "implementation_status": "PENDING",
     "dependencies": [

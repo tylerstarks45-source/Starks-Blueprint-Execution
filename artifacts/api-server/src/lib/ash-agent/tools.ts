@@ -7,7 +7,7 @@
 import { db, businessesTable, userMemoryTable, SOCIAL_PLATFORMS } from "@workspace/db";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { ToolDefinition } from "../openrouter";
-import { searchWeb } from "../search-providers";
+import { runResearchEngine, detectResearchIntent } from "../research-engine";
 import { assembleBusinessContextPackage, assembleCrossBusinessSummary } from "../business-intelligence/context";
 import { buildLearnedPatternsNote } from "../ash-brain";
 import { SPECIALIST_KEYS } from "./specialists";
@@ -406,12 +406,37 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "research",
-    description: "Live web research on a market, competitor, trend or question. Returns a written summary.",
-    parameters: obj({ query: str("What to research") }, ["query"]),
+    description: "Knowledge-first live web research on an unfamiliar market, competitor, trend, product, business idea or question. Reuses retained research when fresh, otherwise gathers, scores and saves evidence. Cite the returned sources when using the findings.",
+    parameters: obj({ query: str("What to research"), businessId: int("Optional business id from list_businesses") }, ["query"]),
     kind: "server",
     run: async (userId, a) => {
-      const r = await searchWeb(String(a["query"] ?? "").slice(0, 2000), { userId });
-      return { summary: r.content, sources: r.results ?? [], provider: r.provider, researchedAt: new Date().toISOString() };
+      const query = String(a["query"] ?? "").slice(0, 2000);
+      const requestedBusinessId = Number.isInteger(a["businessId"]) ? Number(a["businessId"]) : null;
+      if (requestedBusinessId != null && !(await ownedBusinessIds(userId, [requestedBusinessId])).has(requestedBusinessId)) {
+        return { error: "Business not found" };
+      }
+      const businessId = requestedBusinessId;
+      const control = await getEffectiveControl(userId, businessId);
+      const memoryWriteApproved = a["__ownerApproved"] === true;
+      const persistKnowledge = memoryWriteApproved || (control.level !== "advisor" && !control.approvalRequired.includes("build"));
+      const r = await runResearchEngine({
+        userId,
+        projectId: null,
+        researchType: detectResearchIntent(query) ?? "business",
+        objective: query,
+        businessId,
+        persistKnowledge,
+      });
+      return {
+        summary: r.summary,
+        keyFindings: r.keyFindings,
+        sources: r.sources,
+        confidenceScore: r.confidenceScore,
+        reusedExistingKnowledge: r.reusedExistingKnowledge,
+        knowledgeAction: r.knowledgeAction,
+        ...(r.knowledgeAction === "failed" ? { error: r.summary } : {}),
+        researchedAt: new Date().toISOString(),
+      };
     },
   },
   {

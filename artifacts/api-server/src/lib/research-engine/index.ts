@@ -8,7 +8,7 @@ import { removeDuplicateFindings } from "./deduper";
 import { scoreAllSources, averageReliability } from "./reliability";
 import { generateStructuredSummary } from "./summarizer";
 import { saveOrUpdateKnowledgeMemory } from "./knowledge-writer";
-import type { ResearchRequest, ResearchEngineResult } from "./types";
+import type { ResearchRequest, ResearchEngineResult, ScoredSource } from "./types";
 
 export * from "./types";
 export { findReusableKnowledge, findExistingEntryForTopic, categoryForResearchType } from "./knowledge-lookup";
@@ -33,6 +33,15 @@ export { detectResearchIntent } from "./intent";
 // contextNote explaining the shortfall so the Executive Brain flow this sits
 // in front of can proceed unaffected (same fail-open contract as Planning
 // and Memory Engine call sites in routes/executive-brain.ts).
+
+function sourceCitationNote(sources: Array<{ label: string; urls?: string[]; reliability: number; reasoning: string }>): string {
+  if (!sources.length) return "";
+  return "\nSources: " + sources.slice(0, 5).map((source) => {
+    const url = source.urls?.[0] ? ` ${source.urls[0]}` : "";
+    return `${source.label}${url} (reliability ${source.reliability}/100: ${source.reasoning})`;
+  }).join("; ");
+}
+
 export async function runResearchEngine(request: ResearchRequest): Promise<ResearchEngineResult> {
   const [session] = await db
     .insert(ashResearchSessionsTable)
@@ -72,7 +81,8 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
         summary: reusable.content,
         keyFindings: Array.isArray(reusable.keyFindings) ? (reusable.keyFindings as string[]) : [],
         confidenceScore: reusable.confidenceScore,
-        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}`,
+        sources: Array.isArray(reusable.sources) ? reusable.sources as ScoredSource[] : [],
+        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}${sourceCitationNote(Array.isArray(reusable.sources) ? reusable.sources as ScoredSource[] : [])}`,
       };
     }
 
@@ -115,6 +125,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
           userId: request.userId,
           researchType: request.researchType,
           objective: request.objective,
+          businessId: request.businessId ?? null,
         });
 
     // Step 7: save (insert) or update when appropriate.
@@ -123,15 +134,17 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       ...(isBusinessUpdate ? [BUSINESS_UPDATE_TAG] : []),
       ...(request.knowledgeTag ? [request.knowledgeTag] : []),
     ];
-    const { entry: knowledgeEntry, action } = await saveOrUpdateKnowledgeMemory({
-      userId: request.userId,
-      sourceProjectId: request.projectId,
-      researchType: request.researchType,
-      summary: extraTags.length ? { ...summary, tags: [...new Set([...summary.tags, ...extraTags])] } : summary,
-      sources,
-      existingEntryId: existingEntry?.id ?? null,
-      businessId: request.businessId ?? null,
-    });
+    const { entry: knowledgeEntry, action } = request.persistKnowledge === false
+      ? { entry: null, action: "skipped" as const }
+      : await saveOrUpdateKnowledgeMemory({
+          userId: request.userId,
+          sourceProjectId: request.projectId,
+          researchType: request.researchType,
+          summary: extraTags.length ? { ...summary, tags: [...new Set([...summary.tags, ...extraTags])] } : summary,
+          sources,
+          existingEntryId: existingEntry?.id ?? null,
+          businessId: request.businessId ?? null,
+        });
 
     await db.update(ashResearchSessionsTable).set({
       status: "completed",
@@ -142,7 +155,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       completedAt: new Date(),
     }).where(eq(ashResearchSessionsTable.id, session.id));
 
-    const actionLabel = action === "updated" ? "updated existing knowledge with newer research" : action === "created" ? "new knowledge saved" : "not saved — low confidence";
+    const actionLabel = action === "updated" ? "updated existing knowledge with newer research" : action === "created" ? "new knowledge saved" : request.persistKnowledge === false ? "not saved — memory changes need owner-authorized autonomy" : "not saved — low confidence";
     return {
       sessionId: session.id,
       reusedExistingKnowledge: false,
@@ -151,7 +164,8 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       summary: summary.summary,
       keyFindings: summary.keyFindings,
       confidenceScore: summary.confidenceScore,
-      contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (${request.researchType} research, ${sources.length} source(s), avg reliability ${avgReliability}/100, ${actionLabel}) ===\n${summary.title}\n${summary.summary}\nKey findings: ${summary.keyFindings.join("; ")}`,
+      sources,
+      contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (${request.researchType} research, ${sources.length} source(s), avg reliability ${avgReliability}/100, ${actionLabel}) ===\n${summary.title}\n${summary.summary}\nKey findings: ${summary.keyFindings.join("; ")}${sourceCitationNote(sources)}`,
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -170,6 +184,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       summary: "Research could not be completed automatically.",
       keyFindings: [],
       confidenceScore: 0,
+      sources: [],
       contextNote: "",
     };
   }

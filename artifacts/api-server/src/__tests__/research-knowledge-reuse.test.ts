@@ -264,6 +264,11 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       researchType: "market",
       objective: "Give me pricing, packaging and launch-channel detail for niche digital planners before I build the store",
     }))?.id).toBe(entry.id);
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Digital planner niche",
+    }))?.id).toBe(entry.id);
     expect(await findExistingEntryForTopic({
       userId: testUserId,
       researchType: "market",

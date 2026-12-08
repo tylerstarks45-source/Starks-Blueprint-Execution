@@ -53,7 +53,8 @@ const GENERIC_RESEARCH_TOKENS = new Set([
 ]);
 
 function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number | null {
-  const distinctiveList = (text: string) => tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token));
+  const canonicalToken = (token: string) => token.length > 3 && token.endsWith("s") && !GENERIC_RESEARCH_TOKENS.has(token) ? token.slice(0, -1) : token;
+  const distinctiveList = (text: string) => tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token)).map(canonicalToken);
   const objectiveList = distinctiveList(objective);
   const objectiveTokens = new Set(objectiveList);
   if (!objectiveTokens.size) return null; // purely generic objectives rely on relevance score

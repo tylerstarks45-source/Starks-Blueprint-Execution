@@ -140,7 +140,7 @@ it("uses the protected HTTPS transport and refuses Shopify redirects", async () 
   expect(send.mock.calls[0]?.[0].searchParams.get("fields")).toBe("id");
 });
 
-it("keeps legacy integration retry keys and refuses to queue a client-workspace integration", async () => {
+it("keeps legacy integration retry keys and queues client-workspace integrations for approval", async () => {
   const tool = "run_integration_action";
   const args = { integration: "health", action: "getStatus", params: {} };
   await db.insert(customIntegrationsTable).values({
@@ -160,9 +160,9 @@ it("keeps legacy integration retry keys and refuses to queue a client-workspace 
     ownerId, name: "Client podcast", clientWorkspaceId: workspace!.id,
   }).returning();
   await db.update(ashControlSettingsTable).set({ level: "advisor" }).where(eq(ashControlSettingsTable.userId, ownerId));
-  const blocked = await missionCalling(args, { tool, businessId: client!.id });
-  expect(blocked.approvalId).toBeNull();
-  expect(blocked.steps[0]?.status).toBe("pending");
+  const queued = await missionCalling(args, { tool, businessId: client!.id });
+  expect(queued.approvalId).not.toBeNull();
+  expect(queued.steps[0]?.status).toBe("pending");
   expect(send).toHaveBeenCalledTimes(1);
 });
 

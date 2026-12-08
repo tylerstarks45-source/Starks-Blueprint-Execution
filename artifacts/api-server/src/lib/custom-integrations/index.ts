@@ -390,7 +390,6 @@ export async function customIntegrationScopeError(userId: number, businessId: nu
   if (businessId == null) return undefined;
   const scope = await businessConnectorScope(userId, businessId);
   if (!scope?.businessActive) return "The business is unavailable.";
-  if (scope.workspaceId != null) return "Account custom integrations are unavailable in client workspaces.";
   return undefined;
 }
 

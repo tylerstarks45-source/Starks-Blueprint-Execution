@@ -322,7 +322,7 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
-        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options"].includes(spec.name) && control.missionId != null && control.businessId != null) {
+        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research"].includes(spec.name) && control.missionId != null && control.businessId != null) {
           if (args.businessId != null && args.businessId !== control.businessId) {
             messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Use the mission's business for this action." }) });
             steps.push({ tool: spec.name, ok: false });

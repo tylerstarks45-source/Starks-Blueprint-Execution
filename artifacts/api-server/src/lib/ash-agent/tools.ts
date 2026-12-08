@@ -407,11 +407,12 @@ const SPECS: ToolSpec[] = [
   {
     name: "research",
     description: "Knowledge-first live web research on an unfamiliar market, competitor, trend, product, business idea or question. Reuses retained research when fresh, otherwise gathers, scores and saves evidence. Cite the returned sources when using the findings.",
-    parameters: obj({ query: str("What to research") }, ["query"]),
+    parameters: obj({ query: str("What to research"), businessId: int("Optional business id from list_businesses") }, ["query"]),
     kind: "server",
     run: async (userId, a) => {
       const query = String(a["query"] ?? "").slice(0, 2000);
-      const control = await getEffectiveControl(userId, null);
+      const businessId = Number.isInteger(a["businessId"]) ? Number(a["businessId"]) : null;
+      const control = await getEffectiveControl(userId, businessId);
       const memoryWriteApproved = a["__ownerApproved"] === true;
       const persistKnowledge = memoryWriteApproved || (control.level !== "advisor" && !control.approvalRequired.includes("build"));
       const r = await runResearchEngine({
@@ -419,6 +420,7 @@ const SPECS: ToolSpec[] = [
         projectId: null,
         researchType: detectResearchIntent(query) ?? "business",
         objective: query,
+        businessId,
         persistKnowledge,
       });
       return {

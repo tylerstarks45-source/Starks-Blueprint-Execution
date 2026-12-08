@@ -1,6 +1,6 @@
 import { db, ashKnowledgeEntriesTable, type AshKnowledgeEntry, type AshResearchType } from "@workspace/db";
 import { eq, and, desc, sql } from "drizzle-orm";
-import { scoreRelevance } from "../memory-engine/relevance";
+import { scoreRelevance, tokenize } from "../memory-engine/relevance";
 import type { AshKnowledgeCategory } from "@workspace/db";
 
 // ─── Knowledge-first lookup (Phase 1.4) ────────────────────────────────────
@@ -43,6 +43,24 @@ export interface KnowledgeLookupResult {
 // Same relevance scan used by both lookup functions below — factored out so
 // "find the best-matching entry for this objective" has exactly one
 // implementation regardless of whether the caller also wants a staleness gate.
+
+const GENERIC_RESEARCH_TOKENS = new Set([
+  "research", "market", "business", "idea", "analysis", "validate", "best", "tool", "tools",
+  "competitor", "competitors", "trend", "trends", "keyword", "keywords", "product", "products",
+]);
+
+function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number {
+  const objectiveTokens = new Set(tokenize(objective).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token)));
+  if (!objectiveTokens.size) return 1; // purely generic objectives rely on relevance score
+  const candidateTokens = new Set([
+    ...tokenize(`${entry.title} ${entry.content}`),
+    ...(Array.isArray(entry.tags) ? entry.tags.flatMap((tag) => tokenize(String(tag))) : []),
+  ]);
+  let hits = 0;
+  for (const token of objectiveTokens) if (candidateTokens.has(token)) hits++;
+  return hits / objectiveTokens.size;
+}
+
 function bestMatch(
   rows: AshKnowledgeEntry[],
   objective: string,
@@ -52,6 +70,10 @@ function bestMatch(
   let best: { entry: AshKnowledgeEntry; score: number } | null = null;
 
   for (const entry of rows) {
+    // Generic words such as "market research" must not make two different
+    // niches the same topic. Require at least one third of the distinctive
+    // objective tokens (usually the niche/product/entity) to appear too.
+    if (topicalOverlapRatio(objective, entry) < 1 / 3) continue;
     if (opts.requireFresh) {
       const ageDays = (now - new Date(entry.updatedAt).getTime()) / (24 * 60 * 60 * 1000);
       if (ageDays > opts.requireFresh.staleAfterDays) continue;

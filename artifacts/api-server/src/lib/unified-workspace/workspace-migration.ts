@@ -33,7 +33,15 @@ function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: A
     // never erase an existing non-null attribution when the project itself is
     // still unscoped.
     const targetBusinessId = scope.businessId ?? asset.businessId ?? null;
-    const targetWorkspaceId = scope.workspaceId ?? asset.workspaceId ?? null;
+    let targetWorkspaceId: number | null;
+    if (scope.workspaceId != null) {
+      targetWorkspaceId = scope.workspaceId;
+    } else if (scope.businessId != null && asset.workspaceId != null) {
+      const assetWorkspace = workspaces.find((workspace) => workspace.id === asset.workspaceId) ?? null;
+      targetWorkspaceId = assetWorkspace?.businessId === scope.businessId ? asset.workspaceId : null;
+    } else {
+      targetWorkspaceId = asset.workspaceId ?? null;
+    }
     if ((asset.businessId ?? null) === targetBusinessId && (asset.workspaceId ?? null) === targetWorkspaceId) return [];
     return [{
       id: asset.id,
@@ -48,8 +56,7 @@ function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: A
 
 export async function migrateLegacyProjectAssetScopes(userId: number, businessId?: number): Promise<{ migrationId: number; migratedCount: number; rows: ScopeRow[] }> {
   const allProjects = await db.select().from(businessProjects).where(eq(businessProjects.userId, userId));
-  const workspaceIds = [...new Set(allProjects.map((project) => project.workspaceId).filter((id): id is number => id != null))];
-  const workspaces = workspaceIds.length === 0 ? [] : await db.select().from(businessWorkspaces).where(and(eq(businessWorkspaces.userId, userId), inArray(businessWorkspaces.id, workspaceIds)));
+  const workspaces = await db.select().from(businessWorkspaces).where(eq(businessWorkspaces.userId, userId));
   const projects = allProjects.filter((project) => businessId == null || effectiveProjectScope(project, workspaces).businessId === businessId);
   const projectIds = projects.map((project) => project.id);
   const assets = projectIds.length === 0 ? [] : await db.select().from(projectAssets).where(and(eq(projectAssets.userId, userId), inArray(projectAssets.projectId, projectIds)));

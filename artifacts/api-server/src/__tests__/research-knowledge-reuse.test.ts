@@ -32,6 +32,7 @@ import {
   usersTable,
   ashKnowledgeEntriesTable,
   ashResearchSessionsTable,
+  ashControlSettingsTable,
   type AshKnowledgeEntry,
 } from "@workspace/db";
 import { complete as _complete } from "../lib/openrouter";
@@ -224,6 +225,41 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     const result = await tool!.run!(testUserId, { query: "Market research for an unavailable evidence test" }) as { knowledgeAction?: string; error?: string };
     expect(result.knowledgeAction).toBe("failed");
     expect(result.error).toBeTruthy();
+  });
+
+
+  it("citation instructions do not dilute an otherwise exact research topic", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Niche digital planners for first-time online sellers should start narrow.",
+      tags: ["digital planners"],
+      confidenceScore: 90,
+    }).returning();
+    const objective = "Create a concise launch plan for selling niche digital planners to first-time online sellers. Use retained evidence and cite source labels or URLs.";
+    expect((await findReusableKnowledge({ userId: testUserId, researchType: "market", objective })).reusable?.id).toBe(entry.id);
+    expect((await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective }))?.id).toBe(entry.id);
+  });
+
+  it("advisor-mode research answers without mutating retained knowledge", async () => {
+    await db.insert(ashControlSettingsTable).values({ userId: testUserId, level: "advisor", approvalRequired: ["spend", "delete", "legal"] });
+    try {
+      queueFullResearchRun({
+        title: "AI captioning market",
+        summary: "CaptionAI is a credible captioning tool for short-form video creators.",
+        keyFindings: ["Accuracy is the primary buying criterion"],
+        tags: ["captioning"],
+        confidenceScore: 80,
+      });
+      const tool = getTool("research");
+      const result = await tool!.run!(testUserId, { query: "Best AI captioning tools" }) as { knowledgeAction?: string };
+      expect(result.knowledgeAction).toBe("skipped");
+      expect(await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.userId, testUserId))).toEqual([]);
+    } finally {
+      await db.delete(ashControlSettingsTable).where(eq(ashControlSettingsTable.userId, testUserId));
+    }
   });
 
   it("stale existing entry + successful new research: UPDATES the existing row instead of duplicating it", async () => {

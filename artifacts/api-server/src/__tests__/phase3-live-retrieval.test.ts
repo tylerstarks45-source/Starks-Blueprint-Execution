@@ -9,6 +9,7 @@ import { it, expect, afterAll } from "vitest";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { runResearchEngine } from "../lib/research-engine";
+import { runAshTurn } from "../lib/ash-agent";
 
 const RUN_LIVE = process.env["RUN_LIVE_RESEARCH_EVAL"] === "1";
 let userId: number | null = null;
@@ -36,4 +37,18 @@ it.runIf(RUN_LIVE)("evaluates real configured retrieval and preserves cited prov
   expect(result.summary.length).toBeGreaterThan(80);
   expect(result.sources.length).toBeGreaterThan(0);
   expect(result.contextNote).toContain("Sources:");
-}, 120_000);
+
+  const turn = await runAshTurn({
+    userId,
+    message: "Create a concise launch plan for selling niche digital planners to first-time online sellers. Use your retained evidence and cite its source labels or URLs.",
+    history: [],
+  });
+  const citationCandidates = result.sources.flatMap((source) => {
+    const url = source.urls?.[0] ?? "";
+    let host = "";
+    try { host = new URL(url).hostname.replace(/^www\./, ""); } catch { host = url; }
+    return [source.label, host].filter((value) => value.length > 5);
+  });
+  expect(citationCandidates.length).toBeGreaterThan(0);
+  expect(citationCandidates.some((candidate) => turn.content.toLowerCase().includes(candidate.toLowerCase()))).toBe(true);
+}, 180_000);

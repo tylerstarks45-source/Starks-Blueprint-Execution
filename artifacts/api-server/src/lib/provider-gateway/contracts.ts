@@ -30,6 +30,7 @@ export interface ProviderOperationContract {
     properties: Record<string, ContractField>;
     required: string[];
     requiredOneOf: string[][];
+    conditionalRequirements: Array<{ when: Record<string, unknown>; required?: string[]; positive?: string[] }>;
   };
   output: {
     type: "execution_result";
@@ -111,6 +112,10 @@ const CONNECTOR_INPUT_KEYS: Record<string, string[]> = {
   wordpress: ["categories", "content", "excerpt", "postId", "status", "tags", "title"],
   youtube: ["description", "privacyStatus", "tags", "title", "videoId", "videoUrl"],
   zapier: ["payload"],
+};
+
+const CONDITIONAL_REQUIREMENTS: Record<string, Array<{ when: Record<string, unknown>; required?: string[]; positive?: string[] }>> = {
+  "shopify:createProduct": [{ when: { status: "active" }, positive: ["price"] }],
 };
 
 const REQUIRED_ONE_OF: Record<string, string[][]> = {
@@ -255,7 +260,7 @@ function contractFor(meta: ConnectorMeta, action: string): ProviderOperationCont
     support,
     operationKind,
     authority: inferAuthority(meta.id, action, support, operationKind),
-    input: { additionalProperties: ["webhook", "zapier"].includes(meta.id) && action.toLowerCase().includes("trigger"), properties, required, requiredOneOf: REQUIRED_ONE_OF[`${meta.id}:${action}`] ?? [] },
+    input: { additionalProperties: ["webhook", "zapier"].includes(meta.id) && action.toLowerCase().includes("trigger"), properties, required, requiredOneOf: REQUIRED_ONE_OF[`${meta.id}:${action}`] ?? [], conditionalRequirements: CONDITIONAL_REQUIREMENTS[`${meta.id}:${action}`] ?? [] },
     output: { type: "execution_result", requiresDataOnSuccess: true, maxBytes: 100_000, secretsForbidden: true },
     costProfile: inferCost(meta.id, action, operationKind),
     rateLimit: rateFor(operationKind, meta.id),
@@ -331,6 +336,15 @@ export function validateOperationInput(contract: ProviderOperationContract, para
   for (const group of contract.input.requiredOneOf) {
     if (!group.some((key) => Object.hasOwn(params, key) && params[key] != null && params[key] !== "")) {
       errors.push(`one of ${group.join(" or ")} is required`);
+    }
+  }
+  for (const rule of contract.input.conditionalRequirements) {
+    if (!Object.entries(rule.when).every(([key, value]) => params[key] === value)) continue;
+    for (const key of rule.required ?? []) {
+      if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") errors.push(`${key} is required when ${JSON.stringify(rule.when)}`);
+    }
+    for (const key of rule.positive ?? []) {
+      if (typeof params[key] !== "number" || !Number.isFinite(params[key]) || params[key] <= 0) errors.push(`${key} must be a positive number when ${JSON.stringify(rule.when)}`);
     }
   }
   for (const [key, value] of Object.entries(params).filter(([, value]) => value !== undefined)) {

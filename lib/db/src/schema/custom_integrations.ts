@@ -1,4 +1,5 @@
 import { pgTable, serial, text, integer, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { usersTable } from "./users";
 import { businessesTable } from "./businesses";
 
@@ -54,7 +55,11 @@ export const customIntegrationsTable = pgTable("custom_integrations", {
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex("custom_integrations_user_key_idx").on(t.userId, t.key), index("custom_integrations_business_idx").on(t.businessId)]);
+}, (t) => [
+  uniqueIndex("custom_integrations_account_key_idx").on(t.userId, t.key).where(sql`${t.businessId} is null`),
+  uniqueIndex("custom_integrations_business_key_idx").on(t.userId, t.businessId, t.key).where(sql`${t.businessId} is not null`),
+  index("custom_integrations_business_idx").on(t.businessId),
+]);
 
 export const customIntegrationVersionsTable = pgTable("custom_integration_versions", {
   id: serial("id").primaryKey(),

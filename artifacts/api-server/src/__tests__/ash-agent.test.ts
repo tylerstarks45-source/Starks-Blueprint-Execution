@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import request from "supertest";
+import http from "node:http";
 import jwt from "jsonwebtoken";
 import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
@@ -178,6 +179,47 @@ describe("unified executive brain composition", () => {
     expect(res.text).toContain('"type":"done"');
     expect(res.text).toContain('A concise streamed answer.');
   });
+
+  it("aborts an in-flight model call when the streaming client disconnects", async () => {
+    let markStarted: (value: boolean) => void = () => undefined;
+    let markAborted: (value: boolean) => void = () => undefined;
+    const providerStarted = new Promise<boolean>((resolve) => { markStarted = resolve; });
+    const providerAborted = new Promise<boolean>((resolve) => { markAborted = resolve; });
+    fetchSpy.mockImplementationOnce(async (_url, init) => await new Promise<Response>((_resolve, reject) => {
+      markStarted(true);
+      const signal = (init as RequestInit).signal;
+      const abort = () => {
+        markAborted(true);
+        reject(new DOMException("The operation was aborted", "AbortError"));
+      };
+      if (signal?.aborted) abort();
+      else signal?.addEventListener("abort", abort);
+    }));
+
+    const server = app.listen(0);
+    try {
+      await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+      const port = (server.address() as { port: number }).port;
+      const client = http.request({
+        hostname: "127.0.0.1", port, path: "/api/ash/agent/stream", method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      }, (res) => res.resume());
+      client.end(JSON.stringify({ message: "hey there" }));
+      expect(await Promise.race([
+        providerStarted,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1500)),
+      ])).toBe(true);
+      client.destroy();
+      const aborted = await Promise.race([
+        providerAborted,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1500)),
+      ]);
+      expect(aborted).toBe(true);
+    } finally {
+      server.close();
+    }
+  });
+
 
 });
 

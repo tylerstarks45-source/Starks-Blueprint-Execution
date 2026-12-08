@@ -14,7 +14,7 @@ import { logger } from "../logger";
 const NEW_PROJECT_KEYWORDS = [
   "new business", "new project", "new system", "start over", "different business",
   "another business", "start a new", "build a new", "from scratch",
-  "switch to", "switching to", "change topic", "different idea", "new idea",
+  "change topic", "different idea", "new idea",
 ];
 
 /**
@@ -50,7 +50,8 @@ export async function resolveActiveProject(params: {
 
   const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => message.toLowerCase().includes(kw));
 
-  if (mostRecentActive && !wantsNewProject) {
+  const sameActiveObjective = mostRecentActive?.objective === message.slice(0, 500);
+  if (mostRecentActive && (!wantsNewProject || sameActiveObjective)) {
     return { project: mostRecentActive, isNew: false };
   }
 

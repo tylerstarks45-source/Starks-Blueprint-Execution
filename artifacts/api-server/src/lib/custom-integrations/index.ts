@@ -379,8 +379,9 @@ export async function customIntegrationScopeError(userId: number, businessId: nu
   return undefined;
 }
 
-async function integrationCredentialSnapshot(userId: number, integ: CustomIntegration) {
-  const scope = (await connectorScope(userId, null))!;
+async function integrationCredentialSnapshot(userId: number, integ: CustomIntegration, businessId: number | null = null) {
+  const scope = await businessConnectorScope(userId, integ.businessId ?? businessId);
+  if (!scope) return null;
   const creds = integ.auth.type === "none" ? {} : await loadConnectorCredentials(scope, [integ.auth.credentialKey!]);
   return { scope, creds };
 }
@@ -414,7 +415,8 @@ export async function runIntegrationAction(
     return { actionAttempted: false, error: "The installed integration package changed after versioning and cannot run." };
   }
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
-  const snapshot = await integrationCredentialSnapshot(userId, integ);
+  const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
+  if (!snapshot) return { actionAttempted: false, error: "The business scope is unavailable." };
   if (expectedFingerprint !== undefined) {
     const currentFingerprint = fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
     if (currentFingerprint !== expectedFingerprint) {
@@ -430,11 +432,11 @@ export async function runIntegrationAction(
 
 
 /** Stable binding for an approval to the integration revision and effective credential state. */
-export async function integrationExecutionFingerprint(userId: number, key: string): Promise<string | null> {
+export async function integrationExecutionFingerprint(userId: number, key: string, businessId: number | null = null): Promise<string | null> {
   const integ = await getIntegration(userId, slugifyKey(key));
   if (!integ) return null;
-  const snapshot = await integrationCredentialSnapshot(userId, integ);
-  return fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
+  const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
+  return snapshot ? fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds) : null;
 }
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */

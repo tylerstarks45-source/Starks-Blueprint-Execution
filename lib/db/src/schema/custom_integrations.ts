@@ -54,7 +54,7 @@ export const customIntegrationsTable = pgTable("custom_integrations", {
   revokedAt: timestamp("revoked_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex("custom_integrations_user_key_idx").on(t.userId, t.key)]);
+}, (t) => [uniqueIndex("custom_integrations_user_key_idx").on(t.userId, t.key), index("custom_integrations_business_idx").on(t.businessId)]);
 
 export const customIntegrationVersionsTable = pgTable("custom_integration_versions", {
   id: serial("id").primaryKey(),

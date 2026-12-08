@@ -90,8 +90,9 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     title = `${spec.name === "forget_memory" ? "Forget" : "Correct"} memory #${id}: ${topic}`;
   }
   signal?.throwIfAborted();
+  const integrationBusinessId = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : control.businessId ?? null;
   const integrationFingerprint = spec.name === "run_integration_action"
-    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""))
+    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""), integrationBusinessId)
     : null;
   if (spec.name === "run_integration_action" && !integrationFingerprint) {
     return { allowed: false, result: { error: "The custom integration is unavailable. Define it again before approving this action." }, step: { tool: spec.name, ok: false } };

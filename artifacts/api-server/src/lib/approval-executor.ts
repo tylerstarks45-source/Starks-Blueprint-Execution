@@ -74,7 +74,7 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
     if (typeof expectedIntegrationFingerprint !== "string") {
       return { executed: false, reversible: false, detail: "This integration approval predates revision binding. Request a new approval." };
     }
-    const currentIntegrationFingerprint = await integrationExecutionFingerprint(approval.userId, String(checked.args["integration"] ?? ""));
+    const currentIntegrationFingerprint = await integrationExecutionFingerprint(approval.userId, String(checked.args["integration"] ?? ""), approval.businessId ?? null);
     if (currentIntegrationFingerprint !== expectedIntegrationFingerprint) {
       return { executed: false, reversible: false, detail: "The integration or its credential changed after approval. Request a new approval." };
     }

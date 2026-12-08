@@ -195,15 +195,18 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
     res.status(404).json({ error: "Workspace not found" });
     return;
   }
-  if (parsed.data.businessId != null && parsed.data.businessId !== project.businessId) {
+  const projectWorkspace = project.workspaceId == null ? null : await getOwnedWorkspace(userId, project.workspaceId);
+  const effectiveBusinessId = project.businessId ?? projectWorkspace?.businessId ?? null;
+  const effectiveWorkspaceId = project.workspaceId ?? null;
+  if (parsed.data.businessId != null && parsed.data.businessId !== effectiveBusinessId) {
     res.status(409).json({ error: "Asset business must match the project business scope" });
     return;
   }
-  if (parsed.data.workspaceId != null && parsed.data.workspaceId !== project.workspaceId) {
+  if (parsed.data.workspaceId != null && parsed.data.workspaceId !== effectiveWorkspaceId) {
     res.status(409).json({ error: "Asset workspace must match the project workspace scope" });
     return;
   }
-  const asset = await registerAsset({ userId, ...parsed.data, businessId: project.businessId ?? undefined, workspaceId: project.workspaceId ?? undefined });
+  const asset = await registerAsset({ userId, ...parsed.data, businessId: effectiveBusinessId ?? undefined, workspaceId: effectiveWorkspaceId ?? undefined });
   await appendActivity(userId, "asset_added",
     { assetName: asset.assetName, assetId: asset.id, assetType: asset.assetType },
     { projectId: asset.projectId, assetId: asset.id, businessId: asset.businessId ?? undefined, actor: "user" });

@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../app";
-import { db, usersTable, clientWorkspacesTable, projectAssets, businessProjects } from "@workspace/db";
+import { db, usersTable, clientWorkspacesTable, projectAssets, businessProjects, assetVersions } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 
 let ownerId: number;
@@ -70,6 +70,10 @@ describe("Phase 6 workspace aggregation", () => {
     const assetA = assetAResponse.body.asset;
     expect(assetA).toMatchObject({ projectId: projectA.id, businessId: businessA, workspaceId: workspaceA.id, currentVersion: "1.0.0" });
     const assetA2 = (await request(app).post("/api/workspace/assets").set(as(ownerId)).send({ projectId: projectA.id, assetName: "Alpha database", assetType: "database" })).body.asset;
+    expect((await request(app).post(`/api/workspace/assets/${assetA2.id}/rollback`).set(as(ownerId)).send({ version: "1.0.0" })).status).toBe(200);
+    await db.insert(assetVersions).values({
+      assetId: assetA2.id, userId: ownerId, version: "1.0.0", changeType: "legacy_import", changeSummary: "Legacy unsnapshotted history", snapshotData: {}, createdAt: new Date(Date.now() - 60_000),
+    });
     expect((await request(app).post(`/api/workspace/assets/${assetA2.id}/rollback`).set(as(ownerId)).send({ version: "1.0.0" })).status).toBe(200);
     const assetB = (await request(app).post("/api/workspace/assets").set(as(ownerId)).send({ projectId: projectB.id, assetName: "Beta automation", assetType: "automation" })).body.asset;
     expect(assetB.businessId).toBe(businessB);

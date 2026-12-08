@@ -116,10 +116,13 @@ export async function rollbackAsset(assetId: number, userId: number, version: st
     // Version labels can repeat when owner metadata or deployment state changes
     // without a content-version bump. A rollback to a label means the first
     // restorable state carried by that label, not a newer same-labelled edit.
-    const target = matches[matches.length - 1];
-    if (!target) return { error: "Version not found" };
+    const target = [...matches].reverse().find((row) => {
+      const snapshot = (row.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
+      return snapshot?.id === assetId;
+    });
+    if (!target) return { error: matches.length === 0 ? "Version not found" : "That version predates restorable snapshots" };
     const after = (target.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
-    if (!after || after.id !== assetId) return { error: "That version predates restorable snapshots" };
+    if (!after) return { error: "That version predates restorable snapshots" };
     const mutable = {
       assetStatus: after.assetStatus,
       currentVersion: after.currentVersion,

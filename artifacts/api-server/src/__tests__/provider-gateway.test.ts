@@ -140,6 +140,13 @@ describe("provider contract directory", () => {
       .operations.find((operation: { action: string }) => operation.action === "createCheckout");
     expect(stripeCheckout.costProfile).toMatchObject({ model: "financial_transaction", amountKnownBeforeExecution: false });
   });
+  it("does not queue connection tests for another tenant's system", async () => {
+    const [foreignSystem] = await db.insert(systemInstancesTable).values({ userId: otherUserId, name: "Foreign connection test target" }).returning();
+    const res = await request(app).post("/api/connectors/twitter/test").set(auth(userId)).send({ systemInstanceId: foreignSystem!.id, async: true });
+    expect(res.status).toBe(404);
+    expect(res.body.queued).toBeUndefined();
+  });
+
   it("marks paused business operations as non-executable", async () => {
     await db.insert(userCredentialsTable).values({ userId, credentialKey: "SLACK_WEBHOOK_URL", encryptedValue: encrypt("https://hooks.slack.com/services/fixture"), status: "connected" });
     const [business] = await db.insert(businessesTable).values({ ownerId: userId, name: "Paused provider scope", businessType: "ecommerce", status: "paused" }).returning({ id: businessesTable.id });
@@ -222,6 +229,10 @@ describe("provider contract directory", () => {
     });
     const affected = await request(app).get("/api/capabilities/provider-directory").set(auth(userId)).query({ systemInstanceId: system!.id });
     expect(readinessFor(affected.body)).toMatchObject({ healthState: "unavailable", readiness: "degraded" });
+
+    await db.insert(userCredentialsTable).values({ userId, credentialKey: "TWITTER_BEARER_TOKEN", encryptedValue: encrypt("account-level-token"), status: "connected" });
+    const accountWithSharedCredential = await request(app).get("/api/capabilities/provider-directory").set(auth(userId));
+    expect(readinessFor(accountWithSharedCredential.body)).toMatchObject({ credentialState: "configured", healthState: "unknown" });
   });
 });
 

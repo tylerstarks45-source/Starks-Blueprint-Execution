@@ -737,6 +737,8 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
 
   try {
     const { message, history, mode, page, surface } = parsed.data;
+    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" });
+    controller.signal.throwIfAborted();
     const result = await runAshTurn({
       userId,
       message,
@@ -744,7 +746,7 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
       mode,
       signal: controller.signal,
       onBrain: (brain) => send({ type: "brain", brain }),
-      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" }),
+      systemPrompt,
       ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
     });
     if (controller.signal.aborted) return;

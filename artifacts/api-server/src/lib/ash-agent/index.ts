@@ -435,6 +435,7 @@ export async function runAshTurn(opts: {
   const { mode } = resolveAgentMode(opts.mode, caller?.membershipTier, isFounderAdmin(caller?.role));
   let brain: AgentResult["brain"];
   let brainContextNote = "";
+  opts.signal?.throwIfAborted();
   if (requestNeedsExecutiveBrain(opts.message, opts.history)) {
     const brainMessage = FOLLOW_UP.test(opts.message.trim())
       ? [...opts.history].reverse().find((item) => item.role === "user" && EXECUTIVE_INTENT.test(item.content))?.content ?? opts.message

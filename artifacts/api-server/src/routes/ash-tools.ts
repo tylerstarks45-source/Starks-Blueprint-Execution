@@ -1,7 +1,7 @@
 import { runAshTurn } from "../lib/ash-agent";
 import { recordUserMessage } from "../lib/ash-agent/persona";
 import { buildAshSystemPrompt } from "../lib/ash-agent/context";
-import { appendAshConversation, loadAshConversation } from "../lib/ash-agent/conversation";
+import { appendAshConversation, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
 import { ASH_TOOLS, getTool } from "../lib/ash-agent/tools";
 
 // The global dock can only run navigation; workspace actions need the Builder.
@@ -674,6 +674,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       return;
     }
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
+    if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
     const result = await runAshTurn({
       userId,
       message,
@@ -755,6 +756,7 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
       return;
     }
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
+    if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
     if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length });
     const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" });
     controller.signal.throwIfAborted();
@@ -791,6 +793,7 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     res.end();
   } catch (err) {
     if (controller.signal.aborted) return;
+    if (parsed.success && parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
     if (err instanceof DailyAiLimitError) send({ type: "error", status: 429, message: err.message, code: "daily_ai_limit" });
     else if (err instanceof OutOfCreditsError) send({ type: "error", status: 402, message: "Out of credits" });
     else {

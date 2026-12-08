@@ -48,6 +48,13 @@ export async function loadAshConversation(userId: number, sessionId: number):
   return { session, messages: messagesFromState(parseState(session.stateJson)) };
 }
 
+
+export async function setAshConversationPhase(userId: number, sessionId: number, phase: "active" | "idle" | "error"): Promise<void> {
+  await db.update(chatSessionsTable)
+    .set({ phase })
+    .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)));
+}
+
 export async function appendAshConversation(opts: {
   userId: number;
   sessionId: number;

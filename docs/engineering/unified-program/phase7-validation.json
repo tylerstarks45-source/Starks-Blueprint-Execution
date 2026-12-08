@@ -1,0 +1,81 @@
+{
+  "phase": 7,
+  "task_id": "FACTORY",
+  "validated_revision": "11d495ffa1bffa880c01c4a33a9502ee4906ab11",
+  "result": "PASS - scoped software factory backend only",
+  "acceptance_evidence": {
+    "five_representative_products": "The integration regression creates, builds, tests and deploys all five required representative products. The website is exercised through its loopback server; the authenticated database application is smoke-tested through signup, login and authorized notes; the paid API is smoke-tested through inactive-entitlement 402 behavior, idempotent sandbox activation and metered paid usage; the representative native shell is exercised through its JSON-lines IPC process tests; and the browser extension is exercised through least-privilege Manifest V3/service-worker tests plus sandbox manifest validation.",
+    "source_test_and_artifact_preservation": "Every build stores immutable versioned source and test rows with per-file SHA-256 values, a source manifest and a digested test report. The website regression creates revision 1.0.1 while preserving the complete 1.0.0 and 1.0.1 source/test generations.",
+    "deployment_gating_and_isolation": "Skipping the generated test run returns 409 before deployment; direct source tampering after a passing report changes the source digest and also returns 409; unsupported product/adapter combinations return 422; cross-tenant build reads and creation against another user's project return 404. Factory routes require active authenticated users. Child processes run only loopback/local targets with a minimal environment.",
+    "maintenance_and_rollback_receipts": "The website deployment is health-checked, restarted, revised to 1.0.1, redeployed and rolled back to the tested immutable 1.0.0 generation. The rolled-back loopback target renders the original objective rather than the revised objective. Deployment, rollback and maintenance receipts are retained as digested artifacts and lifecycle events.",
+    "workspace_and_asset_integration": "Factory builds register UWPS project assets and UBAF canonical assets in the effective project/business/workspace scope. The regression verifies the linked project asset scope and deployed metadata, append-only create/update/deploy asset versions including rollback history, and canonical website asset linkage/versioning.",
+    "domain_cost_authorization": "Domain purchase requests without costAuthorization fail validation; authorizations for a different domain or registration period return 409 before provider configuration or execution. Deterministic Namecheap XML coverage verifies a two-year quote including registrar additional cost: a cap one cent below the verified total returns 409 with zero domains.create calls, while the exact authorized cap permits the mocked create response. Multi-year premium purchases are blocked as unverifiable. The existing domains UI now requires an explicit maximum total USD authorization."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 85 files passed, 2 skipped; 500 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase7-factory.test.ts",
+      "result": "PASS - focused five-product lifecycle, deployment, rollback, maintenance, workspace linkage, immutability and domain-cost regression"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_p7fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0024 and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 25 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 578 tables and 9,043 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 53",
+      "result": "PASS - 2/2 checks green at the validated code revision; latest Devin Review reported no findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses the local PostgreSQL service, deterministic provider XML/model mocks and isolated test data; it is not production or live-provider verification.",
+    "The paid API uses sandbox billing receipts inside the generated product; it does not charge a live payment provider.",
+    "The representative native project is a Node.js process/IPC shell rather than a compiled OS-native binary, and the browser extension deployment is sandbox manifest validation rather than installation into a real browser profile.",
+    "local_process deployments are loopback-only child processes whose active process registry is in-memory; production hosting, durable process supervision and stronger container isolation remain later phases.",
+    "This phase implements backend lifecycle APIs and a small compatibility update to the existing domains purchase UI; the full user-facing factory interface and Replit production integration remain later phases."
+  ],
+  "external_blockers": []
+}

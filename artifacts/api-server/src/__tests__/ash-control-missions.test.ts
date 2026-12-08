@@ -20,7 +20,7 @@ import app from "../app";
 import { db, usersTable, businessesTable, ashMissionsTable, ashSpendEventsTable, pendingApprovalsTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { decide } from "../lib/ash-control/policy";
-import { runAshTurn } from "../lib/ash-agent";
+import { runAshAgent, runAshTurn } from "../lib/ash-agent";
 import { claimDueMissions, runMissionOnce } from "../lib/ash-missions/runner";
 
 const mockComplete = queued;
@@ -127,6 +127,34 @@ describe("ASH tool gating", () => {
     expect(ok.status).toBe(200);
     expect(ok.body.executedAt).not.toBeNull();
     expect((await ownerBusinesses()).some((b) => b.name === "Queued Biz")).toBe(true);
+  });
+
+
+  it("queues mission research when the mission business requires build approval", async () => {
+    await setLevel("copilot");
+    expect((await request(app).put(`/api/ash-control/businesses/${bizId}`).set(as(ownerId)).send({ level: "advisor" })).status).toBe(200);
+    try {
+      const [mission] = await db.insert(ashMissionsTable).values({
+        userId: ownerId,
+        businessId: bizId,
+        goal: "Research Control Co's market",
+        status: "running",
+        steps: [{ title: "Research", status: "pending" }],
+      }).returning({ id: ashMissionsTable.id });
+      mockComplete
+        .mockResolvedValueOnce(toolCall("research", { query: "Control Co market research" }))
+        .mockResolvedValueOnce(reply("Waiting for approval."));
+      const report = await runAshAgent({
+        userId: ownerId,
+        systemPrompt: "Test mission agent",
+        messages: [{ role: "user", content: "Research the market" }],
+        control: { interactive: false, missionId: mission!.id, stepIndex: 0, businessId: bizId },
+      });
+      const step = report.steps.find((item) => item.tool === "research");
+      expect(step?.approvalId).toBeTypeOf("number");
+    } finally {
+      await request(app).delete(`/api/ash-control/businesses/${bizId}`).set(as(ownerId));
+    }
   });
 
   it("lets co-pilot build directly in chat", async () => {

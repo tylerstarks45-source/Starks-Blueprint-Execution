@@ -63,7 +63,8 @@ function describeCall(tool: string, args: Record<string, unknown>): string {
 async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string):
   Promise<{ allowed: true } | { allowed: false; result: unknown; step: AgentStep }> {
   const kind = spec.name === "run_integration_action" ? await integrationActionKind(userId, args)
-    : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
+    : spec.name === "launch" ? launchActionKind(args)
+    : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
   if (control.missionId != null) {
     const [mission] = await db.select({ status: ashMissionsTable.status }).from(ashMissionsTable).where(eq(ashMissionsTable.id, control.missionId));
     if (!mission || !["planning", "running"].includes(mission.status)) {

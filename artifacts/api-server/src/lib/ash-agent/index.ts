@@ -341,7 +341,8 @@ export async function runAshAgent(opts: {
           }
         }
         const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
-          : spec.name === "launch" ? launchActionKind(args) : toolActionKind(spec.name);
+          : spec.name === "launch" ? launchActionKind(args)
+          : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
         if (control.missionId != null && control.stepIndex != null && kind !== "read") {
           const replay = await replayMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args);
           if (replay) {

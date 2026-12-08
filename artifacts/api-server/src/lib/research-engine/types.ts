@@ -18,6 +18,8 @@ export interface ResearchRequest {
   businessId?: number | null;
   /** With forceFresh and no businessId: replace the previous entry carrying this tag instead of inserting a new one. */
   knowledgeTag?: string;
+  /** False for read-only research answers under owner settings that do not authorize memory changes. */
+  persistKnowledge?: boolean;
 }
 
 export interface ResearchPlanStep {

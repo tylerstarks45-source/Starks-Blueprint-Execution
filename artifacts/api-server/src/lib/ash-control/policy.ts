@@ -14,7 +14,7 @@ export type ToolActionKind = AshActionKind | "read";
 // "build" so a new tool is never silently ungated.
 const TOOL_KINDS: Record<string, ToolActionKind> = {
   list_businesses: "read", get_business_context: "read", get_portfolio_summary: "read",
-  get_empire_overview: "read", list_business_types: "read", research: "build",
+  get_empire_overview: "read", list_business_types: "read", research: "read",
   get_learned_patterns: "read", consult_specialist: "read", navigate: "read",
   get_ash_control: "read", list_missions: "read", start_mission: "read", plan_income_mission: "read", request_owner_action: "read", list_capabilities: "read", request_capability: "read", list_integrations: "read", get_venture: "read", list_launch_options: "read", launch: "publish", review_strategy: "read",
   // Private memory: only this user's own notes, no outside effect. Deleting one follows the owner's delete rules.

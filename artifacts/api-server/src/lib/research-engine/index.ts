@@ -133,15 +133,17 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       ...(isBusinessUpdate ? [BUSINESS_UPDATE_TAG] : []),
       ...(request.knowledgeTag ? [request.knowledgeTag] : []),
     ];
-    const { entry: knowledgeEntry, action } = await saveOrUpdateKnowledgeMemory({
-      userId: request.userId,
-      sourceProjectId: request.projectId,
-      researchType: request.researchType,
-      summary: extraTags.length ? { ...summary, tags: [...new Set([...summary.tags, ...extraTags])] } : summary,
-      sources,
-      existingEntryId: existingEntry?.id ?? null,
-      businessId: request.businessId ?? null,
-    });
+    const { entry: knowledgeEntry, action } = request.persistKnowledge === false
+      ? { entry: null, action: "skipped" as const }
+      : await saveOrUpdateKnowledgeMemory({
+          userId: request.userId,
+          sourceProjectId: request.projectId,
+          researchType: request.researchType,
+          summary: extraTags.length ? { ...summary, tags: [...new Set([...summary.tags, ...extraTags])] } : summary,
+          sources,
+          existingEntryId: existingEntry?.id ?? null,
+          businessId: request.businessId ?? null,
+        });
 
     await db.update(ashResearchSessionsTable).set({
       status: "completed",
@@ -152,7 +154,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       completedAt: new Date(),
     }).where(eq(ashResearchSessionsTable.id, session.id));
 
-    const actionLabel = action === "updated" ? "updated existing knowledge with newer research" : action === "created" ? "new knowledge saved" : "not saved — low confidence";
+    const actionLabel = action === "updated" ? "updated existing knowledge with newer research" : action === "created" ? "new knowledge saved" : request.persistKnowledge === false ? "not saved — memory changes need owner-authorized autonomy" : "not saved — low confidence";
     return {
       sessionId: session.id,
       reusedExistingKnowledge: false,

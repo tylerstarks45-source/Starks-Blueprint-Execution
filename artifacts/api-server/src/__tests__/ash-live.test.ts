@@ -239,7 +239,7 @@ describe("ASH memory tools", () => {
     expect(await run("forget_memory", ownerId, { memoryId: saved.id })).toEqual({ forgotten: true });
     expect(toolActionKind("forget_memory")).toBe("delete");
     expect(toolActionKind("remember")).toBe("build");
-    expect(toolActionKind("research")).toBe("build");
+    expect(toolActionKind("research")).toBe("read");
   });
 
   it("allows only one concurrent correction to claim the same normalized topic", async () => {

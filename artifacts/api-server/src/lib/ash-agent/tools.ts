@@ -411,7 +411,16 @@ const SPECS: ToolSpec[] = [
     kind: "server",
     run: async (userId, a) => {
       const query = String(a["query"] ?? "").slice(0, 2000);
-      const r = await runResearchEngine({ userId, projectId: null, researchType: detectResearchIntent(query) ?? "business", objective: query });
+      const control = await getEffectiveControl(userId, null);
+      const memoryWriteApproved = a["__ownerApproved"] === true;
+      const persistKnowledge = memoryWriteApproved || (control.level !== "advisor" && !control.approvalRequired.includes("build"));
+      const r = await runResearchEngine({
+        userId,
+        projectId: null,
+        researchType: detectResearchIntent(query) ?? "business",
+        objective: query,
+        persistKnowledge,
+      });
       return {
         summary: r.summary,
         keyFindings: r.keyFindings,

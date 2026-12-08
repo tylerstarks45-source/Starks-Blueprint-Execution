@@ -419,6 +419,7 @@ const SPECS: ToolSpec[] = [
         confidenceScore: r.confidenceScore,
         reusedExistingKnowledge: r.reusedExistingKnowledge,
         knowledgeAction: r.knowledgeAction,
+        ...(r.knowledgeAction === "failed" ? { error: r.summary } : {}),
         researchedAt: new Date().toISOString(),
       };
     },

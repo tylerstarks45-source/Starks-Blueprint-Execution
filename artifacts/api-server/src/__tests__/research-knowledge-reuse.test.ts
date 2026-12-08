@@ -36,6 +36,8 @@ import {
 } from "@workspace/db";
 import { complete as _complete } from "../lib/openrouter";
 import { runResearchEngine, findReusableKnowledge, findExistingEntryForTopic } from "../lib/research-engine";
+import { getRelevantKnowledge } from "../lib/memory-engine/knowledge-memory";
+import { getTool } from "../lib/ash-agent/tools";
 
 const mockComplete = vi.mocked(_complete);
 
@@ -171,6 +173,57 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       .from(ashResearchSessionsTable)
       .where(eq(ashResearchSessionsTable.id, result.sessionId));
     expect(session.reusedExistingKnowledge).toBe(1);
+  });
+
+
+  it("reading knowledge updates lastAccessedAt without making stale research freshly updated", async () => {
+    const oldDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "trend_research",
+      title: "Digital planner trends",
+      content: "Old digital planner trend evidence.",
+      tags: ["digital planner"],
+      confidenceScore: 90,
+      updatedAt: oldDate,
+      lastAccessedAt: oldDate,
+    }).returning();
+
+    const rows = await getRelevantKnowledge({ userId: testUserId, message: "digital planner trends", limit: 1 });
+    expect(rows.some((row) => row.id === entry.id)).toBe(true);
+    const [after] = await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.id, entry.id));
+    expect(after.lastAccessedAt!.getTime()).toBeGreaterThan(oldDate.getTime());
+    expect(after.updatedAt.getTime()).toBe(oldDate.getTime());
+  });
+
+  it("different markets are neither reused nor overwritten by fuzzy research matching", async () => {
+    const [plannerEntry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Digital planner market research",
+      content: "Digital planners for productivity buyers.",
+      tags: ["digital planner", "productivity"],
+      confidenceScore: 90,
+    }).returning();
+
+    const objective = "Market research for selling handmade pet supplements";
+    const reuse = await findReusableKnowledge({ userId: testUserId, researchType: "market", objective });
+    const updateMatch = await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective });
+    expect(reuse.reusable).toBeNull();
+    expect(updateMatch).toBeNull();
+    expect(updateMatch?.id).not.toBe(plannerEntry.id);
+  });
+
+  it("research tool exposes failed evidence retrieval as an error to mission accounting", async () => {
+    mockComplete
+      .mockResolvedValueOnce(fakeCompletion(JSON.stringify({ steps: [{ query: "no evidence query", purpose: "primary" }] })))
+      .mockResolvedValueOnce(fakeCompletion(""));
+    const tool = getTool("research");
+    const result = await tool!.run!(testUserId, { query: "Market research for an unavailable evidence test" }) as { knowledgeAction?: string; error?: string };
+    expect(result.knowledgeAction).toBe("failed");
+    expect(result.error).toBeTruthy();
   });
 
   it("stale existing entry + successful new research: UPDATES the existing row instead of duplicating it", async () => {

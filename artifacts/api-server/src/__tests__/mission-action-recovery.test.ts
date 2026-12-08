@@ -48,6 +48,18 @@ it("lets ASH correct an invalid checkout without asking the owner to reconcile a
   expect(mission?.steps[0]?.actions?.some(action => action.status === "started")).toBe(false);
 });
 
+
+it("treats evidenceless research as a safe failure instead of uncertain reconciliation", async () => {
+  const [mission] = await db.insert(ashMissionsTable).values({
+    userId, goal: "Research a new niche", status: "running", steps: [{ title: "Research", status: "pending" }],
+  }).returning();
+  const result = await runMissionAction(userId, mission!.id, 0, "research", { query: "No evidence niche" }, async () => ({ error: "No web evidence was retrieved." }));
+  expect(result).toMatchObject({ error: "No web evidence was retrieved." });
+  expect(result).not.toMatchObject({ reconciliationRequired: true });
+  const [saved] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission!.id));
+  expect(saved?.steps[0]?.actions?.some((action) => action.status === "started")).toBe(false);
+});
+
 it("persists an uncertain network result across worker recovery and requires the owner's reconciliation", async () => {
   const provider = vi.fn().mockRejectedValue(new Error("connection lost after commit"));
   const result = await runMissionAction(userId, id, 0, "launch", { title: "Another offer" }, provider);

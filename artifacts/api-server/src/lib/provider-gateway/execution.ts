@@ -24,7 +24,9 @@ export interface ContractGateResult {
 const windows = new Map<string, { resetAt: number; used: number }>();
 
 function rateKey(scope: ConnectorScope, contract: ProviderOperationContract): string {
-  return [scope.userId, scope.businessId ?? 0, scope.workspaceId ?? 0, contract.operationId].join(":");
+  // Scope evidence remains business/workspace-specific, but the guardrail is per owner:
+  // creating another workspace or business must not multiply the owner's provider-call budget.
+  return [scope.userId, contract.operationId].join(":");
 }
 
 export function resetProviderGatewayRateLimits(): void {

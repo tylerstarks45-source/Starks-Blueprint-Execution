@@ -115,7 +115,7 @@ describe("Phase 6 workspace aggregation", () => {
     expect(scopedStreams.body).toContainEqual(expect.objectContaining({ id: streamA.id, businessId: businessA }));
     expect(scopedStreams.body).not.toContainEqual(expect.objectContaining({ id: streamB.id }));
     expect((await request(app).patch(`/api/empire/streams/${streamA.id}`).set(as(ownerId)).send({ businessId: businessB })).status).toBe(409);
-    expect((await request(app).patch(`/api/empire/streams/${streamA.id}`).set(as(ownerId)).send({ status: "inactive", estimatedMonthlyRevenue: 800 })).body).toMatchObject({ id: streamA.id, status: "inactive", estimatedMonthlyRevenue: 800 });
+    expect((await request(app).patch(`/api/empire/streams/${streamA.id}`).set(as(ownerId)).send({ businessId: businessA, status: "inactive", estimatedMonthlyRevenue: 800 })).body).toMatchObject({ id: streamA.id, status: "inactive", estimatedMonthlyRevenue: 800 });
     expect((await request(app).patch(`/api/empire/streams/${streamA.id}`).set(as(ownerId)).send({ status: "active" })).body).toMatchObject({ id: streamA.id, status: "active" });
     const expense = await request(app).post(`/api/empire/businesses/${businessA}/expenses`).set(as(ownerId)).send({ amountCents: 1299, category: "software", description: "Alpha analytics", streamId: streamA.id });
     expect(expense.status).toBe(201);

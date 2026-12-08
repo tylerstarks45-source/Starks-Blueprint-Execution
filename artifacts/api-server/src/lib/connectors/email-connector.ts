@@ -8,6 +8,7 @@ export class EmailConnector extends BaseConnector {
   readonly authType = "api_key" as const;
   readonly requiredCredentials = [];
   readonly actions = ["sendEmail", "sendWelcome", "sendTemplate"];
+  readonly actionSupport = { sendTemplate: "unsupported" as const };
 
   async testConnection(): Promise<TestResult> {
     const start = Date.now();

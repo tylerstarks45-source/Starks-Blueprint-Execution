@@ -45,7 +45,7 @@ afterAll(async () => {
 
 describe("webhook connector authority", () => {
   it("queues approval instead of bypassing ASH Control with the user's connector credential", async () => {
-    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { message: "fixture completed" } });
     try {
       const res = await request(app).post(`/api/webhooks/${token}`).send({ fixture: true });
       expect(res.status).toBe(202);
@@ -81,7 +81,7 @@ describe("webhook connector authority", () => {
       actionConfig: { connectorId: "slack", action: "postMessage", params: { text: "copilot webhook test" } },
     }).returning({ id: webhookEndpointsTable.id });
 
-    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { message: "fixture completed" } });
     try {
       const auth = { Authorization: `Bearer ${jwt.sign({ sub: copilot!.id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
       const res = await request(app).post(`/api/system-instances/${system!.id}/webhooks/${endpoint!.id}/test`).set(auth).send({});

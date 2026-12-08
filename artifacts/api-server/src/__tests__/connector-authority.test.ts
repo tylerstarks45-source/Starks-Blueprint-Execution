@@ -48,7 +48,7 @@ describe("connector action authority", () => {
     expect(approval!.payload).toMatchObject({ action: "run_connector_action", connectorId: "slack", connectorAction: "postMessage", params: { text: "hi" } });
     expect(typeof (approval!.payload as Record<string, unknown>)["credentialFingerprint"]).toBe("string");
 
-    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    const execute = vi.spyOn(SlackConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { message: "fixture completed" } });
     try {
       const approve = () => request(app).post(`/api/approvals/${approval!.id}/approve`).set(auth());
       await db.update(userCredentialsTable).set({ status: "disconnected" }).where(eq(userCredentialsTable.id, credential!.id));
@@ -99,7 +99,7 @@ describe("connector action authority", () => {
     const [credential] = await db.insert(userCredentialsTable).values({
       userId, credentialKey: "STRIPE_SECRET_KEY", encryptedValue: encrypt("original-stripe-key"), status: "connected",
     }).returning({ id: userCredentialsTable.id });
-    const execute = vi.spyOn(StripeConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    const execute = vi.spyOn(StripeConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { message: "fixture completed" } });
     try {
       const pending = await request(app).post("/api/ash/connector-action").set(auth())
         .send({ connectorId: "stripe", action: "createCheckout", params: { productName: "Bound", amountCents: 500 } });

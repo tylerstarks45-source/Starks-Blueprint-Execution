@@ -6,6 +6,8 @@ import type { ExecResult } from "./connectors/base";
 import { getConnector } from "./connectors/registry";
 import { decrypt } from "./crypto";
 import { createHmac } from "node:crypto";
+import { executeContractOperation, rejectBeforeProviderCall, validateContractInput } from "./provider-gateway/execution";
+import { getProviderOperationContract } from "./provider-gateway/contracts";
 
 export type ConnectorScope = {
   userId: number;
@@ -64,9 +66,12 @@ export async function businessConnectorScope(userId: number, businessId: number 
   return { ...scope, businessId, workspaceId, businessActive: business.status === "active" && scope.businessActive };
 }
 
-export function decideConnectorAction(scope: ConnectorScope, interactive = true): Promise<Decision> {
-  if (!scope.businessActive) return Promise.resolve({ decision: "block", reason: "The linked business is paused or archived." });
-  return decide({ userId: scope.userId, businessId: scope.businessId, kind: toolActionKind("connector_action"), interactive });
+export async function decideConnectorAction(scope: ConnectorScope, interactive = true, kind: Parameters<typeof decide>[0]["kind"] = toolActionKind("connector_action")): Promise<Decision> {
+  if (!scope.businessActive) return { decision: "block", reason: "The linked business is paused or archived." };
+  if (kind === "read") return decide({ userId: scope.userId, businessId: scope.businessId, kind, interactive });
+  const connectedServiceDecision = await decide({ userId: scope.userId, businessId: scope.businessId, kind: "connect_service", interactive });
+  if (connectedServiceDecision.decision !== "allow" || kind === "connect_service") return connectedServiceDecision;
+  return decide({ userId: scope.userId, businessId: scope.businessId, kind, interactive });
 }
 
 export async function loadConnectorCredentials(scope: ConnectorScope, keys?: string[]): Promise<Record<string, string>> {
@@ -106,13 +111,28 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
   const metadata = getConnector(connectorId)?.describe();
   const base = { connectorId, connectorName: metadata?.displayName ?? connectorId, action, latencyMs: 0 };
   if (!metadata?.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
-    return { ...base, ok: false, error: "This service action is unavailable for automated execution." };
+    const error = "This service action is unavailable for automated execution.";
+    const contract = getProviderOperationContract(connectorId, action);
+    return { ...base, ...(await rejectBeforeProviderCall(scope, contract, connectorId, action, error)) };
   }
   const proposalCreds = await loadConnectorCredentials(scope);
   const proposalConnector = getConnector(connectorId, proposalCreds);
   const credentialsValid = proposalConnector?.validateCredentials() === true;
-  const control = await decideConnectorAction(scope, interactive);
+  const contractForAuthority = getProviderOperationContract(connectorId, action);
+  const authority = contractForAuthority?.authority === "unsupported" || contractForAuthority?.authority == null ? toolActionKind("connector_action") : contractForAuthority.authority;
+  const control = await decideConnectorAction(scope, interactive, authority);
   if (control.decision === "block") return { ...base, ok: false, status: "not_allowed", error: control.reason };
+  const { contract, validation } = validateContractInput(scope, connectorId, action, params);
+  if (!contract) {
+    return { ...base, ...(await rejectBeforeProviderCall(scope, null, connectorId, action, "This service action has no versioned provider contract.")) };
+  }
+  if (!validation) {
+    return { ...base, ok: false, error: "This service action has no input validator." };
+  }
+  if (!validation.ok) {
+    const rejection = await rejectBeforeProviderCall(scope, contract, connectorId, action, validation.error);
+    return { ...base, ...rejection };
+  }
   if (!credentialsValid) {
     return { ...base, ok: false, error: `${base.connectorName} is missing credentials. Check Connections.` };
   }
@@ -139,13 +159,8 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
   if (!connector.validateCredentials()) {
     return { ...base, ok: false, error: `${connector.displayName} is missing credentials. Check Connections.` };
   }
-  const started = Date.now();
-  try {
-    const result = await connector.execute(action, params);
-    return { ...base, ...result, latencyMs: Date.now() - started };
-  } catch {
-    return { ...base, ok: false, latencyMs: Date.now() - started, error: `${connector.displayName} could not complete the action.` };
-  }
+  const result = await executeContractOperation(scope, contract, (validatedParams) => connector.execute(action, connectorId === "openrouter" ? { ...validatedParams, userId: scope.userId, ...(scope.systemInstanceId != null ? { systemInstanceId: scope.systemInstanceId } : {}) } : validatedParams), validation.params);
+  return { ...base, ...result };
 }
 
 /** Read-only connector actions reviewed for use in ASH chat and missions. */
@@ -167,7 +182,10 @@ export async function readConnectedService(userId: number, args: Record<string, 
   const keys = getConnector(connectorId, {})?.requiredCredentials ?? [];
   const connector = getConnector(connectorId, await loadConnectorCredentials(scope, [...keys]));
   if (!connector?.validateCredentials()) return { error: "The service is missing credentials. Check Connections." };
-  const result = await connector.execute(action, {});
-  return result.ok ? { service: connector.displayName, action, data: result.data }
+  const { contract, validation } = validateContractInput(scope, connectorId, action, {});
+  if (!contract || !validation) return { error: "This action has no versioned provider contract." };
+  if (!validation.ok) return { error: validation.error };
+  const result = await executeContractOperation(scope, contract, (params) => connector.execute(action, params), validation.params);
+  return result.ok ? { service: connector.displayName, action, data: result.data, contractVersion: result.contractVersion, attempts: result.attempts }
     : { error: `${connector.displayName} could not complete this read. Check the connection and provider permissions.` };
 }

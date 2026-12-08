@@ -153,7 +153,8 @@ async function dispatchWebhookAction(
         return { status: 400, message: "Webhook system is unavailable for connector execution" };
       }
 
-      const result = await runConnectorAction(scope, connectorId, action, { ...params, payload }, false, undefined, interactive);
+      const executionParams = ["webhook", "zapier"].includes(connectorId) ? { ...params, payload } : params;
+      const result = await runConnectorAction(scope, connectorId, action, executionParams, false, undefined, interactive);
 
       await db.insert(systemActivityEventsTable).values({
         systemInstanceId,

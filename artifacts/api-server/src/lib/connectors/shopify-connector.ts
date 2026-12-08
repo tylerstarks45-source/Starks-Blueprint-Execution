@@ -77,14 +77,19 @@ export class ShopifyConnector extends BaseConnector {
         return { ok: true, data: { count: data.orders?.length ?? 0, message: `Retrieved ${data.orders?.length ?? 0} recent orders` } };
       }
       if (action === "createProduct") {
+        const status = params["status"] === "active" ? "active" : "draft";
+        const price = Number(params["price"] ?? 0);
+        if (status === "active" && (!Number.isFinite(price) || price <= 0)) {
+          return { ok: false, error: "Active Shopify products require an explicit positive price" };
+        }
         const body = {
           product: {
             title: (params["title"] as string) ?? "New Product",
             body_html: (params["description"] as string) ?? "",
             vendor: (params["vendor"] as string) ?? "SBEP",
             product_type: (params["type"] as string) ?? "Digital",
-            status: params["status"] === "active" ? "active" : "draft",
-            variants: [{ price: String((params["price"] as number) ?? 0), sku: (params["sku"] as string) ?? "" }],
+            status,
+            variants: [{ price: String(price), sku: (params["sku"] as string) ?? "" }],
           },
         };
         const url = new URL(`${this.base()}/products.json`);

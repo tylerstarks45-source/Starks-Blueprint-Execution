@@ -58,7 +58,7 @@ it("finds exact launch actions and checks business ownership", async () => {
   const res = await search(ownerId);
   expect(res.status).toBe(200);
   expect(res.body.capabilities[0]).toMatchObject({ key: "website", actions: expect.arrayContaining([
-    { id: "wordpress:createPage", label: expect.any(String), connection: "required", execution: "launch" },
+    expect.objectContaining({ id: "wordpress:createPage", label: expect.any(String), connection: "required", execution: "launch" }),
   ]) });
   expect((await search(otherId)).status).toBe(404);
   const sheets = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId, q: "Google Sheets" });

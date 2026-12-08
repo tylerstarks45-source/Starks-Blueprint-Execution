@@ -1,12 +1,13 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { complete } from "../openrouter";
+import { CHAINS, MODELS } from "../models";
 
 export class OpenRouterConnector extends BaseConnector {
   readonly id = "openrouter";
   readonly displayName = "OpenRouter AI";
   readonly category = "ai";
   readonly authType = "api_key" as const;
-  readonly requiredCredentials = ["api_key"];
+  readonly requiredCredentials = [];
   readonly actions = ["generateText", "getModels"];
 
   async testConnection(): Promise<TestResult> {
@@ -48,6 +49,18 @@ export class OpenRouterConnector extends BaseConnector {
       } catch (err: unknown) {
         return { ok: false, error: String(err) };
       }
+    }
+    if (action === "getModels") {
+      const chains = Object.fromEntries(Object.entries(CHAINS).map(([name, chain]) => [name, [...chain]]));
+      return {
+        ok: true,
+        data: {
+          models: Object.values(MODELS),
+          chains,
+          count: Object.values(MODELS).length,
+          message: "Configured OpenRouter model catalog",
+        },
+      };
     }
     return { ok: false, error: `Unknown action: ${action}` };
   }

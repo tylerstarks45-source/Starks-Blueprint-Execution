@@ -7,6 +7,7 @@ export class NotionConnector extends BaseConnector {
   readonly authType = "api_key" as const;
   readonly requiredCredentials = ["NOTION_API_KEY"];
   readonly actions = ["createPage", "appendBlock", "queryDatabase", "createDatabase", "updatePage"];
+  readonly actionSupport = { createDatabase: "unsupported" as const };
 
   private headers() {
     return {

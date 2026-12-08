@@ -30,6 +30,7 @@ import {
   transport,
 } from "../lib/custom-integrations";
 import { runMissionAction } from "../lib/ash-missions/action-journal";
+import { getTool } from "../lib/ash-agent/tools";
 
 let ownerId: number;
 let otherId: number;
@@ -181,5 +182,25 @@ describe("Phase 5 extension system", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     const fingerprint = await integrationExecutionFingerprint(ownerId, "tamper_check");
     expect(typeof fingerprint).toBe("string");
+  });
+
+  it("does not report a shadowed account integration ready in a business draft scope", async () => {
+    const definition = { ...generatedDefinition, name: "Shadowed Capability", docsUrl, capabilities: ["shadowed_reporting"] };
+    const account = await defineIntegration(ownerId, { ...definition, businessId: null });
+    const business = await defineIntegration(ownerId, { ...definition, businessId: businessBId });
+    expect("error" in account).toBe(false);
+    expect("error" in business).toBe(false);
+    if ("error" in account || "error" in business) return;
+    await db.update(customIntegrationsTable).set({ status: "approved" }).where(eq(customIntegrationsTable.id, account.integration.id));
+    expect((await approvedCapabilityProviders(ownerId, null)).has("shadowed_reporting")).toBe(true);
+    expect((await approvedCapabilityProviders(ownerId, businessBId)).has("shadowed_reporting")).toBe(false);
+    expect(await runIntegrationAction(ownerId, "shadowed_capability", "listReports", {}, businessBId)).toMatchObject({ actionAttempted: false, error: expect.stringContaining("isn't approved") });
+    const revoke = getTool("revoke_integration");
+    const revoked = await revoke?.run?.(ownerId, { integration: "shadowed_capability", businessId: businessBId });
+    expect(revoked).toMatchObject({ key: "shadowed_capability", status: "revoked" });
+    const rows = await db.select({ id: customIntegrationsTable.id, status: customIntegrationsTable.status }).from(customIntegrationsTable)
+      .where(inArray(customIntegrationsTable.id, [account.integration.id, business.integration.id]));
+    expect(rows.find((row) => row.id === account.integration.id)?.status).toBe("approved");
+    expect(rows.find((row) => row.id === business.integration.id)?.status).toBe("revoked");
   });
 });

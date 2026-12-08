@@ -465,14 +465,19 @@ export async function integrationActionKind(userId: number, args: Record<string,
 export async function approvedCapabilityProviders(userId: number, businessId: number | null = null): Promise<Map<string, { id: string; name: string }[]>> {
   const rows = await db.select().from(customIntegrationsTable).where(and(
     eq(customIntegrationsTable.userId, userId),
-    eq(customIntegrationsTable.status, "approved"),
     businessId == null ? isNull(customIntegrationsTable.businessId) : or(isNull(customIntegrationsTable.businessId), eq(customIntegrationsTable.businessId, businessId)),
   ));
-  const keys = [...new Set(rows.map(r => r.auth.credentialKey).filter((key): key is string => Boolean(key)))];
+  const effective = new Map<string, CustomIntegration>();
+  for (const row of rows) {
+    const current = effective.get(row.key);
+    if (!current || (businessId != null && row.businessId === businessId)) effective.set(row.key, row);
+  }
+  const executable = [...effective.values()].filter((row) => row.status === "approved");
+  const keys = [...new Set(executable.map(r => r.auth.credentialKey).filter((key): key is string => Boolean(key)))];
   const scope = await businessConnectorScope(userId, businessId);
   const saved = scope && keys.length ? await loadConnectorCredentials(scope, keys) : Object.create(null);
   const out = new Map<string, { id: string; name: string }[]>();
-  for (const r of rows) {
+  for (const r of executable) {
     const packageValid = !r.packageDigest || integrationPackageDigest(integrationDefinitionSnapshot(r)) === r.packageDigest;
     if (packageValid && (r.auth.type === "none" || saved[r.auth.credentialKey!])) for (const c of r.capabilities) out.set(c, [...(out.get(c) ?? []), { id: `custom:${r.key}`, name: r.name }]);
   }

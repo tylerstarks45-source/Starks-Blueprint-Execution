@@ -53,7 +53,12 @@ const GENERIC_RESEARCH_TOKENS = new Set([
 ]);
 
 function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number | null {
-  const canonicalToken = (token: string) => token.length > 3 && token.endsWith("s") && !GENERIC_RESEARCH_TOKENS.has(token) ? token.slice(0, -1) : token;
+  const canonicalToken = (token: string) => {
+    if (GENERIC_RESEARCH_TOKENS.has(token)) return token;
+    if (token.length > 4 && token.endsWith("ies")) return `${token.slice(0, -3)}y`;
+    if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss") && !token.endsWith("ics") && token !== "news") return token.slice(0, -1);
+    return token;
+  };
   const distinctiveList = (text: string) => tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token)).map(canonicalToken);
   const objectiveList = distinctiveList(objective);
   const objectiveTokens = new Set(objectiveList);
@@ -91,7 +96,7 @@ function bestMatch(
     // follow-up, or nearly complete reorder-insensitive overlap; a shared
     // audience phrase by itself is not enough.
     const topicalOverlap = topicalOverlapRatio(objective, entry);
-    if (topicalOverlap != null && topicalOverlap < 0.75) continue;
+    if (topicalOverlap != null && topicalOverlap < 0.6) continue;
     if (opts.requireFresh) {
       const ageDays = (now - new Date(entry.updatedAt).getTime()) / (24 * 60 * 60 * 1000);
       if (ageDays > opts.requireFresh.staleAfterDays) continue;
@@ -153,10 +158,14 @@ export async function findExistingEntryForTopic(params: {
   userId: number;
   researchType: AshResearchType;
   objective: string;
+  /** Updates stay within the exact business scope; unscoped research never rewrites a business report. */
+  businessId?: number | null;
 }): Promise<AshKnowledgeEntry | null> {
   // Per-business weekly entries may be read (reused) but are only ever rewritten by weekly research.
+  const requestedBusinessId = params.businessId ?? null;
   const rows = (await entriesForCategory(params.userId, params.researchType))
-    .filter((e) => !(Array.isArray(e.tags) && e.tags.some((t) => isScheduledTag(String(t)))));
+    .filter((e) => !(Array.isArray(e.tags) && e.tags.some((t) => isScheduledTag(String(t)))))
+    .filter((e) => (e.businessId ?? null) === requestedBusinessId);
   const best = bestMatch(rows, params.objective, { minRelevance: REUSE_RELEVANCE_THRESHOLD });
   return best?.entry ?? null;
 }

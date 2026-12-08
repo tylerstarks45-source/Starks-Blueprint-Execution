@@ -276,6 +276,46 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     })).toBeNull();
   });
 
+
+  it("keeps topic updates inside the exact business scope", async () => {
+    const { businessesTable } = await import("@workspace/db");
+    const [a, b] = await db.insert(businessesTable).values([
+      { ownerId: testUserId, name: "Planner Shop", businessType: "ecommerce", status: "active" },
+      { ownerId: testUserId, name: "Supplement Shop", businessType: "ecommerce", status: "active" },
+    ]).returning({ id: businessesTable.id });
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      businessId: a.id,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Planner Shop evidence.",
+      tags: ["digital planner"],
+      confidenceScore: 90,
+    }).returning();
+    const objective = "Niche digital planners market research";
+    expect((await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: a.id }))?.id).toBe(entry.id);
+    expect(await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: b.id })).toBeNull();
+    expect(await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective, businessId: null })).toBeNull();
+  });
+
+  it("matches reworded equivalent topics at sixty percent distinctive overlap", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "alpha beta gamma",
+      content: "delta epsilon evidence",
+      tags: [],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "alpha gamma beta sigma theta",
+    }))?.id).toBe(entry.id);
+  });
+
   it("advisor-mode research answers without mutating retained knowledge", async () => {
     await db.insert(ashControlSettingsTable).values({ userId: testUserId, level: "advisor", approvalRequired: ["spend", "delete", "legal"] });
     try {

@@ -125,6 +125,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
           userId: request.userId,
           researchType: request.researchType,
           objective: request.objective,
+          businessId: request.businessId ?? null,
         });
 
     // Step 7: save (insert) or update when appropriate.

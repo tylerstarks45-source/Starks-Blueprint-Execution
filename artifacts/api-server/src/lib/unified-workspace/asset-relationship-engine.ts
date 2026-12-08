@@ -2,8 +2,8 @@
 // Maps dependencies and relationships between assets.
 // ASH can traverse these relationships for impact analysis.
 import { db } from "@workspace/db";
-import { sql } from "drizzle-orm";
-import { assetRelationships } from "@workspace/db/schema";
+import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { assetRelationships, projectAssets } from "@workspace/db/schema";
 import type { AssetRelationship, RelationshipType } from "./types";
 
 /** Record a relationship between two assets */
@@ -52,18 +52,16 @@ export async function getProjectDependencyGraph(projectId: number): Promise<{
   relationships: AssetRelationship[];
   assetIds:      Set<number>;
 }> {
-  // Get all asset IDs in the project first
-  const assetRows = await db.execute(
-    sql`SELECT id FROM project_assets WHERE project_id = ${projectId} AND asset_status != 'archived'`,
-  ) as any;
-  const assetIds = new Set<number>((assetRows.rows ?? assetRows).map((r: any) => r.id));
+  const assetRows = await db.select({ id: projectAssets.id }).from(projectAssets)
+    .where(and(eq(projectAssets.projectId, projectId), ne(projectAssets.assetStatus, "archived")));
+  const assetIds = new Set<number>(assetRows.map((row) => row.id));
   if (assetIds.size === 0) return { relationships: [], assetIds };
 
   const ids = [...assetIds];
   const relationships = await db
     .select()
     .from(assetRelationships as any)
-    .where(sql`source_asset_id = ANY(${ids}::int[]) OR target_asset_id = ANY(${ids}::int[])`) as any[];
+    .where(or(inArray((assetRelationships as any).sourceAssetId, ids), inArray((assetRelationships as any).targetAssetId, ids))) as any[];
   return { relationships: relationships as AssetRelationship[], assetIds };
 }
 

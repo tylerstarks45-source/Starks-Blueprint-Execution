@@ -46,10 +46,11 @@ export async function createMission(userId: number, input: { goal: string; busin
 }
 
 /** The newest missions plus every one that still has controls (not completed or cancelled). */
-export async function listMissions(userId: number, limit = 50) {
+export async function listMissions(userId: number, limit = 50, businessId?: number) {
+  const scope = businessId == null ? undefined : eq(ashMissionsTable.businessId, businessId);
   const [recent, open] = await Promise.all([
-    db.select().from(ashMissionsTable).where(eq(ashMissionsTable.userId, userId)).orderBy(desc(ashMissionsTable.createdAt)).limit(limit),
-    db.select().from(ashMissionsTable).where(and(eq(ashMissionsTable.userId, userId), notInArray(ashMissionsTable.status, ["completed", "cancelled"]))),
+    db.select().from(ashMissionsTable).where(and(eq(ashMissionsTable.userId, userId), scope)).orderBy(desc(ashMissionsTable.createdAt)).limit(limit),
+    db.select().from(ashMissionsTable).where(and(eq(ashMissionsTable.userId, userId), scope, notInArray(ashMissionsTable.status, ["completed", "cancelled"]))),
   ]);
   const seen = new Set(recent.map((m) => m.id));
   return [...recent, ...open.filter((m) => !seen.has(m.id))].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());

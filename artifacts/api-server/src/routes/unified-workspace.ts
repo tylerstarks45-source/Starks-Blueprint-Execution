@@ -2,7 +2,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireAdmin } from "../lib/auth";
-import { db, businessesTable, businessWorkspaces, businessProjects } from "@workspace/db";
+import { db, businessesTable, businessWorkspaces, businessProjects, projectAssets } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import {
   createBusinessWorkspace,
@@ -20,6 +20,9 @@ import {
   registerAsset,
   listUserAssets,
   listProjectAssets,
+  updateAsset,
+  rollbackAsset,
+  getAssetVersionHistory,
 } from "../lib/unified-workspace/asset-registry-engine";
 import {
   getRecentActivity,
@@ -36,6 +39,9 @@ import {
 } from "../lib/unified-workspace/uwps-orchestrator";
 import { appendActivity } from "../lib/unified-workspace/workspace-activity-engine";
 import { upsertProjectRegistry } from "../lib/unified-workspace/project-lifecycle-engine";
+import { addAssetRelationship, getProjectDependencyGraph } from "../lib/unified-workspace/asset-relationship-engine";
+import { getBusinessWorkspaceAggregate, getClientWorkspaceAggregate, getWorkspacePortfolio } from "../lib/workspace-aggregation";
+import { migrateLegacyProjectAssetScopes, rollbackLegacyProjectAssetScopeMigration } from "../lib/unified-workspace/workspace-migration";
 
 export const unifiedWorkspaceRouter = Router();
 
@@ -52,9 +58,25 @@ async function ownsWorkspace(userId: number, workspaceId: number): Promise<boole
 }
 
 async function ownsProject(userId: number, projectId: number): Promise<boolean> {
-  const [row] = await db.select({ id: businessProjects.id }).from(businessProjects)
+  return (await getOwnedProject(userId, projectId)) != null;
+}
+
+async function getOwnedWorkspace(userId: number, workspaceId: number) {
+  const [row] = await db.select().from(businessWorkspaces)
+    .where(and(eq(businessWorkspaces.id, workspaceId), eq(businessWorkspaces.userId, userId))).limit(1);
+  return row ?? null;
+}
+
+async function getOwnedProject(userId: number, projectId: number) {
+  const [row] = await db.select().from(businessProjects)
     .where(and(eq(businessProjects.id, projectId), eq(businessProjects.userId, userId))).limit(1);
-  return !!row;
+  return row ?? null;
+}
+
+async function getOwnedAsset(userId: number, assetId: number) {
+  const [row] = await db.select().from(projectAssets)
+    .where(and(eq(projectAssets.id, assetId), eq(projectAssets.userId, userId))).limit(1);
+  return row ?? null;
 }
 
 // ── POST /workspace/businesses — create a business workspace ─────────────────
@@ -116,6 +138,12 @@ unifiedWorkspaceRouter.post("/projects", async (req, res) => {
     res.status(404).json({ error: "Workspace not found" });
     return;
   }
+  const workspace = parsed.data.workspaceId != null ? await getOwnedWorkspace(userId, parsed.data.workspaceId) : null;
+  if (workspace && parsed.data.businessId != null && workspace.businessId !== parsed.data.businessId) {
+    res.status(409).json({ error: "Project business must match the workspace business scope" });
+    return;
+  }
+  if (workspace?.businessId != null && parsed.data.businessId == null) parsed.data.businessId = workspace.businessId;
   const project = await createProject({ userId, ...parsed.data });
   await appendActivity(userId, "project_created",
     { projectName: project.projectName, projectId: project.id, projectType: project.projectType },
@@ -154,7 +182,8 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
   if (!userId) return;
   const parsed = RegisterAssetSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
-  if (!(await ownsProject(userId, parsed.data.projectId))) {
+  const project = await getOwnedProject(userId, parsed.data.projectId);
+  if (!project) {
     res.status(404).json({ error: "Project not found" });
     return;
   }
@@ -166,7 +195,15 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
     res.status(404).json({ error: "Workspace not found" });
     return;
   }
-  const asset = await registerAsset({ userId, ...parsed.data });
+  if (parsed.data.businessId != null && parsed.data.businessId !== project.businessId) {
+    res.status(409).json({ error: "Asset business must match the project business scope" });
+    return;
+  }
+  if (parsed.data.workspaceId != null && parsed.data.workspaceId !== project.workspaceId) {
+    res.status(409).json({ error: "Asset workspace must match the project workspace scope" });
+    return;
+  }
+  const asset = await registerAsset({ userId, ...parsed.data, businessId: project.businessId ?? undefined, workspaceId: project.workspaceId ?? undefined });
   await appendActivity(userId, "asset_added",
     { assetName: asset.assetName, assetId: asset.id, assetType: asset.assetType },
     { projectId: asset.projectId, assetId: asset.id, businessId: asset.businessId ?? undefined, actor: "user" });
@@ -179,10 +216,155 @@ unifiedWorkspaceRouter.get("/assets", async (req, res) => {
   if (!userId) return;
   const projectId = req.query.projectId ? Number(req.query.projectId) : undefined;
   const assetType = req.query.assetType as any;
+  if (projectId && !(await ownsProject(userId, projectId))) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
   const assets    = projectId
     ? await listProjectAssets(projectId, userId, assetType)
     : await listUserAssets(userId, assetType);
   res.json({ success: true, assets, count: assets.length });
+});
+
+// ── GET/PATCH /workspace/assets/:id — scoped asset inspection and mutation ──
+const UpdateAssetSchema = z.object({
+  assetStatus: z.enum(["draft", "active", "deprecated", "archived"]).optional(),
+  currentVersion: z.string().trim().min(1).max(40).optional(),
+  deploymentStatus: z.enum(["undeployed", "deployed", "staging", "failed"]).optional(),
+  externalRef: z.string().max(1000).nullable().optional(),
+  checksum: z.string().max(128).nullable().optional(),
+  sizeBytes: z.number().int().nonnegative().nullable().optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+  changeSummary: z.string().trim().max(500).optional(),
+});
+
+unifiedWorkspaceRouter.get("/assets/:id", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const asset = await getOwnedAsset(userId, Number(req.params["id"]));
+  if (!asset) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ success: true, asset });
+});
+
+unifiedWorkspaceRouter.patch("/assets/:id", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const parsed = UpdateAssetSchema.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
+  const { changeSummary, ...updates } = parsed.data;
+  if (Object.keys(updates).length === 0) { res.status(400).json({ error: "No asset changes supplied" }); return; }
+  const asset = await updateAsset(Number(req.params["id"]), userId, updates, "update", changeSummary ?? "Owner update");
+  if (!asset) { res.status(404).json({ error: "Not found" }); return; }
+  await appendActivity(userId, "asset_updated", { assetId: asset.id, version: asset.currentVersion }, { projectId: asset.projectId, assetId: asset.id, businessId: asset.businessId ?? undefined, actor: "user" });
+  res.json({ success: true, asset });
+});
+
+unifiedWorkspaceRouter.get("/assets/:id/versions", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const asset = await getOwnedAsset(userId, Number(req.params["id"]));
+  if (!asset) { res.status(404).json({ error: "Not found" }); return; }
+  const versions = await getAssetVersionHistory(asset.id, userId);
+  res.json({ success: true, versions, count: versions.length });
+});
+
+unifiedWorkspaceRouter.post("/assets/:id/rollback", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const version = typeof req.body?.version === "string" ? req.body.version : "";
+  if (!version) { res.status(400).json({ error: "version is required" }); return; }
+  const restored = await rollbackAsset(Number(req.params["id"]), userId, version);
+  if (!restored) { res.status(404).json({ error: "Not found" }); return; }
+  if ("error" in restored) { res.status(409).json({ error: restored.error }); return; }
+  await appendActivity(userId, "asset_updated", { assetId: restored.id, version: restored.currentVersion, rollbackOfVersion: version }, { projectId: restored.projectId, assetId: restored.id, businessId: restored.businessId ?? undefined, actor: "user" });
+  res.json({ success: true, asset: restored });
+});
+
+// ── Asset graph links ────────────────────────────────────────────────────────
+const RelationshipSchema = z.object({
+  targetAssetId: z.number().int().positive(),
+  relationshipType: z.enum(["depends_on", "uses", "extends", "replaces", "references", "generates", "deploys_to", "documents"]),
+  strength: z.enum(["required", "optional", "informational"]).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
+
+unifiedWorkspaceRouter.post("/assets/:id/relationships", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const parsed = RelationshipSchema.safeParse(req.body);
+  if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
+  const source = await getOwnedAsset(userId, Number(req.params["id"]));
+  const target = await getOwnedAsset(userId, parsed.data.targetAssetId);
+  if (!source || !target) { res.status(404).json({ error: "Not found" }); return; }
+  if (source.id === target.id) { res.status(400).json({ error: "An asset cannot relate to itself" }); return; }
+  if ((source.businessId ?? null) !== (target.businessId ?? null)) {
+    res.status(409).json({ error: "Asset relationships cannot cross business scopes" });
+    return;
+  }
+  const relationship = await addAssetRelationship({ sourceAssetId: source.id, ...parsed.data });
+  await appendActivity(userId, "asset_updated", { assetId: source.id, relationshipId: relationship.id, relationshipType: relationship.relationshipType }, { projectId: source.projectId, assetId: source.id, businessId: source.businessId ?? undefined, actor: "user" });
+  res.status(201).json({ success: true, relationship });
+});
+
+unifiedWorkspaceRouter.get("/projects/:id/graph", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const project = await getOwnedProject(userId, Number(req.params["id"]));
+  if (!project) { res.status(404).json({ error: "Not found" }); return; }
+  const graph = await getProjectDependencyGraph(project.id);
+  res.json({ success: true, graph: { relationships: graph.relationships, assetIds: [...graph.assetIds] } });
+});
+
+// ── Legacy asset scope migration and rollback ───────────────────────────────
+unifiedWorkspaceRouter.post("/migrations/asset-scopes", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const rawBusinessId = req.body?.businessId;
+  const businessId = rawBusinessId == null ? undefined : Number(rawBusinessId);
+  if (rawBusinessId != null && (!Number.isInteger(businessId) || businessId! <= 0)) {
+    res.status(400).json({ error: "businessId must be a positive integer" });
+    return;
+  }
+  if (businessId != null && !(await ownsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
+    return;
+  }
+  const migration = await migrateLegacyProjectAssetScopes(userId, businessId);
+  res.json({ success: true, migration });
+});
+
+unifiedWorkspaceRouter.post("/migrations/asset-scopes/:id/rollback", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const migrationId = Number(req.params["id"]);
+  if (!Number.isInteger(migrationId) || migrationId <= 0) { res.status(400).json({ error: "Invalid migration id" }); return; }
+  const result = await rollbackLegacyProjectAssetScopeMigration(userId, migrationId);
+  if (!result) { res.status(404).json({ error: "Not found" }); return; }
+  if (result.error) { res.status(409).json({ error: result.error }); return; }
+  res.json({ success: true, ...result });
+});
+
+// ── Workspace scope aggregation and portfolio ────────────────────────────────
+unifiedWorkspaceRouter.get("/businesses/:id/overview", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const aggregate = await getBusinessWorkspaceAggregate(userId, Number(req.params["id"]));
+  if (!aggregate) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ success: true, ...aggregate });
+});
+
+unifiedWorkspaceRouter.get("/client-workspaces/:id/overview", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  const aggregate = await getClientWorkspaceAggregate(userId, Number(req.params["id"]));
+  if (!aggregate) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ success: true, ...aggregate });
+});
+
+unifiedWorkspaceRouter.get("/portfolio", async (req, res) => {
+  const userId = requireAuth(req, res);
+  if (!userId) return;
+  res.json({ success: true, portfolio: await getWorkspacePortfolio(userId) });
 });
 
 // ── POST /workspace/templates — create a template (admin) ────────────────────

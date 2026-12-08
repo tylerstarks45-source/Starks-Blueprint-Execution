@@ -1,0 +1,95 @@
+// Phase 6 migration support for pre-scope-enforcement project assets.
+// Backfills nullable/mismatched asset scope from the owning project and keeps an
+// append-only owner-scoped activity receipt so the migration can be rolled back
+// without deleting or duplicating rows.
+import { and, eq, inArray } from "drizzle-orm";
+import { db, businessProjects, projectActivity, projectAssets } from "@workspace/db";
+
+type ScopeRow = {
+  id: number;
+  projectId: number;
+  businessId: number | null;
+  workspaceId: number | null;
+  targetBusinessId: number | null;
+  targetWorkspaceId: number | null;
+};
+
+function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: Array<typeof businessProjects.$inferSelect>): ScopeRow[] {
+  const byId = new Map(projects.map((project) => [project.id, project]));
+  return assets.flatMap((asset) => {
+    const project = byId.get(asset.projectId);
+    if (!project) return [];
+    const targetBusinessId = project.businessId ?? null;
+    const targetWorkspaceId = project.workspaceId ?? null;
+    if ((asset.businessId ?? null) === targetBusinessId && (asset.workspaceId ?? null) === targetWorkspaceId) return [];
+    return [{
+      id: asset.id,
+      projectId: asset.projectId,
+      businessId: asset.businessId ?? null,
+      workspaceId: asset.workspaceId ?? null,
+      targetBusinessId,
+      targetWorkspaceId,
+    }];
+  });
+}
+
+export async function migrateLegacyProjectAssetScopes(userId: number, businessId?: number): Promise<{ migrationId: number; migratedCount: number; rows: ScopeRow[] }> {
+  const projects = await db.select().from(businessProjects).where(and(eq(businessProjects.userId, userId), businessId == null ? undefined : eq(businessProjects.businessId, businessId)));
+  const projectIds = projects.map((project) => project.id);
+  const assets = projectIds.length === 0 ? [] : await db.select().from(projectAssets).where(and(eq(projectAssets.userId, userId), inArray(projectAssets.projectId, projectIds)));
+  const rows = scopeRows(assets, projects);
+  if (rows.length === 0) return { migrationId: 0, migratedCount: 0, rows: [] };
+
+  await db.transaction(async (tx) => {
+    for (const row of rows) {
+      await tx.update(projectAssets).set({
+        businessId: row.targetBusinessId,
+        workspaceId: row.targetWorkspaceId,
+        updatedAt: new Date(),
+      }).where(and(eq(projectAssets.id, row.id), eq(projectAssets.userId, userId)));
+    }
+  });
+
+  const [activity] = await db.insert(projectActivity).values({
+    userId,
+    businessId: businessId ?? null,
+    activityType: "asset_scope_migration",
+    actor: "user",
+    summary: `Migrated ${rows.length} legacy project asset scope${rows.length === 1 ? "" : "s"}`,
+    details: { migrationVersion: 1, direction: "migrate", rowCount: rows.length, rows },
+  }).returning({ id: projectActivity.id });
+  return { migrationId: activity!.id, migratedCount: rows.length, rows };
+}
+
+export async function rollbackLegacyProjectAssetScopeMigration(userId: number, migrationId: number): Promise<{ rolledBackCount: number; error?: string } | null> {
+  const [activity] = await db.select().from(projectActivity).where(and(eq(projectActivity.id, migrationId), eq(projectActivity.userId, userId), eq(projectActivity.activityType, "asset_scope_migration"))).limit(1);
+  if (!activity) return null;
+  const details = activity.details as { direction?: string; rows?: ScopeRow[] };
+  if (details.direction !== "migrate" || !Array.isArray(details.rows)) return { rolledBackCount: 0, error: "Migration receipt is invalid" };
+
+  const assetIds = details.rows.map((row) => row.id);
+  const beforeRows = assetIds.length === 0 ? [] : await db.select({ id: projectAssets.id }).from(projectAssets).where(and(eq(projectAssets.userId, userId), inArray(projectAssets.id, assetIds)));
+  if (beforeRows.length !== details.rows.length) return { rolledBackCount: 0, error: "Migration row set changed; rollback refused" };
+
+  await db.transaction(async (tx) => {
+    for (const row of details.rows!) {
+      await tx.update(projectAssets).set({
+        businessId: row.businessId,
+        workspaceId: row.workspaceId,
+        updatedAt: new Date(),
+      }).where(and(eq(projectAssets.id, row.id), eq(projectAssets.userId, userId)));
+    }
+  });
+
+  const afterRows = assetIds.length === 0 ? [] : await db.select({ id: projectAssets.id }).from(projectAssets).where(and(eq(projectAssets.userId, userId), inArray(projectAssets.id, assetIds)));
+  if (afterRows.length !== details.rows.length) return { rolledBackCount: 0, error: "Rollback did not preserve the migration rows" };
+  await db.insert(projectActivity).values({
+    userId,
+    businessId: activity.businessId,
+    activityType: "asset_scope_migration_rollback",
+    actor: "user",
+    summary: `Rolled back ${details.rows.length} project asset scope${details.rows.length === 1 ? "" : "s"}`,
+    details: { migrationVersion: 1, direction: "rollback", rollbackOfMigrationId: migrationId, rowCount: details.rows.length },
+  });
+  return { rolledBackCount: details.rows.length };
+}

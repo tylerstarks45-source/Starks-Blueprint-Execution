@@ -169,7 +169,7 @@ router.patch("/empire/streams/:id", async (req, res): Promise<void> => {
   const body = StreamBody.partial().safeParse(req.body);
   if (!id) return bad(res, "Invalid id");
   if (!body.success) return bad(res, zerr(body.error));
-  if (body.data.businessId && !(await ownedBusinessIds(caller.id, [body.data.businessId])).has(body.data.businessId)) return bad(res, "Business not found", 404);
+  if (body.data.businessId != null) return bad(res, "Income stream business attribution is immutable", 409);
   const { notes, ...rest } = body.data;
   const [row] = await db.update(revenueStreams).set({
     ...rest, updatedAt: new Date(),

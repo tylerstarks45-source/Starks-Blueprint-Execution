@@ -1,10 +1,10 @@
 // ── Build 047: Asset Registry Engine ─────────────────────────────────────────
 // Registers every platform asset. Every asset must belong to a project.
 import { db } from "@workspace/db";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { projectAssets, assetVersions, projectRegistry } from "@workspace/db/schema";
 import { logger } from "../logger";
-import type { AssetType, AssetStatus, ProjectAsset } from "./types";
+import type { AssetType, AssetStatus, DeploymentStatus, ProjectAsset } from "./types";
 
 /** Register a new asset in a project */
 export async function registerAsset(params: {
@@ -33,7 +33,7 @@ export async function registerAsset(params: {
   const asset = rows[0] as ProjectAsset;
 
   // Record initial version
-  await recordAssetVersion(asset.id, params.userId, "1.0.0", "create", "Initial registration");
+  await recordAssetVersion(asset.id, params.userId, "1.0.0", "create", "Initial registration", { after: asset });
 
   // Increment asset count in project registry
   await db
@@ -79,22 +79,59 @@ export async function listUserAssets(
   return rows as ProjectAsset[];
 }
 
-/** Update asset status or version */
+/** Update an owned asset and record the resulting immutable state as a version. */
 export async function updateAsset(
   assetId:     number,
   userId:      number,
-  updates:     Partial<{ assetStatus: AssetStatus; currentVersion: string; deploymentStatus: string; externalRef: string; checksum: string; sizeBytes: number; metadata: Record<string, unknown> }>,
+  updates:     Partial<{ assetStatus: AssetStatus; currentVersion: string; deploymentStatus: DeploymentStatus; externalRef: string | null; checksum: string | null; sizeBytes: number | null; metadata: Record<string, unknown> }>,
   changeType?: string,
   changeSummary?: string,
-): Promise<void> {
-  const set: Record<string, unknown> = { ...updates, updatedAt: new Date() };
-  await db
+): Promise<ProjectAsset | null> {
+  const [before] = await db.select().from(projectAssets as any)
+    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1) as any[];
+  if (!before) return null;
+  const rows = await db
     .update(projectAssets as any)
-    .set(set as any)
-    .where(sql`id = ${assetId} AND user_id = ${userId}`);
-  if (updates.currentVersion) {
-    await recordAssetVersion(assetId, userId, updates.currentVersion, changeType ?? "update", changeSummary ?? "");
-  }
+    .set({ ...updates, updatedAt: new Date() } as any)
+    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
+    .returning() as any[];
+  const after = rows[0] as ProjectAsset | undefined;
+  if (!after) return null;
+  await recordAssetVersion(assetId, userId, after.currentVersion, changeType ?? "update", changeSummary ?? "", {
+    before, after,
+  });
+  return after;
+}
+
+/** Restores the immutable state captured in a prior version as a new rollback version. */
+export async function rollbackAsset(assetId: number, userId: number, version: string): Promise<ProjectAsset | null | { error: string }> {
+  const [asset] = await db.select().from(projectAssets as any)
+    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1) as any[];
+  if (!asset) return null;
+  const versions = await getAssetVersionHistory(assetId, userId);
+  const target = versions.find((row) => row.version === version);
+  if (!target) return { error: "Version not found" };
+  const after = (target.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
+  if (!after || after.id !== assetId) return { error: "That version predates restorable snapshots" };
+  const mutable = {
+    assetStatus: after.assetStatus,
+    currentVersion: after.currentVersion,
+    deploymentStatus: after.deploymentStatus,
+    externalRef: after.externalRef,
+    checksum: after.checksum,
+    sizeBytes: after.sizeBytes,
+    metadata: after.metadata,
+  };
+  const rows = await db.update(projectAssets as any)
+    .set({ ...mutable, updatedAt: new Date() } as any)
+    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
+    .returning() as any[];
+  const restored = rows[0] as ProjectAsset | undefined;
+  if (!restored) return { error: "It changed; reload and try again" };
+  await recordAssetVersion(assetId, userId, restored.currentVersion, "rollback", `Rollback to ${version}`, {
+    before: asset, after: restored, rollbackOfVersion: version,
+  });
+  return restored;
 }
 
 /** Record an asset version entry */
@@ -119,11 +156,12 @@ export async function recordAssetVersion(
 }
 
 /** Get asset version history */
-export async function getAssetVersionHistory(assetId: number): Promise<any[]> {
+export async function getAssetVersionHistory(assetId: number, userId?: number): Promise<any[]> {
+  const cond = userId == null ? sql`asset_id = ${assetId}` : sql`asset_id = ${assetId} AND user_id = ${userId}`;
   return db
     .select()
     .from(assetVersions as any)
-    .where(sql`asset_id = ${assetId}`)
+    .where(cond)
     .orderBy(sql`created_at DESC`) as any;
 }
 

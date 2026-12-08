@@ -10,6 +10,7 @@ import app from "../app";
 import { db, capabilityProviders, providerEvents, providerHealth, usersTable } from "@workspace/db";
 import { listConnectors } from "../lib/connectors/registry";
 import { TwitterConnector } from "../lib/connectors/twitter-connector";
+import { ShopifyConnector } from "../lib/connectors/shopify-connector";
 import {
   contractDirectory,
   getProviderOperationContract,
@@ -85,6 +86,16 @@ describe("provider contract directory", () => {
     expect(validateOperationInput(getProviderOperationContract("wordpress", "createPage")!, { title: "Long page", content: "x".repeat(70_000) })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("gmail", "sendEmail")!, { to: "customer@example.com", subject: "Hello" }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("twitter", "postTweet")!, { text: "x".repeat(281) }).ok).toBe(false);
+    expect(validateOperationInput(getProviderOperationContract("twitter", "schedulePost")!, { text: "launch" }).ok).toBe(false);
+    expect(validateOperationInput(getProviderOperationContract("tiktok", "createPost")!, { mediaUrl: "https://cdn.example.com/video.mp4" })).toMatchObject({ ok: true });
+  });
+
+  it("rejects zero-priced active Shopify products before a provider request", async () => {
+    const connector = new ShopifyConnector({ SHOPIFY_SHOP_DOMAIN: "store.myshopify.com", SHOPIFY_ACCESS_TOKEN: "token" });
+    await expect(connector.execute("createProduct", { title: "Premature product", status: "active" })).resolves.toMatchObject({
+      ok: false,
+      error: expect.stringContaining("explicit positive price"),
+    });
   });
 
   it("serves user-scoped readiness without using another tenant's health state", async () => {
@@ -218,6 +229,8 @@ describe("contract execution gateway", () => {
     }
     const limited = await executeContractOperation(scope, contract, execute, { text: "one too many" });
     expect(limited).toMatchObject({ ok: false, attempts: 0, failureClass: "rate_limited" });
+    const differentBusinessScope = await executeContractOperation({ ...scope, businessId: 999, workspaceId: 999 }, contract, execute, { text: "scope bypass attempt" });
+    expect(differentBusinessScope).toMatchObject({ ok: false, attempts: 0, failureClass: "rate_limited" });
     expect(execute).toHaveBeenCalledTimes(contract.rateLimit.limit);
   }, 20_000);
 

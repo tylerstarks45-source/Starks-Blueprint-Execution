@@ -155,7 +155,7 @@ describe("unified executive brain composition", () => {
     expect(second.body.brain.projectId).not.toBe(first.body.brain.projectId);
     expect(second.body.brain.isNewProject).toBe(true);
 
-    const inProjectChange = await ask("switch to Stripe and set up checkout");
+    const inProjectChange = await ask("switch to a different payment provider and set up checkout");
     expect(inProjectChange.body.brain.projectId).toBe(second.body.brain.projectId);
 
     const projectsBeforeConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
@@ -237,6 +237,10 @@ describe("unified executive brain composition", () => {
     expect(first.isNew).toBe(true);
     expect(second.isNew).toBe(true);
     expect(second.project.id).not.toBe(first.project.id);
+
+    const repeatedFirst = await resolveActiveProject({ userId, message: firstMessage, deterministic: true });
+    expect(repeatedFirst.isNew).toBe(false);
+    expect(repeatedFirst.project.id).toBe(first.project.id);
   });
 
   it("streams SSE status, answer chunks, and a compatible done payload", async () => {

@@ -17,11 +17,11 @@ const NEW_PROJECT_KEYWORDS = [
   "change topic", "different idea", "new idea", "switch business", "switch project",
 ];
 
-// "Switch to Stripe" is normally an implementation change inside the active
-// project, but "switch to a bakery and build its site" introduces a different
-// business entity. Require both an indefinite article and follow-on creation
-// language so tool/provider changes do not split projects.
+// Provider/tool changes stay inside the active project. Treat an indefinite-
+// article switch as a new entity only when the request also refers to it as its
+// own project ("build its site") or explicitly uses business-like language.
 const ENTITY_SWITCH = /\bswitch(?:ing)?\s+to\s+(?:a|an)\s+[a-z0-9][a-z0-9\s-]{1,60}?\s+(?:and|then|so)\s+(?:build|create|launch|start|set up)\b/i;
+const ENTITY_OWNERSHIP = /\b(?:its|their|business|store|brand|company|venture)\b/i;
 
 /**
  * Decides whether `message` should continue the caller's most recent active
@@ -47,18 +47,20 @@ export async function resolveActiveProject(params: {
     if (linked) return { project: linked, isNew: false };
   }
 
-  const [mostRecentActive] = await db
+  const activeProjects = await db
     .select()
     .from(ashProjectsTable)
     .where(and(eq(ashProjectsTable.userId, userId), eq(ashProjectsTable.status, "active")))
     .orderBy(desc(ashProjectsTable.updatedAt))
-    .limit(1);
+    .limit(10);
+  const [mostRecentActive] = activeProjects;
 
   const lowerMessage = message.toLowerCase();
-  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => lowerMessage.includes(kw)) || ENTITY_SWITCH.test(message);
+  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => lowerMessage.includes(kw)) || (ENTITY_SWITCH.test(message) && ENTITY_OWNERSHIP.test(message));
 
-  const sameActiveObjective = message.length <= 500 && mostRecentActive?.objective === message;
-  if (mostRecentActive && (!wantsNewProject || sameActiveObjective)) {
+  const exactActiveProject = activeProjects.find((project) => project.objective === message.slice(0, 4000));
+  if (exactActiveProject) return { project: exactActiveProject, isNew: false };
+  if (mostRecentActive && !wantsNewProject) {
     return { project: mostRecentActive, isNew: false };
   }
 
@@ -82,7 +84,7 @@ async function createProject(params: {
       systemInstanceId: systemInstanceId ?? null,
       name,
       status: "active",
-      objective: message.slice(0, 500),
+      objective: message.slice(0, 4000),
       currentPhase: "planning",
       progress: 0,
     })

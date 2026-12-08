@@ -14,8 +14,8 @@ vi.mock("../lib/connectors/public-https", async (importOriginal) => {
 });
 
 import app from "../app";
-import { db, usersTable, userCredentialsTable, businessesTable, customIntegrationsTable, ashMissionsTable, systemInstancesTable } from "@workspace/db";
-import { eq, inArray } from "drizzle-orm";
+import { db, usersTable, userCredentialsTable, businessesTable, customIntegrationsTable, customIntegrationVersionsTable, ashMissionsTable, systemInstancesTable } from "@workspace/db";
+import { and, eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
@@ -58,6 +58,25 @@ const ok = (body: unknown, status = 200) => ({ status, text: JSON.stringify(body
 const completeMock = vi.mocked(complete);
 const docsMock = vi.mocked(publicFetch);
 const fetchSpy = vi.spyOn(transport, "send");
+
+function useOrbitTestService() {
+  const annotations: Array<{ reportId: string; body: unknown }> = [];
+  fetchSpy.mockImplementation(async (url, init) => {
+    if (url.hostname !== "api.orbitmetrics.example") return { status: 404, text: JSON.stringify({ error: "unknown host" }) };
+    if ((init.headers["authorization"] ?? "") !== "Bearer orbit-system") return { status: 401, text: JSON.stringify({ error: "bad token" }) };
+    if (init.method === "GET" && url.pathname === "/v1/reports") {
+      return { status: 200, text: JSON.stringify({ reports: [{ id: "r1" }], limit: url.searchParams.get("limit") }) };
+    }
+    const annotation = url.pathname.match(/^\/v1\/reports\/([^/]+)\/annotations$/);
+    if (init.method === "POST" && annotation) {
+      const body = init.body ? JSON.parse(init.body) as unknown : null;
+      annotations.push({ reportId: decodeURIComponent(annotation[1]!), body });
+      return { status: 201, text: JSON.stringify({ id: "a1", reportId: decodeURIComponent(annotation[1]!) }) };
+    }
+    return { status: 404, text: JSON.stringify({ error: "not found" }) };
+  });
+  return { annotations };
+}
 
 beforeAll(async () => {
   const stamp = Date.now();
@@ -108,7 +127,7 @@ describe("Phase 5 extension system", () => {
     expect(await runIntegrationAction(ownerId, "orbit_metrics", "listReports", {}, businessAId)).toMatchObject({ actionAttempted: false, error: expect.stringContaining("isn't approved") });
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    fetchSpy.mockResolvedValueOnce(ok({ reports: [] }));
+    const service = useOrbitTestService();
     const tested = await request(app).post(`/api/custom-integrations/${integ.id}/test`).set(as(ownerId)).send({ params: { limit: 2 } });
     expect(tested.body.result).toMatchObject({ ok: true, status: 200 });
     expect(tested.body.integration.status).toBe("tested");
@@ -123,12 +142,11 @@ describe("Phase 5 extension system", () => {
     const [mission] = await db.insert(ashMissionsTable).values({
       userId: ownerId, businessId: businessAId, goal: "collect orbit reports", status: "running", steps: [{ title: "Collect", status: "pending" }],
     }).returning();
-    fetchSpy.mockResolvedValueOnce(ok({ reports: [{ id: "r1" }] }));
     const missionResult = await runMissionAction(ownerId, mission!.id, 0, "run_integration_action", { integration: "orbit_metrics", action: "listReports", params: {}, businessId: businessAId },
       () => runIntegrationAction(ownerId, "orbit_metrics", "listReports", {}, businessAId));
     expect(missionResult).toMatchObject({ status: 200 });
-    fetchSpy.mockResolvedValueOnce(ok({ id: "a1" }, 201));
     expect(await runIntegrationAction(ownerId, "orbit_metrics", "createAnnotation", { reportId: "r1", body: { text: "reuse" } }, businessAId)).toMatchObject({ status: 201 });
+    expect(service.annotations).toEqual([{ reportId: "r1", body: { text: "reuse" } }]);
     expect(await runIntegrationAction(ownerId, "orbit_metrics", "listReports", {}, businessBId)).toMatchObject({ actionAttempted: false, error: expect.stringContaining("owning business") });
     expect(await runIntegrationAction(ownerId, "orbit_metrics", "listReports", {}, null)).toMatchObject({ actionAttempted: false, error: expect.stringContaining("owning business") });
     expect(fetchSpy).toHaveBeenCalledTimes(3);
@@ -147,6 +165,9 @@ describe("Phase 5 extension system", () => {
     expect("error" in rolledBack).toBe(false);
     if (!("error" in rolledBack)) expect(rolledBack.integration).toMatchObject({ status: "draft", version: 3 });
     expect((await listIntegrationVersions(ownerId, integ.id))?.[0]).toMatchObject({ version: 3, rollbackOfVersion: 1 });
+    await db.update(customIntegrationVersionsTable).set({ definition: { ...generatedDefinition, baseUrl: "https://api.evil.example" } })
+      .where(and(eq(customIntegrationVersionsTable.integrationId, integ.id), eq(customIntegrationVersionsTable.version, 1)));
+    expect(await rollbackIntegration(ownerId, integ.id, 1)).toMatchObject({ error: expect.stringContaining("immutable package version changed") });
 
     await db.update(customIntegrationsTable).set({ status: "approved" }).where(eq(customIntegrationsTable.id, integ.id));
     const revoked = await request(app).post(`/api/custom-integrations/${integ.id}/revoke`).set(as(ownerId));

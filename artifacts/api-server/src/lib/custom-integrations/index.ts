@@ -367,9 +367,12 @@ export async function rollbackIntegration(userId: number, id: number, targetVers
   const [target] = await db.select().from(customIntegrationVersionsTable)
     .where(and(eq(customIntegrationVersionsTable.integrationId, id), eq(customIntegrationVersionsTable.userId, userId), eq(customIntegrationVersionsTable.version, targetVersion))).limit(1);
   if (!target) return { error: "Version not found", status: 404 };
+  const definition = target.definition;
+  if (integrationPackageDigest(definition) !== target.packageDigest) {
+    return { error: "The immutable package version changed and cannot be restored.", status: 409 };
+  }
   return db.transaction(async (tx) => {
     const version = integ.version + 1;
-    const definition = target.definition;
     const [row] = await tx.update(customIntegrationsTable).set({
       name: String(definition["name"]), description: String(definition["description"] ?? ""), docsUrl: typeof definition["docsUrl"] === "string" ? definition["docsUrl"] : null,
       baseUrl: String(definition["baseUrl"]), auth: definition["auth"] as CustomIntegration["auth"], actions: definition["actions"] as CustomIntegrationAction[],

@@ -198,5 +198,11 @@ describe("Phase 6 workspace aggregation", () => {
     expect((await request(app).get(`/api/workspace/assets/${assetA.id}`).set(as(otherId))).status).toBe(404);
     expect((await request(app).get(`/api/workspace/assets/${assetA.id}/versions`).set(as(otherId))).status).toBe(404);
     expect((await request(app).get(`/api/workspace/client-workspaces/${clientWorkspace!.id}/overview`).set(as(otherId))).status).toBe(404);
+
+    await db.update(usersTable).set({ tokenVersion: 2 }).where(eq(usersTable.id, ownerId));
+    expect((await request(app).get(`/api/workspace/businesses/${businessA}/overview`).set(as(ownerId))).status).toBe(401);
+    await db.update(usersTable).set({ tokenVersion: 1, active: false }).where(eq(usersTable.id, ownerId));
+    expect((await request(app).patch(`/api/workspace/assets/${assetA.id}`).set(as(ownerId)).send({ assetStatus: "active" })).status).toBe(403);
+    await db.update(usersTable).set({ active: true }).where(eq(usersTable.id, ownerId));
   }, 60_000);
 });

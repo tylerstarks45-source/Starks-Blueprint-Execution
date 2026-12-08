@@ -1,7 +1,7 @@
 // ── Build 047: Unified Workspace & Project System — REST API ─────────────────
 import { Router } from "express";
 import { z } from "zod";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import { db, businessesTable, businessWorkspaces, businessProjects, projectAssets } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import {
@@ -89,7 +89,7 @@ const CreateWorkspaceSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/businesses", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const parsed = CreateWorkspaceSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
@@ -106,7 +106,7 @@ unifiedWorkspaceRouter.post("/businesses", async (req, res) => {
 
 // ── GET /workspace/businesses — list workspaces ───────────────────────────────
 unifiedWorkspaceRouter.get("/businesses", async (req, res) => {
-  const userId     = requireAuth(req, res);
+  const userId     = await requireAuthActive(req, res);
   if (!userId) return;
   const businessId = req.query.businessId ? Number(req.query.businessId) : undefined;
   const workspaces = await listBusinessWorkspaces(userId, businessId);
@@ -126,7 +126,7 @@ const CreateProjectSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/projects", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const parsed = CreateProjectSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
@@ -153,7 +153,7 @@ unifiedWorkspaceRouter.post("/projects", async (req, res) => {
 
 // ── GET /workspace/projects — list projects ───────────────────────────────────
 unifiedWorkspaceRouter.get("/projects", async (req, res) => {
-  const userId     = requireAuth(req, res);
+  const userId     = await requireAuthActive(req, res);
   if (!userId) return;
   const businessId = req.query.businessId ? Number(req.query.businessId) : undefined;
   const workspaceId = req.query.workspaceId ? Number(req.query.workspaceId) : undefined;
@@ -178,7 +178,7 @@ const RegisterAssetSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/assets", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const parsed = RegisterAssetSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
@@ -212,7 +212,7 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
 
 // ── GET /workspace/assets — list assets ──────────────────────────────────────
 unifiedWorkspaceRouter.get("/assets", async (req, res) => {
-  const userId    = requireAuth(req, res);
+  const userId    = await requireAuthActive(req, res);
   if (!userId) return;
   const projectId = req.query.projectId ? Number(req.query.projectId) : undefined;
   const assetType = req.query.assetType as any;
@@ -239,7 +239,7 @@ const UpdateAssetSchema = z.object({
 });
 
 unifiedWorkspaceRouter.get("/assets/:id", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const asset = await getOwnedAsset(userId, Number(req.params["id"]));
   if (!asset) { res.status(404).json({ error: "Not found" }); return; }
@@ -247,7 +247,7 @@ unifiedWorkspaceRouter.get("/assets/:id", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.patch("/assets/:id", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const parsed = UpdateAssetSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
@@ -260,7 +260,7 @@ unifiedWorkspaceRouter.patch("/assets/:id", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.get("/assets/:id/versions", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const asset = await getOwnedAsset(userId, Number(req.params["id"]));
   if (!asset) { res.status(404).json({ error: "Not found" }); return; }
@@ -269,7 +269,7 @@ unifiedWorkspaceRouter.get("/assets/:id/versions", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.post("/assets/:id/rollback", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const version = typeof req.body?.version === "string" ? req.body.version : "";
   if (!version) { res.status(400).json({ error: "version is required" }); return; }
@@ -289,7 +289,7 @@ const RelationshipSchema = z.object({
 });
 
 unifiedWorkspaceRouter.post("/assets/:id/relationships", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const parsed = RelationshipSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
@@ -307,7 +307,7 @@ unifiedWorkspaceRouter.post("/assets/:id/relationships", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.get("/projects/:id/graph", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const project = await getOwnedProject(userId, Number(req.params["id"]));
   if (!project) { res.status(404).json({ error: "Not found" }); return; }
@@ -317,7 +317,7 @@ unifiedWorkspaceRouter.get("/projects/:id/graph", async (req, res) => {
 
 // ── Legacy asset scope migration and rollback ───────────────────────────────
 unifiedWorkspaceRouter.post("/migrations/asset-scopes", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const rawBusinessId = req.body?.businessId;
   const businessId = rawBusinessId == null ? undefined : Number(rawBusinessId);
@@ -334,7 +334,7 @@ unifiedWorkspaceRouter.post("/migrations/asset-scopes", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.post("/migrations/asset-scopes/:id/rollback", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const migrationId = Number(req.params["id"]);
   if (!Number.isInteger(migrationId) || migrationId <= 0) { res.status(400).json({ error: "Invalid migration id" }); return; }
@@ -346,7 +346,7 @@ unifiedWorkspaceRouter.post("/migrations/asset-scopes/:id/rollback", async (req,
 
 // ── Workspace scope aggregation and portfolio ────────────────────────────────
 unifiedWorkspaceRouter.get("/businesses/:id/overview", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const aggregate = await getBusinessWorkspaceAggregate(userId, Number(req.params["id"]));
   if (!aggregate) { res.status(404).json({ error: "Not found" }); return; }
@@ -354,7 +354,7 @@ unifiedWorkspaceRouter.get("/businesses/:id/overview", async (req, res) => {
 });
 
 unifiedWorkspaceRouter.get("/client-workspaces/:id/overview", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const aggregate = await getClientWorkspaceAggregate(userId, Number(req.params["id"]));
   if (!aggregate) { res.status(404).json({ error: "Not found" }); return; }
@@ -362,7 +362,7 @@ unifiedWorkspaceRouter.get("/client-workspaces/:id/overview", async (req, res) =
 });
 
 unifiedWorkspaceRouter.get("/portfolio", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   res.json({ success: true, portfolio: await getWorkspacePortfolio(userId) });
 });
@@ -377,7 +377,7 @@ unifiedWorkspaceRouter.post("/templates", async (req, res) => {
 
 // ── GET /workspace/activity — activity timeline ───────────────────────────────
 unifiedWorkspaceRouter.get("/activity", async (req, res) => {
-  const userId    = requireAuth(req, res);
+  const userId    = await requireAuthActive(req, res);
   if (!userId) return;
   const limit     = req.query.limit ? Number(req.query.limit) : 50;
   const projectId = req.query.projectId ? Number(req.query.projectId) : undefined;
@@ -387,7 +387,7 @@ unifiedWorkspaceRouter.get("/activity", async (req, res) => {
 
 // ── GET /workspace/health — project health scores ─────────────────────────────
 unifiedWorkspaceRouter.get("/health", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const health  = await getAllProjectHealth(userId);
   res.json({ success: true, health, count: health.length });
@@ -395,7 +395,7 @@ unifiedWorkspaceRouter.get("/health", async (req, res) => {
 
 // ── POST /workspace/health/compute — trigger health computation ───────────────
 unifiedWorkspaceRouter.post("/health/compute", async (req, res) => {
-  const userId    = requireAuth(req, res);
+  const userId    = await requireAuthActive(req, res);
   if (!userId) return;
   const { projectId } = req.body;
   if (!projectId) { res.status(400).json({ error: "projectId required" }); return; }
@@ -411,7 +411,7 @@ unifiedWorkspaceRouter.post("/health/compute", async (req, res) => {
 
 // ── GET /workspace/registry — project registry ────────────────────────────────
 unifiedWorkspaceRouter.get("/registry", async (req, res) => {
-  const userId   = requireAuth(req, res);
+  const userId   = await requireAuthActive(req, res);
   if (!userId) return;
   const registry = await getProjectRegistry(userId);
   res.json({ success: true, registry, count: registry.length });
@@ -419,7 +419,7 @@ unifiedWorkspaceRouter.get("/registry", async (req, res) => {
 
 // ── GET /workspace/search — cross-object search ───────────────────────────────
 unifiedWorkspaceRouter.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const q      = req.query.q as string;
   const kinds  = req.query.kinds ? String(req.query.kinds).split(",") : undefined;
@@ -450,7 +450,7 @@ async function db_snapshotsAdmin(limit: number): Promise<any[]> {
 
 // ── GET /workspace/summary — UWPS summary ────────────────────────────────────
 unifiedWorkspaceRouter.get("/summary", async (req, res) => {
-  const userId  = requireAuth(req, res);
+  const userId  = await requireAuthActive(req, res);
   if (!userId) return;
   const summary = await buildUWPSSummary(userId);
   res.json({ success: true, summary });

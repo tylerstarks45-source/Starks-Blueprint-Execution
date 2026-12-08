@@ -93,10 +93,19 @@ async function validateIntegrationBusiness(userId: number, businessId: number | 
   return undefined;
 }
 
-export async function getIntegration(userId: number, idOrKey: number | string) {
-  const [row] = await db.select().from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId),
-    typeof idOrKey === "number" ? eq(customIntegrationsTable.id, idOrKey) : eq(customIntegrationsTable.key, idOrKey)));
-  return row ?? null;
+export async function getIntegration(userId: number, idOrKey: number | string, businessId?: number | null) {
+  if (typeof idOrKey === "number") {
+    const [row] = await db.select().from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.id, idOrKey)));
+    return row ?? null;
+  }
+  const rows = await db.select().from(customIntegrationsTable).where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.key, idOrKey)));
+  if (businessId !== undefined) {
+    return rows.find((row) => businessId != null && row.businessId === businessId)
+      ?? rows.find((row) => row.businessId == null)
+      ?? rows[0]
+      ?? null;
+  }
+  return rows.find((row) => row.businessId == null) ?? rows[0] ?? null;
 }
 
 /** Creates or replaces (by key) a definition. Any change sends it back to draft and records a new immutable package version. */
@@ -124,7 +133,11 @@ export async function defineIntegration(
 
   return db.transaction(async (tx) => {
     const [existing] = await tx.select().from(customIntegrationsTable)
-      .where(and(eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.key, key))).limit(1);
+      .where(and(
+        eq(customIntegrationsTable.userId, userId),
+        eq(customIntegrationsTable.key, key),
+        d.businessId == null ? isNull(customIntegrationsTable.businessId) : eq(customIntegrationsTable.businessId, d.businessId),
+      )).limit(1);
     if (!existing) {
       const [row] = await tx.insert(customIntegrationsTable).values({
         userId, key, ...values, version: 1, packageDigest, sourceEvidence: sourceEvidence ?? null,
@@ -408,7 +421,7 @@ export async function runIntegrationAction(
 ) {
   const scopeError = await customIntegrationScopeError(userId, businessId);
   if (scopeError) return { actionAttempted: false, error: scopeError };
-  const integ = await getIntegration(userId, slugifyKey(key));
+  const integ = await getIntegration(userId, slugifyKey(key), businessId);
   if (!integ) return { actionAttempted: false, error: `No custom integration "${key}"` };
   if (integ.businessId != null && businessId !== integ.businessId) return { actionAttempted: false, error: `"${integ.name}" is registered only for its owning business.` };
   if (integ.status === "revoked") return { actionAttempted: false, error: `"${integ.name}" is revoked. Roll back or define a new version before use.` };
@@ -434,7 +447,7 @@ export async function runIntegrationAction(
 
 /** Stable binding for an approval to the integration revision and effective credential state. */
 export async function integrationExecutionFingerprint(userId: number, key: string, businessId: number | null = null): Promise<string | null> {
-  const integ = await getIntegration(userId, slugifyKey(key));
+  const integ = await getIntegration(userId, slugifyKey(key), businessId);
   if (!integ) return null;
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
   return snapshot ? fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds) : null;
@@ -442,7 +455,8 @@ export async function integrationExecutionFingerprint(userId: number, key: strin
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */
 export async function integrationActionKind(userId: number, args: Record<string, unknown>) {
-  const integ = await getIntegration(userId, slugifyKey(String(args["integration"] ?? "")));
+  const businessId = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : null;
+  const integ = await getIntegration(userId, slugifyKey(String(args["integration"] ?? "")), businessId);
   const action = integ?.actions.find((a) => a.name === args["action"]);
   return action ? actionKind(action) : "connect_service";
 }

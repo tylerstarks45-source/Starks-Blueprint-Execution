@@ -14,12 +14,13 @@ vi.mock("../lib/connectors/public-https", async (importOriginal) => {
 });
 
 import app from "../app";
-import { db, usersTable, userCredentialsTable, businessesTable, customIntegrationsTable, ashMissionsTable } from "@workspace/db";
+import { db, usersTable, userCredentialsTable, businessesTable, customIntegrationsTable, ashMissionsTable, systemInstancesTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
 import {
+  approvedCapabilityProviders,
   defineIntegration,
   generateIntegrationFromDocumentation,
   integrationExecutionFingerprint,
@@ -65,13 +66,20 @@ beforeAll(async () => {
   ]).returning({ id: usersTable.id });
   ownerId = owner!.id;
   otherId = other!.id;
+  const [systemA, systemB] = await db.insert(systemInstancesTable).values([
+    { userId: ownerId, name: "Orbit system A" },
+    { userId: ownerId, name: "Orbit system B" },
+  ]).returning({ id: systemInstancesTable.id });
   const [a, b] = await db.insert(businessesTable).values([
-    { ownerId, name: "Orbit business A" },
-    { ownerId, name: "Orbit business B" },
+    { ownerId, name: "Orbit business A", systemInstanceId: systemA!.id },
+    { ownerId, name: "Orbit business B", systemInstanceId: systemB!.id },
   ]).returning({ id: businessesTable.id });
   businessAId = a!.id;
   businessBId = b!.id;
-  await db.insert(userCredentialsTable).values({ userId: ownerId, credentialKey: "ORBIT_API_KEY", encryptedValue: encrypt("orbit-secret"), status: "connected" });
+  await db.insert(userCredentialsTable).values([
+    { userId: ownerId, credentialKey: "ORBIT_API_KEY", encryptedValue: encrypt("orbit-shared"), status: "connected" },
+    { userId: ownerId, systemInstanceId: systemA!.id, credentialKey: "ORBIT_API_KEY", encryptedValue: encrypt("orbit-system"), status: "connected" },
+  ]);
 }, 120_000);
 
 afterEach(() => {
@@ -104,8 +112,12 @@ describe("Phase 5 extension system", () => {
     expect(tested.body.result).toMatchObject({ ok: true, status: 200 });
     expect(tested.body.integration.status).toBe("tested");
     expect(String(fetchSpy.mock.calls[0]?.[0])).toBe(`${baseUrl}/reports?limit=2`);
+    expect((fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>)["authorization"]).toBe("Bearer orbit-system");
     const approved = await request(app).post(`/api/custom-integrations/${integ.id}/approve`).set(as(ownerId));
     expect(approved.body.status).toBe("approved");
+    expect((await approvedCapabilityProviders(ownerId, businessAId)).has("orbit_reporting")).toBe(true);
+    expect((await approvedCapabilityProviders(ownerId, businessBId)).has("orbit_reporting")).toBe(false);
+    expect((await approvedCapabilityProviders(ownerId, null)).has("orbit_reporting")).toBe(false);
 
     const [mission] = await db.insert(ashMissionsTable).values({
       userId: ownerId, businessId: businessAId, goal: "collect orbit reports", status: "running", steps: [{ title: "Collect", status: "pending" }],
@@ -125,6 +137,11 @@ describe("Phase 5 extension system", () => {
     if (!("error" in changed)) expect(changed.integration).toMatchObject({ status: "draft", version: 2 });
     expect((await listIntegrationVersions(ownerId, integ.id))?.map((v) => v.version)).toEqual([2, 1]);
     expect(await runIntegrationAction(ownerId, "orbit_metrics", "listReports", {}, businessAId)).toMatchObject({ error: expect.stringContaining("isn't approved") });
+    const sameKeyOtherBusiness = await defineIntegration(ownerId, { ...generatedDefinition, docsUrl, businessId: businessBId });
+    expect("error" in sameKeyOtherBusiness).toBe(false);
+    const nullBusinessEdit = await defineIntegration(ownerId, { ...generatedDefinition, docsUrl, businessId: null });
+    expect("error" in nullBusinessEdit).toBe(false);
+    if (!("error" in nullBusinessEdit)) expect(nullBusinessEdit.integration.businessId).toBeNull();
     const rolledBack = await rollbackIntegration(ownerId, integ.id, 1);
     expect("error" in rolledBack).toBe(false);
     if (!("error" in rolledBack)) expect(rolledBack.integration).toMatchObject({ status: "draft", version: 3 });

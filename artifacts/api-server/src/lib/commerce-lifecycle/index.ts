@@ -1285,6 +1285,9 @@ export async function ingestCommerceEvent(userId: number, input: {
         if (!input.subscriptionContractId) fail(400, "subscriptionContractId is required");
         subscription = await loadSubscriptionForUpdate(tx, userId, input.subscriptionContractId);
         if (subscription.businessId !== input.businessId) fail(404, "Subscription not found");
+        if (["cancelled", "expired"].includes(subscription.status) && ["renewal_succeeded", "renewal_failed"].includes(input.eventType)) {
+          fail(409, `Subscription is ${subscription.status}`);
+        }
         const renewalMetadata = objectValue(subscription.renewalMetadata);
         const lastEventAt = metadataDate(renewalMetadata, "lastLifecycleEventAt");
         ignored = isStale(occurredAt, lastEventAt);

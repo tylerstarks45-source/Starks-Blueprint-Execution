@@ -696,6 +696,17 @@ describe("Phase 8 commerce lifecycle", () => {
       occurredAt: at(33),
     });
     expect(usageAfterCancellation.status).toBe(409);
+    const renewalAfterCancellation = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "renewal-after-cancellation",
+      eventType: "renewal_succeeded",
+      subscriptionContractId,
+      amountCents: 1000,
+      feeCents: 30,
+      currency: "EUR",
+      occurredAt: at(34),
+    });
+    expect(renewalAfterCancellation.status).toBe(409);
 
     const disputeOpen = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,

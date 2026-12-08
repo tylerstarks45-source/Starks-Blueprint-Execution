@@ -6,6 +6,7 @@ import { buildCatalogStatus } from "../lib/connectors/catalog-map";
 import { enqueue } from "../lib/runtime/jobs";
 import { logEvent } from "../lib/log-event";
 import { recordConnectionTestHealth } from "../lib/provider-gateway/execution";
+import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 
 const router: IRouter = Router();
 
@@ -58,15 +59,26 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
     return;
   }
 
-  // Sync mode: test inline and return result
-  const connector = getConnector(connectorId, credentials);
+  // Sync mode: caller-supplied credentials are an ad hoc pre-save check. When they
+  // are omitted, test the authoritative saved scope and only that authoritative
+  // result may update provider health/readiness.
+  const adHocCredentials = Object.keys(credentials).length > 0;
+  const scope = await connectorScope(userId, systemInstanceId ?? null);
+  if (!scope) {
+    res.status(404).json({ error: "System instance not found" });
+    return;
+  }
+  const effectiveCredentials = adHocCredentials ? credentials : await loadConnectorCredentials(scope);
+  const connector = getConnector(connectorId, effectiveCredentials);
   if (!connector) {
     res.status(404).json({ error: "Connector not found" });
     return;
   }
 
   const result = await connector.testConnection();
-  await recordConnectionTestHealth({ userId, connectorId, systemInstanceId: systemInstanceId ?? null, ok: result.ok, latencyMs: result.latencyMs, message: result.message });
+  if (!adHocCredentials) {
+    await recordConnectionTestHealth({ userId, connectorId, systemInstanceId: systemInstanceId ?? null, ok: result.ok, latencyMs: result.latencyMs, message: result.message });
+  }
 
   void logEvent({
     systemInstanceId: systemInstanceId ?? null,

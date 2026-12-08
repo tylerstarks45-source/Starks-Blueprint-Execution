@@ -696,6 +696,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       ...(conversation ? { conversation } : {}),
     });
   } catch (err) {
+    if (parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
     if (err instanceof DailyAiLimitError) {
       res.status(429).json({ error: err.message, code: "daily_ai_limit" });
       return;

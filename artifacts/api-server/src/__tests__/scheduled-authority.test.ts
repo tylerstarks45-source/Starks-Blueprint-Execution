@@ -30,7 +30,7 @@ let task: typeof scheduledTasksTable.$inferSelect;
 let received: Record<string, string>;
 const execute = vi.spyOn(SlackConnector.prototype, "execute").mockImplementation(async function (this: SlackConnector) {
   received = { ...(this as unknown as { creds: Record<string, string> }).creds };
-  return { ok: true };
+  return { ok: true, data: { message: "fixture completed" } };
 });
 
 beforeAll(async () => {

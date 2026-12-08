@@ -440,7 +440,7 @@ describe("POST /api/build-engine/execute-step (liveMode)", () => {
       userId: testUserId, credentialKey: "TWITTER_BEARER_TOKEN",
       encryptedValue: encrypt("test-token"), systemInstanceId: instance!.id, status: "connected",
     }).returning();
-    const execute = vi.spyOn(TwitterConnector.prototype, "execute").mockResolvedValue({ ok: true });
+    const execute = vi.spyOn(TwitterConnector.prototype, "execute").mockResolvedValue({ ok: true, data: { message: "fixture completed" } });
     const [balances] = await db.select({ creditsBalance: usersTable.creditsBalance, walletBalance: usersTable.walletBalance })
       .from(usersTable).where(eq(usersTable.id, testUserId));
     try {
@@ -513,7 +513,7 @@ describe("POST /api/build-engine/execute-step (liveMode)", () => {
       expect(currentInstance?.buildStatus).toBe("pending");
       if (!connectorCalled) {
         expect(response.body.step.pendingConnectorActions).toBeNull();
-        execute.mockResolvedValueOnce({ ok: true });
+        execute.mockResolvedValueOnce({ ok: true, data: { message: "fixture completed" } });
         calls[0]!.action = "postTweet";
         mockComplete.mockResolvedValueOnce(fakeCompletion(`<SBEP_ACTIONS>${JSON.stringify({ calls })}</SBEP_ACTIONS>`));
         const retry = await request(app).post("/api/build-engine/execute-step").set(auth()).send(stepRequest);

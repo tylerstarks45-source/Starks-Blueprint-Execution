@@ -29,6 +29,7 @@ export interface ProviderOperationContract {
     additionalProperties: boolean;
     properties: Record<string, ContractField>;
     required: string[];
+    requiredOneOf: string[][];
   };
   output: {
     type: "execution_result";
@@ -78,6 +79,8 @@ function fieldForKey(key: string): ContractField {
   if (/^(fields|contentJson|recurring|headers|queryParams)$/.test(key)) return obj;
   if (/^(images|tags|categories|listIds|values|blocks|files)$/.test(key)) return arr(key === "values" || key === "blocks" ? "object" : "string");
   if (/^(customFields)$/.test(key)) return obj;
+  if (/^(content|body|html|script)$/.test(key)) return str(100_000);
+  if (key === "text" || key === "message" || key === "description") return str(20_000);
   return str();
 }
 
@@ -96,7 +99,7 @@ const CONNECTOR_INPUT_KEYS: Record<string, string[]> = {
   mailchimp: ["count", "email", "firstName", "fromEmail", "fromName", "html", "language", "lastName", "listId", "name", "replyTo", "sendNow", "subject", "text"],
   meta: ["caption", "igAccountId", "imageUrl", "link", "message", "metric", "period", "text"],
   notion: ["archived", "databaseId", "pageId", "parentId", "text", "title"],
-  openrouter: ["model", "prompt", "systemInstanceId", "systemPrompt", "userId"],
+  openrouter: ["model", "prompt", "systemPrompt"],
   sendgrid: ["body", "email", "firstName", "from", "fromName", "html", "lastName", "listIds", "subject", "text", "to"],
   shopify: ["description", "price", "productId", "published", "sku", "status", "title", "type", "vendor"],
   slack: ["blocks", "channel", "iconEmoji", "text", "username"],
@@ -110,38 +113,44 @@ const CONNECTOR_INPUT_KEYS: Record<string, string[]> = {
   zapier: ["payload"],
 };
 
+const REQUIRED_ONE_OF: Record<string, string[][]> = {
+  "linkedin:createPost": [["text", "content"]],
+  "linkedin:shareContent": [["text", "content"]],
+  "notion:createPage": [["parentId", "databaseId"]],
+};
+
 const REQUIRED_INPUTS: Record<string, string[]> = {
   "airtable:createRecord": ["table", "fields"],
   "airtable:updateRecord": ["table", "recordId", "fields"],
   "airtable:deleteRecord": ["table", "recordId"],
   "beehiiv:createSubscriber": ["email"],
-  "beehiiv:createPost": ["title", "contentJson"],
+  "beehiiv:createPost": [],
   "beehiiv:sendPost": ["postId"],
   "clickfunnels:createPage": ["funnelId", "name"],
-  "cloudflare:getDNS": ["zoneId"],
-  "cloudflare:purgeCache": ["zoneId"],
-  "cloudflare:createWorker": ["name", "script"],
+  "cloudflare:getDNS": [],
+  "cloudflare:purgeCache": [],
+  "cloudflare:createWorker": [],
   "convertkit:addSubscriber": ["email"],
   "convertkit:tagSubscriber": ["email", "tagId"],
-  "convertkit:addSubscriberToSequence": ["email", "sequenceId"],
+  "convertkit:addSubscriberToSequence": ["email"],
   "email:sendEmail": ["to", "subject"],
   "email:sendTemplate": ["to", "name"],
   "gmail:sendEmail": ["to", "subject"],
   "gmail:createDraft": ["to", "subject"],
   "gohighlevel:createContact": ["email"],
   "gohighlevel:updateContact": ["contactId"],
-  "google_sheets:readSheet": ["spreadsheetId"],
-  "google_sheets:appendRow": ["spreadsheetId", "values"],
-  "google_sheets:updateCell": ["spreadsheetId", "range", "value"],
-  "google_sheets:createSheet": ["title"],
-  "google_sheets:getSheetInfo": ["spreadsheetId"],
-  "linkedin:createPost": ["text"],
-  "mailchimp:addSubscriber": ["listId", "email"],
+  "google_sheets:readSheet": [],
+  "google_sheets:appendRow": ["values"],
+  "google_sheets:updateCell": ["range", "value"],
+  "google_sheets:createSheet": [],
+  "google_sheets:getSheetInfo": [],
+  "linkedin:createPost": [],
+  "mailchimp:addSubscriber": ["email"],
   "mailchimp:createList": ["name", "fromEmail", "fromName"],
-  "mailchimp:sendCampaign": ["listId", "subject"],
+  "mailchimp:sendCampaign": [],
   "meta:publishPost": ["message"],
   "meta:publishInstagramPost": ["igAccountId", "imageUrl"],
-  "notion:createPage": ["parentId", "title"],
+  "notion:createPage": [],
   "notion:appendBlock": ["pageId", "text"],
   "notion:queryDatabase": ["databaseId"],
   "notion:createDatabase": ["parentId", "title"],
@@ -162,9 +171,9 @@ const REQUIRED_INPUTS: Record<string, string[]> = {
   "twitter:postTweet": ["text"],
   "twitter:schedulePost": ["text", "scheduledFor"],
   "twitter:searchTweets": ["query"],
-  "wordpress:createPost": ["title", "content"],
+  "wordpress:createPost": [],
   "wordpress:updatePost": ["postId"],
-  "wordpress:createPage": ["title", "content"],
+  "wordpress:createPage": [],
   "youtube:updateVideoMetadata": ["videoId"],
   "youtube:uploadVideo": ["videoUrl", "title"],
 };
@@ -228,7 +237,7 @@ function contractFor(meta: ConnectorMeta, action: string): ProviderOperationCont
     support,
     operationKind,
     authority: inferAuthority(meta.id, action, support, operationKind),
-    input: { additionalProperties: ["webhook", "zapier"].includes(meta.id) && action.toLowerCase().includes("trigger"), properties, required },
+    input: { additionalProperties: ["webhook", "zapier"].includes(meta.id) && action.toLowerCase().includes("trigger"), properties, required, requiredOneOf: REQUIRED_ONE_OF[`${meta.id}:${action}`] ?? [] },
     output: { type: "execution_result", requiresDataOnSuccess: true, maxBytes: 100_000, secretsForbidden: true },
     costProfile: inferCost(meta.id, action, operationKind),
     rateLimit: rateFor(operationKind, meta.id),
@@ -300,6 +309,11 @@ export function validateOperationInput(contract: ProviderOperationContract, para
   for (const key of Object.keys(params)) if (!contract.input.additionalProperties && !Object.hasOwn(allowed, key)) errors.push(`${key} is not declared by ${contract.operationId}`);
   for (const key of contract.input.required) {
     if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") errors.push(`${key} is required`);
+  }
+  for (const group of contract.input.requiredOneOf) {
+    if (!group.some((key) => Object.hasOwn(params, key) && params[key] != null && params[key] !== "")) {
+      errors.push(`one of ${group.join(" or ")} is required`);
+    }
   }
   for (const [key, value] of Object.entries(params)) {
     const rule = allowed[key];

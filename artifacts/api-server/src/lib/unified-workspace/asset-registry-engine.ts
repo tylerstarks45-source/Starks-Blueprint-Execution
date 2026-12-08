@@ -17,29 +17,35 @@ export async function registerAsset(params: {
   externalRef?: string;
   metadata?:    Record<string, unknown>;
 }): Promise<ProjectAsset> {
-  const rows = await db
-    .insert(projectAssets as any)
-    .values({
-      userId:      params.userId,
-      projectId:   params.projectId,
-      businessId:  params.businessId ?? null,
-      workspaceId: params.workspaceId ?? null,
-      assetName:   params.assetName,
-      assetType:   params.assetType,
-      externalRef: params.externalRef ?? null,
-      metadata:    params.metadata ?? {},
-    })
-    .returning() as any[];
-  const asset = rows[0] as ProjectAsset;
-
-  // Record initial version
-  await recordAssetVersion(asset.id, params.userId, "1.0.0", "create", "Initial registration", { after: asset });
-
-  // Increment asset count in project registry
-  await db
-    .update(projectRegistry as any)
-    .set({ assetCount: sql`asset_count + 1`, updatedAt: new Date() } as any)
-    .where(sql`project_id = ${params.projectId}`);
+  const asset = await db.transaction(async (tx) => {
+    const rows = await tx
+      .insert(projectAssets as any)
+      .values({
+        userId:      params.userId,
+        projectId:   params.projectId,
+        businessId:  params.businessId ?? null,
+        workspaceId: params.workspaceId ?? null,
+        assetName:   params.assetName,
+        assetType:   params.assetType,
+        externalRef: params.externalRef ?? null,
+        metadata:    params.metadata ?? {},
+      })
+      .returning() as any[];
+    const inserted = rows[0] as ProjectAsset;
+    await tx.insert(assetVersions as any).values({
+      assetId: inserted.id,
+      userId: params.userId,
+      version: "1.0.0",
+      changeType: "create",
+      changeSummary: "Initial registration",
+      snapshotData: { after: inserted },
+    });
+    await tx
+      .update(projectRegistry as any)
+      .set({ assetCount: sql`asset_count + 1`, updatedAt: new Date() } as any)
+      .where(sql`project_id = ${params.projectId}`);
+    return inserted;
+  });
 
   logger.info({ assetId: asset.id, projectId: params.projectId, assetType: params.assetType }, "UWPS: asset registered");
   return asset;
@@ -87,20 +93,27 @@ export async function updateAsset(
   changeType?: string,
   changeSummary?: string,
 ): Promise<ProjectAsset | null> {
-  const [before] = await db.select().from(projectAssets as any)
-    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1) as any[];
-  if (!before) return null;
-  const rows = await db
-    .update(projectAssets as any)
-    .set({ ...updates, updatedAt: new Date() } as any)
-    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
-    .returning() as any[];
-  const after = rows[0] as ProjectAsset | undefined;
-  if (!after) return null;
-  await recordAssetVersion(assetId, userId, after.currentVersion, changeType ?? "update", changeSummary ?? "", {
-    before, after,
+  return db.transaction(async (tx) => {
+    const [before] = await tx.select().from(projectAssets as any)
+      .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1).for("update") as any[];
+    if (!before) return null;
+    const rows = await tx
+      .update(projectAssets as any)
+      .set({ ...updates, updatedAt: new Date() } as any)
+      .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
+      .returning() as any[];
+    const after = rows[0] as ProjectAsset | undefined;
+    if (!after) return null;
+    await tx.insert(assetVersions as any).values({
+      assetId,
+      userId,
+      version: after.currentVersion,
+      changeType: changeType ?? "update",
+      changeSummary: changeSummary ?? "",
+      snapshotData: { before, after },
+    });
+    return after;
   });
-  return after;
 }
 
 /** Restores the immutable state captured in a prior version as a new rollback version. */

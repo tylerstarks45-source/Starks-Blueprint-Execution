@@ -70,6 +70,7 @@ describe("Phase 6 workspace aggregation", () => {
     const assetA = assetAResponse.body.asset;
     expect(assetA).toMatchObject({ projectId: projectA.id, businessId: businessA, workspaceId: workspaceA.id, currentVersion: "1.0.0" });
     const assetA2 = (await request(app).post("/api/workspace/assets").set(as(ownerId)).send({ projectId: projectA.id, assetName: "Alpha database", assetType: "database" })).body.asset;
+    expect((await request(app).post(`/api/workspace/assets/${assetA2.id}/rollback`).set(as(ownerId)).send({ version: "1.0.0" })).status).toBe(200);
     const assetB = (await request(app).post("/api/workspace/assets").set(as(ownerId)).send({ projectId: projectB.id, assetName: "Beta automation", assetType: "automation" })).body.asset;
     expect(assetB.businessId).toBe(businessB);
 

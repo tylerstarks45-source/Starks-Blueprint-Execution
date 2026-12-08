@@ -105,37 +105,46 @@ export async function updateAsset(
 
 /** Restores the immutable state captured in a prior version as a new rollback version. */
 export async function rollbackAsset(assetId: number, userId: number, version: string): Promise<ProjectAsset | null | { error: string }> {
-  const [asset] = await db.select().from(projectAssets as any)
-    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1) as any[];
-  if (!asset) return null;
-  const versions = await getAssetVersionHistory(assetId, userId);
-  const matches = versions.filter((row) => row.version === version);
-  // Version labels can repeat when owner metadata or deployment state changes
-  // without a content-version bump. A rollback to a label means the first
-  // restorable state carried by that label, not a newer same-labelled edit.
-  const target = matches[matches.length - 1];
-  if (!target) return { error: "Version not found" };
-  const after = (target.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
-  if (!after || after.id !== assetId) return { error: "That version predates restorable snapshots" };
-  const mutable = {
-    assetStatus: after.assetStatus,
-    currentVersion: after.currentVersion,
-    deploymentStatus: after.deploymentStatus,
-    externalRef: after.externalRef,
-    checksum: after.checksum,
-    sizeBytes: after.sizeBytes,
-    metadata: after.metadata,
-  };
-  const rows = await db.update(projectAssets as any)
-    .set({ ...mutable, updatedAt: new Date() } as any)
-    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId), eq((projectAssets as any).updatedAt, asset.updatedAt)))
-    .returning() as any[];
-  const restored = rows[0] as ProjectAsset | undefined;
-  if (!restored) return { error: "It changed; reload and try again" };
-  await recordAssetVersion(assetId, userId, restored.currentVersion, "rollback", `Rollback to ${version}`, {
-    before: asset, after: restored, rollbackOfVersion: version,
+  return db.transaction(async (tx) => {
+    const [asset] = await tx.select().from(projectAssets as any)
+      .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1).for("update") as any[];
+    if (!asset) return null;
+    const versions = await tx.select().from(assetVersions as any)
+      .where(sql`asset_id = ${assetId} AND user_id = ${userId}`)
+      .orderBy(sql`created_at DESC, id DESC`) as any[];
+    const matches = versions.filter((row) => row.version === version);
+    // Version labels can repeat when owner metadata or deployment state changes
+    // without a content-version bump. A rollback to a label means the first
+    // restorable state carried by that label, not a newer same-labelled edit.
+    const target = matches[matches.length - 1];
+    if (!target) return { error: "Version not found" };
+    const after = (target.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
+    if (!after || after.id !== assetId) return { error: "That version predates restorable snapshots" };
+    const mutable = {
+      assetStatus: after.assetStatus,
+      currentVersion: after.currentVersion,
+      deploymentStatus: after.deploymentStatus,
+      externalRef: after.externalRef,
+      checksum: after.checksum,
+      sizeBytes: after.sizeBytes,
+      metadata: after.metadata,
+    };
+    const rows = await tx.update(projectAssets as any)
+      .set({ ...mutable, updatedAt: new Date() } as any)
+      .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
+      .returning() as any[];
+    const restored = rows[0] as ProjectAsset | undefined;
+    if (!restored) return { error: "It changed; reload and try again" };
+    await tx.insert(assetVersions as any).values({
+      assetId,
+      userId,
+      version: restored.currentVersion,
+      changeType: "rollback",
+      changeSummary: `Rollback to ${version}`,
+      snapshotData: { before: asset, after: restored, rollbackOfVersion: version },
+    });
+    return restored;
   });
-  return restored;
 }
 
 /** Record an asset version entry */

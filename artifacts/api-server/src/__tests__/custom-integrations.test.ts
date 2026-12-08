@@ -13,7 +13,7 @@ import app from "../app";
 import { db, usersTable, userCredentialsTable, customIntegrationsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, pendingApprovalsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
-import { runIntegrationAction, testIntegration, transport, publicLookup, integrationExecutionFingerprint } from "../lib/custom-integrations";
+import { defineIntegration, runIntegrationAction, testIntegration, transport, publicLookup, integrationExecutionFingerprint } from "../lib/custom-integrations";
 import { executeApprovedAction } from "../lib/approval-executor";
 import { runMissionAction } from "../lib/ash-missions/action-journal";
 
@@ -51,17 +51,25 @@ afterEach(() => { fetchSpy.mockReset(); resolved.address = "93.184.216.34"; });
 afterAll(async () => { await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId])); });
 
 describe("custom integrations", () => {
-  it("rejects using an account custom integration in an owned client workspace before transport", async () => {
+  it("uses workspace-scoped credentials for an account custom integration in an owned client workspace", async () => {
     const [workspace] = await db.insert(clientWorkspacesTable).values({
       agencyUserId: ownerId, name: "Podcast client", portalToken: `podcast-${ownerId}`,
     }).returning();
     const [business] = await db.insert(businessesTable).values({
       ownerId, name: "Podcast client", clientWorkspaceId: workspace!.id,
     }).returning();
-    expect(await runIntegrationAction(ownerId, "acme_podcasts", "listShows", {}, business!.id)).toMatchObject({
-      actionAttempted: false, error: expect.stringContaining("unavailable in client workspaces"),
+    const defined = await defineIntegration(ownerId, { ...def, name: "Workspace Podcasts" });
+    expect("integration" in defined ? defined.integration.key : null).toBe("workspace_podcasts");
+    await db.update(customIntegrationsTable).set({ status: "approved" }).where(eq(customIntegrationsTable.key, "workspace_podcasts"));
+    expect(await integrationExecutionFingerprint(ownerId, "workspace_podcasts", business!.id)).toBeNull();
+    await db.insert(userCredentialsTable).values({
+      userId: ownerId, credentialKey: "ACME_API_KEY", encryptedValue: encrypt("sk_workspace"), status: "connected", clientWorkspaceId: workspace!.id,
     });
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await integrationExecutionFingerprint(ownerId, "workspace_podcasts", business!.id)).toEqual(expect.any(String));
+    fetchSpy.mockResolvedValueOnce(ok({ shows: [] }));
+    expect(await runIntegrationAction(ownerId, "workspace_podcasts", "listShows", {}, business!.id)).toMatchObject({ status: 200, data: { shows: [] } });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect((fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>)["authorization"]).toBe("Bearer sk_workspace");
   });
 
   it("lets a mission correct missing integration input while retaining uncertain transport outcomes", async () => {

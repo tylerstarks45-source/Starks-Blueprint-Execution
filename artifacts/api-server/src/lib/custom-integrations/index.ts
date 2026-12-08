@@ -453,7 +453,9 @@ export async function integrationExecutionFingerprint(userId: number, key: strin
   const integ = await getIntegration(userId, slugifyKey(key), businessId);
   if (!integ) return null;
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
-  return snapshot ? fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds) : null;
+  if (!snapshot) return null;
+  if (integ.auth.type !== "none" && !snapshot.creds[integ.auth.credentialKey!]) return null;
+  return fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
 }
 
 /** ASH Control kind for a run_integration_action call, from the action's declared kind. */

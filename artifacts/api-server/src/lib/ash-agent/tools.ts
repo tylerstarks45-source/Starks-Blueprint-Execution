@@ -61,6 +61,18 @@ const obj = (properties: Record<string, JsonSchema>, required: string[] = []): J
 });
 const str = (description: string): JsonSchema => ({ type: "string", description });
 const int = (description: string): JsonSchema => ({ type: "integer", description });
+
+async function integrationForTool(userId: number, args: Record<string, unknown>) {
+  const identifier = String(args["integration"] ?? "");
+  const businessId = typeof args["businessId"] === "number" ? args["businessId"] : null;
+  const rows = await listIntegrations(userId, businessId ?? undefined);
+  const matches = rows.filter((i) => i.key === identifier || String(i.id) === identifier);
+  return matches.find((i) => businessId != null && i.businessId === businessId)
+    ?? matches.find((i) => i.businessId == null)
+    ?? matches[0]
+    ?? null;
+}
+
 export const editableMemoryFilter = (userId: number, id: number) =>
   and(eq(userMemoryTable.id, id), eq(userMemoryTable.userId, userId), ne(userMemoryTable.memoryKey, ASH_STYLE_KEY));
 
@@ -306,46 +318,46 @@ const SPECS: ToolSpec[] = [
   {
     name: "list_integration_versions",
     description: "List immutable versions of one custom integration package, including digests and rollback provenance.",
-    parameters: obj({ integration: str("Integration key or numeric id") }, ["integration"]),
+    parameters: obj({ integration: str("Integration key or numeric id"), businessId: int("Business scope") }, ["integration"]),
     kind: "server",
     run: async (userId, a) => {
-      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
-      if (!rows[0]) return { error: "No such integration" };
-      const versions = await listIntegrationVersions(userId, rows[0].id);
+      const integration = await integrationForTool(userId, a);
+      if (!integration) return { error: "No such integration" };
+      const versions = await listIntegrationVersions(userId, integration.id);
       return (versions ?? []).map((v) => ({ version: v.version, packageDigest: v.packageDigest, rollbackOfVersion: v.rollbackOfVersion, createdAt: v.createdAt, sourceEvidence: v.sourceEvidence }));
     },
   },
   {
     name: "rollback_integration",
     description: "Restore a prior immutable custom integration package as a new draft version. The rollback must pass a read-only test and owner approval before use.",
-    parameters: obj({ integration: str("Integration key or numeric id"), version: int("Prior version to restore") }, ["integration", "version"]),
+    parameters: obj({ integration: str("Integration key or numeric id"), version: int("Prior version to restore"), businessId: int("Business scope") }, ["integration", "version"]),
     kind: "server",
     run: async (userId, a) => {
-      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
-      if (!rows[0]) return { error: "No such integration" };
-      const r = await rollbackIntegration(userId, rows[0].id, Number(a["version"]));
+      const integration = await integrationForTool(userId, a);
+      if (!integration) return { error: "No such integration" };
+      const r = await rollbackIntegration(userId, integration.id, Number(a["version"]));
       return "error" in r ? r : { key: r.integration.key, status: r.integration.status, version: r.integration.version, note: "Rollback installed as a draft; test and owner approval are required again." };
     },
   },
   {
     name: "revoke_integration",
     description: "Revoke the currently installed custom integration package so it can no longer run. Use rollback_integration or define_integration to create a new reviewed version.",
-    parameters: obj({ integration: str("Integration key or numeric id") }, ["integration"]),
+    parameters: obj({ integration: str("Integration key or numeric id"), businessId: int("Business scope") }, ["integration"]),
     kind: "server",
     run: async (userId, a) => {
-      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
-      if (!rows[0]) return { error: "No such integration" };
-      const r = await revokeIntegration(userId, rows[0].id);
+      const integration = await integrationForTool(userId, a);
+      if (!integration) return { error: "No such integration" };
+      const r = await revokeIntegration(userId, integration.id);
       return "error" in r ? r : { key: r.integration.key, status: r.integration.status, version: r.integration.version };
     },
   },
   {
     name: "test_integration",
     description: "Sandbox-test a custom integration by running one of its read-only GET actions against the real API. Success marks it tested so the owner can approve it.",
-    parameters: obj({ integration: str("Integration key"), action: str("GET action name; defaults to the first GET action"), params: { type: "object", additionalProperties: true } }, ["integration"]),
+    parameters: obj({ integration: str("Integration key"), action: str("GET action name; defaults to the first GET action"), params: { type: "object", additionalProperties: true }, businessId: int("Business scope") }, ["integration"]),
     kind: "server",
     run: async (userId, a) => {
-      const i = (await listIntegrations(userId)).find((x) => x.key === String(a["integration"] ?? ""));
+      const i = await integrationForTool(userId, a);
       if (!i) return { error: "No such integration" };
       const r = await testIntegration(userId, i.id, a["action"] != null ? String(a["action"]) : undefined, (a["params"] ?? {}) as Record<string, unknown>);
       if (!r) return { error: "No such integration" };

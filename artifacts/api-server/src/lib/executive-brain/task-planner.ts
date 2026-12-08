@@ -31,7 +31,7 @@ function guessEngine(description: string): AshTaskEngine {
 
 
 function deterministicPlan(message: string): PlannedTask[] {
-  const normalized = message.replace(/\s+/g, " ").trim();
+  const normalized = message.trim().replace(/[ 	]+/g, " ");
   const explicit = normalized
     .split(/(?:\n+|;+|\bthen\b|\band then\b)/i)
     .map((part) => part.trim().replace(/^(?:and|also|please)\s+/i, ""))

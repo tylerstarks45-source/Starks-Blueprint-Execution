@@ -120,6 +120,40 @@ describe("unified executive brain composition", () => {
     expect(projects.length).toBe(1);
     expect(res.body.brain.projectId).toBe(projects[0]!.id);
   });
+
+  it("does not duplicate pending tasks when the same request is repeated", async () => {
+    fetchSpy.mockImplementation(async () => reply({ content: "Still working through it." }));
+    const message = "build a website for my business";
+    const first = await ask(message);
+    const second = await ask(message);
+    expect(first.body.brain.projectId).toBe(second.body.brain.projectId);
+    expect(first.body.brain.taskIds).toEqual(second.body.brain.taskIds);
+    const tasksAfterFirst = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, first.body.brain.projectId));
+    const secondAgain = await ask(message);
+    const tasksAfterSecond = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, first.body.brain.projectId));
+    expect(secondAgain.body.brain.taskIds).toEqual(first.body.brain.taskIds);
+    expect(tasksAfterSecond).toHaveLength(tasksAfterFirst.length);
+  });
+
+  it("starts a new project when the user explicitly changes topics", async () => {
+    fetchSpy.mockImplementation(async () => reply({ content: "Understood." }));
+    const first = await ask("build a website for my business");
+    const second = await ask("actually, build a different business instead");
+    expect(second.body.brain.projectId).toBeGreaterThan(0);
+    expect(second.body.brain.projectId).not.toBe(first.body.brain.projectId);
+    expect(second.body.brain.isNewProject).toBe(true);
+  });
+
+  it("streams SSE status, answer chunks, and a compatible done payload", async () => {
+    fetchSpy.mockResolvedValueOnce(reply({ content: "A concise streamed answer." }));
+    const res = await request(app).post("/api/ash/agent/stream").set("Authorization", `Bearer ${token}`).send({ message: "hey there" });
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('"type":"status"');
+    expect(res.text).toContain('"type":"delta"');
+    expect(res.text).toContain('"type":"done"');
+    expect(res.text).toContain('A concise streamed answer.');
+  });
+
 });
 
 describe("POST /api/ash/agent", () => {

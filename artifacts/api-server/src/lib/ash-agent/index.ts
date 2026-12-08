@@ -424,6 +424,7 @@ export async function runAshTurn(opts: {
   systemPrompt?: string;
   toolNames?: readonly string[];
   signal?: AbortSignal;
+  onBrain?: (brain: NonNullable<AgentResult["brain"]>) => void;
 }): Promise<AgentResult> {
   // Higher modes use the flagship model, so gate them like /ai-orchestrator/chat.
   const [caller] = await db
@@ -453,6 +454,7 @@ export async function runAshTurn(opts: {
         isNewProject: brainResult.isNewProject,
       };
       brainContextNote = brainResult.brainContextNote;
+      opts.onBrain?.(brain);
     } catch (err) {
       logger.warn({ err, userId: opts.userId }, "Unified Executive Brain scaffold failed; continuing with ASH agent only");
     }

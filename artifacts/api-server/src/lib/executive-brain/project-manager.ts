@@ -14,6 +14,7 @@ import { logger } from "../logger";
 const NEW_PROJECT_KEYWORDS = [
   "new business", "new project", "new system", "start over", "different business",
   "another business", "start a new", "build a new", "from scratch",
+  "switch to", "switching to", "change topic", "different idea", "new idea",
 ];
 
 /**

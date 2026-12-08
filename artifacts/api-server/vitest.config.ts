@@ -10,6 +10,7 @@ export default defineConfig({
     env: {
       SESSION_SECRET: "test-jwt-signing-secret-used-only-in-automated-tests-32chars",
       CREDENTIAL_ENCRYPTION_KEY: crypto.randomBytes(32).toString("hex"),
+      AI_RATE_LIMIT_PER_MINUTE: "100000",
     },
   },
 });

@@ -698,4 +698,84 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
   }
 });
 
+
+// ─── POST /api/ash/agent/stream — SSE-compatible ASH agent turn ─────────────
+// Existing JSON clients remain unchanged. Streaming clients receive brain/tool
+// status first, then the final answer as ordered chunks; closing the connection
+// aborts the underlying model/tool turn so cancelled work is not persisted.
+router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+
+  const schema = z.object({
+    message: z.string().min(1).max(8000),
+    history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8000) })).max(20).optional().default([]),
+    mode: z.string().optional(),
+    page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
+    surface: z.enum(["dock"]).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+  const send = (event: object) => {
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}
+
+`);
+  };
+  const controller = new AbortController();
+  req.on("close", () => controller.abort());
+  res.on("close", () => controller.abort());
+  send({ type: "status", status: "started" });
+
+  try {
+    const { message, history, mode, page, surface } = parsed.data;
+    const result = await runAshTurn({
+      userId,
+      message,
+      history,
+      mode,
+      signal: controller.signal,
+      onBrain: (brain) => send({ type: "brain", brain }),
+      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" }),
+      ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
+    });
+    if (controller.signal.aborted) return;
+    recordUserMessage(userId, message).catch((err) =>
+      req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
+    );
+    send({ type: "steps", steps: result.steps });
+    const chunkSize = 120;
+    for (let i = 0; i < result.content.length; i += chunkSize) {
+      if (controller.signal.aborted) return;
+      send({ type: "delta", content: result.content.slice(i, i + chunkSize) });
+    }
+    send({
+      type: "done",
+      content: result.content,
+      structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
+      steps: result.steps,
+      model: result.model,
+      ...(result.brain ? { brain: result.brain } : {}),
+    });
+    res.end();
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    if (err instanceof DailyAiLimitError) send({ type: "error", status: 429, message: err.message, code: "daily_ai_limit" });
+    else if (err instanceof OutOfCreditsError) send({ type: "error", status: 402, message: "Out of credits" });
+    else {
+      req.log.error({ err: err instanceof Error ? err.message : String(err) }, "ASH streaming agent failed");
+      send({ type: "error", status: 502, message: "ASH is unavailable right now" });
+    }
+    res.end();
+  }
+});
+
 export default router;

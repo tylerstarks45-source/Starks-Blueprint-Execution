@@ -33,6 +33,15 @@ export { detectResearchIntent } from "./intent";
 // contextNote explaining the shortfall so the Executive Brain flow this sits
 // in front of can proceed unaffected (same fail-open contract as Planning
 // and Memory Engine call sites in routes/executive-brain.ts).
+
+function sourceCitationNote(sources: Array<{ label: string; urls?: string[]; reliability: number; reasoning: string }>): string {
+  if (!sources.length) return "";
+  return "\nSources: " + sources.slice(0, 5).map((source) => {
+    const url = source.urls?.[0] ? ` ${source.urls[0]}` : "";
+    return `${source.label}${url} (reliability ${source.reliability}/100: ${source.reasoning})`;
+  }).join("; ");
+}
+
 export async function runResearchEngine(request: ResearchRequest): Promise<ResearchEngineResult> {
   const [session] = await db
     .insert(ashResearchSessionsTable)
@@ -72,7 +81,8 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
         summary: reusable.content,
         keyFindings: Array.isArray(reusable.keyFindings) ? (reusable.keyFindings as string[]) : [],
         confidenceScore: reusable.confidenceScore,
-        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}`,
+        sources: Array.isArray(reusable.sources) ? reusable.sources as never : [],
+        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}${sourceCitationNote(Array.isArray(reusable.sources) ? reusable.sources as never : [])}`,
       };
     }
 
@@ -151,7 +161,8 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       summary: summary.summary,
       keyFindings: summary.keyFindings,
       confidenceScore: summary.confidenceScore,
-      contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (${request.researchType} research, ${sources.length} source(s), avg reliability ${avgReliability}/100, ${actionLabel}) ===\n${summary.title}\n${summary.summary}\nKey findings: ${summary.keyFindings.join("; ")}`,
+      sources,
+      contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (${request.researchType} research, ${sources.length} source(s), avg reliability ${avgReliability}/100, ${actionLabel}) ===\n${summary.title}\n${summary.summary}\nKey findings: ${summary.keyFindings.join("; ")}${sourceCitationNote(sources)}`,
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -170,6 +181,7 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
       summary: "Research could not be completed automatically.",
       keyFindings: [],
       confidenceScore: 0,
+      sources: [],
       contextNote: "",
     };
   }

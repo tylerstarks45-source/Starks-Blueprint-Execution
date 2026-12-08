@@ -64,6 +64,8 @@ export interface ResearchEngineResult {
   summary: string;
   keyFindings: string[];
   confidenceScore: number;
+  /** Provenance for the summary: labels, URLs where available, reliability and reasoning. */
+  sources: ScoredSource[];
   contextNote: string; // folded into the same internal context block as
   // Planning/Memory Engine notes — no change to the orchestrator's prompt
   // assembly code.

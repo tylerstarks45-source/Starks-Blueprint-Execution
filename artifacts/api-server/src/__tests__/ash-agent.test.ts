@@ -6,12 +6,13 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest
 import request from "supertest";
 import http from "node:http";
 import jwt from "jsonwebtoken";
-import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable, chatSessionsTable } from "@workspace/db";
+import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable, chatSessionsTable, ashKnowledgeEntriesTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
 import { runAshTurn, runAshAgent, requestNeedsExecutiveBrain } from "../lib/ash-agent";
 import { resolveActiveProject } from "../lib/executive-brain/project-manager";
 import { SPECIALIST_MAX_CONSULTATIONS } from "../lib/ash-agent/specialists";
+import { getTool } from "../lib/ash-agent/tools";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 let userId: number;
@@ -188,6 +189,67 @@ describe("unified executive brain composition", () => {
     expect(system).toContain(`#${secondBusiness.id} Second Bakery`);
     expect(system).toContain("use the exact id");
     expect(system).not.toContain("Someone Else Co");
+  });
+
+
+  it("injects retained knowledge with confidence and source provenance into the system context", async () => {
+    await db.insert(ashKnowledgeEntriesTable).values([
+      {
+        userId,
+        ownerUserId: userId,
+        category: "business_research",
+        title: "Digital planner market research",
+        content: "Digital planners sell best when bundled with a narrow productivity use case.",
+        tags: ["digital planner", "market"],
+        keyFindings: ["Bundles convert better"],
+        sources: [{ label: "Planner market survey", urls: ["https://example.com/planner-market"], reliability: 82, reasoning: "direct market evidence" }],
+        confidenceScore: 86,
+      },
+      {
+        userId: otherId,
+        ownerUserId: otherId,
+        category: "business_research",
+        title: "Digital planner market research",
+        content: "OTHER TENANT SECRET",
+        tags: ["digital planner", "market"],
+        confidenceScore: 99,
+      },
+    ]);
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Use the evidence." }));
+    const res = await ask("how should I sell digital planners?");
+    expect(res.status).toBe(200);
+    const system = String(sentBody(0).messages.find((m: { role: string }) => m.role === "system")?.content ?? "");
+    expect(system).toContain("Retained research and learned knowledge");
+    expect(system).toContain("confidence 86/100");
+    expect(system).toContain("https://example.com/planner-market");
+    expect(system).not.toContain("OTHER TENANT SECRET");
+  });
+
+  it("research tool reuses retained evidence and returns source provenance", async () => {
+    await db.insert(ashKnowledgeEntriesTable).values({
+      userId,
+      ownerUserId: userId,
+      category: "business_research",
+      title: "Research this business idea: digital planner store",
+      content: "A digital planner store can start with one niche bundle and expand through customer feedback.",
+      tags: ["digital planner", "business idea"],
+      keyFindings: ["Start narrow"],
+      sources: [{ label: "Planner niche evidence", urls: ["https://example.com/planner-evidence"], reliability: 88, reasoning: "direct niche evidence" }],
+      confidenceScore: 91,
+    });
+    const tool = getTool("research");
+    expect(tool?.run).toBeDefined();
+    const result = await tool!.run!(userId, { query: "Research this business idea: digital planner store" }) as {
+      knowledgeAction?: string;
+      reusedExistingKnowledge?: boolean;
+      confidenceScore?: number;
+      sources?: Array<{ label?: string; urls?: string[]; reliability?: number }>;
+    };
+    expect(result.knowledgeAction).toBe("reused");
+    expect(result.reusedExistingKnowledge).toBe(true);
+    expect(result.confidenceScore).toBe(91);
+    expect(result.sources?.[0]).toMatchObject({ label: "Planner niche evidence", urls: ["https://example.com/planner-evidence"], reliability: 88 });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("continues a server-owned conversation across turns without client history", async () => {

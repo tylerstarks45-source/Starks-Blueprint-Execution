@@ -7,7 +7,7 @@
 import { db, businessesTable, userMemoryTable, SOCIAL_PLATFORMS } from "@workspace/db";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { ToolDefinition } from "../openrouter";
-import { searchWeb } from "../search-providers";
+import { runResearchEngine, detectResearchIntent } from "../research-engine";
 import { assembleBusinessContextPackage, assembleCrossBusinessSummary } from "../business-intelligence/context";
 import { buildLearnedPatternsNote } from "../ash-brain";
 import { SPECIALIST_KEYS } from "./specialists";
@@ -406,12 +406,21 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "research",
-    description: "Live web research on a market, competitor, trend or question. Returns a written summary.",
+    description: "Knowledge-first live web research on an unfamiliar market, competitor, trend, product, business idea or question. Reuses retained research when fresh, otherwise gathers, scores and saves evidence. Cite the returned sources when using the findings.",
     parameters: obj({ query: str("What to research") }, ["query"]),
     kind: "server",
     run: async (userId, a) => {
-      const r = await searchWeb(String(a["query"] ?? "").slice(0, 2000), { userId });
-      return { summary: r.content, sources: r.results ?? [], provider: r.provider, researchedAt: new Date().toISOString() };
+      const query = String(a["query"] ?? "").slice(0, 2000);
+      const r = await runResearchEngine({ userId, projectId: null, researchType: detectResearchIntent(query) ?? "business", objective: query });
+      return {
+        summary: r.summary,
+        keyFindings: r.keyFindings,
+        sources: r.sources,
+        confidenceScore: r.confidenceScore,
+        reusedExistingKnowledge: r.reusedExistingKnowledge,
+        knowledgeAction: r.knowledgeAction,
+        researchedAt: new Date().toISOString(),
+      };
     },
   },
   {

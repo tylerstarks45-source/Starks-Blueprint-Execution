@@ -97,6 +97,13 @@ describe("Phase 6 workspace aggregation", () => {
     const versionsAfterRollback = await request(app).get(`/api/workspace/assets/${assetA.id}/versions`).set(as(ownerId));
     expect(versionsAfterRollback.body.versions[0]).toMatchObject({ changeType: "rollback", snapshotData: expect.objectContaining({ rollbackOfVersion: "1.0.0" }) });
 
+    const metadataOnly = await request(app).patch(`/api/workspace/assets/${assetA.id}`).set(as(ownerId)).send({ metadata: { release: "metadata-only-edit" }, changeSummary: "Metadata-only edit" });
+    expect(metadataOnly.status).toBe(200);
+    expect(metadataOnly.body.asset.currentVersion).toBe("1.0.0");
+    const rollbackSameVersion = await request(app).post(`/api/workspace/assets/${assetA.id}/rollback`).set(as(ownerId)).send({ version: "1.0.0" });
+    expect(rollbackSameVersion.status).toBe(200);
+    expect(rollbackSameVersion.body.asset.metadata).not.toEqual({ release: "metadata-only-edit" });
+
     const missionA = (await request(app).post("/api/missions").set(as(ownerId)).send({ goal: "Grow Business Alpha", businessId: businessA })).body;
     const missionB = (await request(app).post("/api/missions").set(as(ownerId)).send({ goal: "Grow Business Beta", businessId: businessB })).body;
     expect(missionA.businessId).toBe(businessA);

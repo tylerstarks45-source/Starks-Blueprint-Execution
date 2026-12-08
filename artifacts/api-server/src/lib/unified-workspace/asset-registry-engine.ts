@@ -109,7 +109,11 @@ export async function rollbackAsset(assetId: number, userId: number, version: st
     .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId))).limit(1) as any[];
   if (!asset) return null;
   const versions = await getAssetVersionHistory(assetId, userId);
-  const target = versions.find((row) => row.version === version);
+  const matches = versions.filter((row) => row.version === version);
+  // Version labels can repeat when owner metadata or deployment state changes
+  // without a content-version bump. A rollback to a label means the first
+  // restorable state carried by that label, not a newer same-labelled edit.
+  const target = matches[matches.length - 1];
   if (!target) return { error: "Version not found" };
   const after = (target.snapshotData as Record<string, unknown> | undefined)?.["after"] as ProjectAsset | undefined;
   if (!after || after.id !== assetId) return { error: "That version predates restorable snapshots" };
@@ -124,7 +128,7 @@ export async function rollbackAsset(assetId: number, userId: number, version: st
   };
   const rows = await db.update(projectAssets as any)
     .set({ ...mutable, updatedAt: new Date() } as any)
-    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId)))
+    .where(and(eq((projectAssets as any).id, assetId), eq((projectAssets as any).userId, userId), eq((projectAssets as any).updatedAt, asset.updatedAt)))
     .returning() as any[];
   const restored = rows[0] as ProjectAsset | undefined;
   if (!restored) return { error: "It changed; reload and try again" };
@@ -162,7 +166,7 @@ export async function getAssetVersionHistory(assetId: number, userId?: number): 
     .select()
     .from(assetVersions as any)
     .where(cond)
-    .orderBy(sql`created_at DESC`) as any;
+    .orderBy(sql`created_at DESC, id DESC`) as any;
 }
 
 /** Count assets across types for a project */

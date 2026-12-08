@@ -19,7 +19,7 @@ import { createMission, listMissions } from "../ash-missions";
 import { draftIncomePlan } from "../income-missions";
 import { PlanningPreferences, assessIncomePlan } from "../income-missions/objectives";
 import { discoverCapabilities, listCapabilityRequests, requestMissingCapabilities } from "../capabilities";
-import { defineIntegration, listIntegrations, testIntegration, runIntegrationAction } from "../custom-integrations";
+import { defineIntegration, generateIntegrationFromDocumentation, listIntegrations, listIntegrationVersions, rollbackIntegration, revokeIntegration, testIntegration, runIntegrationAction } from "../custom-integrations";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -259,9 +259,9 @@ const SPECS: ToolSpec[] = [
     description: "The owner's custom API integrations with status (draft, tested, approved, disabled), declared actions and the capabilities they provide.",
     parameters: obj({ businessId: int("Business to check") }),
     kind: "server",
-    run: async (userId) => (await listIntegrations(userId)).map((i) => ({
-      key: i.key, name: i.name, status: i.status, baseUrl: i.baseUrl, capabilities: i.capabilities, lastTest: i.lastTest,
-      actions: i.actions.map((a) => ({ name: a.name, method: a.method, path: a.path, description: a.description, query: a.query })),
+    run: async (userId, a) => (await listIntegrations(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined)).map((i) => ({
+      key: i.key, name: i.name, status: i.status, version: i.version, businessId: i.businessId, baseUrl: i.baseUrl, capabilities: i.capabilities, lastTest: i.lastTest,
+      actions: i.actions.map((x) => ({ name: x.name, method: x.method, path: x.path, description: x.description, query: x.query })),
     })),
   },
   {
@@ -279,11 +279,64 @@ const SPECS: ToolSpec[] = [
         kind: { type: "string", enum: ["connect_service", "publish", "email_customers", "spend", "delete", "build"], description: "What the action does for approval rules: spend for anything that costs money, email_customers for messaging customers, delete for removals" },
       }, required: ["name", "method", "path"] } },
       capabilities: { type: "array", items: { type: "string" }, description: "Capability keys it provides, e.g. podcast_hosting" },
+      businessId: int("Owning business when this integration is business-scoped"),
     }, ["name", "baseUrl", "auth", "actions"]),
     kind: "server",
     run: async (userId, a) => {
       const r = await defineIntegration(userId, a);
       return "error" in r ? r : { key: r.integration.key, status: r.integration.status, note: "Draft saved. Test it with test_integration (read-only GET), then the owner approves it on /capabilities." };
+    },
+  },
+  {
+    name: "generate_integration",
+    description: "Acquire an unfamiliar supported API integration by fetching official public documentation, generating a constrained declarative adapter definition from it, and saving it as a versioned draft. It cannot run until a read-only sandbox test passes and the owner approves it.",
+    parameters: obj({
+      serviceName: str("Service name"),
+      docsUrl: str("Official public https API documentation URL"),
+      objective: str("Business objective the integration must support"),
+      capability: str("Capability key it should provide"),
+      businessId: int("Owning business when this integration is business-scoped"),
+    }, ["serviceName", "docsUrl", "objective"]),
+    kind: "server",
+    run: async (userId, a) => {
+      const r = await generateIntegrationFromDocumentation(userId, a);
+      return "error" in r ? r : { key: r.integration.key, status: r.integration.status, version: r.integration.version, generation: r.generation, note: "Draft acquired from documentation. Test it read-only, then the owner approves it before use." };
+    },
+  },
+  {
+    name: "list_integration_versions",
+    description: "List immutable versions of one custom integration package, including digests and rollback provenance.",
+    parameters: obj({ integration: str("Integration key or numeric id") }, ["integration"]),
+    kind: "server",
+    run: async (userId, a) => {
+      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
+      if (!rows[0]) return { error: "No such integration" };
+      const versions = await listIntegrationVersions(userId, rows[0].id);
+      return (versions ?? []).map((v) => ({ version: v.version, packageDigest: v.packageDigest, rollbackOfVersion: v.rollbackOfVersion, createdAt: v.createdAt, sourceEvidence: v.sourceEvidence }));
+    },
+  },
+  {
+    name: "rollback_integration",
+    description: "Restore a prior immutable custom integration package as a new draft version. The rollback must pass a read-only test and owner approval before use.",
+    parameters: obj({ integration: str("Integration key or numeric id"), version: int("Prior version to restore") }, ["integration", "version"]),
+    kind: "server",
+    run: async (userId, a) => {
+      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
+      if (!rows[0]) return { error: "No such integration" };
+      const r = await rollbackIntegration(userId, rows[0].id, Number(a["version"]));
+      return "error" in r ? r : { key: r.integration.key, status: r.integration.status, version: r.integration.version, note: "Rollback installed as a draft; test and owner approval are required again." };
+    },
+  },
+  {
+    name: "revoke_integration",
+    description: "Revoke the currently installed custom integration package so it can no longer run. Use rollback_integration or define_integration to create a new reviewed version.",
+    parameters: obj({ integration: str("Integration key or numeric id") }, ["integration"]),
+    kind: "server",
+    run: async (userId, a) => {
+      const rows = (await listIntegrations(userId)).filter((i) => i.key === String(a["integration"] ?? "") || String(i.id) === String(a["integration"] ?? ""));
+      if (!rows[0]) return { error: "No such integration" };
+      const r = await revokeIntegration(userId, rows[0].id);
+      return "error" in r ? r : { key: r.integration.key, status: r.integration.status, version: r.integration.version };
     },
   },
   {

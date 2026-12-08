@@ -19,7 +19,7 @@ const TOOL_KINDS: Record<string, ToolActionKind> = {
   get_ash_control: "read", list_missions: "read", start_mission: "read", plan_income_mission: "read", request_owner_action: "read", list_capabilities: "read", request_capability: "read", list_integrations: "read", get_venture: "read", list_launch_options: "read", launch: "publish", review_strategy: "read",
   // Private memory: only this user's own notes, no outside effect. Deleting one follows the owner's delete rules.
   remember: "build", recall_memory: "read", forget_memory: "delete",
-  define_integration: "build", test_integration: "connect_service", run_integration_action: "connect_service",
+  define_integration: "build", generate_integration: "build", rollback_integration: "build", revoke_integration: "delete", test_integration: "connect_service", run_integration_action: "connect_service",
   create_business: "build", add_income_stream: "build", register_asset: "build",
   image: "build", generate_video: "build", generate_music: "build", text_to_speech: "build", file: "build",
   schedule_post: "publish", connector_action: "connect_service", read_connected_service: "read",

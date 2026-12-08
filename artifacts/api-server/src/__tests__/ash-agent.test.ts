@@ -223,6 +223,8 @@ describe("unified executive brain composition", () => {
     expect(system).toContain("confidence 86/100");
     expect(system).toContain("https://example.com/planner-market");
     expect(system).not.toContain("OTHER TENANT SECRET");
+    expect(system).toContain("Retained economic memory");
+    expect(system).toContain("projection, never verified outcome");
   });
 
   it("research tool reuses retained evidence and returns source provenance", async () => {

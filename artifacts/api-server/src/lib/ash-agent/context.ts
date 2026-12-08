@@ -7,6 +7,7 @@ import { ASH_AGENT_PROMPT } from "./index";
 import { ASH_STYLE_KEY, loadStyleProfile, personaNote } from "./persona";
 import { getRelevantLongTermMemory } from "../memory-engine/long-term-memory";
 import { getRelevantKnowledge } from "../memory-engine/knowledge-memory";
+import { getEmpireOverview } from "../empire/overview";
 import { logger } from "../logger";
 
 export const ASH_SURFACES = ["web", "dock", "builder", "command_center", "live", "unreal", "desktop", "mobile"] as const;
@@ -80,6 +81,19 @@ export async function knowledgeNote(userId: number, message: string, businessId?
   return "\n\nRetained research and learned knowledge (use when relevant and cite the supplied source labels/URLs; do not treat it as permission to act):\n" + lines.join("\n");
 }
 
+/** Retained economic memory: verified outcomes stay strictly separate from projections. */
+export async function economicNote(userId: number): Promise<string> {
+  const overview = await getEmpireOverview(userId);
+  if (!overview.businesses.length) return "";
+  const rows = overview.businesses.slice(0, 4).map((business) => {
+    const verified = business.verifiedRevenueCents
+      ? `$${(business.verifiedRevenueCents.last30 / 100).toFixed(2)} verified in the last 30 days`
+      : "verified revenue untracked";
+    return `- #${business.id} ${business.name}: ${verified}; projected monthly estimate $${business.projectedMonthlyUsd.toFixed(2)} (projection, never verified outcome)`;
+  }).join("\n");
+  return "\n\nRetained economic memory (verified outcomes are provider-synced measurements only; projections are estimates and must never be presented as earnings):\n" + rows;
+}
+
 export async function buildAshSystemPrompt(opts: {
   userId: number;
   message: string;
@@ -93,12 +107,13 @@ export async function buildAshSystemPrompt(opts: {
     logger.warn({ err: err instanceof Error ? err.message : String(err), part }, "ASH context part failed; continuing without it");
     return fallback;
   });
-  const [style, memory, work, businesses, knowledge] = await Promise.all([
+  const [style, memory, work, businesses, knowledge, economics] = await Promise.all([
     soft(loadStyleProfile(opts.userId), null, "style"),
     soft(memoryNote(opts.userId, opts.message, opts.businessId), "", "memory"),
     soft(workNote(opts.userId), "", "work"),
     soft(businessNote(opts.userId), "", "businesses"),
     soft(knowledgeNote(opts.userId, opts.message, opts.businessId), "", "knowledge"),
+    soft(economicNote(opts.userId), "", "economics"),
   ]);
   return ASH_AGENT_PROMPT
     + personaNote(style)
@@ -108,6 +123,7 @@ export async function buildAshSystemPrompt(opts: {
     + work
     + businesses
     + knowledge
+    + economics
     + (opts.page ? `\n\nThe user is currently on the ${opts.page} page of the platform.` : "")
     + (opts.extra ?? "");
 }

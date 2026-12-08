@@ -71,6 +71,16 @@ it("does not persist a tool call returned after the user interrupts a turn", asy
   expect(await db.select().from(userMemoryTable).where(eq(userMemoryTable.userId, userId))).toEqual([]);
 });
 
+it("does not write executive brain plans for an action turn aborted before execution", async () => {
+  const before = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+  const controller = new AbortController();
+  controller.abort();
+  await expect(runAshTurn({ userId, message: "build a website for my business", history: [], signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
+  const after = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+  expect(after).toHaveLength(before.length);
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
 
 describe("unified executive brain composition", () => {
   it("keeps casual turns conversational without creating project scaffolding", async () => {
@@ -142,6 +152,21 @@ describe("unified executive brain composition", () => {
     expect(second.body.brain.projectId).toBeGreaterThan(0);
     expect(second.body.brain.projectId).not.toBe(first.body.brain.projectId);
     expect(second.body.brain.isNewProject).toBe(true);
+
+    const inProjectChange = await ask("switch to Stripe and set up checkout");
+    expect(inProjectChange.body.brain.projectId).toBe(second.body.brain.projectId);
+
+    const projectsBeforeConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    const confirmation = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({
+      message: "yes",
+      history: [
+        { role: "user", content: "actually, build a different business instead" },
+        { role: "assistant", content: "Understood." },
+      ],
+    });
+    expect(confirmation.body.brain.projectId).toBe(second.body.brain.projectId);
+    const projectsAfterConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    expect(projectsAfterConfirmation).toHaveLength(projectsBeforeConfirmation.length);
   });
 
   it("streams SSE status, answer chunks, and a compatible done payload", async () => {

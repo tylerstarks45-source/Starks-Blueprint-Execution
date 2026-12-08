@@ -246,16 +246,54 @@
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
     "deliverables": "Documentation-grounded constrained adapter generation, test/install lifecycle, business-scoped registration, versioning, rollback and revocation",
     "acceptance_criteria": "Acquire an unfamiliar supported declarative integration in an isolated test service, validate it, obtain approval, use it in the original mission and reuse it. Reject forbidden network access and unapproved or changed packages. Real-provider acceptance retains its separate evidence",
-    "implementation_status": "PENDING",
+    "implementation_status": "COMPLETE",
     "dependencies": [
       "Phase 4 accepted"
     ],
-    "tests": [],
-    "results": [],
-    "evidence": [],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/__tests__/phase5-extension-system.test.ts src/__tests__/custom-integrations.test.ts src/__tests__/mission-service-actions.test.ts",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "corepack pnpm audit --prod",
+      "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS - 83 files passed, 2 skipped; 498 tests passed, 5 skipped",
+      "PASS - 18/18 focused extension lifecycle tests",
+      "PASS - libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS - including prerender, sitemap and robots generation",
+      "PASS - React client and zod generated; library typecheck passed",
+      "PASS - no known vulnerabilities",
+      "PASS - migrations applied",
+      "PASS - 23 migration records verified",
+      "PASS - no schema changes, nothing to migrate",
+      "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS - 2/2 checks green; latest Devin Review reported no new findings"
+    ],
+    "evidence": [
+      "phase5-validation.json",
+      "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts",
+      "artifacts/api-server/src/__tests__/custom-integrations.test.ts",
+      "artifacts/api-server/src/__tests__/mission-service-actions.test.ts",
+      "artifacts/api-server/src/lib/custom-integrations/index.ts",
+      "artifacts/api-server/src/lib/ash-agent/tools.ts",
+      "artifacts/api-server/src/lib/ash-agent/index.ts",
+      "artifacts/api-server/src/lib/approval-executor.ts",
+      "lib/db/src/schema/custom_integrations.ts",
+      "lib/db/drizzle/0021_custom_integration_lifecycle.sql",
+      "lib/db/drizzle/0022_business_scoped_integration_keys.sql"
+    ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "PENDING"
+    "final_status": "ACCEPTED - Phase 5 governed extension integration backend only; live provider/production acceptance remains a later owner-authorized gate"
   },
   {
     "phase": 6,

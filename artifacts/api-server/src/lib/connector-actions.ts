@@ -66,8 +66,11 @@ export async function businessConnectorScope(userId: number, businessId: number 
   return { ...scope, businessId, workspaceId, businessActive: business.status === "active" && scope.businessActive };
 }
 
-export function decideConnectorAction(scope: ConnectorScope, interactive = true, kind: Parameters<typeof decide>[0]["kind"] = toolActionKind("connector_action")): Promise<Decision> {
-  if (!scope.businessActive) return Promise.resolve({ decision: "block", reason: "The linked business is paused or archived." });
+export async function decideConnectorAction(scope: ConnectorScope, interactive = true, kind: Parameters<typeof decide>[0]["kind"] = toolActionKind("connector_action")): Promise<Decision> {
+  if (!scope.businessActive) return { decision: "block", reason: "The linked business is paused or archived." };
+  if (kind === "read") return decide({ userId: scope.userId, businessId: scope.businessId, kind, interactive });
+  const connectedServiceDecision = await decide({ userId: scope.userId, businessId: scope.businessId, kind: "connect_service", interactive });
+  if (connectedServiceDecision.decision !== "allow" || kind === "connect_service") return connectedServiceDecision;
   return decide({ userId: scope.userId, businessId: scope.businessId, kind, interactive });
 }
 

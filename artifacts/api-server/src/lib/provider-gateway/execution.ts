@@ -197,7 +197,7 @@ function scopedExecutionParams(scope: ConnectorScope, connectorId: string, param
 
 export async function executeConnectorContract(
   scope: ConnectorScope,
-  connector: { id: string; displayName: string; execute: (action: string, params: Record<string, unknown>) => Promise<ExecResult> },
+  connector: { id: string; displayName: string; execute: (action: string, params: Record<string, unknown>) => Promise<ExecResult>; validateCredentials?: () => boolean },
   action: string,
   params: Record<string, unknown>,
 ) {
@@ -205,12 +205,20 @@ export async function executeConnectorContract(
   if (!contract) {
     return { ok: false as const, error: `${connector.displayName} action ${action} has no versioned provider contract.`, latencyMs: 0, attempts: 0, contractVersion: "uncontracted" };
   }
+  if (contract.support !== "automated") {
+    const error = `${connector.displayName} action ${action} is ${contract.support} and cannot be executed automatically.`;
+    await rejectBeforeProviderCall(scope, contract, connector.id, action, error);
+    return { ok: false as const, error, latencyMs: 0, attempts: 0, contractVersion: contract.version, contractViolation: true as const };
+  }
+  if (connector.validateCredentials?.() === false) {
+    return { ok: false as const, error: `${connector.displayName} is missing credentials. Check Connections.`, latencyMs: 0, attempts: 0, contractVersion: contract.version };
+  }
   const validation = validateOperationInput(contract, params);
   if (!validation.ok) {
     await rejectBeforeProviderCall(scope, contract, connector.id, action, validation.error);
     return { ok: false as const, error: validation.error, latencyMs: 0, attempts: 0, contractVersion: contract.version, contractViolation: true as const };
   }
-  return executeContractOperation(scope, contract, (validatedParams) => connector.execute(action, validatedParams), validation.params);
+  return executeContractOperation(scope, contract, (validatedParams) => connector.execute(action, scopedExecutionParams(scope, connector.id, validatedParams)), validation.params);
 }
 
 export async function executeContractOperation(
@@ -226,6 +234,11 @@ export async function executeContractOperation(
   attempts: number;
   contractVersion: string;
 }> {
+  if (contract.support !== "automated") {
+    const error = `${contract.providerName} action ${contract.action} is ${contract.support} and cannot be executed automatically.`;
+    await rejectBeforeProviderCall(scope, contract, contract.connectorId, contract.action, error);
+    return { ok: false, error, latencyMs: 0, attempts: 0, contractVersion: contract.version };
+  }
   const rate = checkProviderRateLimit(scope, contract);
   if (!rate.allowed) {
     const error = `${contract.providerName} is temporarily rate limited by the platform guardrail. Retry after ${Math.ceil(rate.retryAfterMs / 1000)} seconds.`;

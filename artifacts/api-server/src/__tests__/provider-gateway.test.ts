@@ -5,19 +5,22 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { db, providerEvents, providerHealth, usersTable } from "@workspace/db";
+import { db, capabilityProviders, providerEvents, providerHealth, usersTable } from "@workspace/db";
 import { listConnectors } from "../lib/connectors/registry";
 import { TwitterConnector } from "../lib/connectors/twitter-connector";
 import {
   contractDirectory,
   getProviderOperationContract,
   listProviderOperationContracts,
+  validateOperationInput,
 } from "../lib/provider-gateway/contracts";
 import {
+  executeConnectorContract,
   executeContractOperation,
   resetProviderGatewayRateLimits,
 } from "../lib/provider-gateway/execution";
 import { connectorScope, runConnectorAction } from "../lib/connector-actions";
+import { resetProviderDirectorySyncForTests } from "../lib/provider-gateway/directory";
 
 let userId: number;
 let otherUserId: number;
@@ -50,13 +53,21 @@ describe("provider contract directory", () => {
       const [connectorId, action] = key.split(":") as [string, string];
       expect(getProviderOperationContract(connectorId, action), key).toMatchObject({
         version: expect.stringMatching(/^\d{4}\.\d{2}\.\d{2}$/),
-        authority: expect.stringMatching(/^(read|connector_action|unsupported)$/),
+        authority: expect.stringMatching(/^(read|build|publish|email_customers|spend|delete|connect_service|legal|unsupported)$/),
         input: { additionalProperties: ["webhook", "zapier"].includes(connectorId) && action.toLowerCase().includes("trigger") },
         output: { requiresDataOnSuccess: true, secretsForbidden: true },
         rateLimit: { source: "platform_guardrail", retryWriteActions: false },
       });
     }
     expect(contractDirectory().operationCount).toBe(advertised.length);
+  });
+
+  it("accepts supported defaults, alternative field names, and full launch-sized content", () => {
+    expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { values: [["qualified lead"]] })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("cloudflare", "deploySite")!, {})).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("wordpress", "createPage")!, { title: "Long page", content: "x".repeat(70_000) })).toMatchObject({ ok: true });
   });
 
   it("serves user-scoped readiness without using another tenant's health state", async () => {
@@ -67,8 +78,16 @@ describe("provider contract directory", () => {
       healthStatus: "unavailable",
       authState: "revoked",
     });
-    const response = await request(app).get("/api/capabilities/provider-directory").set(auth(userId));
-    expect(response.status).toBe(200);
+    const legacyProviderId = `external-slug-${userId}`;
+    await db.insert(capabilityProviders).values({ providerId: legacyProviderId, name: "Legacy Slack registration", slug: "slack" });
+    resetProviderDirectorySyncForTests();
+    let response;
+    try {
+      response = await request(app).get("/api/capabilities/provider-directory").set(auth(userId));
+    } finally {
+      await db.delete(capabilityProviders).where(eq(capabilityProviders.providerId, legacyProviderId));
+    }
+    expect(response!.status).toBe(200);
     expect(response.body.operationCount).toBeGreaterThan(80);
     const twitter = response.body.providers.find((provider: { id: string }) => provider.id === "twitter");
     expect(twitter).toBeTruthy();
@@ -130,6 +149,28 @@ describe("contract execution gateway", () => {
       .orderBy(desc(providerHealth.checkedAt))
       .limit(1);
     expect(health).toMatchObject({ authState: "revoked", healthStatus: "unavailable" });
+  });
+
+  it("fails unsupported advertised actions before provider execution", async () => {
+    const scope = (await connectorScope(userId, null))!;
+    const execute = vi.fn().mockResolvedValue({ ok: true, data: { message: "must not run" } });
+    const result = await executeConnectorContract(scope, { id: "email", displayName: "Email (Resend)", execute }, "sendTemplate", { to: "owner@example.com" });
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("cannot be executed automatically");
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("server-scopes OpenRouter credit ownership instead of trusting caller input", async () => {
+    const scope = (await connectorScope(userId, null))!;
+    const execute = vi.fn().mockResolvedValue({ ok: true, data: { content: "ok" } });
+    const rejected = await executeConnectorContract(scope, { id: "openrouter", displayName: "OpenRouter", execute }, "generateText", { prompt: "hello", userId: otherUserId });
+    expect(rejected.ok).toBe(false);
+    expect(rejected.error).toContain("userId is not declared");
+    expect(execute).not.toHaveBeenCalled();
+
+    const result = await executeConnectorContract(scope, { id: "openrouter", displayName: "OpenRouter", execute }, "generateText", { prompt: "hello" });
+    expect(result.ok).toBe(true);
+    expect(execute).toHaveBeenCalledWith("generateText", expect.objectContaining({ userId }));
   });
 
   it("treats successful output without data as ambiguous instead of evidence", async () => {

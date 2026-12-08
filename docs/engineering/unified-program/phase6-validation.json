@@ -1,0 +1,75 @@
+{
+  "phase": 6,
+  "task_id": "WORKSPACE",
+  "validated_revision": "bc6ec460ceb7ea2b14303a33432fac52b5087ff5",
+  "result": "PASS - scoped workspace aggregation backend only",
+  "acceptance_evidence": {
+    "two_businesses_and_client_workspace": "The integration regression creates a custom hybrid business type, two independently owned businesses, and a client workspace containing one of those businesses. Business and client-workspace overviews return only their assigned scope, while the account portfolio composes organization-wide workspace, project, asset, mission, Empire, stream and expense aggregates.",
+    "create_list_mutate_and_recover": "Both business scopes create and list missions, projects, project assets, income streams and expenses; missions are paused and resumed; asset metadata/content is patched and restored through immutable version rollback; income streams are edited without losing immutable business attribution and then recovered to active status.",
+    "cross_scope_rejection": "Project/business mismatches, cross-scope asset writes and cross-business asset relationships fail with 409 before mutation. Cross-tenant workspace, business, asset, version and client-workspace reads fail with 404. Revoked sessions fail with 401 and suspended users with 403 because workspace routes use active-authentication checks.",
+    "scoped_asset_versions_and_graph": "New project assets transactionally record an initial restorable version. Updates transactionally lock the asset and append immutable before/after snapshots. Rollback restores the earliest restorable same-version state, skips unsnapshotted legacy rows, records an append-only rollback version, and project graph reads return scoped relationship links.",
+    "legacy_assets_and_migration_roundtrip": "Legacy unscoped or workspace-only assets remain readable. Migration derives the effective project scope through business/workspace inheritance, corrects conflicting workspace attribution transactionally with a receipt, and rollback verifies row count/scope before restoring original rows. The regression verifies migration roundtrip preserves every row ID and does not delete or duplicate assets.",
+    "financial_scope_integrity": "Income-stream business attribution is immutable after creation; unchanged business attribution sent by existing clients is accepted, attempted reassignment is rejected, expenses must reference streams in the same business, and workspace aggregates separate ledger, stream and expense records by business."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 84 files passed, 2 skipped; 499 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/__tests__/phase6-workspace.test.ts",
+      "result": "PASS - focused workspace scope/migration/rollback/portfolio regression"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 23 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 573 tables and 6,538 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 52",
+      "result": "PASS - 2/2 checks green; all automated review findings received were fixed or resolved"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses the local PostgreSQL service, deterministic mocks and isolated test data; it is not production or live-provider verification.",
+    "The workspace aggregation APIs compose existing backend systems; Replit/frontend integration and production deployment remain later owner-authorized phases.",
+    "Real customer workspaces, production finance providers, live custody and public launch remain outside this backend phase."
+  ],
+  "external_blockers": []
+}

@@ -227,6 +227,9 @@ describe("Phase 6 workspace aggregation", () => {
     const portfolio = await request(app).get("/api/workspace/portfolio").set(as(ownerId));
     expect(portfolio.status).toBe(200);
     expect(portfolio.body.portfolio.empire.totals.businesses).toBeGreaterThanOrEqual(2);
+    expect(portfolio.body.portfolio.workspace.totalWorkspaces).toBeGreaterThanOrEqual(2);
+    expect(portfolio.body.portfolio.workspace.totalProjects).toBeGreaterThanOrEqual(2);
+    expect(portfolio.body.portfolio.workspace.totalAssets).toBeGreaterThanOrEqual(3);
     expect(portfolio.body.portfolio.workspaceCounts[String(businessA)]).toBeGreaterThanOrEqual(1);
     expect(portfolio.body.portfolio.missionCounts[String(businessA)]).toBeGreaterThanOrEqual(1);
     expect(portfolio.body.portfolio.legacyAssets).toContainEqual(expect.objectContaining({ id: legacyAsset.body.id, businessId: null }));

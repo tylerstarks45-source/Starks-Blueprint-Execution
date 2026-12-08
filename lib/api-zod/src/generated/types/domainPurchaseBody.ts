@@ -5,6 +5,7 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { DomainPurchaseBodyCostAuthorization } from './domainPurchaseBodyCostAuthorization';
 import type { DomainRegistrant } from './domainRegistrant';
 
 export interface DomainPurchaseBody {
@@ -15,5 +16,6 @@ export interface DomainPurchaseBody {
      * @maximum 10
      */
   years?: number;
+  costAuthorization: DomainPurchaseBodyCostAuthorization;
   registrant: DomainRegistrant;
 }

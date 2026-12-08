@@ -280,5 +280,7 @@ import urcmpRouter from "./unified-revenue-commerce";
 router.use("/commerce", urcmpRouter);
 import ueciosRouter from "./unified-external-capability";
 router.use("/capabilities", ueciosRouter);
+import softwareFactoryRouter from "./software-factory";
+router.use(softwareFactoryRouter);
 
 export default router;

@@ -208,8 +208,7 @@ describe("Phase 5 extension system", () => {
       .where(eq(customIntegrationsTable.id, defined.integration.id));
     expect(await runIntegrationAction(ownerId, "tamper_check", "listReports", {}, businessAId)).toMatchObject({ actionAttempted: false, error: expect.stringContaining("changed after versioning") });
     expect(fetchSpy).not.toHaveBeenCalled();
-    const fingerprint = await integrationExecutionFingerprint(ownerId, "tamper_check");
-    expect(typeof fingerprint).toBe("string");
+    expect(await integrationExecutionFingerprint(ownerId, "tamper_check")).toBeNull();
   });
 
   it("does not report a shadowed account integration ready in a business draft scope", async () => {

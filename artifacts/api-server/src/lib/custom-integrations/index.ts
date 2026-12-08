@@ -454,6 +454,7 @@ export async function integrationExecutionFingerprint(userId: number, key: strin
   if (!integ) return null;
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
   if (!snapshot) return null;
+  if (integ.packageDigest && integrationPackageDigest(integrationDefinitionSnapshot(integ)) !== integ.packageDigest) return null;
   if (integ.auth.type !== "none" && !snapshot.creds[integ.auth.credentialKey!]) return null;
   return fingerprintIntegrationSnapshot(integ, snapshot.scope, snapshot.creds);
 }

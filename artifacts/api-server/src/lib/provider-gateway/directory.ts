@@ -24,7 +24,18 @@ function platformCredentialState(providerId: string, requiredCredentials: string
   return { state: configured ? "platform_configured" : "platform_missing", configured };
 }
 
-export async function syncConnectorProviderDirectory(): Promise<void> {
+let directorySync: Promise<void> | null = null;
+
+export function resetProviderDirectorySyncForTests(): void {
+  directorySync = null;
+}
+
+export function syncConnectorProviderDirectory(): Promise<void> {
+  directorySync ??= syncConnectorProviderDirectoryUncached().catch((err) => { directorySync = null; throw err; });
+  return directorySync;
+}
+
+async function syncConnectorProviderDirectoryUncached(): Promise<void> {
   const directory = contractDirectory();
   for (const provider of directory.providers) {
     const providerId = `connector:${provider.id}`;
@@ -32,7 +43,7 @@ export async function syncConnectorProviderDirectory(): Promise<void> {
     await db.insert(capabilityProviders).values({
       providerId,
       name: provider.name,
-      slug: provider.id,
+      slug: `connector-${provider.id}`,
       domains,
       authMethods: [provider.authType],
       status: provider.available ? "active" : "unknown",
@@ -50,6 +61,7 @@ export async function syncConnectorProviderDirectory(): Promise<void> {
       target: capabilityProviders.providerId,
       set: {
         name: provider.name,
+        slug: `connector-${provider.id}`,
         domains,
         authMethods: [provider.authType],
         status: provider.available ? "active" : "unknown",

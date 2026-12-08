@@ -162,6 +162,20 @@
       "when": 1796760323707,
       "tag": "0022_business_scoped_integration_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796765981240,
+      "tag": "0023_curvy_marvel_zombies",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796768261852,
+      "tag": "0024_cheerful_lizard",
+      "breakpoints": true
     }
   ]
 }

@@ -1797,6 +1797,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Explicit cost authorization is missing, mismatched, unverifiable, or below the verified registrar cost
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 
   /domains/{id}/link:
     patch:
@@ -5939,9 +5945,28 @@ components:
           minimum: 1
           maximum: 10
           default: 1
+        costAuthorization:
+          type: object
+          properties:
+            confirmedDomain:
+              type: string
+              minLength: 3
+            years:
+              type: integer
+              minimum: 1
+              maximum: 10
+            maxAmount:
+              type: number
+              exclusiveMinimum: 0
+            currency:
+              type: string
+              minLength: 3
+              maxLength: 3
+              default: USD
+          required: [confirmedDomain, years, maxAmount]
         registrant:
           $ref: "#/components/schemas/DomainRegistrant"
-      required: [domain, registrant]
+      required: [domain, costAuthorization, registrant]
 
     DomainPurchaseFailure:
       type: object

@@ -222,8 +222,9 @@ export async function generateIntegrationFromDocumentation(userId: number, raw: 
   };
 }
 
-async function credentialValue(userId: number, key: string): Promise<string | null> {
-  const scope = (await connectorScope(userId, null))!;
+async function credentialValue(userId: number, key: string, businessId: number | null = null): Promise<string | null> {
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope) return null;
   return (await loadConnectorCredentials(scope, [key]))[key] ?? null;
 }
 
@@ -254,7 +255,7 @@ export async function callAction(
   for (const q of action.query ?? []) if (params[q] != null) url.searchParams.set(q, String(params[q]));
   const headers: Record<string, string> = { accept: "application/json" };
   if (integ.auth.type !== "none") {
-    const secret = credentialOverride ? credentialOverride.value : await credentialValue(userId, integ.auth.credentialKey!);
+    const secret = credentialOverride ? credentialOverride.value : await credentialValue(userId, integ.auth.credentialKey!, integ.businessId);
     if (!secret) return { ok: false, status: null, actionAttempted: false, error: `Save the credential ${integ.auth.credentialKey} in Connections first` };
     if (integ.auth.type === "bearer") headers["authorization"] = `Bearer ${secret}`;
     else if (integ.auth.type === "header") headers[integ.auth.name!.toLowerCase()] = secret;

@@ -269,6 +269,20 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
       researchType: "market",
       objective: "Digital planner niche",
     }))?.id).toBe(entry.id);
+    const [cookieEntry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Dog cookie market",
+      content: "Evidence for dog cookie sellers.",
+      tags: ["dog cookie"],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Dog cookies",
+    }))?.id).toBe(cookieEntry.id);
     expect(await findExistingEntryForTopic({
       userId: testUserId,
       researchType: "market",

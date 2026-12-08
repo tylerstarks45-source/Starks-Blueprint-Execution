@@ -55,7 +55,6 @@ const GENERIC_RESEARCH_TOKENS = new Set([
 function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number | null {
   const canonicalToken = (token: string) => {
     if (GENERIC_RESEARCH_TOKENS.has(token)) return token;
-    if (token.length > 4 && token.endsWith("ies")) return `${token.slice(0, -3)}y`;
     if (token.length > 3 && token.endsWith("s") && !token.endsWith("ss") && !token.endsWith("ics") && token !== "news") return token.slice(0, -1);
     return token;
   };

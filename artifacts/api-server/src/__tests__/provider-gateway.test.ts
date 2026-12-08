@@ -291,6 +291,13 @@ describe("contract execution gateway", () => {
     expect(result.ok).toBe(false);
     expect(result.error).toContain("cannot be executed automatically");
     expect(execute).not.toHaveBeenCalled();
+
+    const beforeEvents = await db.select().from(providerEvents).where(eq(providerEvents.userId, userId));
+    const governed = await runConnectorAction(scope, "email", "sendTemplate", { to: "owner@example.com" });
+    expect(governed.ok).toBe(false);
+    const afterEvents = await db.select().from(providerEvents).where(eq(providerEvents.userId, userId));
+    expect(afterEvents.length).toBe(beforeEvents.length + 1);
+    expect(afterEvents.some((event) => JSON.stringify(event.payload).includes("rejected_before_provider_call") && JSON.stringify(event.payload).includes("email.sendTemplate"))).toBe(true);
   });
 
   it("server-scopes OpenRouter credit ownership instead of trusting caller input", async () => {

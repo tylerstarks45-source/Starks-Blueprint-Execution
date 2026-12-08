@@ -111,7 +111,9 @@ export async function runConnectorAction(scope: ConnectorScope, connectorId: str
   const metadata = getConnector(connectorId)?.describe();
   const base = { connectorId, connectorName: metadata?.displayName ?? connectorId, action, latencyMs: 0 };
   if (!metadata?.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
-    return { ...base, ok: false, error: "This service action is unavailable for automated execution." };
+    const error = "This service action is unavailable for automated execution.";
+    const contract = getProviderOperationContract(connectorId, action);
+    return { ...base, ...(await rejectBeforeProviderCall(scope, contract, connectorId, action, error)) };
   }
   const proposalCreds = await loadConnectorCredentials(scope);
   const proposalConnector = getConnector(connectorId, proposalCreds);

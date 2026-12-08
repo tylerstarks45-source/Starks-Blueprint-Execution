@@ -16,6 +16,7 @@ import {
   getProviderOperationContract,
   listProviderOperationContracts,
   validateOperationInput,
+  validateOperationOutput,
 } from "../lib/provider-gateway/contracts";
 import {
   executeConnectorContract,
@@ -82,13 +83,16 @@ describe("provider contract directory", () => {
   it("accepts supported defaults, alternative field names, and full launch-sized content", () => {
     expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });
-    expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { values: [["qualified lead"]] })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { spreadsheetId: undefined, values: [["qualified lead"]] })).toMatchObject({ ok: true });
+    expect(validateOperationOutput({ ok: true, data: { id: undefined, message: "created" } })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("cloudflare", "deploySite")!, {})).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("wordpress", "createPage")!, { title: "Long page", content: "x".repeat(70_000) })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("gmail", "sendEmail")!, { to: "customer@example.com", subject: "Hello" }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("twitter", "postTweet")!, { text: "x".repeat(281) }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("twitter", "schedulePost")!, { text: "launch" }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("tiktok", "createPost")!, { mediaUrl: "https://cdn.example.com/video.mp4" })).toMatchObject({ ok: true });
+    const webhookPayload = Object.fromEntries(Array.from({ length: 150 }, (_, index) => [`field${index}`, index]));
+    expect(validateOperationInput(getProviderOperationContract("webhook", "trigger")!, webhookPayload)).toMatchObject({ ok: true });
   });
 
   it("rejects zero-priced active Shopify products before a provider request", async () => {
@@ -276,6 +280,18 @@ describe("contract execution gateway", () => {
     expect(differentBusinessScope).toMatchObject({ ok: false, attempts: 0, failureClass: "rate_limited" });
     expect(execute).toHaveBeenCalledTimes(contract.rateLimit.limit);
   }, 20_000);
+
+  it("redacts credential-shaped provider errors from health and event evidence", async () => {
+    const contract = getProviderOperationContract("twitter", "postTweet")!;
+    const scope = (await connectorScope(userId, null))!;
+    const credentialLike = "Bearer abcdef123456789SECRET";
+    await executeContractOperation(scope, contract, vi.fn().mockResolvedValue({ ok: false, error: `provider rejected ${credentialLike}` }), { text: "post" });
+    const [event] = await db.select().from(providerEvents).where(eq(providerEvents.userId, userId)).orderBy(desc(providerEvents.createdAt)).limit(1);
+    const [health] = await db.select().from(providerHealth).where(eq(providerHealth.userId, userId)).orderBy(desc(providerHealth.checkedAt)).limit(1);
+    expect(JSON.stringify(event?.payload)).not.toContain("abcdef123456789SECRET");
+    expect(JSON.stringify(event?.payload)).toContain("[redacted]");
+    expect(JSON.stringify(health?.issues)).not.toContain("abcdef123456789SECRET");
+  });
 
   it("records execution evidence without parameter or credential values", async () => {
     const contract = getProviderOperationContract("twitter", "postTweet")!;

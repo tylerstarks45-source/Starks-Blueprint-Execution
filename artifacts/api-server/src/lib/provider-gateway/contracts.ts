@@ -277,11 +277,11 @@ export function getProviderOperationContract(connectorId: string, action: string
 }
 
 function jsonSafe(value: unknown, depth = 0): boolean {
-  if (value == null || ["string", "number", "boolean"].includes(typeof value)) return depth < 8 && (typeof value !== "number" || Number.isFinite(value));
-  if (Array.isArray(value)) return depth < 8 && value.length <= 200 && value.every((item) => jsonSafe(item, depth + 1));
+  if (value == null || ["string", "number", "boolean"].includes(typeof value)) return depth < 32 && (typeof value !== "number" || Number.isFinite(value));
+  if (Array.isArray(value)) return depth < 32 && value.every((item) => jsonSafe(item, depth + 1));
   if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>);
-    return depth < 8 && entries.length <= 100 && entries.every(([key, item]) => key.length <= 200 && jsonSafe(item, depth + 1));
+    const entries = Object.entries(value as Record<string, unknown>).filter(([, item]) => item !== undefined);
+    return depth < 32 && entries.every(([key, item]) => key.length <= 200 && jsonSafe(item, depth + 1));
   }
   return false;
 }
@@ -333,14 +333,14 @@ export function validateOperationInput(contract: ProviderOperationContract, para
       errors.push(`one of ${group.join(" or ")} is required`);
     }
   }
-  for (const [key, value] of Object.entries(params)) {
+  for (const [key, value] of Object.entries(params).filter(([, value]) => value !== undefined)) {
     const rule = allowed[key];
     if (!rule || value == null) continue;
     const error = validateField(key, value, rule);
     if (error) errors.push(error);
   }
   if (errors.length) return { ok: false, error: `Invalid ${contract.operationId} input: ${errors.slice(0, 5).join("; ")}` };
-  return { ok: true, params: { ...params } };
+  return { ok: true, params: Object.fromEntries(Object.entries(params).filter(([, value]) => value !== undefined)) };
 }
 
 const SECRET_KEY = /secret|token|password|api[_-]?key|authorization|credential/i;

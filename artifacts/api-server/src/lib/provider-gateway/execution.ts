@@ -54,6 +54,13 @@ export function classifyProviderFailure(error: string | undefined, operationKind
   return operationKind === "read" ? "permanent" : "ambiguous";
 }
 
+function redactEvidenceText(text: string): string {
+  return text
+    .replace(/\b(bearer\s+)[a-z0-9._~+-]+/gi, "$1[redacted]")
+    .replace(/([?&](?:api[_-]?key|access[_-]?token|token|key)=)[^&\s]+/gi, "$1[redacted]")
+    .replace(/\b(sk|shpat|xox[baprs]|ya29|AIza)[A-Za-z0-9_\-]{8,}\b/g, "$1_[redacted]");
+}
+
 function digest(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(value ?? null)).digest("hex");
 }
@@ -109,7 +116,7 @@ export async function recordConnectionTestHealth(input: {
       availabilityScore: input.ok ? 1 : 0.5,
       latencyMs: input.latencyMs,
       authState: input.ok ? "valid" : "unknown",
-      issues: input.ok ? [] : [{ message: (input.message ?? "connection test failed").slice(0, 500), at: new Date().toISOString() }],
+      issues: input.ok ? [] : [{ message: redactEvidenceText(input.message ?? "connection test failed").slice(0, 500), at: new Date().toISOString() }],
       metadata: { source: "connection_test", scope: { businessId: null, systemInstanceId: input.systemInstanceId ?? null, workspaceId: null } },
     });
     await db.insert(providerEvents).values({
@@ -122,7 +129,7 @@ export async function recordConnectionTestHealth(input: {
         outcome: input.ok ? "success" : "failure",
         latencyMs: input.latencyMs,
         systemInstanceId: input.systemInstanceId ?? null,
-        message: (input.message ?? "").slice(0, 500),
+        message: redactEvidenceText(input.message ?? "").slice(0, 500),
       },
     });
   } catch {
@@ -147,7 +154,7 @@ async function recordHealth(scope: ConnectorScope, contract: ProviderOperationCo
       latencyMs: input.latencyMs,
       authState: input.authState ?? "unknown",
       rateLimitState: input.rateLimitState ?? "ok",
-      issues: input.issue ? [{ message: input.issue.slice(0, 500), at: new Date().toISOString() }] : [],
+      issues: input.issue ? [{ message: redactEvidenceText(input.issue).slice(0, 500), at: new Date().toISOString() }] : [],
       metadata: {
         operationId: contract.operationId,
         contractVersion: contract.version,
@@ -315,7 +322,7 @@ export async function executeContractOperation(
     attempts,
     failureClass,
     inputEvidence: parameterEvidence(params),
-    error: errorMessage(last).slice(0, 500),
+    error: redactEvidenceText(errorMessage(last)).slice(0, 500),
     costProfile: contract.costProfile,
   });
   await recordHealth(scope, contract, {

@@ -7,7 +7,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { db, capabilityProviders, providerEvents, providerHealth, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { db, capabilityProviders, providerEvents, providerHealth, systemInstancesTable, userCredentialsTable, usersTable, businessesTable } from "@workspace/db";
 import { listConnectors } from "../lib/connectors/registry";
 import { TwitterConnector } from "../lib/connectors/twitter-connector";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
@@ -93,6 +93,9 @@ describe("provider contract directory", () => {
     expect(validateOperationInput(getProviderOperationContract("tiktok", "createPost")!, { mediaUrl: "https://cdn.example.com/video.mp4" })).toMatchObject({ ok: true });
     const webhookPayload = Object.fromEntries(Array.from({ length: 150 }, (_, index) => [`field${index}`, index]));
     expect(validateOperationInput(getProviderOperationContract("webhook", "trigger")!, webhookPayload)).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("shopify", "createProduct")!, { title: "Draft" })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("shopify", "createProduct")!, { title: "Premature", status: "active" }).ok).toBe(false);
+    expect(validateOperationInput(getProviderOperationContract("shopify", "createProduct")!, { title: "Priced", status: "active", price: 9.99 })).toMatchObject({ ok: true });
   });
 
   it("rejects zero-priced active Shopify products before a provider request", async () => {
@@ -135,6 +138,48 @@ describe("provider contract directory", () => {
       .operations.find((operation: { action: string }) => operation.action === "createCheckout");
     expect(stripeCheckout.costProfile).toMatchObject({ model: "financial_transaction", amountKnownBeforeExecution: false });
   });
+  it("marks paused business operations as non-executable", async () => {
+    await db.insert(userCredentialsTable).values({ userId, credentialKey: "SLACK_WEBHOOK_URL", encryptedValue: encrypt("https://hooks.slack.com/services/fixture"), status: "connected" });
+    const [business] = await db.insert(businessesTable).values({ ownerId: userId, name: "Paused provider scope", businessType: "ecommerce", status: "paused" }).returning({ id: businessesTable.id });
+    const res = await request(app).get("/api/capabilities/provider-directory").set(auth(userId)).query({ businessId: business!.id });
+    expect(res.status).toBe(200);
+    const readiness = res.body.providers.find((provider: { id: string }) => provider.id === "slack")
+      .operations.find((operation: { action: string }) => operation.action === "postMessage").readiness;
+    expect(readiness).toMatchObject({ credentialState: "configured", executable: false, readiness: "paused" });
+    expect(res.body.scope).toMatchObject({ businessId: business!.id, businessActive: false });
+  });
+
+  it("records health only for authoritative saved connection tests", async () => {
+    const [system] = await db.insert(systemInstancesTable).values({ userId, name: "Connection health fixture" }).returning();
+    await db.insert(userCredentialsTable).values({
+      userId,
+      systemInstanceId: system!.id,
+      credentialKey: "TWITTER_BEARER_TOKEN",
+      encryptedValue: encrypt("saved-authoritative-token"),
+      status: "connected",
+    });
+    const spy = vi.spyOn(TwitterConnector.prototype, "testConnection").mockImplementation(async function (this: TwitterConnector) {
+      const creds = (this as unknown as { creds: Record<string, string> }).creds;
+      return { ok: creds["TWITTER_BEARER_TOKEN"] === "saved-authoritative-token", latencyMs: 1, message: "fixture checked" };
+    });
+    try {
+      const beforeRows = await db.select().from(providerHealth).where(eq(providerHealth.userId, userId));
+      const adhoc = await request(app).post("/api/connectors/twitter/test").set(auth(userId)).send({ systemInstanceId: system!.id, credentials: { TWITTER_BEARER_TOKEN: "unsaved-candidate" } });
+      expect(adhoc.status).toBe(200);
+      expect(adhoc.body.ok).toBe(false);
+      const afterAdhoc = await db.select().from(providerHealth).where(eq(providerHealth.userId, userId));
+      expect(afterAdhoc.length).toBe(beforeRows.length);
+
+      const saved = await request(app).post("/api/connectors/twitter/test").set(auth(userId)).send({ systemInstanceId: system!.id });
+      expect(saved.status).toBe(200);
+      expect(saved.body.ok).toBe(true);
+      const afterSaved = await db.select().from(providerHealth).where(eq(providerHealth.userId, userId));
+      expect(afterSaved.length).toBe(beforeRows.length + 1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("uses system-scoped credentials only when that scope is requested", async () => {
     const [system] = await db.insert(systemInstancesTable).values({ userId, name: "Provider directory scope fixture" }).returning();
     await db.insert(userCredentialsTable).values({

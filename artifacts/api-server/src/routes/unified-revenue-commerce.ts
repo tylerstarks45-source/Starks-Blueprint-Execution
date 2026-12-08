@@ -15,7 +15,7 @@ import {
   contracts,
   invoiceProfiles,
 } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { requireAuth } from "../lib/auth.js";
 import { userOwnsBusiness } from "../lib/tenant-access.js";
@@ -68,14 +68,27 @@ router.post("/products", async (req, res) => {
     const {
       title, description, productType, catalogId, businessId,
       sku, basePrice, currency = "USD", isDigital = false,
-      inventoryPolicy = "unlimited", inventoryQty,
+      inventoryPolicy = "unlimited", inventoryQty, status = "draft",
     } = req.body as Record<string, any>;
     if (!title || !productType) { res.status(400).json({ error: "title and productType are required" }); return; }
+    if (!["draft", "active", "paused", "archived", "out_of_stock"].includes(String(status))) {
+      res.status(400).json({ error: "status must be draft, active, paused, archived or out_of_stock" });
+      return;
+    }
 
     const ownedBusinessId = await validatedBusinessId(userId, businessId);
     if (ownedBusinessId === null) {
       res.status(404).json({ error: "Business not found" });
       return;
+    }
+    if (catalogId) {
+      const catalogConditions = [eq(commerceCatalogs.userId, userId), eq(commerceCatalogs.catalogId, String(catalogId))];
+      if (ownedBusinessId !== undefined) catalogConditions.push(eq(commerceCatalogs.businessId, ownedBusinessId));
+      const catalog = await db.select({ id: commerceCatalogs.id }).from(commerceCatalogs).where(and(...catalogConditions)).limit(1);
+      if (!catalog.length) {
+        res.status(404).json({ error: "Catalog not found" });
+        return;
+      }
     }
 
     const rows = (await db.insert(commerceProducts).values({
@@ -84,7 +97,7 @@ router.post("/products", async (req, res) => {
       businessId: ownedBusinessId,
       catalogId, title, description, productType, sku,
       basePrice: basePrice != null ? Number(basePrice) : undefined,
-      currency, isDigital, inventoryPolicy,
+      currency, isDigital, inventoryPolicy, status,
       inventoryQty: inventoryQty != null ? Number(inventoryQty) : undefined,
     }).returning()) as any[];
     res.json({ success: true, product: rows[0] });

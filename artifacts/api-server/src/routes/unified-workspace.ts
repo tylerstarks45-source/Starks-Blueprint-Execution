@@ -197,7 +197,8 @@ unifiedWorkspaceRouter.post("/assets", async (req, res) => {
   }
   const projectWorkspace = project.workspaceId == null ? null : await getOwnedWorkspace(userId, project.workspaceId);
   const effectiveBusinessId = project.businessId ?? projectWorkspace?.businessId ?? null;
-  const effectiveWorkspaceId = project.workspaceId ?? null;
+  const workspaceCompatible = project.businessId == null || projectWorkspace?.businessId == null || projectWorkspace.businessId === project.businessId;
+  const effectiveWorkspaceId = workspaceCompatible ? project.workspaceId ?? null : null;
   if (parsed.data.businessId != null && parsed.data.businessId !== effectiveBusinessId) {
     res.status(409).json({ error: "Asset business must match the project business scope" });
     return;

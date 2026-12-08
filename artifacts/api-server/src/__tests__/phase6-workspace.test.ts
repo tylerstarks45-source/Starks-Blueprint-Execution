@@ -207,6 +207,17 @@ describe("Phase 6 workspace aggregation", () => {
     const correctedScope = await request(app).get(`/api/workspace/assets/${conflictingScopeAsset!.id}`).set(as(ownerId));
     expect(correctedScope.body.asset).toMatchObject({ businessId: businessA, workspaceId: null });
 
+    const [internallyConflictingProject] = await db.insert(businessProjects).values({
+      userId: ownerId, workspaceId: workspaceB.id, businessId: businessA, projectName: "Internally conflicting legacy project", projectType: "custom",
+    }).returning();
+    const [internallyConflictingAsset] = await db.insert(projectAssets).values({
+      userId: ownerId, projectId: internallyConflictingProject!.id, businessId: null, workspaceId: null, assetName: "Internally conflicting asset", assetType: "document",
+    }).returning();
+    const internallyConflictingMigration = await request(app).post("/api/workspace/migrations/asset-scopes").set(as(ownerId)).send({ businessId: businessA });
+    expect(internallyConflictingMigration.body.migration.rows).toContainEqual(expect.objectContaining({ id: internallyConflictingAsset!.id, targetBusinessId: businessA, targetWorkspaceId: null }));
+    const correctedInternalScope = await request(app).get(`/api/workspace/assets/${internallyConflictingAsset!.id}`).set(as(ownerId));
+    expect(correctedInternalScope.body.asset).toMatchObject({ businessId: businessA, workspaceId: null });
+
     const legacyAsset = await request(app).post("/api/empire/assets").set(as(ownerId)).send({ name: "Legacy unassigned asset", classKey: "document", description: "pre-workspace asset" });
     expect(legacyAsset.status).toBe(201);
     const portfolio = await request(app).get("/api/workspace/portfolio").set(as(ownerId));

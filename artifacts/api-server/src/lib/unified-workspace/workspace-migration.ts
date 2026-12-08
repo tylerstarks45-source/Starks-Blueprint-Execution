@@ -16,9 +16,10 @@ type ScopeRow = {
 
 function effectiveProjectScope(project: typeof businessProjects.$inferSelect, workspaces: Array<typeof businessWorkspaces.$inferSelect>) {
   const workspace = project.workspaceId == null ? null : workspaces.find((row) => row.id === project.workspaceId) ?? null;
+  const workspaceCompatible = project.businessId == null || workspace?.businessId == null || workspace.businessId === project.businessId;
   return {
     businessId: project.businessId ?? workspace?.businessId ?? null,
-    workspaceId: project.workspaceId ?? null,
+    workspaceId: workspaceCompatible ? project.workspaceId ?? null : null,
   };
 }
 

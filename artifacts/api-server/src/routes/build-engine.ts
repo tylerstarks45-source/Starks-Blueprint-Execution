@@ -26,6 +26,7 @@ import { logEvent } from "../lib/log-event";
 import { z } from "zod";
 import { connectorScope, decideConnectorAction, loadConnectorCredentials } from "../lib/connector-actions";
 import { executeConnectorContract } from "../lib/provider-gateway/execution";
+import { getProviderOperationContract, validateOperationInput } from "../lib/provider-gateway/contracts";
 
 // NOTE: real revenue milestones are recorded by lib/milestones.ts's
 // checkMilestones(), invoked from the real revenue sync (lib/revenue/sync.ts).
@@ -419,9 +420,11 @@ Execute this step now. Write detailed output describing exactly what was configu
         const action = typeof call.action === "string" ? call.action : "";
         const params = z.record(z.string(), z.unknown()).safeParse(call.params ?? {});
         const metadata = connector?.describe();
-        return { connector, action, params, supported: metadata?.available && metadata.actionMeta[action] === "automated" };
+        const contract = connector && action ? getProviderOperationContract(connector.id, action) : undefined;
+        const inputValidation = contract && params.success ? validateOperationInput(contract, params.data) : null;
+        return { connector, action, params, supported: metadata?.available && metadata.actionMeta[action] === "automated", inputValid: inputValidation?.ok === true };
       });
-      const invalid = !plannedActions.length || plannedActions.some(plan => !plan.supported || !plan.params.success);
+      const invalid = !plannedActions.length || plannedActions.some(plan => !plan.supported || !plan.params.success || !plan.inputValid);
       const control = invalid ? null : await decideConnectorAction(scope);
       const disconnected = plannedActions.find(plan => plan.connector && !plan.connector.validateCredentials())?.connector;
       if (invalid || (control && control.decision !== "allow") || disconnected) {

@@ -342,7 +342,7 @@ export async function runAshAgent(opts: {
             continue;
           }
         }
-        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
+        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, actionArgs)
           : spec.name === "launch" ? launchActionKind(args)
           : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
         if (control.missionId != null && control.stepIndex != null && kind !== "read") {
@@ -361,7 +361,7 @@ export async function runAshAgent(opts: {
             return { content: blocked.error!, clientCalls, steps, model: result.model };
           }
         }
-        const g = await gate(opts.userId, control, spec, args, opts.signal);
+        const g = await gate(opts.userId, control, spec, actionArgs, opts.signal);
         opts.signal?.throwIfAborted();
         if (!g.allowed) {
           messages.push({ role: "tool", tool_call_id: call.id, content: toResult(g.result) });

@@ -180,3 +180,23 @@ it("never promotes a deleted workspace's credentials to the owner account", asyn
   expect((await request(app).delete(url).set(auth(ownerId))).status).toBe(204);
   expect(await loadConnectorCredentials((await connectorScope(ownerId, null))!, [key])).toEqual({ [key]: "test_account" });
 });
+
+it("classifies a shadowed business integration action with the mission business before approval", async () => {
+  const key = `shadowed_ops_${ownerId}`;
+  await db.insert(customIntegrationsTable).values([
+    {
+      userId: ownerId, name: "Shadowed Ops", key, status: "approved", baseUrl: "https://example.com",
+      auth: { type: "none" }, actions: [{ name: "listItems", path: "/items", method: "GET", description: "Read items" }],
+    },
+    {
+      userId: ownerId, businessId, name: "Shadowed Ops", key, status: "approved", baseUrl: "https://example.com",
+      auth: { type: "none" }, actions: [{ name: "publishItem", path: "/items", method: "POST", description: "Publish item", kind: "publish" }],
+    },
+  ]);
+  await db.update(ashControlSettingsTable).set({ level: "operator", approvalRequired: ["publish"] }).where(eq(ashControlSettingsTable.userId, ownerId));
+  const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
+  const mission = await missionCalling({ integration: key, action: "publishItem", params: {} }, { tool: "run_integration_action" });
+  expect(mission.status).toBe("waiting_approval");
+  expect(mission.approvalId).not.toBeNull();
+  expect(send).not.toHaveBeenCalled();
+});

@@ -1,6 +1,8 @@
 /** Phase 4 provider contracts: typed input/output validation, directory readiness, evidence,
  * rate-limit guardrails, retry policy and ambiguous write outcomes. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -62,12 +64,27 @@ describe("provider contract directory", () => {
     expect(contractDirectory().operationCount).toBe(advertised.length);
   });
 
+  it("declares exactly the connector implementation input keys", () => {
+    for (const connector of listConnectors()) {
+      const file = path.resolve(__dirname, `../lib/connectors/${connector.id.replace(/_/g, "-")}-connector.ts`);
+      const source = readFileSync(file, "utf8");
+      const used = new Set([...source.matchAll(/params\["([^"]+)"\]/g)].map((match) => match[1]));
+      for (const serverInjected of connector.id === "openrouter" ? ["userId", "systemInstanceId"] : []) used.delete(serverInjected);
+      const contractKeys = new Set((listProviderOperationContracts().find((operation) => operation.connectorId === connector.id)?.input.properties && Object.keys(listProviderOperationContracts().find((operation) => operation.connectorId === connector.id)!.input.properties)) ?? []);
+      for (const payloadKey of ["webhook", "zapier"].includes(connector.id) ? ["payload"] : []) contractKeys.delete(payloadKey);
+      expect([...used].filter((key) => !contractKeys.has(key)), `${connector.id} uses undeclared keys`).toEqual([]);
+      expect([...contractKeys].filter((key) => !used.has(key)), `${connector.id} declares unused keys`).toEqual([]);
+    }
+  });
+
   it("accepts supported defaults, alternative field names, and full launch-sized content", () => {
     expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { values: [["qualified lead"]] })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("cloudflare", "deploySite")!, {})).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("wordpress", "createPage")!, { title: "Long page", content: "x".repeat(70_000) })).toMatchObject({ ok: true });
+    expect(validateOperationInput(getProviderOperationContract("gmail", "sendEmail")!, { to: "customer@example.com", subject: "Hello" }).ok).toBe(false);
+    expect(validateOperationInput(getProviderOperationContract("twitter", "postTweet")!, { text: "x".repeat(281) }).ok).toBe(false);
   });
 
   it("serves user-scoped readiness without using another tenant's health state", async () => {

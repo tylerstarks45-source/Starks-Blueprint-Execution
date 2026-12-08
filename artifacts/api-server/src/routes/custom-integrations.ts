@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
-import { listIntegrations, defineIntegration, testIntegration, setIntegrationStatus, deleteIntegration } from "../lib/custom-integrations";
+import { listIntegrations, defineIntegration, testIntegration, setIntegrationStatus, deleteIntegration, generateIntegrationFromDocumentation, listIntegrationVersions, rollbackIntegration, revokeIntegration } from "../lib/custom-integrations";
 
 const router: IRouter = Router();
 const idOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
@@ -9,7 +9,17 @@ const idOf = (v: unknown) => { const n = Number(v); return Number.isInteger(n) &
 router.get("/custom-integrations", async (req, res): Promise<void> => {
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
-  res.json(serialize(await listIntegrations(caller.id)));
+  const businessId = req.query["businessId"] == null ? undefined : idOf(req.query["businessId"]);
+  if (req.query["businessId"] != null && businessId == null) { res.status(400).json({ error: "businessId must be a positive integer" }); return; }
+  res.json(serialize(await listIntegrations(caller.id, businessId)));
+});
+
+router.post("/custom-integrations/generate", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const r = await generateIntegrationFromDocumentation(caller.id, req.body);
+  if ("error" in r) { res.status(400).json({ error: r.error }); return; }
+  res.status(201).json({ integration: serialize(r.integration), generation: r.generation });
 });
 
 router.post("/custom-integrations", async (req, res): Promise<void> => {
@@ -29,6 +39,35 @@ router.post("/custom-integrations/:id/test", async (req, res): Promise<void> => 
   const r = id ? await testIntegration(caller.id, id, typeof body.action === "string" ? body.action : undefined, params, true) : null;
   if (!r) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ integration: serialize(r.integration), result: r.result });
+});
+
+router.get("/custom-integrations/:id/versions", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idOf(req.params["id"]);
+  const rows = id ? await listIntegrationVersions(caller.id, id) : null;
+  if (!rows) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(serialize(rows));
+});
+
+router.post("/custom-integrations/:id/rollback", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idOf(req.params["id"]);
+  const version = idOf((req.body ?? {})["version"]);
+  if (!id || !version) { res.status(400).json({ error: "version must be a positive integer" }); return; }
+  const r = await rollbackIntegration(caller.id, id, version);
+  if ("error" in r) { res.status(r.status ?? 409).json({ error: r.error }); return; }
+  res.json(serialize(r.integration));
+});
+
+router.post("/custom-integrations/:id/revoke", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idOf(req.params["id"]);
+  const r = id ? await revokeIntegration(caller.id, id) : { error: "Not found", status: 404 };
+  if ("error" in r) { res.status(r.status ?? 409).json({ error: r.error }); return; }
+  res.json(serialize(r.integration));
 });
 
 router.post("/custom-integrations/:id/:action", async (req, res): Promise<void> => {

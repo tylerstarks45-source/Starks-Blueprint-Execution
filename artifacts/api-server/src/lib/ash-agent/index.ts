@@ -60,7 +60,7 @@ function describeCall(tool: string, args: Record<string, unknown>): string {
 }
 
 /** Applies the owner's ASH Control settings to one tool call. */
-async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string):
+async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string, journalArgs?: Record<string, unknown>):
   Promise<{ allowed: true } | { allowed: false; result: unknown; step: AgentStep }> {
   const kind = spec.name === "run_integration_action" ? await integrationActionKind(userId, args)
     : spec.name === "launch" ? launchActionKind(args)
@@ -90,8 +90,9 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     title = `${spec.name === "forget_memory" ? "Forget" : "Correct"} memory #${id}: ${topic}`;
   }
   signal?.throwIfAborted();
+  const integrationBusinessId = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : control.businessId ?? null;
   const integrationFingerprint = spec.name === "run_integration_action"
-    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""))
+    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""), integrationBusinessId)
     : null;
   if (spec.name === "run_integration_action" && !integrationFingerprint) {
     return { allowed: false, result: { error: "The custom integration is unavailable. Define it again before approving this action." }, step: { tool: spec.name, ok: false } };
@@ -103,7 +104,8 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     riskLevel: kind === "spend" || kind === "delete" || kind === "legal" ? "high" : "low",
     title,
     description: d.reason,
-    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
+    payload: { action: "ash_tool", tool: spec.name, args: journalArgs ?? args, ...(journalArgs && journalArgs !== args ? { executionArgs: args } : {}),
+      ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
       ...(connectionFingerprint ? { connectionFingerprint } : {}), ...(integrationFingerprint ? { integrationFingerprint } : {}) },
   });
   return {
@@ -322,7 +324,7 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
-        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research"].includes(spec.name) && control.missionId != null && control.businessId != null) {
+        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research", "list_integrations", "define_integration", "generate_integration", "list_integration_versions", "rollback_integration", "revoke_integration", "test_integration"].includes(spec.name) && control.missionId != null && control.businessId != null) {
           if (args.businessId != null && args.businessId !== control.businessId) {
             messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Use the mission's business for this action." }) });
             steps.push({ tool: spec.name, ok: false });
@@ -341,7 +343,7 @@ export async function runAshAgent(opts: {
             continue;
           }
         }
-        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, args)
+        const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, actionArgs)
           : spec.name === "launch" ? launchActionKind(args)
           : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
         if (control.missionId != null && control.stepIndex != null && kind !== "read") {
@@ -360,7 +362,7 @@ export async function runAshAgent(opts: {
             return { content: blocked.error!, clientCalls, steps, model: result.model };
           }
         }
-        const g = await gate(opts.userId, control, spec, args, opts.signal);
+        const g = await gate(opts.userId, control, spec, actionArgs, opts.signal, undefined, args);
         opts.signal?.throwIfAborted();
         if (!g.allowed) {
           messages.push({ role: "tool", tool_call_id: call.id, content: toResult(g.result) });

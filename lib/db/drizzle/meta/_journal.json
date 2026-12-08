@@ -148,6 +148,20 @@
       "when": 1796575014577,
       "tag": "0020_recover_legacy_business_events",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796760148398,
+      "tag": "0021_custom_integration_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796760323707,
+      "tag": "0022_business_scoped_integration_keys",
+      "breakpoints": true
     }
   ]
 }

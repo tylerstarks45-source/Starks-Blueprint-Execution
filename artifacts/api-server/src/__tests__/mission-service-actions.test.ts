@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, eq, inArray } from "drizzle-orm";
-import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, customIntegrationsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, customIntegrationsTable, pendingApprovalsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 
 const model = vi.hoisted(() => vi.fn());
 vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
@@ -13,7 +13,8 @@ import { encrypt } from "../lib/crypto";
 import { readConnectedService } from "../lib/connector-actions";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
 import { transport } from "../lib/connectors/public-https";
-import { actionKey } from "../lib/ash-missions/action-journal";
+import { actionKey, replayMissionAction } from "../lib/ash-missions/action-journal";
+import { executeApprovedAction } from "../lib/approval-executor";
 import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 
 let ownerId: number;
@@ -140,12 +141,12 @@ it("uses the protected HTTPS transport and refuses Shopify redirects", async () 
   expect(send.mock.calls[0]?.[0].searchParams.get("fields")).toBe("id");
 });
 
-it("keeps legacy integration retry keys and refuses to queue a client-workspace integration", async () => {
+it("keeps legacy integration retry keys and queues client-workspace integrations for approval", async () => {
   const tool = "run_integration_action";
   const args = { integration: "health", action: "getStatus", params: {} };
   await db.insert(customIntegrationsTable).values({
     userId: ownerId, name: "Health", key: "health", status: "approved", baseUrl: "https://example.com",
-    auth: { type: "none" }, actions: [{ name: "getStatus", path: "/status", method: "GET", description: "Read status" }],
+    auth: { type: "none" }, actions: [{ name: "getStatus", path: "/status", method: "GET", description: "Read status" }], capabilities: ["health_checks"],
   });
   const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
   await db.insert(ashControlSettingsTable).values({ userId: ownerId, level: "operator", approvalRequired: [] });
@@ -160,9 +161,12 @@ it("keeps legacy integration retry keys and refuses to queue a client-workspace 
     ownerId, name: "Client podcast", clientWorkspaceId: workspace!.id,
   }).returning();
   await db.update(ashControlSettingsTable).set({ level: "advisor" }).where(eq(ashControlSettingsTable.userId, ownerId));
-  const blocked = await missionCalling(args, { tool, businessId: client!.id });
-  expect(blocked.approvalId).toBeNull();
-  expect(blocked.steps[0]?.status).toBe("pending");
+  const capabilities = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId: client!.id, q: "health" });
+  expect(capabilities.status).toBe(200);
+  expect(capabilities.body.capabilities).toContainEqual(expect.objectContaining({ key: "health_checks", status: "ready" }));
+  const queued = await missionCalling(args, { tool, businessId: client!.id });
+  expect(queued.approvalId).not.toBeNull();
+  expect(queued.steps[0]?.status).toBe("pending");
   expect(send).toHaveBeenCalledTimes(1);
 });
 
@@ -179,4 +183,36 @@ it("never promotes a deleted workspace's credentials to the owner account", asyn
   expect((await request(app).delete(url).set(auth(otherId))).status).toBe(403);
   expect((await request(app).delete(url).set(auth(ownerId))).status).toBe(204);
   expect(await loadConnectorCredentials((await connectorScope(ownerId, null))!, [key])).toEqual({ [key]: "test_account" });
+});
+
+it("classifies a shadowed business integration action with the mission business before approval", async () => {
+  const key = `shadowed_ops_${ownerId}`;
+  await db.insert(customIntegrationsTable).values([
+    {
+      userId: ownerId, name: "Shadowed Ops", key, status: "approved", baseUrl: "https://example.com",
+      auth: { type: "none" }, actions: [{ name: "listItems", path: "/items", method: "GET", description: "Read items" }],
+    },
+    {
+      userId: ownerId, businessId, name: "Shadowed Ops", key, status: "approved", baseUrl: "https://example.com",
+      auth: { type: "none" }, actions: [{ name: "publishItem", path: "/items", method: "POST", description: "Publish item", kind: "publish" }],
+    },
+  ]);
+  await db.update(ashControlSettingsTable).set({ level: "operator", approvalRequired: ["publish"] }).where(eq(ashControlSettingsTable.userId, ownerId));
+  const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
+  const originalArgs = { integration: key, action: "publishItem", params: {} };
+  const mission = await missionCalling(originalArgs, { tool: "run_integration_action" });
+  expect(mission.status).toBe("waiting_approval");
+  expect(mission.approvalId).not.toBeNull();
+  expect(send).not.toHaveBeenCalled();
+
+  const [approval] = await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.id, mission.approvalId!));
+  expect((approval?.payload as Record<string, unknown>)["args"]).toMatchObject(originalArgs);
+  expect(((approval?.payload as Record<string, unknown>)["executionArgs"] as Record<string, unknown>)["businessId"]).toBe(businessId);
+  const execution = await executeApprovedAction(approval!);
+  expect(execution.executed).toBe(true);
+  expect(send).toHaveBeenCalledTimes(1);
+  const [afterExecution] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission.id));
+  expect(afterExecution?.steps[0]?.actions?.[0]).toMatchObject({ key: actionKey("run_integration_action", originalArgs), status: "succeeded" });
+  await db.update(ashMissionsTable).set({ status: "running" }).where(eq(ashMissionsTable.id, mission.id));
+  expect(await replayMissionAction(ownerId, mission.id, 0, "run_integration_action", originalArgs)).not.toBeNull();
 });

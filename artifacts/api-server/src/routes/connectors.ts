@@ -48,8 +48,13 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
 
   const { credentials = {}, systemInstanceId, async: runAsync } = parsed.data;
 
-  // Async mode: enqueue a job and return immediately
+  // Async mode: enqueue a job only for a system owned by the authenticated user.
   if (runAsync && systemInstanceId) {
+    const scope = await connectorScope(userId, systemInstanceId);
+    if (!scope) {
+      res.status(404).json({ error: "System instance not found" });
+      return;
+    }
     const jobId = await enqueue(
       "connector_test",
       { connectorId, systemInstanceId, credentials },

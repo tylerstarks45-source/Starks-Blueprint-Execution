@@ -112,6 +112,8 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     expect(result.knowledgeAction).toBe("created");
     expect(result.confidenceScore).toBe(75);
     expect(mockComplete).toHaveBeenCalledTimes(3); // plan + gather + summary — real research happened
+    expect(String(mockComplete.mock.calls[2]?.[0]?.systemPrompt ?? "")).toContain("If findings conflict");
+    expect(result.contextNote).toContain("Sources:");
 
     const entry = await getEntry(testUserId, "ai_tool_profile");
     expect(entry).toBeDefined();
@@ -161,6 +163,7 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     expect(result.reusedExistingKnowledge).toBe(true);
     expect(result.knowledgeAction).toBe("reused");
     expect(result.knowledgeEntryId).toBe(lookup.reusable!.id);
+    expect(result.sources).toEqual(expect.any(Array));
     expect(mockComplete).not.toHaveBeenCalled(); // no plan/gather/summary calls at all — knowledge-first lookup short-circuited everything
 
     const [session] = await db

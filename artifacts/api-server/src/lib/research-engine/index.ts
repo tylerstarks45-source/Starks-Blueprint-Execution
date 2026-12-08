@@ -8,7 +8,7 @@ import { removeDuplicateFindings } from "./deduper";
 import { scoreAllSources, averageReliability } from "./reliability";
 import { generateStructuredSummary } from "./summarizer";
 import { saveOrUpdateKnowledgeMemory } from "./knowledge-writer";
-import type { ResearchRequest, ResearchEngineResult } from "./types";
+import type { ResearchRequest, ResearchEngineResult, ScoredSource } from "./types";
 
 export * from "./types";
 export { findReusableKnowledge, findExistingEntryForTopic, categoryForResearchType } from "./knowledge-lookup";
@@ -81,8 +81,8 @@ export async function runResearchEngine(request: ResearchRequest): Promise<Resea
         summary: reusable.content,
         keyFindings: Array.isArray(reusable.keyFindings) ? (reusable.keyFindings as string[]) : [],
         confidenceScore: reusable.confidenceScore,
-        sources: Array.isArray(reusable.sources) ? reusable.sources as never : [],
-        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}${sourceCitationNote(Array.isArray(reusable.sources) ? reusable.sources as never : [])}`,
+        sources: Array.isArray(reusable.sources) ? reusable.sources as ScoredSource[] : [],
+        contextNote: `\n\n=== RESEARCH & KNOWLEDGE ENGINE (from memory, no new research needed) ===\n${reusable.title}: ${reusable.content}${sourceCitationNote(Array.isArray(reusable.sources) ? reusable.sources as ScoredSource[] : [])}`,
       };
     }
 

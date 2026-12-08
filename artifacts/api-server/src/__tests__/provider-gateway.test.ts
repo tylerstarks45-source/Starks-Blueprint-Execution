@@ -65,6 +65,8 @@ describe("provider contract directory", () => {
       });
     }
     expect(contractDirectory().operationCount).toBe(advertised.length);
+    expect(getProviderOperationContract("twitter", "schedulePost")?.authority).toBe("publish");
+    expect(getProviderOperationContract("shopify", "createProduct")?.authority).toBe("publish");
   });
 
   it("declares exactly the connector implementation input keys", () => {

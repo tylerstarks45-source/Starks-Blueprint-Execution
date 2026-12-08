@@ -211,9 +211,30 @@ function propertiesFor(connectorId: string): Record<string, ContractField> {
   return Object.fromEntries((CONNECTOR_INPUT_KEYS[connectorId] ?? []).map((key) => [key, overrides[key] ?? fieldForKey(key)]));
 }
 
+const PUBLISH_AUTHORITY_OPERATIONS = new Set([
+  "beehiiv:createPost",
+  "cloudflare:createWorker",
+  "cloudflare:deploySite",
+  "linkedin:createPost",
+  "linkedin:shareContent",
+  "shopify:createCollection",
+  "shopify:createProduct",
+  "shopify:updateProduct",
+  "tiktok:createPost",
+  "twitter:postTweet",
+  "twitter:schedulePost",
+  "wordpress:createPage",
+  "wordpress:createPost",
+  "wordpress:updatePage",
+  "wordpress:updatePost",
+  "youtube:updateVideoMetadata",
+  "youtube:uploadVideo",
+]);
+
 function inferAuthority(connectorId: string, action: string, support: ActionSupport, kind: OperationKind): ProviderOperationContract["authority"] {
   if (support !== "automated") return "unsupported";
   if (kind === "read") return "read";
+  if (PUBLISH_AUTHORITY_OPERATIONS.has(`${connectorId}:${action}`)) return "publish";
   const lower = action.toLowerCase();
   if (lower.includes("delete") || lower.includes("remove")) return "delete";
   if ((connectorId === "meta" && action === "createAd") || lower.includes("spend")) return "spend";

@@ -218,9 +218,11 @@ export async function buildProviderDirectoryForUser(userId: number, scopeOptions
     .orderBy(desc(providerHealth.checkedAt))
     .limit(1000) : [];
   const scopeMatches = (row: { metadata?: unknown }) => {
-    if (scope.systemInstanceId == null && scope.businessId == null) return true;
     const metadata = row.metadata && typeof row.metadata === "object" ? row.metadata as Record<string, unknown> : {};
     const rowScope = metadata["scope"] && typeof metadata["scope"] === "object" ? metadata["scope"] as Record<string, unknown> : {};
+    if (scope.systemInstanceId == null && scope.businessId == null) {
+      return rowScope["systemInstanceId"] == null && rowScope["businessId"] == null;
+    }
     if (scope.systemInstanceId != null) return rowScope["systemInstanceId"] === scope.systemInstanceId;
     return rowScope["businessId"] === scope.businessId;
   };

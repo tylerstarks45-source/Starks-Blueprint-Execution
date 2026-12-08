@@ -3,7 +3,7 @@
 // append-only owner-scoped activity receipt so the migration can be rolled back
 // without deleting or duplicating rows.
 import { and, eq, inArray } from "drizzle-orm";
-import { db, businessProjects, projectActivity, projectAssets } from "@workspace/db";
+import { db, businessProjects, businessWorkspaces, projectActivity, projectAssets } from "@workspace/db";
 
 type ScopeRow = {
   id: number;
@@ -14,13 +14,26 @@ type ScopeRow = {
   targetWorkspaceId: number | null;
 };
 
-function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: Array<typeof businessProjects.$inferSelect>): ScopeRow[] {
+function effectiveProjectScope(project: typeof businessProjects.$inferSelect, workspaces: Array<typeof businessWorkspaces.$inferSelect>) {
+  const workspace = project.workspaceId == null ? null : workspaces.find((row) => row.id === project.workspaceId) ?? null;
+  return {
+    businessId: project.businessId ?? workspace?.businessId ?? null,
+    workspaceId: project.workspaceId ?? null,
+  };
+}
+
+function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: Array<typeof businessProjects.$inferSelect>, workspaces: Array<typeof businessWorkspaces.$inferSelect>): ScopeRow[] {
   const byId = new Map(projects.map((project) => [project.id, project]));
   return assets.flatMap((asset) => {
     const project = byId.get(asset.projectId);
     if (!project) return [];
-    const targetBusinessId = project.businessId ?? null;
-    const targetWorkspaceId = project.workspaceId ?? null;
+    const scope = effectiveProjectScope(project, workspaces);
+    // Legacy rows are inconsistent about whether the project or asset carried
+    // scope. Backfill missing values and correct authoritative mismatches, but
+    // never erase an existing non-null attribution when the project itself is
+    // still unscoped.
+    const targetBusinessId = scope.businessId ?? asset.businessId ?? null;
+    const targetWorkspaceId = scope.workspaceId ?? asset.workspaceId ?? null;
     if ((asset.businessId ?? null) === targetBusinessId && (asset.workspaceId ?? null) === targetWorkspaceId) return [];
     return [{
       id: asset.id,
@@ -34,10 +47,13 @@ function scopeRows(assets: Array<typeof projectAssets.$inferSelect>, projects: A
 }
 
 export async function migrateLegacyProjectAssetScopes(userId: number, businessId?: number): Promise<{ migrationId: number; migratedCount: number; rows: ScopeRow[] }> {
-  const projects = await db.select().from(businessProjects).where(and(eq(businessProjects.userId, userId), businessId == null ? undefined : eq(businessProjects.businessId, businessId)));
+  const allProjects = await db.select().from(businessProjects).where(eq(businessProjects.userId, userId));
+  const workspaceIds = [...new Set(allProjects.map((project) => project.workspaceId).filter((id): id is number => id != null))];
+  const workspaces = workspaceIds.length === 0 ? [] : await db.select().from(businessWorkspaces).where(and(eq(businessWorkspaces.userId, userId), inArray(businessWorkspaces.id, workspaceIds)));
+  const projects = allProjects.filter((project) => businessId == null || effectiveProjectScope(project, workspaces).businessId === businessId);
   const projectIds = projects.map((project) => project.id);
   const assets = projectIds.length === 0 ? [] : await db.select().from(projectAssets).where(and(eq(projectAssets.userId, userId), inArray(projectAssets.projectId, projectIds)));
-  const rows = scopeRows(assets, projects);
+  const rows = scopeRows(assets, projects, workspaces);
   if (rows.length === 0) return { migrationId: 0, migratedCount: 0, rows: [] };
 
   const activity = await db.transaction(async (tx) => {

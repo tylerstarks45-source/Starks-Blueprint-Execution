@@ -7,7 +7,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import app from "../app";
-import { db, usersTable, clientWorkspacesTable, projectAssets } from "@workspace/db";
+import { db, usersTable, clientWorkspacesTable, projectAssets, businessProjects } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 
 let ownerId: number;
@@ -162,6 +162,21 @@ describe("Phase 6 workspace aggregation", () => {
     const afterMigrationRows = await db.select({ id: projectAssets.id }).from(projectAssets).where(eq(projectAssets.projectId, projectA.id));
     expect(afterMigrationRows.map((row) => row.id).sort()).toEqual(beforeMigrationRows.map((row) => row.id).sort());
     expect((await request(app).post(`/api/workspace/migrations/asset-scopes/${migration.body.migration.migrationId}/rollback`).set(as(otherId))).status).toBe(404);
+
+    const [legacyWorkspaceProject] = await db.insert(businessProjects).values({
+      userId: ownerId, workspaceId: workspaceA.id, businessId: null, projectName: "Legacy workspace-only project", projectType: "custom",
+    }).returning();
+    const [legacyAttributedAsset] = await db.insert(projectAssets).values({
+      userId: ownerId, projectId: legacyWorkspaceProject!.id, businessId: businessA, workspaceId: null, assetName: "Legacy attributed asset", assetType: "document",
+    }).returning();
+    const workspaceMigration = await request(app).post("/api/workspace/migrations/asset-scopes").set(as(ownerId)).send({ businessId: businessA });
+    expect(workspaceMigration.status).toBe(200);
+    expect(workspaceMigration.body.migration.rows).toContainEqual(expect.objectContaining({ id: legacyAttributedAsset!.id, businessId: businessA, workspaceId: null, targetBusinessId: businessA, targetWorkspaceId: workspaceA.id }));
+    const migratedAttributed = await request(app).get(`/api/workspace/assets/${legacyAttributedAsset!.id}`).set(as(ownerId));
+    expect(migratedAttributed.body.asset).toMatchObject({ businessId: businessA, workspaceId: workspaceA.id });
+    expect((await request(app).post(`/api/workspace/migrations/asset-scopes/${workspaceMigration.body.migration.migrationId}/rollback`).set(as(ownerId)).send({})).status).toBe(200);
+    const restoredAttributed = await request(app).get(`/api/workspace/assets/${legacyAttributedAsset!.id}`).set(as(ownerId));
+    expect(restoredAttributed.body.asset).toMatchObject({ businessId: businessA, workspaceId: null });
 
     const legacyAsset = await request(app).post("/api/empire/assets").set(as(ownerId)).send({ name: "Legacy unassigned asset", classKey: "document", description: "pre-workspace asset" });
     expect(legacyAsset.status).toBe(201);

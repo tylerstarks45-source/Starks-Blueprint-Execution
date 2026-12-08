@@ -41,7 +41,7 @@ export const IntegrationInput = z.object({
     kind: z.enum(KINDS).optional(),
   })).min(1).max(25).refine((a) => new Set(a.map((x) => x.name)).size === a.length, "action names must be unique"),
   capabilities: z.array(z.string().max(60)).max(10).default([]),
-  businessId: z.number().int().positive().optional(),
+  businessId: z.number().int().positive().nullish(),
 });
 export type IntegrationInputT = z.infer<typeof IntegrationInput>;
 
@@ -110,7 +110,7 @@ export async function defineIntegration(
   const d = parsed.data;
   const key = slugifyKey(d.name);
   if (!key) return { error: "name: needs letters or numbers" };
-  const businessError = await validateIntegrationBusiness(userId, d.businessId);
+  const businessError = await validateIntegrationBusiness(userId, d.businessId ?? undefined);
   if (businessError) return { error: businessError };
   const values = {
     name: d.name, description: d.description, docsUrl: d.docsUrl ?? null, baseUrl: d.baseUrl.replace(/\/+$/, ""),

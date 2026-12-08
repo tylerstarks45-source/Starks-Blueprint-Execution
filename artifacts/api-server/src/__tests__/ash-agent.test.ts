@@ -177,6 +177,19 @@ describe("unified executive brain composition", () => {
   });
 
 
+
+  it("provides the caller's exact business roster for correct business resolution", async () => {
+    const [secondBusiness] = await db.insert(businessesTable).values({ ownerId: userId, name: "Second Bakery", businessType: "ecommerce" }).returning({ id: businessesTable.id });
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Hello." }));
+    const res = await ask("hello");
+    expect(res.status).toBe(200);
+    const system = String(sentBody(0).messages.find((m: { role: string }) => m.role === "system")?.content ?? "");
+    expect(system).toContain(`#${ownBiz} Own Shop`);
+    expect(system).toContain(`#${secondBusiness.id} Second Bakery`);
+    expect(system).toContain("use the exact id");
+    expect(system).not.toContain("Someone Else Co");
+  });
+
   it("continues a server-owned conversation across turns without client history", async () => {
     const [session] = await db.insert(chatSessionsTable).values({ userId, title: "New Session" }).returning({ id: chatSessionsTable.id });
     fetchSpy.mockImplementationOnce(async () => reply({ content: "First answer." }))

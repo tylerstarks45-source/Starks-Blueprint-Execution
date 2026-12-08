@@ -6,10 +6,11 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest
 import request from "supertest";
 import http from "node:http";
 import jwt from "jsonwebtoken";
-import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable } from "@workspace/db";
+import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable, chatSessionsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
 import { runAshTurn, runAshAgent, requestNeedsExecutiveBrain } from "../lib/ash-agent";
+import { resolveActiveProject } from "../lib/executive-brain/project-manager";
 import { SPECIALIST_MAX_CONSULTATIONS } from "../lib/ash-agent/specialists";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -168,6 +169,61 @@ describe("unified executive brain composition", () => {
     expect(confirmation.body.brain.projectId).toBe(second.body.brain.projectId);
     const projectsAfterConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
     expect(projectsAfterConfirmation).toHaveLength(projectsBeforeConfirmation.length);
+
+    const businessSwitch = await ask("switch to a bakery and build its ordering site");
+    expect(businessSwitch.body.brain.projectId).toBeGreaterThan(0);
+    expect(businessSwitch.body.brain.projectId).not.toBe(second.body.brain.projectId);
+    expect(businessSwitch.body.brain.isNewProject).toBe(true);
+  });
+
+
+  it("continues a server-owned conversation across turns without client history", async () => {
+    const [session] = await db.insert(chatSessionsTable).values({ userId, title: "New Session" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockImplementationOnce(async () => reply({ content: "First answer." }))
+      .mockImplementationOnce(async () => reply({ content: "Second answer." }));
+    const first = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "hello ash", sessionId: session.id });
+    expect(first.status).toBe(200);
+    expect(first.body.conversation).toMatchObject({ sessionId: session.id, messageCount: 2, phase: "idle" });
+
+    const second = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "what did we discuss?", sessionId: session.id });
+    expect(second.status).toBe(200);
+    expect(second.body.conversation.messageCount).toBe(4);
+    const serialized = JSON.stringify(sentBody(1).messages);
+    expect(serialized).toContain("hello ash");
+    expect(serialized).toContain("First answer.");
+
+    const [stored] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, session.id));
+    const state = JSON.parse(stored.stateJson) as { ashMessages?: Array<{ role: string; content: string }> };
+    expect(state.ashMessages?.map((message) => [message.role, message.content])).toEqual([
+      ["user", "hello ash"],
+      ["assistant", "First answer."],
+      ["user", "what did we discuss?"],
+      ["assistant", "Second answer."],
+    ]);
+  });
+
+  it("does not expose another user's conversation session", async () => {
+    const [foreign] = await db.insert(chatSessionsTable).values({ userId: otherId, title: "Private" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Should not run." }));
+    const res = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "continue", sessionId: foreign.id });
+    expect(res.status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+
+  it("does not merge distinct long briefs that share a 500 character prefix", async () => {
+    const prefix = `new business ${"shared brief context ".repeat(32)}`;
+    const firstMessage = `${prefix} alpha outfitters`;
+    const secondMessage = `${prefix} beta bakery`;
+    expect(firstMessage.length).toBeGreaterThan(500);
+    expect(secondMessage.length).toBeGreaterThan(500);
+    expect(firstMessage.slice(0, 500)).toBe(secondMessage.slice(0, 500));
+
+    const first = await resolveActiveProject({ userId, message: firstMessage, deterministic: true });
+    const second = await resolveActiveProject({ userId, message: secondMessage, deterministic: true });
+    expect(first.isNew).toBe(true);
+    expect(second.isNew).toBe(true);
+    expect(second.project.id).not.toBe(first.project.id);
   });
 
   it("streams SSE status, answer chunks, and a compatible done payload", async () => {

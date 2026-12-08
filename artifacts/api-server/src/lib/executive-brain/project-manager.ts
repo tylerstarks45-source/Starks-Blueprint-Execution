@@ -14,8 +14,14 @@ import { logger } from "../logger";
 const NEW_PROJECT_KEYWORDS = [
   "new business", "new project", "new system", "start over", "different business",
   "another business", "start a new", "build a new", "from scratch",
-  "change topic", "different idea", "new idea",
+  "change topic", "different idea", "new idea", "switch business", "switch project",
 ];
+
+// "Switch to Stripe" is normally an implementation change inside the active
+// project, but "switch to a bakery and build its site" introduces a different
+// business entity. Require both an indefinite article and follow-on creation
+// language so tool/provider changes do not split projects.
+const ENTITY_SWITCH = /\bswitch(?:ing)?\s+to\s+(?:a|an)\s+[a-z0-9][a-z0-9\s-]{1,60}?\s+(?:and|then|so)\s+(?:build|create|launch|start|set up)\b/i;
 
 /**
  * Decides whether `message` should continue the caller's most recent active
@@ -48,9 +54,10 @@ export async function resolveActiveProject(params: {
     .orderBy(desc(ashProjectsTable.updatedAt))
     .limit(1);
 
-  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => message.toLowerCase().includes(kw));
+  const lowerMessage = message.toLowerCase();
+  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => lowerMessage.includes(kw)) || ENTITY_SWITCH.test(message);
 
-  const sameActiveObjective = mostRecentActive?.objective === message.slice(0, 500);
+  const sameActiveObjective = message.length <= 500 && mostRecentActive?.objective === message;
   if (mostRecentActive && (!wantsNewProject || sameActiveObjective)) {
     return { project: mostRecentActive, isNew: false };
   }

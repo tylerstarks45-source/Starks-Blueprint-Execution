@@ -241,6 +241,7 @@ describe("unified executive brain composition", () => {
     });
     const tool = getTool("research");
     expect(tool?.run).toBeDefined();
+    expect(await tool!.run!(userId, { query: "Research this business idea: digital planner store", businessId: otherBiz })).toMatchObject({ error: "Business not found" });
     const result = await tool!.run!(userId, { query: "Research this business idea: digital planner store" }) as {
       knowledgeAction?: string;
       reusedExistingKnowledge?: boolean;

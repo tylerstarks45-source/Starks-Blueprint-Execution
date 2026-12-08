@@ -411,7 +411,11 @@ const SPECS: ToolSpec[] = [
     kind: "server",
     run: async (userId, a) => {
       const query = String(a["query"] ?? "").slice(0, 2000);
-      const businessId = Number.isInteger(a["businessId"]) ? Number(a["businessId"]) : null;
+      const requestedBusinessId = Number.isInteger(a["businessId"]) ? Number(a["businessId"]) : null;
+      if (requestedBusinessId != null && !(await ownedBusinessIds(userId, [requestedBusinessId])).has(requestedBusinessId)) {
+        return { error: "Business not found" };
+      }
+      const businessId = requestedBusinessId;
       const control = await getEffectiveControl(userId, businessId);
       const memoryWriteApproved = a["__ownerApproved"] === true;
       const persistKnowledge = memoryWriteApproved || (control.level !== "advisor" && !control.approvalRequired.includes("build"));

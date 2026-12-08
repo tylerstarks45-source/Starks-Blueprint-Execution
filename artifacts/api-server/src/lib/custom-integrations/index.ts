@@ -209,7 +209,8 @@ export async function generateIntegrationFromDocumentation(userId: number, raw: 
   candidate["docsUrl"] = input.docsUrl;
   candidate["businessId"] = input.businessId;
   const baseUrl = typeof candidate["baseUrl"] === "string" ? candidate["baseUrl"] : "";
-  const host = baseUrl.startsWith("https://") ? new URL(baseUrl).hostname : "";
+  let host = "";
+  try { host = baseUrl.startsWith("https://") ? new URL(baseUrl).hostname : ""; } catch { host = ""; }
   if (!host || (!documentation.includes(baseUrl) && !documentation.includes(host))) {
     return { error: "Generated baseUrl is not grounded in the fetched documentation" };
   }

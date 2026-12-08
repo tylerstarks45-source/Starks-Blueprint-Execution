@@ -171,6 +171,13 @@ describe("Phase 5 extension system", () => {
     });
     expect(ungrounded).toMatchObject({ error: expect.stringContaining("not grounded") });
 
+    docsMock.mockResolvedValueOnce(new Response(docs, { status: 200 }));
+    completeMock.mockResolvedValueOnce(completion(JSON.stringify({ ...generatedDefinition, baseUrl: "https://" })));
+    const invalid = await generateIntegrationFromDocumentation(ownerId, {
+      serviceName: "Orbit Metrics", docsUrl, objective: "collect reports",
+    });
+    expect(invalid).toMatchObject({ error: expect.stringContaining("not grounded") });
+
     const defined = await defineIntegration(ownerId, { ...generatedDefinition, name: "Tamper Check", docsUrl, businessId: businessAId });
     expect("error" in defined).toBe(false);
     if ("error" in defined) return;

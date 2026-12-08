@@ -67,8 +67,15 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   if (!tool || tool.kind !== "server" || !tool.run) {
     return { executed: false, reversible: false, detail: "This ASH action can't be run automatically." };
   }
-  const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
+  const journalArgs = (payload["args"] ?? {}) as Record<string, unknown>;
+  const executionArgsValue = payload["executionArgs"];
+  const executionArgs = executionArgsValue && typeof executionArgsValue === "object" && !Array.isArray(executionArgsValue)
+    ? executionArgsValue as Record<string, unknown>
+    : journalArgs;
+  const checked = checkToolArgs(tool.name, executionArgs);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
+  const journalChecked = checkToolArgs(tool.name, journalArgs);
+  if (!journalChecked.ok) return { executed: false, reversible: false, detail: journalChecked.error };
   if (tool.name === "run_integration_action") {
     const expectedIntegrationFingerprint = payload["integrationFingerprint"];
     if (typeof expectedIntegrationFingerprint !== "string") {
@@ -103,7 +110,7 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const missionId = Number(payload["missionId"]);
   const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
   const result = Number.isInteger(missionId) && missionId > 0
-    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, checked.args, run, approval.id)
+    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, journalChecked.args, run, approval.id)
     : await run();
   if (result && typeof result === "object" && "error" in result) {
     const detail = String(result.error);

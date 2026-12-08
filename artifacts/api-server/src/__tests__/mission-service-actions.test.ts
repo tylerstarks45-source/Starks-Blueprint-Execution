@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { and, eq, inArray } from "drizzle-orm";
-import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, customIntegrationsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { db, ashControlSettingsTable, ashMissionsTable, businessesTable, clientWorkspacesTable, customIntegrationsTable, pendingApprovalsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 
 const model = vi.hoisted(() => vi.fn());
 vi.mock("../lib/openrouter", () => ({ complete: model, streamCompletion: vi.fn() }));
@@ -13,7 +13,8 @@ import { encrypt } from "../lib/crypto";
 import { readConnectedService } from "../lib/connector-actions";
 import { ShopifyConnector } from "../lib/connectors/shopify-connector";
 import { transport } from "../lib/connectors/public-https";
-import { actionKey } from "../lib/ash-missions/action-journal";
+import { actionKey, replayMissionAction } from "../lib/ash-missions/action-journal";
+import { executeApprovedAction } from "../lib/approval-executor";
 import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 
 let ownerId: number;
@@ -195,8 +196,20 @@ it("classifies a shadowed business integration action with the mission business 
   ]);
   await db.update(ashControlSettingsTable).set({ level: "operator", approvalRequired: ["publish"] }).where(eq(ashControlSettingsTable.userId, ownerId));
   const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
-  const mission = await missionCalling({ integration: key, action: "publishItem", params: {} }, { tool: "run_integration_action" });
+  const originalArgs = { integration: key, action: "publishItem", params: {} };
+  const mission = await missionCalling(originalArgs, { tool: "run_integration_action" });
   expect(mission.status).toBe("waiting_approval");
   expect(mission.approvalId).not.toBeNull();
   expect(send).not.toHaveBeenCalled();
+
+  const [approval] = await db.select().from(pendingApprovalsTable).where(eq(pendingApprovalsTable.id, mission.approvalId!));
+  expect((approval?.payload as Record<string, unknown>)["args"]).toMatchObject(originalArgs);
+  expect(((approval?.payload as Record<string, unknown>)["executionArgs"] as Record<string, unknown>)["businessId"]).toBe(businessId);
+  const execution = await executeApprovedAction(approval!);
+  expect(execution.executed).toBe(true);
+  expect(send).toHaveBeenCalledTimes(1);
+  const [afterExecution] = await db.select().from(ashMissionsTable).where(eq(ashMissionsTable.id, mission.id));
+  expect(afterExecution?.steps[0]?.actions?.[0]).toMatchObject({ key: actionKey("run_integration_action", originalArgs), status: "succeeded" });
+  await db.update(ashMissionsTable).set({ status: "running" }).where(eq(ashMissionsTable.id, mission.id));
+  expect(await replayMissionAction(ownerId, mission.id, 0, "run_integration_action", originalArgs)).not.toBeNull();
 });

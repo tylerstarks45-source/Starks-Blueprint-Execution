@@ -60,7 +60,7 @@ function describeCall(tool: string, args: Record<string, unknown>): string {
 }
 
 /** Applies the owner's ASH Control settings to one tool call. */
-async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string):
+async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string, journalArgs?: Record<string, unknown>):
   Promise<{ allowed: true } | { allowed: false; result: unknown; step: AgentStep }> {
   const kind = spec.name === "run_integration_action" ? await integrationActionKind(userId, args)
     : spec.name === "launch" ? launchActionKind(args)
@@ -104,7 +104,8 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     riskLevel: kind === "spend" || kind === "delete" || kind === "legal" ? "high" : "low",
     title,
     description: d.reason,
-    payload: { action: "ash_tool", tool: spec.name, args, ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
+    payload: { action: "ash_tool", tool: spec.name, args: journalArgs ?? args, ...(journalArgs && journalArgs !== args ? { executionArgs: args } : {}),
+      ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
       ...(connectionFingerprint ? { connectionFingerprint } : {}), ...(integrationFingerprint ? { integrationFingerprint } : {}) },
   });
   return {
@@ -361,7 +362,7 @@ export async function runAshAgent(opts: {
             return { content: blocked.error!, clientCalls, steps, model: result.model };
           }
         }
-        const g = await gate(opts.userId, control, spec, actionArgs, opts.signal);
+        const g = await gate(opts.userId, control, spec, actionArgs, opts.signal, undefined, args);
         opts.signal?.throwIfAborted();
         if (!g.allowed) {
           messages.push({ role: "tool", tool_call_id: call.id, content: toResult(g.result) });

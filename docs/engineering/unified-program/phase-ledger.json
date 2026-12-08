@@ -93,16 +93,45 @@
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
     "deliverables": "Executive Brain service composed into ASH agent, consistent specialist contracts, goals, natural follow-ups, streaming, conversation continuity and status. Existing executive-brain, cognitive-foundation, ash-agent, ash-live and conversation services",
     "acceptance_criteria": "Complex and informal requests resolve the correct business, delegate, consume specialist evidence and perform only authorized actions. Test follow-up, topic change, cancellation, interrupted stream, repeated request and old client compatibility. Run recorded model evaluations separately from deterministic fixtures",
-    "implementation_status": "PENDING",
+    "implementation_status": "COMPLETE",
     "dependencies": [
       "Phase 1 accepted"
     ],
-    "tests": [],
-    "results": [],
-    "evidence": [],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-agent.test.ts",
+      "corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/ash-agent-recorded-eval.test.ts",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm audit --prod",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS \u2014 81 files passed, 1 skipped; 461 tests passed, 4 skipped",
+      "PASS \u2014 27/27 tests",
+      "PASS \u2014 recorded evaluation suite",
+      "PASS \u2014 libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS \u2014 including prerender, sitemap and robots generation",
+      "PASS \u2014 no known vulnerabilities",
+      "PASS \u2014 React client and zod generated; library typecheck passed",
+      "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS \u2014 2/2 checks green; no unresolved review findings"
+    ],
+    "evidence": [
+      "phase2-validation.json",
+      "artifacts/api-server/src/__tests__/ash-agent.test.ts",
+      "artifacts/api-server/src/__tests__/ash-agent-recorded-eval.test.ts",
+      "artifacts/api-server/src/__tests__/recordings/ash-agent-phase2.eval.json",
+      "artifacts/api-server/src/lib/ash-agent/conversation.ts",
+      "artifacts/api-server/src/routes/ash-tools.ts"
+    ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "PENDING"
+    "final_status": "ACCEPTED \u2014 Phase 2 Executive Brain backend composition only; production/provider acceptance remains a later gate"
   },
   {
     "phase": 3,

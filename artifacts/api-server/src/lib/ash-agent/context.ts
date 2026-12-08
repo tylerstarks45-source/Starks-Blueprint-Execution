@@ -1,7 +1,7 @@
 // One place that builds ASH's system prompt for every surface (web chat, dock,
 // Builder, command center, ASH Live, Unreal, desktop, mobile), so she has the
 // same personality, memory and awareness of her background work everywhere.
-import { db, ashMissionsTable } from "@workspace/db";
+import { db, ashMissionsTable, businessesTable } from "@workspace/db";
 import { and, desc, eq, notInArray } from "drizzle-orm";
 import { ASH_AGENT_PROMPT } from "./index";
 import { ASH_STYLE_KEY, loadStyleProfile, personaNote } from "./persona";
@@ -45,6 +45,24 @@ export async function workNote(userId: number): Promise<string> {
   return `\n\nYour background work right now (it keeps running while you talk; report it accurately and call list_missions for details):\n${lines.join("\n")}`;
 }
 
+
+/** The caller's own business roster. Supplying exact ids up front lets the
+ * model resolve informal requests to the correct business without guessing. */
+export async function businessNote(userId: number): Promise<string> {
+  const rows = await db.select({
+    id: businessesTable.id,
+    name: businessesTable.name,
+    businessType: businessesTable.businessType,
+    status: businessesTable.status,
+  }).from(businessesTable)
+    .where(and(eq(businessesTable.ownerId, userId), notInArray(businessesTable.status, ["archived"])))
+    .orderBy(desc(businessesTable.updatedAt))
+    .limit(10);
+  if (!rows.length) return "";
+  const lines = rows.map((row) => `- #${row.id} ${row.name} (${row.businessType}, ${row.status})`);
+  return "\n\nThe user's businesses (use the exact id when a request names or clearly implies one; if the right business is ambiguous and the action is consequential, ask before acting):\n" + lines.join("\n");
+}
+
 export async function buildAshSystemPrompt(opts: {
   userId: number;
   message: string;
@@ -58,10 +76,11 @@ export async function buildAshSystemPrompt(opts: {
     logger.warn({ err: err instanceof Error ? err.message : String(err), part }, "ASH context part failed; continuing without it");
     return fallback;
   });
-  const [style, memory, work] = await Promise.all([
+  const [style, memory, work, businesses] = await Promise.all([
     soft(loadStyleProfile(opts.userId), null, "style"),
     soft(memoryNote(opts.userId, opts.message, opts.businessId), "", "memory"),
     soft(workNote(opts.userId), "", "work"),
+    soft(businessNote(opts.userId), "", "businesses"),
   ]);
   return ASH_AGENT_PROMPT
     + personaNote(style)
@@ -69,6 +88,7 @@ export async function buildAshSystemPrompt(opts: {
     + ((opts.spoken ?? SPOKEN.has(opts.surface)) ? `\n\n${SPOKEN_RULES}` : "")
     + memory
     + work
+    + businesses
     + (opts.page ? `\n\nThe user is currently on the ${opts.page} page of the platform.` : "")
     + (opts.extra ?? "");
 }

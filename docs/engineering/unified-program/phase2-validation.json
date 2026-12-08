@@ -1,0 +1,66 @@
+{
+  "phase": 2,
+  "task_id": "BRAIN",
+  "validated_revision": "b67ebad2dffd8445f614583db1e819259cc0fd53",
+  "result": "PASS \u2014 Executive Brain composition backend gate only",
+  "acceptance_evidence": {
+    "complex_and_informal_requests": "ASH turns create/reuse project, goal and task scaffolding through the unified Executive Brain and inject bounded brain context.",
+    "correct_business_resolution": "The system prompt includes the caller's exact tenant-scoped business roster and ids; cross-tenant ids remain rejected by tool/ownership checks.",
+    "delegation_and_specialist_evidence": "Specialist consultation contracts, nested-tool restrictions, team activity and evidence feedback remain covered by the ash-agent regression suite.",
+    "authorized_actions": "ASH Control approval, paused employee, workspace/client-tool, business-scope and cancellation regressions pass.",
+    "followups_topic_changes_cancellation": "Natural confirmation replay, explicit topic switches, implementation-provider continuity, repeated requests, pre-aborted turns and in-flight stream cancellation are covered.",
+    "streaming": "SSE endpoint emits status, brain, conversation, steps, ordered response chunks and done/error events; client disconnect aborts the underlying turn.",
+    "conversation_continuity_and_status": "Optional server-owned chat session continuity preserves user/assistant turns across pages and tracks active/idle/error status without changing legacy stateless clients.",
+    "old_client_compatibility": "The existing JSON /api/ash/agent contract remains available and streaming is exposed separately at /api/ash/agent/stream.",
+    "recorded_model_evaluations": "OpenRouter-shaped recorded evaluations run separately in ash-agent-recorded-eval.test.ts and are not represented as live-provider acceptance."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS \u2014 81 files passed, 1 skipped; 461 tests passed, 4 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/ash-agent.test.ts",
+      "result": "PASS \u2014 27/27 tests"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/ash-agent-recorded-eval.test.ts",
+      "result": "PASS \u2014 recorded evaluation suite"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS \u2014 libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS \u2014 including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS \u2014 no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS \u2014 React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS \u2014 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on validated revision",
+      "result": "PASS \u2014 2/2 checks green; no unresolved review findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "The SSE endpoint streams lifecycle events and ordered answer chunks after tool-using agent completion; token-level upstream streaming during tool rounds is not claimed.",
+    "Provider fixtures and recorded transcripts do not constitute live-provider production acceptance.",
+    "Production/Replit release, real provider accounts, DNS, native desktop/mobile and Unreal validation remain later-phase or owner-authorized dependencies."
+  ],
+  "external_blockers": []
+}

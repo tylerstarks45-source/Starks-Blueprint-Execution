@@ -1,0 +1,39 @@
+{
+  "evaluationSuite": "phase2-executive-brain-recorded",
+  "recordedAt": "2026-12-08T00:00:00Z",
+  "provider": "openrouter",
+  "scenarios": [
+    {
+      "id": "complex-informal-request-delegates-to-marketing",
+      "message": "yo can you build me a small online income stream and figure out how to get customers?",
+      "recordedResponses": [
+        {
+          "content": null,
+          "tool_calls": [
+            {
+              "id": "eval-call-1",
+              "type": "function",
+              "function": {
+                "name": "consult_specialist",
+                "arguments": "{\"specialist\":\"marketing\",\"task\":\"Find the fastest evidence-backed customer acquisition path for this store idea\",\"businessId\":0}"
+              }
+            }
+          ]
+        },
+        {
+          "content": "Marketing specialist report: validate search demand first, then test one short-form content channel and capture email leads before scaling spend.",
+          "tool_calls": []
+        },
+        {
+          "content": "I saved the work plan and the marketing specialist recommends validating search demand before spending on acquisition.",
+          "tool_calls": []
+        }
+      ],
+      "expect": {
+        "brain": true,
+        "delegatesTo": "marketing",
+        "finalContains": "marketing specialist recommends"
+      }
+    }
+  ]
+}

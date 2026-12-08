@@ -4,11 +4,13 @@
  */
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import request from "supertest";
+import http from "node:http";
 import jwt from "jsonwebtoken";
-import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable } from "@workspace/db";
+import { db, usersTable, businessesTable, openrouterUsageTable, creditTransactionsTable, userMemoryTable, businessTeamTable, ashProjectsTable, ashGoalsTable, ashTasksTable, chatSessionsTable } from "@workspace/db";
 import { eq, inArray } from "drizzle-orm";
 import app from "../app";
-import { runAshTurn, runAshAgent } from "../lib/ash-agent";
+import { runAshTurn, runAshAgent, requestNeedsExecutiveBrain } from "../lib/ash-agent";
+import { resolveActiveProject } from "../lib/executive-brain/project-manager";
 import { SPECIALIST_MAX_CONSULTATIONS } from "../lib/ash-agent/specialists";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -69,6 +71,229 @@ it("does not persist a tool call returned after the user interrupts a turn", asy
   });
   await expect(runAshTurn({ userId, message: "Remember this", history: [], signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
   expect(await db.select().from(userMemoryTable).where(eq(userMemoryTable.userId, userId))).toEqual([]);
+});
+
+it("does not write executive brain plans for an action turn aborted before execution", async () => {
+  const before = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+  const controller = new AbortController();
+  controller.abort();
+  await expect(runAshTurn({ userId, message: "build a website for my business", history: [], signal: controller.signal })).rejects.toMatchObject({ name: "AbortError" });
+  const after = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+  expect(after).toHaveLength(before.length);
+  expect(fetchSpy).not.toHaveBeenCalled();
+});
+
+
+describe("unified executive brain composition", () => {
+  it("keeps casual turns conversational without creating project scaffolding", async () => {
+    expect(requestNeedsExecutiveBrain("hey, how are you?", [])).toBe(false);
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Doing well." }));
+    const res = await ask("hey, how are you?");
+    expect(res.status).toBe(200);
+    expect(res.body.brain).toBeUndefined();
+    expect(await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId))).toEqual([]);
+    expect(String(sentBody(0).messages[0].content ?? sentBody(0).system ?? "")).not.toContain("EXECUTIVE BRAIN PLAN");
+  });
+
+  it("resolves a complex informal request into durable project, goal and task context", async () => {
+    fetchSpy.mockResolvedValueOnce(reply({ content: "I can build that out." }));
+    const message = "yo can you build me a small online store and start figuring out how to get customers?";
+    const res = await ask(message);
+    expect(res.status).toBe(200);
+    expect(res.body.brain.projectId).toBeGreaterThan(0);
+    expect(res.body.brain.goalId).toBeGreaterThan(0);
+    expect(res.body.brain.taskIds.length).toBeGreaterThan(0);
+
+    const [project] = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.id, res.body.brain.projectId));
+    expect(project.userId).toBe(userId);
+    expect(project.objective).toBe(message);
+    const goals = await db.select().from(ashGoalsTable).where(eq(ashGoalsTable.projectId, project.id));
+    const tasks = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, project.id));
+    expect(goals).toHaveLength(1);
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]!.assignedEngine).toBe("build_engine");
+
+    const system = String(sentBody(0).messages.find((m: { role: string }) => m.role === "system")?.content ?? "");
+    expect(system).toContain("EXECUTIVE BRAIN PLAN");
+    expect(system).toContain("Current goal:");
+  });
+
+  it("treats a short confirmation as a follow-up to the active complex request", async () => {
+    const history = [
+      { role: "user" as const, content: "build me a website for my business" },
+      { role: "assistant" as const, content: "I can do that." },
+    ];
+    expect(requestNeedsExecutiveBrain("yes", history)).toBe(true);
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Continuing." }));
+    const res = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "yes", history });
+    expect(res.status).toBe(200);
+    expect(res.body.brain.projectId).toBeGreaterThan(0);
+    const projects = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    expect(projects.length).toBe(1);
+    expect(res.body.brain.projectId).toBe(projects[0]!.id);
+  });
+
+  it("does not duplicate pending tasks when the same request is repeated", async () => {
+    fetchSpy.mockImplementation(async () => reply({ content: "Still working through it." }));
+    const message = "build a website for my business";
+    const first = await ask(message);
+    const second = await ask(message);
+    expect(first.body.brain.projectId).toBe(second.body.brain.projectId);
+    expect(first.body.brain.taskIds).toEqual(second.body.brain.taskIds);
+    const tasksAfterFirst = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, first.body.brain.projectId));
+    const secondAgain = await ask(message);
+    const tasksAfterSecond = await db.select().from(ashTasksTable).where(eq(ashTasksTable.projectId, first.body.brain.projectId));
+    expect(secondAgain.body.brain.taskIds).toEqual(first.body.brain.taskIds);
+    expect(tasksAfterSecond).toHaveLength(tasksAfterFirst.length);
+  });
+
+  it("starts a new project when the user explicitly changes topics", async () => {
+    fetchSpy.mockImplementation(async () => reply({ content: "Understood." }));
+    const first = await ask("build a website for my business");
+    const second = await ask("actually, build a different business instead");
+    expect(second.body.brain.projectId).toBeGreaterThan(0);
+    expect(second.body.brain.projectId).not.toBe(first.body.brain.projectId);
+    expect(second.body.brain.isNewProject).toBe(true);
+
+    const inProjectChange = await ask("switch to a different payment provider and set up checkout");
+    expect(inProjectChange.body.brain.projectId).toBe(second.body.brain.projectId);
+
+    const projectsBeforeConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    const confirmation = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({
+      message: "yes",
+      history: [
+        { role: "user", content: "actually, build a different business instead" },
+        { role: "assistant", content: "Understood." },
+      ],
+    });
+    expect(confirmation.body.brain.projectId).toBe(second.body.brain.projectId);
+    const projectsAfterConfirmation = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, userId));
+    expect(projectsAfterConfirmation).toHaveLength(projectsBeforeConfirmation.length);
+
+    const businessSwitch = await ask("switch to a bakery and build its ordering site");
+    expect(businessSwitch.body.brain.projectId).toBeGreaterThan(0);
+    expect(businessSwitch.body.brain.projectId).not.toBe(second.body.brain.projectId);
+    expect(businessSwitch.body.brain.isNewProject).toBe(true);
+  });
+
+
+
+  it("provides the caller's exact business roster for correct business resolution", async () => {
+    const [secondBusiness] = await db.insert(businessesTable).values({ ownerId: userId, name: "Second Bakery", businessType: "ecommerce" }).returning({ id: businessesTable.id });
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Hello." }));
+    const res = await ask("hello");
+    expect(res.status).toBe(200);
+    const system = String(sentBody(0).messages.find((m: { role: string }) => m.role === "system")?.content ?? "");
+    expect(system).toContain(`#${ownBiz} Own Shop`);
+    expect(system).toContain(`#${secondBusiness.id} Second Bakery`);
+    expect(system).toContain("use the exact id");
+    expect(system).not.toContain("Someone Else Co");
+  });
+
+  it("continues a server-owned conversation across turns without client history", async () => {
+    const [session] = await db.insert(chatSessionsTable).values({ userId, title: "New Session" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockImplementationOnce(async () => reply({ content: "First answer." }))
+      .mockImplementationOnce(async () => reply({ content: "Second answer." }));
+    const first = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "hello ash", sessionId: session.id });
+    expect(first.status).toBe(200);
+    expect(first.body.conversation).toMatchObject({ sessionId: session.id, messageCount: 2, phase: "idle" });
+
+    const second = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "what did we discuss?", sessionId: session.id });
+    expect(second.status).toBe(200);
+    expect(second.body.conversation.messageCount).toBe(4);
+    const serialized = JSON.stringify(sentBody(1).messages);
+    expect(serialized).toContain("hello ash");
+    expect(serialized).toContain("First answer.");
+
+    const [stored] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, session.id));
+    const state = JSON.parse(stored.stateJson) as { ashMessages?: Array<{ role: string; content: string }> };
+    expect(state.ashMessages?.map((message) => [message.role, message.content])).toEqual([
+      ["user", "hello ash"],
+      ["assistant", "First answer."],
+      ["user", "what did we discuss?"],
+      ["assistant", "Second answer."],
+    ]);
+  });
+
+  it("does not expose another user's conversation session", async () => {
+    const [foreign] = await db.insert(chatSessionsTable).values({ userId: otherId, title: "Private" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockResolvedValueOnce(reply({ content: "Should not run." }));
+    const res = await request(app).post("/api/ash/agent").set("Authorization", `Bearer ${token}`).send({ message: "continue", sessionId: foreign.id });
+    expect(res.status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+
+  it("does not merge distinct long briefs that share a 500 character prefix", async () => {
+    const prefix = `new business ${"shared brief context ".repeat(32)}`;
+    const firstMessage = `${prefix} alpha outfitters`;
+    const secondMessage = `${prefix} beta bakery`;
+    expect(firstMessage.length).toBeGreaterThan(500);
+    expect(secondMessage.length).toBeGreaterThan(500);
+    expect(firstMessage.slice(0, 500)).toBe(secondMessage.slice(0, 500));
+
+    const first = await resolveActiveProject({ userId, message: firstMessage, deterministic: true });
+    const second = await resolveActiveProject({ userId, message: secondMessage, deterministic: true });
+    expect(first.isNew).toBe(true);
+    expect(second.isNew).toBe(true);
+    expect(second.project.id).not.toBe(first.project.id);
+
+    const repeatedFirst = await resolveActiveProject({ userId, message: firstMessage, deterministic: true });
+    expect(repeatedFirst.isNew).toBe(false);
+    expect(repeatedFirst.project.id).toBe(first.project.id);
+  });
+
+  it("streams SSE status, answer chunks, and a compatible done payload", async () => {
+    fetchSpy.mockResolvedValueOnce(reply({ content: "A concise streamed answer." }));
+    const res = await request(app).post("/api/ash/agent/stream").set("Authorization", `Bearer ${token}`).send({ message: "hey there" });
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('"type":"status"');
+    expect(res.text).toContain('"type":"delta"');
+    expect(res.text).toContain('"type":"done"');
+    expect(res.text).toContain('A concise streamed answer.');
+  });
+
+  it("aborts an in-flight model call when the streaming client disconnects", async () => {
+    let markStarted: (value: boolean) => void = () => undefined;
+    let markAborted: (value: boolean) => void = () => undefined;
+    const providerStarted = new Promise<boolean>((resolve) => { markStarted = resolve; });
+    const providerAborted = new Promise<boolean>((resolve) => { markAborted = resolve; });
+    fetchSpy.mockImplementationOnce(async (_url, init) => await new Promise<Response>((_resolve, reject) => {
+      markStarted(true);
+      const signal = (init as RequestInit).signal;
+      const abort = () => {
+        markAborted(true);
+        reject(new DOMException("The operation was aborted", "AbortError"));
+      };
+      if (signal?.aborted) abort();
+      else signal?.addEventListener("abort", abort);
+    }));
+
+    const server = app.listen(0);
+    try {
+      await new Promise<void>((resolve) => server.once("listening", () => resolve()));
+      const port = (server.address() as { port: number }).port;
+      const client = http.request({
+        hostname: "127.0.0.1", port, path: "/api/ash/agent/stream", method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      }, (res) => res.resume());
+      client.end(JSON.stringify({ message: "hey there" }));
+      expect(await Promise.race([
+        providerStarted,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1500)),
+      ])).toBe(true);
+      client.destroy();
+      const aborted = await Promise.race([
+        providerAborted,
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1500)),
+      ]);
+      expect(aborted).toBe(true);
+    } finally {
+      server.close();
+    }
+  });
+
+
 });
 
 describe("POST /api/ash/agent", () => {

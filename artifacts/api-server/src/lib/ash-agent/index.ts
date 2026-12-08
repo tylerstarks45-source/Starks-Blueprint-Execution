@@ -17,6 +17,7 @@ import { chainForAgentMode, resolveAgentMode } from "../models";
 import { isFounderAdmin } from "../auth";
 import { SPECIALISTS, SPECIALIST_MAX_STEPS, SPECIALIST_MAX_CONSULTATIONS, customSpecialist, type SpecialistKey } from "./specialists";
 import { replayMissionAction, runMissionAction } from "../ash-missions/action-journal";
+import { runExecutiveBrain } from "../executive-brain";
 
 export interface ClientToolCall {
   type: string;
@@ -142,6 +143,12 @@ export interface AgentResult {
   steps: AgentStep[];
   model: string;
   toolLimitReached?: true;
+  brain?: {
+    projectId: number;
+    goalId: number | null;
+    taskIds: number[];
+    isNewProject: boolean;
+  };
 }
 
 const MAX_RESULT_CHARS = 12_000;
@@ -393,6 +400,21 @@ Use navigate when the user asks to go to a page (e.g. "take me to my stats" → 
 Use workspace tools (image, file, schedule_post, connector_action, ...) only when the user asks for that output or clearly wants it produced.
 Be direct and concise.`;
 
+const EXECUTIVE_INTENT = /(\b(build|create|start|launch|grow|scale|sell|automate|deploy|implement|set up)\b|\b(income stream|revenue stream|marketing campaign|get customers|business plan|pricing strategy|market research|competitor research|make money|earn money)\b)/i;
+const FOLLOW_UP = /^(yes|yeah|yep|ok|okay|continue|go ahead|do it|keep going|proceed|sounds good)[.!\s]*$/i;
+
+/** Small talk and simple reads stay conversational; action/planning requests
+ * (or short confirmations of one) enter the durable Executive Brain scaffold. */
+export function requestNeedsExecutiveBrain(message: string, history: Array<{ role: "user" | "assistant"; content: string }>): boolean {
+  if (EXECUTIVE_INTENT.test(message)) return true;
+  if (!FOLLOW_UP.test(message.trim())) return false;
+  for (let i = history.length - 1; i >= 0; i--) {
+    const item = history[i]!;
+    if (item.role === "user") return EXECUTIVE_INTENT.test(item.content);
+  }
+  return false;
+}
+
 /** One ASH turn for a user, with the membership-tier gate on agent mode. */
 export async function runAshTurn(opts: {
   userId: number;
@@ -402,6 +424,7 @@ export async function runAshTurn(opts: {
   systemPrompt?: string;
   toolNames?: readonly string[];
   signal?: AbortSignal;
+  onBrain?: (brain: NonNullable<AgentResult["brain"]>) => void;
 }): Promise<AgentResult> {
   // Higher modes use the flagship model, so gate them like /ai-orchestrator/chat.
   const [caller] = await db
@@ -410,13 +433,40 @@ export async function runAshTurn(opts: {
     .where(eq(usersTable.id, opts.userId))
     .limit(1);
   const { mode } = resolveAgentMode(opts.mode, caller?.membershipTier, isFounderAdmin(caller?.role));
+  let brain: AgentResult["brain"];
+  let brainContextNote = "";
+  opts.signal?.throwIfAborted();
+  if (requestNeedsExecutiveBrain(opts.message, opts.history)) {
+    const brainMessage = FOLLOW_UP.test(opts.message.trim())
+      ? [...opts.history].reverse().find((item) => item.role === "user" && EXECUTIVE_INTENT.test(item.content))?.content ?? opts.message
+      : opts.message;
+    try {
+      const brainResult = await runExecutiveBrain({
+        userId: opts.userId,
+        message: brainMessage,
+        history: opts.history,
+        planningMode: "deterministic",
+        includeCognitiveCycle: false,
+      });
+      brain = {
+        projectId: brainResult.project.id,
+        goalId: brainResult.goal?.id ?? null,
+        taskIds: brainResult.tasks.map((task) => task.id),
+        isNewProject: brainResult.isNewProject,
+      };
+      brainContextNote = brainResult.brainContextNote;
+      opts.onBrain?.(brain);
+    } catch (err) {
+      logger.warn({ err, userId: opts.userId }, "Unified Executive Brain scaffold failed; continuing with ASH agent only");
+    }
+  }
   const result = await runAshAgent({
     userId: opts.userId,
-    systemPrompt: opts.systemPrompt ?? ASH_AGENT_PROMPT,
+    systemPrompt: (opts.systemPrompt ?? ASH_AGENT_PROMPT) + brainContextNote,
     messages: [...opts.history, { role: "user", content: opts.message }],
     models: chainForAgentMode(mode),
     signal: opts.signal,
     ...(opts.toolNames ? { toolNames: opts.toolNames } : {}),
   });
-  return { ...result, steps: result.steps.map(({ args: _args, ...step }) => step) };
+  return { ...result, steps: result.steps.map(({ args: _args, ...step }) => step), ...(brain ? { brain } : {}) };
 }

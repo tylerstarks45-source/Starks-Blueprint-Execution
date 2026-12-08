@@ -47,27 +47,22 @@ export interface KnowledgeLookupResult {
 const GENERIC_RESEARCH_TOKENS = new Set([
   "research", "market", "business", "idea", "analysis", "validate", "best", "tool", "tools",
   "competitor", "competitors", "trend", "trends", "keyword", "keywords", "product", "products",
+  "sell", "selling", "create", "concise", "launch", "plan", "use", "using", "retained", "evidence",
+  "cite", "citation", "source", "sources", "label", "labels", "url", "urls", "brief",
 ]);
 
 function topicalOverlapRatio(objective: string, entry: AshKnowledgeEntry): number {
-  const distinctive = (text: string) => tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token));
+  const distinctive = (text: string) => new Set(tokenize(text).filter((token) => !GENERIC_RESEARCH_TOKENS.has(token)));
   const objectiveTokens = distinctive(objective);
-  if (!objectiveTokens.length) return 1; // purely generic objectives rely on relevance score
+  if (!objectiveTokens.size) return 1; // purely generic objectives rely on relevance score
   const candidateTokens = distinctive(`${entry.title} ${entry.content} ${Array.isArray(entry.tags) ? entry.tags.join(" ") : ""}`);
-  if (!candidateTokens.length) return 0;
-
-  const objectiveSingles = new Set(objectiveTokens);
-  const candidateSingles = new Set(candidateTokens);
-  if (objectiveTokens.length === 1) return candidateSingles.has(objectiveTokens[0]!) ? 1 : 0;
-
-  const pairs = (tokens: string[]) => new Set(tokens.slice(0, -1).map((token, index) => `${token} ${tokens[index + 1]}`));
-  const objectivePairs = pairs(objectiveTokens);
-  const candidatePairs = pairs(candidateTokens);
-  for (const pair of objectivePairs) if (candidatePairs.has(pair)) return 1;
-  // One-token overlap is too weak for multiword topics (for example "digital"
-  // in both planners and marketing), but it is still useful when the objective
-  // names only one meaningful entity after instructions are removed.
-  return objectiveTokens.length <= 2 && [...objectiveSingles].some((token) => candidateSingles.has(token)) ? 1 : 0;
+  if (!candidateTokens.size) return 0;
+  let hits = 0;
+  for (const token of objectiveTokens) if (candidateTokens.has(token)) hits++;
+  // Overlap coefficient: instructions may make the objective much longer, so
+  // compare against the smaller topic vocabulary. Reordered words still match,
+  // while an audience phrase alone is only a minority of the product topic.
+  return hits / Math.min(objectiveTokens.size, candidateTokens.size);
 }
 
 function bestMatch(
@@ -80,9 +75,10 @@ function bestMatch(
 
   for (const entry of rows) {
     // Generic words such as "market research" must not make two different
-    // niches the same topic. Require a distinctive adjacent phrase so extra
-    // instructions do not dilute an otherwise exact topic match.
-    if (!topicalOverlapRatio(objective, entry)) continue;
+    // niches the same topic. Require most of the smaller distinctive topic
+    // vocabulary to overlap; instructions do not dilute the match, but a
+    // shared audience phrase by itself is not enough.
+    if (topicalOverlapRatio(objective, entry) < 0.6) continue;
     if (opts.requireFresh) {
       const ageDays = (now - new Date(entry.updatedAt).getTime()) / (24 * 60 * 60 * 1000);
       if (ageDays > opts.requireFresh.staleAfterDays) continue;

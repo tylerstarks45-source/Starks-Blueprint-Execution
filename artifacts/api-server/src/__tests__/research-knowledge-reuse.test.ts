@@ -243,6 +243,29 @@ describe("Research & Knowledge Engine — knowledge-first reuse", () => {
     expect((await findExistingEntryForTopic({ userId: testUserId, researchType: "market", objective }))?.id).toBe(entry.id);
   });
 
+
+  it("matches reordered topic words without treating audience-only overlap as the same product", async () => {
+    const [entry] = await db.insert(ashKnowledgeEntriesTable).values({
+      userId: testUserId,
+      ownerUserId: testUserId,
+      category: "market_research",
+      title: "Niche digital planners market research",
+      content: "Niche digital planners for first-time online sellers should start narrow.",
+      tags: ["digital planners"],
+      confidenceScore: 90,
+    }).returning();
+    expect((await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Digital planners for a niche audience of first-time online sellers",
+    }))?.id).toBe(entry.id);
+    expect(await findExistingEntryForTopic({
+      userId: testUserId,
+      researchType: "market",
+      objective: "Handmade pet supplements for first-time online sellers",
+    })).toBeNull();
+  });
+
   it("advisor-mode research answers without mutating retained knowledge", async () => {
     await db.insert(ashControlSettingsTable).values({ userId: testUserId, level: "advisor", approvalRequired: ["spend", "delete", "legal"] });
     try {

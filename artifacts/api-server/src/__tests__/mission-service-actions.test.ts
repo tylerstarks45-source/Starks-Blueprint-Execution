@@ -146,7 +146,7 @@ it("keeps legacy integration retry keys and queues client-workspace integrations
   const args = { integration: "health", action: "getStatus", params: {} };
   await db.insert(customIntegrationsTable).values({
     userId: ownerId, name: "Health", key: "health", status: "approved", baseUrl: "https://example.com",
-    auth: { type: "none" }, actions: [{ name: "getStatus", path: "/status", method: "GET", description: "Read status" }],
+    auth: { type: "none" }, actions: [{ name: "getStatus", path: "/status", method: "GET", description: "Read status" }], capabilities: ["health_checks"],
   });
   const send = vi.spyOn(transport, "send").mockResolvedValue({ status: 200, text: "{}" });
   await db.insert(ashControlSettingsTable).values({ userId: ownerId, level: "operator", approvalRequired: [] });
@@ -161,6 +161,9 @@ it("keeps legacy integration retry keys and queues client-workspace integrations
     ownerId, name: "Client podcast", clientWorkspaceId: workspace!.id,
   }).returning();
   await db.update(ashControlSettingsTable).set({ level: "advisor" }).where(eq(ashControlSettingsTable.userId, ownerId));
+  const capabilities = await request(app).get("/api/capabilities").set(auth(ownerId)).query({ businessId: client!.id, q: "health" });
+  expect(capabilities.status).toBe(200);
+  expect(capabilities.body.capabilities).toContainEqual(expect.objectContaining({ key: "health_checks", status: "ready" }));
   const queued = await missionCalling(args, { tool, businessId: client!.id });
   expect(queued.approvalId).not.toBeNull();
   expect(queued.steps[0]?.status).toBe("pending");

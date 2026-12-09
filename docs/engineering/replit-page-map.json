@@ -1,0 +1,2809 @@
+{
+  "sourceApp": "artifacts/web/src/App.jsx",
+  "existingRouteCount": 83,
+  "requiredNewRouteCount": 7,
+  "entries": [
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/",
+      "page": "HomePage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/blueprints, /api/blueprint-categories, /api/tools, /api/system-instances and Stripe checkout/purchase endpoints",
+      "schemas": [
+        "blueprints",
+        "blueprint_categories",
+        "blueprint_steps",
+        "blueprint_reviews",
+        "blueprint_purchases",
+        "tools",
+        "system_instances"
+      ],
+      "events": [
+        "blueprint purchase/install activity",
+        "system instance creation activity"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 checkout requires login",
+        "402 payment/credit failure",
+        "403 rollout_closed or ownership denial"
+      ],
+      "permissions": "public read; authenticated submit/purchase/install as applicable; owner-only purchased content",
+      "providers": [
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "integration": "Keep marketplace purchases server-verified; generated/purchased systems must attach to the authenticated owner account.",
+      "path": "/marketplace",
+      "page": "MarketplacePage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/auth/login, POST /api/auth/signup, GET /api/auth/me; signup may branch to Stripe checkout",
+      "schemas": [
+        "users",
+        "referral_codes",
+        "referral_events",
+        "subscriptions"
+      ],
+      "events": [
+        "credential-authenticated session creation",
+        "referral signup events when a code is supplied"
+      ],
+      "errors": [
+        "400 validation",
+        "401 invalid credentials/inactive unverified account",
+        "403 rollout_closed",
+        "409 duplicate account",
+        "429 public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public form; creates authenticated user session",
+      "providers": [
+        "PostgreSQL",
+        "Resend email verification",
+        "Stripe when checkout starts"
+      ],
+      "integration": "Preserve email verification and rollout gating. Never treat an unverified tester as production-open evidence.",
+      "path": "/login",
+      "page": "LoginPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/auth/login, POST /api/auth/signup, GET /api/auth/me; signup may branch to Stripe checkout",
+      "schemas": [
+        "users",
+        "referral_codes",
+        "referral_events",
+        "subscriptions"
+      ],
+      "events": [
+        "credential-authenticated session creation",
+        "referral signup events when a code is supplied"
+      ],
+      "errors": [
+        "400 validation",
+        "401 invalid credentials/inactive unverified account",
+        "403 rollout_closed",
+        "409 duplicate account",
+        "429 public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public form; creates authenticated user session",
+      "providers": [
+        "PostgreSQL",
+        "Resend email verification",
+        "Stripe when checkout starts"
+      ],
+      "integration": "Preserve email verification and rollout gating. Never treat an unverified tester as production-open evidence.",
+      "path": "/signup",
+      "page": "SignupPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/subscriptions/checkout and POST /api/credits/checkout",
+      "schemas": [
+        "subscriptions",
+        "credit_transactions",
+        "processed_stripe_events"
+      ],
+      "events": [
+        "Stripe checkout and webhook-processed subscription/credit events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 login required",
+        "403 rollout_closed",
+        "409 duplicate processed Stripe event",
+        "502 provider unavailable"
+      ],
+      "permissions": "public pricing read; authenticated checkout",
+      "providers": [
+        "Stripe"
+      ],
+      "integration": "Use server-created checkout sessions and webhook-verified fulfillment only; never grant plans from client success URLs.",
+      "path": "/pricing",
+      "page": "PricingPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/blueprints, /api/blueprint-categories, /api/tools, /api/system-instances and Stripe checkout/purchase endpoints",
+      "schemas": [
+        "blueprints",
+        "blueprint_categories",
+        "blueprint_steps",
+        "blueprint_reviews",
+        "blueprint_purchases",
+        "tools",
+        "system_instances"
+      ],
+      "events": [
+        "blueprint purchase/install activity",
+        "system instance creation activity"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 checkout requires login",
+        "402 payment/credit failure",
+        "403 rollout_closed or ownership denial"
+      ],
+      "permissions": "public read; authenticated submit/purchase/install as applicable; owner-only purchased content",
+      "providers": [
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "integration": "Keep marketplace purchases server-verified; generated/purchased systems must attach to the authenticated owner account.",
+      "path": "/marketplace/product/:productId",
+      "page": "ProductDetailPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "client-side redirect only; target route owns backend integration",
+      "schemas": [],
+      "events": [
+        "no durable backend event"
+      ],
+      "errors": [
+        "target route errors apply after redirect"
+      ],
+      "permissions": "inherits target route permission",
+      "providers": [
+        "none"
+      ],
+      "integration": "Keep redirect compatibility for existing links.",
+      "path": "/tools/:id",
+      "page": "ToolDetailRedirect",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/auth/request-reset and POST /api/auth/reset-password",
+      "schemas": [
+        "users",
+        "password reset token state"
+      ],
+      "events": [
+        "password reset requested/completed audit events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 invalid/expired reset token"
+      ],
+      "permissions": "public form; token required for reset completion",
+      "providers": [
+        "PostgreSQL",
+        "Resend"
+      ],
+      "integration": "Use server-issued reset tokens only; never implement client-side password reset.",
+      "path": "/reset-password",
+      "page": "PasswordResetPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/auth/verify-email",
+      "schemas": [
+        "users",
+        "email verification token state"
+      ],
+      "events": [
+        "email verified audit event"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 invalid/expired verification token"
+      ],
+      "permissions": "public link with server-issued verification token",
+      "providers": [
+        "PostgreSQL",
+        "Resend"
+      ],
+      "integration": "Verification is mandatory for pre-launch testers before sign-in or checkout.",
+      "path": "/verify-email",
+      "page": "VerifyEmailPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/about",
+      "page": "AboutPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/download",
+      "page": "DownloadPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "POST /api/contact",
+      "schemas": [
+        "contact request payload"
+      ],
+      "events": [
+        "public contact submission audit/rate-limit event"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public form",
+      "providers": [
+        "Resend or configured transactional email"
+      ],
+      "integration": "Keep public-form rate limiting and redacted errors.",
+      "path": "/contact",
+      "page": "ContactPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/blueprints, /api/blueprint-categories, /api/tools, /api/system-instances and Stripe checkout/purchase endpoints",
+      "schemas": [
+        "blueprints",
+        "blueprint_categories",
+        "blueprint_steps",
+        "blueprint_reviews",
+        "blueprint_purchases",
+        "tools",
+        "system_instances"
+      ],
+      "events": [
+        "blueprint purchase/install activity",
+        "system instance creation activity"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 checkout requires login",
+        "402 payment/credit failure",
+        "403 rollout_closed or ownership denial"
+      ],
+      "permissions": "public read; authenticated submit/purchase/install as applicable; owner-only purchased content",
+      "providers": [
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "integration": "Keep marketplace purchases server-verified; generated/purchased systems must attach to the authenticated owner account.",
+      "path": "/blueprints",
+      "page": "BlueprintsPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/blueprints, /api/blueprint-categories, /api/tools, /api/system-instances and Stripe checkout/purchase endpoints",
+      "schemas": [
+        "blueprints",
+        "blueprint_categories",
+        "blueprint_steps",
+        "blueprint_reviews",
+        "blueprint_purchases",
+        "tools",
+        "system_instances"
+      ],
+      "events": [
+        "blueprint purchase/install activity",
+        "system instance creation activity"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 checkout requires login",
+        "402 payment/credit failure",
+        "403 rollout_closed or ownership denial"
+      ],
+      "permissions": "public read; authenticated submit/purchase/install as applicable; owner-only purchased content",
+      "providers": [
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "integration": "Keep marketplace purchases server-verified; generated/purchased systems must attach to the authenticated owner account.",
+      "path": "/blueprints/submit",
+      "page": "BlueprintSubmitPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/blueprints, /api/blueprint-categories, /api/tools, /api/system-instances and Stripe checkout/purchase endpoints",
+      "schemas": [
+        "blueprints",
+        "blueprint_categories",
+        "blueprint_steps",
+        "blueprint_reviews",
+        "blueprint_purchases",
+        "tools",
+        "system_instances"
+      ],
+      "events": [
+        "blueprint purchase/install activity",
+        "system instance creation activity"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error",
+        "401 checkout requires login",
+        "402 payment/credit failure",
+        "403 rollout_closed or ownership denial"
+      ],
+      "permissions": "public read; authenticated submit/purchase/install as applicable; owner-only purchased content",
+      "providers": [
+        "PostgreSQL",
+        "Stripe"
+      ],
+      "integration": "Keep marketplace purchases server-verified; generated/purchased systems must attach to the authenticated owner account.",
+      "path": "/blueprints/:slug",
+      "page": "BlueprintDetailPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/how-it-works",
+      "page": "HowItWorksPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/business-model",
+      "page": "BusinessModelPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/research/* research execution and history",
+      "schemas": [
+        "ash_research_profiles",
+        "ash_research_sessions",
+        "ash_knowledge_entries"
+      ],
+      "events": [
+        "research session completion",
+        "knowledge evidence records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public shell; authenticated research actions",
+      "providers": [
+        "OpenRouter",
+        "Tavily/Serper when configured"
+      ],
+      "integration": "Search provider priority is Tavily, Serper, then Perplexity-through-OpenRouter fallback. Label unverified research and never present it as measured revenue.",
+      "path": "/research-lab",
+      "page": "ResearchLabPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/developer/keys*, /api/developer/usage plus public API documentation/examples",
+      "schemas": [
+        "api_keys",
+        "api_key_usage_events"
+      ],
+      "events": [
+        "API key creation/rotation/use events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public documentation shell; authenticated owner for key management",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Generated API clients come from lib/api-spec/openapi.yaml; document any lifecycle endpoint not yet represented in the generated client manually before use.",
+      "path": "/developer",
+      "page": "DeveloperPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/why-trust-us",
+      "page": "WhyTrustUsPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/updates",
+      "page": "UpdatesPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/privacy-policy",
+      "page": "PrivacyPolicy",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/terms-and-conditions",
+      "page": "TermsAndConditionsPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/affiliate-disclosure",
+      "page": "AffiliateDisclosure",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/earnings-disclaimer",
+      "page": "EarningsDisclaimer",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/referrals/*",
+      "schemas": [
+        "referral_codes",
+        "referral_events"
+      ],
+      "events": [
+        "referral click/signup/conversion events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public referral links; authenticated owner for personal referral data",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Track referrals server-side and preserve attribution exactly once.",
+      "path": "/leaderboard",
+      "page": "LeaderboardPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "GET /api/subscriptions/me plus Stripe webhook reconciliation",
+      "schemas": [
+        "subscriptions",
+        "processed_stripe_events"
+      ],
+      "events": [
+        "Stripe webhook subscription update"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated account read",
+      "providers": [
+        "Stripe"
+      ],
+      "integration": "The success page is informational; entitlement changes come only from verified webhook/server state.",
+      "path": "/subscribe/success",
+      "page": "SubscribeSuccessPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "/subscribe/cancel",
+      "page": "SubscribeCancelPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/dashboard/*, /api/system-instances*, /api/credits/me, /api/notifications*, /api/leaderboard",
+      "schemas": [
+        "system_instances",
+        "system_activity_events",
+        "credit_transactions",
+        "notifications",
+        "businesses"
+      ],
+      "events": [
+        "system_activity_events",
+        "notifications",
+        "monitoring_log_events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; client workspace header optional",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter usage accounting",
+        "Stripe for billing state"
+      ],
+      "integration": "Dashboard must use server-side ownership filters. Preserve ASH dock/conversation continuity globally.",
+      "path": "/dashboard/*",
+      "page": "DashboardPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/dashboard/*, /api/system-instances*, /api/credits/me, /api/notifications*, /api/leaderboard",
+      "schemas": [
+        "system_instances",
+        "system_activity_events",
+        "credit_transactions",
+        "notifications",
+        "businesses"
+      ],
+      "events": [
+        "system_activity_events",
+        "notifications",
+        "monitoring_log_events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; client workspace header optional",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter usage accounting",
+        "Stripe for billing state"
+      ],
+      "integration": "Dashboard must use server-side ownership filters. Preserve ASH dock/conversation continuity globally.",
+      "path": "/user-dashboard",
+      "page": "DashboardPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/system-builder",
+      "page": "SystemBuilderPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/saved-systems",
+      "page": "SavedSystemsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/tools, /api/user-tool-selections, /api/user-credentials*, /api/connectors/*, /api/social/oauth/*",
+      "schemas": [
+        "tools",
+        "user_tool_selections",
+        "user_credentials",
+        "system_connectors",
+        "connector approval state"
+      ],
+      "events": [
+        "credential test/connection audit events",
+        "OAuth connection state transitions"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 credential revision/approval conflict"
+      ],
+      "permissions": "authenticated owner; connector execution requires exact credential revision and owner approval where applicable",
+      "providers": [
+        "PostgreSQL",
+        "Meta/social OAuth",
+        "user-configured connector providers"
+      ],
+      "integration": "Credential values are server-encrypted and never returned. OAuth redirects must bind the callback to the owning account.",
+      "path": "/my-stack",
+      "page": "MyStackPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/domains*",
+      "schemas": [
+        "user_domains",
+        "domain purchase/DNS state"
+      ],
+      "events": [
+        "domain purchase, link and DNS verification events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "502 Namecheap provider failure",
+        "409 domain state conflict"
+      ],
+      "permissions": "authenticated owner; purchase is owner-authorized and externally billable",
+      "providers": [
+        "Namecheap"
+      ],
+      "integration": "Use NAMECHEAP_SANDBOX for acceptance. Do not purchase live domains without explicit owner authorization.",
+      "path": "/domains",
+      "page": "DomainsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "client-side redirect only; target route owns backend integration",
+      "schemas": [],
+      "events": [
+        "no durable backend event"
+      ],
+      "errors": [
+        "target route errors apply after redirect"
+      ],
+      "permissions": "inherits target route permission",
+      "providers": [
+        "none"
+      ],
+      "integration": "Keep redirect compatibility for existing links.",
+      "path": "/build/:systemInstanceId",
+      "page": "BuildRedirect",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/systems/:id",
+      "page": "UserSystemDetailPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/systems/:id/logs",
+      "page": "SystemLogsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/tools, /api/user-tool-selections, /api/user-credentials*, /api/connectors/*, /api/social/oauth/*",
+      "schemas": [
+        "tools",
+        "user_tool_selections",
+        "user_credentials",
+        "system_connectors",
+        "connector approval state"
+      ],
+      "events": [
+        "credential test/connection audit events",
+        "OAuth connection state transitions"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 credential revision/approval conflict"
+      ],
+      "permissions": "authenticated owner; connector execution requires exact credential revision and owner approval where applicable",
+      "providers": [
+        "PostgreSQL",
+        "Meta/social OAuth",
+        "user-configured connector providers"
+      ],
+      "integration": "Credential values are server-encrypted and never returned. OAuth redirects must bind the callback to the owning account.",
+      "path": "/connections",
+      "page": "ConnectionsHubPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/tools, /api/user-tool-selections, /api/user-credentials*, /api/connectors/*, /api/social/oauth/*",
+      "schemas": [
+        "tools",
+        "user_tool_selections",
+        "user_credentials",
+        "system_connectors",
+        "connector approval state"
+      ],
+      "events": [
+        "credential test/connection audit events",
+        "OAuth connection state transitions"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 credential revision/approval conflict"
+      ],
+      "permissions": "authenticated owner; connector execution requires exact credential revision and owner approval where applicable",
+      "providers": [
+        "PostgreSQL",
+        "Meta/social OAuth",
+        "user-configured connector providers"
+      ],
+      "integration": "Credential values are server-encrypted and never returned. OAuth redirects must bind the callback to the owning account.",
+      "path": "/social-accounts",
+      "page": "SocialAccountsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/social/posts*, /api/social/analytics",
+      "schemas": [
+        "scheduled_posts",
+        "social account credential references",
+        "published_content"
+      ],
+      "events": [
+        "scheduled post lifecycle and publishing events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 scheduling/state conflict",
+        "502 social provider failure"
+      ],
+      "permissions": "authenticated owner; publish requires connected social provider authorization",
+      "providers": [
+        "Meta/social OAuth",
+        "PostgreSQL"
+      ],
+      "integration": "Scheduled publishing remains server-side and recoverable; no browser-only publishing state.",
+      "path": "/social",
+      "page": "SocialCalendarPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/systems",
+      "page": "SystemsListPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/business-portfolio",
+      "page": "BusinessPortfolioPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "client-side redirect only; target route owns backend integration",
+      "schemas": [],
+      "events": [
+        "no durable backend event"
+      ],
+      "errors": [
+        "target route errors apply after redirect"
+      ],
+      "permissions": "inherits target route permission",
+      "providers": [
+        "none"
+      ],
+      "integration": "Keep redirect compatibility for existing links.",
+      "path": "/business-portfolio/:id",
+      "page": "BusinessDetailRedirect",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/business/:id",
+      "page": "BusinessCommandCenterPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/business/:id/logs",
+      "page": "BusinessLogsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/business-import",
+      "page": "BusinessImportWizardPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/ai-orchestrator/*, /api/ash/* aliases, /api/build-engine/*, /api/chat-sessions*, /api/pages/*, /api/landing-pages*, /api/media-gen/*",
+      "schemas": [
+        "chat_sessions",
+        "build_sessions",
+        "landing_pages",
+        "generated_files",
+        "media_blobs",
+        "user_memory"
+      ],
+      "events": [
+        "server-owned ASH conversation events",
+        "build progress events",
+        "generated page/media events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits",
+        "409 approval/idempotency conflict"
+      ],
+      "permissions": "authenticated owner; privileged actions pass ASH Control policy/approvals",
+      "providers": [
+        "OpenRouter",
+        "browser-agent Chromium sandbox",
+        "media generation providers through OpenRouter",
+        "configured connectors"
+      ],
+      "integration": "Use server-owned chat state and the /api/ash alias. Do not fork the agent or create a second Executive Brain.",
+      "path": "/builder",
+      "page": "BuilderPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/system-instances*, /api/build-engine/*, /api/build-sessions*, /api/build-progress*, /api/build-outputs, /api/runtime/*",
+      "schemas": [
+        "system_instances",
+        "build_sessions",
+        "build_progress",
+        "build_outputs",
+        "runtime_jobs",
+        "generated_files"
+      ],
+      "events": [
+        "build progress/output events",
+        "runtime job events",
+        "system activity events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; build/runtime mutations may consume credits and require authority policy approval",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL",
+        "configured connector providers"
+      ],
+      "integration": "Builder actions must flow through ASH authority/policy and durable runtime jobs; do not execute untracked client-side builds.",
+      "path": "/library",
+      "page": "LibraryPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/credits/*, /api/subscriptions/*, /api/creator/payouts*",
+      "schemas": [
+        "credit_transactions",
+        "credit_usage_events",
+        "subscriptions",
+        "creator_earnings",
+        "creator_payout_accounts",
+        "creator_payouts",
+        "processed_stripe_events"
+      ],
+      "events": [
+        "Stripe checkout/webhook, refund/dispute and payout lifecycle events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 payment failure/out_of_credits",
+        "409 duplicate webhook/payout state conflict"
+      ],
+      "permissions": "authenticated owner; payout onboarding uses Stripe-hosted owner action",
+      "providers": [
+        "Stripe",
+        "Stripe Connect"
+      ],
+      "integration": "Financial state is webhook/provider-verified only. Creator payout execution remains external live-provider acceptance, not proven by backend tests.",
+      "path": "/credits",
+      "page": "CreditsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/credits/*, /api/subscriptions/*, /api/creator/payouts*",
+      "schemas": [
+        "credit_transactions",
+        "credit_usage_events",
+        "subscriptions",
+        "creator_earnings",
+        "creator_payout_accounts",
+        "creator_payouts",
+        "processed_stripe_events"
+      ],
+      "events": [
+        "Stripe checkout/webhook, refund/dispute and payout lifecycle events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 payment failure/out_of_credits",
+        "409 duplicate webhook/payout state conflict"
+      ],
+      "permissions": "authenticated owner; payout onboarding uses Stripe-hosted owner action",
+      "providers": [
+        "Stripe",
+        "Stripe Connect"
+      ],
+      "integration": "Financial state is webhook/provider-verified only. Creator payout execution remains external live-provider acceptance, not proven by backend tests.",
+      "path": "/creator-payouts",
+      "page": "CreatorPayoutsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "existing /api/ash/files* plus new Phase 6 /api/workspace/businesses, /api/workspace/projects and /api/workspace/projects/:id/assets",
+      "schemas": [
+        "business_workspaces",
+        "project_registry",
+        "project_assets",
+        "workspace_snapshots",
+        "generated_files",
+        "media_blobs"
+      ],
+      "events": [
+        "workspace/project/asset activity and snapshots"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner with business/project ownership checks",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Upgrade this page into the Phase 6 workspace surface instead of creating a separate competing workspace backend.",
+      "path": "/workspace",
+      "page": "WorkspacePage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/media-gen/* and /api/runtime/jobs/:id",
+      "schemas": [
+        "media_blobs",
+        "runtime_jobs",
+        "credit_usage_events"
+      ],
+      "events": [
+        "runtime job lifecycle events",
+        "media blob creation events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits",
+        "502 model/provider failure"
+      ],
+      "permissions": "authenticated owner; generation consumes credits",
+      "providers": [
+        "OpenRouter media models",
+        "PostgreSQL"
+      ],
+      "integration": "Media generation is asynchronous through runtime jobs; preserve job polling and failure display.",
+      "path": "/media",
+      "page": "MediaGenPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-memory*, /api/ai-orchestrator/brain*, /api/ash-insights/*, platform stats endpoints",
+      "schemas": [
+        "user_memory",
+        "ash_knowledge_entries",
+        "ash_lessons",
+        "executive brain/context tables",
+        "openrouter_usage"
+      ],
+      "events": [
+        "memory/knowledge update events",
+        "AI usage and brain decision records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; admin-only aggregates remain admin-only",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL"
+      ],
+      "integration": "Expose evidence and confidence honestly. Do not show fabricated accuracy, ratings, user counts or guaranteed financial outcomes.",
+      "path": "/memory",
+      "page": "MemoryPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-memory*, /api/ai-orchestrator/brain*, /api/ash-insights/*, platform stats endpoints",
+      "schemas": [
+        "user_memory",
+        "ash_knowledge_entries",
+        "ash_lessons",
+        "executive brain/context tables",
+        "openrouter_usage"
+      ],
+      "events": [
+        "memory/knowledge update events",
+        "AI usage and brain decision records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; admin-only aggregates remain admin-only",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL"
+      ],
+      "integration": "Expose evidence and confidence honestly. Do not show fabricated accuracy, ratings, user counts or guaranteed financial outcomes.",
+      "path": "/ash-intelligence",
+      "page": "AshIntelligencePage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-memory*, /api/ai-orchestrator/brain*, /api/ash-insights/*, platform stats endpoints",
+      "schemas": [
+        "user_memory",
+        "ash_knowledge_entries",
+        "ash_lessons",
+        "executive brain/context tables",
+        "openrouter_usage"
+      ],
+      "events": [
+        "memory/knowledge update events",
+        "AI usage and brain decision records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; admin-only aggregates remain admin-only",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL"
+      ],
+      "integration": "Expose evidence and confidence honestly. Do not show fabricated accuracy, ratings, user counts or guaranteed financial outcomes.",
+      "path": "/ash-brain",
+      "page": "AshBrainPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-memory*, /api/ai-orchestrator/brain*, /api/ash-insights/*, platform stats endpoints",
+      "schemas": [
+        "user_memory",
+        "ash_knowledge_entries",
+        "ash_lessons",
+        "executive brain/context tables",
+        "openrouter_usage"
+      ],
+      "events": [
+        "memory/knowledge update events",
+        "AI usage and brain decision records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; admin-only aggregates remain admin-only",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL"
+      ],
+      "integration": "Expose evidence and confidence honestly. Do not show fabricated accuracy, ratings, user counts or guaranteed financial outcomes.",
+      "path": "/stats",
+      "page": "StatsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-memory*, /api/ai-orchestrator/brain*, /api/ash-insights/*, platform stats endpoints",
+      "schemas": [
+        "user_memory",
+        "ash_knowledge_entries",
+        "ash_lessons",
+        "executive brain/context tables",
+        "openrouter_usage"
+      ],
+      "events": [
+        "memory/knowledge update events",
+        "AI usage and brain decision records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 out_of_credits"
+      ],
+      "permissions": "authenticated owner; admin-only aggregates remain admin-only",
+      "providers": [
+        "OpenRouter",
+        "PostgreSQL"
+      ],
+      "integration": "Expose evidence and confidence honestly. Do not show fabricated accuracy, ratings, user counts or guaranteed financial outcomes.",
+      "path": "/ash-guide",
+      "page": "AshGuidePage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "WebSocket /api/ash-live plus Phase 13 /api/devices/* registration, sessions, replay, interruption and Unreal adapter endpoints",
+      "schemas": [
+        "device_identities",
+        "device_conversations",
+        "device_sessions",
+        "device_events",
+        "chat_sessions"
+      ],
+      "events": [
+        "ordered device_events",
+        "session.start/update/end",
+        "user/assistant/interruption/page/control events"
+      ],
+      "errors": [
+        "401 invalid session/token",
+        "403 missing device scope or disallowed origin",
+        "404 revoked/missing device session",
+        "409 sequence/idempotency/surface conflict",
+        "429 rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner plus granular device scopes; voice/control require explicit scopes",
+      "providers": [
+        "browser WebSocket",
+        "OpenRouter realtime/model pipeline",
+        "external Unreal adapter artifact when owner supplies it"
+      ],
+      "integration": "Ingress must preserve WebSocket upgrades and Sec-WebSocket-Protocol. Device sessions do not prove physical hardware identity or replace OS client security.",
+      "path": "/ash-live",
+      "page": "AshLivePage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/missions*, /api/income-plans*, /api/strategy-reviews*, /api/capabilities, /api/capability-requests*, /api/custom-integrations*, /api/approvals*, /api/ash-control*",
+      "schemas": [
+        "ash_missions",
+        "income_plans",
+        "strategy_reviews",
+        "capability_requests",
+        "custom_integrations",
+        "custom_integration_versions",
+        "pending_approvals",
+        "ash_control_settings"
+      ],
+      "events": [
+        "mission/action/approval lifecycle events",
+        "integration version/approval/revocation events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 approval already settled/integration revision conflict"
+      ],
+      "permissions": "authenticated owner; sensitive/spend/legal actions require explicit approval or owner action",
+      "providers": [
+        "OpenRouter",
+        "custom integration sandbox",
+        "external providers only after owner approval/configuration"
+      ],
+      "integration": "These surfaces are the owner-control plane. Autonomy must remain inside ASH Control policy; financial and legal authority never silently delegates to ASH.",
+      "path": "/missions",
+      "page": "MissionsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/missions*, /api/income-plans*, /api/strategy-reviews*, /api/capabilities, /api/capability-requests*, /api/custom-integrations*, /api/approvals*, /api/ash-control*",
+      "schemas": [
+        "ash_missions",
+        "income_plans",
+        "strategy_reviews",
+        "capability_requests",
+        "custom_integrations",
+        "custom_integration_versions",
+        "pending_approvals",
+        "ash_control_settings"
+      ],
+      "events": [
+        "mission/action/approval lifecycle events",
+        "integration version/approval/revocation events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 approval already settled/integration revision conflict"
+      ],
+      "permissions": "authenticated owner; sensitive/spend/legal actions require explicit approval or owner action",
+      "providers": [
+        "OpenRouter",
+        "custom integration sandbox",
+        "external providers only after owner approval/configuration"
+      ],
+      "integration": "These surfaces are the owner-control plane. Autonomy must remain inside ASH Control policy; financial and legal authority never silently delegates to ASH.",
+      "path": "/capabilities",
+      "page": "CapabilitiesPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/missions*, /api/income-plans*, /api/strategy-reviews*, /api/capabilities, /api/capability-requests*, /api/custom-integrations*, /api/approvals*, /api/ash-control*",
+      "schemas": [
+        "ash_missions",
+        "income_plans",
+        "strategy_reviews",
+        "capability_requests",
+        "custom_integrations",
+        "custom_integration_versions",
+        "pending_approvals",
+        "ash_control_settings"
+      ],
+      "events": [
+        "mission/action/approval lifecycle events",
+        "integration version/approval/revocation events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 approval already settled/integration revision conflict"
+      ],
+      "permissions": "authenticated owner; sensitive/spend/legal actions require explicit approval or owner action",
+      "providers": [
+        "OpenRouter",
+        "custom integration sandbox",
+        "external providers only after owner approval/configuration"
+      ],
+      "integration": "These surfaces are the owner-control plane. Autonomy must remain inside ASH Control policy; financial and legal authority never silently delegates to ASH.",
+      "path": "/approvals",
+      "page": "ApprovalsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/missions*, /api/income-plans*, /api/strategy-reviews*, /api/capabilities, /api/capability-requests*, /api/custom-integrations*, /api/approvals*, /api/ash-control*",
+      "schemas": [
+        "ash_missions",
+        "income_plans",
+        "strategy_reviews",
+        "capability_requests",
+        "custom_integrations",
+        "custom_integration_versions",
+        "pending_approvals",
+        "ash_control_settings"
+      ],
+      "events": [
+        "mission/action/approval lifecycle events",
+        "integration version/approval/revocation events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 approval already settled/integration revision conflict"
+      ],
+      "permissions": "authenticated owner; sensitive/spend/legal actions require explicit approval or owner action",
+      "providers": [
+        "OpenRouter",
+        "custom integration sandbox",
+        "external providers only after owner approval/configuration"
+      ],
+      "integration": "These surfaces are the owner-control plane. Autonomy must remain inside ASH Control policy; financial and legal authority never silently delegates to ASH.",
+      "path": "/ash-control",
+      "page": "AshControlPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/empire",
+      "page": "EmpirePage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/empire/streams*, /api/empire/assets*",
+      "schemas": [
+        "revenue_streams",
+        "canonical_assets",
+        "asset_versions",
+        "asset_business_shares",
+        "media_blobs"
+      ],
+      "events": [
+        "asset lifecycle/share events",
+        "revenue stream update events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; assets may be shared only between owner-controlled businesses",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Projected stream estimates stay labelled estimates; verified money comes only from authenticated provider-sync rows.",
+      "path": "/income-streams",
+      "page": "IncomeStreamsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/empire/streams*, /api/empire/assets*",
+      "schemas": [
+        "revenue_streams",
+        "canonical_assets",
+        "asset_versions",
+        "asset_business_shares",
+        "media_blobs"
+      ],
+      "events": [
+        "asset lifecycle/share events",
+        "revenue stream update events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; assets may be shared only between owner-controlled businesses",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Projected stream estimates stay labelled estimates; verified money comes only from authenticated provider-sync rows.",
+      "path": "/asset-vault",
+      "page": "AssetVaultPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/businesses*, /api/empire/*, /api/domains, /api/system-instances*",
+      "schemas": [
+        "businesses",
+        "business_connections",
+        "business_health_scores",
+        "business_team",
+        "business_expenses",
+        "custom_business_types",
+        "revenue_streams",
+        "asset business shares"
+      ],
+      "events": [
+        "business domain events",
+        "business timeline events",
+        "business health/monitoring events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; optional client workspace isolation",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter business intelligence",
+        "connected provider syncs"
+      ],
+      "integration": "This is the Empire surface. Preserve multiple isolated businesses and exact businessId scoping on every request.",
+      "path": "/business-types",
+      "page": "BusinessTypesPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/pages/* and /api/landing-pages*",
+      "schemas": [
+        "landing_pages",
+        "landing_page_preview_sessions",
+        "generated page canvas/content"
+      ],
+      "events": [
+        "landing page generation/edit/publish events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "404 public slug missing",
+        "409 canvas/version conflict"
+      ],
+      "permissions": "authenticated owner for edit; public read only through published /p/:username/:slug",
+      "providers": [
+        "OpenRouter generation",
+        "PostgreSQL"
+      ],
+      "integration": "Preserve tenant isolation and generated-page sandboxing.",
+      "path": "/landing-pages",
+      "page": "LandingPagesPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/pages/* and /api/landing-pages*",
+      "schemas": [
+        "landing_pages",
+        "landing_page_preview_sessions",
+        "generated page canvas/content"
+      ],
+      "events": [
+        "landing page generation/edit/publish events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "404 public slug missing",
+        "409 canvas/version conflict"
+      ],
+      "permissions": "authenticated owner for edit; public read only through published /p/:username/:slug",
+      "providers": [
+        "OpenRouter generation",
+        "PostgreSQL"
+      ],
+      "integration": "Preserve tenant isolation and generated-page sandboxing.",
+      "path": "/landing-pages/:id/canvas",
+      "page": "UserLandingPageCanvas",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/user-affiliate-links* and /api/affiliate-links*",
+      "schemas": [
+        "user_affiliate_links",
+        "affiliate_links",
+        "affiliate_conversions"
+      ],
+      "events": [
+        "tracked click/conversion events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner; public click endpoints rate-limited",
+      "providers": [
+        "PostgreSQL",
+        "affiliate program providers externally"
+      ],
+      "integration": "Tracked links must preserve disclosure and exact attribution semantics.",
+      "path": "/affiliate-links",
+      "page": "AffiliateLinkManagerPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/email-marketing/* and SendGrid webhook endpoints",
+      "schemas": [
+        "email_lists",
+        "email_subscribers",
+        "email_campaigns",
+        "email_sequences",
+        "email_deliveries"
+      ],
+      "events": [
+        "email delivery/open/click/bounce webhook events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "400 invalid send state",
+        "502 email provider failure"
+      ],
+      "permissions": "authenticated owner; customer emailing requires consent/authority policy where applicable",
+      "providers": [
+        "SendGrid or Resend depending on path"
+      ],
+      "integration": "Marketing sends are owner-authorized and provider-backed; do not fabricate engagement metrics.",
+      "path": "/email-marketing",
+      "page": "EmailMarketingPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/referrals/*",
+      "schemas": [
+        "referral_codes",
+        "referral_events"
+      ],
+      "events": [
+        "referral click/signup/conversion events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public referral links; authenticated owner for personal referral data",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Track referrals server-side and preserve attribution exactly once.",
+      "path": "/refer",
+      "page": "ReferPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/clients* and white-label portal support",
+      "schemas": [
+        "client_workspaces",
+        "white_label_configs",
+        "client portal tokens"
+      ],
+      "events": [
+        "client workspace/portal lifecycle events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated agency owner; portal viewers use scoped tokens",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Client workspace header X-Client-Workspace-Id must never widen ownership beyond the authenticated owner.",
+      "path": "/clients",
+      "page": "ClientsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/analytics/blueprint-performance plus server-computed dashboard metrics",
+      "schemas": [
+        "system_activity_events",
+        "blueprint_purchases",
+        "revenue provider sync rows"
+      ],
+      "events": [
+        "analytics reads; no mutable analytics event from the page"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner/admin according to aggregate scope",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Only display measured data. Projections must be visually labelled estimates.",
+      "path": "/analytics",
+      "page": "AnalyticsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/logs/me",
+      "schemas": [
+        "system_logs",
+        "audit/monitoring records visible to owner"
+      ],
+      "events": [
+        "immutable log read; no mutation"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Logs are append-oriented audit evidence; never expose secrets or other tenants' rows.",
+      "path": "/logs",
+      "page": "UserLogsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/p/:username/:slug public page read plus public form/beacon endpoints",
+      "schemas": [
+        "landing_pages",
+        "generated page content",
+        "public lead/form submissions"
+      ],
+      "events": [
+        "public page view/lead capture events where configured"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public read; generated-page endpoints are credentialess but rate-limited",
+      "providers": [
+        "PostgreSQL",
+        "transactional email/webhook integrations when configured"
+      ],
+      "integration": "Generated pages remain sandboxed; do not leak owner credentials or authenticated APIs into public pages.",
+      "path": "/p/:username/:slug",
+      "page": "PublicLandingPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/referrals/*",
+      "schemas": [
+        "referral_codes",
+        "referral_events"
+      ],
+      "events": [
+        "referral click/signup/conversion events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "404 missing public resource",
+        "429 public-form/global rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "public referral links; authenticated owner for personal referral data",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Track referrals server-side and preserve attribution exactly once.",
+      "path": "/ref/:code",
+      "page": "RefPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/portal/:token and /api/white-label/by-agency/:agency",
+      "schemas": [
+        "client_workspaces",
+        "white_label_configs",
+        "client-visible project/status records"
+      ],
+      "events": [
+        "client portal view/update events"
+      ],
+      "errors": [
+        "400 validation",
+        "401/403 invalid, expired or unauthorized token",
+        "404 missing or hidden resource",
+        "409 state conflict",
+        "429 rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "publicly accessible only with a valid client portal token",
+      "providers": [
+        "PostgreSQL"
+      ],
+      "integration": "Do not expose agency owner data beyond the server-scoped portal token response.",
+      "path": "/portal/:token",
+      "page": "ClientPortalPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/users/me, /api/auth/change-password, /api/developer/keys*, /api/white-label/*",
+      "schemas": [
+        "users",
+        "api_keys",
+        "api_key_usage_events",
+        "white_label_configs",
+        "client_workspaces"
+      ],
+      "events": [
+        "password/API-key/branding audit events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 domain verification/API key state conflict"
+      ],
+      "permissions": "authenticated owner; agency branding limited to owned workspaces",
+      "providers": [
+        "PostgreSQL",
+        "DNS/Namecheap verification where configured"
+      ],
+      "integration": "Never return full API keys or credential secrets after creation/rotation.",
+      "path": "/settings",
+      "page": "UserSettingsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/users/me, /api/auth/change-password, /api/developer/keys*, /api/white-label/*",
+      "schemas": [
+        "users",
+        "api_keys",
+        "api_key_usage_events",
+        "white_label_configs",
+        "client_workspaces"
+      ],
+      "events": [
+        "password/API-key/branding audit events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 domain verification/API key state conflict"
+      ],
+      "permissions": "authenticated owner; agency branding limited to owned workspaces",
+      "providers": [
+        "PostgreSQL",
+        "DNS/Namecheap verification where configured"
+      ],
+      "integration": "Never return full API keys or credential secrets after creation/rotation.",
+      "path": "/settings/branding",
+      "page": "UserSettingsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/users/me, /api/auth/change-password, /api/developer/keys*, /api/white-label/*",
+      "schemas": [
+        "users",
+        "api_keys",
+        "api_key_usage_events",
+        "white_label_configs",
+        "client_workspaces"
+      ],
+      "events": [
+        "password/API-key/branding audit events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 domain verification/API key state conflict"
+      ],
+      "permissions": "authenticated owner; agency branding limited to owned workspaces",
+      "providers": [
+        "PostgreSQL",
+        "DNS/Namecheap verification where configured"
+      ],
+      "integration": "Never return full API keys or credential secrets after creation/rotation.",
+      "path": "/settings/developer",
+      "page": "UserSettingsPage",
+      "access": "authenticated_user",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/admin/* operational, user, revenue, health and launch-hardening routes",
+      "schemas": [
+        "admin_users",
+        "admin_activity",
+        "users",
+        "system_health",
+        "launch_hardening tables"
+      ],
+      "events": [
+        "admin_activity",
+        "system health/launch verification events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "403 admin role required"
+      ],
+      "permissions": "SUPER_ADMIN/admin only",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter test hooks",
+        "Stripe/Namecheap status hooks where configured"
+      ],
+      "integration": "Admin pages must call server-admin authorization on every mutation; never rely on hidden UI as security.",
+      "path": "/admin/*",
+      "page": "AdminDashboard",
+      "access": "admin",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "/api/admin/* operational, user, revenue, health and launch-hardening routes",
+      "schemas": [
+        "admin_users",
+        "admin_activity",
+        "users",
+        "system_health",
+        "launch_hardening tables"
+      ],
+      "events": [
+        "admin_activity",
+        "system health/launch verification events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "403 admin role required"
+      ],
+      "permissions": "SUPER_ADMIN/admin only",
+      "providers": [
+        "PostgreSQL",
+        "OpenRouter test hooks",
+        "Stripe/Namecheap status hooks where configured"
+      ],
+      "integration": "Admin pages must call server-admin authorization on every mutation; never rely on hidden UI as security.",
+      "path": "/admin-dashboard",
+      "page": "AdminDashboard",
+      "access": "admin",
+      "kind": "existing_route"
+    },
+    {
+      "backend": "static frontend content; no owner-specific backend mutation",
+      "schemas": [],
+      "events": [
+        "no durable backend lifecycle event; render only"
+      ],
+      "errors": [
+        "no backend mutation; static render/build failure or dependent public API 404/429/500"
+      ],
+      "permissions": "public read",
+      "providers": [
+        "none"
+      ],
+      "integration": "Preserve static/legal/disclaimer content exactly; do not replace disclosures or imply guaranteed earnings.",
+      "path": "*",
+      "page": "NotFoundPage",
+      "access": "public",
+      "kind": "existing_route"
+    },
+    {
+      "path": "/factory",
+      "page": "FactoryPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/factory/adapters and /api/factory/builds*/deploy* lifecycle endpoints",
+      "schemas": [
+        "factory_builds",
+        "factory_source_files",
+        "factory_artifacts",
+        "factory_deployments",
+        "factory_events"
+      ],
+      "events": [
+        "factory_events",
+        "build/deploy/rollback receipts"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 build/deploy/version idempotency conflict"
+      ],
+      "permissions": "authenticated owner with project/business ownership",
+      "providers": [
+        "local_process/sandbox_host factory adapters",
+        "OpenRouter for generation where used",
+        "Namecheap optional for domain artifacts"
+      ],
+      "integration": "Add a factory console for build source, tests, artifacts, deployment receipts, rollback and stop controls. Do not expose server secrets to child factory processes."
+    },
+    {
+      "path": "/commerce",
+      "page": "CommercePage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/commerce/products/:id/status, /api/commerce/variants, suppliers, checkout-sessions, events, usage-events, licenses, digital-deliveries, returns, orders, access and inventory",
+      "schemas": [
+        "commerce_products",
+        "commerce_variants",
+        "commerce_suppliers",
+        "commerce_checkout_sessions",
+        "commerce_orders",
+        "commerce_order_items",
+        "commerce_entitlements",
+        "commerce_licenses",
+        "commerce_digital_deliveries",
+        "commerce_inventory_items",
+        "commerce_returns",
+        "commerce_settlements",
+        "commerce_ledger_entries"
+      ],
+      "events": [
+        "commerce_lifecycle_events",
+        "inventory movements",
+        "license activations",
+        "settlement/refund/dispute events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "402 payment required/failure",
+        "409 idempotency/inventory/license/refund conflict"
+      ],
+      "permissions": "authenticated owner for management; customer access endpoints use server-verified customer/token semantics",
+      "providers": [
+        "typed payment/supplier sandbox in backend evidence",
+        "Stripe/payment provider externally after owner configuration"
+      ],
+      "integration": "Build one commerce operations page, not a second ledger. Backend evidence is sandbox-controlled; live payment acceptance remains external."
+    },
+    {
+      "path": "/acquisition",
+      "page": "AcquisitionPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/acquisition/campaigns*, media-jobs, creatives, budget-authorizations, execute-test, results/import, posts, evaluate and actions",
+      "schemas": [
+        "acquisition_campaigns",
+        "acquisition_media_jobs",
+        "acquisition_creatives",
+        "acquisition_budget_authorizations",
+        "acquisition_receipts",
+        "acquisition_posts",
+        "acquisition_events",
+        "acquisition_actions"
+      ],
+      "events": [
+        "acquisition_events",
+        "campaign/action lifecycle decisions"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 budget/idempotency/campaign state conflict",
+        "502 media/ads/social provider failure"
+      ],
+      "permissions": "authenticated owner; spend requires explicit bounded owner authorization",
+      "providers": [
+        "typed sandbox ads/social providers in backend evidence",
+        "OpenRouter media generation",
+        "live ads/social platforms externally after owner configuration"
+      ],
+      "integration": "Show budget caps, receipts, disclosure, tracked links and attribution. Never present sandbox advertising as live platform acceptance."
+    },
+    {
+      "path": "/operations",
+      "page": "OperationsPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/operations/workflows*, customers, consent, deals, contracts, invoices, service-plans/runs, tasks, recover, side-effects and support-tickets",
+      "schemas": [
+        "operations_workflows",
+        "operations_customers",
+        "operations_consent_events",
+        "operations_deals",
+        "operations_contracts",
+        "operations_invoices",
+        "operations_service_plans",
+        "operations_service_runs",
+        "operations_tasks",
+        "operations_side_effects",
+        "operations_support_tickets",
+        "operations_events"
+      ],
+      "events": [
+        "operations_events",
+        "workflow step completion",
+        "approval-settlement and recovery events"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 lease/idempotency/workflow-link/side-effect conflict"
+      ],
+      "permissions": "authenticated owner; granular customer consent required before contracts/invoices/service/support/update effects",
+      "providers": [
+        "internal durable execution",
+        "external delivery/notification providers after owner configuration"
+      ],
+      "integration": "Display consent granularity, lease state, uncertain side effects and owner reconciliation. Never hide crash-uncertain external effects."
+    },
+    {
+      "path": "/learning",
+      "page": "LearningPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/learning/packages*, versions, rollback, decide, execute, evaluate, activate and research-cycles",
+      "schemas": [
+        "learning_packages",
+        "learning_package_versions",
+        "learning_evaluations",
+        "learning_decisions",
+        "learning_research_cycles",
+        "learning_research_runs",
+        "learning_events"
+      ],
+      "events": [
+        "learning_events",
+        "package version/evaluation/activation/research decisions"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 active-version/evaluation/idempotency conflict",
+        "422 leaked customer identity or secret-like material rejected"
+      ],
+      "permissions": "authenticated owner; activation requires latest exact-version passing evaluation",
+      "providers": [
+        "OpenRouter",
+        "Tavily/Serper when configured"
+      ],
+      "integration": "Show measured baseline-vs-reuse coverage as procedural evidence only, never as live customer/business outcome proof."
+    },
+    {
+      "path": "/economy",
+      "page": "EconomyPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/economy/wallets, ledger-entries, measure-events, reservations, reconcile, overview, profitability, cost-sustainability, portfolio and growth-experiments",
+      "schemas": [
+        "economy_wallets",
+        "economy_ledger_entries",
+        "economy_measure_events",
+        "economy_reservations",
+        "economy_reconciliations",
+        "economy_growth_experiments",
+        "economy_events"
+      ],
+      "events": [
+        "economy_events",
+        "reservation/reconciliation/growth allocation records"
+      ],
+      "errors": [
+        "400 validation or malformed JSON",
+        "401 missing/expired bearer token or inactive account",
+        "403 cross-tenant/workspace/scope/permission denial",
+        "404 missing resource or cross-tenant resource hidden as not found",
+        "409 idempotency/state conflict",
+        "429 global/AI/public-form rate limit",
+        "500 redacted internal error",
+        "409 insufficient funds/idempotency/currency/sign/allocation conflict"
+      ],
+      "permissions": "authenticated owner; treasury is simulation-only and cannot dispatch live transfers",
+      "providers": [
+        "PostgreSQL simulation",
+        "external payment/custody providers only after independent owner configuration"
+      ],
+      "integration": "Label all treasury values simulated. Use integer cents and currency filtering exactly; never represent projected income as verified revenue."
+    },
+    {
+      "path": "/devices",
+      "page": "DevicesPage",
+      "access": "authenticated_user",
+      "kind": "required_new_route",
+      "backend": "/api/devices/register, list/revoke, conversations, sessions/events/disconnect/interrupt and /api/devices/unreal/adapter",
+      "schemas": [
+        "device_identities",
+        "device_conversations",
+        "device_sessions",
+        "device_events"
+      ],
+      "events": [
+        "ordered device_events",
+        "revocation/reconnection/interruption/session lifecycle"
+      ],
+      "errors": [
+        "401 invalid auth/session",
+        "403 missing device scope",
+        "404 revoked/missing device or conversation",
+        "409 sequence/idempotency/surface conflict",
+        "429 rate limit",
+        "500 redacted internal error"
+      ],
+      "permissions": "authenticated owner plus granular device scopes; control and voice require explicit scopes",
+      "providers": [
+        "browser/mobile/desktop clients",
+        "WebSocket transport",
+        "Unreal external artifact when supplied"
+      ],
+      "integration": "Add device registration/revocation and conversation replay controls. Native installers, physical-device proof and real Unreal assets remain external client work."
+    }
+  ]
+}

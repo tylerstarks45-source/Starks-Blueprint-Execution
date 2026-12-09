@@ -1,106 +1,320 @@
-# Replit handoff: merging this work back into the Replit platform
+# Replit AI integration directive
 
-Read this first if you are the Replit AI (or a developer) picking up this repository after it comes back from GitHub. It says what changed, what the owner must configure, how to update the database safely, and what not to touch.
+Audience: Replit AI or the engineer integrating the cumulative backend into the STARKS Global Group frontend/deployment environment.
 
-## 0. Integrate and verify the GitHub release candidate
+This directive replaces older release-candidate handoff text. It is precise because incorrect merging is worse than slow merging. It does **not** authorize production deployment, live provider configuration or public launch.
 
-1. **Save Replit-side work.** Commit unpublished changes to a private branch before importing the candidate.
-2. **Integrate in a separate Replit workspace.** Fetch the head of the [Project Genesis release candidate](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/46), which includes the earlier release PRs by ancestry. Check out the full GitHub SHA selected for handoff. If Replit has unpublished changes, integrate them on a branch, preserve both sets of features, and rerun acceptance for the resulting commit. Record `git rev-parse HEAD` for the final build.
-3. **Back up and rehearse.** Use a protected database copy for private acceptance. Run `pnpm --filter @workspace/scripts run db:backup` and verify restore before changing production. Use test provider accounts on the acceptance environment.
-4. **Install and migrate explicitly.** The Replit post-merge hook installs dependencies with the frozen lockfile. Use the steps in [Database migrations](database-migrations.md) to baseline an existing push-managed database with no migration records. Run `pnpm --filter @workspace/scripts run db:migrate`, then `pnpm --filter @workspace/scripts run db:migrate:check`.
-5. **Deploy and verify the same commit.** Confirm Node 24 in the Replit build and runtime, set the secrets in section 2, and deploy web and API together. Run the checks in section 4 and the provider acceptance in the [implementation plan](implementation-plan.md#phase-7--exact-candidate-acceptance-and-one-public-release). Keep `PUBLIC_ROLLOUT_OPEN` closed during acceptance. If the code is merged into GitHub `main` after testing a PR build, verify the resulting revision too.
-6. **Open once.** Restore HTTPS on both public hostnames and confirm the recovery and monitoring checks before opening signup and new billing together.
+## 1. Non-negotiable interpretation rules
 
-Where to find things: section 1 maps every feature to its files; section 5 lists the rules that keep the codebase consistent. Engineering docs live in `docs/engineering/` (architecture map, migrations, backups, launch checklist, security runbook).
+1. Preserve existing working functionality. Do not delete routes/components/services because their backend integration is unfamiliar.
+2. Do not restart ASH or create a second Executive Brain, agent runtime, ledger, commerce engine or approval system.
+3. Integrate with the documented backend APIs. Do not access the database directly from browser code.
+4. Do not fabricate live provider, revenue, settlement, deployment or launch status.
+5. Keep OpenRouter as the centralized AI model gateway. Do not call model providers directly from the frontend.
+6. Financial values are integer cents plus ISO currency. Display formatting is client-side only.
+7. Verified revenue is only authenticated provider-sync revenue; projections remain estimates.
+8. Treasury/wallet behavior is simulation-only unless future owner-approved work explicitly adds custody.
+9. Owner approval boundaries are product behavior, not UX inconvenience. Do not hide approval requirements.
+10. Keep all earnings disclaimers and public legal/disclosure content intact.
+11. Authentication/authorization happens server-side. Frontend guards are navigation UX only.
+12. If a route is not yet backed by a dedicated page, add the documented integration surface without replacing existing pages.
 
-## 1. What is in `main`
+## 2. Candidate source and exact revision
 
-The earlier GitHub launch work was merged into `main` in this order: integration branch (#29, which contains #1 and #4–#28), Empire structure (#30), ASH Control and Missions (#31), and launch completion (#32: refunds, payouts, abuse limits, alerts). Highlights:
+Use `docs/engineering/FINAL-BACKEND-CANDIDATE.md` before copying anything. At integration time run:
 
-| Area | Where |
+```bash
+git fetch origin devin/1796789400-phase15-handoff
+git rev-parse origin/devin/1796789400-phase15-handoff
+```
+
+Record the printed full SHA in the integration/acceptance record. Do not rely on a copied SHA alone because a document cannot contain the hash of the commit that contains it. If any non-documentation backend code differs from validated revision `d9ead21d770b5c00464c6c7d79df819283adb948`, rerun the full backend gates before integration acceptance.
+
+## 3. Documents that must be read together
+
+- `docs/engineering/FINAL-BACKEND-CANDIDATE.md` — dependency chain, validated revisions and non-claims.
+- `docs/engineering/BACKEND-API-SCHEMA.md` — API conventions, lifecycle endpoints and schema groups.
+- `docs/engineering/replit-page-map.json` — machine-readable page-by-page integration map.
+- `docs/engineering/replit-page-map.md` — human review version of the same map.
+- `docs/engineering/BACKEND-ENVIRONMENT.md` — environment, startup and provider posture.
+- `docs/engineering/BACKEND-TEST-LEDGER.md` — controlled validation evidence and limitations.
+- `docs/engineering/ROLLBACK-RUNBOOK.md` — backup/rollback safety.
+- `docs/engineering/unified-program/MASTER-PLAN.md` — phase intent and acceptance context.
+
+Do not use only this prose file; the page map is part of the directive.
+
+## 4. Backend startup contract
+
+Use the backend as a service. Configure PostgreSQL, `SESSION_SECRET`, `CREDENTIAL_ENCRYPTION_KEY` and `OPENROUTER_API_KEY` exactly as described in `BACKEND-ENVIRONMENT.md`. Apply migrations before starting the app.
+
+For development frontend integration:
+
+- start `@workspace/api-server` normally with the backend environment;
+- start `@workspace/web` with `VITE_API_URL` pointing at the API;
+- verify `GET /api/healthz` before debugging pages;
+- use login-created bearer tokens; never hard-code tokens;
+- preserve `Authorization` and, where applicable, `X-Client-Workspace-Id` headers.
+
+Existing helper behavior to preserve or mirror:
+
+```js
+Authorization: `Bearer ${localStorage.getItem('sbep_auth_token')}`,
+'Content-Type': 'application/json',
+'X-Client-Workspace-Id': String(activeWorkspace.id) // only when a workspace is active
+```
+
+## 5. Authentication, tenant and workspace UX rules
+
+Every authenticated page must handle these outcomes visibly without crashing:
+
+| Status/meaning | Required frontend behavior |
 | --- | --- |
-| Security hardening, rate limits, startup env check, `/readyz`, graceful shutdown | `artifacts/api-server/src/app.ts`, `middlewares/security.ts`, `lib/env-check.ts`, `index.ts` |
-| Background jobs run on one replica (Postgres advisory locks) | `lib/runtime/scheduler.ts`, `lib/runtime/worker.ts`, `lib/revenue/sync.ts` |
-| ASH tool-calling agent (dock, dashboard panel, Builder, Unreal API) | `lib/ash-agent/`, `routes/ash-tools.ts` (`POST /api/ash/agent`) |
-| Empire: businesses, income streams, Asset Vault, business types | `lib/db/src/schema/empire.ts`, `routes/empire*.ts`, web `pages/Empire*`, `components/empire/` |
-| ASH Control levels, Approvals inbox, background Missions | `lib/ash-control/`, `lib/ash-missions/`, `routes/ash-control.ts`, `routes/approvals.ts`, web `AshControlPage`, `MissionsPage`, `ApprovalsPage` |
-| Stripe: idempotent webhook, refunds, chargebacks, failed renewals | `routes/subscriptions.ts` (`POST /api/stripe/webhook`) |
-| Creator payouts (Stripe Connect Express) | `lib/creator-payouts.ts`, `routes/creator-payouts.ts`, web `CreatorPayoutsPage` |
-| Admin alerts (failed payments, jobs, missions, payouts) | `lib/admin-alerts.ts` (in-app notifications to every `SUPER_ADMIN`) |
-| Abuse limits on public forms, beacons and webhooks | `middlewares/security.ts` (`createPublicFormRateLimiter`, `createGlobalRateLimiter`) |
+| 401 | expire local session, send user to login, preserve safe return target if already supported |
+| 403 | show permission/tenant/workspace denial; do not silently render empty owner data |
+| 404 | resource unavailable or hidden cross-tenant; do not expose whether another tenant owns it |
+| 409 | idempotency/state conflict; show exact server message and offer refresh/retry semantics appropriate to the action |
+| 402 `out_of_credits` | open existing credits modal/flow; do not duplicate a second modal system |
+| 429 | show rate-limit feedback and stop automatic retry loops |
+| 500 | show redacted failure; never expose stack traces/secrets |
 
-Every backend feature also has a page in the web app, a sidebar link, a link in the Builder's Empire tab or the dashboard, and an entry in the ASH Guide (`artifacts/web/src/lib/ashGuide.js`). Keep that parity when adding features.
+Do not use query parameters, hidden form fields or local storage as authorization. Workspace selection is context, not permission.
 
-## 2. Owner-only steps (the Replit AI must not do these itself)
+## 6. Global ASH continuity requirement
 
-1. Rotate the OpenRouter key that was shared in chat, `ADMIN_BOOTSTRAP_TOKEN` and the admin passwords. Make the GitHub repositories private.
-2. Set Replit Secrets (production). The server refuses to start without the first four:
-   - `DATABASE_URL`
-   - `SESSION_SECRET` (at least 32 characters)
-   - `CREDENTIAL_ENCRYPTION_KEY` (64 hex characters; generate with `openssl rand -hex 32`, and never change it after users have saved credentials)
-   - `OPENROUTER_API_KEY`
-   - `APP_URL=https://starksglobalgroup.net`, `STRIPE_SECRET_KEY` (or the Replit Stripe connector), `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`
-   - In production, registration and new checkouts return `rollout_closed` until `PUBLIC_ROLLOUT_OPEN=true`. Admins and addresses in `ROLLOUT_ALLOWED_EMAILS` (comma-separated) can run acceptance before then; testers must verify their email before they can sign in or check out. Set the flag only after the exact release candidate passes acceptance.
-3. Stripe dashboard:
-   - Webhook endpoint `https://starksglobalgroup.net/api/stripe/webhook` with these events: `checkout.session.completed`, `invoice.payment_succeeded`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.paused`, `charge.refunded`, `charge.dispute.created`, `charge.dispute.closed`. Its signing secret goes in `STRIPE_WEBHOOK_SECRET`.
-   - Enable **Connect** (Express accounts) for creator payouts, and add `account.updated` to the webhook (as a Connect event). Payouts are transfers from the platform balance, so the platform needs available funds.
-4. Database: back up production before the first deploy of this code (section 0, step 3).
-5. Run one real backup and restore drill (`docs/engineering/backup-restore.md`).
-6. Point an uptime monitor at `https://starksglobalgroup.net/api/readyz` (503 means the database is unreachable).
+Tyler's product requirement is that users can talk to ASH by typing or speaking on every page and that the conversation remains the same across navigation.
 
-## 3. Database update procedure
+The existing frontend already mounts `AshDock` globally under `AshConversationProvider` in `artifacts/web/src/App.jsx`. Preserve this architecture. Do not create page-local independent ASH chats.
 
-Section 0 has the exact order. Background:
+Implement/verify:
 
-- The schema source of truth is `lib/db/src/schema/*.ts`. Versioned migrations are in `lib/db/drizzle/`, applied by `db:migrate` and recorded in `drizzle.__drizzle_migrations`.
-- Check the actual Replit database before baselining. `db:migrate` refuses an existing application schema with an empty migration journal. If the journal already has records, use versioned migrations directly.
-- `db:baseline` stops at the first missing table or column, or a migration marked `-- @requires-execution`. `db:migrate` applies the remaining migrations. Rehearse this transition on a copy to identify partial migrations or schema drift.
-- Revenue migrations hold legacy Gumroad and PayPal entries outside verified USD totals. Sync Gumroad to reconcile its available sale history. Sync PayPal to reimport supported merchant events from the last 31 days. Reconcile older held PayPal entries and Gumroad partial refunds against provider statements.
-- Migration `0017_stripe_transaction_fees` reopens at least 30 days of history for existing Stripe syncs. After migrating, check that Stripe sync succeeds and compare charges, reversals, and transaction fees with the Stripe balance report for the same dates. Test-mode rows, other-currency rows, and credits for won disputes or failed refunds without a matching debit stay outside verified USD totals. Review any processing fees previously entered as manual expenses so the same cost is only counted once. Older Stripe fees, account-level fees, and payouts still require statement reconciliation.
-- New tables in this release: `media_blobs`, `asset_business_shares`, `custom_business_types`, `ash_control_settings`, `ash_missions`, `ash_spend_events`, `creator_earnings`, `creator_payout_accounts`, `creator_payouts`. Changed: `businesses.type_key` added; `pending_approvals.business_id` made nullable.
+1. one server-owned conversation/session identity across route changes;
+2. no reset when navigating among dashboard, business, settings, lifecycle or public pages after login;
+3. explicit user control for voice input/output;
+4. interruption/stop control for active speech or generation;
+5. rate-limit/credit/provider failure display inside the dock;
+6. ASH actions respect existing approval and ASH Control settings;
+7. use `/api/ai-orchestrator` or `/api/ash` alias consistently, not a new agent backend;
+8. do not treat browser/device control as available merely because the UI is open.
 
-Fresh databases: `pnpm --filter @workspace/scripts run db:migrate` then `pnpm --filter @workspace/scripts run seed`.
+## 7. Device, desktop, mobile and Unreal integration boundary
 
-Schema changes from now on: edit `lib/db/src/schema/*.ts`, run `cd lib/db && DATABASE_URL=unused pnpm exec drizzle-kit generate --name <change>`, commit the SQL and `meta/`. CI fails if schema and migrations disagree. Never edit or delete a migration that has shipped.
+The backend exposes device lifecycle endpoints and `/api/ash-live`, but the repository does not contain a production-signed native desktop/mobile client or owner-verified Unreal asset. Therefore:
 
-## 4. Run and verify
+- Do not claim full local computer control in UI copy.
+- Browser UI may expose device registration/session status and clear capability labels.
+- Desktop/mobile control events must only appear when the user has registered a device with matching granular scopes and the corresponding real client integration exists.
+- `/api/devices/unreal/adapter` is a handshake/integration surface; do not represent it as proof a real Unreal project is connected.
+- A future downloadable desktop app/PWA/Electron/Tauri client must be a separate reviewed artifact. A browser download page alone cannot grant OS control.
+- Device sessions bind users to registered surfaces/scopes; they do not prove physical hardware identity.
 
-```bash
-pnpm install --frozen-lockfile
-pnpm run typecheck
-pnpm --filter @workspace/api-server exec vitest run     # needs DATABASE_URL with the schema applied
-pnpm --filter @workspace/web run build
-pnpm --filter @workspace/api-server run dev            # API on 8080
-pnpm --filter @workspace/web run dev                   # web app
-```
+## 8. Required new lifecycle surfaces
 
-Build both artifacts from a clean checkout. If the build environment receives a source archive without Git metadata, set `RELEASE_SHA` to the full source SHA in both artifact build environments. After deploying, run the following from the release checkout against the canonical HTTPS origin.
+Add these authenticated routes/pages without removing existing routes. They are integration shells over existing backend APIs, not new backends.
 
-```bash
-pnpm --filter @workspace/scripts run release:smoke https://starksglobalgroup.net "$(git rev-parse HEAD)"
-```
+### `/factory`
 
-The smoke check verifies the web and API revisions, deep links, JavaScript serving, database connectivity, and the public rollout setting. It makes read-only requests and expects the rollout to be closed by default. Pass `open` as the last argument for the post-launch check. Run `db:migrate:check` against the deployment database separately to confirm its migration journal.
+Purpose: software factory visibility and control.
 
-Use verified tester accounts to check signup, sign-in, email delivery, password reset, the ASH dock, `/empire`, `/missions`, `/approvals`, `/ash-control`, and `/creator-payouts`. Verify a Stripe test-mode checkout grants the plan and a test refund moves the user back to free. Check a WordPress publish and Stripe checkout resumed from the same saved mission, with provider receipts and linked Asset Vault records. Follow the full acceptance matrix in the implementation plan.
+Backend/schema/events:
 
-The current Replit configuration uses Autoscale, which [can scale to zero when idle](https://docs.replit.com/cloud-services/deployments/autoscale-deployments). The scheduler, job worker, mission runner and revenue sync run inside the API process. For continuous ASH operations, publish this process on an always-on runtime such as Replit Reserved VM. Verify that a mission and a scheduled task continue without browser traffic and recover after an instance restart.
+- create/list builds through `POST/GET /api/factory/builds` with `{ projectId, productType, name, objective, requirements }`;
+- build detail `GET /api/factory/builds/:id`;
+- execute `POST /api/factory/builds/:id/build`;
+- revision `POST /api/factory/builds/:id/revisions` with `{ objective?, changeSummary? }`;
+- deploy `POST /api/factory/builds/:id/deploy` with adapter selection;
+- maintenance `POST /api/factory/builds/:id/maintenance` with health check/restart;
+- rollback/stop deployments through `/api/factory/deployments/:id/rollback|stop`;
+- schemas `factory_builds`, `factory_source_files`, `factory_artifacts`, `factory_deployments`, `factory_events`.
 
-If browsers get `Origin not allowed`, add the site origin to `ALLOWED_ORIGINS` (comma-separated).
+UX requirements: show artifact hashes, deployment IDs/status, smoke receipts, adapter type, revision history and failure reasons. Rollback/stop are explicit controls with confirmation. Never imply production hosting exists when adapter is local/sandbox.
 
-**After the ASH Live branch is merged:** This feature adds no schema changes or new secrets. Keep the existing database and follow the backup and additive migration order above for any prerequisite branches. The web simulator connects to its own host at `/api/ash-live`; configure the same ingress that serves `/api` to pass WebSocket upgrades and preserve `Sec-WebSocket-Protocol` to the API server. Do not log that credential-bearing header. Verify an HTTPS/WSS handshake on staging. The existing `ALLOWED_ORIGINS` list applies. Check that the simulator connects, answers a text turn, and stops playback when the user interrupts. See [ASH Live protocol](ASH-LIVE-PROTOCOL.md) and [voice evaluation](ASH-VOICE-PROVIDERS.md).
+Permissions/providers: authenticated owner/business scope; local process/sandbox adapters. Errors include 400/401/403/404/409/429/500.
 
-**After the shared conversation branch is merged:** Update the web and API together so reconnect history and Clear use the same protocol. No new migration or secret is required. In staging, turn on ASH on the dashboard, move to Builder and ASH Live without reloading, and check that one socket and transcript follow you. Test that signing out stops the mic, and that a different account sees no transcript. `/download` describes browser installation only; it does not publish a native installer or grant desktop access.
+### `/commerce`
 
-Optional tuning variables: `API_RATE_LIMIT_PER_MINUTE` (600), `PUBLIC_FORM_RATE_LIMIT_PER_MINUTE` (30), `AI_RATE_LIMIT_PER_MINUTE` (20), `CREATOR_PAYOUT_HOLD_DAYS` (14), `CREATOR_MIN_PAYOUT_CENTS` (1000).
+Purpose: unified commerce lifecycle operations.
 
-## 5. Rules for further changes
+Backend/schema/events: `/api/commerce/*` lifecycle endpoints documented in `BACKEND-API-SCHEMA.md`; checkout, orders, entitlements/licenses, digital delivery, inventory/suppliers, returns/refunds/disputes, usage and settlement records.
 
-- **Money is real only when a provider says so.** Verified revenue comes only from connected payment providers (Stripe, Gumroad, PayPal). Projections stay labelled as estimates. Never show made-up ratings, user counts or random chart data.
-- **ASH acts through allow-listed tools** in `lib/ash-agent/tools.ts`, gated by `lib/ash-control/policy.ts` (`decide`). New tools default to the `build` action kind, so they are gated. Don't add a path that runs actions without going through `decide` and, where required, the Approvals inbox.
-- **Owner-only actions** (identity checks, accepting terms, linking a bank or card, CAPTCHAs, Stripe Connect onboarding) are always handed to the user with `request_owner_action` or a Stripe-hosted link.
-- **ASH does not change platform code at runtime.** She can add connections, settings and automations to a user's account.
-- **Every user-owned row is filtered by `userId`.** Tests in `artifacts/api-server/src/__tests__/` check cross-user isolation; add one for each new route.
-- **Stripe webhook handlers run inside one transaction** together with the event claim in `processed_stripe_events`. Throw to make Stripe retry; put notifications and other side effects in `afterCommit`.
-- **Background work** goes through the scheduler or worker (single-runner locks), not ad-hoc `setInterval`s.
-- Don't delete or rewrite `lib/db/drizzle/` migrations that have shipped. Add new ones.
+UX requirements:
+
+- create/update product status and variants;
+- create suppliers and sync stock with operation keys;
+- build checkout sessions with exact line items and currency;
+- complete/cancel checkout using explicit confirmation;
+- display order ledger events, fees, refunds/disputes and entitlement state;
+- show inventory movement and fulfillment/tracking;
+- activate licenses and deliver digital goods only through server endpoints;
+- display test/sandbox status distinctly from live settlement.
+
+Never grant access or mark payment complete from a client redirect alone. Use exact cents and currency. Errors include validation, auth, not found, idempotency conflict and provider-side failure.
+
+### `/acquisition`
+
+Purpose: acquisition campaign/creative/spend-control operations.
+
+Backend/schema/events: `/api/acquisition/campaigns`, media jobs, creatives, prepare, budget authorizations/revoke, execute-test, pause, results import, posts/publish, campaign detail/evaluate, action reconcile.
+
+UX requirements:
+
+- separate paid and organic campaigns;
+- show objective, budget cap, test budget, attribution and A/B linkage;
+- budget authorization is explicit owner control and displays max amount/scope/revocation state;
+- execute-test requires confirmation and shows sandbox/provider boundary;
+- posts must preserve platform, schedule, content/link and disclosure/UTM evidence;
+- results import shows impressions/clicks/conversions/spend/revenue without treating typed imports as live-platform proof;
+- evaluation/reconciliation outcomes remain visible.
+
+### `/operations`
+
+Purpose: service operations/customer delivery execution.
+
+Backend/schema/events: `/api/operations/workflows`, customers/consent, deals, contracts, invoices/payments, service plans/runs, tasks/claim/start/complete, recovery, side-effect resolution and support tickets.
+
+UX requirements:
+
+- workflow objective/status/steps and linked mission/income plan where present;
+- granular customer consent chips for contracts, invoices, service delivery, support and operations updates;
+- invoices/payments in integer cents and currency;
+- service-run lease state, worker and expiry/recovery state;
+- task approval state and owner approval queue linkage;
+- externally uncertain side effects must show `needs_resolution` style state and require owner resolution (`done`, `retry`, `failed`) before unsafe retry;
+- support tickets include status, priority, customer and service-run linkage.
+
+### `/learning`
+
+Purpose: reusable learning packages and measured improvement evidence.
+
+Backend/schema/events: package compile/detail/version/rollback/decision/execution, version evaluation/activation and recurring research cycles.
+
+UX requirements:
+
+- show active version, version history, required steps/capabilities/evidence references;
+- evaluations must distinguish baseline versus reuse procedural coverage;
+- activation only after latest exact-version passing evaluation;
+- rollback requires explicit reason/target;
+- recurring research cadence and next-due/last-run state;
+- privacy rejection (customer emails/secret-like material) must be visible as failure, not silently discarded;
+- never phrase deterministic procedure coverage as live customer/business outcome proof.
+
+### `/economy`
+
+Purpose: simulated treasury, cost, measurement and portfolio intelligence.
+
+Backend/schema/events: `/api/economy/wallets`, ledger entries, measure events, reservations settle/release/reverse, reconcile, overview/profitability/cost-sustainability/portfolio and growth experiments.
+
+UX requirements:
+
+- label treasury/wallet behavior as simulation-only;
+- integer cents and currency everywhere; never mix currencies silently;
+- ledger category/sign semantics visible;
+- reservation status, settlement/release/reversal and insufficient-funds errors;
+- CAC/conversion/retention/profitability/cost-sustainability metrics with evidence limitations;
+- portfolio comparison across owner businesses;
+- growth experiment hypothesis, evidence, risk max, reinvestment percent and allocation outcome;
+- no live transfer/custody affordance.
+
+### `/devices`
+
+Purpose: device registration, shared conversations, ASH Live sessions, voice/control scopes and Unreal integration status.
+
+Backend/schema/events: `/api/devices/register`, list/revoke, conversations/events, sessions/events/disconnect/interrupt, `/api/devices/unreal/adapter`, WebSocket `/api/ash-live`.
+
+UX requirements:
+
+- register device name/surface/scopes;
+- show scopes individually and default least-privilege state;
+- create/select shared conversations and event replay;
+- connect/disconnect/interruption controls;
+- voice input/output only when scopes and browser/client capabilities permit;
+- surface immutable after session start;
+- reconnect/replay uses server event history, not fabricated client history;
+- Unreal adapter section must say integration surface/handshake unless a real verified asset exists.
+
+## 9. Existing page integration priorities
+
+The complete route-by-route table is in `replit-page-map.md/json`. Implement it exactly. Highest-risk existing pages are:
+
+- `/login`, `/signup`, `/verify-email`, `/reset-password`: preserve verification, rollout and token behavior.
+- `/pricing`, `/subscribe/success`, `/subscribe/cancel`, `/credits`: payment/credits are server/webhook verified only.
+- `/marketplace*`, `/blueprints*`, `/tools/:id`: preserve purchases, installs and ownership boundaries.
+- `/dashboard/*`, `/user-dashboard`, `/system-builder`, `/build/:systemInstanceId`: preserve existing build/runtime flows and ASH context.
+- `/workspace`: extend existing workspace page with Phase 6 workspace/project/asset/health/snapshot APIs; do not replace it with a blank new page.
+- `/business/:id`, `/business-portfolio`, `/empire`, `/income-streams`: preserve owner-scoped business/Empire data and mission/income-plan relationships.
+- `/approvals`, `/ash-control`, `/ash-live`, `/ash-brain`, `/ash-intelligence`: integrate approvals, control, memory/intelligence and live state without duplicating agents.
+- `/connections`, `/social-accounts`, `/social`, `/email-marketing`: connector/provider state must reflect approval, credential and revocation state.
+- `/landing-pages`, `/affiliate-links`: preserve disclosure/tracking, tenant isolation and generated-page sandbox boundaries.
+- `/admin/*`, `/admin-dashboard`: admin-only operational controls; hidden cross-tenant data must not leak through errors or lists.
+- `/settings*`: environment/feature configuration must never expose secrets after storage.
+
+## 10. Data-display and mutation rules
+
+- Use server-returned IDs and state; never derive ownership or completion solely from local state.
+- Use idempotency keys for lifecycle mutations where schemas require them. Generate stable keys for a user-initiated operation and reuse the same key only for exact retry.
+- If the user edits a payload, generate a new key. Reusing an old key with changed payload correctly produces 409.
+- After mutation, refresh authoritative detail/list state.
+- Render timestamps in user locale but keep raw ISO/UTC values available in detail views.
+- Render monetary values as exact cents converted for display with currency code.
+- Do not round server financial values before display logic.
+- Keep attribution (`streamId`, channel, campaign, source) visible where present.
+- Never hide disclaimers on revenue or income projections.
+
+## 11. Real-time/event integration
+
+- Polling is acceptable for first integration unless an existing websocket/SSE surface already exists.
+- ASH streaming uses server-sent events on the orchestrator stream endpoint; handle partial events, errors and cancellation.
+- ASH Live uses WebSocket subprotocol `ash-live.v1`; implement explicit state machine: connecting, connected, degraded, disconnected.
+- Device conversation event replay must be ordered by server sequence.
+- Interruption must stop playback/generation UI and send the documented interrupt event.
+- Do not let client-side reconnect fabricate missing events.
+
+## 12. Error/copy boundaries
+
+Forbidden UI claims until separately verified:
+
+- “live revenue verified” when data is projected/imported/test;
+- “money transferred” for economy treasury simulation;
+- “desktop controlled” for browser-only control;
+- “Unreal connected” for adapter handshake without real asset verification;
+- “production deployed” for local/sandbox factory deployment;
+- “provider connected” when a credential exists but readiness/test failed;
+- “guaranteed earnings” anywhere.
+
+Required copy style: explicit state labels such as `test`, `sandbox`, `simulated`, `imported`, `provider verified`, `owner approval required`, `uncertain external result`, `blocked` and `unverified`.
+
+## 13. Integration order
+
+Do not redesign everything at once. Use this order:
+
+1. Select exact candidate branch/SHA and verify backend starts/migrates.
+2. Preserve existing frontend routes and auth/session flow.
+3. Verify global `AshDock` continuity on existing pages.
+4. Add typed API helpers for lifecycle endpoints using shared auth/error handling.
+5. Integrate `/workspace` first because factory projects depend on workspace context.
+6. Add `/factory`.
+7. Add `/economy` read-only views, then mutations.
+8. Add `/commerce`.
+9. Add `/acquisition`.
+10. Add `/operations`.
+11. Add `/learning`.
+12. Add `/devices` and ASH Live status/control.
+13. Run smoke/regression tests and fix integration defects.
+14. Only after owner review, plan provider configuration and production deployment separately.
+
+## 14. Acceptance evidence Replit must produce before owner review
+
+At minimum:
+
+- exact integrated commit SHA and backend candidate SHA;
+- database migration state;
+- frontend/backend build output;
+- route inventory proving no existing route was deleted unintentionally;
+- screenshots or recording of global ASH continuity across at least three different authenticated pages;
+- lifecycle page smoke evidence for all seven new surfaces;
+- auth/tenant/error-state evidence for 401/403/404/409/402/429 handling where feasible;
+- explicit list of unverified provider/live/production features;
+- backup taken before any production/shared migration.
+
+## 15. Final owner gate
+
+After integration, the owner must review before production deployment. Production deployment, live provider setup, final acceptance and public launch are separate phases and are not approved by this document.

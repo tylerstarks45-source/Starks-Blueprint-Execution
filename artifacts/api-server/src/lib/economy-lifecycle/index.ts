@@ -472,11 +472,11 @@ function actionMap(reservation: any): Record<string, unknown> {
   return objectValue(objectValue(reservation.metadata).actions);
 }
 
-function actionReplay(reservation: any, action: string, requestFingerprint: string): { duplicate: true; reservation: any } | null {
+function actionReplay(reservation: any, action: string, requestFingerprint: string): { duplicate: true; reservation: any; actionState: Record<string, unknown> } | null {
   const existing = objectValue(actionMap(reservation)[action]);
   if (!Object.keys(existing).length) return null;
   if (existing.requestFingerprint !== requestFingerprint) fail(409, `Economy reservation ${action} idempotency key was already used with different parameters`);
-  return { duplicate: true, reservation };
+  return { duplicate: true, reservation, actionState: existing };
 }
 
 async function transitionReservation(userId: number, reservationId: string, action: "settle" | "release" | "reverse", input: {
@@ -490,7 +490,14 @@ async function transitionReservation(userId: number, reservationId: string, acti
     if (!reservation) fail(404, "Economy reservation not found");
     await requireBusinessAccess(userId, reservation.businessId);
     const replay = actionReplay(reservation, action, requestFingerprint);
-    if (replay) return replay;
+    if (replay) {
+      let entry = null;
+      if (typeof replay.actionState.ledgerEntryId === "string" && replay.actionState.ledgerEntryId) {
+        const entryRows = await tx.select().from(economyLedgerEntries).where(eq(economyLedgerEntries.entryId, replay.actionState.ledgerEntryId));
+        entry = entryRows[0] ?? null;
+      }
+      return { duplicate: true, reservation: replay.reservation, ...(entry ? { entry } : {}), simulationOnly: true, liveTransferDispatched: false };
+    }
     const walletRows = await tx.select().from(economyWallets).where(eq(economyWallets.id, reservation.walletDbId)).for("update");
     const wallet = walletRows[0];
     if (!wallet) fail(409, "Economy reservation wallet is missing");
@@ -522,6 +529,7 @@ async function transitionReservation(userId: number, reservationId: string, acti
         idempotencyKey: `economy-settle:${input.idempotencyKey}`,
         metadata: { requestFingerprint, reservationId: reservation.reservationId, simulated: true },
       }).returning();
+      nextActions[action] = { ...objectValue(nextActions[action]), ledgerEntryId: entryInsert[0]!.entryId };
       assertStoredTotal(wallet.cashCents - reservation.amountCents, "Wallet cash");
       assertStoredTotal(wallet.reservedCents - reservation.amountCents, "Wallet reserved cash");
       await tx.update(economyWallets).set({
@@ -579,6 +587,7 @@ async function transitionReservation(userId: number, reservationId: string, acti
       idempotencyKey: `economy-reverse:${input.idempotencyKey}`,
       metadata: { requestFingerprint, reservationId: reservation.reservationId, simulated: true },
     }).returning();
+    nextActions[action] = { ...objectValue(nextActions[action]), ledgerEntryId: entryInsert[0]!.entryId };
     assertStoredTotal(wallet.cashCents + reservation.amountCents, "Wallet cash");
     await tx.update(economyWallets).set({ cashCents: wallet.cashCents + reservation.amountCents, updatedAt: new Date() })
       .where(eq(economyWallets.id, wallet.id));
@@ -849,13 +858,15 @@ export async function getCostSustainability(userId: number, businessId: number, 
   return capture(async () => {
     const metrics = await loadEconomyMetrics(userId, businessId, currency);
     const recommendations: string[] = [];
-    if (metrics.costPerConversionCents !== null && metrics.netRevenueCents > 0 && metrics.costCents > metrics.netRevenueCents) {
+    if (metrics.costCents > 0 && metrics.costCents > metrics.netRevenueCents) {
       recommendations.push("Costs exceed attributed net revenue; pause expansion until unit economics are positive.");
     }
-    if (metrics.sustainabilityCostPerRevenuePercent !== null && metrics.sustainabilityCostPerRevenuePercent > 15) {
+    if (metrics.sustainabilityCostCents > 0 && metrics.netRevenueCents <= 0) {
+      recommendations.push("Sustainability cost exists without positive net revenue; review infrastructure and model usage efficiency.");
+    } else if ((metrics.sustainabilityCostPerRevenuePercent ?? 0) > 15) {
       recommendations.push("Sustainability cost is above 15 percent of net revenue; review infrastructure and model usage efficiency.");
     }
-    if (metrics.cacCents !== null && metrics.netRevenueCents > 0 && metrics.cacCents > Math.max(1, Math.round(metrics.netRevenueCents / Math.max(1, metrics.newCustomers)))) {
+    if (metrics.cacCents !== null && (metrics.netRevenueCents <= 0 || metrics.cacCents > Math.max(1, Math.round(metrics.netRevenueCents / Math.max(1, metrics.newCustomers))))) {
       recommendations.push("Acquisition cost exceeds observed revenue per acquired customer; tighten risk limits before reinvestment.");
     }
     if (!recommendations.length) recommendations.push("No immediate cost or sustainability threshold breach in measured evidence; continue bounded experiments.");
@@ -1105,7 +1116,7 @@ export async function allocateGrowthExperiment(userId: number, experimentId: str
     if (Object.keys(existingAllocation).length) {
       if (existingAllocation.requestFingerprint !== allocationFingerprint || existingAllocation.idempotencyKey !== input.idempotencyKey) fail(409, "Growth allocation idempotency key was already used with different parameters");
       const reservationRows = await tx.select().from(economyReservations).where(eq(economyReservations.reservationId, String(existingAllocation.reservationId ?? "")));
-      return { duplicate: true, experiment, reservation: reservationRows[0] ?? null, simulationOnly: true, liveTransferDispatched: false };
+      return { duplicate: true, experiment, reservation: reservationRows[0] ?? null, simulationOnly: true, liveTransferDispatched: false, allocationEvidence: objectValue(existingAllocation.allocationEvidence) };
     }
     const evaluation = objectValue(experiment.evaluation);
     const allocationCents = integerCents(evaluation.allocationCents ?? 0, "evaluation allocation", 0);
@@ -1127,6 +1138,7 @@ export async function allocateGrowthExperiment(userId: number, experimentId: str
         idempotencyKey: input.idempotencyKey,
         reservationId: reservation.reservationId,
         amountCents: allocationCents,
+        allocationEvidence: evaluation.comparison ?? {},
         allocatedAt: new Date().toISOString(),
       },
     };

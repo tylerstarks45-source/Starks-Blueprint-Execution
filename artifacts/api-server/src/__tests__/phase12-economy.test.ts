@@ -208,6 +208,7 @@ describe("Phase 12 economy lifecycle", () => {
     });
     expect(duplicateSettle.status).toBe(200);
     expect(duplicateSettle.body.duplicate).toBe(true);
+    expect(duplicateSettle.body.entry.entryId).toBe(settled.body.entry.entryId);
     expect((await request(app).post(`/api/economy/reservations/${reservation.reservationId}/settle`).set(await as(ownerId)).send({
       note: "Different settlement note.",
       idempotencyKey: "settle-main",
@@ -225,6 +226,7 @@ describe("Phase 12 economy lifecycle", () => {
     });
     expect(duplicateReverse.status).toBe(200);
     expect(duplicateReverse.body.duplicate).toBe(true);
+    expect(duplicateReverse.body.entry.entryId).toBe(reversed.body.entry.entryId);
 
     const releasable = await request(app).post("/api/economy/reservations").set(await as(ownerId)).send({
       walletId: wallet.walletId,
@@ -424,6 +426,23 @@ describe("Phase 12 economy lifecycle", () => {
     expect(comparisonRow.netProfitCents).toBe(4_000);
     expect(growthRow.profitabilityRank).toBeLessThan(comparisonRow.profitabilityRank);
 
+    expect((await postEntry(ownerId, {
+      businessId: comparisonBusiness.id,
+      category: "refund",
+      amountCents: 500,
+      cashImpactCents: -500,
+      currency: "USD",
+      attribution: { campaignId: "camp-comparison", channel: "paid" },
+      idempotencyKey: "comparison-refund",
+    })).status).toBe(201);
+    const comparisonProfitability = await request(app).get(`/api/economy/businesses/${comparisonBusiness.id}/profitability?currency=USD`).set(await as(ownerId));
+    expect(comparisonProfitability.status).toBe(200);
+    expect(comparisonProfitability.body.metrics).toMatchObject({
+      netRevenueCents: 4_500,
+      cashCents: 3_500,
+      netProfitCents: 3_500,
+    });
+
     const sustainability = await request(app).get(`/api/economy/businesses/${business.id}/cost-sustainability?currency=USD`).set(await as(ownerId));
     expect(sustainability.status).toBe(200);
     expect(sustainability.body.intelligence.costBreakdown).toMatchObject({
@@ -433,6 +452,18 @@ describe("Phase 12 economy lifecycle", () => {
     });
     expect(sustainability.body.intelligence.costPerConversionCents).toBe(270);
     expect(sustainability.body.intelligence.recommendations[0]).toContain("No immediate cost");
+    expect((await postEntry(ownerId, {
+      businessId: comparisonBusiness.id,
+      category: "expense",
+      amountCents: 6_000,
+      cashImpactCents: -6_000,
+      currency: "USD",
+      attribution: { campaignId: "camp-comparison", channel: "paid" },
+      idempotencyKey: "comparison-heavy-expense",
+    })).status).toBe(201);
+    const costWarning = await request(app).get(`/api/economy/businesses/${comparisonBusiness.id}/cost-sustainability?currency=USD`).set(await as(ownerId));
+    expect(costWarning.status).toBe(200);
+    expect(costWarning.body.intelligence.recommendations.join(" ")).toContain("Costs exceed attributed net revenue");
 
     const evaluated = await request(app).post(`/api/economy/growth-experiments/${experiment.body.experiment.experimentId}/evaluate`).set(await as(ownerId)).send({
       idempotencyKey: "growth-evaluate-main",
@@ -499,6 +530,7 @@ describe("Phase 12 economy lifecycle", () => {
     });
     expect(duplicateAllocation.status).toBe(200);
     expect(duplicateAllocation.body.duplicate).toBe(true);
+    expect(duplicateAllocation.body.allocationEvidence.allocationLimitedBy).toBe("risk_cap");
     expect((await request(app).post(`/api/economy/growth-experiments/${experiment.body.experiment.experimentId}/allocate`).set(await as(ownerId)).send({
       walletId: wallet.walletId,
       idempotencyKey: "growth-allocate-other",

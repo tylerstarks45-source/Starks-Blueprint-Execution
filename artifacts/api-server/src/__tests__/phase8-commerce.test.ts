@@ -257,8 +257,8 @@ describe("Phase 8 commerce lifecycle", () => {
     });
     expect(completePhysical.status).toBe(201);
     const physicalOrderId = completePhysical.body.order.orderId as string;
-    expect(completePhysical.body.order).toMatchObject({ totalCents: 3300, feeCents: 75, netCents: 3225, currency: "EUR" });
-    expect(completePhysical.body.settlement).toMatchObject({ grossCents: 3300, feeCents: 75, netCents: 3225, currency: "EUR" });
+    expect(completePhysical.body.order).toMatchObject({ totalCents: 3300, feeCents: 75, netCents: 3225, currency: "EUR", fulfillmentStatus: "pending" });
+    expect(completePhysical.body.settlement).toMatchObject({ grossCents: 3300, feeCents: 75, netCents: 3225, currency: "EUR", status: "settled" });
     expect((await inventoryFor(businessId, physicalProduct.productId, variantId))).toMatchObject({ onHand: 3, reserved: 0 });
 
     const fulfillmentId = completePhysical.body.fulfillments[0].fulfillmentId as string;
@@ -310,7 +310,8 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(delivered.status).toBe(200);
     physicalDetail = await request(app).get(`/api/commerce/orders/${physicalOrderId}`).set(as(ownerId));
     expect(physicalDetail.body.fulfillments[0].status).toBe("delivered");
-    expect(physicalDetail.body.order.status).toBe("fulfilled");
+    expect(physicalDetail.body.order.status).toBe("paid");
+    expect(physicalDetail.body.order.fulfillmentStatus).toBe("fulfilled");
 
     const physicalReturn = await request(app).post("/api/commerce/returns").set(as(ownerId)).send({
       businessId,
@@ -472,7 +473,7 @@ describe("Phase 8 commerce lifecycle", () => {
     });
     expect(mixedComplete.status).toBe(201);
     const mixedOrderId = mixedComplete.body.order.orderId as string;
-    expect(mixedComplete.body.order).toMatchObject({ totalCents: 7500, feeCents: 200, netCents: 7300, currency: "EUR" });
+    expect(mixedComplete.body.order).toMatchObject({ totalCents: 7500, feeCents: 200, netCents: 7300, currency: "EUR", fulfillmentStatus: "pending" });
     expect(mixedComplete.body.settlement).toMatchObject({ grossCents: 7500, feeCents: 200, netCents: 7300, currency: "EUR" });
     expect(mixedComplete.body.subscriptions).toHaveLength(1);
     expect(mixedComplete.body.entitlements).toHaveLength(3);
@@ -511,7 +512,8 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(repeatedDigitalDelivery.body.duplicate).toBe(true);
     expect(repeatedDigitalDelivery.body.delivery.deliveryCount).toBe(1);
     let mixedDetail = await request(app).get(`/api/commerce/orders/${mixedOrderId}`).set(as(ownerId));
-    expect(mixedDetail.body.order.status).toBe("fulfilled");
+    expect(mixedDetail.body.order.status).toBe("paid");
+    expect(mixedDetail.body.order.fulfillmentStatus).toBe("fulfilled");
     expect(mixedDetail.body.items.find((item: { lineId: string }) => item.lineId === "digital-line").deliveryState).toBe("delivered");
 
     const licenseKey = mixedComplete.body.licenseKeys[0].licenseKey as string;
@@ -544,6 +546,7 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(subscriptionComplete.status).toBe(201);
     const subscriptionContractId = subscriptionComplete.body.subscriptions[0].contractId as string;
     const subscriptionEntitlementId = subscriptionComplete.body.entitlements[0].entitlementId as string;
+    expect(subscriptionComplete.body.order.fulfillmentStatus).toBe("fulfilled");
     expect(subscriptionComplete.body.subscriptions[0].status).toBe("active");
     expect(subscriptionComplete.body.entitlements[0].status).toBe("active");
 
@@ -657,7 +660,7 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(renewalSuccess.body).toMatchObject({ subscriptionStatus: "active", access: "active", amountCents: 1000 });
     expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_settlement:renewal-success-1")).toHaveLength(1);
     const renewalSettlement = await db.select().from(commerceSettlements).where(and(eq(commerceSettlements.businessId, businessId), eq(commerceSettlements.providerReference, "renewal-success-1")));
-    expect(renewalSettlement[0]).toMatchObject({ grossCents: 1000, feeCents: 30, netCents: 970, currency: "EUR" });
+    expect(renewalSettlement[0]).toMatchObject({ grossCents: 1000, feeCents: 30, netCents: 970, currency: "EUR", status: "settled" });
 
     const staleCancellation = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,

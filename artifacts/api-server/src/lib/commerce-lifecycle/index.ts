@@ -763,11 +763,12 @@ async function updateSubscriptionAccess(tx: any, subscriptionContractId: string,
 
 async function refreshOrderDeliveryStatus(tx: any, orderDbId: number) {
   const [order] = await tx.select().from(commerceOrders).where(eq(commerceOrders.id, orderDbId)).limit(1).for("update");
-  if (!order || !["paid", "fulfilled"].includes(order.status)) return;
+  if (!order) return;
   const items = await tx.select().from(commerceOrderItems).where(eq(commerceOrderItems.orderDbId, orderDbId));
-  const fulfilled = items.every((item: typeof commerceOrderItems.$inferSelect) => ["delivered", "not_required"].includes(item.deliveryState));
-  if (fulfilled && order.status !== "fulfilled") {
-    await tx.update(commerceOrders).set({ status: "fulfilled", updatedAt: new Date() }).where(eq(commerceOrders.id, orderDbId));
+  const fulfilled = items.length > 0 && items.every((item: typeof commerceOrderItems.$inferSelect) => ["delivered", "not_required"].includes(item.deliveryState));
+  const fulfillmentStatus = fulfilled ? "fulfilled" : "pending";
+  if (order.fulfillmentStatus !== fulfillmentStatus) {
+    await tx.update(commerceOrders).set({ fulfillmentStatus, updatedAt: new Date() }).where(eq(commerceOrders.id, orderDbId));
   }
 }
 
@@ -966,6 +967,9 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
         }
       }
 
+      await refreshOrderDeliveryStatus(tx, order.id);
+      const [currentOrder] = await tx.select().from(commerceOrders).where(eq(commerceOrders.id, order.id)).limit(1);
+      if (currentOrder) Object.assign(order, currentOrder);
       const attribution = objectValue(order.attribution);
       await insertLedgerEntry(tx, {
         userId,
@@ -1017,6 +1021,7 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
         currency: checkout.currency,
         providerReference: input.paymentKey,
         attribution,
+        status: "settled",
         settledAt: occurredAt,
       }).returning();
       await insertEventRow(tx, {
@@ -1352,6 +1357,7 @@ export async function ingestCommerceEvent(userId: number, input: {
               netCents: amountCents - feeCents,
               currency: subscription.currency ?? "USD",
               providerReference: input.eventKey,
+              status: "settled",
               settledAt: occurredAt,
               metadata: { renewal: true },
             }).onConflictDoNothing();

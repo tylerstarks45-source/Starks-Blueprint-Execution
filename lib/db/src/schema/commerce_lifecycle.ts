@@ -48,6 +48,7 @@ export const commerceOrders = pgTable("commerce_orders", {
   customerId: text("customer_id").notNull(),
   status: text("status").notNull().default("paid"),
   paymentStatus: text("payment_status").notNull().default("paid"),
+  fulfillmentStatus: text("fulfillment_status").notNull().default("pending"),
   currency: text("currency").notNull(),
   subtotalCents: integer("subtotal_cents").notNull(),
   feeCents: integer("fee_cents").notNull().default(0),

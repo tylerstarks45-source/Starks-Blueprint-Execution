@@ -220,6 +220,18 @@ describe("Phase 13 device lifecycle", () => {
     });
     expect(duplicateInterrupt.status).toBe(200);
     expect(duplicateInterrupt.body.duplicate).toBe(true);
+    expect((await request(app).post(`/api/devices/sessions/${desktop.body.session.sessionId}/interrupt`).set(await as(ownerId)).send({
+      turnId: "turn-shared-2",
+      reason: "user started speaking again",
+      idempotencyKey: "interrupt-main",
+    })).status).toBe(409);
+    const secondInterrupt = await request(app).post(`/api/devices/sessions/${desktop.body.session.sessionId}/interrupt`).set(await as(ownerId)).send({
+      turnId: "turn-shared-2",
+      reason: "user started speaking again",
+      idempotencyKey: "interrupt-second",
+    });
+    expect(secondInterrupt.status).toBe(200);
+    expect(secondInterrupt.body.duplicate).not.toBe(true);
 
     const replay = await request(app).get(`/api/devices/conversations/${conversationId}/events?afterSeq=4&deviceId=${webDevice.body.device.deviceId}`).set(await as(ownerId));
     expect(replay.status).toBe(200);
@@ -267,6 +279,11 @@ describe("Phase 13 device lifecycle", () => {
       idempotencyKey: "voice-denied",
     })).status).toBe(403);
     expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
+      eventType: "user.speech_start",
+      payload: {},
+      idempotencyKey: "speech-start-denied",
+    })).status).toBe(403);
+    expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
       eventType: "desktop.control",
       payload: { action: "open-terminal" },
       idempotencyKey: "desktop-control-denied",
@@ -276,6 +293,11 @@ describe("Phase 13 device lifecycle", () => {
       payload: { action: "sync-notifications" },
       idempotencyKey: "mobile-control-allowed",
     })).status).toBe(201);
+    expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
+      eventType: "user.text",
+      payload: { text: "small", padding: "x".repeat(17_000) },
+      idempotencyKey: "oversized-event-payload",
+    })).status).toBe(400);
     expect((await connect(ownerId, {
       deviceId: capableMobile.body.device.deviceId,
       conversationId,
@@ -310,6 +332,9 @@ describe("Phase 13 device lifecycle", () => {
     });
     expect(revoked.status).toBe(200);
     expect(revoked.body.device.status).toBe("revoked");
+    const revokeReplay = await request(app).get(`/api/devices/conversations/${conversationId}/events`).set(await as(ownerId));
+    expect(revokeReplay.status).toBe(200);
+    expect(revokeReplay.body.events.map((event: any) => event.eventType)).toContain("device.revoked");
     const duplicateRevoke = await request(app).post(`/api/devices/${device.body.device.deviceId}/revoke`).set(await as(ownerId)).send({
       reason: "lost device",
       idempotencyKey: "revoke-main",

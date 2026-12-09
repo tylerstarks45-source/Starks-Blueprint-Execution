@@ -104,10 +104,22 @@ class LiveSession {
       case "session.start": {
         let linkedHistory: Array<{ role: "user" | "assistant"; content: string }> | null = null;
         let linkedSettings: Settings | null = null;
+        if (this.deviceSessionId && msg.surface && msg.surface !== this.deviceSurface) {
+          this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
+          return;
+        }
         if (msg.deviceSessionId) {
+          if (this.deviceSessionId && this.deviceSessionId !== msg.deviceSessionId) {
+            this.send("error", { code: "device_session_mismatch", message: "This ASH Live connection is already bound to a different device session" });
+            return;
+          }
           const linked = await validateLiveDeviceSession(this.userId, msg.deviceSessionId);
           if (!linked) {
             this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
+            return;
+          }
+          if (msg.surface && msg.surface !== linked.session.surface) {
+            this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
             return;
           }
           this.deviceSessionId = msg.deviceSessionId;
@@ -150,6 +162,10 @@ class LiveSession {
       }
       case "user.speech_start":
         // Barge-in: the user started talking, so ASH stops speaking at once.
+        if (this.deviceSessionId && !this.deviceScopes.includes("voice.input")) {
+          this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice input" });
+          return;
+        }
         if (this.deviceSessionId) await this.recordDeviceEvent("user.speech_start", {}, undefined, `live-speech-start:${this.deviceSessionId}:${randomUUID()}`);
         if (this.turn) await this.interrupt();
         this.state("listening");
@@ -192,6 +208,10 @@ class LiveSession {
   async runTurn(turnId: string, input: { text?: string; audio?: Buffer; mimeType?: string }): Promise<void> {
     this.historyInitialized = true;
     const userId = this.userId;
+    if (input.audio && this.deviceSessionId && !this.deviceScopes.includes("voice.input")) {
+      this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice input", turnId });
+      return;
+    }
     if (this.busy) { this.send("error", { code: "turn_busy", message: "The previous turn is still finishing. Try again in a moment.", turnId }); return; }
     const now = Date.now();
     this.turnTimes = this.turnTimes.filter((t) => now - t < 60_000);

@@ -86,7 +86,7 @@ export const DEVICE_SCOPES = [
 const DEFAULT_DEVICE_SCOPES = ["conversation.read", "conversation.write", "ash.live"];
 const CONTROL_EVENTS = new Set(["desktop.control", "mobile.control"]);
 const WRITE_EVENTS = new Set([
-  "user.text", "user.audio", "user.speech_start", "user.interrupt", "page.change", "device.control", "desktop.control", "mobile.control", "unreal.cue", "session.clear",
+  "user.text", "user.audio", "user.speech_start", "user.interrupt", "page.change", "desktop.control", "mobile.control", "unreal.cue", "session.clear",
 ]);
 const MESSAGE_EVENTS = new Set(["user.text", "assistant.text"]);
 
@@ -137,6 +137,7 @@ function normalizeSequence(value: unknown): number {
 
 function normalizeEventPayload(eventType: string, payload: unknown): Record<string, unknown> {
   const row = objectValue(payload);
+  if (JSON.stringify(row).length > 16_000) fail(400, "Device event payload is too large");
   if (eventType === "user.text" || eventType === "assistant.text") {
     const text = typeof row.text === "string" ? row.text.trim() : "";
     if (!text || text.length > 8000) fail(400, `${eventType} requires text between 1 and 8000 characters`);
@@ -498,7 +499,7 @@ async function connectDeviceSessionTx(tx: any, userId: number, input: {
       deviceDbId: device.id,
       eventType,
       payload: { surface, page, speak, voice, reconnectCount: reconnected ? session.reconnectCount + 1 : session.reconnectCount },
-      idempotencyKey: `${input.idempotencyKey}:${eventType}`,
+      idempotencyKey: `${input.idempotencyKey}:${eventType}:${session.sessionId}`,
     });
     const updates: Record<string, unknown> = {
       status: "active",
@@ -552,7 +553,7 @@ export async function connectDeviceSession(userId: number, input: Parameters<typ
 
 function enforceEventScope(device: any, eventType: string): void {
   if (!WRITE_EVENTS.has(eventType) && eventType !== "assistant.text") fail(400, "Unsupported device event type");
-  if (eventType === "user.audio") requireScope(device, "voice.input");
+  if (eventType === "user.audio" || eventType === "user.speech_start") requireScope(device, "voice.input");
   if (eventType === "desktop.control") requireScope(device, "desktop.control");
   if (eventType === "mobile.control") requireScope(device, "mobile.control");
   if (eventType === "unreal.cue") requireScope(device, "unreal.animation");
@@ -563,10 +564,10 @@ async function lockSessionGraph(tx: any, userId: number, sessionId: string): Pro
   const initialRows = await tx.select().from(deviceSessions).where(and(eq(deviceSessions.sessionId, sessionId), eq(deviceSessions.userId, userId)));
   const initial = initialRows[0];
   if (!initial) fail(404, "Device session not found");
-  const deviceRows = await tx.select().from(deviceIdentities).where(eq(deviceIdentities.id, initial.deviceDbId)).for("update");
+  const deviceRows = await tx.select().from(deviceIdentities).where(and(eq(deviceIdentities.id, initial.deviceDbId), eq(deviceIdentities.userId, userId))).for("update");
   const device = deviceRows[0];
   if (!device) fail(409, "Device session device is missing");
-  const conversationRows = await tx.select().from(deviceConversations).where(eq(deviceConversations.id, initial.conversationDbId)).for("update");
+  const conversationRows = await tx.select().from(deviceConversations).where(and(eq(deviceConversations.id, initial.conversationDbId), eq(deviceConversations.userId, userId))).for("update");
   const conversation = conversationRows[0];
   if (!conversation) fail(409, "Device session conversation is missing");
   const sessionRows = await tx.select().from(deviceSessions).where(and(eq(deviceSessions.sessionId, sessionId), eq(deviceSessions.userId, userId))).for("update");
@@ -603,8 +604,10 @@ export async function appendDeviceSessionEvent(userId: number, sessionId: string
   return capture(async () => db.transaction(async (tx) => appendSessionEventTx(tx, userId, sessionId, input)));
 }
 
-function actionMap(row: any, name: string): Record<string, unknown> {
-  return objectValue(objectValue(objectValue(row.metadata).actions)[name]);
+function actionMap(row: any, name: string, idempotencyKey?: string): Record<string, unknown> {
+  const action = objectValue(objectValue(objectValue(row.metadata).actions)[name]);
+  if (idempotencyKey !== undefined) return objectValue(action[idempotencyKey]);
+  return action;
 }
 
 async function sessionActionTx(tx: any, userId: number, sessionId: string, action: "disconnect" | "interrupt", input: {
@@ -615,7 +618,7 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
 }) {
   const { session, device } = await lockSessionGraph(tx, userId, sessionId);
   const requestFingerprint = fingerprint({ note: input.note ?? null, turnId: input.turnId ?? null, reason: input.reason ?? null });
-  const existing = actionMap(session, action);
+  const existing = actionMap(session, action, input.idempotencyKey);
   if (Object.keys(existing).length) {
     if (existing.requestFingerprint !== requestFingerprint) fail(409, `Device session ${action} idempotency key was already used with different parameters`);
     return { duplicate: true, session, device };
@@ -627,7 +630,15 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
     assertActiveDevice(device);
     requireScope(device, "conversation.write");
   }
-  const actions = { ...objectValue(objectValue(session.metadata).actions), [action]: { requestFingerprint, idempotencyKey: input.idempotencyKey, completedAt: new Date().toISOString() } };
+  const existingActions = objectValue(objectValue(session.metadata).actions);
+  const actionEntries = objectValue(existingActions[action]);
+  const actions = {
+    ...existingActions,
+    [action]: {
+      ...actionEntries,
+      [input.idempotencyKey]: { requestFingerprint, idempotencyKey: input.idempotencyKey, completedAt: new Date().toISOString() },
+    },
+  };
   const metadata = { ...objectValue(session.metadata), actions };
   let event = null;
   if (device.status === "active") {
@@ -639,7 +650,7 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
       eventType: action === "disconnect" ? "session.disconnect" : "user.interrupt",
       payload: action === "disconnect" ? { note: input.note ?? null } : { turnId: input.turnId ?? null, reason: input.reason ?? null },
       turnId: input.turnId ?? null,
-      idempotencyKey: `${input.idempotencyKey}:${action}`,
+      idempotencyKey: `${input.idempotencyKey}:${action}:${session.sessionId}`,
     });
     event = eventResult.event;
   }
@@ -672,6 +683,18 @@ export async function revokeDevice(userId: number, deviceId: string, input: { re
       return { duplicate: true, device };
     }
     const actions = { ...objectValue(objectValue(device.metadata).actions), revoke: { requestFingerprint, idempotencyKey: input.idempotencyKey, completedAt: new Date().toISOString() } };
+    const activeSessions = await tx.select().from(deviceSessions).where(and(eq(deviceSessions.deviceDbId, device.id), eq(deviceSessions.status, "active")));
+    for (const session of activeSessions) {
+      await appendEventTx(tx, {
+        userId,
+        conversationDbId: session.conversationDbId,
+        sessionDbId: session.id,
+        deviceDbId: device.id,
+        eventType: "device.revoked",
+        payload: { deviceId: device.deviceId, reason: input.reason ?? null },
+        idempotencyKey: `${input.idempotencyKey}:device.revoked:${session.sessionId}`,
+      });
+    }
     const updated = await tx.update(deviceIdentities).set({
       status: "revoked",
       revokedAt: new Date(),
@@ -729,11 +752,11 @@ export async function validateLiveDeviceSession(userId: number, sessionId: strin
 } | null> {
   const session = await getSession(userId, sessionId);
   if (!session || session.status !== "active") return null;
-  const deviceRows = await db.select().from(deviceIdentities).where(eq(deviceIdentities.id, session.deviceDbId));
+  const deviceRows = await db.select().from(deviceIdentities).where(and(eq(deviceIdentities.id, session.deviceDbId), eq(deviceIdentities.userId, userId)));
   const device = deviceRows[0];
   if (!device || device.status !== "active" || !scopesOf(device).includes("ash.live") || !scopesOf(device).includes("conversation.write") || !scopesOf(device).includes("conversation.read")) return null;
   if (session.speak && !scopesOf(device).includes("voice.output")) return null;
-  const conversationRows = await db.select().from(deviceConversations).where(eq(deviceConversations.id, session.conversationDbId));
+  const conversationRows = await db.select().from(deviceConversations).where(and(eq(deviceConversations.id, session.conversationDbId), eq(deviceConversations.userId, userId)));
   const conversation = conversationRows[0];
   if (!conversation || conversation.status !== "active") return null;
   const messages = messageHistory(conversation.stateJson).slice(-20).map((row) => ({

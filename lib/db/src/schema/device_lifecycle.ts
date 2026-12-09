@@ -55,7 +55,7 @@ export const deviceSessions = pgTable("device_sessions", {
   conversationDbId: integer("conversation_db_id").notNull().references(() => deviceConversations.id, { onDelete: "cascade" }),
   surface: text("surface").notNull(),
   page: text("page"),
-  speak: boolean("speak").notNull().default(true),
+  speak: boolean("speak").notNull().default(false),
   voice: text("voice").notNull().default("nova"),
   status: text("status").notNull().default("active"),
   lastEventSeq: integer("last_event_seq").notNull().default(0),

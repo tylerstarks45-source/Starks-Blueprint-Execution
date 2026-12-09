@@ -1,0 +1,83 @@
+{
+  "phase": 8,
+  "task_id": "COMMERCE",
+  "validated_revision": "378edc09cace48850c7d9b313261f75ba01f9701",
+  "result": "PASS - scoped commerce lifecycle backend only",
+  "acceptance_evidence": {
+    "purchase_to_delivery_and_exact_ledger": "The integration regression completes mixed digital/license/subscription and split-line physical checkouts, verifies exact integer-cent totals, fees, net settlement amounts, attribution and digest-protected delivery/license material, delivers physical and digital items, and confirms that fulfillment state is tracked separately from payment state. Ledger entries represent additive economic effects exactly once; settlement rows record provider settlement without duplicating revenue.",
+    "activation_renewal_cancellation_dispute_refund": "The regression exercises license seat activation and rebinding rejection, digital token verification, subscription activation, usage accrual, failed renewal suspension, successful renewal, cancellation, stale renewal/cancellation arrival, overlapping dispute and renewal holds, terminal cancellation protection, dispute won/lost handling, partial and full refunds, excess-refund rejection, and revocation of licenses/deliveries/entitlements without reopening terminal access.",
+    "duplicate_and_out_of_order_events": "Idempotent checkout, completion, supplier synchronization, usage, return and lifecycle-event retries return the original result when payloads match and 409 when payloads differ. Stale supplier, fulfillment, order and subscription events are recorded as ignored and do not overwrite newer state. Payment events cannot be rebound to a different checkout.",
+    "currency_inventory_fulfillment_and_supplier_evidence": "Currency mismatches and fractional-cent product prices are rejected instead of rounded. Split physical lines against the same inventory item reserve and commit exact cumulative quantities; concurrent checkout races produce one success and one conflict; cancellation/expiry releases reservations. Typed sandbox supplier synchronization applies genuine cumulative stock updates across multiple supplier SKUs, rejects duplicate SKUs and insufficient stock, records append-only inventory movements, and fulfillment uncertainty/stale/delivered events preserve ordered state.",
+    "tenant_isolation_and_activation": "Catalog products begin as drafts and must be activated before checkout. Cross-tenant checkout, order, customer-access and inventory access attempts return not-found responses. Commerce routes require active authenticated users."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 86 files passed, 2 skipped; 501 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase8-commerce.test.ts",
+      "result": "PASS - focused purchase-to-delivery, subscription, inventory, supplier, dispute, refund, settlement and tenant-isolation regression"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_p8fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0026 and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 27 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 596 tables and 11,111 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 54",
+      "result": "PASS - 2/2 checks green at the validated code revision; latest Devin Review reported no findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses local PostgreSQL, deterministic commerce events and the typed local supplier sandbox; it is not live payment-processor, subscription-processor, shipping-carrier or supplier verification.",
+    "Payment, renewal, dispute and refund events are authenticated lifecycle inputs in this backend phase; production processor webhook verification and live financial custody remain later owner-authorized gates.",
+    "Fulfillment validation exercises status transitions, uncertainty and inventory effects but does not create real shipments or carrier tracking.",
+    "This phase implements backend lifecycle APIs and regression coverage; the complete customer-facing commerce frontend and Replit production integration remain later phases."
+  ],
+  "external_blockers": []
+}

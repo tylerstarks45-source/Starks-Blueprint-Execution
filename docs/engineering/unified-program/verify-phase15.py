@@ -46,6 +46,7 @@ required_files = [
     DOCS / "BACKEND-API-SCHEMA.md",
     DOCS / "BACKEND-ENVIRONMENT.md",
     DOCS / "BACKEND-TEST-LEDGER.md",
+    DOCS / "PHASE15-CLEAN-CHECKOUT-REPRODUCTION.md",
     DOCS / "ROLLBACK-RUNBOOK.md",
     DOCS / "REPLIT-HANDOFF.md",
     DOCS / "replit-page-map.json",
@@ -54,6 +55,7 @@ required_files = [
     UNIFIED / "business-lifecycles.csv",
     UNIFIED / "revenue-streams.csv",
     UNIFIED / "phase14-regression-matrix.json",
+    UNIFIED / "phase15-validation.json",
 ]
 texts = {path: read(path) for path in required_files}
 
@@ -106,7 +108,7 @@ if ledger_path.exists():
         ledger = json.loads(ledger_path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
         fail(f"phase-ledger.json invalid JSON: {exc}")
-for phase in range(15):
+for phase in range(16):
     row = next((item for item in ledger if item.get("phase") == phase), None)
     if row is None:
         fail(f"phase {phase} missing from ledger before handoff")
@@ -142,12 +144,13 @@ if stream_csv.exists():
         fail("revenue-streams.csv no longer contains exactly R01-R26 in order")
 
 candidate = texts.get(DOCS / "FINAL-BACKEND-CANDIDATE.md", "")
-for pr in range(47, 61):
+for pr in range(47, 62):
     if f"#{pr}" not in candidate:
         fail(f"final candidate dependency chain does not mention PR #{pr}")
 for needle in [
     "git rev-parse origin/devin/1796789400-phase15-handoff",
     "d9ead21d770b5c00464c6c7d79df819283adb948",
+    "e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d",
     "External provider/live acceptance remains independent",
     "Treasury/wallet behavior is simulation-only",
     "R26 remains blocked",
@@ -179,9 +182,31 @@ for needle in ["DATABASE_URL", "SESSION_SECRET", "CREDENTIAL_ENCRYPTION_KEY", "O
         fail(f"environment doc missing {needle}")
 
 ledger_doc = texts.get(DOCS / "BACKEND-TEST-LEDGER.md", "")
-for needle in ["524 tests passed", "635 tables", "17,346 rows", "not live-provider", "d9ead21d770b5c00464c6c7d79df819283adb948"]:
+for needle in ["524 tests passed", "635 tables", "17,346 rows", "1,906 rows", "not live-provider", "d9ead21d770b5c00464c6c7d79df819283adb948", "e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d"]:
     if needle not in ledger_doc:
         fail(f"backend test ledger missing evidence/limitation: {needle}")
+
+reproduction = texts.get(DOCS / "PHASE15-CLEAN-CHECKOUT-REPRODUCTION.md", "")
+for needle in ["e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d", "240/240", "635 tables and 1,906 rows", "not production deployment", "must not run concurrently"]:
+    if needle not in reproduction:
+        fail(f"clean-checkout reproduction missing required evidence: {needle}")
+
+validation15 = None
+validation15_path = UNIFIED / "phase15-validation.json"
+if validation15_path.exists():
+    try:
+        validation15 = json.loads(validation15_path.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        fail(f"phase15-validation.json invalid JSON: {exc}")
+if validation15:
+    if validation15.get("validated_revision") != "e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d":
+        fail("phase15 validation does not record the validated code revision")
+    gates = validation15.get("gates", {})
+    for key in ["fullApiRegression", "typecheck", "apiBuild", "webBuild", "codegen", "audit", "migrations", "freshMigration", "drill", "programVerifier", "phase15Verifier"]:
+        if gates.get(key) != "PASS":
+            fail(f"phase15 validation gate {key} is not PASS: {gates.get(key)}")
+    if validation15.get("externalProviderAcceptance") != "independent/not claimed":
+        fail("phase15 validation must keep external provider acceptance independent/not claimed")
 
 rollback = texts.get(DOCS / "ROLLBACK-RUNBOOK.md", "")
 for needle in ["scripts/db/drill.sh", "scratch database", "forward-only", "owner approval", "Do not"]:
@@ -221,6 +246,6 @@ print(json.dumps({
     "existingRoutes": len(app_routes()),
     "pageMapEntries": len(page_map.get("entries", [])) if page_map else 0,
     "requiredNewSurfaces": 7,
-    "dependencyPRs": "47-60 plus handoff PR",
+    "dependencyPRs": "47-61",
     "externalProviderAcceptance": "independent/not claimed",
 }, indent=2))

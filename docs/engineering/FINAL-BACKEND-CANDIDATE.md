@@ -15,7 +15,7 @@ git rev-parse origin/devin/1796789400-phase15-handoff
 
 A commit cannot contain its own hash. The authoritative candidate SHA is therefore the branch head printed by the command above at integration time, not a copied value in this file. Record that full SHA in the deployment/acceptance record before testing.
 
-Phase 14 was validated at code revision `d9ead21d770b5c00464c6c7d79df819283adb948`; its acceptance-evidence commit was `e54394a53a0cf5c399562440259964aae36aea4b`. Phase 15 adds handoff documentation and verification only. Any non-documentation code change after `d9ead21d770b5c00464c6c7d79df819283adb948` invalidates the inherited validation and requires the full gates to be rerun on the new code revision.
+Phase 14 was validated at code revision `d9ead21d770b5c00464c6c7d79df819283adb948`; its acceptance-evidence commit was `e54394a53a0cf5c399562440259964aae36aea4b`. Phase 15 adds the handoff package plus three reproducibility repairs found during clean-checkout validation: cross-platform optional dependency lockfile repair, LF normalization for generated API clients, and deterministic generated-factory test process cleanup on Windows. The Phase 15 validated code revision is `e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d`; the full clean-checkout gates were rerun on that revision. Any non-documentation code change after that revision invalidates this validation and requires the full gates to be rerun.
 
 ## Exact pull-request dependency chain
 
@@ -37,7 +37,7 @@ The cumulative candidate is the top of this ordered chain. Every lower branch is
 | 12 | #58 | P12 economy lifecycle | `devin/1796785300-phase12-economy` | `115d53344d503d1075fa585f0c224e8ca936d3a2` | `09ef6d6410912ebd513d3745c33c51ce9bf068b5` |
 | 13 | #59 | P13 device lifecycle | `devin/1796786400-phase13-devices` | `2dfc70f0defa3a622fddf9660cb4da4251cc0600` | `1873c18fbb1e19d13edee64ed2c6c3bbac413f9e` |
 | 14 | #60 | P14 cumulative regression | `devin/1796786600-phase14-regress` | `e54394a53a0cf5c399562440259964aae36aea4b` | `d9ead21d770b5c00464c6c7d79df819283adb948` |
-| 15 | this handoff PR | P15 handoff | `devin/1796789400-phase15-handoff` | resolve at integration time | documentation-only candidate validation |
+| 15 | #61 | P15 handoff | `devin/1796789400-phase15-handoff` | resolve at integration time | `e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d` |
 
 Verify ancestry locally before use:
 
@@ -66,12 +66,12 @@ done
 
 Phase acceptance records live in `docs/engineering/unified-program/`:
 
-- `phase0-validation.json` through `phase14-validation.json` record phase-scoped evidence and limits.
+- `phase0-validation.json` through `phase15-validation.json` record phase-scoped evidence and limits.
 - `phase-ledger.json` is the authoritative machine-readable phase status ledger.
 - `phase14-regression-matrix.json` maps all 50 original business records, scenarios A–L, revenue streams R01–R26, eight lifecycle families and quality gates to controlled evidence.
 - `verify.py`, `verify-phase14.py` and `verify-phase15.py` are deterministic structural verifiers; they do not replace runtime tests.
 
-The final Phase 14 full API regression passed 92 files with 524 tests passing and 5 skipped. The backup/restore drill restored 635 tables and 17,346 rows identically. These are controlled backend results, not live provider or production acceptance.
+The final Phase 14 full API regression passed 92 files with 524 tests passing and 5 skipped; its backup/restore drill restored 635 tables and 17,346 rows identically. The final Phase 15 clean-checkout reproduction at `e7c49e1b2a4e7f572f6edf39d176865c63d1cb9d` also passed 92 files with 524 tests passing and 5 skipped, and its quiescent backup/restore drill restored 635 tables and 1,906 rows identically. These are controlled backend results, not live provider or production acceptance.
 
 ## Non-claims that must survive handoff
 

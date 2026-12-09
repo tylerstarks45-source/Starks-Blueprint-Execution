@@ -200,10 +200,19 @@ async function handle(req: import("express").Request, res: Response, work: (user
   else res.json(serialize(result));
 }
 
-router.post("/operations/workflows", async (req, res): Promise<void> => {
-  const input = parseBody(workflowSchema, req.body, res);
+async function handleBody<T>(req: import("express").Request, res: Response, schema: z.ZodType<T>, work: (userId: number, input: T) => Promise<unknown>, created = false): Promise<void> {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const input = parseBody(schema, req.body, res);
   if (!input) return;
-  await handle(req, res, (userId) => createOperationsWorkflow(userId, input), true);
+  const result = await work(userId, input);
+  if (sendServiceError(res, result)) return;
+  if (created) sendCreated(res, result);
+  else res.json(serialize(result));
+}
+
+router.post("/operations/workflows", async (req, res): Promise<void> => {
+  await handleBody(req, res, workflowSchema, (userId, input) => createOperationsWorkflow(userId, input), true);
 });
 
 router.get("/operations/workflows/:workflowId", async (req, res): Promise<void> => {
@@ -211,48 +220,35 @@ router.get("/operations/workflows/:workflowId", async (req, res): Promise<void> 
 });
 
 router.post("/operations/customers", async (req, res): Promise<void> => {
-  const input = parseBody(customerSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsCustomer(userId, input), true);
+  await handleBody(req, res, customerSchema, (userId, input) => createOperationsCustomer(userId, input), true);
 });
 
 router.post("/operations/customers/:customerId/consent", async (req, res): Promise<void> => {
-  const input = parseBody(consentSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => updateOperationsConsent(userId, req.params.customerId, input));
+  await handleBody(req, res, consentSchema, (userId, input) => updateOperationsConsent(userId, req.params.customerId, input));
 });
 
 router.post("/operations/deals", async (req, res): Promise<void> => {
-  const input = parseBody(dealSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsDeal(userId, input), true);
+  await handleBody(req, res, dealSchema, (userId, input) => createOperationsDeal(userId, input), true);
 });
 
 router.post("/operations/deals/:dealId/advance", async (req, res): Promise<void> => {
-  const input = parseBody(z.object({ targetStage: z.enum(["lead", "qualified", "proposal", "negotiation", "won", "lost"]) }), req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => advanceOperationsDeal(userId, req.params.dealId, input));
+  await handleBody(req, res, z.object({ targetStage: z.enum(["lead", "qualified", "proposal", "negotiation", "won", "lost"]) }), (userId, input) => advanceOperationsDeal(userId, req.params.dealId, input));
 });
 
 router.post("/operations/contracts", async (req, res): Promise<void> => {
-  const input = parseBody(contractSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsContract(userId, input), true);
+  await handleBody(req, res, contractSchema, (userId, input) => createOperationsContract(userId, input), true);
 });
 
 router.post("/operations/contracts/:contractId/:action", async (req, res): Promise<void> => {
   const action = req.params.action;
-  if (!["send", "accept", "cancel"].includes(action)) {
-    res.status(404).json({ error: "Unknown contract action" });
-    return;
-  }
-  await handle(req, res, (userId) => transitionOperationsContract(userId, req.params.contractId, action as "send" | "accept" | "cancel"));
+  await handle(req, res, async (userId) => {
+    if (!["send", "accept", "cancel"].includes(action)) return { error: "Unknown contract action", status: 404 };
+    return transitionOperationsContract(userId, req.params.contractId, action as "send" | "accept" | "cancel");
+  });
 });
 
 router.post("/operations/invoices", async (req, res): Promise<void> => {
-  const input = parseBody(invoiceSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsInvoice(userId, input), true);
+  await handleBody(req, res, invoiceSchema, (userId, input) => createOperationsInvoice(userId, input), true);
 });
 
 router.post("/operations/invoices/:invoiceId/:action", async (req, res): Promise<void> => {
@@ -262,36 +258,26 @@ router.post("/operations/invoices/:invoiceId/:action", async (req, res): Promise
     return;
   }
   if (action === "record-payment") {
-    const input = parseBody(paymentSchema, req.body, res);
-    if (!input) return;
-    await handle(req, res, (userId) => transitionOperationsInvoice(userId, req.params.invoiceId, "record-payment", input));
+    await handleBody(req, res, paymentSchema, (userId, input) => transitionOperationsInvoice(userId, req.params.invoiceId, "record-payment", input));
     return;
   }
-  res.status(404).json({ error: "Unknown invoice action" });
+  await handle(req, res, () => Promise.resolve({ error: "Unknown invoice action", status: 404 }));
 });
 
 router.post("/operations/service-plans", async (req, res): Promise<void> => {
-  const input = parseBody(servicePlanSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsServicePlan(userId, input), true);
+  await handleBody(req, res, servicePlanSchema, (userId, input) => createOperationsServicePlan(userId, input), true);
 });
 
 router.post("/operations/service-runs/:runId/claim", async (req, res): Promise<void> => {
-  const input = parseBody(workerSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => claimOperationsServiceRun(userId, req.params.runId, input));
+  await handleBody(req, res, workerSchema, (userId, input) => claimOperationsServiceRun(userId, req.params.runId, input));
 });
 
 router.post("/operations/service-runs/:runId/complete", async (req, res): Promise<void> => {
-  const input = parseBody(completeRunSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => completeOperationsServiceRun(userId, req.params.runId, input));
+  await handleBody(req, res, completeRunSchema, (userId, input) => completeOperationsServiceRun(userId, req.params.runId, input));
 });
 
 router.post("/operations/tasks", async (req, res): Promise<void> => {
-  const input = parseBody(taskSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsTask(userId, input), true);
+  await handleBody(req, res, taskSchema, (userId, input) => createOperationsTask(userId, input), true);
 });
 
 router.post("/operations/tasks/:taskId/sync-approval", async (req, res): Promise<void> => {
@@ -305,44 +291,32 @@ router.post("/operations/tasks/:taskId/:action", async (req, res): Promise<void>
     return;
   }
   if (action === "claim" || action === "start-side-effect") {
-    const input = parseBody(workerSchema, req.body, res);
-    if (!input) return;
-    await handle(req, res, (userId) => action === "claim"
+    await handleBody(req, res, workerSchema, (userId, input) => action === "claim"
       ? claimOperationsTask(userId, req.params.taskId, input)
       : startOperationsTaskSideEffect(userId, req.params.taskId, input));
     return;
   }
   if (action === "complete") {
-    const input = parseBody(completeTaskSchema, req.body, res);
-    if (!input) return;
-    await handle(req, res, (userId) => completeOperationsTask(userId, req.params.taskId, input));
+    await handleBody(req, res, completeTaskSchema, (userId, input) => completeOperationsTask(userId, req.params.taskId, input));
     return;
   }
-  res.status(404).json({ error: "Unknown task action" });
+  await handle(req, res, () => Promise.resolve({ error: "Unknown task action", status: 404 }));
 });
 
 router.post("/operations/recover", async (req, res): Promise<void> => {
-  const input = parseBody(recoverSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => recoverExpiredOperationsWork(userId, input.businessId));
+  await handleBody(req, res, recoverSchema, (userId, input) => recoverExpiredOperationsWork(userId, input.businessId));
 });
 
 router.post("/operations/side-effects/:effectId/resolve", async (req, res): Promise<void> => {
-  const input = parseBody(resolveEffectSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => resolveOperationsSideEffect(userId, req.params.effectId, input));
+  await handleBody(req, res, resolveEffectSchema, (userId, input) => resolveOperationsSideEffect(userId, req.params.effectId, input));
 });
 
 router.post("/operations/support-tickets", async (req, res): Promise<void> => {
-  const input = parseBody(ticketSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => createOperationsSupportTicket(userId, input), true);
+  await handleBody(req, res, ticketSchema, (userId, input) => createOperationsSupportTicket(userId, input), true);
 });
 
 router.post("/operations/support-tickets/:ticketId/transition", async (req, res): Promise<void> => {
-  const input = parseBody(ticketTransitionSchema, req.body, res);
-  if (!input) return;
-  await handle(req, res, (userId) => transitionOperationsSupportTicket(userId, req.params.ticketId, input));
+  await handleBody(req, res, ticketTransitionSchema, (userId, input) => transitionOperationsSupportTicket(userId, req.params.ticketId, input));
 });
 
 export default router;

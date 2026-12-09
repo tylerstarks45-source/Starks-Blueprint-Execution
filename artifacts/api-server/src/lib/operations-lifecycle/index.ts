@@ -297,6 +297,9 @@ export async function createOperationsWorkflow(userId: number, input: {
           .where(and(eq(ashMissionsTable.id, input.missionId), eq(ashMissionsTable.userId, userId)));
         const mission = missions[0];
         if (!mission || mission.businessId !== input.businessId) fail(403, "Mission not found for this business");
+        const existingMissionWorkflows = await tx.select({ id: operationsWorkflows.id }).from(operationsWorkflows)
+          .where(eq(operationsWorkflows.missionDbId, mission.id));
+        if (existingMissionWorkflows[0]) fail(409, "Mission is already attached to an operations workflow");
         missionDbId = mission.id;
       } else {
         let incomePlanId: number | null = null;
@@ -307,6 +310,7 @@ export async function createOperationsWorkflow(userId: number, input: {
           if (!plan || plan.businessId !== input.businessId || plan.status !== "approved") {
             fail(403, "Approved income plan not found for this business");
           }
+          if (plan.missionId != null) fail(409, "Income plan is already attached to a mission");
           incomePlanId = plan.id;
         }
         const inserted = await tx.insert(ashMissionsTable).values({
@@ -1088,6 +1092,31 @@ async function lockTask(tx: any, userId: number, taskId: string) {
   if (!task) fail(404, "Operations task not found");
   await requireBusinessAccess(userId, task.businessId);
   return task;
+}
+
+export async function settleOperationsTaskApprovalDecision(userId: number, approvalDbId: number, approved: boolean) {
+  return capture(async () => db.transaction(async (tx) => {
+    const rows = await tx.select().from(operationsTasks)
+      .where(and(eq(operationsTasks.approvalDbId, approvalDbId), eq(operationsTasks.userId, userId)))
+      .for("update");
+    const task = rows[0];
+    if (!task) return { updated: false };
+    if (task.status !== "waiting_approval") return { updated: false, task };
+    const updated = await tx.update(operationsTasks).set({
+      status: approved ? "queued" : "cancelled",
+      completedAt: approved ? task.completedAt : new Date(),
+      updatedAt: new Date(),
+    }).where(eq(operationsTasks.id, task.id)).returning();
+    await recordEvent(tx, {
+      userId,
+      businessId: task.businessId,
+      workflowDbId: task.workflowDbId,
+      entityType: "task",
+      entityDbId: task.id,
+      eventType: approved ? "task_approval_approved" : "task_approval_rejected",
+    });
+    return { updated: true, task: updated[0] };
+  }));
 }
 
 export async function syncOperationsTaskApproval(userId: number, taskId: string) {

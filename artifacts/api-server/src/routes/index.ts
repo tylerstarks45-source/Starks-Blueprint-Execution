@@ -282,6 +282,8 @@ import acquisitionLifecycleRouter from "./acquisition-lifecycle";
 router.use(acquisitionLifecycleRouter);
 import operationsLifecycleRouter from "./operations-lifecycle";
 router.use(operationsLifecycleRouter);
+import learningLifecycleRouter from "./learning-lifecycle";
+router.use(learningLifecycleRouter);
 import urcmpRouter from "./unified-revenue-commerce";
 router.use("/commerce", urcmpRouter);
 import ueciosRouter from "./unified-external-capability";

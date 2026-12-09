@@ -511,8 +511,8 @@ export async function activateLearningPackageVersion(userId: number, versionId: 
     const pkg = packages[0];
     if (!pkg) fail(404, "Learning package not found");
     if (pkg.activeVersion === version.version && version.status === "active") return { duplicate: true, package: pkg, version };
-    const passing = await latestEvaluation(tx, version.id, "pass");
-    if (!passing) fail(409, "A learning package version cannot be activated before a passing measured evaluation");
+    const passing = await latestEvaluation(tx, version.id);
+    if (!passing || passing.verdict !== "pass") fail(409, "A learning package version cannot be activated while its latest measured evaluation is not passing");
     await tx.update(learningPackageVersions).set({ status: "deprecated", updatedAt: new Date() })
       .where(and(eq(learningPackageVersions.packageDbId, pkg.id), eq(learningPackageVersions.status, "active")));
     const updated = await tx.update(learningPackageVersions).set({ status: "active", updatedAt: new Date() })
@@ -535,8 +535,10 @@ export async function activateLearningPackageVersion(userId: number, versionId: 
 export async function rollbackLearningPackage(userId: number, packageId: string, input: {
   reason: string;
   targetVersion?: number;
+  idempotencyKey: string;
 }) {
   if (!input.reason.trim()) fail(400, "A rollback reason is required");
+  if (!input.idempotencyKey.trim()) fail(400, "A rollback idempotency key is required");
   return capture(async () => db.transaction(async (tx) => {
     const pkg = await getOwnedPackage(tx, userId, packageId);
     if (!pkg) fail(404, "Learning package not found");
@@ -547,8 +549,18 @@ export async function rollbackLearningPackage(userId: number, packageId: string,
       .for("update");
     const active = activeRows[0];
     if (!active) fail(409, "Active learning package version is missing");
-    const rollbackFingerprint = fingerprint({ activeVersion: active.version, targetVersion: input.targetVersion ?? null, reason: input.reason });
-    if (objectValue(pkg.metadata).lastRollbackFingerprint === rollbackFingerprint) return { duplicate: true, package: pkg, rolledBackVersion: active };
+    const rollbackFingerprint = fingerprint({ idempotencyKey: input.idempotencyKey, targetVersion: input.targetVersion ?? null, reason: input.reason });
+    const existingMetadata = objectValue(pkg.metadata);
+    const rollbackRequests = objectValue(existingMetadata.rollbackRequests);
+    const existingRollback = objectValue(rollbackRequests[input.idempotencyKey]);
+    if (Object.keys(existingRollback).length) {
+      if (existingRollback.requestFingerprint !== rollbackFingerprint) fail(409, "Learning rollback idempotency key was already used with different parameters");
+      const fromRows = await tx.select().from(learningPackageVersions)
+        .where(and(eq(learningPackageVersions.packageDbId, pkg.id), eq(learningPackageVersions.version, Number(existingRollback.fromVersion))));
+      const toRows = await tx.select().from(learningPackageVersions)
+        .where(and(eq(learningPackageVersions.packageDbId, pkg.id), eq(learningPackageVersions.version, Number(existingRollback.toVersion))));
+      return { duplicate: true, package: pkg, rolledBackVersion: fromRows[0] ?? null, restoredVersion: toRows[0] ?? null };
+    }
     const failing = await latestEvaluation(tx, active.id);
     if (!failing || failing.verdict !== "fail") fail(409, "Rollback requires measured failing evidence for the active package version");
 
@@ -558,14 +570,16 @@ export async function rollbackLearningPackage(userId: number, packageId: string,
         .where(and(eq(learningPackageVersions.packageDbId, pkg.id), eq(learningPackageVersions.version, input.targetVersion)));
       target = rows[0] ?? null;
       if (!target) fail(404, "Rollback target version not found");
-      if (!(await latestEvaluation(tx, target.id, "pass"))) fail(409, "Rollback target has no passing measured evaluation");
+      const targetLatest = await latestEvaluation(tx, target.id);
+      if (!targetLatest || targetLatest.verdict !== "pass") fail(409, "Rollback target latest measured evaluation is not passing");
     } else {
       const versions = await tx.select().from(learningPackageVersions)
         .where(eq(learningPackageVersions.packageDbId, pkg.id))
         .orderBy(desc(learningPackageVersions.version));
       for (const candidate of versions) {
         if (candidate.version === active.version) continue;
-        if (await latestEvaluation(tx, candidate.id, "pass")) {
+        const candidateLatest = await latestEvaluation(tx, candidate.id);
+        if (candidateLatest?.verdict === "pass") {
           target = candidate;
           break;
         }
@@ -576,7 +590,19 @@ export async function rollbackLearningPackage(userId: number, packageId: string,
 
     await tx.update(learningPackageVersions).set({ status: "rolled_back", updatedAt: new Date() }).where(eq(learningPackageVersions.id, active.id));
     await tx.update(learningPackageVersions).set({ status: "active", updatedAt: new Date() }).where(eq(learningPackageVersions.id, target.id));
-    const metadata = { ...objectValue(pkg.metadata), lastRollbackFingerprint: rollbackFingerprint };
+    const metadata = {
+      ...existingMetadata,
+      rollbackRequests: {
+        ...rollbackRequests,
+        [input.idempotencyKey]: {
+          requestFingerprint: rollbackFingerprint,
+          fromVersion: active.version,
+          toVersion: target.version,
+          failingEvaluationId: failing.evaluationId,
+          rolledBackAt: new Date().toISOString(),
+        },
+      },
+    };
     const packageUpdate = await tx.update(learningPackages).set({ activeVersion: target.version, metadata, updatedAt: new Date() })
       .where(eq(learningPackages.id, pkg.id)).returning();
     await recordEvent(tx, {
@@ -616,8 +642,8 @@ export async function createLearningDecision(userId: number, packageId: string, 
       .where(and(eq(learningPackageVersions.packageDbId, pkg.id), eq(learningPackageVersions.version, pkg.activeVersion)));
     const version = versionRows[0];
     if (!version || version.status !== "active") fail(409, "Learning package active version is not usable");
-    const passing = await latestEvaluation(tx, version.id, "pass");
-    if (!passing) fail(409, "Learning package active version has no passing measured evidence");
+    const passing = await latestEvaluation(tx, version.id);
+    if (!passing || passing.verdict !== "pass") fail(409, "Learning package active version does not have latest passing measured evidence");
     const steps = arrayValue(version.procedureSteps).map((step) => normalizedStep(step));
     const citations = [
       `learning_package:${pkg.packageId}`,

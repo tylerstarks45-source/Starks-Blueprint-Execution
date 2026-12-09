@@ -51,6 +51,7 @@ const evaluationSchema = z.object({
 const rollbackSchema = z.object({
   reason: z.string().trim().min(2).max(1000),
   targetVersion: z.number().int().positive().optional(),
+  idempotencyKey: z.string().trim().min(4).max(200),
 });
 
 const decisionSchema = z.object({

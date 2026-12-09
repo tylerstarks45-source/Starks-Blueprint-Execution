@@ -306,15 +306,35 @@ describe("Phase 11 learning lifecycle", () => {
     expect(strictEvaluation.status).toBe(201);
     expect(strictEvaluation.body.evaluation.verdict).toBe("fail");
     expect(strictEvaluation.body.evaluation.reuseMetrics.missingStepKeys).toContain("followup_review");
+    expect((await request(app).post(`/api/learning/packages/${pkg.packageId}/decide`).set(await as(ownerId)).send({
+      decisionType: "operations_task_execution",
+      subject: "Do not keep using failing v2 evidence",
+      context: {},
+      idempotencyKey: "decision-after-strict-failure",
+    })).status).toBe(409);
 
     const rollback = await request(app).post(`/api/learning/packages/${pkg.packageId}/rollback`).set(await as(ownerId)).send({
       reason: "The stricter post-launch evaluation shows the active package misses follow-up review.",
       targetVersion: 1,
+      idempotencyKey: "rollback-v2-to-v1",
     });
     expect(rollback.status).toBe(200);
     expect(rollback.body.package.activeVersion).toBe(1);
     expect(rollback.body.rolledBackVersion.version).toBe(2);
     expect(rollback.body.restoredVersion.version).toBe(1);
+    const duplicateRollback = await request(app).post(`/api/learning/packages/${pkg.packageId}/rollback`).set(await as(ownerId)).send({
+      reason: "The stricter post-launch evaluation shows the active package misses follow-up review.",
+      targetVersion: 1,
+      idempotencyKey: "rollback-v2-to-v1",
+    });
+    expect(duplicateRollback.status).toBe(200);
+    expect(duplicateRollback.body.duplicate).toBe(true);
+    expect(duplicateRollback.body.rolledBackVersion.version).toBe(2);
+    expect((await request(app).post(`/api/learning/packages/${pkg.packageId}/rollback`).set(await as(ownerId)).send({
+      reason: "A different rollback reason.",
+      targetVersion: 1,
+      idempotencyKey: "rollback-v2-to-v1",
+    })).status).toBe(409);
 
     const detail = await request(app).get(`/api/learning/packages/${pkg.packageId}`).set(await as(ownerId));
     expect(detail.status).toBe(200);

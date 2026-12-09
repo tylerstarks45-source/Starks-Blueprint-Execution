@@ -165,7 +165,10 @@ describe("Phase 8 commerce lifecycle", () => {
     const supplier = await request(app).post("/api/commerce/suppliers").set(as(ownerId)).send({
       businessId,
       name: "Typed sandbox supplier",
-      stockItems: [{ supplierSku: "SUP-KIT-LARGE", productId: physicalProduct.productId, variantId, quantity: 2, costCents: 700, currency: "EUR" }],
+      stockItems: [
+        { supplierSku: "SUP-KIT-LARGE", productId: physicalProduct.productId, variantId, quantity: 2, costCents: 700, currency: "EUR" },
+        { supplierSku: "SUP-KIT-LARGE-ALIAS", productId: physicalProduct.productId, variantId, quantity: 0, costCents: 700, currency: "EUR" },
+      ],
     });
     expect(supplier.status).toBe(201);
     expect(supplier.body.supplier.adapterType).toBe("typed_sandbox");
@@ -176,7 +179,10 @@ describe("Phase 8 commerce lifecycle", () => {
       customerId,
       idempotencyKey: "physical-checkout-a",
       currency: "EUR",
-      items: [{ productId: physicalProduct.productId, variantId, itemType: "physical", quantity: 2, lineId: "physical-line" }],
+      items: [
+        { productId: physicalProduct.productId, variantId, itemType: "physical", quantity: 1, lineId: "physical-line" },
+        { productId: physicalProduct.productId, variantId, itemType: "physical", quantity: 1, lineId: "physical-line-split" },
+      ],
       attribution: { streamId, channel: "storefront", campaign: "launch", source: "phase8-test" },
     });
     expect(physicalCheckout.status).toBe(201);
@@ -196,23 +202,33 @@ describe("Phase 8 commerce lifecycle", () => {
     const supplierSync = await request(app).post(`/api/commerce/suppliers/${supplier.body.supplier.supplierId}/sync`).set(as(ownerId)).send({
       operationKey: "supplier-sync-1",
       occurredAt: at(1),
-      updates: [{ supplierSku: "SUP-KIT-LARGE", delta: 3 }],
+      updates: [
+        { supplierSku: "SUP-KIT-LARGE", delta: 2 },
+        { supplierSku: "SUP-KIT-LARGE-ALIAS", delta: 1 },
+      ],
     });
     expect(supplierSync.status).toBe(200);
     expect(supplierSync.body.response).toMatchObject({ genuineStockUpdates: true, adapter: "typed_sandbox" });
-    expect(supplierSync.body.response.updates[0]).toMatchObject({ supplierQuantity: 5, inventoryOnHand: 5, inventoryReserved: 2 });
+    expect(supplierSync.body.response.updates[0]).toMatchObject({ supplierQuantity: 4, inventoryOnHand: 4, inventoryReserved: 2 });
+    expect(supplierSync.body.response.updates[1]).toMatchObject({ supplierQuantity: 1, inventoryOnHand: 5, inventoryReserved: 2 });
 
     const duplicateSync = await request(app).post(`/api/commerce/suppliers/${supplier.body.supplier.supplierId}/sync`).set(as(ownerId)).send({
       operationKey: "supplier-sync-1",
       occurredAt: at(1),
-      updates: [{ supplierSku: "SUP-KIT-LARGE", delta: 3 }],
+      updates: [
+        { supplierSku: "SUP-KIT-LARGE", delta: 2 },
+        { supplierSku: "SUP-KIT-LARGE-ALIAS", delta: 1 },
+      ],
     });
     expect(duplicateSync.status).toBe(200);
     expect(duplicateSync.body.duplicate).toBe(true);
     const mismatchedSupplierSync = await request(app).post(`/api/commerce/suppliers/${supplier.body.supplier.supplierId}/sync`).set(as(ownerId)).send({
       operationKey: "supplier-sync-1",
       occurredAt: at(1),
-      updates: [{ supplierSku: "SUP-KIT-LARGE", delta: 4 }],
+      updates: [
+        { supplierSku: "SUP-KIT-LARGE", delta: 3 },
+        { supplierSku: "SUP-KIT-LARGE-ALIAS", delta: 1 },
+      ],
     });
     expect(mismatchedSupplierSync.status).toBe(409);
     expect((await inventoryFor(businessId, physicalProduct.productId, variantId))?.onHand).toBe(5);
@@ -225,6 +241,16 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(staleSync.status).toBe(200);
     expect(staleSync.body.ignored).toBe(true);
     expect((await inventoryFor(businessId, physicalProduct.productId, variantId))?.onHand).toBe(5);
+
+    const duplicateSkuSync = await request(app).post(`/api/commerce/suppliers/${supplier.body.supplier.supplierId}/sync`).set(as(ownerId)).send({
+      operationKey: "supplier-sync-duplicate-sku",
+      occurredAt: at(2),
+      updates: [
+        { supplierSku: "SUP-KIT-LARGE", delta: 1 },
+        { supplierSku: "SUP-KIT-LARGE", delta: 1 },
+      ],
+    });
+    expect(duplicateSkuSync.status).toBe(400);
 
     const negativeSync = await request(app).post(`/api/commerce/suppliers/${supplier.body.supplier.supplierId}/sync`).set(as(ownerId)).send({
       operationKey: "supplier-sync-negative",
@@ -296,7 +322,7 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(staleDelivery.status).toBe(200);
     expect(staleDelivery.body.ignored).toBe(true);
     let physicalDetail = await request(app).get(`/api/commerce/orders/${physicalOrderId}`).set(as(ownerId));
-    expect(physicalDetail.body.fulfillments[0].status).toBe("uncertain");
+    expect(physicalDetail.body.fulfillments.find((row: { fulfillmentId: string }) => row.fulfillmentId === fulfillmentId).status).toBe("uncertain");
 
     const delivered = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
@@ -309,8 +335,20 @@ describe("Phase 8 commerce lifecycle", () => {
     });
     expect(delivered.status).toBe(200);
     physicalDetail = await request(app).get(`/api/commerce/orders/${physicalOrderId}`).set(as(ownerId));
-    expect(physicalDetail.body.fulfillments[0].status).toBe("delivered");
+    expect(physicalDetail.body.fulfillments.find((row: { fulfillmentId: string }) => row.fulfillmentId === fulfillmentId).status).toBe("delivered");
     expect(physicalDetail.body.order.status).toBe("paid");
+    expect(physicalDetail.body.order.fulfillmentStatus).toBe("pending");
+    const secondFulfillmentId = completePhysical.body.fulfillments[1].fulfillmentId as string;
+    const secondDelivered = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "fulfillment-delivered-2",
+      eventType: "fulfillment_update",
+      fulfillmentId: secondFulfillmentId,
+      fulfillmentStatus: "delivered",
+      occurredAt: at(6, 30),
+    });
+    expect(secondDelivered.status).toBe(200);
+    physicalDetail = await request(app).get(`/api/commerce/orders/${physicalOrderId}`).set(as(ownerId));
     expect(physicalDetail.body.order.fulfillmentStatus).toBe("fulfilled");
 
     const physicalReturn = await request(app).post("/api/commerce/returns").set(as(ownerId)).send({
@@ -354,8 +392,8 @@ describe("Phase 8 commerce lifecycle", () => {
       orderId: physicalOrderId,
       lineId: "physical-line",
       idempotencyKey: "physical-return-excessive",
-      quantity: 2,
-      amountCents: 3300,
+      quantity: 1,
+      amountCents: 1650,
       restock: true,
       occurredAt: at(7, 30),
     });
@@ -544,6 +582,7 @@ describe("Phase 8 commerce lifecycle", () => {
       occurredAt: at(20),
     });
     expect(subscriptionComplete.status).toBe(201);
+    const subscriptionOrderId = subscriptionComplete.body.order.orderId as string;
     const subscriptionContractId = subscriptionComplete.body.subscriptions[0].contractId as string;
     const subscriptionEntitlementId = subscriptionComplete.body.entitlements[0].entitlementId as string;
     expect(subscriptionComplete.body.order.fulfillmentStatus).toBe("fulfilled");
@@ -621,6 +660,19 @@ describe("Phase 8 commerce lifecycle", () => {
       occurredAt: at(23),
     });
     expect(usageCurrencyMismatch.status).toBe(409);
+    const usageBeforeActivation = await request(app).post("/api/commerce/usage-events").set(as(ownerId)).send({
+      businessId,
+      customerId,
+      subscriptionContractId,
+      entitlementId: subscriptionEntitlementId,
+      idempotencyKey: "usage-before-activation",
+      metric: "api_calls",
+      quantity: 1,
+      unitAmountCents: 25,
+      currency: "EUR",
+      occurredAt: at(9),
+    });
+    expect(usageBeforeActivation.status).toBe(409);
 
     const failedRenewal = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
@@ -646,6 +698,18 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(duplicateFailedRenewal.body.duplicate).toBe(true);
     expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_failed:renewal-failed-1")).toHaveLength(1);
 
+    const overlappingDisputeOpen = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "dispute-overlap-open",
+      eventType: "dispute_opened",
+      orderId: subscriptionOrderId,
+      amountCents: 1000,
+      currency: "EUR",
+      occurredAt: at(30, 30),
+    });
+    expect(overlappingDisputeOpen.status).toBe(200);
+    expect(overlappingDisputeOpen.body).toMatchObject({ access: "suspended", amountCents: 1000 });
+
     const renewalSuccess = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
       eventKey: "renewal-success-1",
@@ -657,11 +721,26 @@ describe("Phase 8 commerce lifecycle", () => {
       occurredAt: at(31),
     });
     expect(renewalSuccess.status).toBe(200);
-    expect(renewalSuccess.body).toMatchObject({ subscriptionStatus: "active", access: "active", amountCents: 1000 });
+    expect(renewalSuccess.body).toMatchObject({ subscriptionStatus: "active", access: "suspended", amountCents: 1000 });
     expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_sale:renewal-success-1")).toHaveLength(1);
     expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_fee:renewal-success-1")).toHaveLength(1);
     const renewalSettlement = await db.select().from(commerceSettlements).where(and(eq(commerceSettlements.businessId, businessId), eq(commerceSettlements.providerReference, "renewal-success-1")));
     expect(renewalSettlement[0]).toMatchObject({ grossCents: 1000, feeCents: 30, netCents: 970, currency: "EUR", status: "settled" });
+    access = await request(app).get(`/api/commerce/customers/${customerId}/access?businessId=${businessId}`).set(as(ownerId));
+    expect(access.body.entitlements.find((row: { entitlementId: string }) => row.entitlementId === subscriptionEntitlementId).status).toBe("suspended");
+    const overlappingDisputeClose = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "dispute-overlap-close",
+      eventType: "dispute_closed",
+      orderId: subscriptionOrderId,
+      outcome: "won",
+      amountCents: 1000,
+      currency: "EUR",
+      occurredAt: at(31, 15),
+    });
+    expect(overlappingDisputeClose.status).toBe(200);
+    access = await request(app).get(`/api/commerce/customers/${customerId}/access?businessId=${businessId}`).set(as(ownerId));
+    expect(access.body.entitlements.find((row: { entitlementId: string }) => row.entitlementId === subscriptionEntitlementId).status).toBe("active");
 
     const staleCancellation = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
@@ -711,6 +790,44 @@ describe("Phase 8 commerce lifecycle", () => {
       occurredAt: at(34),
     });
     expect(renewalAfterCancellation.status).toBe(409);
+    const staleRenewalBeforeCancellation = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "renewal-before-cancellation-late-arrival",
+      eventType: "renewal_succeeded",
+      subscriptionContractId,
+      amountCents: 1000,
+      feeCents: 30,
+      currency: "EUR",
+      occurredAt: at(31, 30),
+    });
+    expect(staleRenewalBeforeCancellation.status).toBe(200);
+    expect(staleRenewalBeforeCancellation.body.ignored).toBe(true);
+    access = await request(app).get(`/api/commerce/customers/${customerId}/access?businessId=${businessId}`).set(as(ownerId));
+    expect(access.body.subscriptions.find((row: { contractId: string }) => row.contractId === subscriptionContractId).status).toBe("cancelled");
+
+    const postCancellationDisputeOpen = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "post-cancellation-dispute-open",
+      eventType: "dispute_opened",
+      orderId: subscriptionOrderId,
+      amountCents: 1000,
+      currency: "EUR",
+      occurredAt: at(34, 30),
+    });
+    expect(postCancellationDisputeOpen.status).toBe(200);
+    const postCancellationDisputeClose = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "post-cancellation-dispute-close",
+      eventType: "dispute_closed",
+      orderId: subscriptionOrderId,
+      outcome: "won",
+      amountCents: 1000,
+      currency: "EUR",
+      occurredAt: at(34, 45),
+    });
+    expect(postCancellationDisputeClose.status).toBe(200);
+    access = await request(app).get(`/api/commerce/customers/${customerId}/access?businessId=${businessId}`).set(as(ownerId));
+    expect(access.body.entitlements.find((row: { entitlementId: string }) => row.entitlementId === subscriptionEntitlementId).status).toBe("cancelled");
 
     const disputeLossComplete = await request(app).post(`/api/commerce/checkout-sessions/${activatedCheckout.body.checkout.checkoutId}/complete`).set(as(ownerId)).send({
       paymentKey: "dispute-loss-payment-1",

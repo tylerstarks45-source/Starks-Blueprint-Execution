@@ -331,6 +331,7 @@ export async function createCommerceVariant(userId: number, input: {
     eq(commerceProducts.productId, input.productId),
   )).limit(1);
   if (!product) return { error: "Product not found", status: 404 };
+  if (centsFromMajorUnits(input.price) == null) return { error: "Variant price must be exact to whole cents", status: 400 };
   const [variant] = await db.insert(commerceVariants).values({
     variantId: publicId("var"),
     parentId: input.productId,
@@ -375,7 +376,10 @@ export async function createCommerceSupplier(userId: number, input: {
       }).returning();
       const inventoryRows = [];
       const stockRows = [];
+      const seenSupplierSkus = new Set<string>();
       for (const item of input.stockItems) {
+        if (seenSupplierSkus.has(item.supplierSku)) fail(400, `Duplicate supplier SKU: ${item.supplierSku}`);
+        seenSupplierSkus.add(item.supplierSku);
         const { product, variant } = await loadProductAndVariant(tx, userId, input.businessId, {
           productId: item.productId,
           variantId: item.variantId,
@@ -398,15 +402,30 @@ export async function createCommerceSupplier(userId: number, input: {
         stockRows.push(stock);
         const existingInventory = await loadInventoryForUpdate(tx, input.businessId, item.productId, item.variantId);
         if (existingInventory) {
+          const nextOnHand = existingInventory.onHand + item.quantity;
           const [updated] = await tx.update(commerceInventoryItems).set({
             supplierDbId: supplier.id,
             supplierSku: item.supplierSku,
+            onHand: nextOnHand,
             costCents: item.costCents,
             currency,
             version: existingInventory.version + 1,
             updatedAt: new Date(),
           }).where(eq(commerceInventoryItems.id, existingInventory.id)).returning();
           inventoryRows.push(updated);
+          await insertInventoryMovement(tx, {
+            userId,
+            businessId: input.businessId,
+            inventoryDbId: existingInventory.id,
+            movementKey: `supplier_initial:${supplier.supplierId}:${item.supplierSku}`,
+            movementType: "supplier_initial_stock",
+            quantity: item.quantity,
+            onHandBefore: existingInventory.onHand,
+            onHandAfter: nextOnHand,
+            reservedBefore: existingInventory.reserved,
+            reservedAfter: existingInventory.reserved,
+            metadata: { supplierSku: item.supplierSku, genuineStockUpdate: true },
+          });
         } else {
           const [inventory] = await tx.insert(commerceInventoryItems).values({
             userId,
@@ -485,7 +504,13 @@ export async function syncCommerceSupplier(userId: number, supplierId: string, i
         return { duplicate: false, ignored: true, operation, response };
       }
 
+      const seenSupplierSkus = new Set<string>();
+      for (const update of input.updates) {
+        if (seenSupplierSkus.has(update.supplierSku)) fail(400, `Duplicate supplier SKU in sync operation: ${update.supplierSku}`);
+        seenSupplierSkus.add(update.supplierSku);
+      }
       const prepared = [];
+      const pendingInventoryDeltas = new Map<number, number>();
       for (const update of input.updates) {
         const [stock] = await tx.select().from(commerceSupplierStockItems).where(and(
           eq(commerceSupplierStockItems.supplierDbId, supplier.id),
@@ -495,13 +520,16 @@ export async function syncCommerceSupplier(userId: number, supplierId: string, i
         const inventory = await loadInventoryForUpdate(tx, supplier.businessId, stock.productId, stock.variantKey || null);
         if (!inventory) fail(409, `Inventory item is not linked for supplier SKU ${update.supplierSku}`);
         const nextSupplierQuantity = stock.quantity + update.delta;
-        const nextOnHand = inventory.onHand + update.delta;
+        const pendingInventoryDelta = pendingInventoryDeltas.get(inventory.id) ?? 0;
+        const nextOnHand = inventory.onHand + pendingInventoryDelta + update.delta;
         if (nextSupplierQuantity < 0) fail(409, `Supplier stock conflict for ${update.supplierSku}`);
         if (nextOnHand < 0 || nextOnHand < inventory.reserved) fail(409, `Inventory conflict for ${update.supplierSku}`);
-        prepared.push({ update, stock, inventory, nextSupplierQuantity, nextOnHand });
+        pendingInventoryDeltas.set(inventory.id, pendingInventoryDelta + update.delta);
+        prepared.push({ update, stock, inventory, nextSupplierQuantity });
       }
 
       const updates = [];
+      const inventoryCursors = new Map<number, { inventory: (typeof prepared)[number]["inventory"]; onHand: number }>();
       for (const row of prepared) {
         const [updatedStock] = await tx.update(commerceSupplierStockItems).set({
           quantity: row.nextSupplierQuantity,
@@ -509,11 +537,11 @@ export async function syncCommerceSupplier(userId: number, supplierId: string, i
           metadata: { ...objectValue(row.stock.metadata), lastSyncAt: occurredAt.toISOString() },
           updatedAt: new Date(),
         }).where(eq(commerceSupplierStockItems.id, row.stock.id)).returning();
-        const [updatedInventory] = await tx.update(commerceInventoryItems).set({
-          onHand: row.nextOnHand,
-          version: row.inventory.version + 1,
-          updatedAt: new Date(),
-        }).where(eq(commerceInventoryItems.id, row.inventory.id)).returning();
+        const cursor = inventoryCursors.get(row.inventory.id) ?? { inventory: row.inventory, onHand: row.inventory.onHand };
+        const onHandBefore = cursor.onHand;
+        const onHandAfter = onHandBefore + row.update.delta;
+        cursor.onHand = onHandAfter;
+        inventoryCursors.set(row.inventory.id, cursor);
         await insertInventoryMovement(tx, {
           userId,
           businessId: supplier.businessId,
@@ -521,8 +549,8 @@ export async function syncCommerceSupplier(userId: number, supplierId: string, i
           movementKey: `supplier_sync:${input.operationKey}:${row.update.supplierSku}`,
           movementType: "supplier_sync",
           quantity: row.update.delta,
-          onHandBefore: row.inventory.onHand,
-          onHandAfter: row.nextOnHand,
+          onHandBefore,
+          onHandAfter,
           reservedBefore: row.inventory.reserved,
           reservedAfter: row.inventory.reserved,
           supplierOperationKey: input.operationKey,
@@ -533,9 +561,16 @@ export async function syncCommerceSupplier(userId: number, supplierId: string, i
           delta: row.update.delta,
           supplierQuantity: updatedStock.quantity,
           supplierVersion: updatedStock.version,
-          inventoryOnHand: updatedInventory.onHand,
-          inventoryReserved: updatedInventory.reserved,
+          inventoryOnHand: onHandAfter,
+          inventoryReserved: row.inventory.reserved,
         });
+      }
+      for (const cursor of inventoryCursors.values()) {
+        await tx.update(commerceInventoryItems).set({
+          onHand: cursor.onHand,
+          version: cursor.inventory.version + 1,
+          updatedAt: new Date(),
+        }).where(eq(commerceInventoryItems.id, cursor.inventory.id));
       }
       const response = { updates, genuineStockUpdates: true, adapter: "typed_sandbox", contract: "stock-sync/v1" };
       const [operation] = await tx.insert(commerceSupplierOperations).values({
@@ -606,9 +641,13 @@ export async function createCheckoutSession(userId: number, input: {
       const currency = normalizeCurrency(input.currency);
       const lines = [];
       const reservations = [];
+      const pendingReservations = new Map<string, number>();
+      const seenLineIds = new Set<string>();
       let totalCents = 0;
       for (const [index, rawLine] of input.items.entries()) {
         const line = { ...rawLine, lineId: rawLine.lineId ?? `line-${index + 1}` };
+        if (seenLineIds.has(line.lineId)) fail(400, `Duplicate checkout lineId: ${line.lineId}`);
+        seenLineIds.add(line.lineId);
         if (line.itemType === "subscription" && line.quantity !== 1) fail(400, "Subscription lines must have quantity 1");
         if (line.itemType === "license" && line.quantity !== 1) fail(400, "License lines must have quantity 1");
         const { product, variant } = await loadProductAndVariant(tx, userId, input.businessId, line);
@@ -627,22 +666,26 @@ export async function createCheckoutSession(userId: number, input: {
         if (line.itemType === "physical") {
           const inventory = await loadInventoryForUpdate(tx, input.businessId, line.productId, line.variantId);
           if (!inventory) fail(409, `Inventory is not tracked for product ${line.productId}`);
-          const available = inventory.onHand - inventory.reserved;
+          const inventoryKey = `${line.productId}\0${line.variantId ?? ""}`;
+          const pendingQuantity = pendingReservations.get(inventoryKey) ?? 0;
+          const available = inventory.onHand - inventory.reserved - pendingQuantity;
           if (available < line.quantity) {
             fail(409, `Inventory conflict for product ${line.productId}: requested ${line.quantity}, available ${Math.max(available, 0)}`);
           }
-          reservations.push({ line, inventory });
+          pendingReservations.set(inventoryKey, pendingQuantity + line.quantity);
+          reservations.push({ line, inventory, inventoryKey });
         }
       }
       if (!lines.length) fail(400, "At least one checkout item is required");
 
+      const appliedReservations = new Map<string, number>();
+      const finalReservations = new Map<string, { inventory: (typeof reservations)[number]["inventory"]; nextReserved: number }>();
       for (const reservation of reservations) {
-        const nextReserved = reservation.inventory.reserved + reservation.line.quantity;
-        await tx.update(commerceInventoryItems).set({
-          reserved: nextReserved,
-          version: reservation.inventory.version + 1,
-          updatedAt: new Date(),
-        }).where(eq(commerceInventoryItems.id, reservation.inventory.id));
+        const alreadyApplied = appliedReservations.get(reservation.inventoryKey) ?? 0;
+        const reservedBefore = reservation.inventory.reserved + alreadyApplied;
+        const nextReserved = reservedBefore + reservation.line.quantity;
+        appliedReservations.set(reservation.inventoryKey, alreadyApplied + reservation.line.quantity);
+        finalReservations.set(reservation.inventoryKey, { inventory: reservation.inventory, nextReserved });
         await insertInventoryMovement(tx, {
           userId,
           businessId: input.businessId,
@@ -652,10 +695,17 @@ export async function createCheckoutSession(userId: number, input: {
           quantity: reservation.line.quantity,
           onHandBefore: reservation.inventory.onHand,
           onHandAfter: reservation.inventory.onHand,
-          reservedBefore: reservation.inventory.reserved,
+          reservedBefore,
           reservedAfter: nextReserved,
           metadata: { checkoutIdempotencyKey: input.idempotencyKey, lineId: reservation.line.lineId },
         });
+      }
+      for (const reservation of finalReservations.values()) {
+        await tx.update(commerceInventoryItems).set({
+          reserved: reservation.nextReserved,
+          version: reservation.inventory.version + 1,
+          updatedAt: new Date(),
+        }).where(eq(commerceInventoryItems.id, reservation.inventory.id));
       }
 
       const [checkout] = await tx.insert(commerceCheckoutSessions).values({
@@ -717,20 +767,7 @@ async function findEvent(tx: any, businessId: number, eventKey: string) {
   return event ?? null;
 }
 
-async function updateEntitlementRows(tx: any, entitlements: Array<typeof commerceEntitlements.$inferSelect>, status: "active" | "suspended" | "cancelled" | "revoked", at: Date) {
-  const changedIds: number[] = [];
-  for (const entitlement of entitlements) {
-    // Suspension is reversible; cancellation/refund revocation is terminal and
-    // must not be silently reopened by a later dispute or renewal event.
-    if (status === "active" && ["cancelled", "revoked"].includes(entitlement.status)) continue;
-    const patch: Record<string, unknown> = { status, updatedAt: new Date() };
-    if (status === "active") patch.activatedAt = at;
-    if (status === "suspended") patch.suspendedAt = at;
-    if (status === "cancelled") patch.cancelledAt = at;
-    if (status === "revoked") patch.revokedAt = at;
-    await tx.update(commerceEntitlements).set(patch).where(eq(commerceEntitlements.id, entitlement.id));
-    changedIds.push(entitlement.id);
-  }
+async function updateEntitlementSideEffects(tx: any, changedIds: number[], status: "active" | "suspended" | "cancelled" | "revoked") {
   if (!changedIds.length) return;
   const licenseStatus = status === "active" ? "active" : status === "suspended" ? "suspended" : "revoked";
   await tx.update(commerceLicenses).set({ status: licenseStatus, updatedAt: new Date() }).where(inArray(commerceLicenses.entitlementDbId, changedIds));
@@ -746,9 +783,64 @@ async function updateEntitlementRows(tx: any, entitlements: Array<typeof commerc
   }
 }
 
+async function updateEntitlementRows(tx: any, entitlements: Array<typeof commerceEntitlements.$inferSelect>, status: "active" | "suspended" | "cancelled" | "revoked", at: Date) {
+  const changedIds: number[] = [];
+  for (const entitlement of entitlements) {
+    // Suspension is reversible; cancellation/refund revocation is terminal and
+    // must not be overwritten or reopened by later dispute or renewal events.
+    if (["cancelled", "revoked"].includes(entitlement.status)) continue;
+    const patch: Record<string, unknown> = { status, updatedAt: new Date() };
+    if (status === "active") patch.activatedAt = at;
+    if (status === "suspended") patch.suspendedAt = at;
+    if (status === "cancelled") patch.cancelledAt = at;
+    if (status === "revoked") patch.revokedAt = at;
+    await tx.update(commerceEntitlements).set(patch).where(eq(commerceEntitlements.id, entitlement.id));
+    changedIds.push(entitlement.id);
+  }
+  await updateEntitlementSideEffects(tx, changedIds, status);
+}
+
+async function setEntitlementHold(tx: any, entitlements: Array<typeof commerceEntitlements.$inferSelect>, holdKey: "dispute" | "subscription", held: boolean, at: Date) {
+  const changedActiveIds: number[] = [];
+  const changedSuspendedIds: number[] = [];
+  for (const entitlement of entitlements) {
+    if (["cancelled", "revoked"].includes(entitlement.status)) continue;
+    const metadata = { ...objectValue(entitlement.metadata) };
+    const holds = { ...objectValue(metadata.accessHolds) };
+    if (held) holds[holdKey] = true;
+    else delete holds[holdKey];
+    for (const [key, value] of Object.entries(holds)) if (value !== true) delete holds[key];
+    const nextStatus = Object.keys(holds).length ? "suspended" : "active";
+    metadata.accessHolds = holds;
+    const patch: Record<string, unknown> = { status: nextStatus, metadata, updatedAt: new Date() };
+    if (nextStatus === "active") patch.activatedAt = at;
+    else patch.suspendedAt = at;
+    await tx.update(commerceEntitlements).set(patch).where(eq(commerceEntitlements.id, entitlement.id));
+    if (entitlement.status !== nextStatus) {
+      if (nextStatus === "active") changedActiveIds.push(entitlement.id);
+      else changedSuspendedIds.push(entitlement.id);
+    }
+  }
+  await updateEntitlementSideEffects(tx, changedActiveIds, "active");
+  await updateEntitlementSideEffects(tx, changedSuspendedIds, "suspended");
+}
+
 async function updateOrderAccess(tx: any, orderDbId: number, status: "active" | "suspended" | "cancelled" | "revoked", at: Date) {
   const entitlements = await tx.select().from(commerceEntitlements).where(eq(commerceEntitlements.orderDbId, orderDbId));
   await updateEntitlementRows(tx, entitlements, status, at);
+}
+
+async function setOrderAccessHold(tx: any, orderDbId: number, holdKey: "dispute", held: boolean, at: Date) {
+  const entitlements = await tx.select().from(commerceEntitlements).where(eq(commerceEntitlements.orderDbId, orderDbId));
+  await setEntitlementHold(tx, entitlements, holdKey, held, at);
+}
+
+async function orderAccessSummary(tx: any, orderDbId: number) {
+  const rows = await tx.select({ status: commerceEntitlements.status }).from(commerceEntitlements).where(eq(commerceEntitlements.orderDbId, orderDbId));
+  if (rows.some((row: { status: string }) => row.status === "suspended")) return "suspended";
+  if (rows.length > 0 && rows.every((row: { status: string }) => row.status === "active")) return "active";
+  if (rows.length > 0 && rows.every((row: { status: string }) => ["cancelled", "revoked"].includes(row.status))) return "revoked";
+  return "inactive";
 }
 
 async function updateOrderItemAccess(tx: any, orderItemDbId: number, status: "active" | "suspended" | "cancelled" | "revoked", at: Date) {
@@ -759,6 +851,11 @@ async function updateOrderItemAccess(tx: any, orderItemDbId: number, status: "ac
 async function updateSubscriptionAccess(tx: any, subscriptionContractId: string, status: "active" | "suspended" | "cancelled" | "revoked", at: Date) {
   const entitlements = await tx.select().from(commerceEntitlements).where(eq(commerceEntitlements.subscriptionContractId, subscriptionContractId));
   await updateEntitlementRows(tx, entitlements, status, at);
+}
+
+async function setSubscriptionAccessHold(tx: any, subscriptionContractId: string, holdKey: "subscription", held: boolean, at: Date) {
+  const entitlements = await tx.select().from(commerceEntitlements).where(eq(commerceEntitlements.subscriptionContractId, subscriptionContractId));
+  await setEntitlementHold(tx, entitlements, holdKey, held, at);
 }
 
 async function refreshOrderDeliveryStatus(tx: any, orderDbId: number) {
@@ -779,7 +876,7 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
 }) {
   try {
     const occurredAt = occurredDate(input.occurredAt);
-    const completionFingerprint = requestFingerprint({ paymentKey: input.paymentKey, feeCents: input.feeCents ?? 0 });
+    const completionFingerprint = requestFingerprint({ paymentKey: input.paymentKey, feeCents: input.feeCents ?? 0, occurredAt: input.occurredAt ?? null });
     return await db.transaction(async (tx) => {
       const [checkout] = await tx.select().from(commerceCheckoutSessions).where(and(
         eq(commerceCheckoutSessions.userId, userId),
@@ -795,7 +892,7 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
         return { duplicate: true, order: existingOrder, checkout };
       }
       if (checkout.status !== "open") fail(409, `Checkout is ${checkout.status}`);
-      if (checkout.expiresAt && checkout.expiresAt.getTime() < occurredAt.getTime()) {
+      if (checkout.expiresAt && checkout.expiresAt.getTime() <= occurredAt.getTime()) {
         const releasedMovements = await releaseCheckoutReservations(tx, userId, checkout, `expired:${checkout.checkoutId}`);
         await tx.update(commerceCheckoutSessions).set({ status: "expired", updatedAt: new Date() }).where(eq(commerceCheckoutSessions.id, checkout.id));
         return { error: "Checkout has expired", status: 409, releasedMovements };
@@ -803,6 +900,11 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
 
       const feeCents = input.feeCents ?? 0;
       if (feeCents < 0 || feeCents > checkout.totalCents) fail(400, "feeCents must be between zero and the checkout total");
+      const paymentEventKey = `payment:${input.paymentKey}`;
+      const existingPaymentEvent = await findEvent(tx, checkout.businessId, paymentEventKey);
+      if (existingPaymentEvent && objectValue(existingPaymentEvent.payload).checkoutId !== checkout.checkoutId) {
+        fail(409, "Payment event is already used by a different checkout");
+      }
       const lines = (checkout.items as Array<Record<string, unknown>>).map((line) => line as Record<string, unknown> & CheckoutLineInput);
       const [order] = await tx.insert(commerceOrders).values({
         orderId: publicId("order"),
@@ -1016,7 +1118,7 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
       await insertEventRow(tx, {
         userId,
         businessId: checkout.businessId,
-        eventKey: `payment:${input.paymentKey}`,
+        eventKey: paymentEventKey,
         eventType: "payment_succeeded",
         status: "processed",
         orderDbId: order.id,
@@ -1176,12 +1278,13 @@ export async function ingestCommerceEvent(userId: number, input: {
         if (order.businessId !== input.businessId) fail(404, "Order not found");
         ignored = isStale(occurredAt, order.lastLifecycleEventAt);
         if (!ignored) {
+          if (order.status === "refunded") fail(409, "Order is already refunded");
           if (input.currency && normalizeCurrency(input.currency) !== order.currency) fail(409, "Event currency does not match the order currency");
           const amountCents = input.amountCents ?? order.totalCents;
           if (amountCents < 0 || amountCents > order.totalCents) fail(400, "amountCents must be between zero and the order total");
           if (input.eventType === "dispute_opened") {
             await tx.update(commerceOrders).set({ status: "disputed", paymentStatus: "disputed", lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
-            await updateOrderAccess(tx, order.id, "suspended", occurredAt);
+            await setOrderAccessHold(tx, order.id, "dispute", true, occurredAt);
             await insertLedgerEntry(tx, {
               userId,
               businessId: input.businessId,
@@ -1197,9 +1300,13 @@ export async function ingestCommerceEvent(userId: number, input: {
             resultDetails = { access: "suspended", amountCents };
           } else if (input.eventType === "dispute_closed") {
             const outcome = input.outcome ?? "lost";
+            const reversalRows = await tx.select({ amountCents: commerceLedgerEntries.amountCents }).from(commerceLedgerEntries)
+              .where(and(eq(commerceLedgerEntries.orderDbId, order.id), inArray(commerceLedgerEntries.entryType, ["refund", "chargeback"])));
+            const alreadyReversedCents = reversalRows.reduce((sum: number, row: { amountCents: number }) => sum + Math.max(0, -row.amountCents), 0);
             if (outcome === "won") {
-              await tx.update(commerceOrders).set({ status: "paid", paymentStatus: "paid", lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
-              await updateOrderAccess(tx, order.id, "active", occurredAt);
+              const postDisputeStatus = alreadyReversedCents > 0 ? "partially_refunded" : "paid";
+              await tx.update(commerceOrders).set({ status: postDisputeStatus, paymentStatus: postDisputeStatus, lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
+              await setOrderAccessHold(tx, order.id, "dispute", false, occurredAt);
               await insertLedgerEntry(tx, {
                 userId,
                 businessId: input.businessId,
@@ -1213,12 +1320,11 @@ export async function ingestCommerceEvent(userId: number, input: {
                 occurredAt,
               });
             } else {
-              const reversalRows = await tx.select({ amountCents: commerceLedgerEntries.amountCents }).from(commerceLedgerEntries)
-                .where(and(eq(commerceLedgerEntries.orderDbId, order.id), inArray(commerceLedgerEntries.entryType, ["refund", "chargeback"])));
-              const alreadyReversedCents = reversalRows.reduce((sum: number, row: { amountCents: number }) => sum + Math.max(0, -row.amountCents), 0);
               if (alreadyReversedCents + amountCents > order.totalCents) fail(409, "Dispute loss would exceed the remaining order total");
-              await tx.update(commerceOrders).set({ status: "refunded", paymentStatus: "dispute_lost", lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
-              await updateOrderAccess(tx, order.id, "revoked", occurredAt);
+              const totalReversedCents = alreadyReversedCents + amountCents;
+              const fullLoss = totalReversedCents >= order.totalCents;
+              await tx.update(commerceOrders).set({ status: fullLoss ? "refunded" : "partially_refunded", paymentStatus: "dispute_lost", lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
+              if (fullLoss || input.revokeAccess) await updateOrderAccess(tx, order.id, "revoked", occurredAt);
               await insertLedgerEntry(tx, {
                 userId,
                 businessId: input.businessId,
@@ -1232,7 +1338,7 @@ export async function ingestCommerceEvent(userId: number, input: {
                 occurredAt,
               });
             }
-            resultDetails = { outcome, amountCents, access: outcome === "won" ? "active" : "revoked" };
+            resultDetails = { outcome, amountCents, access: await orderAccessSummary(tx, order.id) };
           } else {
             const refundRows = await tx.select({ amountCents: commerceLedgerEntries.amountCents }).from(commerceLedgerEntries)
               .where(and(eq(commerceLedgerEntries.orderDbId, order.id), inArray(commerceLedgerEntries.entryType, ["refund", "chargeback"])));
@@ -1255,7 +1361,7 @@ export async function ingestCommerceEvent(userId: number, input: {
               if (!targetReturn) fail(404, "Return not found");
               await tx.update(commerceReturns).set({ refundedAt: occurredAt, status: "refunded", updatedAt: new Date() })
                 .where(eq(commerceReturns.id, targetReturn.id));
-            } else {
+            } else if (fullRefund) {
               await tx.update(commerceReturns).set({ refundedAt: occurredAt, status: "refunded", updatedAt: new Date() })
                 .where(and(eq(commerceReturns.orderDbId, order.id), eq(commerceReturns.businessId, input.businessId)));
             }
@@ -1283,12 +1389,12 @@ export async function ingestCommerceEvent(userId: number, input: {
         if (!input.subscriptionContractId) fail(400, "subscriptionContractId is required");
         subscription = await loadSubscriptionForUpdate(tx, userId, input.subscriptionContractId);
         if (subscription.businessId !== input.businessId) fail(404, "Subscription not found");
-        if (["cancelled", "expired"].includes(subscription.status) && ["renewal_succeeded", "renewal_failed"].includes(input.eventType)) {
-          fail(409, `Subscription is ${subscription.status}`);
-        }
         const renewalMetadata = objectValue(subscription.renewalMetadata);
         const lastEventAt = metadataDate(renewalMetadata, "lastLifecycleEventAt");
         ignored = isStale(occurredAt, lastEventAt);
+        if (!ignored && ["cancelled", "expired"].includes(subscription.status) && ["renewal_succeeded", "renewal_failed"].includes(input.eventType)) {
+          fail(409, `Subscription is ${subscription.status}`);
+        }
         if (!ignored) {
           const amountCents = input.amountCents ?? Number(renewalMetadata.amountCents ?? Math.round(Number(subscription.amount ?? 0) * 100));
           const feeCents = input.feeCents ?? 0;
@@ -1303,7 +1409,7 @@ export async function ingestCommerceEvent(userId: number, input: {
               renewalMetadata: { ...nextMetadata, amountCents },
               updatedAt: new Date(),
             }).where(eq(subscriptionContracts.id, subscription.id));
-            await updateSubscriptionAccess(tx, subscription.contractId, "active", occurredAt);
+            await setSubscriptionAccessHold(tx, subscription.contractId, "subscription", false, occurredAt);
             await insertLedgerEntry(tx, {
               userId,
               businessId: input.businessId,
@@ -1344,10 +1450,13 @@ export async function ingestCommerceEvent(userId: number, input: {
               settledAt: occurredAt,
               metadata: { renewal: true },
             }).onConflictDoNothing();
-            resultDetails = { subscriptionStatus: "active", amountCents, access: "active" };
+            const accessRows = await tx.select({ status: commerceEntitlements.status }).from(commerceEntitlements)
+              .where(eq(commerceEntitlements.subscriptionContractId, subscription.contractId));
+            const access = accessRows.some((row: { status: string }) => row.status === "suspended") ? "suspended" : accessRows.length > 0 && accessRows.every((row: { status: string }) => row.status === "active") ? "active" : "inactive";
+            resultDetails = { subscriptionStatus: "active", amountCents, access };
           } else if (input.eventType === "renewal_failed") {
             await tx.update(subscriptionContracts).set({ status: "past_due", renewalMetadata: nextMetadata, updatedAt: new Date() }).where(eq(subscriptionContracts.id, subscription.id));
-            await updateSubscriptionAccess(tx, subscription.contractId, "suspended", occurredAt);
+            await setSubscriptionAccessHold(tx, subscription.contractId, "subscription", true, occurredAt);
             await insertLedgerEntry(tx, {
               userId,
               businessId: input.businessId,
@@ -1471,6 +1580,7 @@ export async function recordCommerceUsage(userId: number, input: {
       }
       if (subscription?.currency && normalizeCurrency(subscription.currency) !== currency) fail(409, "Usage currency does not match the subscription currency");
       if (entitlement) {
+        if (entitlement.activatedAt && occurredAt.getTime() < entitlement.activatedAt.getTime()) fail(409, "Usage occurred before access activation");
         const endedAt = entitlement.revokedAt ?? entitlement.cancelledAt;
         if (endedAt && occurredAt.getTime() >= endedAt.getTime()) fail(409, "Usage occurred after access ended");
         if (entitlement.status === "suspended" && entitlement.suspendedAt && occurredAt.getTime() >= entitlement.suspendedAt.getTime()) {
@@ -1610,7 +1720,7 @@ export async function createCommerceReturn(userId: number, input: {
       quantity: input.quantity,
       amountCents: input.amountCents ?? null,
       restock: input.restock ?? false,
-      revokeAccess: input.revokeAccess ?? null,
+      revokeAccess: input.revokeAccess ?? (input.restock ? true : false),
       occurredAt: input.occurredAt ?? null,
     });
     return await db.transaction(async (tx) => {
@@ -1631,12 +1741,14 @@ export async function createCommerceReturn(userId: number, input: {
       )).limit(1).for("update");
       if (!item) fail(404, "Order item not found");
       if (input.quantity <= 0 || input.quantity > item.quantity) fail(400, "Return quantity exceeds the purchased quantity");
-      const priorReturns = await tx.select({ quantity: commerceReturns.quantity }).from(commerceReturns)
+      const priorReturns = await tx.select({ quantity: commerceReturns.quantity, amountCents: commerceReturns.amountCents }).from(commerceReturns)
         .where(eq(commerceReturns.orderItemDbId, item.id));
       const alreadyReturnedQuantity = priorReturns.reduce((sum: number, row: { quantity: number }) => sum + row.quantity, 0);
+      const alreadyReturnedAmountCents = priorReturns.reduce((sum: number, row: { amountCents: number }) => sum + row.amountCents, 0);
       if (alreadyReturnedQuantity + input.quantity > item.quantity) fail(409, "Return quantity would exceed the purchased quantity");
-      const amountCents = input.amountCents ?? Math.round((item.totalAmountCents / item.quantity) * input.quantity);
+      const amountCents = input.amountCents ?? item.unitAmountCents * input.quantity;
       if (amountCents < 0 || amountCents > item.totalAmountCents) fail(400, "Return amount exceeds the order item total");
+      if (alreadyReturnedAmountCents + amountCents > item.totalAmountCents) fail(409, "Return amounts would exceed the order item total");
       let status = "approved";
       let restockedAt: Date | null = null;
       if (input.restock) {

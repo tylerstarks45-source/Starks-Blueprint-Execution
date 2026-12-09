@@ -231,6 +231,18 @@ describe("Phase 10 operations lifecycle", () => {
     });
     expect(reconciledRunEffect.status).toBe(200);
     expect(reconciledRunEffect.body.effect.status).toBe("succeeded");
+    const duplicateReconciliation = await request(app).post(`/api/operations/side-effects/${runEffect!.effectId}/resolve`).set(await as(ownerId)).send({
+      resolution: "done",
+      note: "The customer confirmed the crashed worker delivered the service occurrence exactly once.",
+      providerReference: "service-delivery-receipt-1",
+    });
+    expect(duplicateReconciliation.status).toBe(200);
+    expect(duplicateReconciliation.body.duplicate).toBe(true);
+    expect((await request(app).post(`/api/operations/side-effects/${runEffect!.effectId}/resolve`).set(await as(ownerId)).send({
+      resolution: "done",
+      note: "A different reconciliation outcome.",
+      providerReference: "service-delivery-receipt-1",
+    })).status).toBe(409);
     const [reconciledRun] = await db.select().from(operationsServiceRuns).where(eq(operationsServiceRuns.runId, crashedRun.runId));
     expect(reconciledRun?.status).toBe("completed");
 

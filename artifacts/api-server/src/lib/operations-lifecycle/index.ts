@@ -1340,8 +1340,12 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
     const effect = rows[0];
     if (!effect) fail(404, "Operations side effect not found");
     await requireBusinessAccess(userId, effect.businessId);
-    if (effect.status !== "uncertain") fail(409, `Cannot resolve a ${effect.status} side effect`);
     if (!input.note.trim()) fail(400, "A reconciliation note is required");
+    const resolutionFingerprint = fingerprint({ resolution: input.resolution, note: input.note, providerReference: input.providerReference ?? null });
+    if (effect.status !== "uncertain") {
+      if (objectValue(effect.result).requestFingerprint === resolutionFingerprint) return { duplicate: true, effect };
+      fail(409, `Cannot resolve a ${effect.status} side effect`);
+    }
     let task: any = null;
     if (effect.taskDbId) {
       const tasks = await tx.select().from(operationsTasks).where(eq(operationsTasks.id, effect.taskDbId)).for("update");
@@ -1357,7 +1361,7 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
       const updated = await tx.update(operationsSideEffects).set({
         status: "succeeded",
         providerReference: input.providerReference ?? null,
-        result: { reconciliationNote: input.note.slice(0, 1000) },
+        result: { reconciliationNote: input.note.slice(0, 1000), requestFingerprint: resolutionFingerprint },
         finishedAt: new Date(),
       }).where(eq(operationsSideEffects.id, effect.id)).returning();
       if (task) {
@@ -1372,7 +1376,7 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
       const updated = await tx.update(operationsSideEffects).set({
         status: "planned",
         providerReference: input.providerReference ?? null,
-        result: { reconciliationNote: input.note.slice(0, 1000) },
+        result: { reconciliationNote: input.note.slice(0, 1000), requestFingerprint: resolutionFingerprint },
         startedAt: null,
       }).where(eq(operationsSideEffects.id, effect.id)).returning();
       if (task) {
@@ -1390,6 +1394,7 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
       status: "failed",
       providerReference: input.providerReference ?? null,
       error: input.note.slice(0, 1000),
+      result: { reconciliationNote: input.note.slice(0, 1000), requestFingerprint: resolutionFingerprint },
       finishedAt: new Date(),
     }).where(eq(operationsSideEffects.id, effect.id)).returning();
     if (task) {

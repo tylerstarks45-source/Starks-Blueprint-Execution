@@ -1,0 +1,1 @@
+ALTER TABLE "commerce_orders" ADD COLUMN "fulfillment_status" text DEFAULT 'pending' NOT NULL;

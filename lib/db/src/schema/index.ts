@@ -140,3 +140,5 @@ export * from "./custom_integrations";
 export * from "./ventures";
 export * from "./strategy_reviews";
 export * from "./software_factory";
+
+export * from "./commerce_lifecycle";

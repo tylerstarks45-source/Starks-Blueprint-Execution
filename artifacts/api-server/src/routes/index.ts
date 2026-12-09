@@ -276,6 +276,8 @@ import ucieRouter from "./unified-customer-intelligence";
 router.use("/customers", ucieRouter);
 import ubpeRouter from "./unified-business-process";
 router.use("/processes", ubpeRouter);
+import commerceLifecycleRouter from "./commerce-lifecycle";
+router.use(commerceLifecycleRouter);
 import urcmpRouter from "./unified-revenue-commerce";
 router.use("/commerce", urcmpRouter);
 import ueciosRouter from "./unified-external-capability";

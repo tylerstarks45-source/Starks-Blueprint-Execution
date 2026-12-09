@@ -176,6 +176,20 @@
       "when": 1796768261852,
       "tag": "0024_cheerful_lizard",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796772392143,
+      "tag": "0025_commerce_lifecycle",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796774682602,
+      "tag": "0026_foamy_norman_osborn",
+      "breakpoints": true
     }
   ]
 }

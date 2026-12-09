@@ -415,16 +415,54 @@
     "source_files": "Requirements ledger and phase integration points in MASTER-PLAN",
     "deliverables": "Business customer checkout, subscriptions, entitlements, licensing, digital delivery, usage events, product variants, inventory/supplier sync, orders, fulfillment, returns, settlement and attribution",
     "acceptance_criteria": "Purchase-to-delivery, activation, renewal, cancellation, dispute, refund and failed-renewal flows update access and ledger exactly once. Exercise duplicate/out-of-order events, currency/fees, inventory conflicts and fulfillment uncertainty. Typed supplier sandbox verifies genuine stock updates",
-    "implementation_status": "PENDING",
+    "implementation_status": "COMPLETE",
     "dependencies": [
       "Phase 7 accepted"
     ],
-    "tests": [],
-    "results": [],
-    "evidence": [],
+    "tests": [
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase8-commerce.test.ts",
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-spec run codegen",
+      "corepack pnpm audit --prod",
+      "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "fresh-database db:migrate through 0026",
+      "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "python docs/engineering/unified-program/verify.py",
+      "GitHub CI and Devin Review on validated revision"
+    ],
+    "results": [
+      "PASS - 86 files passed, 2 skipped; 501 tests passed, 5 skipped",
+      "PASS - focused purchase-to-delivery, subscription, inventory, supplier, dispute, refund, settlement and tenant-isolation regression",
+      "PASS - libraries, API server, web, mockup sandbox and scripts",
+      "PASS",
+      "PASS - including PWA generation, prerender, sitemap and robots generation",
+      "PASS - React client and zod generated; library typecheck passed",
+      "PASS - no known vulnerabilities",
+      "PASS - existing local database migrations applied",
+      "PASS - fresh database migrated and dropped",
+      "PASS - 27 migration records verified",
+      "PASS - no schema changes, nothing to migrate",
+      "PASS - 596 tables and 11,111 rows restored identically using the isolated PostgreSQL 16 client container",
+      "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors",
+      "PASS - 2/2 checks green; latest Devin Review reported no findings"
+    ],
+    "evidence": [
+      "phase8-validation.json",
+      "artifacts/api-server/src/__tests__/phase8-commerce.test.ts",
+      "artifacts/api-server/src/lib/commerce-lifecycle/index.ts",
+      "artifacts/api-server/src/routes/commerce-lifecycle.ts",
+      "lib/db/src/schema/commerce_lifecycle.ts",
+      "lib/db/drizzle/0025_commerce_lifecycle.sql",
+      "lib/db/drizzle/0026_foamy_norman_osborn.sql"
+    ],
     "known_defects": [],
     "external_blockers": [],
-    "final_status": "PENDING"
+    "final_status": "ACCEPTED - Phase 8 scoped commerce lifecycle backend only; live payment processor, carrier/supplier, frontend and production acceptance remain later gates"
   },
   {
     "phase": 9,

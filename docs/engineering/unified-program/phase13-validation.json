@@ -1,0 +1,79 @@
+{
+  "phase": 13,
+  "task_id": "DEVICES",
+  "validated_revision": "1873c18fbb1e19d13edee64ed2c6c3bbac413f9e",
+  "result": "PASS - scoped device lifecycle and shared-conversation backend only",
+  "acceptance_evidence": {
+    "sequence_replay_reconnect_revocation_and_interruption": "The focused device regression registers devices, creates a shared conversation, connects desktop and web sessions and proves per-conversation ordered events. The initial desktop session.start is sequence 1, user text is sequence 2, two concurrent page.change requests both succeed with unique sequences 3 and 4, and replay is ordered with no duplicate sequence. Disconnect and reconnect are exact-retry safe; reconnect increments reconnectCount and appends session.reconnect. Interruption events are independently retry-safe by idempotency key, exact retries replay without duplicate effects, mismatched reused keys return 409, and repeated interrupts with different keys are not incorrectly blocked. Revocation writes device.revoked into the ordered conversation, marks active sessions revoked, replays exact revocation without duplicate effects, rejects conflicting revocation reuse with 409 and rejects later connect/event use.",
+    "device_bound_scopes_permissions_and_authentication": "Device scopes are explicit and least-privilege by default. Unsupported owner.override scope creation is rejected. A readless mobile device cannot connect or read replay because connect requires conversation.read, conversation.write and ash.live. A capable mobile device without voice.input cannot submit user.audio or user.speech_start, cannot use desktop.control without that scope, can use mobile.control only when granted, and cannot connect with the wrong surface. Oversized event payloads, invalid pages, free-form control actions and invalid Unreal cue vocabulary are rejected. Routes authenticate active users before validation, cross-tenant access returns not-found/authorization failure, and the route-auth sweep passes.",
+    "server_owned_conversation_continuity_and_ash_live_events": "ASH Live session.start accepts deviceSessionId. A linked session validates the active user-owned device session, requires read/write/live scopes, restores server-owned messages rather than trusting replacement client history, fixes the registered surface, rejects attempts to change surface or bind a different device session, and rejects voice input/output when the device lacks those scopes. Durable user.text, assistant.text, interruption and clear events are written to the shared ordered log. A second realtime connection bound to the same device session receives the restored prior user/assistant history, proving conversation continuity across reconnects.",
+    "available_browser_and_device_protocol_validation": "The local available browser passed the flow in real Chrome using the browser-native WebSocket API, browser Origin enforcement, the ash-live.v1 subprotocol, a durable device session, session.ready/session.updated, a user turn and assistant completion; the resulting shared event log contained session.start, user.text and assistant.text. Desktop, mobile, web, live and unreal device surfaces pass authenticated backend protocol registration/connect/replay regression. No physical mobile device, signed native desktop/mobile release, or production local-control executor is claimed.",
+    "unreal_adapter_and_unavailable_external_artifacts": "The Unreal adapter requires an active unreal-surface device with unreal.animation, performs a reconnectable session handshake, returns the ash-live.v1 transport and fixed avatar state/emotion/gesture/voice vocabularies, replays exact handshakes idempotently and rejects conflicting reuse. Unreal cue events are constrained to the fixed vocabulary and free-form emotions are rejected. The adapter explicitly returns signedNativeReleaseAvailable false and realUnrealAssetsVerified false, and the protocol documentation records those external artifacts as unavailable rather than claiming them."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 91 files passed, 2 skipped; 522 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase13-devices.test.ts src/__tests__/ash-live.test.ts src/__tests__/route-auth-sweep.test.ts",
+      "result": "PASS - 3 files and 23/23 tests passed, including the real Chrome browser WebSocket durable-device flow"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed and checkout remained clean"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database through 0032"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/phase13_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0032, verified 33 migration records and 635 tables, then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 33 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate; checkout remained clean"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 635 tables and 16,892 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 59",
+      "result": "PASS - 2/2 checks green at the validated revision; no unresolved Devin Review findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses authenticated backend lifecycle APIs, local PostgreSQL and the locally available Chrome browser; it is not physical mobile-device, signed native desktop/mobile release, hardware-attestation or production-device verification.",
+    "Desktop and mobile control are backend protocol events with scope enforcement. Production local-control executors, desktop installers, mobile applications, platform-specific consent prompts and secure local credential storage remain later frontend/client integration work.",
+    "No signed native release or owner-verified real Unreal character asset exists yet; the adapter and documentation explicitly record those artifacts as unavailable rather than claiming them.",
+    "ASH Live durable conversation continuity is backend-validated. Page-by-page frontend/Replit integration, production deployment, live provider configuration and public launch remain later explicitly gated work.",
+    "Device sessions bind authenticated user accounts to registered surfaces and scopes; they do not prove physical hardware identity or replace operating-system-level client security."
+  ]
+}

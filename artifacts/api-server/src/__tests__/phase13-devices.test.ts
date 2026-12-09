@@ -240,30 +240,13 @@ describe("Phase 13 device lifecycle", () => {
     expect(limitedDevice.status).toBe(201);
     const conversation = await createConversation(ownerId, "conversation-permissions");
     const conversationId = conversation.body.conversation.conversationId;
-    const session = await connect(ownerId, {
+    expect((await connect(ownerId, {
       deviceId: limitedDevice.body.device.deviceId,
       conversationId,
       speak: false,
       idempotencyKey: "connect-limited-mobile",
-    });
-    expect(session.status).toBe(201);
-
+    })).status).toBe(403);
     expect((await request(app).get(`/api/devices/conversations/${conversationId}/events?deviceId=${limitedDevice.body.device.deviceId}`).set(await as(ownerId))).status).toBe(403);
-    expect((await appendEvent(ownerId, session.body.session.sessionId, {
-      eventType: "user.audio",
-      payload: { mimeType: "audio/webm" },
-      idempotencyKey: "voice-denied",
-    })).status).toBe(403);
-    expect((await appendEvent(ownerId, session.body.session.sessionId, {
-      eventType: "desktop.control",
-      payload: { action: "open-terminal" },
-      idempotencyKey: "desktop-control-denied",
-    })).status).toBe(403);
-    expect((await appendEvent(ownerId, session.body.session.sessionId, {
-      eventType: "mobile.control",
-      payload: { action: "sync-notifications" },
-      idempotencyKey: "mobile-control-denied",
-    })).status).toBe(403);
 
     const capableMobile = await registerDevice(ownerId, {
       name: "Capable mobile",
@@ -278,6 +261,16 @@ describe("Phase 13 device lifecycle", () => {
       idempotencyKey: "connect-capable-mobile",
     });
     expect(mobileSession.status).toBe(201);
+    expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
+      eventType: "user.audio",
+      payload: { mimeType: "audio/webm" },
+      idempotencyKey: "voice-denied",
+    })).status).toBe(403);
+    expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
+      eventType: "desktop.control",
+      payload: { action: "open-terminal" },
+      idempotencyKey: "desktop-control-denied",
+    })).status).toBe(403);
     expect((await appendEvent(ownerId, mobileSession.body.session.sessionId, {
       eventType: "mobile.control",
       payload: { action: "sync-notifications" },

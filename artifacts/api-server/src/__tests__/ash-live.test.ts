@@ -257,6 +257,40 @@ describe("ASH Live sessions", () => {
     }
   });
 
+  it("does not let a linked device escalate its surface or voice-output permission across session.start messages", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Scope-limited live device",
+      surface: "web",
+      scopes: ["conversation.read", "conversation.write", "ash.live"],
+      idempotencyKey: `limited-live-device-${Date.now()}-${Math.random()}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Scope-limited live conversation",
+      idempotencyKey: `limited-live-conversation-${Date.now()}-${Math.random()}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `limited-live-connect-${Date.now()}-${Math.random()}`,
+    });
+    expect(session.status).toBe(201);
+    const c = await signedIn();
+    try {
+      c.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      const updated = await c.next((m) => m.type === "session.updated");
+      expect(updated.settings).toMatchObject({ surface: "web", speak: false });
+      c.send({ type: "session.start", surface: "desktop", speak: true });
+      const denied = await c.next((m) => m.type === "error" && m.code === "device_scope_missing");
+      expect(denied.message).toContain("voice output");
+      expect(c.got.filter((m) => m.type === "session.updated")).toHaveLength(1);
+    } finally {
+      c.ws.close();
+    }
+  });
+
   it("stops accepting turns after the authorization token is revoked", async () => {
     const c = await signedIn();
     try {

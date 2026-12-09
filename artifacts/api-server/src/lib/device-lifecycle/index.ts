@@ -83,7 +83,7 @@ export const DEVICE_SCOPES = [
   "mobile.control",
   "unreal.animation",
 ] as const;
-const DEFAULT_DEVICE_SCOPES = DEVICE_SCOPES.filter((scope) => !["desktop.control", "mobile.control", "unreal.animation"].includes(scope));
+const DEFAULT_DEVICE_SCOPES = ["conversation.read", "conversation.write", "ash.live"];
 const CONTROL_EVENTS = new Set(["desktop.control", "mobile.control"]);
 const WRITE_EVENTS = new Set([
   "user.text", "user.audio", "user.speech_start", "user.interrupt", "page.change", "device.control", "desktop.control", "mobile.control", "unreal.cue", "session.clear",
@@ -148,7 +148,9 @@ function normalizeEventPayload(eventType: string, payload: unknown): Record<stri
     return { ...row, mimeType };
   }
   if (eventType === "page.change") {
-    return { ...row, page: normalizePage(row.page) };
+    const page = normalizePage(row.page);
+    if (!page) fail(400, "page.change requires an application-relative page");
+    return { ...row, page };
   }
   if (CONTROL_EVENTS.has(eventType)) {
     const action = typeof row.action === "string" ? row.action.trim() : "";
@@ -414,6 +416,7 @@ async function connectDeviceSessionTx(tx: any, userId: number, input: {
   const device = deviceRows[0];
   assertActiveDevice(device);
   requireScope(device, "conversation.write");
+  requireScope(device, "conversation.read");
   requireScope(device, "ash.live");
   const conversationRows = await tx.select().from(deviceConversations).where(and(eq(deviceConversations.conversationId, input.conversationId), eq(deviceConversations.userId, userId))).for("update");
   const conversation = conversationRows[0];
@@ -422,7 +425,7 @@ async function connectDeviceSessionTx(tx: any, userId: number, input: {
   const surface = input.surface ? normalizeSurface(input.surface) : device.surface;
   if (surface !== device.surface) fail(400, "Session surface must match the registered device surface");
   const page = normalizePage(input.page);
-  const speak = input.speak ?? true;
+  const speak = input.speak ?? false;
   const voice = normalizeVoice(input.voice);
   if (speak) requireScope(device, "voice.output");
   const metadata = objectValue(input.metadata);
@@ -728,7 +731,7 @@ export async function validateLiveDeviceSession(userId: number, sessionId: strin
   if (!session || session.status !== "active") return null;
   const deviceRows = await db.select().from(deviceIdentities).where(eq(deviceIdentities.id, session.deviceDbId));
   const device = deviceRows[0];
-  if (!device || device.status !== "active" || !scopesOf(device).includes("ash.live") || !scopesOf(device).includes("conversation.write")) return null;
+  if (!device || device.status !== "active" || !scopesOf(device).includes("ash.live") || !scopesOf(device).includes("conversation.write") || !scopesOf(device).includes("conversation.read")) return null;
   if (session.speak && !scopesOf(device).includes("voice.output")) return null;
   const conversationRows = await db.select().from(deviceConversations).where(eq(deviceConversations.id, session.conversationDbId));
   const conversation = conversationRows[0];

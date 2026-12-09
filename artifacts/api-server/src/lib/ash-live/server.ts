@@ -55,6 +55,8 @@ class LiveSession {
   timers: NodeJS.Timeout[] = [];
   alive = true;
   deviceSessionId: string | null = null;
+  deviceSurface: Settings["surface"] | null = null;
+  deviceScopes: string[] = [];
 
   constructor(private ws: WebSocket, private readonly userId: number, private readonly token: string) {
     ws.on("message", (raw, isBinary) => {
@@ -108,13 +110,9 @@ class LiveSession {
             this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
             return;
           }
-          const effectiveSpeak = msg.speak ?? linked.session.speak;
-          const deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
-          if (effectiveSpeak && !deviceScopes.includes("voice.output")) {
-            this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
-            return;
-          }
           this.deviceSessionId = msg.deviceSessionId;
+          this.deviceSurface = linked.session.surface;
+          this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedHistory = linked.messages;
           linkedSettings = {
             surface: linked.session.surface,
@@ -127,10 +125,15 @@ class LiveSession {
           this.history = linkedHistory ?? msg.history ?? [];
           this.historyInitialized = true;
         }
+        const nextSpeak = msg.speak ?? linkedSettings?.speak ?? this.settings.speak;
+        if (this.deviceSessionId && nextSpeak && !this.deviceScopes.includes("voice.output")) {
+          this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
+          return;
+        }
         this.settings = {
-          surface: linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
+          surface: this.deviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
           page: msg.page ?? linkedSettings?.page ?? this.settings.page,
-          speak: msg.speak ?? linkedSettings?.speak ?? this.settings.speak,
+          speak: nextSpeak,
           voice: msg.voice ?? linkedSettings?.voice ?? this.settings.voice,
         };
         this.send("session.updated", { settings: this.settings, deviceSessionId: this.deviceSessionId ?? undefined });

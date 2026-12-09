@@ -1,0 +1,79 @@
+{
+  "phase": 12,
+  "task_id": "ECONOMY",
+  "validated_revision": "09ef6d6410912ebd513d3745c33c51ce9bf068b5",
+  "result": "PASS - scoped economy lifecycle backend only",
+  "acceptance_evidence": {
+    "reconciled_receipts_fees_liabilities_and_cash_by_currency": "The focused regression records exact integer-cent receipt, fee, acquisition-spend, AI, infrastructure, sustainability and liability entries in USD. Invalid negative receipts, positive refunds and category/sign violations are rejected. After settlement and reversal activity, reconciliation verifies receiptCents 10000, feeCents 500, liabilityCents 1200, cashCents 6600, liabilitiesOutstandingCents 1200 and a passing wallet summary whose expected cash, reserved cash and liabilities match the ledger exactly. Measurement events are currency-scoped, and EUR evidence does not contaminate USD metrics.",
+    "concurrent_reservations_insufficient_funds_reversal_and_replay": "Two concurrent 4000-cent reservations against the same wallet are serialized by row locking and produce one created reservation plus one conflict rather than overspending available cash. An over-limit reservation is rejected. Exact settle, release and reversal retries replay the original outcome without duplicating financial effects, including the originally created ledger entry for settle/reverse retries; reused action keys with different parameters return 409. Reversal restores cash through a signed reversal entry and the reservation lifecycle records held, settled, released and reversed states.",
+    "risk_limited_allocation_compared_with_actual_test_evidence": "Growth evaluation rejects caller-fabricated profitability claims when no attributed economy evidence exists. After ledger and measurement events are attributed to the experiment, evaluation derives recorded revenue, spend, fees, liabilities, sustainability, AI, infrastructure, operating, simulated-allocation and reversal totals plus clicks, conversions, acquisitions and retention. The regression measures actual profitCents 7300 and evidenceBackedAllocationCents 2190, caps allocation at riskMaxCents 2000, marks evidenceSource recorded_economy_evidence, rejects allocation after evidence changes until re-evaluation, and replays exact allocation with the original reservation and allocation evidence while conflicting keys return 409.",
+    "simulated_operations_cannot_dispatch_live_transfers": "Treasury and growth allocation operations are simulation-only. Passing dispatchLive true is rejected with 422, successful simulated reservations and allocations return simulationOnly true and liveTransferDispatched false, and no provider transfer, custody or live-payment integration is invoked by this phase.",
+    "profitability_cac_conversion_retention_portfolio_and_cost_intelligence": "Attributed test evidence produces CAC 400 cents per acquired customer, conversionRatePercent 10, retentionRatePercent 60, profitMarginPercent 73, portfolio ranking/comparison evidence, cost-per-conversion and sustainability metrics. Additional comparison evidence exercises refund accounting, net revenue/cash/profit reconciliation and cost warnings when measured costs exceed attributed net revenue. Cross-tenant economy access returns not-found/authorization failures in focused regression and the route-auth sweep."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 90 files passed, 2 skipped; 515 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase12-economy.test.ts src/__tests__/route-auth-sweep.test.ts",
+      "result": "PASS - focused economy reconciliation, concurrent reservations, insufficient funds, reversal/replay, growth evidence, simulated allocation, refund/cost intelligence and tenant-isolation regression plus route-auth sweep; 8/8 tests passed"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed and checkout remained clean"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/phase12_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0030, verified 31 migration records and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 31 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 631 tables and 16,179 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 58",
+      "result": "PASS - 2/2 checks green at the validated code revision; no unresolved Devin Review findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses authenticated backend lifecycle APIs, deterministic test evidence and local PostgreSQL; it is not live external profitability, payment-provider or custody verification.",
+    "Treasury wallets, reservations and growth allocations are simulation-only and intentionally do not dispatch live transfers or custody real funds.",
+    "Attributed revenue and cost evidence in this phase is test-recorded economy evidence; it does not prove real-world profitability or guarantee financial outcomes.",
+    "Live provider synchronization, production scheduling, frontend/Replit integration, public launch and owner financial authorization remain later explicitly gated work.",
+    "This phase implements backend lifecycle APIs and regression coverage only; device/desktop/mobile control and broader cross-channel continuity remain later phases."
+  ]
+}

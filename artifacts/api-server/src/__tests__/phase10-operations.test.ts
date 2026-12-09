@@ -192,6 +192,9 @@ describe("Phase 10 operations lifecycle", () => {
     expect(planResponse.status).toBe(201);
     const run = planResponse.body.firstRun;
     expect((await request(app).post(`/api/operations/service-runs/${run.runId}/claim`).set(await as(ownerId)).send({ workerId: "worker-a", leaseSeconds: 60 })).status).toBe(200);
+    const duplicateClaim = await request(app).post(`/api/operations/service-runs/${run.runId}/claim`).set(await as(ownerId)).send({ workerId: "worker-a", leaseSeconds: 60 });
+    expect(duplicateClaim.status).toBe(200);
+    expect(duplicateClaim.body.duplicate).toBe(true);
     const completedRun = await request(app).post(`/api/operations/service-runs/${run.runId}/complete`).set(await as(ownerId)).send({
       workerId: "worker-a",
       deliverableSummary: "Delivered the first weekly operations report",
@@ -199,6 +202,17 @@ describe("Phase 10 operations lifecycle", () => {
     expect(completedRun.status).toBe(200);
     expect(completedRun.body.nextRun).toBeTruthy();
     expect(completedRun.body.sideEffect.status).toBe("succeeded");
+    const duplicateCompletion = await request(app).post(`/api/operations/service-runs/${run.runId}/complete`).set(await as(ownerId)).send({
+      workerId: "worker-a",
+      deliverableSummary: "Delivered the first weekly operations report",
+    });
+    expect(duplicateCompletion.status).toBe(200);
+    expect(duplicateCompletion.body.duplicate).toBe(true);
+    expect(duplicateCompletion.body.nextRun?.runId).toBe(completedRun.body.nextRun.runId);
+    expect((await request(app).post(`/api/operations/service-runs/${run.runId}/complete`).set(await as(ownerId)).send({
+      workerId: "worker-a",
+      deliverableSummary: "A different completion result",
+    })).status).toBe(409);
 
     const crashedRun = completedRun.body.nextRun;
     await db.update(operationsServiceRuns).set({ occurrenceAt: new Date(Date.now() - 1000) }).where(eq(operationsServiceRuns.runId, crashedRun.runId));
@@ -421,6 +435,10 @@ describe("Phase 10 operations lifecycle", () => {
     const normalComplete = await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/complete`).set(await as(ownerId)).send({ workerId: "worker-normal" });
     expect(normalComplete.status).toBe(200);
     expect(normalComplete.body.sideEffect.status).toBe("succeeded");
+    const duplicateNormalCompletion = await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/complete`).set(await as(ownerId)).send({ workerId: "worker-normal" });
+    expect(duplicateNormalCompletion.status).toBe(200);
+    expect(duplicateNormalCompletion.body.duplicate).toBe(true);
+    expect((await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/complete`).set(await as(ownerId)).send({ workerId: "worker-normal", result: { different: true } })).status).toBe(409);
 
     const taskResponse = await request(app).post("/api/operations/tasks").set(await as(ownerId)).send({
       businessId: business.id,

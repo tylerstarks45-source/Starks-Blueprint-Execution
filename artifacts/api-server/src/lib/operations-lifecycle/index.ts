@@ -385,8 +385,10 @@ export async function createOperationsCustomer(userId: number, input: {
         .for("key share");
       const existing = existingRows[0];
       if (existing) {
-        const same = existing.name === input.name && (existing.workflowDbId ?? null) === workflowDbId;
-        if (!same) fail(409, "Customer email already exists for this business");
+        const same = existing.name === input.name
+          && (existing.workflowDbId ?? null) === workflowDbId
+          && fingerprint(existing.metadata ?? {}) === fingerprint(input.metadata ?? {});
+        if (!same) fail(409, "Customer email already exists for this business with different parameters");
         return { duplicate: true, customer: existing };
       }
       const inserted = await tx.insert(operationsCustomers).values({
@@ -583,9 +585,11 @@ export async function createOperationsContract(userId: number, input: {
     }
     const workflowDbId = input.workflowId ? (await lockWorkflow(tx, userId, input.workflowId)).id : (deal?.workflowDbId ?? customer.workflowDbId);
     await workflowForBusiness(tx, userId, input.businessId, workflowDbId);
+    if (deal?.workflowDbId != null && workflowDbId != null && deal.workflowDbId !== workflowDbId) fail(409, "Contract workflow does not match the deal workflow");
+    if (customer.workflowDbId != null && workflowDbId != null && customer.workflowDbId !== workflowDbId) fail(409, "Contract workflow does not match the customer workflow");
     const currency = normalizeCurrency(input.currency ?? "USD");
     positiveCents(input.totalCents, "totalCents");
-    const expectedFingerprint = fingerprint({ customerId: customer.customerId, dealId: deal?.dealId ?? null, title: input.title, totalCents: input.totalCents, currency, terms: input.terms ?? {} });
+    const expectedFingerprint = fingerprint({ customerId: customer.customerId, dealId: deal?.dealId ?? null, workflowDbId, title: input.title, totalCents: input.totalCents, currency, terms: input.terms ?? {} });
     const existingRows = await tx.select().from(operationsContracts)
       .where(and(eq(operationsContracts.businessId, input.businessId), eq(operationsContracts.idempotencyKey, input.idempotencyKey)));
     if (existingRows[0]) {
@@ -763,6 +767,7 @@ export async function transitionOperationsInvoice(userId: number, invoiceId: str
     if (input.amountCents !== invoice.amountCents) fail(409, "Recorded payment must exactly equal the invoice amount");
     if (normalizeCurrency(input.currency ?? invoice.currency) !== invoice.currency) fail(409, "Payment currency must match the invoice currency");
     const occurredAt = input.occurredAt ? validDate(input.occurredAt, "occurredAt") : new Date();
+    if (occurredAt.getTime() > Date.now()) fail(400, "Payment cannot be recorded in the future");
     if (invoice.status === "paid") {
       if (invoice.paymentReference !== input.paymentReference.trim()) fail(409, "Invoice is already paid with a different payment reference");
       if (input.occurredAt && invoice.paidAt?.getTime() !== occurredAt.getTime()) fail(409, "Invoice payment was already recorded at a different time");
@@ -793,7 +798,11 @@ function nextOccurrence(cadence: string, at: Date): Date | null {
   const next = new Date(at.getTime());
   if (cadence === "one_time") return null;
   if (cadence === "weekly") next.setUTCDate(next.getUTCDate() + 7);
-  else if (cadence === "monthly") next.setUTCMonth(next.getUTCMonth() + 1);
+  else if (cadence === "monthly") {
+    const day = next.getUTCDate();
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    if (next.getUTCDate() !== day) next.setUTCDate(0);
+  }
   else fail(400, "cadence must be one_time, weekly or monthly");
   return next;
 }
@@ -851,7 +860,7 @@ export async function createOperationsServicePlan(userId: number, input: {
     const role = input.employeeRole ?? "operations";
     const employee = await employeeForRole(tx, userId, input.businessId, role);
     const startAt = validDate(input.startAt, "startAt");
-    const expectedFingerprint = fingerprint({ contractId: contract.contractId, deliverable: input.deliverable, cadence: input.cadence, employeeRole: role, startAt });
+    const expectedFingerprint = fingerprint({ contractId: contract.contractId, deliverable: input.deliverable, cadence: input.cadence, employeeRole: role, startAt, metadata: input.metadata ?? {} });
     const existingRows = await tx.select().from(operationsServicePlans)
       .where(and(eq(operationsServicePlans.businessId, input.businessId), eq(operationsServicePlans.idempotencyKey, input.idempotencyKey)));
     if (existingRows[0]) {
@@ -911,6 +920,9 @@ function requireLiveLease(row: any, workerId: string, label: string) {
 export async function claimOperationsServiceRun(userId: number, runId: string, input: { workerId: string; leaseSeconds?: number }) {
   return capture(async () => db.transaction(async (tx) => {
     const run = await lockRun(tx, userId, runId);
+    if (run.status === "running" && run.leaseWorker === input.workerId && run.leaseUntil && run.leaseUntil.getTime() > Date.now()) {
+      return { duplicate: true, run, sideEffect: await runSideEffect(tx, run.id) };
+    }
     if (run.status !== "scheduled") fail(409, `Cannot claim a ${run.status} service run`);
     if (run.occurrenceAt > new Date()) fail(409, "Service run is not due yet");
     const plans = await tx.select().from(operationsServicePlans).where(eq(operationsServicePlans.id, run.planDbId));
@@ -937,6 +949,15 @@ export async function claimOperationsServiceRun(userId: number, runId: string, i
 export async function completeOperationsServiceRun(userId: number, runId: string, input: { workerId: string; deliverableSummary: string; result?: Record<string, unknown> }) {
   return capture(async () => db.transaction(async (tx) => {
     const run = await lockRun(tx, userId, runId);
+    const completionFingerprint = fingerprint({ workerId: input.workerId, deliverableSummary: input.deliverableSummary, result: input.result ?? {} });
+    if (run.status === "completed") {
+      if (objectValue(run.result).requestFingerprint !== completionFingerprint) fail(409, "Service run was already completed with different parameters");
+      const siblingRuns = await tx.select().from(operationsServiceRuns).where(eq(operationsServiceRuns.planDbId, run.planDbId));
+      const nextRun = siblingRuns
+        .filter((row: any) => row.id !== run.id && row.occurrenceAt.getTime() > run.occurrenceAt.getTime())
+        .sort((a: any, b: any) => a.occurrenceAt.getTime() - b.occurrenceAt.getTime())[0] ?? null;
+      return { duplicate: true, run, nextRun, sideEffect: await runSideEffect(tx, run.id) };
+    }
     if (run.status !== "running") fail(409, "Service run is not claimed by this worker");
     requireLiveLease(run, input.workerId, "Service run");
     const plans = await tx.select().from(operationsServicePlans).where(eq(operationsServicePlans.id, run.planDbId)).for("update");
@@ -954,7 +975,7 @@ export async function completeOperationsServiceRun(userId: number, runId: string
     const updated = await tx.update(operationsServiceRuns).set({
       status: "completed",
       deliverableSummary: input.deliverableSummary,
-      result: input.result ?? {},
+      result: { ...(input.result ?? {}), requestFingerprint: completionFingerprint },
       leaseWorker: null,
       leaseUntil: null,
       completedAt: new Date(),
@@ -1121,6 +1142,9 @@ export async function transitionOperationsTask(userId: number, taskId: string, a
 export async function claimOperationsTask(userId: number, taskId: string, input: { workerId: string; leaseSeconds?: number }) {
   return capture(async () => db.transaction(async (tx) => {
     const task = await lockTask(tx, userId, taskId);
+    if (task.status === "running" && task.leaseWorker === input.workerId && task.leaseUntil && task.leaseUntil.getTime() > Date.now()) {
+      return { duplicate: true, task };
+    }
     if (task.status !== "queued") fail(409, `Cannot claim a ${task.status} task`);
     await employeeActiveForRunOrTask(tx, userId, task.businessId, task.role);
     const leaseSeconds = Math.min(Math.max(input.leaseSeconds ?? 300, 1), 3600);
@@ -1158,6 +1182,11 @@ export async function startOperationsTaskSideEffect(userId: number, taskId: stri
 export async function completeOperationsTask(userId: number, taskId: string, input: { workerId: string; result?: Record<string, unknown> }) {
   return capture(async () => db.transaction(async (tx) => {
     const task = await lockTask(tx, userId, taskId);
+    const completionFingerprint = fingerprint({ workerId: input.workerId, result: input.result ?? {} });
+    if (task.status === "completed") {
+      if (objectValue(task.result).requestFingerprint !== completionFingerprint) fail(409, "Task was already completed with different parameters");
+      return { duplicate: true, task, sideEffect: await taskSideEffect(tx, task.id) };
+    }
     if (task.status !== "running") fail(409, "Task is not claimed by this worker");
     requireLiveLease(task, input.workerId, "Task");
     let effect = await taskSideEffect(tx, task.id);
@@ -1176,7 +1205,7 @@ export async function completeOperationsTask(userId: number, taskId: string, inp
     }
     const updated = await tx.update(operationsTasks).set({
       status: "completed",
-      result: input.result ?? {},
+      result: { ...(input.result ?? {}), requestFingerprint: completionFingerprint },
       leaseWorker: null,
       leaseUntil: null,
       completedAt: new Date(),
@@ -1368,6 +1397,10 @@ export async function createOperationsSupportTicket(userId: number, input: {
     if (input.serviceRunId) {
       const run = await lockRun(tx, userId, input.serviceRunId);
       if (run.businessId !== input.businessId) fail(403, "Service run does not belong to this business");
+      const plans = await tx.select().from(operationsServicePlans).where(eq(operationsServicePlans.id, run.planDbId));
+      const contracts = plans[0] ? await tx.select().from(operationsContracts).where(eq(operationsContracts.id, plans[0].contractDbId)) : [];
+      if (!contracts[0] || contracts[0].customerDbId !== customer.id) fail(403, "Service run does not belong to this customer");
+      if (run.workflowDbId != null && workflowDbId != null && run.workflowDbId !== workflowDbId) fail(409, "Support ticket workflow does not match the service run workflow");
       runDbId = run.id;
     }
     const expectedFingerprint = fingerprint({ customerId: customer.customerId, serviceRunId: input.serviceRunId ?? null, subject: input.subject, description: input.description, priority: input.priority ?? "normal" });

@@ -67,6 +67,13 @@ async function readJson(response) {
   const text = await response.text();
   try { return JSON.parse(text); } catch { return { raw: text }; }
 }
+
+function stopChild(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  const exited = new Promise((resolve) => child.once("exit", resolve));
+  child.kill();
+  return exited;
+}
 `;
 
 function websiteFiles(input: FactoryTemplateInput): FactorySourceFile[] {
@@ -161,7 +168,7 @@ test("website source renders through the local server", async () => {
     const missing = await fetch("http://127.0.0.1:" + port + "/../package.json");
     assert.equal(missing.status, 404);
   } finally {
-    child.kill();
+    await stopChild(child);
   }
 });
 ` },
@@ -295,9 +302,7 @@ test("authenticated database app signs up, authorizes notes and persists data", 
     const { token } = await readJson(login);
     const created = await fetch(first.base + "/notes", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ body: "persist me" }) });
     assert.equal(created.status, 201);
-    const firstExit = new Promise((resolve) => first.child.once("exit", resolve));
-    first.child.kill();
-    await firstExit;
+    await stopChild(first.child);
     const second = await start(dbPath);
     try {
       const loginAgain = await fetch(second.base + "/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, password: "correct-horse-password" }) });
@@ -306,9 +311,9 @@ test("authenticated database app signs up, authorizes notes and persists data", 
       const body = await readJson(listed);
       assert.equal(body.notes.length, 1);
       assert.equal(body.notes[0].body, "persist me");
-    } finally { second.child.kill(); }
+    } finally { await stopChild(second.child); }
   } finally {
-    first?.child.kill();
+    if (first) await stopChild(first.child);
     await rm(dir, { recursive: true, force: true });
   }
 });
@@ -411,7 +416,7 @@ test("paid API requires entitlement, activates idempotently and meters usage", a
     assert.equal(allowed.status, 200);
     assert.equal((await readJson(allowed)).usageCount, 1);
   } finally {
-    child.kill();
+    await stopChild(child);
     await rm(dir, { recursive: true, force: true });
   }
 });

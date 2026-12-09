@@ -218,6 +218,13 @@
       "when": 1796785678835,
       "tag": "0030_moaning_king_bedlam",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796786814150,
+      "tag": "0031_striped_lake",
+      "breakpoints": true
     }
   ]
 }

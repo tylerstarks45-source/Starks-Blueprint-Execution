@@ -4,6 +4,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
 import { WebSocket } from "ws";
+import request from "supertest";
 
 const { turn, speak, hear } = vi.hoisted(() => ({ turn: vi.fn(), speak: vi.fn(), hear: vi.fn() }));
 vi.mock("../lib/ash-agent", async (orig) => ({ ...(await orig<typeof import("../lib/ash-agent")>()), runAshTurn: (o: unknown) => turn(o) }));
@@ -197,6 +198,64 @@ describe("ASH Live sessions", () => {
     expect(progress).toMatchObject({ missionId, status: "waiting_owner", stepsDone: 1, stepsTotal: 1, waitingFor: "Connect Shopify" });
     c.ws.close();
   }, 20_000);
+
+  it("binds ASH Live to a durable device session, records ordered events and restores shared continuity after reconnect", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Live browser device",
+      surface: "web",
+      idempotencyKey: `live-device-${Date.now()}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Durable live conversation",
+      idempotencyKey: `live-conversation-${Date.now()}`,
+    });
+    expect(conversation.status).toBe(201);
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      page: "/dashboard",
+      speak: false,
+      idempotencyKey: `live-connect-${Date.now()}`,
+    });
+    expect(session.status).toBe(201);
+
+    const first = await signedIn();
+    first.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+    const updated = await first.next((m) => m.type === "session.updated");
+    expect(updated.deviceSessionId).toBe(session.body.session.sessionId);
+    turn.mockResolvedValueOnce(reply("The durable answer is blue."));
+    first.send({ type: "user.text", text: "remember the durable answer", turnId: "durable-live-1" });
+    await first.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-1");
+    first.ws.close();
+
+    const events = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
+    expect(events.status).toBe(200);
+    const types = events.body.events.map((event: any) => event.eventType);
+    expect(types).toContain("session.start");
+    expect(types).toContain("user.text");
+    expect(types).toContain("assistant.text");
+    const sequences = events.body.events.map((event: any) => event.sequence);
+    expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
+    expect(new Set(sequences).size).toBe(sequences.length);
+
+    const second = await signedIn();
+    try {
+      second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      await second.next((m) => m.type === "session.updated");
+      turn.mockResolvedValueOnce(reply("It was blue."));
+      second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
+      await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");
+      const lastCall = turn.mock.calls.at(-1)![0] as { history: Array<{ role: string; content: string }> };
+      expect(lastCall.history).toEqual(expect.arrayContaining([
+        { role: "user", content: "remember the durable answer" },
+        { role: "assistant", content: "The durable answer is blue." },
+      ]));
+    } finally {
+      second.ws.close();
+    }
+  });
 
   it("stops accepting turns after the authorization token is revoked", async () => {
     const c = await signedIn();

@@ -143,3 +143,4 @@ export * from "./software_factory";
 
 export * from "./commerce_lifecycle";
 export * from "./acquisition_lifecycle";
+export * from "./operations_lifecycle";

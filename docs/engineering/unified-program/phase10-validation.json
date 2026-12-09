@@ -1,0 +1,80 @@
+{
+  "phase": 10,
+  "task_id": "OPERATE",
+  "validated_revision": "195b401ac5ee914f8be7fb28fcf2de898f58ed78",
+  "result": "PASS - scoped operations lifecycle backend only",
+  "acceptance_evidence": {
+    "objective_to_delivery_workflow_and_strategy_review": "The integration regression creates an approved income plan and business-scoped operations workflow with a durable mission and reusable default venture team, then completes the supported customer lifecycle: granular consent, pipeline advancement, contract send/acceptance, exact invoice settlement, recurring service-plan creation, first service occurrence delivery, support-ticket resolution, workflow completion and mission completion. A subsequent strategy review is created and applied, reopening the mission with the review's evidence-based follow-up step.",
+    "workflow_composition_and_reusable_venture_lifecycle": "Operations workflows compose reusable workflow steps for consented customer, accepted contract, settled invoice, delivered service and resolved support. Workflow creation can bind an approved income plan exactly once, creates/reuses the venture mission and default strategy/research/marketing/operations/finance team, synchronizes workflow progress from actual lifecycle state, and prevents mismatched mission, income-plan, customer, deal, contract or service-run linkage.",
+    "crm_consent_contract_invoice_and_support_controls": "Customers are tenant/business scoped with exact duplicate protection. Consent grants and withdrawals are versioned append-only events; contracts, invoices, service delivery, support and operations updates each require the relevant granular permission. Contracts cannot exceed workflow/customer/deal consistency rules, invoices cannot exceed accepted contract totals, settlement requires exact currency and amount, future payments are rejected, and exact payment replay returns the original result while mismatched replay conflicts. Support tickets validate customer and service-run ownership before resolution.",
+    "recurring_service_delivery_and_recovery": "Recurring service plans create occurrence-based service runs with worker leases and journaled side effects. Completing an occurrence creates exactly one next occurrence using the cadence, including month-end-safe monthly scheduling. Exact claim/completion/reconciliation retries return the original result; mismatched retries conflict. Expired leases cannot complete work, crash recovery prevents blind retries after a started delivery side effect, and owner reconciliation marks the outcome done, retryable or failed before the run can continue or terminate.",
+    "durable_employees_pause_approval_logout_and_isolation": "The regression verifies two simultaneous businesses with isolated employee tasks. Role/business pause blocks task claims, owner-approved tasks cannot run before approval, approval automatically queues the task while rejection cancels it, task pause blocks execution until resume, and direct service-level worker execution continues after the owner's login token is revoked. Cross-tenant workflow access and cross-business customer/deal linkage return not-found responses.",
+    "side_effect_exactly_once_semantics": "Tasks and recurring service occurrences journal side effects before externally uncertain work. Started effects become uncertain during crash recovery rather than being silently retried, owner resolution requires a reconciliation note, exact owner-resolution retries are idempotent, mismatched resolutions conflict, retry resolution returns work to a schedulable state, done resolution completes it, and failed resolution terminalizes the associated task or run."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 88 files passed, 2 skipped; 509 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase10-operations.test.ts src/__tests__/route-auth-sweep.test.ts",
+      "result": "PASS - focused objective-to-delivery, strategy review, consent, exact settlement, recurring delivery, recovery, simultaneous business, durable worker, logout, approval and tenant-isolation regression plus route-auth sweep"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/phase10_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0028 and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 29 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 617 tables and 14,716 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 56",
+      "result": "PASS - 2/2 checks green at the validated code revision; latest Devin Review reported no findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses authenticated backend lifecycle APIs, deterministic local workers and local PostgreSQL; it is not live CRM, billing, payment, messaging, calendar, email or external service-provider verification.",
+    "Recurring service delivery validates durable scheduling and exactly-once recovery semantics but does not integrate a production calendar/scheduler daemon or external customer communication channel.",
+    "Invoice settlement validates exact backend accounting state only; live payment-processor custody, webhooks, taxes, refunds and reconciliation remain commerce/economy/provider gates.",
+    "Owner reconciliation is intentionally manual for externally uncertain side effects; the system records evidence and provider references but cannot prove external completion without a real provider integration.",
+    "This phase implements backend lifecycle APIs and regression coverage only; frontend/Replit integration, production deployment, live provider configuration and public launch remain later explicitly gated phases."
+  ]
+}

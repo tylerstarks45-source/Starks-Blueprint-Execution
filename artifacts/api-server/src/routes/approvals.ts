@@ -6,6 +6,7 @@ import { getActiveCallerPayload } from "../lib/auth";
 import { executeApprovedAction, revertApprovedAction, isExecutableApproval } from "../lib/approval-executor";
 import { logger } from "../lib/logger";
 import { onApprovalResolved } from "../lib/ash-missions";
+import { settleOperationsTaskApprovalDecision } from "../lib/operations-lifecycle";
 import {
   ListApprovalsQueryParams,
   ListApprovalsResponse,
@@ -120,6 +121,8 @@ router.post("/approvals/:id/approve", async (req, res): Promise<void> => {
 
     await onApprovalResolved(existing, true, executedAt ? "done" : undefined)
       .catch((err) => logger.warn({ err, approvalId: existing.id }, "Failed to update mission after approval"));
+    if (row) await settleOperationsTaskApprovalDecision(caller.id, row.id, true)
+      .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update operations task after approval"));
 
     res.json(ApprovePendingApprovalResponse.parse(serialize(row)));
   });
@@ -164,6 +167,8 @@ router.post("/approvals/:id/reject", async (req, res): Promise<void> => {
   if (row) {
     await onApprovalResolved(row, false)
       .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update mission after rejection"));
+    await settleOperationsTaskApprovalDecision(caller.id, row.id, false)
+      .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update operations task after rejection"));
   }
 
   res.json(RejectPendingApprovalResponse.parse(serialize(row)));

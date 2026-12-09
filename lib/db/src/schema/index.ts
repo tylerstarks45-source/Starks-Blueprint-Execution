@@ -146,3 +146,4 @@ export * from "./acquisition_lifecycle";
 export * from "./operations_lifecycle";
 
 export * from "./learning_lifecycle";
+export * from "./economy_lifecycle";

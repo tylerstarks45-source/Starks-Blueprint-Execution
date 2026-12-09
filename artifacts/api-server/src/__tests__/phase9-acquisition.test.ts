@@ -148,6 +148,28 @@ describe("Phase 9 acquisition lifecycle", () => {
     expect(creative.status).toBe(201);
     const creativeId = creative.body.creative.creativeId as string;
 
+    const duplicateCreative = await request(app).post("/api/acquisition/creatives").set(as(ownerId)).send({
+      businessId,
+      campaignId,
+      mediaJobId,
+      variantKey: "control",
+      name: "Control creative",
+      content: "Build and scale your online business with ASH.",
+      assetUrl,
+    });
+    expect(duplicateCreative.status).toBe(200);
+    expect(duplicateCreative.body.duplicate).toBe(true);
+    const mismatchedCreative = await request(app).post("/api/acquisition/creatives").set(as(ownerId)).send({
+      businessId,
+      campaignId,
+      mediaJobId,
+      variantKey: "control",
+      name: "Control creative",
+      content: "Different content",
+      assetUrl,
+    });
+    expect(mismatchedCreative.status).toBe(409);
+
     const prepare = await request(app).post(`/api/acquisition/campaigns/${campaignId}/prepare`).set(as(ownerId)).send({});
     expect(prepare.status).toBe(200);
     expect(prepare.body).toMatchObject({ ready: true, creativeCount: 1 });
@@ -404,15 +426,38 @@ describe("Phase 9 acquisition lifecycle", () => {
       content: "Paid creative",
     });
     expect(paidCreative.status).toBe(201);
+    const paidCampaignId = paid.body.campaign.campaignId as string;
+    await request(app).post(`/api/acquisition/campaigns/${paidCampaignId}/prepare`).set(as(ownerId)).send({}).expect(200);
+    const revocableAuthorization = await request(app).post(`/api/acquisition/campaigns/${paidCampaignId}/budget-authorizations`).set(as(ownerId)).send({
+      idempotencyKey: "paid-revocable-auth",
+      maxAmountCents: 100,
+      scope: "test",
+    });
+    expect(revocableAuthorization.status).toBe(201);
+    const revoke = await request(app).post(`/api/acquisition/budget-authorizations/${revocableAuthorization.body.authorization.authorizationId}/revoke`).set(as(ownerId)).send({});
+    expect(revoke.status).toBe(200);
+    expect(revoke.body.authorization.status).toBe("revoked");
+    const revokedExecution = await request(app).post(`/api/acquisition/campaigns/${paidCampaignId}/execute-test`).set(as(ownerId)).send({ executionKey: "paid-revoked-exec", plannedSpendCents: 1 });
+    expect(revokedExecution.status).toBe(409);
+
     const paidPost = await request(app).post("/api/acquisition/posts").set(as(ownerId)).send({
       businessId,
-      campaignId: paid.body.campaign.campaignId,
+      campaignId: paidCampaignId,
       creativeId: paidCreative.body.creative.creativeId,
       idempotencyKey: "paid-post-invalid",
       platform: "twitter",
       scheduledAt: at(13),
     });
     expect(paidPost.status).toBe(409);
+
+    const revenueWithoutConversion = await request(app).post("/api/acquisition/results/import").set(as(ownerId)).send({
+      businessId,
+      campaignId,
+      importKey: "organic-revenue-invalid",
+      occurredAt: at(14),
+      revenueCents: 1,
+    });
+    expect(revenueWithoutConversion.status).toBe(400);
   }, 120_000);
 
   it("uses measured A/B results to create an owner-authorized promotion action and reconciles execution", async () => {

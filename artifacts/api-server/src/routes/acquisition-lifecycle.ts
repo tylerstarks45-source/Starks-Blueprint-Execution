@@ -16,6 +16,7 @@ import {
   prepareAcquisitionCampaign,
   publishAcquisitionPost,
   reconcileAcquisitionAction,
+  revokeAcquisitionBudgetAuthorization,
   scheduleAcquisitionPost,
 } from "../lib/acquisition-lifecycle";
 
@@ -162,7 +163,7 @@ router.post("/acquisition/creatives", async (req, res): Promise<void> => {
   if (!input) return;
   const result = await createAcquisitionCreative(userId, input);
   if (sendServiceError(res, result)) return;
-  res.status(201).json(serialize(result));
+  res.status(result && typeof result === "object" && "duplicate" in result && result.duplicate ? 200 : 201).json(serialize(result));
 });
 
 router.post("/acquisition/campaigns/:campaignId/prepare", async (req, res): Promise<void> => {
@@ -181,6 +182,14 @@ router.post("/acquisition/campaigns/:campaignId/budget-authorizations", async (r
   const result = await authorizeAcquisitionBudget(userId, req.params.campaignId, input);
   if (sendServiceError(res, result)) return;
   res.status(result && typeof result === "object" && "duplicate" in result && result.duplicate ? 200 : 201).json(serialize(result));
+});
+
+router.post("/acquisition/budget-authorizations/:authorizationId/revoke", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const result = await revokeAcquisitionBudgetAuthorization(userId, req.params.authorizationId);
+  if (sendServiceError(res, result)) return;
+  res.json(serialize(result));
 });
 
 router.post("/acquisition/campaigns/:campaignId/execute-test", async (req, res): Promise<void> => {

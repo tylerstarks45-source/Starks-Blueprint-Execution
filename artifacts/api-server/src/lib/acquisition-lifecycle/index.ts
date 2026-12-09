@@ -286,6 +286,7 @@ export async function createAcquisitionCreative(userId: number, input: {
       .where(and(eq(acquisitionCampaigns.campaignId, input.campaignId), eq(acquisitionCampaigns.userId, userId)));
     if (!campaign || campaign.businessId !== input.businessId) fail(404, "Acquisition campaign not found");
     let mediaJobDbId: number | null = null;
+    let mediaJob: typeof acquisitionMediaJobs.$inferSelect | null = null;
     if (input.mediaJobId) {
       const [job] = await db.select().from(acquisitionMediaJobs)
         .where(and(eq(acquisitionMediaJobs.mediaJobId, input.mediaJobId), eq(acquisitionMediaJobs.userId, userId)));
@@ -293,10 +294,23 @@ export async function createAcquisitionCreative(userId: number, input: {
       if (job.status !== "completed") fail(409, "Media job must be completed before its asset can be attached to a creative");
       if (job.campaignDbId != null && job.campaignDbId !== campaign.id) fail(409, "Media job belongs to a different campaign");
       mediaJobDbId = job.id;
+      mediaJob = job;
+    }
+    const generatedAssetUrl = mediaJob ? String(objectValue(mediaJob.result).assetUrl ?? "") : "";
+    const assetUrl = input.assetUrl ?? (generatedAssetUrl || null);
+    if (mediaJob && input.assetUrl && generatedAssetUrl && input.assetUrl !== generatedAssetUrl) {
+      fail(409, "Creative asset URL does not match the completed media job asset");
     }
     const [existing] = await db.select().from(acquisitionCreatives)
       .where(and(eq(acquisitionCreatives.campaignDbId, campaign.id), eq(acquisitionCreatives.variantKey, input.variantKey)));
-    if (existing) fail(409, "Creative variant key already exists for this campaign");
+    if (existing) {
+      const sameCreative = existing.mediaJobDbId === mediaJobDbId
+        && existing.name === input.name
+        && existing.content === input.content
+        && (existing.assetUrl ?? null) === (assetUrl ?? null);
+      if (!sameCreative) fail(409, "Creative variant key already exists for this campaign");
+      return { duplicate: true, creative: existing };
+    }
     const [creative] = await db.insert(acquisitionCreatives).values({
       creativeId: publicId("acqcrt"),
       userId,
@@ -306,10 +320,10 @@ export async function createAcquisitionCreative(userId: number, input: {
       variantKey: input.variantKey,
       name: input.name,
       content: input.content,
-      assetUrl: input.assetUrl ?? null,
+      assetUrl: assetUrl ?? null,
       metadata: input.metadata ?? {},
     }).returning();
-    return { creative };
+    return { duplicate: false, creative };
   } catch (error) {
     return serviceError(error) ?? Promise.reject(error);
   }
@@ -380,6 +394,38 @@ export async function authorizeAcquisitionBudget(userId: number, campaignId: str
   }
 }
 
+export async function revokeAcquisitionBudgetAuthorization(userId: number, authorizationId: string) {
+  try {
+    return await db.transaction(async (tx) => {
+      const rows = await tx.select().from(acquisitionBudgetAuthorizations)
+        .where(and(eq(acquisitionBudgetAuthorizations.authorizationId, authorizationId), eq(acquisitionBudgetAuthorizations.userId, userId)))
+        .for("update");
+      const authorization = rows[0];
+      if (!authorization) fail(404, "Budget authorization not found");
+      await requireBusinessAccess(userId, authorization.businessId);
+      if (authorization.status === "revoked") return { duplicate: true, authorization };
+      if (authorization.status !== "active") fail(409, `Budget authorization is already ${authorization.status}`);
+      const [updated] = await tx.update(acquisitionBudgetAuthorizations).set({
+        status: "revoked",
+        revokedAt: new Date(),
+        updatedAt: new Date(),
+      }).where(eq(acquisitionBudgetAuthorizations.id, authorization.id)).returning();
+      const campaignRows = await tx.select().from(acquisitionCampaigns)
+        .where(eq(acquisitionCampaigns.id, authorization.campaignDbId))
+        .for("update");
+      let campaign = campaignRows[0];
+      if (campaign?.status === "active") {
+        const paused = await tx.update(acquisitionCampaigns).set({ status: "paused", pausedAt: new Date(), updatedAt: new Date() })
+          .where(eq(acquisitionCampaigns.id, campaign.id)).returning();
+        campaign = paused[0] ?? campaign;
+      }
+      return { duplicate: false, authorization: updated, campaign };
+    });
+  } catch (error) {
+    return serviceError(error) ?? Promise.reject(error);
+  }
+}
+
 export async function executeAcquisitionTest(userId: number, campaignId: string, input: {
   executionKey: string;
   plannedSpendCents: number;
@@ -407,8 +453,9 @@ export async function executeAcquisitionTest(userId: number, campaignId: string,
       if (authorization.consumedCents + input.plannedSpendCents > authorization.maxAmountCents) {
         fail(409, "Planned spend exceeds the remaining authorized budget");
       }
-      if (campaign.spentCents + input.plannedSpendCents > (campaign.testBudgetCents ?? 0)) {
-        fail(409, "Planned spend exceeds the campaign test budget cap");
+      const executionCapCents = authorization.scope === "test" ? campaign.testBudgetCents : campaign.budgetCapCents;
+      if (campaign.spentCents + input.plannedSpendCents > (executionCapCents ?? 0)) {
+        fail(409, `Planned spend exceeds the campaign ${authorization.scope} budget cap`);
       }
       const providerCampaignRef = `sandbox-campaign-${sha256(`${campaign.campaignId}:${input.executionKey}`).slice(0, 20)}`;
       const nextMetadata = {
@@ -529,8 +576,9 @@ export async function importAcquisitionResults(userId: number, input: {
         if (authorization.consumedCents + counts.spendCents > authorization.maxAmountCents) {
           fail(409, "Spend import would exceed the scoped authorized budget");
         }
-        if (campaign.spentCents + counts.spendCents > (campaign.testBudgetCents ?? 0)) {
-          fail(409, "Spend import would exceed the campaign test budget cap");
+        const spendCapCents = authorization.scope === "test" ? campaign.testBudgetCents : campaign.budgetCapCents;
+        if (campaign.spentCents + counts.spendCents > (spendCapCents ?? 0)) {
+          fail(409, `Spend import would exceed the campaign ${authorization.scope} budget cap`);
         }
         const providerReference = `sandbox-spend-${sha256(input.importKey).slice(0, 24)}`;
         const receiptRows = await tx.insert(acquisitionReceipts).values({
@@ -775,21 +823,31 @@ export async function evaluateAcquisitionCampaign(userId: number, campaignId: st
 
     const config = objectValue(test.config);
     const landingPageId = Number(config.landingPageId);
-    if (!Number.isInteger(landingPageId)) {
-      const [action] = await db.insert(acquisitionActions).values({
-        actionId: deterministicActionId,
-        userId,
-        businessId: campaign.businessId,
-        campaignDbId: campaign.id,
-        abTestDbId: test.id,
-        actionType: "review_ab_winner",
-        status: "proposed",
-        evidence: { winnerVariantId: winner.id, winnerName: winner.name, rate: winner.rate, visits: winner.visits, conversions: winner.conversions },
-      }).returning();
-      return { actionable: true, action, winner, approval: null, evidence: objectValue(action.evidence) };
-    }
+    const promotableLandingPage = test.type === "landing_page" && Number.isInteger(landingPageId);
 
     return await db.transaction(async (tx) => {
+      // Serialize concurrent evaluations for one campaign so the deterministic
+      // action/approval pair is created exactly once.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('acquisition_evaluate'), ${campaign.id})`);
+      const [lockedExistingAction] = await tx.select().from(acquisitionActions).where(eq(acquisitionActions.actionId, deterministicActionId));
+      if (lockedExistingAction) {
+        return { duplicate: true, actionable: true, action: lockedExistingAction, winner, evidence: objectValue(lockedExistingAction.evidence) };
+      }
+
+      if (!promotableLandingPage) {
+        const actionRows = await tx.insert(acquisitionActions).values({
+          actionId: deterministicActionId,
+          userId,
+          businessId: campaign.businessId,
+          campaignDbId: campaign.id,
+          abTestDbId: test.id,
+          actionType: "review_ab_winner",
+          status: "proposed",
+          evidence: { winnerVariantId: winner.id, winnerName: winner.name, rate: winner.rate, visits: winner.visits, conversions: winner.conversions },
+        }).returning();
+        return { actionable: true, action: actionRows[0], winner, approval: null, evidence: objectValue(actionRows[0]!.evidence) };
+      }
+
       const approvalRows = await tx.insert(pendingApprovalsTable).values({
         businessId: campaign.businessId,
         userId,

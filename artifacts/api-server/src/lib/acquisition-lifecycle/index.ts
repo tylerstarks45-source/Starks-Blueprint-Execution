@@ -354,8 +354,7 @@ export async function authorizeAcquisitionBudget(userId: number, campaignId: str
       const [existing] = await tx.select().from(acquisitionBudgetAuthorizations)
         .where(and(eq(acquisitionBudgetAuthorizations.businessId, campaign.businessId), eq(acquisitionBudgetAuthorizations.idempotencyKey, input.idempotencyKey)));
       if (existing) {
-        const metadata = { requestFingerprint: expectedFingerprint };
-        if (fingerprint({ campaignId: campaign.campaignId, scope: existing.scope, maxAmountCents: existing.maxAmountCents, ownerNote: existing.ownerNote ?? null }) !== expectedFingerprint) {
+        if (existing.campaignDbId !== campaign.id || fingerprint({ campaignId: campaign.campaignId, scope: existing.scope, maxAmountCents: existing.maxAmountCents, ownerNote: existing.ownerNote ?? null }) !== expectedFingerprint) {
           fail(409, "Budget authorization idempotency key was already used with different parameters");
         }
         return { duplicate: true, authorization: existing };
@@ -494,6 +493,7 @@ export async function importAcquisitionResults(userId: number, input: {
         spendCents: input.spendCents ?? 0,
       };
       if (campaign.channelType === "organic" && counts.spendCents !== 0) fail(409, "Organic publishing cannot import paid-media spend");
+      if (counts.conversions === 0 && counts.revenueCents > 0) fail(400, "Conversion revenue requires at least one conversion");
       let creativeDbId: number | null = null;
       if (input.creativeId) {
         const [creative] = await tx.select().from(acquisitionCreatives)

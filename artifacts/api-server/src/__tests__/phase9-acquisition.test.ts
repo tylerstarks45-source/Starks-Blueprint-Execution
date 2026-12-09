@@ -11,8 +11,16 @@ import {
   db,
   abTestsTable,
   abVariantsTable,
+  acquisitionActions,
+  acquisitionBudgetAuthorizations,
+  acquisitionCampaigns,
+  acquisitionCreatives,
+  acquisitionEvents,
+  acquisitionMediaJobs,
+  acquisitionPosts,
   acquisitionReceipts,
   landingPagesTable,
+  pendingApprovalsTable,
   scheduledPostsTable,
   systemInstancesTable,
   usersTable,
@@ -34,7 +42,33 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(async () => {
-  await db.delete(usersTable).where(inArray(usersTable.id, [ownerId, otherId]));
+  const userIds = [ownerId, otherId];
+  // Remove Phase 9 rows in dependency order before the broad user cascade. The
+  // full suite runs files in parallel against one PostgreSQL database; relying
+  // only on nested cascades can deadlock against concurrent tenant cleanup.
+  await db.delete(acquisitionEvents).where(inArray(acquisitionEvents.userId, userIds));
+  await db.delete(acquisitionReceipts).where(inArray(acquisitionReceipts.userId, userIds));
+  await db.delete(acquisitionActions).where(inArray(acquisitionActions.userId, userIds));
+  await db.delete(acquisitionPosts).where(inArray(acquisitionPosts.userId, userIds));
+  await db.delete(acquisitionCreatives).where(inArray(acquisitionCreatives.userId, userIds));
+  await db.delete(acquisitionMediaJobs).where(inArray(acquisitionMediaJobs.userId, userIds));
+  await db.delete(acquisitionBudgetAuthorizations).where(inArray(acquisitionBudgetAuthorizations.userId, userIds));
+  await db.delete(acquisitionCampaigns).where(inArray(acquisitionCampaigns.userId, userIds));
+  await db.delete(pendingApprovalsTable).where(inArray(pendingApprovalsTable.userId, userIds));
+  await db.delete(abVariantsTable).where(inArray(abVariantsTable.testId, (await db.select({ id: abTestsTable.id }).from(abTestsTable).where(inArray(abTestsTable.userId, userIds))).map((row) => row.id)));
+  await db.delete(abTestsTable).where(inArray(abTestsTable.userId, userIds));
+  await db.delete(landingPagesTable).where(inArray(landingPagesTable.userId, userIds));
+  await db.delete(scheduledPostsTable).where(inArray(scheduledPostsTable.userId, userIds));
+  await db.delete(systemInstancesTable).where(inArray(systemInstancesTable.userId, userIds));
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    try {
+      await db.delete(usersTable).where(inArray(usersTable.id, userIds));
+      return;
+    } catch (error) {
+      if (!String(error).includes("deadlock detected") || attempt === 4) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
 }, 120_000);
 
 function at(minute: number, second = 0): string {

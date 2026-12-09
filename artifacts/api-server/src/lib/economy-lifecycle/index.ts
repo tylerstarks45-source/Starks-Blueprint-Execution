@@ -167,8 +167,12 @@ function assertEntryCategory(category: string): void {
 }
 
 function assertEntryImpacts(category: string, amountCents: number, cashImpactCents: number, liabilityImpactCents: number): void {
-  if (category === "receipt" || category === "refund") {
-    if (cashImpactCents !== amountCents || liabilityImpactCents !== 0) fail(400, `${category} entries must increase cash by exactly amountCents and must not change liabilities`);
+  if (category === "receipt") {
+    if (cashImpactCents !== amountCents || liabilityImpactCents !== 0) fail(400, "receipt entries must increase cash by exactly amountCents and must not change liabilities");
+    return;
+  }
+  if (category === "refund") {
+    if (cashImpactCents !== -amountCents || liabilityImpactCents !== 0) fail(400, "refund entries must reduce cash by exactly amountCents and must not change liabilities");
     return;
   }
   if (category === "liability") {

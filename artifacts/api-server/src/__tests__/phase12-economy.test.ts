@@ -135,6 +135,16 @@ describe("Phase 12 economy lifecycle", () => {
       attribution,
       idempotencyKey: "entry-invalid-sign",
     })).status).toBe(400);
+    expect((await postEntry(ownerId, {
+      businessId: business.id,
+      walletId: wallet.walletId,
+      category: "refund",
+      amountCents: 500,
+      cashImpactCents: 500,
+      currency: "USD",
+      attribution,
+      idempotencyKey: "entry-invalid-refund-sign",
+    })).status).toBe(400);
 
     for (const entry of [
       ["entry-fee", "fee", 500, -500, 0],

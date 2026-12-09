@@ -15,6 +15,7 @@ import { listMissions } from "../ash-missions";
 import { synthesizeSpeech, transcribeAudio, audioFormatFor } from "../openrouter-media";
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { verifyActiveToken } from "../auth";
+import { recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
@@ -53,6 +54,9 @@ class LiveSession {
   progress = new Map<number, string>();
   timers: NodeJS.Timeout[] = [];
   alive = true;
+  deviceSessionId: string | null = null;
+  deviceSurface: Settings["surface"] | null = null;
+  deviceScopes: string[] = [];
 
   constructor(private ws: WebSocket, private readonly userId: number, private readonly token: string) {
     ws.on("message", (raw, isBinary) => {
@@ -68,6 +72,13 @@ class LiveSession {
     if (this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type, ...data }));
   }
   state(state: (typeof AVATAR_STATES)[number]): void { this.send("avatar.state", { state }); }
+
+  async recordDeviceEvent(eventType: "user.text" | "assistant.text" | "user.audio" | "user.interrupt" | "user.speech_start" | "page.change" | "session.clear", payload: Record<string, unknown>, turnId: string | undefined, idempotencyKey: string): Promise<void> {
+    if (!this.deviceSessionId) return;
+    const result = await recordLiveDeviceEvent(this.userId, this.deviceSessionId, { eventType, payload, turnId, idempotencyKey });
+    if (result && typeof result === "object" && "error" in result) throw new Error(`Device event recording failed: ${String((result as { error?: unknown }).error)}`);
+  }
+
   close(code: number, reason: string): void {
     this.turn?.controller.abort();
     this.ws.close(code, reason);
@@ -90,33 +101,77 @@ class LiveSession {
     const msg = parsed.data;
     switch (msg.type) {
       case "ping": this.send("pong", { at: new Date().toISOString() }); return;
-      case "session.start":
-        if (!this.historyInitialized) {
-          this.history = msg.history ?? [];
+      case "session.start": {
+        let linkedHistory: Array<{ role: "user" | "assistant"; content: string }> | null = null;
+        let linkedSettings: Settings | null = null;
+        if (this.deviceSessionId && msg.surface && msg.surface !== this.deviceSurface) {
+          this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
+          return;
+        }
+        if (msg.deviceSessionId) {
+          if (this.deviceSessionId && this.deviceSessionId !== msg.deviceSessionId) {
+            this.send("error", { code: "device_session_mismatch", message: "This ASH Live connection is already bound to a different device session" });
+            return;
+          }
+          const linked = await validateLiveDeviceSession(this.userId, msg.deviceSessionId);
+          if (!linked) {
+            this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
+            return;
+          }
+          if (msg.surface && msg.surface !== linked.session.surface) {
+            this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
+            return;
+          }
+          this.deviceSessionId = msg.deviceSessionId;
+          this.deviceSurface = linked.session.surface;
+          this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
+          linkedHistory = linked.messages;
+          linkedSettings = {
+            surface: linked.session.surface,
+            page: linked.session.page,
+            speak: linked.session.speak,
+            voice: linked.session.voice,
+          };
+        }
+        if (!this.historyInitialized || linkedHistory) {
+          this.history = linkedHistory ?? msg.history ?? [];
           this.historyInitialized = true;
         }
+        const nextSpeak = msg.speak ?? linkedSettings?.speak ?? this.settings.speak;
+        if (this.deviceSessionId && nextSpeak && !this.deviceScopes.includes("voice.output")) {
+          this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
+          return;
+        }
         this.settings = {
-          surface: msg.surface ?? this.settings.surface,
-          page: msg.page ?? this.settings.page,
-          speak: msg.speak ?? this.settings.speak,
-          voice: msg.voice ?? this.settings.voice,
+          surface: this.deviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
+          page: msg.page ?? linkedSettings?.page ?? this.settings.page,
+          speak: nextSpeak,
+          voice: msg.voice ?? linkedSettings?.voice ?? this.settings.voice,
         };
-        this.send("session.updated", { settings: this.settings });
+        this.send("session.updated", { settings: this.settings, deviceSessionId: this.deviceSessionId ?? undefined });
         return;
-      case "session.clear":
+      }
+      case "session.clear": {
         this.historyInitialized = true;
-        if (this.turn && !this.turn.controller.signal.aborted) this.interrupt("idle");
+        if (this.turn && !this.turn.controller.signal.aborted) await this.interrupt("idle");
         else this.state("idle");
+        if (this.deviceSessionId) await this.recordDeviceEvent("session.clear", {}, undefined, `live-clear:${this.deviceSessionId}:${randomUUID()}`);
         this.history = [];
         this.send("session.cleared");
         return;
+      }
       case "user.speech_start":
         // Barge-in: the user started talking, so ASH stops speaking at once.
-        if (this.turn) this.interrupt();
+        if (this.deviceSessionId && !this.deviceScopes.includes("voice.input")) {
+          this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice input" });
+          return;
+        }
+        if (this.deviceSessionId) await this.recordDeviceEvent("user.speech_start", {}, undefined, `live-speech-start:${this.deviceSessionId}:${randomUUID()}`);
+        if (this.turn) await this.interrupt();
         this.state("listening");
         return;
       case "user.interrupt":
-        if (this.turn) this.interrupt("idle"); else this.state("idle");
+        if (this.turn) await this.interrupt("idle"); else this.state("idle");
         return;
       case "user.text":
         return this.runTurn(msg.turnId ?? randomUUID(), { text: msg.text });
@@ -135,9 +190,16 @@ class LiveSession {
     await this.pollProgress(true);
   }
 
-  interrupt(state: "listening" | "idle" = "listening"): void {
+  async interrupt(state: "listening" | "idle" = "listening"): Promise<void> {
     const turn = this.turn!;
     if (turn.controller.signal.aborted) return;
+    if (this.deviceSessionId) {
+      try {
+        await this.recordDeviceEvent("user.interrupt", { turnId: turn.id, source: "ash_live" }, turn.id, `live-interrupt:${this.deviceSessionId}:${turn.id}`);
+      } catch (err) {
+        logger.warn({ err: err instanceof Error ? err.message : String(err), userId: this.userId }, "ASH Live interruption event recording failed");
+      }
+    }
     turn.controller.abort();
     this.send("ash.turn.end", { turnId: turn.id, interrupted: true });
     this.state(state);
@@ -146,6 +208,10 @@ class LiveSession {
   async runTurn(turnId: string, input: { text?: string; audio?: Buffer; mimeType?: string }): Promise<void> {
     this.historyInitialized = true;
     const userId = this.userId;
+    if (input.audio && this.deviceSessionId && !this.deviceScopes.includes("voice.input")) {
+      this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice input", turnId });
+      return;
+    }
     if (this.busy) { this.send("error", { code: "turn_busy", message: "The previous turn is still finishing. Try again in a moment.", turnId }); return; }
     const now = Date.now();
     this.turnTimes = this.turnTimes.filter((t) => now - t < 60_000);
@@ -166,16 +232,25 @@ class LiveSession {
       }
       signal.throwIfAborted();
       let text = input.text ?? "";
+      if (input.audio && this.deviceSessionId) {
+        await this.recordDeviceEvent("user.audio", { mimeType: input.mimeType ?? "audio/webm", source: "ash_live" }, turnId, `live-user-audio:${this.deviceSessionId}:${turnId}`);
+      }
       if (input.audio) {
         text = (await transcribeAudio({ audio: input.audio, format: audioFormatFor(input.mimeType, input.audio), userId, signal: providerSignal })).trim();
         if (turn.controller.signal.aborted) return;
         if (!text) { this.finish(turn, { code: "no_speech", message: "I didn't catch that." }); return; }
+      }
+      if (this.deviceSessionId) {
+        await this.recordDeviceEvent("user.text", { text, source: input.audio ? "voice" : "text" }, turnId, `live-user-text:${this.deviceSessionId}:${turnId}`);
       }
       this.send("transcript.user", { turnId, text, source: input.audio ? "voice" : "text" });
       const systemPrompt = await buildAshSystemPrompt({ userId, message: text, surface: settings.surface, page: settings.page, spoken: settings.speak });
       signal.throwIfAborted();
       const result = await runAshTurn({ userId, message: text, history: this.history, systemPrompt, toolNames: LIVE_TOOLS, signal: providerSignal });
       if (turn.controller.signal.aborted) return;
+      if (this.deviceSessionId) {
+        await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);
+      }
       this.history = [...this.history, { role: "user" as const, content: text }, { role: "assistant" as const, content: result.content }].slice(-MAX_LIVE_HISTORY);
       recordUserMessage(userId, text).catch(() => {});
       const spokenText = toSpokenText(result.content);

@@ -30,6 +30,7 @@ export const ClientMessage = z.discriminatedUnion("type", [
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     speak: z.boolean().optional(),
     voice: z.enum(LIVE_VOICES).optional(),
+    deviceSessionId: z.string().trim().min(4).max(240).optional(),
     history: z.array(z.object({
       role: z.enum(["user", "assistant"]),
       content: z.string().min(1).max(8000),

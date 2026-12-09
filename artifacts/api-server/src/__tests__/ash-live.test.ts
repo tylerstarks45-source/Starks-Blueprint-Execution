@@ -4,6 +4,9 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import jwt from "jsonwebtoken";
 import { WebSocket } from "ws";
+import request from "supertest";
+import { chromium } from "playwright";
+import fs from "node:fs";
 
 const { turn, speak, hear } = vi.hoisted(() => ({ turn: vi.fn(), speak: vi.fn(), hear: vi.fn() }));
 vi.mock("../lib/ash-agent", async (orig) => ({ ...(await orig<typeof import("../lib/ash-agent")>()), runAshTurn: (o: unknown) => turn(o) }));
@@ -197,6 +200,169 @@ describe("ASH Live sessions", () => {
     expect(progress).toMatchObject({ missionId, status: "waiting_owner", stepsDone: 1, stepsTotal: 1, waitingFor: "Connect Shopify" });
     c.ws.close();
   }, 20_000);
+
+  it("binds ASH Live to a durable device session, records ordered events and restores shared continuity after reconnect", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Live browser device",
+      surface: "web",
+      idempotencyKey: `live-device-${Date.now()}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Durable live conversation",
+      idempotencyKey: `live-conversation-${Date.now()}`,
+    });
+    expect(conversation.status).toBe(201);
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      page: "/dashboard",
+      speak: false,
+      idempotencyKey: `live-connect-${Date.now()}`,
+    });
+    expect(session.status).toBe(201);
+
+    const first = await signedIn();
+    first.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+    const updated = await first.next((m) => m.type === "session.updated");
+    expect(updated.deviceSessionId).toBe(session.body.session.sessionId);
+    turn.mockResolvedValueOnce(reply("The durable answer is blue."));
+    first.send({ type: "user.text", text: "remember the durable answer", turnId: "durable-live-1" });
+    await first.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-1");
+    first.ws.close();
+
+    const events = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
+    expect(events.status).toBe(200);
+    const types = events.body.events.map((event: any) => event.eventType);
+    expect(types).toContain("session.start");
+    expect(types).toContain("user.text");
+    expect(types).toContain("assistant.text");
+    const sequences = events.body.events.map((event: any) => event.sequence);
+    expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
+    expect(new Set(sequences).size).toBe(sequences.length);
+
+    const second = await signedIn();
+    try {
+      second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      await second.next((m) => m.type === "session.updated");
+      turn.mockResolvedValueOnce(reply("It was blue."));
+      second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
+      await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");
+      const lastCall = turn.mock.calls.at(-1)![0] as { history: Array<{ role: string; content: string }> };
+      expect(lastCall.history).toEqual(expect.arrayContaining([
+        { role: "user", content: "remember the durable answer" },
+        { role: "assistant", content: "The durable answer is blue." },
+      ]));
+    } finally {
+      second.ws.close();
+    }
+  });
+
+  (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Browser client",
+      surface: "web",
+      idempotencyKey: `browser-live-device-${Date.now()}-${Math.random()}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Browser client conversation",
+      idempotencyKey: `browser-live-conversation-${Date.now()}-${Math.random()}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `browser-live-connect-${Date.now()}-${Math.random()}`,
+    });
+    expect(session.status).toBe(201);
+
+    const staticServer = http.createServer((_req, res) => {
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end("<html><body>ASH browser protocol test</body></html>");
+    });
+    await new Promise<void>((resolve, reject) => {
+      staticServer.once("error", reject);
+      staticServer.listen(22333, "localhost", () => resolve());
+    });
+    let browser: import("playwright").Browser | undefined;
+    try {
+      browser = await chromium.launch({ executablePath: "C:/devin/chrome/chrome-win64/chrome.exe", headless: true });
+      const page = await browser.newPage();
+      await page.goto("http://localhost:22333/");
+      turn.mockResolvedValueOnce(reply("The browser flow works."));
+      const result = await page.evaluate(({ wsUrl, token, deviceSessionId }) => new Promise<{ protocol: string; types: string[]; error?: string }>((resolve) => {
+        const types: string[] = [];
+        const timer = setTimeout(() => resolve({ protocol: "", types, error: "browser websocket timed out" }), 10_000);
+        const ws = new (globalThis as any).WebSocket(wsUrl, ["ash-live.v1", `auth.${token}`]);
+        ws.onerror = () => resolve({ protocol: ws.protocol, types, error: "browser websocket errored" });
+        ws.onclose = () => resolve({ protocol: ws.protocol, types, error: types.includes("ash.turn.end") ? undefined : "browser websocket closed early" });
+        ws.onmessage = (event: any) => {
+          const message = JSON.parse(String(event.data));
+          types.push(message.type);
+          if (message.type === "session.ready") ws.send(JSON.stringify({ type: "session.start", deviceSessionId, speak: false }));
+          if (message.type === "session.updated") ws.send(JSON.stringify({ type: "user.text", text: "prove the browser flow", turnId: "browser-turn" }));
+          if (message.type === "ash.turn.end" && message.turnId === "browser-turn") {
+            clearTimeout(timer);
+            ws.close();
+          }
+        };
+      }), { wsUrl: url, token: tokenFor(ownerId), deviceSessionId: session.body.session.sessionId });
+      expect(result.error).toBeUndefined();
+      expect(result.protocol).toBe("ash-live.v1");
+      expect(result.types).toEqual(expect.arrayContaining(["session.ready", "session.updated", "transcript.user", "ash.text", "ash.turn.end"]));
+    } finally {
+      if (browser) await browser.close();
+      await new Promise<void>((resolve) => staticServer.close(() => resolve()));
+    }
+
+    const events = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?deviceId=${device.body.device.deviceId}`).set(auth);
+    expect(events.status).toBe(200);
+    expect(events.body.events.map((event: any) => event.eventType)).toEqual(expect.arrayContaining(["session.start", "user.text", "assistant.text"]));
+  }, 30_000);
+
+  it("does not let a linked device escalate its surface or voice-output permission across session.start messages", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Scope-limited live device",
+      surface: "web",
+      scopes: ["conversation.read", "conversation.write", "ash.live"],
+      idempotencyKey: `limited-live-device-${Date.now()}-${Math.random()}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Scope-limited live conversation",
+      idempotencyKey: `limited-live-conversation-${Date.now()}-${Math.random()}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `limited-live-connect-${Date.now()}-${Math.random()}`,
+    });
+    expect(session.status).toBe(201);
+    const c = await signedIn();
+    try {
+      c.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      const updated = await c.next((m) => m.type === "session.updated");
+      expect(updated.settings).toMatchObject({ surface: "web", speak: false });
+      c.send({ type: "session.start", surface: "desktop" });
+      const surfaceDenied = await c.next((m) => m.type === "error" && m.code === "device_surface_mismatch");
+      expect(surfaceDenied.message).toContain("surface");
+      c.send({ type: "session.start", speak: true });
+      const denied = await c.next((m) => m.type === "error" && m.code === "device_scope_missing");
+      expect(denied.message).toContain("voice output");
+      expect(c.got.filter((m) => m.type === "session.updated")).toHaveLength(1);
+      c.send({ type: "user.audio", audioBase64: Buffer.from("tiny").toString("base64"), mimeType: "audio/webm", turnId: "voice-input-denied" });
+      const voiceDenied = await c.next((m) => m.type === "error" && m.turnId === "voice-input-denied");
+      expect(voiceDenied.code).toBe("device_scope_missing");
+      expect(voiceDenied.message).toContain("voice input");
+    } finally {
+      c.ws.close();
+    }
+  });
 
   it("stops accepting turns after the authorization token is revoked", async () => {
     const c = await signedIn();

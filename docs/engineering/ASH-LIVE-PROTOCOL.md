@@ -17,15 +17,16 @@ Code: `artifacts/api-server/src/lib/ash-live/` (`protocol.ts` is the contract, `
 1. Open `wss://<api-host>/api/ash-live`. Browsers must come from an allowed origin (`ALLOWED_ORIGINS` or Replit domains); native clients send no `Origin`.
 2. Offer two values in `Sec-WebSocket-Protocol`: `ash-live.v1` and `auth.<JWT from POST /api/auth/login>`. The server selects only `ash-live.v1` and validates the JWT before upgrading. Missing or invalid credentials return HTTP 401. Never put the credential in the URL or log the request header. The server rechecks it during turns and progress polling and closes revoked sessions with `4401`.
 3. The server replies `session.ready` with the protocol version and the fixed animation vocabulary, then `avatar.state` `idle` and a `tasks.snapshot`.
-4. Optional `session.start` sets `surface` (`live`, `unreal`, `desktop`, `mobile`, `web`), `page`, `speak`, `voice`. It can be sent again at any time without starting a new conversation. Only the first call before a turn can supply `history` (up to 20 text messages, each up to 8,000 characters). Client history is conversation context, never an approval, identity claim, or completed action.
+4. Optional `session.start` sets `surface` (`live`, `unreal`, `desktop`, `mobile`, `web`), `page`, `speak`, `voice`. It can be sent again at any time without starting a new realtime connection. Only the first call before a turn can supply client `history` (up to 20 text messages, each up to 8,000 characters). Client history is conversation context, never an approval, identity claim, or completed action.
+5. For a durable shared conversation, first use the Phase 13 device REST lifecycle below and pass its `deviceSessionId` in `session.start`. The server then ignores replacement client history, restores the server-owned conversation, fixes the surface to the registered device session, records user/assistant/interruption events in the ordered shared log, and rejects scope or surface escalation.
 
-Limits: 500 connections per process, 5 sessions per user per process (HTTP 429), 20 turns a minute per connection, 12 MB per message, 30-second ping/pong heartbeat. Reconnect with backoff on any other close; the conversation history is per connection, long-term memory is shared.
+Limits: 500 connections per process, 5 sessions per user per process (HTTP 429), 20 turns a minute per connection, 12 MB per message, 30-second ping/pong heartbeat. Reconnect with backoff on any other close. Unlinked realtime history is per connection; linked device conversations are server-owned and reconnectable, and long-term memory is shared.
 
 ## Client → server
 
 | type | fields | meaning |
 | --- | --- | --- |
-| `session.start` | `surface?`, `page?`, `speak?`, `voice?`, `history?` | Settings and optional first-call text history (`role`, `content`). |
+| `session.start` | `surface?`, `page?`, `speak?`, `voice?`, `deviceSessionId?`, `history?` | Settings and optional first-call text history (`role`, `content`). With `deviceSessionId`, server-owned history and registered device settings win. |
 | `session.clear` | – | Interrupt the active turn and reset recent conversation history. Does not delete long-term memory or stop missions. |
 | `user.text` | `text`, `turnId?` | A typed or locally transcribed turn. |
 | `user.audio` | `audioBase64`, `mimeType?`, `turnId?` | One spoken utterance (webm, ogg, wav, mp3, m4a). The server transcribes it. |
@@ -49,7 +50,21 @@ One backend turn runs at a time per connection. If you send a turn while the pri
 | `ash.speech.error` | `turnId`, `code`, `message` | Voice failed; show the text instead. |
 | `ash.turn.end` | `turnId`, `interrupted` | The turn is over. When `interrupted` is true, drop any queued audio for that turn. |
 | `tasks.snapshot` / `task.progress` | `missionId`, `goal`, `status`, `stepsDone`, `stepsTotal`, `currentStep`, `waitingFor` | Background missions. `tasks.snapshot` wraps rows in `tasks`; `task.progress` is one row. Progress polls every five seconds. |
-| `error` | `code`, `message`, `turnId?` | `bad_message`, `turn_busy`, `rate_limited`, `no_speech`, `out_of_credits`, `daily_ai_limit`, `unavailable`. |
+| `error` | `code`, `message`, `turnId?` | `bad_message`, `turn_busy`, `rate_limited`, `no_speech`, `out_of_credits`, `daily_ai_limit`, `device_session_invalid`, `device_session_mismatch`, `device_surface_mismatch`, `device_scope_missing`, `unavailable`. |
+
+## Durable device lifecycle
+
+The REST lifecycle creates the durable objects a realtime client binds to. Every route requires the same active account authentication as the rest of the API; request validation runs only after authentication. Mutations require an idempotency key. Exact retries replay the original outcome; reusing a key with different parameters returns 409.
+
+1. `POST /api/devices/register` creates a device identity for `web`, `desktop`, `mobile`, `live` or `unreal`. Default scopes are least-privilege conversation access plus ASH Live: `conversation.read`, `conversation.write`, `ash.live`. Sensitive permissions are explicit: `voice.input`, `voice.output`, `desktop.control`, `mobile.control`, `unreal.animation`.
+2. `POST /api/devices/conversations` creates a server-owned shared conversation. `GET /api/devices/conversations/:id` returns its durable message state; `GET /api/devices/conversations/:id/events?afterSeq=n` returns ordered replay. When `deviceId` is supplied, that device must be active and have `conversation.read`.
+3. `POST /api/devices/sessions` connects or reconnects a device to a conversation. Connect requires `conversation.read`, `conversation.write` and `ash.live`; voice output additionally requires `voice.output`. The server allocates monotonically increasing per-conversation event sequences under row locking. `clientLastEventSeq` controls replay after reconnect.
+4. `POST /api/devices/sessions/:sessionId/events` appends scoped protocol events. Voice input events require `voice.input`; desktop/mobile control events require their matching control scope; Unreal cues require `unreal.animation` and are constrained to the fixed cue vocabulary.
+5. `POST /api/devices/sessions/:sessionId/disconnect` ends a session while preserving replay. Reconnecting with the same `sessionId` creates a `session.reconnect` event and increments `reconnectCount`.
+6. `POST /api/devices/sessions/:sessionId/interrupt` records interruption. `POST /api/devices/:deviceId/revoke` revokes the device, marks active sessions revoked, writes `device.revoked` events, and prevents further connect/event use.
+7. `POST /api/devices/unreal/adapter` performs the constrained Unreal adapter handshake and returns protocol/cue vocabulary plus explicit `signedNativeReleaseAvailable: false` and `realUnrealAssetsVerified: false` until those external artifacts exist and are verified.
+
+The event log is append-only. Sequence numbers are unique and ordered per conversation. Device sessions are bound to authenticated user accounts and are not public unauthenticated capabilities. Production desktop/mobile/native clients must still implement local consent, secure credential storage and platform-specific release signing.
 
 ## Animation rules (Unreal and other bodies)
 
@@ -62,18 +77,19 @@ Lip-sync: drive visemes locally from the audio you play (for example Unreal's au
 **Dashboard integration:** A signed-in browser tab owns one socket, microphone, transcript and playback queue. The transcript is account-scoped in browser session storage: it survives navigation and reload in the tab, but other tabs do not overwrite or sync it. The dashboard's `AshAvatarStage` currently renders the portrait placeholder using the session's state, emotion and gesture. A future trusted renderer can receive those cues and the active audio/playhead through the stage adapter. It must not create another conversation, take the browser JWT, or play the same reply independently. Connect and test the Unreal transport with the real character project before enabling it. The steps below are for a *standalone* Unreal client instead.
 
 1. Log in with `POST /api/auth/login`, keep the JWT in memory only.
-2. Connect with the `WebSockets` module, using the two handshake values above; wait for `session.ready` before sending `session.start` with `surface: "unreal"`.
-3. Capture the mic with echo cancellation on, run voice activity detection, stop local playback immediately, send `user.speech_start` the moment speech begins, and send `user.audio` when the utterance ends.
-4. Queue `ash.speech` audio by `seq`, stop and clear it on `ash.turn.end` with `interrupted: true`.
-5. Drive the character from `avatar.state` and `avatar.cue`; show `tasks.snapshot` and `task.progress` on the command-center screens. `GET /api/command-center/context` gives the business and portfolio data for the room.
-6. Never run anything else from the messages. All business actions happen on the server under ASH Control.
+2. Register an `unreal` device with `unreal.animation` plus any needed voice scopes, create or choose a shared conversation, then call `POST /api/devices/unreal/adapter`. Treat the adapter response's unavailable signed-release and real-asset flags as blocking launch gaps until owner-verified artifacts exist.
+3. Connect with the `WebSockets` module, using the two handshake values above; wait for `session.ready` before sending `session.start` with the adapter `sessionId` as `deviceSessionId`. Do not send replacement client history for a linked session.
+4. Capture the mic with echo cancellation on, run voice activity detection, stop local playback immediately, send `user.speech_start` the moment speech begins, and send `user.audio` when the utterance ends.
+5. Queue `ash.speech` audio by `seq`, stop and clear it on `ash.turn.end` with `interrupted: true`.
+6. Drive the character only from `avatar.state` and `avatar.cue`; show `tasks.snapshot` and `task.progress` on the command-center screens. `GET /api/command-center/context` gives the business and portfolio data for the room.
+7. Never run anything else from the messages. All business actions happen on the server under ASH Control.
 
 ### Minimal Unreal client flow (pseudocode)
 
 ~~~text
 Connect(offeredProtocols: ["ash-live.v1", "auth." + SessionJwt])
 Socket.OnMessage(event):
-    session.ready  → SendJson({ type: "session.start", surface: "unreal" })
+    session.ready  → SendJson({ type: "session.start", deviceSessionId: AdapterSessionId })
     ash.speech     → If event.turnId == ActiveTurn, enqueue decoded MP3 by seq
     avatar.cue     → Play only an animation from the local allowlist
     ash.turn.end   → If interrupted, discard remaining audio for event.turnId
@@ -94,4 +110,6 @@ ASH Live only carries conversation, expression and progress. It has no motor, st
 - Streaming speech-to-text while the user is still talking (today an utterance is sent when it ends). Plan: Deepgram Flux or similar behind the server, keeping the same `transcript.user` event and adding partial transcripts.
 - Token-by-token model streaming. The agent finishes its tool loop before the reply is synthesized.
 - Wake word.
+- Signed native desktop/mobile releases, a physical mobile-device validation matrix and owner-verified real Unreal character assets. The backend adapter explicitly reports these as unavailable rather than claiming them.
+- Production desktop/mobile local-control executors. Phase 13 defines and permission-checks the backend protocol events; local executors must be installed and consent-gated on each client before real machine control is enabled.
 - Premium voice: see `ASH-VOICE-PROVIDERS.md`.

@@ -373,6 +373,8 @@ describe("Phase 10 operations lifecycle", () => {
     const approvalId = approvalTaskResponse.body.approval.id;
     expect((await request(app).post(`/api/operations/tasks/${approvalTask.taskId}/claim`).set(await as(ownerId)).send({ workerId: "worker-a" })).status).toBe(409);
     expect((await request(app).post(`/api/approvals/${approvalId}/approve`).set(await as(ownerId))).status).toBe(200);
+    const [approvedTaskRow] = await db.select().from(operationsTasks).where(eq(operationsTasks.taskId, approvalTask.taskId));
+    expect(approvedTaskRow?.status).toBe("queued");
     const synced = await request(app).post(`/api/operations/tasks/${approvalTask.taskId}/sync-approval`).set(await as(ownerId));
     expect(synced.body.task.status).toBe("queued");
     expect((await request(app).post(`/api/operations/tasks/${approvalTask.taskId}/pause`).set(await as(ownerId))).status).toBe(200);

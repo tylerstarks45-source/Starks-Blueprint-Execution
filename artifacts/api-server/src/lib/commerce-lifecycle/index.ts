@@ -997,19 +997,8 @@ export async function completeCheckoutSession(userId: number, checkoutId: string
         occurredAt,
         metadata: { paymentKey: input.paymentKey },
       });
-      await insertLedgerEntry(tx, {
-        userId,
-        businessId: checkout.businessId,
-        entryKey: `settlement:${input.paymentKey}`,
-        entryType: "settlement",
-        amountCents: checkout.totalCents - feeCents,
-        currency: checkout.currency,
-        orderDbId: order.id,
-        customerId: checkout.customerId,
-        attribution,
-        occurredAt,
-        metadata: { paymentKey: input.paymentKey },
-      });
+      // Settlement rows record payment-provider settlement separately; ledger
+      // entries remain the additive economic effects (gross sale less fees).
       const [settlement] = await tx.insert(commerceSettlements).values({
         settlementId: publicId("settlement"),
         userId,
@@ -1198,7 +1187,7 @@ export async function ingestCommerceEvent(userId: number, input: {
               businessId: input.businessId,
               entryKey: `dispute_hold:${input.eventKey}`,
               entryType: "dispute_hold",
-              amountCents: -amountCents,
+              amountCents: 0,
               currency: order.currency,
               orderDbId: order.id,
               customerId: order.customerId,
@@ -1216,7 +1205,7 @@ export async function ingestCommerceEvent(userId: number, input: {
                 businessId: input.businessId,
                 entryKey: `dispute_release:${input.eventKey}`,
                 entryType: "dispute_release",
-                amountCents,
+                amountCents: 0,
                 currency: order.currency,
                 orderDbId: order.id,
                 customerId: order.customerId,
@@ -1224,6 +1213,10 @@ export async function ingestCommerceEvent(userId: number, input: {
                 occurredAt,
               });
             } else {
+              const reversalRows = await tx.select({ amountCents: commerceLedgerEntries.amountCents }).from(commerceLedgerEntries)
+                .where(and(eq(commerceLedgerEntries.orderDbId, order.id), inArray(commerceLedgerEntries.entryType, ["refund", "chargeback"])));
+              const alreadyReversedCents = reversalRows.reduce((sum: number, row: { amountCents: number }) => sum + Math.max(0, -row.amountCents), 0);
+              if (alreadyReversedCents + amountCents > order.totalCents) fail(409, "Dispute loss would exceed the remaining order total");
               await tx.update(commerceOrders).set({ status: "refunded", paymentStatus: "dispute_lost", lastLifecycleEventAt: occurredAt, updatedAt: new Date() }).where(eq(commerceOrders.id, order.id));
               await updateOrderAccess(tx, order.id, "revoked", occurredAt);
               await insertLedgerEntry(tx, {
@@ -1239,7 +1232,7 @@ export async function ingestCommerceEvent(userId: number, input: {
                 occurredAt,
               });
             }
-            resultDetails = { outcome, amountCents };
+            resultDetails = { outcome, amountCents, access: outcome === "won" ? "active" : "revoked" };
           } else {
             const refundRows = await tx.select({ amountCents: commerceLedgerEntries.amountCents }).from(commerceLedgerEntries)
               .where(and(eq(commerceLedgerEntries.orderDbId, order.id), inArray(commerceLedgerEntries.entryType, ["refund", "chargeback"])));
@@ -1335,18 +1328,8 @@ export async function ingestCommerceEvent(userId: number, input: {
               occurredAt,
               metadata: { renewal: true },
             });
-            await insertLedgerEntry(tx, {
-              userId,
-              businessId: input.businessId,
-              entryKey: `renewal_settlement:${input.eventKey}`,
-              entryType: "settlement",
-              amountCents: amountCents - feeCents,
-              currency: subscription.currency ?? "USD",
-              subscriptionContractId: subscription.contractId,
-              customerId: subscription.customerId,
-              occurredAt,
-              metadata: { renewal: true },
-            });
+            // Settlement rows record provider settlement separately; renewal
+            // sale and fee ledger entries are the additive economic effects.
             await tx.insert(commerceSettlements).values({
               settlementId: publicId("settlement"),
               userId,

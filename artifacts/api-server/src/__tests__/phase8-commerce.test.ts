@@ -658,7 +658,8 @@ describe("Phase 8 commerce lifecycle", () => {
     });
     expect(renewalSuccess.status).toBe(200);
     expect(renewalSuccess.body).toMatchObject({ subscriptionStatus: "active", access: "active", amountCents: 1000 });
-    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_settlement:renewal-success-1")).toHaveLength(1);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_sale:renewal-success-1")).toHaveLength(1);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "renewal_fee:renewal-success-1")).toHaveLength(1);
     const renewalSettlement = await db.select().from(commerceSettlements).where(and(eq(commerceSettlements.businessId, businessId), eq(commerceSettlements.providerReference, "renewal-success-1")));
     expect(renewalSettlement[0]).toMatchObject({ grossCents: 1000, feeCents: 30, netCents: 970, currency: "EUR", status: "settled" });
 
@@ -711,6 +712,41 @@ describe("Phase 8 commerce lifecycle", () => {
     });
     expect(renewalAfterCancellation.status).toBe(409);
 
+    const disputeLossComplete = await request(app).post(`/api/commerce/checkout-sessions/${activatedCheckout.body.checkout.checkoutId}/complete`).set(as(ownerId)).send({
+      paymentKey: "dispute-loss-payment-1",
+      feeCents: 0,
+      occurredAt: at(35),
+    });
+    expect(disputeLossComplete.status).toBe(201);
+    const disputeLossOrderId = disputeLossComplete.body.order.orderId as string;
+    const disputeLossOpen = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "dispute-loss-open-1",
+      eventType: "dispute_opened",
+      orderId: disputeLossOrderId,
+      amountCents: 700,
+      currency: "EUR",
+      occurredAt: at(36),
+    });
+    expect(disputeLossOpen.status).toBe(200);
+    expect(disputeLossOpen.body.access).toBe("suspended");
+    const disputeLossClose = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
+      businessId,
+      eventKey: "dispute-loss-close-1",
+      eventType: "dispute_closed",
+      orderId: disputeLossOrderId,
+      outcome: "lost",
+      amountCents: 700,
+      currency: "EUR",
+      occurredAt: at(37),
+    });
+    expect(disputeLossClose.status).toBe(200);
+    expect(disputeLossClose.body).toMatchObject({ outcome: "lost", access: "revoked" });
+    const disputeLossDetail = await request(app).get(`/api/commerce/orders/${disputeLossOrderId}`).set(as(ownerId));
+    expect(disputeLossDetail.body.order).toMatchObject({ status: "refunded", paymentStatus: "dispute_lost" });
+    expect(disputeLossDetail.body.entitlements.every((row: { status: string }) => row.status === "revoked")).toBe(true);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "chargeback:dispute-loss-close-1")).toEqual([expect.objectContaining({ amountCents: -700 })]);
+
     const disputeOpen = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
       eventKey: "dispute-open-1",
@@ -725,7 +761,7 @@ describe("Phase 8 commerce lifecycle", () => {
     mixedDetail = await request(app).get(`/api/commerce/orders/${mixedOrderId}`).set(as(ownerId));
     expect(mixedDetail.body.order.status).toBe("disputed");
     expect(mixedDetail.body.entitlements.every((row: { status: string }) => row.status === "suspended")).toBe(true);
-    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "dispute_hold:dispute-open-1")).toHaveLength(1);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "dispute_hold:dispute-open-1")).toEqual([expect.objectContaining({ amountCents: 0 })]);
 
     const disputeWon = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
@@ -741,7 +777,7 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(disputeWon.body.outcome).toBe("won");
     mixedDetail = await request(app).get(`/api/commerce/orders/${mixedOrderId}`).set(as(ownerId));
     expect(mixedDetail.body.entitlements.every((row: { status: string }) => row.status === "active")).toBe(true);
-    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "dispute_release:dispute-close-won-1")).toHaveLength(1);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryKey === "dispute_release:dispute-close-won-1")).toEqual([expect.objectContaining({ amountCents: 0 })]);
 
     const refund = await request(app).post("/api/commerce/events").set(as(ownerId)).send({
       businessId,
@@ -809,5 +845,6 @@ describe("Phase 8 commerce lifecycle", () => {
     expect(events.filter((row) => row.eventKey === "renewal-failed-1")).toHaveLength(1);
     const ledgerKeys = (await ledgerRows(businessId)).map((row) => row.entryKey);
     expect(new Set(ledgerKeys).size).toBe(ledgerKeys.length);
+    expect((await ledgerRows(businessId)).filter((row) => row.entryType === "settlement")).toHaveLength(0);
   }, 240_000);
 });

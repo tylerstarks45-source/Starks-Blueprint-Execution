@@ -244,6 +244,7 @@ export async function compileLearningPackage(userId: number, input: {
   await requireBusinessAccess(userId, input.businessId);
   const packageType = input.packageType ?? "procedural";
   if (!["procedural", "capability"].includes(packageType)) fail(400, "packageType must be procedural or capability");
+  assertNoLeakage({ name: input.name }, "Learning package name");
   const requestFingerprint = fingerprint({ businessId: input.businessId, workflowId: input.workflowId, name: input.name, packageType });
   return capture(async () => db.transaction(async (tx) => {
     const existingRows = await tx.select().from(learningPackages)
@@ -624,7 +625,7 @@ export async function createLearningDecision(userId: number, packageId: string, 
   context?: Record<string, unknown>;
   idempotencyKey: string;
 }) {
-  assertNoLeakage(input.context ?? {}, "Learning decision context");
+  assertNoLeakage({ subject: input.subject, context: input.context ?? {} }, "Learning decision input");
   return capture(async () => db.transaction(async (tx) => {
     const pkg = await getOwnedPackage(tx, userId, packageId);
     if (!pkg) fail(404, "Learning package not found");

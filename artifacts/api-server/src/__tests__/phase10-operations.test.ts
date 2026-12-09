@@ -198,6 +198,27 @@ describe("Phase 10 operations lifecycle", () => {
     });
     expect(completedRun.status).toBe(200);
     expect(completedRun.body.nextRun).toBeTruthy();
+    expect(completedRun.body.sideEffect.status).toBe("succeeded");
+
+    const crashedRun = completedRun.body.nextRun;
+    await db.update(operationsServiceRuns).set({ occurrenceAt: new Date(Date.now() - 1000) }).where(eq(operationsServiceRuns.runId, crashedRun.runId));
+    expect((await request(app).post(`/api/operations/service-runs/${crashedRun.runId}/claim`).set(await as(ownerId)).send({ workerId: "crashing-service-worker", leaseSeconds: 60 })).status).toBe(200);
+    await db.update(operationsServiceRuns).set({ leaseUntil: new Date(Date.now() - 1000) }).where(eq(operationsServiceRuns.runId, crashedRun.runId));
+    const recoveredRuns = await request(app).post("/api/operations/recover").set(await as(ownerId)).send({ businessId: business.id });
+    expect(recoveredRuns.status).toBe(200);
+    expect(recoveredRuns.body.recoveredRuns[0].run.status).toBe("reconciliation_required");
+    const [crashedRunRow] = await db.select().from(operationsServiceRuns).where(eq(operationsServiceRuns.runId, crashedRun.runId));
+    const [runEffect] = await db.select().from(operationsSideEffects).where(eq(operationsSideEffects.runDbId, crashedRunRow!.id));
+    expect(runEffect?.status).toBe("uncertain");
+    const reconciledRunEffect = await request(app).post(`/api/operations/side-effects/${runEffect!.effectId}/resolve`).set(await as(ownerId)).send({
+      resolution: "done",
+      note: "The customer confirmed the crashed worker delivered the service occurrence exactly once.",
+      providerReference: "service-delivery-receipt-1",
+    });
+    expect(reconciledRunEffect.status).toBe(200);
+    expect(reconciledRunEffect.body.effect.status).toBe("succeeded");
+    const [reconciledRun] = await db.select().from(operationsServiceRuns).where(eq(operationsServiceRuns.runId, crashedRun.runId));
+    expect(reconciledRun?.status).toBe("completed");
 
     const ticketResponse = await request(app).post("/api/operations/support-tickets").set(await as(ownerId)).send({
       businessId: business.id,
@@ -292,6 +313,23 @@ describe("Phase 10 operations lifecycle", () => {
       dueAt: new Date(Date.now() + 86_400_000).toISOString(),
     });
     const invoice = invoiceResponse.body.invoice;
+    const duplicateInvoice = await request(app).post("/api/operations/invoices").set(await as(ownerId)).send({
+      businessId: business.id,
+      contractId: contract.contractId,
+      invoiceNumber: "INV-EXACT",
+      amountCents: 50_000,
+      dueAt: invoice.dueAt,
+    });
+    expect(duplicateInvoice.status).toBe(200);
+    expect(duplicateInvoice.body.duplicate).toBe(true);
+    const mismatchInvoice = await request(app).post("/api/operations/invoices").set(await as(ownerId)).send({
+      businessId: business.id,
+      contractId: contract.contractId,
+      invoiceNumber: "INV-EXACT",
+      amountCents: 50_000,
+      dueAt: new Date(Date.now() + 172_800_000).toISOString(),
+    });
+    expect(mismatchInvoice.status).toBe(409);
     await request(app).post(`/api/operations/invoices/${invoice.invoiceId}/send`).set(await as(ownerId));
     expect((await request(app).post(`/api/operations/invoices/${invoice.invoiceId}/record-payment`).set(await as(ownerId)).send({ amountCents: 49_999, paymentReference: "wrong-amount" })).status).toBe(409);
     expect((await request(app).post(`/api/operations/invoices/${invoice.invoiceId}/record-payment`).set(await as(ownerId)).send({ amountCents: 50_000, currency: "EUR", paymentReference: "wrong-currency" })).status).toBe(409);
@@ -366,6 +404,23 @@ describe("Phase 10 operations lifecycle", () => {
     const otherBusiness = await makeBusiness(otherId, "Other Tenant Co");
     const wf = await workflow(ownerId, business.id, "wf-recovery");
     const otherWf = await workflow(otherId, otherBusiness.id, "wf-other-tenant");
+
+    const normalEffectTaskResponse = await request(app).post("/api/operations/tasks").set(await as(ownerId)).send({
+      businessId: business.id,
+      workflowId: wf.workflowId,
+      role: "operations",
+      title: "Publish normal operations artifact",
+      instructions: "Publish the normal operations artifact exactly once.",
+      idempotencyKey: "task-effect-normal",
+      sideEffect: { effectKey: "publish-artifact-normal", effectType: "external_delivery" },
+    });
+    const normalEffectTask = normalEffectTaskResponse.body.task;
+    expect((await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/complete`).set(await as(ownerId)).send({ workerId: "worker-normal" })).status).toBe(409);
+    expect((await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/claim`).set(await as(ownerId)).send({ workerId: "worker-normal", leaseSeconds: 60 })).status).toBe(200);
+    expect((await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/start-side-effect`).set(await as(ownerId)).send({ workerId: "worker-normal" })).status).toBe(200);
+    const normalComplete = await request(app).post(`/api/operations/tasks/${normalEffectTask.taskId}/complete`).set(await as(ownerId)).send({ workerId: "worker-normal" });
+    expect(normalComplete.status).toBe(200);
+    expect(normalComplete.body.sideEffect.status).toBe("succeeded");
 
     const taskResponse = await request(app).post("/api/operations/tasks").set(await as(ownerId)).send({
       businessId: business.id,

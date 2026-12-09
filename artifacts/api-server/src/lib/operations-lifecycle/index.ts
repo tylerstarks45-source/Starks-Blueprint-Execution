@@ -283,6 +283,13 @@ export async function createOperationsWorkflow(userId: number, input: {
 
     return db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('operations_workflow_create'), ${input.businessId}::int)`);
+      const concurrentRows = await tx.select().from(operationsWorkflows)
+        .where(and(eq(operationsWorkflows.businessId, input.businessId), eq(operationsWorkflows.idempotencyKey, input.idempotencyKey)));
+      if (concurrentRows[0]) {
+        if (!metadataFingerprint(concurrentRows[0], expectedFingerprint)) fail(409, "Workflow idempotency key was already used with different parameters");
+        const steps = await tx.select().from(operationsWorkflowSteps).where(eq(operationsWorkflowSteps.workflowDbId, concurrentRows[0].id));
+        return { duplicate: true, workflow: concurrentRows[0], steps };
+      }
       let missionDbId: number | null = null;
       let ownedMission = false;
       if (input.missionId != null) {
@@ -468,8 +475,11 @@ async function lockCustomer(tx: any, userId: number, customerId: string) {
   return customer;
 }
 
-function requireConsent(customer: any) {
-  if (customer.consentStatus !== "granted") fail(409, "Active customer consent is required for this operation");
+function requireConsent(customer: any, permission?: string) {
+  if (customer?.consentStatus !== "granted") fail(409, "Active customer consent is required for this operation");
+  if (permission && (!Array.isArray(customer.consentPermissions) || !customer.consentPermissions.includes(permission))) {
+    fail(409, `Customer consent does not permit ${permission}`);
+  }
 }
 
 export async function createOperationsDeal(userId: number, input: {
@@ -626,7 +636,7 @@ export async function transitionOperationsContract(userId: number, contractId: s
     if (action === "send") {
       if (contract.status === "sent") return { duplicate: true, contract };
       if (contract.status !== "draft") fail(409, `Cannot send a ${contract.status} contract`);
-      requireConsent(customer);
+      requireConsent(customer, "contracts");
       const updated = await tx.update(operationsContracts).set({ status: "sent", sentAt: new Date(), updatedAt: new Date() })
         .where(eq(operationsContracts.id, contract.id)).returning();
       await recordEvent(tx, { userId, businessId: contract.businessId, workflowDbId: contract.workflowDbId, entityType: "contract", entityDbId: contract.id, eventType: "contract_sent" });
@@ -635,7 +645,7 @@ export async function transitionOperationsContract(userId: number, contractId: s
     if (action === "accept") {
       if (contract.status === "accepted") return { duplicate: true, contract };
       if (contract.status !== "sent") fail(409, `Cannot accept a ${contract.status} contract`);
-      requireConsent(customer);
+      requireConsent(customer, "contracts");
       if (contract.dealDbId) {
         const deals = await tx.select().from(operationsDeals).where(eq(operationsDeals.id, contract.dealDbId)).for("update");
         const deal = deals[0];
@@ -680,17 +690,21 @@ export async function createOperationsInvoice(userId: number, input: {
     const currency = normalizeCurrency(input.currency ?? contract.currency);
     if (currency !== contract.currency) fail(409, "Invoice currency must match the contract currency");
     const dueAt = validDate(input.dueAt, "dueAt");
-    const prior = await tx.select().from(operationsInvoices).where(eq(operationsInvoices.contractDbId, contract.id));
-    const committed = prior.filter((row: any) => row.status !== "void").reduce((sum: number, row: any) => sum + row.amountCents, 0);
-    if (committed + input.amountCents > contract.totalCents) fail(409, "Invoices would exceed the contract total");
     const existingRows = await tx.select().from(operationsInvoices)
       .where(and(eq(operationsInvoices.businessId, input.businessId), eq(operationsInvoices.invoiceNumber, input.invoiceNumber)));
     if (existingRows[0]) {
       const existing = existingRows[0];
-      const same = existing.contractDbId === contract.id && existing.amountCents === input.amountCents && existing.currency === currency;
-      if (!same) fail(409, "Invoice number already exists for this business");
+      const same = existing.contractDbId === contract.id
+        && existing.amountCents === input.amountCents
+        && existing.currency === currency
+        && existing.dueAt.getTime() === dueAt.getTime()
+        && fingerprint(existing.metadata ?? {}) === fingerprint(input.metadata ?? {});
+      if (!same) fail(409, "Invoice number already exists for this business with different parameters");
       return { duplicate: true, invoice: existing };
     }
+    const prior = await tx.select().from(operationsInvoices).where(eq(operationsInvoices.contractDbId, contract.id));
+    const committed = prior.filter((row: any) => row.status !== "void").reduce((sum: number, row: any) => sum + row.amountCents, 0);
+    if (committed + input.amountCents > contract.totalCents) fail(409, "Invoices would exceed the contract total");
     const inserted = await tx.insert(operationsInvoices).values({
       invoiceId: publicId("opinvoice"),
       userId,
@@ -731,7 +745,7 @@ export async function transitionOperationsInvoice(userId: number, invoiceId: str
       if (invoice.status === "sent") return { duplicate: true, invoice };
       if (invoice.status !== "draft") fail(409, `Cannot send a ${invoice.status} invoice`);
       const customers = await tx.select().from(operationsCustomers).where(eq(operationsCustomers.id, invoice.customerDbId));
-      requireConsent(customers[0]);
+      requireConsent(customers[0], "invoices");
       const updated = await tx.update(operationsInvoices).set({ status: "sent", sentAt: new Date(), updatedAt: new Date() })
         .where(eq(operationsInvoices.id, invoice.id)).returning();
       await recordEvent(tx, { userId, businessId: invoice.businessId, workflowDbId: invoice.workflowDbId, entityType: "invoice", entityDbId: invoice.id, eventType: "invoice_sent" });
@@ -745,15 +759,16 @@ export async function transitionOperationsInvoice(userId: number, invoiceId: str
       await recordEvent(tx, { userId, businessId: invoice.businessId, workflowDbId: invoice.workflowDbId, entityType: "invoice", entityDbId: invoice.id, eventType: "invoice_voided" });
       return { invoice: updated[0] };
     }
-    if (invoice.status === "paid") {
-      if (invoice.paymentReference !== input.paymentReference) fail(409, "Invoice is already paid with a different payment reference");
-      return { duplicate: true, invoice };
-    }
-    if (invoice.status !== "sent") fail(409, `Cannot record payment for a ${invoice.status} invoice`);
     if (!input.paymentReference?.trim()) fail(400, "paymentReference is required");
     if (input.amountCents !== invoice.amountCents) fail(409, "Recorded payment must exactly equal the invoice amount");
     if (normalizeCurrency(input.currency ?? invoice.currency) !== invoice.currency) fail(409, "Payment currency must match the invoice currency");
     const occurredAt = input.occurredAt ? validDate(input.occurredAt, "occurredAt") : new Date();
+    if (invoice.status === "paid") {
+      if (invoice.paymentReference !== input.paymentReference.trim()) fail(409, "Invoice is already paid with a different payment reference");
+      if (input.occurredAt && invoice.paidAt?.getTime() !== occurredAt.getTime()) fail(409, "Invoice payment was already recorded at a different time");
+      return { duplicate: true, invoice };
+    }
+    if (invoice.status !== "sent") fail(409, `Cannot record payment for a ${invoice.status} invoice`);
     const updated = await tx.update(operationsInvoices).set({
       status: "paid",
       paidAt: occurredAt,
@@ -783,6 +798,39 @@ function nextOccurrence(cadence: string, at: Date): Date | null {
   return next;
 }
 
+async function insertServiceRunEffect(tx: any, run: any, plan: any) {
+  const inserted = await tx.insert(operationsSideEffects).values({
+    effectId: publicId("opeffect"),
+    userId: run.userId,
+    businessId: run.businessId,
+    runDbId: run.id,
+    effectKey: `service_run_delivery:${run.runId}`,
+    effectType: "service_update",
+    payloadFingerprint: fingerprint({ runId: run.runId, deliverable: plan.deliverable, occurrenceAt: run.occurrenceAt.toISOString() }),
+  }).returning();
+  return inserted[0];
+}
+
+async function createServiceRun(tx: any, plan: any, occurrenceAt: Date, employeeDbId: number | null) {
+  const inserted = await tx.insert(operationsServiceRuns).values({
+    runId: publicId("oprun"),
+    userId: plan.userId,
+    businessId: plan.businessId,
+    workflowDbId: plan.workflowDbId,
+    planDbId: plan.id,
+    employeeDbId,
+    occurrenceAt,
+  }).returning();
+  const run = inserted[0]!;
+  const effect = await insertServiceRunEffect(tx, run, plan);
+  return { run, effect };
+}
+
+async function runSideEffect(tx: any, runDbId: number) {
+  const rows = await tx.select().from(operationsSideEffects).where(eq(operationsSideEffects.runDbId, runDbId));
+  return rows[0] ?? null;
+}
+
 export async function createOperationsServicePlan(userId: number, input: {
   businessId: number;
   contractId: string;
@@ -798,6 +846,7 @@ export async function createOperationsServicePlan(userId: number, input: {
     const contract = await lockContract(tx, userId, input.contractId);
     if (contract.businessId !== input.businessId) fail(403, "Contract does not belong to this business");
     if (contract.status !== "accepted") fail(409, "Recurring service requires an accepted contract");
+    requireConsent(await customerForContract(tx, userId, contract), "service_delivery");
     if (!CADENCES.includes(input.cadence)) fail(400, "cadence must be one_time, weekly or monthly");
     const role = input.employeeRole ?? "operations";
     const employee = await employeeForRole(tx, userId, input.businessId, role);
@@ -807,7 +856,9 @@ export async function createOperationsServicePlan(userId: number, input: {
       .where(and(eq(operationsServicePlans.businessId, input.businessId), eq(operationsServicePlans.idempotencyKey, input.idempotencyKey)));
     if (existingRows[0]) {
       if (!metadataFingerprint(existingRows[0], expectedFingerprint)) fail(409, "Service plan idempotency key was already used with different parameters");
-      return { duplicate: true, plan: existingRows[0] };
+      const firstRuns = await tx.select().from(operationsServiceRuns)
+        .where(and(eq(operationsServiceRuns.planDbId, existingRows[0].id), eq(operationsServiceRuns.occurrenceAt, startAt)));
+      return { duplicate: true, plan: existingRows[0], firstRun: firstRuns[0] ?? null };
     }
     const inserted = await tx.insert(operationsServicePlans).values({
       planId: publicId("opplan"),
@@ -824,17 +875,9 @@ export async function createOperationsServicePlan(userId: number, input: {
       metadata: { ...(input.metadata ?? {}), requestFingerprint: expectedFingerprint },
     }).returning();
     const plan = inserted[0]!;
-    const runRows = await tx.insert(operationsServiceRuns).values({
-      runId: publicId("oprun"),
-      userId,
-      businessId: input.businessId,
-      workflowDbId: contract.workflowDbId,
-      planDbId: plan.id,
-      employeeDbId: employee.id,
-      occurrenceAt: startAt,
-    }).returning();
+    const first = await createServiceRun(tx, plan, startAt, employee.id);
     await recordEvent(tx, { userId, businessId: input.businessId, workflowDbId: contract.workflowDbId, entityType: "service_plan", entityDbId: plan.id, eventType: "service_plan_created" });
-    return { duplicate: false, plan, firstRun: runRows[0] };
+    return { duplicate: false, plan, firstRun: first.run, sideEffect: first.effect };
   }));
 }
 
@@ -854,6 +897,17 @@ async function employeeActiveForRunOrTask(tx: any, userId: number, businessId: n
   return employee;
 }
 
+async function requireRunDeliveryConsent(tx: any, userId: number, plan: any) {
+  const contracts = await tx.select().from(operationsContracts).where(eq(operationsContracts.id, plan.contractDbId));
+  if (!contracts[0]) fail(404, "Operations contract not found for service plan");
+  requireConsent(await customerForContract(tx, userId, contracts[0]), "service_delivery");
+}
+
+function requireLiveLease(row: any, workerId: string, label: string) {
+  if (row.leaseWorker !== workerId) fail(409, `${label} is not claimed by this worker`);
+  if (!row.leaseUntil || row.leaseUntil.getTime() <= Date.now()) fail(409, `${label} lease has expired; recover the work before continuing`);
+}
+
 export async function claimOperationsServiceRun(userId: number, runId: string, input: { workerId: string; leaseSeconds?: number }) {
   return capture(async () => db.transaction(async (tx) => {
     const run = await lockRun(tx, userId, runId);
@@ -863,6 +917,10 @@ export async function claimOperationsServiceRun(userId: number, runId: string, i
     const plan = plans[0];
     if (!plan || plan.status !== "active") fail(409, "Service plan is not active");
     await employeeActiveForRunOrTask(tx, userId, run.businessId, plan.employeeRole);
+    await requireRunDeliveryConsent(tx, userId, plan);
+    const effect = await runSideEffect(tx, run.id);
+    if (!effect) fail(409, "Service run has no delivery side-effect journal");
+    if (effect.status !== "planned") fail(409, `Cannot claim while delivery side effect is ${effect.status}`);
     const leaseSeconds = Math.min(Math.max(input.leaseSeconds ?? 300, 1), 3600);
     const updated = await tx.update(operationsServiceRuns).set({
       status: "running",
@@ -870,17 +928,29 @@ export async function claimOperationsServiceRun(userId: number, runId: string, i
       leaseUntil: new Date(Date.now() + leaseSeconds * 1000),
       updatedAt: new Date(),
     }).where(eq(operationsServiceRuns.id, run.id)).returning();
-    return { run: updated[0] };
+    const updatedEffect = await tx.update(operationsSideEffects).set({ status: "started", startedAt: new Date() })
+      .where(eq(operationsSideEffects.id, effect.id)).returning();
+    return { run: updated[0], sideEffect: updatedEffect[0] };
   }));
 }
 
 export async function completeOperationsServiceRun(userId: number, runId: string, input: { workerId: string; deliverableSummary: string; result?: Record<string, unknown> }) {
   return capture(async () => db.transaction(async (tx) => {
     const run = await lockRun(tx, userId, runId);
-    if (run.status !== "running" || run.leaseWorker !== input.workerId) fail(409, "Service run is not claimed by this worker");
+    if (run.status !== "running") fail(409, "Service run is not claimed by this worker");
+    requireLiveLease(run, input.workerId, "Service run");
     const plans = await tx.select().from(operationsServicePlans).where(eq(operationsServicePlans.id, run.planDbId)).for("update");
     const plan = plans[0];
     if (!plan) fail(404, "Operations service plan not found");
+    await requireRunDeliveryConsent(tx, userId, plan);
+    let effect = await runSideEffect(tx, run.id);
+    if (!effect) fail(409, "Service run has no delivery side-effect journal");
+    if (effect.status !== "started" && effect.status !== "succeeded") fail(409, `Cannot complete while delivery side effect is ${effect.status}`);
+    if (effect.status === "started") {
+      const updatedEffects = await tx.update(operationsSideEffects).set({ status: "succeeded", finishedAt: new Date() })
+        .where(eq(operationsSideEffects.id, effect.id)).returning();
+      effect = updatedEffects[0] ?? effect;
+    }
     const updated = await tx.update(operationsServiceRuns).set({
       status: "completed",
       deliverableSummary: input.deliverableSummary,
@@ -893,23 +963,14 @@ export async function completeOperationsServiceRun(userId: number, runId: string
     const nextAt = nextOccurrence(plan.cadence, run.occurrenceAt);
     let nextRun: any = null;
     if (nextAt) {
-      const inserted = await tx.insert(operationsServiceRuns).values({
-        runId: publicId("oprun"),
-        userId,
-        businessId: run.businessId,
-        workflowDbId: run.workflowDbId,
-        planDbId: plan.id,
-        employeeDbId: run.employeeDbId,
-        occurrenceAt: nextAt,
-      }).returning();
-      nextRun = inserted[0];
+      nextRun = (await createServiceRun(tx, plan, nextAt, run.employeeDbId)).run;
       await tx.update(operationsServicePlans).set({ nextRunAt: nextAt, updatedAt: new Date() }).where(eq(operationsServicePlans.id, plan.id));
     } else {
       await tx.update(operationsServicePlans).set({ status: "completed", updatedAt: new Date() }).where(eq(operationsServicePlans.id, plan.id));
     }
     await recordEvent(tx, { userId, businessId: run.businessId, workflowDbId: run.workflowDbId, entityType: "service_run", entityDbId: run.id, eventType: "service_run_completed" });
     if (run.workflowDbId) await syncWorkflowProgress(tx, userId, run.businessId, run.workflowDbId);
-    return { run: updated[0], nextRun };
+    return { run: updated[0], nextRun, sideEffect: effect };
   }));
 }
 
@@ -1082,7 +1143,8 @@ async function taskSideEffect(tx: any, taskDbId: number) {
 export async function startOperationsTaskSideEffect(userId: number, taskId: string, input: { workerId: string }) {
   return capture(async () => db.transaction(async (tx) => {
     const task = await lockTask(tx, userId, taskId);
-    if (task.status !== "running" || task.leaseWorker !== input.workerId) fail(409, "Task is not claimed by this worker");
+    if (task.status !== "running") fail(409, "Task is not claimed by this worker");
+    requireLiveLease(task, input.workerId, "Task");
     const effect = await taskSideEffect(tx, task.id);
     if (!effect) fail(404, "Task has no side effect");
     if (effect.status === "started") return { duplicate: true, effect };
@@ -1096,17 +1158,20 @@ export async function startOperationsTaskSideEffect(userId: number, taskId: stri
 export async function completeOperationsTask(userId: number, taskId: string, input: { workerId: string; result?: Record<string, unknown> }) {
   return capture(async () => db.transaction(async (tx) => {
     const task = await lockTask(tx, userId, taskId);
-    if (task.status !== "running" || task.leaseWorker !== input.workerId) fail(409, "Task is not claimed by this worker");
-    const effect = await taskSideEffect(tx, task.id);
+    if (task.status !== "running") fail(409, "Task is not claimed by this worker");
+    requireLiveLease(task, input.workerId, "Task");
+    let effect = await taskSideEffect(tx, task.id);
     if (effect) {
+      if (effect.status === "planned") fail(409, "Start the side effect before completing this task");
       if (effect.status === "uncertain") fail(409, "Resolve the uncertain side effect before completing this task");
-      if (!["planned", "started", "succeeded"].includes(effect.status)) fail(409, `Cannot complete while side effect is ${effect.status}`);
-      if (effect.status !== "succeeded") {
-        await tx.update(operationsSideEffects).set({
+      if (!["started", "succeeded"].includes(effect.status)) fail(409, `Cannot complete while side effect is ${effect.status}`);
+      if (effect.status === "started") {
+        const updatedEffects = await tx.update(operationsSideEffects).set({
           status: "succeeded",
           startedAt: effect.startedAt ?? new Date(),
           finishedAt: new Date(),
-        }).where(eq(operationsSideEffects.id, effect.id));
+        }).where(eq(operationsSideEffects.id, effect.id)).returning();
+        effect = updatedEffects[0] ?? effect;
       }
     }
     const updated = await tx.update(operationsTasks).set({
@@ -1161,14 +1226,48 @@ export async function recoverExpiredOperationsWork(userId: number, businessId: n
         .for("update");
       const recoveredRuns: any[] = [];
       for (const run of runs) {
-        const updated = await tx.update(operationsServiceRuns).set({ status: "scheduled", leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
-          .where(eq(operationsServiceRuns.id, run.id)).returning();
-        recoveredRuns.push(updated[0]);
-        await recordEvent(tx, { userId, businessId, workflowDbId: run.workflowDbId, entityType: "service_run", entityDbId: run.id, eventType: "service_run_crash_recovered" });
+        const effect = await runSideEffect(tx, run.id);
+        if (effect && effect.status === "started") {
+          await tx.update(operationsSideEffects).set({ status: "uncertain" }).where(eq(operationsSideEffects.id, effect.id));
+          const updated = await tx.update(operationsServiceRuns).set({ status: "reconciliation_required", leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
+            .where(eq(operationsServiceRuns.id, run.id)).returning();
+          recoveredRuns.push({ run: updated[0], sideEffectStatus: "uncertain" });
+          await recordEvent(tx, { userId, businessId, workflowDbId: run.workflowDbId, entityType: "service_run", entityDbId: run.id, eventType: "service_run_crash_reconciliation_required" });
+        } else {
+          const updated = await tx.update(operationsServiceRuns).set({ status: "scheduled", leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
+            .where(eq(operationsServiceRuns.id, run.id)).returning();
+          recoveredRuns.push({ run: updated[0], sideEffectStatus: effect?.status ?? null });
+          await recordEvent(tx, { userId, businessId, workflowDbId: run.workflowDbId, entityType: "service_run", entityDbId: run.id, eventType: "service_run_crash_recovered" });
+        }
       }
       return { recoveredTasks, recoveredRuns };
     });
   });
+}
+
+async function completeReconciledServiceRun(tx: any, userId: number, run: any, note: string) {
+  const plans = await tx.select().from(operationsServicePlans).where(eq(operationsServicePlans.id, run.planDbId)).for("update");
+  const plan = plans[0];
+  if (!plan) fail(404, "Operations service plan not found");
+  const updated = await tx.update(operationsServiceRuns).set({
+    status: "completed",
+    deliverableSummary: `Owner reconciled crashed delivery: ${note.slice(0, 1600)}`,
+    result: { reconciled: true, reconciliationNote: note.slice(0, 1000) },
+    leaseWorker: null,
+    leaseUntil: null,
+    completedAt: new Date(),
+    updatedAt: new Date(),
+  }).where(eq(operationsServiceRuns.id, run.id)).returning();
+  const nextAt = nextOccurrence(plan.cadence, run.occurrenceAt);
+  if (nextAt) {
+    await createServiceRun(tx, plan, nextAt, run.employeeDbId);
+    await tx.update(operationsServicePlans).set({ nextRunAt: nextAt, updatedAt: new Date() }).where(eq(operationsServicePlans.id, plan.id));
+  } else {
+    await tx.update(operationsServicePlans).set({ status: "completed", updatedAt: new Date() }).where(eq(operationsServicePlans.id, plan.id));
+  }
+  await recordEvent(tx, { userId, businessId: run.businessId, workflowDbId: run.workflowDbId, entityType: "service_run", entityDbId: run.id, eventType: "service_run_completed" });
+  if (run.workflowDbId) await syncWorkflowProgress(tx, userId, run.businessId, run.workflowDbId);
+  return updated[0];
 }
 
 export async function resolveOperationsSideEffect(userId: number, effectId: string, input: {
@@ -1190,6 +1289,12 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
       const tasks = await tx.select().from(operationsTasks).where(eq(operationsTasks.id, effect.taskDbId)).for("update");
       task = tasks[0];
     }
+    let run: any = null;
+    if (effect.runDbId) {
+      const serviceRuns = await tx.select().from(operationsServiceRuns).where(eq(operationsServiceRuns.id, effect.runDbId)).for("update");
+      run = serviceRuns[0];
+    }
+    const workflowDbId = task?.workflowDbId ?? run?.workflowDbId ?? null;
     if (input.resolution === "done") {
       const updated = await tx.update(operationsSideEffects).set({
         status: "succeeded",
@@ -1201,7 +1306,8 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
         await tx.update(operationsTasks).set({ status: "completed", completedAt: new Date(), leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
           .where(eq(operationsTasks.id, task.id));
       }
-      await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId: task?.workflowDbId ?? null, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_done" });
+      if (run) await completeReconciledServiceRun(tx, userId, run, input.note);
+      await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_done" });
       return { effect: updated[0] };
     }
     if (input.resolution === "retry") {
@@ -1215,7 +1321,11 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
         await tx.update(operationsTasks).set({ status: "queued", leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
           .where(eq(operationsTasks.id, task.id));
       }
-      await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId: task?.workflowDbId ?? null, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_retry" });
+      if (run) {
+        await tx.update(operationsServiceRuns).set({ status: "scheduled", leaseWorker: null, leaseUntil: null, updatedAt: new Date() })
+          .where(eq(operationsServiceRuns.id, run.id));
+      }
+      await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_retry" });
       return { effect: updated[0] };
     }
     const updated = await tx.update(operationsSideEffects).set({
@@ -1228,7 +1338,11 @@ export async function resolveOperationsSideEffect(userId: number, effectId: stri
       await tx.update(operationsTasks).set({ status: "failed", leaseWorker: null, leaseUntil: null, completedAt: new Date(), updatedAt: new Date() })
         .where(eq(operationsTasks.id, task.id));
     }
-    await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId: task?.workflowDbId ?? null, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_failed" });
+    if (run) {
+      await tx.update(operationsServiceRuns).set({ status: "failed", leaseWorker: null, leaseUntil: null, completedAt: new Date(), updatedAt: new Date() })
+        .where(eq(operationsServiceRuns.id, run.id));
+    }
+    await recordEvent(tx, { userId, businessId: effect.businessId, workflowDbId, entityType: "side_effect", entityDbId: effect.id, eventType: "side_effect_reconciled_failed" });
     return { effect: updated[0] };
   }));
 }
@@ -1247,6 +1361,7 @@ export async function createOperationsSupportTicket(userId: number, input: {
     await requireBusinessAccess(userId, input.businessId);
     const customer = await lockCustomer(tx, userId, input.customerId);
     if (customer.businessId !== input.businessId) fail(403, "Customer does not belong to this business");
+    requireConsent(customer, "support");
     const workflowDbId = input.workflowId ? (await lockWorkflow(tx, userId, input.workflowId)).id : customer.workflowDbId;
     await workflowForBusiness(tx, userId, input.businessId, workflowDbId);
     let runDbId: number | null = null;

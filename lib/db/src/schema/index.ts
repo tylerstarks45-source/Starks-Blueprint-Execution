@@ -142,3 +142,4 @@ export * from "./strategy_reviews";
 export * from "./software_factory";
 
 export * from "./commerce_lifecycle";
+export * from "./acquisition_lifecycle";

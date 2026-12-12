@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { SOCIAL_PLATFORMS, type SocialPlatform } from "@workspace/db";
-import { getUserId } from "../lib/auth";
+import { verifyActiveToken } from "../lib/auth";
 import { getBaseUrl } from "../lib/sendgrid";
 import {
   SOCIAL_OAUTH_CONFIGS,
@@ -20,13 +20,13 @@ const router: IRouter = Router();
 
 // The authorize route is a top-level browser navigation, not a fetch call,
 // so the caller's JWT can't ride in an Authorization header — it's passed
-// via `?token=` instead and verified the same way getUserId() would.
-function resolveUserId(req: Parameters<typeof getUserId>[0] & { query: Record<string, unknown> }): number | null {
+// via `?token=` instead; it is verified with the same active-token rules as bearer auth.
+async function resolveUserId(req: { headers: Record<string, unknown>; query: Record<string, unknown> }): Promise<number | null> {
   const tokenParam = req.query["token"];
-  if (typeof tokenParam === "string" && tokenParam) {
-    return getUserId({ headers: { authorization: `Bearer ${tokenParam}` } } as Parameters<typeof getUserId>[0]);
-  }
-  return getUserId(req);
+  if (typeof tokenParam === "string" && tokenParam) return verifyActiveToken(tokenParam);
+  const header = req.headers["authorization"];
+  if (typeof header === "string" && header.startsWith("Bearer ")) return verifyActiveToken(header.slice(7));
+  return null;
 }
 
 function isSocialPlatform(value: string): value is SocialPlatform {
@@ -60,7 +60,7 @@ router.get("/social/oauth/:platform/authorize", async (req, res): Promise<void> 
     return;
   }
 
-  const userId = resolveUserId(req);
+  const userId = await resolveUserId(req);
   if (userId === null) {
     res.status(401).json({ error: "Unauthorized" });
     return;

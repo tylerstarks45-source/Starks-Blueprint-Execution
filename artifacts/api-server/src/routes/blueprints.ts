@@ -3,7 +3,7 @@ import { serialize } from "../lib/serialize";
 import { eq, ilike, and, or, inArray, desc, sql } from "drizzle-orm";
 import { db, blueprintsTable, blueprintStepsTable, blueprintReviewsTable, blueprintPurchasesTable, notificationsTable, usersTable, subscriptionsTable, creditTransactionsTable, systemInstancesTable } from "@workspace/db";
 import { getUncachableStripeClient } from "../lib/stripe";
-import { requireAdmin, getActiveCallerPayload, requireAuth, isAdminRole, getTokenPayload } from "../lib/auth";
+import { requireAdmin, getActiveCallerPayload, isAdminRole, getOptionalActiveCallerPayload } from "../lib/auth";
 import { requireCheckoutOpen } from "../lib/rollout";
 import { adjustCredits, adjustWalletCredits, getBalance } from "../lib/credits";
 import {
@@ -43,7 +43,7 @@ router.get("/blueprints", async (req, res): Promise<void> => {
   const conditions = [];
 
   // Server-side visibility gate — enforced regardless of client filters
-  const caller = getTokenPayload(req); // soft — no 401 on missing token
+  const caller = await getOptionalActiveCallerPayload(req);
   if (!isAdminRole(caller?.role ?? "")) {
     const visibilityFilter = caller
       ? or(
@@ -281,7 +281,7 @@ router.get("/blueprints/:id/entitlement", async (req, res): Promise<void> => {
     res.json({ isFree: true, hasPurchased: false, canAccess: true });
     return;
   }
-  const caller = getTokenPayload(req); // soft auth — no 401
+  const caller = await getOptionalActiveCallerPayload(req);
   const isAdmin = isAdminRole(caller?.role ?? "");
   const isAuthor = bp.authorUserId != null && caller?.id === bp.authorUserId;
   if (isAdmin || isAuthor) {
@@ -314,7 +314,7 @@ router.get("/blueprints/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const caller = getTokenPayload(req); // soft auth — no 401
+  const caller = await getOptionalActiveCallerPayload(req);
   const isAdmin = isAdminRole(caller?.role ?? "");
   const isAuthor = row.authorUserId != null && caller?.id === row.authorUserId;
 

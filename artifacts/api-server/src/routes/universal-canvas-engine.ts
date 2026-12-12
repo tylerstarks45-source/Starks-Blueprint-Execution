@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
+import { requireAuthActive, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
 import { userOwnsBusiness } from "../lib/tenant-access";
 import { startSession, listViews, saveView } from "../lib/universal-canvas-engine/viewport-engine";
 import { serializeSelection } from "../lib/universal-canvas-engine/selection-engine";
@@ -19,8 +19,8 @@ import { and, eq, ilike, or } from "drizzle-orm";
 
 export const universalCanvasEngineRouter = Router();
 
-universalCanvasEngineRouter.use((req, res, next) => {
-  const userId = requireAuth(req, res);
+universalCanvasEngineRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   next();
 });
@@ -58,7 +58,7 @@ async function accessibleCanvases(userId: number, isAdmin: boolean): Promise<Arr
 
 // ── POST /canvas/session ──────────────────────────────────────────────────────
 universalCanvasEngineRouter.post("/session", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { canvasId, viewportX, viewportY, zoomLevel } = req.body;
   if (!canvasId) return res.status(400).json({ error: "canvasId required" });
@@ -72,7 +72,7 @@ universalCanvasEngineRouter.post("/session", (async (req, res) => {
 
 // ── POST /canvas/selection ────────────────────────────────────────────────────
 universalCanvasEngineRouter.post("/selection", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { selectedIds, anchorId, mode } = req.body;
   const state = { selectedIds: selectedIds ?? [], anchorId: anchorId ?? null, mode: mode ?? "replace" };
@@ -81,7 +81,7 @@ universalCanvasEngineRouter.post("/selection", (async (req, res) => {
 
 // ── POST /canvas/history ──────────────────────────────────────────────────────
 universalCanvasEngineRouter.post("/history", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { canvasId, sessionId, operationType, operationTitle, affectedNodeIds, beforeState, afterState, sequenceNumber } = req.body;
   if (!canvasId || !operationType || !operationTitle) {
@@ -102,7 +102,7 @@ universalCanvasEngineRouter.post("/history", (async (req, res) => {
 
 // ── POST /canvas/layout ───────────────────────────────────────────────────────
 universalCanvasEngineRouter.post("/layout", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { operation, nodes, target } = req.body;
   if (!operation || !nodes) return res.status(400).json({ error: "operation and nodes required" });
@@ -118,7 +118,7 @@ universalCanvasEngineRouter.post("/layout", (async (req, res) => {
 
 // ── GET /canvas ───────────────────────────────────────────────────────────────
 universalCanvasEngineRouter.get("/", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const mode = req.query.mode as string | undefined;
   const canvases = (await accessibleCanvases(userId, requestIsAdmin(req)))
@@ -130,7 +130,7 @@ universalCanvasEngineRouter.get("/", (async (req, res) => {
 universalCanvasEngineRouter.get("/views", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const views = await listViews(canvasId);
@@ -141,7 +141,7 @@ universalCanvasEngineRouter.get("/views", (async (req, res) => {
 universalCanvasEngineRouter.get("/layers", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const layers = await db.select().from(canvasLayers).where(eq(canvasLayers.canvasId, canvasId));
@@ -161,7 +161,7 @@ universalCanvasEngineRouter.get("/history", (async (req, res) => {
   const canvasId = req.query.canvasId as string | undefined;
   if (!canvasId) return res.status(400).json({ error: "canvasId query param required" });
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await canAccessCanvas(userId, canvasId, requestIsAdmin(req)))) return res.status(404).json({ error: "Canvas not found" });
   const history = await listHistory(canvasId, limit);
@@ -170,7 +170,7 @@ universalCanvasEngineRouter.get("/history", (async (req, res) => {
 
 // ── GET /canvas/preferences ───────────────────────────────────────────────────
 universalCanvasEngineRouter.get("/preferences", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const prefs = await db.select().from(canvasPreferences)
     .where(eq(canvasPreferences.userId, userId));
@@ -200,7 +200,7 @@ universalCanvasEngineRouter.get("/diagnostics", (async (req, res) => {
 universalCanvasEngineRouter.get("/search", (async (req, res) => {
   const q = (req.query.q as string) ?? "";
   if (!q.trim()) return res.status(400).json({ error: "query parameter 'q' required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const results = (await accessibleCanvases(userId, requestIsAdmin(req)))
     .filter((canvas) => canvas.title.toLowerCase().includes(q.toLowerCase()) || canvas.canvasMode.toLowerCase().includes(q.toLowerCase()));

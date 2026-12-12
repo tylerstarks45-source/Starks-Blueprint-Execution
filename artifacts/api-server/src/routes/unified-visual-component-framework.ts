@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   registerComponent, listComponents, searchComponents,
   getRegistryStats, listFamilies, registerFamily,
@@ -20,15 +20,15 @@ import { db } from "@workspace/db";
 
 export const unifiedVisualComponentFrameworkRouter = Router();
 
-unifiedVisualComponentFrameworkRouter.use((req, res, next) => {
-  const userId = requireAuth(req, res);
+unifiedVisualComponentFrameworkRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   next();
 });
 
 // ── POST /components/register ─────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/register", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -43,7 +43,7 @@ unifiedVisualComponentFrameworkRouter.post("/register", (async (req, res) => {
 
 // ── POST /components/variants ─────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/variants", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -55,7 +55,7 @@ unifiedVisualComponentFrameworkRouter.post("/variants", (async (req, res) => {
 
 // ── POST /components/themes ───────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/themes", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -67,7 +67,7 @@ unifiedVisualComponentFrameworkRouter.post("/themes", (async (req, res) => {
 
 // ── POST /components/manifests ────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/manifests", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;

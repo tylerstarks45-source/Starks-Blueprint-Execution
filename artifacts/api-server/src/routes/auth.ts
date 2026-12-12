@@ -9,7 +9,7 @@ import { z } from "zod";
 import crypto from "crypto";
 import { adjustCredits, SIGNUP_GRANT } from "../lib/credits";
 import { rolloutAllowsEmail, testerNeedsVerification } from "../lib/rollout";
-import { getActiveCallerPayload } from "../lib/auth";
+import { getActiveCallerPayload, verifyActiveToken } from "../lib/auth";
 import {
   sendPasswordResetEmail,
   sendEmailVerification,
@@ -267,15 +267,11 @@ router.get("/auth/me", async (req, res) => {
   }
 
   const token = authHeader.slice(7);
-  let payload: jwt.JwtPayload;
-
-  try {
-    payload = jwt.verify(token, JWT_SECRET) as jwt.JwtPayload;
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token." });
+  const userId = await verifyActiveToken(token);
+  if (userId === null) {
+    return res.status(401).json({ error: "Invalid, expired, or revoked token." });
   }
 
-  const userId = Number(payload["sub"]);
   const users = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
 
   if (users.length === 0) {

@@ -2,12 +2,11 @@ import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { eq, and, desc, count, sql } from "drizzle-orm";
 import { db, skillsTable, skillActivationsTable } from "@workspace/db";
-import { requireAuthActive, getTokenPayload } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import { z } from "zod";
 
 const router: IRouter = Router();
 
-const ADMIN_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
 
 // ─── GET /api/skills ─────────────────────────────────────────────────────────
 // Public-ish: returns all active skills grouped by category.
@@ -23,11 +22,8 @@ router.get("/skills", async (req, res): Promise<void> => {
 // ─── GET /api/skills/analytics ───────────────────────────────────────────────
 // Admin only. Returns activation counts per skill.
 router.get("/skills/analytics", async (req, res): Promise<void> => {
-  const caller = getTokenPayload(req);
-  if (!caller || !ADMIN_ROLES.has(caller.role)) {
-    res.status(403).json({ error: "Forbidden" });
-    return;
-  }
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
 
   const rows = await db
     .select({
@@ -91,11 +87,8 @@ router.post("/skills/activate", async (req, res): Promise<void> => {
 // ─── PATCH /api/skills/:id ───────────────────────────────────────────────────
 // Admin only. Toggle active_status or update fields.
 router.patch("/skills/:id", async (req, res): Promise<void> => {
-  const caller = getTokenPayload(req);
-  if (!caller || !ADMIN_ROLES.has(caller.role)) {
-    res.status(403).json({ error: "Forbidden" });
-    return;
-  }
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
 
   const id = Number(req.params.id);
   if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }

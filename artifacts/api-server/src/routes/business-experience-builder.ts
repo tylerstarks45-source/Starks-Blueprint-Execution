@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
+import { requireAuthActive, requireAdmin, getTokenPayload, isAdminRole } from "../lib/auth";
 import { userOwnsBusiness } from "../lib/tenant-access";
 import {
   createExperience, createPage, listExperiences,
@@ -33,8 +33,8 @@ import { randomUUID } from "crypto";
 
 export const businessExperienceBuilderRouter = Router();
 
-businessExperienceBuilderRouter.use((req, res, next) => {
-  const userId = requireAuth(req, res);
+businessExperienceBuilderRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   next();
 });
@@ -48,7 +48,7 @@ async function ownsExperience(userId: number, experienceId: string): Promise<boo
 
 // ── POST /experiences ─────────────────────────────────────────────────────────
 businessExperienceBuilderRouter.post("/", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { title, experienceType, slug, businessId, domain, description, targetAudience, brandSummary } = req.body;
   if (!title || !experienceType || !slug) {
@@ -71,7 +71,7 @@ businessExperienceBuilderRouter.post("/", (async (req, res) => {
 
 // ── POST /experiences/pages ───────────────────────────────────────────────────
 businessExperienceBuilderRouter.post("/pages", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { experienceId, title, slug, pageType, isHomePage, seoTitle, seoDescription, sortOrder } = req.body;
   if (!experienceId || !title || !slug) {
@@ -86,7 +86,7 @@ businessExperienceBuilderRouter.post("/pages", (async (req, res) => {
 
 // ── POST /experiences/themes ──────────────────────────────────────────────────
 businessExperienceBuilderRouter.post("/themes", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { title, themeType, colorPrimary, colorSecondary, colorBackground, colorSurface,
           colorText, colorAccent, fontHeading, fontBody, fontMono, borderRadius, spacing, darkMode } = req.body;
@@ -101,7 +101,7 @@ businessExperienceBuilderRouter.post("/themes", (async (req, res) => {
 
 // ── POST /experiences/templates ───────────────────────────────────────────────
 businessExperienceBuilderRouter.post("/templates", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -125,7 +125,7 @@ businessExperienceBuilderRouter.post("/templates", (async (req, res) => {
 
 // ── GET /experiences ──────────────────────────────────────────────────────────
 businessExperienceBuilderRouter.get("/", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const businessId = req.query.businessId ? parseInt(req.query.businessId as string, 10) : undefined;
   const caller = getTokenPayload(req);
@@ -138,7 +138,7 @@ businessExperienceBuilderRouter.get("/", (async (req, res) => {
 businessExperienceBuilderRouter.get("/pages", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const pages = await listPages(experienceId);
@@ -149,7 +149,7 @@ businessExperienceBuilderRouter.get("/pages", (async (req, res) => {
 businessExperienceBuilderRouter.get("/navigation", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const nav = await db.select().from(experienceNavigation)
@@ -161,7 +161,7 @@ businessExperienceBuilderRouter.get("/navigation", (async (req, res) => {
 businessExperienceBuilderRouter.get("/seo", (async (req, res) => {
   const experienceId = req.query.experienceId as string | undefined;
   if (!experienceId) return res.status(400).json({ error: "experienceId query param required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   if (!(await ownsExperience(userId, experienceId))) return res.status(404).json({ error: "Experience not found" });
   const seoProfiles = await listSeoProfiles(experienceId);
@@ -190,7 +190,7 @@ businessExperienceBuilderRouter.get("/diagnostics", (async (req, res) => {
 businessExperienceBuilderRouter.get("/search", (async (req, res) => {
   const q = (req.query.q as string) ?? "";
   if (!q.trim()) return res.status(400).json({ error: "query parameter 'q' required" });
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const results = await db.select().from(experienceRegistry)
     .where(and(

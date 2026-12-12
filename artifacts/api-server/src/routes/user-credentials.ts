@@ -497,14 +497,14 @@ router.patch("/user-credentials/:id", async (req, res): Promise<void> => {
 // ─── DELETE /api/user-credentials/:id ────────────────────────────────────────
 
 router.delete("/user-credentials/:id", async (req, res): Promise<void> => {
+  const callerId = await requireAuthActive(req, res);
+  if (callerId === null) return;
+
   const params = DeleteUserCredentialParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
-
-  const caller = getTokenPayload(req);
-  if (!caller) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const [existing] = await db
     .select({ userId: userCredentialsTable.userId })
@@ -512,7 +512,7 @@ router.delete("/user-credentials/:id", async (req, res): Promise<void> => {
     .where(eq(userCredentialsTable.id, params.data.id));
 
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-  if (existing.userId !== caller.id) { res.status(403).json({ error: "Forbidden" }); return; }
+  if (existing.userId !== callerId) { res.status(403).json({ error: "Forbidden" }); return; }
 
   await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, params.data.id));
   triggerDisconnectRecompute(existing.userId);

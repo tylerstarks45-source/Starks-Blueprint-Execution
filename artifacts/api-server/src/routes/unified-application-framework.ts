@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth } from "../lib/auth";
+import { requireAuthActive } from "../lib/auth";
 import { requireAdmin } from "../lib/auth";
 import {
   registerApplication,
@@ -22,15 +22,15 @@ import { db } from "@workspace/db";
 
 export const unifiedApplicationFrameworkRouter = Router();
 
-unifiedApplicationFrameworkRouter.use((req, res, next) => {
-  const userId = requireAuth(req, res);
+unifiedApplicationFrameworkRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   next();
 });
 
 // ── POST /applications/register ───────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/register", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -42,7 +42,7 @@ unifiedApplicationFrameworkRouter.post("/register", (async (req, res) => {
 
 // ── POST /applications/manifest ───────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/manifest", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -68,7 +68,7 @@ unifiedApplicationFrameworkRouter.post("/manifest", (async (req, res) => {
 
 // ── POST /applications/pages ──────────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/pages", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -80,7 +80,7 @@ unifiedApplicationFrameworkRouter.post("/pages", (async (req, res) => {
 
 // ── POST /applications/capabilities ──────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/capabilities", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;

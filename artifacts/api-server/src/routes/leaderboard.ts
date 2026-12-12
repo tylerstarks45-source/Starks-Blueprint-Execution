@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { sql, eq } from "drizzle-orm";
 import { z } from "zod/v4";
 import { milestoneEventsTable, platformSettingsTable } from "@workspace/db";
-import { getTokenPayload, requireAdmin } from "../lib/auth";
+import { getOptionalActiveCallerPayload, requireAdmin } from "../lib/auth";
 
 const router: IRouter = Router();
 
@@ -98,7 +98,7 @@ interface LbRow {
 // For callers outside top 50, a separate RANK() query resolves their rank.
 
 router.get("/leaderboard", async (req, res): Promise<void> => {
-  const caller = getTokenPayload(req);
+  const caller = await getOptionalActiveCallerPayload(req);
   const anonLevel = await getAnonLevel();
 
   // Use cached base dataset when available

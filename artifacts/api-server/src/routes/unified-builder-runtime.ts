@@ -1,7 +1,7 @@
 // ── Build 049: UBRE REST routes ───────────────────────────────────────────────
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   startSession, endSession, getActiveSession, listActiveSessions,
 } from "../lib/unified-builder-runtime/runtime-session-engine";
@@ -23,7 +23,7 @@ const router = Router();
 
 // ── POST /runtime/session — start or end a builder session ───────────────────
 router.post("/session", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { action, builderType, assetId, projectId, businessId, metadata, sessionId } = req.body;
@@ -56,7 +56,7 @@ router.post("/session", async (req: Request, res: Response) => {
 
 // ── POST /runtime/autosave ────────────────────────────────────────────────────
 router.post("/autosave", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId, builderType, content, assetId, changesSummary, isAutosave } = req.body;
@@ -84,7 +84,7 @@ router.post("/autosave", async (req: Request, res: Response) => {
 
 // ── POST /runtime/validate ────────────────────────────────────────────────────
 router.post("/validate", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId, builderType, content, draftId, validationType } = req.body;
@@ -111,7 +111,7 @@ router.post("/validate", async (req: Request, res: Response) => {
 
 // ── POST /runtime/recover ─────────────────────────────────────────────────────
 router.post("/recover", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { recoveryId, newSessionId } = req.body;
@@ -128,7 +128,7 @@ router.post("/recover", async (req: Request, res: Response) => {
 
 // ── POST /runtime/undo ────────────────────────────────────────────────────────
 router.post("/undo", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId } = req.body;
@@ -140,7 +140,7 @@ router.post("/undo", async (req: Request, res: Response) => {
 
 // ── POST /runtime/redo ────────────────────────────────────────────────────────
 router.post("/redo", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId } = req.body;
@@ -152,7 +152,7 @@ router.post("/redo", async (req: Request, res: Response) => {
 
 // ── GET /runtime/session ──────────────────────────────────────────────────────
 router.get("/session", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { builderType, assetId } = req.query;
@@ -168,7 +168,7 @@ router.get("/session", async (req: Request, res: Response) => {
 
 // ── GET /runtime/history ──────────────────────────────────────────────────────
 router.get("/history", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId, limit } = req.query;
@@ -180,7 +180,7 @@ router.get("/history", async (req: Request, res: Response) => {
 
 // ── GET /runtime/drafts ───────────────────────────────────────────────────────
 router.get("/drafts", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { sessionId, limit } = req.query;
@@ -192,7 +192,7 @@ router.get("/drafts", async (req: Request, res: Response) => {
 
 // ── GET /runtime/events ───────────────────────────────────────────────────────
 router.get("/events", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const { limit } = req.query;
@@ -202,7 +202,7 @@ router.get("/events", async (req: Request, res: Response) => {
 
 // ── GET /runtime/locks ────────────────────────────────────────────────────────
 router.get("/locks", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const locks = await getActiveLocks(userId);
@@ -211,7 +211,7 @@ router.get("/locks", async (req: Request, res: Response) => {
 
 // ── GET /runtime/registry ─────────────────────────────────────────────────────
 router.get("/registry", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const registry = await getRuntimeRegistry(userId);
@@ -220,7 +220,7 @@ router.get("/registry", async (req: Request, res: Response) => {
 
 // ── GET /runtime/recovery ─────────────────────────────────────────────────────
 router.get("/recovery", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
 
   const recoveries = await listPendingRecoveries(userId);
@@ -250,7 +250,7 @@ router.get("/builder-health", async (req: Request, res: Response) => {
 
 // ── POST /runtime/snapshot (manual capture) ───────────────────────────────────
 router.post("/snapshot", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   await captureUBRESnapshot(userId);
   res.json({ success: true });

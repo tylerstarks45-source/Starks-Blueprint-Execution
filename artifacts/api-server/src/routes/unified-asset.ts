@@ -1,7 +1,7 @@
 // ── Build 048: UBAF REST routes ───────────────────────────────────────────────
 import { Router } from "express";
 import type { Request, Response } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   registerCanonicalAsset,
   listCanonicalAssets,
@@ -56,7 +56,7 @@ async function validateAssetLinks(userId: number, links: { businessId?: number; 
 
 // ── POST /assets/register ─────────────────────────────────────────────────────
 router.post("/register", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { classKey, canonicalName, description, businessId, projectId, workspaceId, tags, externalUrl } = req.body;
   if (!classKey || !canonicalName) {
@@ -88,7 +88,7 @@ router.post("/register", async (req: Request, res: Response) => {
 
 // ── POST /assets/classify ─────────────────────────────────────────────────────
 router.post("/classify", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { builderObjectType } = req.body;
   if (!builderObjectType) {
@@ -101,7 +101,7 @@ router.post("/classify", async (req: Request, res: Response) => {
 
 // ── POST /assets/translate ────────────────────────────────────────────────────
 router.post("/translate", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { builderSource, builderObjectId, builderObjectType, rawPayload, businessId, projectId, workspaceId } = req.body;
   if (!builderSource || !builderObjectId || !builderObjectType || !rawPayload) {
@@ -132,7 +132,7 @@ router.post("/translate", async (req: Request, res: Response) => {
 
 // ── POST /assets/manifest ─────────────────────────────────────────────────────
 router.post("/manifest", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { assetId } = req.body;
   if (!assetId) {
@@ -149,7 +149,7 @@ router.post("/manifest", async (req: Request, res: Response) => {
 
 // ── GET /assets ───────────────────────────────────────────────────────────────
 router.get("/", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { classKey, status } = req.query;
   const assets = await listCanonicalAssets(userId, classKey as string | undefined, status as string | undefined);
@@ -158,7 +158,7 @@ router.get("/", async (req: Request, res: Response) => {
 
 // ── GET /assets/classes ───────────────────────────────────────────────────────
 router.get("/classes", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { category } = req.query;
   const classes = await listAssetClasses(category as string | undefined);
@@ -167,7 +167,7 @@ router.get("/classes", async (req: Request, res: Response) => {
 
 // ── GET /assets/relationships ─────────────────────────────────────────────────
 router.get("/relationships", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { assetId } = req.query;
   if (assetId) {
@@ -185,7 +185,7 @@ router.get("/relationships", async (req: Request, res: Response) => {
 
 // ── GET /assets/capabilities ──────────────────────────────────────────────────
 router.get("/capabilities", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const caps = await listCapabilitiesForUser(userId);
   res.json(caps);
@@ -193,7 +193,7 @@ router.get("/capabilities", async (req: Request, res: Response) => {
 
 // ── GET /assets/registry ──────────────────────────────────────────────────────
 router.get("/registry", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const registry = await getAssetRegistry(userId);
   res.json(registry);
@@ -201,7 +201,7 @@ router.get("/registry", async (req: Request, res: Response) => {
 
 // ── GET /assets/search ────────────────────────────────────────────────────────
 router.get("/search", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { q } = req.query;
   if (!q) {
@@ -221,7 +221,7 @@ router.get("/snapshots", async (req: Request, res: Response) => {
 
 // ── GET /assets/lifecycle ─────────────────────────────────────────────────────
 router.get("/lifecycle", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const { assetId } = req.query;
   if (!assetId) {
@@ -238,7 +238,7 @@ router.get("/lifecycle", async (req: Request, res: Response) => {
 
 // ── GET /assets/summary ───────────────────────────────────────────────────────
 router.get("/summary", async (req: Request, res: Response) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const summary = await computeUBAFSummary(userId);
   res.json(summary);

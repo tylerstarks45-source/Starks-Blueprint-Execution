@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "../lib/auth.js";
+import { requireAuthActive } from "../lib/auth.js";
 import { requireAdmin } from "../lib/auth.js";
 import { createProcess, listProcesses, searchProcesses } from "../lib/unified-business-process/process-definition-engine.js";
 import { createStage, advanceStage, listStages, createStep } from "../lib/unified-business-process/stage-orchestration-engine.js";
@@ -36,7 +36,7 @@ async function ownsStage(userId: number, stageId: string): Promise<boolean> {
 
 // ─── POST /processes ─────────────────────────────────────────────────────────
 router.post("/", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const linkedBusinessId = await ownedBusinessId(Number(userId), req.body.businessId);
@@ -50,7 +50,7 @@ router.post("/", async (req, res) => {
 
 // ─── POST /processes/stages ───────────────────────────────────────────────────
 router.post("/stages", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { advanceStageId, status, blockedReason, ...stageInput } = req.body;
@@ -71,7 +71,7 @@ router.post("/stages", async (req, res) => {
 
 // ─── POST /processes/templates ────────────────────────────────────────────────
 router.post("/templates", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -98,7 +98,7 @@ router.post("/templates", async (req, res) => {
 
 // ─── POST /processes/rules ────────────────────────────────────────────────────
 router.post("/rules", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     if (!req.body.processId || !(await ownsProcess(Number(userId), String(req.body.processId)))) {
@@ -113,7 +113,7 @@ router.post("/rules", async (req, res) => {
 
 // ─── GET /processes ───────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const limit  = Number(req.query.limit  ?? 50);
@@ -128,7 +128,7 @@ router.get("/", async (req, res) => {
 
 // ─── GET /processes/stages ────────────────────────────────────────────────────
 router.get("/stages", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const processId = String(req.query.processId ?? "");
   if (!processId) return res.status(400).json({ error: "processId required" });
@@ -143,7 +143,7 @@ router.get("/stages", async (req, res) => {
 
 // ─── GET /processes/templates ─────────────────────────────────────────────────
 router.get("/templates", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const domain = req.query.domain ? String(req.query.domain) : null;
@@ -161,7 +161,7 @@ router.get("/templates", async (req, res) => {
 
 // ─── GET /processes/dependencies ──────────────────────────────────────────────
 router.get("/dependencies", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const processId = String(req.query.processId ?? "");
   if (!processId) return res.status(400).json({ error: "processId required" });
@@ -176,7 +176,7 @@ router.get("/dependencies", async (req, res) => {
 
 // ─── GET /processes/registry ──────────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const summary = await buildUBPESummary(Number(userId));
@@ -191,7 +191,7 @@ router.get("/registry", async (req, res) => {
 
 // ─── GET /processes/metrics ───────────────────────────────────────────────────
 router.get("/metrics", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const processId = String(req.query.processId ?? "");
   if (!processId) return res.status(400).json({ error: "processId required" });
@@ -210,7 +210,7 @@ router.get("/metrics", async (req, res) => {
 
 // ─── GET /processes/search ────────────────────────────────────────────────────
 router.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const q = String(req.query.q ?? "");
   if (!q) return res.status(400).json({ error: "q required" });
@@ -236,7 +236,7 @@ router.get("/snapshots", async (req, res) => {
 
 // ─── GET /processes/diagnostics ───────────────────────────────────────────────
 router.get("/diagnostics", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const processId = req.query.processId ? String(req.query.processId) : undefined;

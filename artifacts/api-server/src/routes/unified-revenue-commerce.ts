@@ -17,7 +17,7 @@ import {
 } from "@workspace/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
-import { requireAuth } from "../lib/auth.js";
+import { requireAuthActive } from "../lib/auth.js";
 import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { buildURCMPSummary, upsertCommerceRegistry } from "../lib/unified-revenue-commerce/urcmp-orchestrator.js";
 
@@ -32,7 +32,7 @@ async function validatedBusinessId(userId: number, value: unknown): Promise<numb
 
 // ─── POST /commerce/catalogs ──────────────────────────────────────────────────
 router.post("/catalogs", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -62,7 +62,7 @@ router.post("/catalogs", async (req, res) => {
 
 // ─── POST /commerce/products ──────────────────────────────────────────────────
 router.post("/products", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -108,7 +108,7 @@ router.post("/products", async (req, res) => {
 
 // ─── POST /commerce/services ──────────────────────────────────────────────────
 router.post("/services", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -143,7 +143,7 @@ router.post("/services", async (req, res) => {
 
 // ─── POST /commerce/offers ────────────────────────────────────────────────────
 router.post("/offers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -181,7 +181,7 @@ router.post("/offers", async (req, res) => {
 
 // ─── POST /commerce/bundles ────────────────────────────────────────────────────
 router.post("/bundles", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -219,7 +219,7 @@ router.post("/bundles", async (req, res) => {
 
 // ─── POST /commerce/pricing ────────────────────────────────────────────────────
 router.post("/pricing", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -256,7 +256,7 @@ router.post("/pricing", async (req, res) => {
 
 // ─── POST /commerce/subscriptions ─────────────────────────────────────────────
 router.post("/subscriptions", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -293,7 +293,7 @@ router.post("/subscriptions", async (req, res) => {
 
 // ─── POST /commerce/contracts ──────────────────────────────────────────────────
 router.post("/contracts", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -328,7 +328,7 @@ router.post("/contracts", async (req, res) => {
 
 // ─── POST /commerce/quotes ─────────────────────────────────────────────────────
 router.post("/quotes", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -362,7 +362,7 @@ router.post("/quotes", async (req, res) => {
 
 // ─── POST /commerce/invoices ───────────────────────────────────────────────────
 router.post("/invoices", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -395,7 +395,7 @@ router.post("/invoices", async (req, res) => {
 
 // ─── GET /commerce/catalogs ────────────────────────────────────────────────────
 router.get("/catalogs", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -411,7 +411,7 @@ router.get("/catalogs", async (req, res) => {
 
 // ─── GET /commerce/products ────────────────────────────────────────────────────
 router.get("/products", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { catalogId, status, productType } = req.query as Record<string, any>;
@@ -428,7 +428,7 @@ router.get("/products", async (req, res) => {
 
 // ─── GET /commerce/offers ──────────────────────────────────────────────────────
 router.get("/offers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { catalogId, status, offerType } = req.query as Record<string, any>;
@@ -445,7 +445,7 @@ router.get("/offers", async (req, res) => {
 
 // ─── GET /commerce/revenue ─────────────────────────────────────────────────────
 router.get("/revenue", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -470,7 +470,7 @@ router.get("/revenue", async (req, res) => {
 
 // ─── GET /commerce/forecast ────────────────────────────────────────────────────
 router.get("/forecast", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -486,7 +486,7 @@ router.get("/forecast", async (req, res) => {
 
 // ─── GET /commerce/diagnostics ─────────────────────────────────────────────────
 router.get("/diagnostics", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId, severity } = req.query as Record<string, any>;
@@ -502,7 +502,7 @@ router.get("/diagnostics", async (req, res) => {
 
 // ─── GET /commerce/search ──────────────────────────────────────────────────────
 router.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { q = "" } = req.query as Record<string, any>;
@@ -525,7 +525,7 @@ router.get("/search", async (req, res) => {
 
 // ─── GET /commerce/snapshots ───────────────────────────────────────────────────
 router.get("/snapshots", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -541,7 +541,7 @@ router.get("/snapshots", async (req, res) => {
 
 // ─── GET /commerce/registry ────────────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId, refresh } = req.query as Record<string, any>;

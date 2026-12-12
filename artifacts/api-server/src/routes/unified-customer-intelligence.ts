@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth.js";
+import { requireAuthActive, requireAdmin } from "../lib/auth.js";
 import { createCustomerProfile, listCustomerProfiles, searchCustomers } from "../lib/unified-customer-intelligence/identity-engine.js";
 import { createOrganizationProfile, listOrganizations, createRelationship, listRelationships, buildRelationshipGraph } from "../lib/unified-customer-intelligence/relationship-engine.js";
 import { initLifecycle, advanceLifecycle, getLifecycle, getLifecycleSummary } from "../lib/unified-customer-intelligence/lifecycle-engine.js";
@@ -30,7 +30,7 @@ async function ownsCustomer(userId: number, customerId: string): Promise<boolean
 
 // ─── POST /customers/profiles ────────────────────────────────────────────────
 router.post("/profiles", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
@@ -46,7 +46,7 @@ router.post("/profiles", async (req, res) => {
 
 // ─── POST /customers/organizations ──────────────────────────────────────────
 router.post("/organizations", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
@@ -60,7 +60,7 @@ router.post("/organizations", async (req, res) => {
 
 // ─── POST /customers/segments ────────────────────────────────────────────────
 router.post("/segments", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
@@ -74,7 +74,7 @@ router.post("/segments", async (req, res) => {
 
 // ─── POST /customers/interactions ────────────────────────────────────────────
 router.post("/interactions", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const ownedBusinessId = await validOwnedBusinessId(Number(userId), req.body.businessId);
@@ -91,7 +91,7 @@ router.post("/interactions", async (req, res) => {
 
 // ─── GET /customers ──────────────────────────────────────────────────────────
 router.get("/", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const limit  = Number(req.query.limit ?? 50);
@@ -105,7 +105,7 @@ router.get("/", async (req, res) => {
 
 // ─── GET /customers/relationships ────────────────────────────────────────────
 router.get("/relationships", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const customerId = String(req.query.customerId ?? "");
   if (!customerId) return res.status(400).json({ error: "customerId required" });
@@ -120,7 +120,7 @@ router.get("/relationships", async (req, res) => {
 
 // ─── GET /customers/lifecycle ────────────────────────────────────────────────
 router.get("/lifecycle", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     if (req.query.customerId) {
@@ -138,7 +138,7 @@ router.get("/lifecycle", async (req, res) => {
 
 // ─── GET /customers/engagement ───────────────────────────────────────────────
 router.get("/engagement", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const customerId = String(req.query.customerId ?? "");
   if (!customerId) return res.status(400).json({ error: "customerId required" });
@@ -153,7 +153,7 @@ router.get("/engagement", async (req, res) => {
 
 // ─── GET /customers/registry ─────────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const summary = await buildUCIESummary(Number(userId));
@@ -168,7 +168,7 @@ router.get("/registry", async (req, res) => {
 
 // ─── GET /customers/quality ──────────────────────────────────────────────────
 router.get("/quality", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     if (req.query.customerId) {
@@ -192,7 +192,7 @@ router.get("/quality", async (req, res) => {
 
 // ─── GET /customers/search ───────────────────────────────────────────────────
 router.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const q = String(req.query.q ?? "");
   if (!q) return res.status(400).json({ error: "q required" });
@@ -218,7 +218,7 @@ router.get("/snapshots", async (req, res) => {
 
 // ─── GET /customers/organizations ────────────────────────────────────────────
 router.get("/organizations", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const orgs = await listOrganizations(Number(userId), req.query.businessId ? Number(req.query.businessId) : undefined);

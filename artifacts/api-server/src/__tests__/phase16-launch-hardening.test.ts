@@ -3,7 +3,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import app from "../app";
-import { db, usersTable, capabilityProviders, blueprintsTable } from "@workspace/db";
+import { db, usersTable, capabilityProviders, providerAudits, blueprintsTable } from "@workspace/db";
 import { buildUECIOSSummary, CORE_DOMAINS } from "../lib/unified-external-capability/uecios-orchestrator";
 
 const secret = () => process.env["SESSION_SECRET"]!;
@@ -131,17 +131,42 @@ describe("Phase 16 launch hardening", () => {
     }
   });
 
-  it("counts only covered core provider domains and clears missing-domain coverage", async () => {
+  it("stores registered provider domains as arrays and counts only covered core domains", async () => {
     const stamp = Date.now();
-    providerId = `phase16-provider-${stamp}`;
+    const slug = `phase16-coverage-${stamp}`;
+    const registrationDomains = [...CORE_DOMAINS, "non_core_review_domain"];
+    const [registrar] = await db.insert(usersTable).values({
+      email: `phase16_registrar_${stamp}@test.internal`,
+      role: "SUPER_ADMIN",
+      membershipStatus: "active",
+      membershipTier: "starter",
+      tokenVersion: 1,
+    }).returning({ id: usersTable.id });
+
     try {
-      await db.insert(capabilityProviders).values({
-        providerId,
-        name: "Phase 16 Coverage Provider",
-        slug: `phase16-coverage-${stamp}`,
-        domains: [...CORE_DOMAINS, "non_core_review_domain"],
-        status: "active",
-      });
+      const registration = await request(app)
+        .post("/api/capabilities/providers")
+        .set("Authorization", `Bearer ${tokenFor(registrar!.id, 1, "SUPER_ADMIN")}`)
+        .send({
+          name: "Phase 16 Coverage Provider",
+          slug,
+          domains: registrationDomains,
+          authMethods: ["api_key"],
+        });
+      expect(registration.status).toBe(200);
+
+      const [stored] = await db
+        .select({
+          providerId: capabilityProviders.providerId,
+          domains: capabilityProviders.domains,
+          authMethods: capabilityProviders.authMethods,
+        })
+        .from(capabilityProviders)
+        .where(eq(capabilityProviders.slug, slug));
+      expect(stored).toBeDefined();
+      providerId = stored!.providerId;
+      expect(stored!.domains).toEqual(registrationDomains);
+      expect(stored!.authMethods).toEqual(["api_key"]);
 
       const summary = await buildUECIOSSummary();
       expect(summary.coveredDomains).toBe(CORE_DOMAINS.length);
@@ -154,8 +179,12 @@ describe("Phase 16 launch hardening", () => {
       expect(registry.body.summary.coveredDomains).toBe(CORE_DOMAINS.length);
       expect(registry.body.summary.missingDomains).toEqual([]);
     } finally {
-      await db.delete(capabilityProviders).where(eq(capabilityProviders.providerId, providerId));
-      providerId = null;
+      if (providerId) {
+        await db.delete(providerAudits).where(eq(providerAudits.providerId, providerId));
+        await db.delete(capabilityProviders).where(eq(capabilityProviders.providerId, providerId));
+        providerId = null;
+      }
+      await db.delete(usersTable).where(eq(usersTable.id, registrar!.id));
     }
   });
 });

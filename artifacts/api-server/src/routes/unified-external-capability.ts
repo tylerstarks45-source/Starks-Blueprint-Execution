@@ -124,8 +124,8 @@ router.post("/providers", async (req, res) => {
       providerId: `prov-${randomUUID()}`,
       name, slug, docsUrl, baseUrl, apiVersion, connectorId,
       existingConnector,
-      domains: JSON.stringify(domains),
-      authMethods: JSON.stringify(authMethods),
+      domains,
+      authMethods,
       status: "active",
       isOfficiallySupported: isFounderOrSuperAdmin(role),
     }).returning()) as any[];

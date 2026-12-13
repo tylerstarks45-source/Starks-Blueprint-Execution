@@ -44,6 +44,10 @@ def read_text(path: Path) -> str:
 
 ledger = read_json(LAUNCH / "launch-phase-ledger.json")
 validation16 = read_json(LAUNCH / "phase16-validation.json")
+validation17 = read_json(LAUNCH / "phase17-validation.json")
+chain17 = read_json(LAUNCH / "phase17-chain.json")
+final_candidate_doc = read_text(DOCS / "FINAL-INTEGRATION-CANDIDATE.md")
+replit_handoff = read_text(DOCS / "REPLIT-HANDOFF.md")
 verify_launch = read_text(LAUNCH / "verify-launch.py")
 if len(verify_launch.strip()) < 200:
     fail("verify-launch.py is too small/empty")
@@ -102,6 +106,98 @@ if validation16:
         if gates.get(gate) != "PASS":
             fail(f"Phase 16 gate {gate} is not PASS: {gates.get(gate)}")
 
+phase17 = next((row for row in ledger if row.get("phase") == 17), None)
+if phase17 is None:
+    fail("launch ledger does not contain Phase 17")
+else:
+    if phase17.get("implementation_status") != "COMPLETE":
+        fail("Phase 17 implementation_status is not COMPLETE")
+    if not str(phase17.get("final_status", "")).startswith("ACCEPTED"):
+        fail("Phase 17 final_status is not ACCEPTED")
+    if phase17.get("known_defects") != []:
+        fail("Phase 17 ledger still records known defects")
+    evidence = phase17.get("evidence", [])
+    for required_evidence in [
+        "launch-program/phase17-validation.json",
+        "launch-program/phase17-chain.json",
+        "launch-program/verify-launch.py",
+        "docs/engineering/FINAL-INTEGRATION-CANDIDATE.md",
+        "docs/engineering/REPLIT-HANDOFF.md",
+    ]:
+        if required_evidence not in evidence:
+            fail(f"Phase 17 ledger does not reference {required_evidence}")
+
+if validation17:
+    expected_sha = "3a92a173856a493962e963fcf6318008c3289473"
+    if validation17.get("phase") != 17:
+        fail("phase17-validation.json does not record phase 17")
+    if validation17.get("candidate_sha") != expected_sha:
+        fail("phase17-validation.json does not record the exact candidate SHA")
+    if validation17.get("candidate_branch") != "devin/final-integration-candidate":
+        fail("phase17-validation.json does not record the fixed candidate branch")
+    if validation17.get("externalProviderAcceptance") != "independent/not claimed":
+        fail("Phase 17 must keep external provider acceptance independent/not claimed")
+    approval = validation17.get("ownerApproval", {})
+    if approval.get("approved") is not True or approval.get("approved_exact_sha") != expected_sha:
+        fail("Phase 17 exact candidate SHA is not owner-approved")
+    if validation17.get("known_critical_defects") != []:
+        fail("Phase 17 validation still records critical defects")
+    gates = validation17.get("gates", {})
+    required_gates = [
+        "dependencyChainAncestry",
+        "stackObservation",
+        "exactCandidateSha",
+        "ownerApprovedExactSha",
+        "cleanCheckoutFrozenInstall",
+        "cleanCheckoutFullApiRegression",
+        "cleanCheckoutBrowserEgress",
+        "cleanCheckoutTypecheck",
+        "cleanCheckoutApiBuild",
+        "cleanCheckoutWebBuild",
+        "cleanCheckoutCodegen",
+        "cleanCheckoutAudit",
+        "cleanCheckoutMigrations",
+        "cleanCheckoutDrizzleGenerate",
+        "cleanCheckoutDrill",
+        "cleanCheckoutStructuralVerifiers",
+        "cleanCheckoutStartupSmoke",
+        "replitCandidateDirective",
+        "launchVerifier",
+    ]
+    for gate in required_gates:
+        if gates.get(gate) != "PASS":
+            fail(f"Phase 17 gate {gate} is not PASS: {gates.get(gate)}")
+
+if chain17:
+    if chain17.get("candidateSha") != "3a92a173856a493962e963fcf6318008c3289473":
+        fail("phase17-chain.json does not record the exact candidate SHA")
+    prs = chain17.get("pullRequests", [])
+    if len(prs) != 30:
+        fail(f"phase17-chain.json must contain 30 PRs, found {len(prs)}")
+    if [pr.get("pr") for pr in prs] != list(range(33, 63)):
+        fail("phase17-chain.json does not contain ordered PRs 33-62")
+    if not all(pr.get("ancestorOfCandidate") is True for pr in prs):
+        fail("phase17-chain.json has a PR not marked as an exact ancestor of the candidate")
+
+for needle in [
+    "devin/final-integration-candidate",
+    "3a92a173856a493962e963fcf6318008c3289473",
+    "GitHub stack #64",
+    "PR #33 through PR #62",
+    "Owner approval of the exact candidate SHA is required before any merge",
+]:
+    if needle not in final_candidate_doc:
+        fail(f"FINAL-INTEGRATION-CANDIDATE.md missing required statement: {needle}")
+
+for needle in [
+    "FINAL-INTEGRATION-CANDIDATE.md",
+    "devin/final-integration-candidate",
+    "exactly `3a92a173856a493962e963fcf6318008c3289473`",
+    "FINAL-BACKEND-CANDIDATE.md` remains the historical Phase 15 handoff record",
+]:
+    if needle not in replit_handoff:
+        fail(f"REPLIT-HANDOFF.md missing updated candidate directive: {needle}")
+
 original_ledger = read_json(UNIFIED / "phase-ledger.json")
 if isinstance(original_ledger, list):
     phases = sorted(row.get("phase") for row in original_ledger if isinstance(row.get("phase"), int))
@@ -143,7 +239,7 @@ for needle in [
     if needle not in phase16_test:
         fail(f"Phase 16 regression test missing evidence case: {needle}")
 
-for path in [LAUNCH / "launch-phase-ledger.json", LAUNCH / "phase16-validation.json"]:
+for path in [LAUNCH / "launch-phase-ledger.json", LAUNCH / "phase16-validation.json", LAUNCH / "phase17-validation.json", LAUNCH / "phase17-chain.json", DOCS / "FINAL-INTEGRATION-CANDIDATE.md"]:
     text = read_text(path)
     if re.search(r"\b(TODO|TBD|fill this in|placeholder text)\b", text, re.I):
         fail(f"unresolved placeholder language in {path.relative_to(ROOT)}")
@@ -156,6 +252,8 @@ print(json.dumps({
     "result": "PASS",
     "launchPhasesRecorded": len(ledger),
     "phase16ValidatedRevision": validation16.get("validated_revision") if validation16 else None,
+    "phase17CandidateSha": validation17.get("candidate_sha") if validation17 else None,
+    "phase17OwnerApprovedExactSha": validation17.get("ownerApproval", {}).get("approved_exact_sha") if validation17 else None,
     "originalBackendPhases": "0-15",
     "externalProviderAcceptance": "independent/not claimed",
 }, indent=2))

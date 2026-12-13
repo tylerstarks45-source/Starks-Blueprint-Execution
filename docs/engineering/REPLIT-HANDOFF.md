@@ -21,18 +21,23 @@ This directive replaces older release-candidate handoff text. It is precise beca
 
 ## 2. Candidate source and exact revision
 
-Use `docs/engineering/FINAL-BACKEND-CANDIDATE.md` before copying anything. At integration time run:
+Use `docs/engineering/FINAL-INTEGRATION-CANDIDATE.md` before copying anything. `FINAL-BACKEND-CANDIDATE.md` remains the historical Phase 15 handoff record, but it is no longer the integration source after Phase 16 hardening and Phase 17 consolidation.
+
+At integration time run:
 
 ```bash
-git fetch origin devin/1796789400-phase15-handoff
-git rev-parse origin/devin/1796789400-phase15-handoff
+git fetch origin devin/final-integration-candidate
+git rev-parse origin/devin/final-integration-candidate
 ```
 
-Record the printed full SHA in the integration/acceptance record. Do not rely on a copied SHA alone because a document cannot contain the hash of the commit that contains it. If any non-documentation backend code differs from validated revision `d9ead21d770b5c00464c6c7d79df819283adb948`, rerun the full backend gates before integration acceptance.
+The printed SHA must be exactly `3a92a173856a493962e963fcf6318008c3289473`. Record it in the integration/acceptance record. If it differs, stop and treat the candidate as unvalidated. The validated backend code revision inside that candidate is `e23855b1fd21238eca85246b9aaf7b66c7177d9c`; any non-documentation backend code change after that revision requires the full backend gates to be rerun before integration acceptance.
 
 ## 3. Documents that must be read together
 
-- `docs/engineering/FINAL-BACKEND-CANDIDATE.md` — dependency chain, validated revisions and non-claims.
+- `docs/engineering/FINAL-INTEGRATION-CANDIDATE.md` — exact fixed candidate, full dependency chain, merge strategy and Phase 17 validation.
+- `docs/engineering/FINAL-BACKEND-CANDIDATE.md` — historical Phase 15 dependency chain, validated revisions and non-claims.
+- `docs/engineering/launch-program/phase17-chain.json` — machine-readable exact PR ancestry chain.
+- `docs/engineering/launch-program/phase16-validation.json` — launch-hardening evidence and limitations.
 - `docs/engineering/BACKEND-API-SCHEMA.md` — API conventions, lifecycle endpoints and schema groups.
 - `docs/engineering/replit-page-map.json` — machine-readable page-by-page integration map.
 - `docs/engineering/replit-page-map.md` — human review version of the same map.

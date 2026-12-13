@@ -69,5 +69,70 @@
       "R26 remains blocked because its source specification is unavailable and is therefore not accepted as a named revenue stream."
     ],
     "final_status": "ACCEPTED - Phase 16 backend launch hardening only; final candidate consolidation, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates"
+  },
+  {
+    "phase": 17,
+    "task_id": "INTEGRATION_CANDIDATE_CONSOLIDATION",
+    "original_requirement": "Launch completion plan Phase 17: turn the open PR chain into one exact mergeable candidate",
+    "source_files": "Launch completion plan accepted by owner continuation; GitHub stack 64; FINAL-INTEGRATION-CANDIDATE.md; launch-program/phase17-chain.json",
+    "deliverables": "Exact candidate branch and SHA, corrected PR 33-62 dependency chain, exact remote-head ancestry verification, merge strategy decision, clean-checkout reproduction evidence, owner approval of exact SHA, and updated Replit handoff candidate directive",
+    "acceptance_criteria": "Owner-approved exact SHA; all observed checks green; full chain ancestry verified; clean-checkout reproduction passes; no unresolved review findings; merge/deploy/live-provider/public-launch claims remain outside scope",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 16 accepted"
+    ],
+    "tests": [
+      "git ls-remote --heads origin devin/final-integration-candidate",
+      "git ls-remote branch-head ancestry verification for PRs 33-62",
+      "GitHub stack observation for stack 64",
+      "clean checkout corepack pnpm install --frozen-lockfile",
+      "clean checkout isolated database migration and journal check",
+      "clean checkout DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase17_clean corepack pnpm --filter @workspace/api-server test",
+      "clean checkout Chromium browser egress test",
+      "clean checkout corepack pnpm run typecheck",
+      "clean checkout API and web builds",
+      "clean checkout API-spec codegen",
+      "clean checkout production audit",
+      "clean checkout Drizzle generate cleanliness",
+      "clean checkout backup/restore drill after regression completion",
+      "clean checkout structural verifiers",
+      "clean checkout production build startup smoke",
+      "python docs/engineering/launch-program/verify-launch.py"
+    ],
+    "results": [
+      "PASS - candidate branch resolves exactly to 3a92a173856a493962e963fcf6318008c3289473",
+      "PASS - all 30 exact remote branch heads are ancestors of the candidate SHA",
+      "PASS - all 30 PRs were open, mergeable and checks-successful at observation time",
+      "PASS - frozen installation completed and clean checkout remained clean",
+      "PASS - isolated database verified 33 migration records and 634 public tables",
+      "PASS - 93 files passed, 2 skipped; 530 tests passed, 5 skipped",
+      "PASS - 4/4 Chromium browser egress policy tests passed using the local Edge executable",
+      "PASS",
+      "PASS - API build passed and web build produced 19 prerendered route files",
+      "PASS - zero generated-file checkout differences",
+      "PASS - no known vulnerabilities",
+      "PASS - no schema changes, nothing to migrate; zero checkout differences",
+      "PASS - 635 tables and 643 rows restored identically",
+      "PASS - structural verifiers passed in the clean reproduction checkout before Phase 17 documentation additions",
+      "PASS - /api/healthz returned {\"status\":\"ok\"}",
+      "PASS - launch ledger, validation evidence, candidate chain, exact owner-approved SHA and Replit candidate directive verified"
+    ],
+    "evidence": [
+      "launch-program/phase17-validation.json",
+      "launch-program/phase17-chain.json",
+      "launch-program/verify-launch.py",
+      "docs/engineering/FINAL-INTEGRATION-CANDIDATE.md",
+      "docs/engineering/REPLIT-HANDOFF.md"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "The pull-request chain remains open and unmerged; merging requires separate authorization and bottom-to-top execution.",
+      "Frontend/Replit integration remains unimplemented and the seven lifecycle surfaces are not yet connected in the product frontend.",
+      "External provider/live acceptance remains independent and unverified; no live payment, ads/social, supplier, financial custody, production provider synchronization or public launch acceptance is claimed.",
+      "Production deployment, live provider configuration, final public acceptance and authorized public launch remain owner-gated later work.",
+      "Physical/native device artifacts, production local-control executors and owner-verified real Unreal assets remain external/client integration work.",
+      "R26 remains blocked because its source specification is unavailable and is therefore not accepted as a named revenue stream."
+    ],
+    "final_status": "ACCEPTED - Phase 17 final integration candidate consolidation and exact-SHA owner approval only; merging, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates"
   }
 ]

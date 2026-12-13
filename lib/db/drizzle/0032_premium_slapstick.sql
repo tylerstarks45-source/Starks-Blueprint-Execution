@@ -1,0 +1,1 @@
+ALTER TABLE "device_sessions" ALTER COLUMN "speak" SET DEFAULT false;

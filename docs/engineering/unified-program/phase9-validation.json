@@ -1,0 +1,81 @@
+{
+  "phase": 9,
+  "task_id": "ACQUIRE",
+  "validated_revision": "e99c53c6dbbd1570e7f990aa3a7d6e668432acb5",
+  "result": "PASS - scoped acquisition lifecycle backend only",
+  "acceptance_evidence": {
+    "campaign_creative_media_preparation": "The integration regression creates a business-scoped paid campaign, queues and completes a deterministic typed-sandbox media job, prevents incomplete media from attaching to a creative, attaches the generated asset, verifies exact creative retry behavior, and prepares the campaign only after a ready creative exists.",
+    "bounded_budgets_execution_and_receipts": "Paid campaigns require exact integer-cent budget caps and an active scoped owner budget authorization before sandbox execution. Authorization over the cap is rejected, execution over the remaining authorization is rejected, revocation removes execution authority, spend imports create exactly-once receipts, consumed amounts update exactly, and reused idempotency keys return the original result only when payloads match.",
+    "pause_and_limit_enforcement": "Spend that reaches the scoped authorization cap exhausts the authorization and automatically pauses the campaign. Further paid execution is rejected, over-cap spend imports are rejected without creating receipts, and organic campaigns cannot carry budgets, execute paid ads, or import paid-media spend.",
+    "organic_social_scheduling_and_separation": "Organic campaigns create scheduled acquisition posts integrated with the existing scheduled_posts lifecycle, reject early publication, publish exactly once with matching provider results, and keep paid campaigns from creating organic publishing posts. Organic result imports carry impressions, clicks, conversions, revenue and attribution without spend.",
+    "attribution_analytics_and_ab_action": "Campaign detail aggregates exact integer-cent spend/revenue receipts plus impression, click and conversion metrics with CTR, conversion rate and ROAS. A linked landing-page A/B test is evaluated from measured variant visits/conversions; the winning variant creates a high-risk owner approval using the existing promote_ab_variant executor, owner approval updates the landing page, and reconciliation marks the acquisition action executed.",
+    "tenant_isolation": "Cross-tenant campaign detail, pause and evaluation attempts return not-found responses. Acquisition routes require active authenticated users and business ownership."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 87 files passed, 2 skipped; 505 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/__tests__/phase9-acquisition.test.ts",
+      "result": "PASS - focused campaign/creative/media, bounded execution, receipts, pause/limit, organic publishing, attribution, A/B action and tenant-isolation regression"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/phase9_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0027 and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 28 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 604 tables and 12,441 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 55",
+      "result": "PASS - 2/2 checks green at the validated code revision; latest Devin Review reported no findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses deterministic typed-sandbox advertising/media execution and local PostgreSQL; it is not live advertising-network, social-platform, media-generation-provider or payment verification.",
+    "Result imports are authenticated backend lifecycle inputs in this phase; production ad/social provider OAuth, webhook verification and live spending custody remain later owner-authorized gates.",
+    "Organic publishing validation verifies scheduling and publication state integration but does not publish to real social network accounts.",
+    "A/B influence is validated through the existing owner-approved landing-page promotion executor; broader autonomous budget scaling and live bid optimization remain later operating/learning phases.",
+    "This phase implements backend lifecycle APIs and regression coverage; the complete acquisition frontend and Replit production integration remain later phases."
+  ],
+  "external_blockers": []
+}

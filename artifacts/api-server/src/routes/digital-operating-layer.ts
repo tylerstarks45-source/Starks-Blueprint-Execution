@@ -3,6 +3,7 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import {
   digitalWorkspaces,
+  dolExecutionSessions,
   operatingRegistry,
   operatingSnapshots,
 } from "@workspace/db/schema";
@@ -14,6 +15,7 @@ import { createSession, getActiveSessions } from "../lib/digital-operating-layer
 import { openChannel, listAllChannels } from "../lib/digital-operating-layer/dol-channel-engine";
 import { listRecentReceipts } from "../lib/digital-operating-layer/dol-receipt-engine";
 import { measureRuntimeDiagnostics } from "../lib/digital-operating-layer/dol-diagnostics-engine";
+import { EXECUTION_CHANNEL_TYPES, OPERATING_DOMAINS } from "../lib/digital-operating-layer/types";
 import type { ExecutionChannelType, OperatingDomain } from "../lib/digital-operating-layer/types";
 
 export const digitalOperatingLayerRouter = Router();
@@ -47,7 +49,29 @@ digitalOperatingLayerRouter.post("/session", async (req, res): Promise<void> => 
       res.status(400).json({ error: "sessionType and authorityRef are required" });
       return;
     }
-    const session = await createSession({ userId, sessionType, authorityRef, workspaceId, ttlMs });
+    if (!EXECUTION_CHANNEL_TYPES.includes(sessionType)) {
+      res.status(400).json({ error: "Invalid sessionType" });
+      return;
+    }
+    if (typeof authorityRef !== "string" || authorityRef.length > 500) {
+      res.status(400).json({ error: "Invalid authorityRef" });
+      return;
+    }
+    if (ttlMs !== undefined && (!Number.isFinite(ttlMs) || ttlMs <= 0 || ttlMs > 24 * 60 * 60 * 1000)) {
+      res.status(400).json({ error: "Invalid ttlMs" });
+      return;
+    }
+    if (workspaceId !== undefined) {
+      const workspaceIdNumber = Number(workspaceId);
+      const [workspace] = Number.isInteger(workspaceIdNumber)
+        ? await db.select({ userId: digitalWorkspaces.userId }).from(digitalWorkspaces).where(eq(digitalWorkspaces.id, workspaceIdNumber)).limit(1)
+        : [];
+      if (!workspace || workspace.userId !== userId) {
+        res.status(404).json({ error: "Workspace not found" });
+        return;
+      }
+    }
+    const session = await createSession({ userId, sessionType, authorityRef, workspaceId: workspaceId == null ? undefined : Number(workspaceId), ttlMs });
     res.json({ success: true, session });
   } catch (err: any) {
     res.status(500).json({ error: err?.message ?? "session creation failed" });
@@ -69,7 +93,21 @@ digitalOperatingLayerRouter.post("/channel", async (req, res): Promise<void> => 
       res.status(400).json({ error: "channelType, domain, and sessionId are required" });
       return;
     }
-    const channel = await openChannel({ channelType, domain, sessionId });
+    if (!EXECUTION_CHANNEL_TYPES.includes(channelType) || !OPERATING_DOMAINS.includes(domain)) {
+      res.status(400).json({ error: "Invalid channelType or domain" });
+      return;
+    }
+    const sessionIdNumber = Number(sessionId);
+    if (!Number.isInteger(sessionIdNumber) || sessionIdNumber <= 0) {
+      res.status(400).json({ error: "Invalid sessionId" });
+      return;
+    }
+    const [session] = await db.select().from(dolExecutionSessions).where(eq(dolExecutionSessions.id, sessionIdNumber)).limit(1);
+    if (!session || session.userId !== userId || session.status !== "active" || (session.expiresAt != null && session.expiresAt <= new Date())) {
+      res.status(404).json({ error: "Session not found" });
+      return;
+    }
+    const channel = await openChannel({ channelType, domain, sessionId: sessionIdNumber });
     res.json({ success: true, channel });
   } catch (err: any) {
     res.status(500).json({ error: err?.message ?? "channel open failed" });

@@ -20,6 +20,7 @@ export const tavilySearchProvider: SearchProvider = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ api_key: apiKey, query, search_depth: "advanced", include_answer: true }),
+      signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");

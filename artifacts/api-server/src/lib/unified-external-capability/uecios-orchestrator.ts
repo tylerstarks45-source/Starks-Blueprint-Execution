@@ -13,7 +13,7 @@ async function count(table: string, where?: SQL): Promise<number> {
 
 // ─── Domain coverage analysis ────────────────────────────────────────────────
 
-const CORE_DOMAINS = [
+export const CORE_DOMAINS = [
   "payments", "accounting", "banking", "crm", "marketing", "advertising",
   "communication", "video", "voice", "sms", "email", "ai_models",
   "image_generation", "code_generation", "search", "web_browsing",
@@ -23,15 +23,16 @@ const CORE_DOMAINS = [
   "calendars", "scheduling", "maps", "geolocation", "legal", "compliance",
   "security", "cybersecurity", "monitoring", "logging", "infrastructure",
   "containers", "devops", "deployment",
-];
+] as const;
 
-async function findMissingDomains(): Promise<string[]> {
+async function listActiveProviderDomains(): Promise<Set<string>> {
   const result = await db.execute(sql`
-    SELECT DISTINCT jsonb_array_elements_text(domains) AS domain
-    FROM capability_providers WHERE status = 'active'
+    SELECT DISTINCT d.domain
+    FROM capability_providers cp
+    CROSS JOIN LATERAL jsonb_array_elements_text(cp.domains) AS d(domain)
+    WHERE cp.status = 'active'
   `);
-  const covered = new Set(((result as any).rows ?? []).map((r: any) => r.domain));
-  return CORE_DOMAINS.filter(d => !covered.has(d)).slice(0, 10);
+  return new Set(((result as any).rows ?? []).map((r: any) => String(r.domain)));
 }
 
 async function computeIntegrationReadiness(
@@ -49,8 +50,9 @@ async function computeIntegrationReadiness(
 
 // ─── Summary builder ─────────────────────────────────────────────────────────
 
-export async function buildUECIOSSummary(_userId?: number): Promise<UECIOSSummary> {
+export async function buildUECIOSSummary(userId?: number): Promise<UECIOSSummary> {
   try {
+    const tenantScope = userId ? sql`user_id = ${userId}` : sql`TRUE`;
     const [
       totalProviders,
       activeProviders,
@@ -67,25 +69,23 @@ export async function buildUECIOSSummary(_userId?: number): Promise<UECIOSSummar
     ] = await Promise.all([
       count("capability_providers"),
       count("capability_providers", sql`status = 'active'`),
-      count("provider_connections",  sql`status = 'connected'`),
+      count("provider_connections",  sql`${tenantScope} AND status = 'connected'`),
       count("capability_providers",  sql`existing_connector = true`),
-      count("provider_health",       sql`health_status = 'healthy'`),
-      count("provider_health",       sql`health_status = 'degraded'`),
-      count("provider_credentials",  sql`status = 'expired'`),
-      count("provider_sync_jobs",    sql`status = 'pending'`),
+      count("provider_health",       sql`${tenantScope} AND health_status = 'healthy'`),
+      count("provider_health",       sql`${tenantScope} AND health_status = 'degraded'`),
+      count("provider_credentials",  sql`${tenantScope} AND status = 'expired'`),
+      count("provider_sync_jobs",    sql`${tenantScope} AND status = 'pending'`),
       count("uecios_capabilities"),
-      count("provider_connections",  sql`status = 'connected'`),
+      count("provider_connections",  sql`${tenantScope} AND status = 'connected'`),
       count("provider_recommendations", sql`status = 'open'`),
-      count("provider_diagnostics",  sql`severity = 'critical' AND is_resolved = false`),
+      count("provider_diagnostics",  sql`${tenantScope} AND severity = 'critical' AND is_resolved = false`),
     ]);
 
-    const coveredResult = await db.execute(sql`
-      SELECT COUNT(DISTINCT jsonb_array_elements_text(domains)) AS cnt
-      FROM capability_providers WHERE status = 'active'
-    `).catch(() => ({ rows: [] }));
-    const coveredDomains = Number(((coveredResult as any).rows ?? [])[0]?.cnt ?? 0);
-
-    const missingDomains = await findMissingDomains().catch(() => []);
+    const activeProviderDomains = await listActiveProviderDomains();
+    const coreDomains = new Set<string>(CORE_DOMAINS);
+    const coveredCoreDomains = new Set([...activeProviderDomains].filter((domain) => coreDomains.has(domain)));
+    const coveredDomains = coveredCoreDomains.size;
+    const missingDomains = CORE_DOMAINS.filter((domain) => !coveredCoreDomains.has(domain)).slice(0, 10);
     const integrationReadiness = await computeIntegrationReadiness(
       connectedProviders, activeProviders, healthyProviders, coveredDomains
     );

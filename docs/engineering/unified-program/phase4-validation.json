@@ -1,0 +1,70 @@
+{
+  "phase": 4,
+  "task_id": "TOOLS",
+  "validated_revision": "42609ae9fbbf99c43db54a80acf6d57df7995612",
+  "result": "PASS - typed provider contract backend gate only",
+  "acceptance_evidence": {
+    "typed_operation_contracts": "Every advertised automated connector action resolves through the existing connector registry to a versioned typed input/output contract. Regression compares implementation parameter use with declarations so undeclared inputs are rejected instead of silently accepted.",
+    "authority_scope_and_owner_control": "Operations carry operation-specific authority, including explicit externally visible publish authority, while preserving the legacy connect_service gate. OpenRouter execution receives authenticated server-side user/system identity rather than caller-supplied credit ownership.",
+    "provider_directory_readiness": "Provider manifests, capabilities, versions, credential state, health state, readiness, cost classification and owner-level rate-limit guardrails are exposed through the provider directory. Account, system and business scopes are distinct; paused businesses are non-executable and foreign tenant scopes are not exposed.",
+    "execution_gateway": "Interactive actions, launch actions, scheduled runtime tasks, worker email, build-engine connector steps and webhook-triggered connector actions execute through the same gateway rather than raw provider calls.",
+    "unsupported_and_manual_actions": "Unsupported or manual advertised actions fail before provider execution and now leave governed rejection evidence. Unknown or undeclared input likewise fails before credentials, approval or provider execution.",
+    "credential_and_approval_safety": "Missing/revoked credentials fail closed; approvals remain bound to credential/workspace/business fingerprints; async connection tests verify target-system ownership before using saved credentials.",
+    "retry_throttle_and_ambiguity": "Read operations retry transient or rate-limit failures once. Writes are not automatically retried after network/5xx ambiguity because duplicate side effects are possible. Provider throttling and successful output with no data are treated as failures/ambiguous rather than evidence of success.",
+    "health_and_evidence": "Connection tests and execution paths record scope, operation, contract version, health, latency and event outcomes. Evidence redacts credential-shaped errors and does not store raw parameter values or credential values.",
+    "build_connector_plan_safety": "Build Engine connector plans are contract-validated before acceptance so invalid plans are discarded/replanned instead of retried indefinitely."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 82 files passed, 2 skipped; 494 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/provider-gateway.test.ts",
+      "result": "PASS - 20/20 tests"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec tsc --noEmit -p tsconfig.json",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 21 migration records verified"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on validated revision",
+      "result": "PASS - 2/2 checks green; latest Devin Review reported zero findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Provider behavior is validated with deterministic mocked connector/provider executions and local health evidence; this is not live-provider verification.",
+    "Provider rate limits are internal platform guardrails, not provider-published quotas.",
+    "Production/Replit release, real provider accounts, live OAuth/keys and provider-specific production acceptance remain later owner-authorized dependencies."
+  ],
+  "external_blockers": []
+}

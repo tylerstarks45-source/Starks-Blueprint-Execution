@@ -3,6 +3,7 @@
  * Dispatches publish_content actions to the correct channel adapter.
  * Channels: twitter, instagram, mailchimp, convertkit, wordpress, ghost, youtube
  */
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 
 export interface PublishParams {
   channel: string;
@@ -594,6 +595,13 @@ export const PUBLISHING_CHANNELS: Record<string, {
   ghost:      { displayName: "Ghost",        icon: "👻", credentialKeys: ["GHOST_SITE_URL", "GHOST_ADMIN_API_KEY"], contentTypes: ["blog_post"] },
   youtube:    { displayName: "YouTube",      icon: "▶",  credentialKeys: ["YOUTUBE_OAUTH_TOKEN"],     contentTypes: ["video_metadata"] },
 };
+
+/** Reload the owner and active credentials before every immediate attempt. */
+export async function publishForOwnedSystem(userId: number, systemId: number, params: PublishParams): Promise<PublishResult> {
+  const scope = await connectorScope(userId, systemId);
+  if (!scope) return { ok: false, error: "The system connection is unavailable." };
+  return publish(params.channel, await loadConnectorCredentials(scope), params);
+}
 
 export async function publish(
   channel: string,

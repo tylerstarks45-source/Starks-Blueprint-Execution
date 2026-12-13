@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { ashKnowledgeEntriesTable, type AshKnowledgeEntry } from "@workspace/db";
 import type { DbExecutor } from "../../business-intelligence/events";
 import type { GovernedWriteContext } from "../types";
@@ -34,5 +34,7 @@ export async function updateKnowledgeEntry(
 
 // Deliberately audit-EXEMPT — same rationale as touchBusinessMemoryAccess.
 export async function touchKnowledgeEntryAccess(tx: DbExecutor, id: number): Promise<void> {
-  await tx.update(ashKnowledgeEntriesTable).set({ lastAccessedAt: new Date() }).where(eq(ashKnowledgeEntriesTable.id, id));
+  // Raw SQL intentionally bypasses drizzle's $onUpdate hook: reading knowledge
+  // must not refresh updatedAt, or stale research would become falsely fresh.
+  await tx.execute(sql`update ash_knowledge_entries set last_accessed_at = ${new Date()} where id = ${id}`);
 }

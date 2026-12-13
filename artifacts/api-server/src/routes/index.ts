@@ -59,6 +59,11 @@ import businessHealthRouter from "./business-health";
 import businessRecommendationsRouter from "./business-recommendations";
 import approvalsRouter from "./approvals";
 import ashControlRouter from "./ash-control";
+import incomeMissionsRouter from "./income-missions";
+import capabilitiesRouter from "./capabilities";
+import customIntegrationsRouter from "./custom-integrations";
+import venturesRouter from "./ventures";
+import launchRouter from "./launch";
 import creatorPayoutsRouter from "./creator-payouts";
 import monitoringRouter from "./monitoring";
 import logsRouter from "./logs";
@@ -169,6 +174,11 @@ router.use(businessesRouter);
 router.use(businessHealthRouter);
 router.use(businessRecommendationsRouter);
 router.use(approvalsRouter);
+router.use(incomeMissionsRouter);
+router.use(capabilitiesRouter);
+router.use(customIntegrationsRouter);
+router.use(venturesRouter);
+router.use(launchRouter);
 router.use(ashControlRouter);
 router.use(monitoringRouter);
 router.use(logsRouter);
@@ -182,7 +192,7 @@ router.use(executiveGoalRouter);
 // Build 009: Executive Planning Engine — generate, milestone, steps, history, dependencies, scoring
 router.use(executivePlanRouter);
 // Build 010: Executive Execution Engine — state machine, coordinator, steps, history, recovery, adapters
-router.use(executiveExecutionRouter);
+router.use("/executive-execution", executiveExecutionRouter);
 // Build 011: Executive Observation Engine — ingest, chains, signals, trends, anomalies, correlations
 router.use(["/executive-observation", "/api/executive-observation"], executiveObservationRouter);
 // Build 012: Executive Reflection Engine — cases, timelines, reports, factors, scores, evidence
@@ -266,9 +276,23 @@ import ucieRouter from "./unified-customer-intelligence";
 router.use("/customers", ucieRouter);
 import ubpeRouter from "./unified-business-process";
 router.use("/processes", ubpeRouter);
+import commerceLifecycleRouter from "./commerce-lifecycle";
+router.use(commerceLifecycleRouter);
+import acquisitionLifecycleRouter from "./acquisition-lifecycle";
+router.use(acquisitionLifecycleRouter);
+import operationsLifecycleRouter from "./operations-lifecycle";
+router.use(operationsLifecycleRouter);
+import learningLifecycleRouter from "./learning-lifecycle";
+router.use(learningLifecycleRouter);
+import economyLifecycleRouter from "./economy-lifecycle";
+router.use(economyLifecycleRouter);
+import deviceLifecycleRouter from "./device-lifecycle";
+router.use(deviceLifecycleRouter);
 import urcmpRouter from "./unified-revenue-commerce";
 router.use("/commerce", urcmpRouter);
 import ueciosRouter from "./unified-external-capability";
 router.use("/capabilities", ueciosRouter);
+import softwareFactoryRouter from "./software-factory";
+router.use(softwareFactoryRouter);
 
 export default router;

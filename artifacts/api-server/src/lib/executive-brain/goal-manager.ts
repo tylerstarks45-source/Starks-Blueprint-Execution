@@ -23,6 +23,7 @@ export async function resolveGoalForRequest(params: {
   message: string;
   isNewProject: boolean;
   userId?: number;
+  deterministic?: boolean;
 }): Promise<AshGoal> {
   const { projectId, message, isNewProject, userId } = params;
 
@@ -38,7 +39,9 @@ export async function resolveGoalForRequest(params: {
     if (activeGoal) return activeGoal;
   }
 
-  const derived = await deriveGoal(message, userId);
+  const derived = params.deterministic
+    ? { goalText: message.slice(0, 200), priority: "medium" as const, estimatedCompletion: null, completionCriteria: null }
+    : await deriveGoal(message, userId);
   const [goal] = await db
     .insert(ashGoalsTable)
     .values({

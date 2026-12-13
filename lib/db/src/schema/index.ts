@@ -134,3 +134,18 @@ export * from "./media_blobs";
 export * from "./empire";
 export * from "./ash_control";
 export * from "./creator_payouts";
+export * from "./income_plans";
+export * from "./capability_requests";
+export * from "./custom_integrations";
+export * from "./ventures";
+export * from "./strategy_reviews";
+export * from "./software_factory";
+
+export * from "./commerce_lifecycle";
+export * from "./acquisition_lifecycle";
+export * from "./operations_lifecycle";
+
+export * from "./learning_lifecycle";
+export * from "./economy_lifecycle";
+
+export * from "./device_lifecycle";

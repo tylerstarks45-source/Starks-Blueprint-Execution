@@ -14,7 +14,14 @@ import { logger } from "../logger";
 const NEW_PROJECT_KEYWORDS = [
   "new business", "new project", "new system", "start over", "different business",
   "another business", "start a new", "build a new", "from scratch",
+  "change topic", "different idea", "new idea", "switch business", "switch project",
 ];
+
+// Provider/tool changes stay inside the active project. Treat an indefinite-
+// article switch as a new entity only when the request also refers to it as its
+// own project ("build its site") or explicitly uses business-like language.
+const ENTITY_SWITCH = /\bswitch(?:ing)?\s+to\s+(?:a|an)\s+[a-z0-9][a-z0-9\s-]{1,60}?\s+(?:and|then|so)\s+(?:build|create|launch|start|set up)\b/i;
+const ENTITY_OWNERSHIP = /\b(?:its|their|business|store|brand|company|venture)\b/i;
 
 /**
  * Decides whether `message` should continue the caller's most recent active
@@ -26,6 +33,7 @@ export async function resolveActiveProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  deterministic?: boolean;
 }): Promise<{ project: AshProject; isNew: boolean }> {
   const { userId, message, systemInstanceId } = params;
 
@@ -39,20 +47,24 @@ export async function resolveActiveProject(params: {
     if (linked) return { project: linked, isNew: false };
   }
 
-  const [mostRecentActive] = await db
+  const activeProjects = await db
     .select()
     .from(ashProjectsTable)
     .where(and(eq(ashProjectsTable.userId, userId), eq(ashProjectsTable.status, "active")))
     .orderBy(desc(ashProjectsTable.updatedAt))
-    .limit(1);
+    .limit(10);
+  const [mostRecentActive] = activeProjects;
 
-  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => message.toLowerCase().includes(kw));
+  const lowerMessage = message.toLowerCase();
+  const wantsNewProject = NEW_PROJECT_KEYWORDS.some((kw) => lowerMessage.includes(kw)) || (ENTITY_SWITCH.test(message) && ENTITY_OWNERSHIP.test(message));
 
+  const exactActiveProject = activeProjects.find((project) => project.objective === message.slice(0, 4000));
+  if (exactActiveProject) return { project: exactActiveProject, isNew: false };
   if (mostRecentActive && !wantsNewProject) {
     return { project: mostRecentActive, isNew: false };
   }
 
-  const project = await createProject({ userId, message, systemInstanceId });
+  const project = await createProject({ userId, message, systemInstanceId, deterministic: params.deterministic });
   return { project, isNew: true };
 }
 
@@ -60,9 +72,10 @@ async function createProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  deterministic?: boolean;
 }): Promise<AshProject> {
   const { userId, message, systemInstanceId } = params;
-  const name = await deriveProjectName(message, params.userId);
+  const name = params.deterministic ? message.slice(0, 60) : await deriveProjectName(message, params.userId);
 
   const [project] = await db
     .insert(ashProjectsTable)
@@ -71,7 +84,7 @@ async function createProject(params: {
       systemInstanceId: systemInstanceId ?? null,
       name,
       status: "active",
-      objective: message.slice(0, 500),
+      objective: message.slice(0, 4000),
       currentPhase: "planning",
       progress: 0,
     })

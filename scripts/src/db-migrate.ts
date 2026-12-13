@@ -1,5 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { db, pool } from "@workspace/db";
 
@@ -7,6 +8,20 @@ import { db, pool } from "@workspace/db";
 // database that was provisioned with `drizzle-kit push` and never baselined,
 // since the baseline migration would try to re-create every existing table.
 const migrationsFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../lib/db/drizzle");
+
+async function checkMigrations(hasJournal: boolean) {
+  if (!hasJournal) throw new Error("No migration journal. Apply db:migrate before deploying.");
+  const expected = readMigrationFiles({ migrationsFolder });
+  const { rows } = await pool.query<{ hash: string; created_at: string | null }>(
+    "SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at, id",
+  );
+  if (!expected.length || rows.length !== expected.length || expected.some((migration, index) =>
+    migration.hash !== rows[index]?.hash || String(migration.folderMillis) !== rows[index]?.created_at
+  )) {
+    throw new Error(`Database migration journal differs from this checkout (${rows.length} recorded, ${expected.length} expected).`);
+  }
+  console.log(`Verified ${expected.length} migration records for this checkout.`);
+}
 
 async function main() {
   // The API scheduler creates scheduler_state on boot (CREATE TABLE IF NOT EXISTS), and
@@ -18,6 +33,11 @@ async function main() {
            to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS has_journal
   `);
   const { app_tables, has_journal } = rows[0];
+  if (process.argv.includes("--check")) {
+    await checkMigrations(has_journal);
+    await pool.end();
+    return;
+  }
   let applied = 0;
   if (has_journal) {
     const res = await pool.query<{ n: string }>(`SELECT count(*)::text AS n FROM drizzle.__drizzle_migrations`);

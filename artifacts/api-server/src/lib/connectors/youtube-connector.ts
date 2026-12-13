@@ -1,5 +1,6 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { getGoogleAccessToken } from "./google-oauth-helper";
+import { publicFetch } from "./public-https";
 import { validateExternalUrl } from "./ssrf-guard";
 
 // YouTube Data API v3 connector. Requires a Google OAuth 2.0 app + refresh
@@ -102,12 +103,24 @@ export class YouTubeConnector extends BaseConnector {
         const ssrfErr = validateExternalUrl(videoUrl, "videoUrl");
         if (ssrfErr) return { ok: false, error: ssrfErr };
 
-        const videoRes = await fetch(videoUrl);
+        const maxVideoBytes = 100 * 1024 * 1024;
+        const oversizedVideoError = "Video is larger than 100MB — this connector supports direct multipart upload only. Use a smaller file.";
+        let videoRes: Response;
+        try {
+          videoRes = await publicFetch(videoUrl, {}, {
+            allowHttp: true,
+            maxResponseBytes: maxVideoBytes,
+            timeoutMs: 60_000,
+          });
+        } catch (err: unknown) {
+          if (err instanceof Error && err.message === "Response exceeds the configured size limit") {
+            return { ok: false, error: oversizedVideoError };
+          }
+          throw err;
+        }
         if (!videoRes.ok) return { ok: false, error: `Could not fetch video from videoUrl (${videoRes.status})` };
         const videoBuffer = Buffer.from(await videoRes.arrayBuffer());
-        if (videoBuffer.byteLength > 100 * 1024 * 1024) {
-          return { ok: false, error: "Video is larger than 100MB — this connector supports direct multipart upload only. Use a smaller file." };
-        }
+        if (videoBuffer.byteLength > maxVideoBytes) return { ok: false, error: oversizedVideoError };
 
         const boundary = `sbep_boundary_${Date.now()}`;
         const metadata = JSON.stringify({ snippet: { title, description, tags, categoryId: "22" }, status: { privacyStatus } });

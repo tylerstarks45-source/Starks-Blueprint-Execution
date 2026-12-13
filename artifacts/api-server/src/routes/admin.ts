@@ -1788,7 +1788,8 @@ router.get("/admin/analytics/credit-costs", async (req, res): Promise<void> => {
 });
 
 // ── Platform configuration (tier limits, infra cost) ─────────────────────────
-router.get("/admin/platform-config", requireAdmin, async (req, res): Promise<void> => {
+router.get("/admin/platform-config", async (req, res): Promise<void> => {
+  if (!(await requireAdmin(req, res))) return;
   const [row] = await db
     .select({ value: platformSettingsTable.value })
     .from(platformSettingsTable)
@@ -1813,7 +1814,8 @@ router.get("/admin/platform-config", requireAdmin, async (req, res): Promise<voi
   res.json({ tierSystemLimits, tierAllotments, tierPrices, tierNames, monthlyInfraCents });
 });
 
-router.patch("/admin/platform-config", requireAdmin, async (req, res): Promise<void> => {
+router.patch("/admin/platform-config", async (req, res): Promise<void> => {
+  if (!(await requireAdmin(req, res))) return;
   const Body = z.object({
     monthlyInfraCents: z.number().int().min(0).max(100_000_00),
   });
@@ -1836,7 +1838,8 @@ router.patch("/admin/platform-config", requireAdmin, async (req, res): Promise<v
 });
 
 // ── GET /api/admin/marketplace-stats ─────────────────────────────────────────
-router.get("/admin/marketplace-stats", requireAdmin, async (req, res): Promise<void> => {
+router.get("/admin/marketplace-stats", async (req, res): Promise<void> => {
+  if (!(await requireAdmin(req, res))) return;
   const toolStats = await db
     .select({
       id: toolsTable.id,
@@ -1882,7 +1885,8 @@ router.get("/admin/marketplace-stats", requireAdmin, async (req, res): Promise<v
 
 // ── POST /api/admin/push-platform-update ─────────────────────────────────────
 // Sends a platform-wide push notification to all users with notifyPlatform=true
-router.post("/admin/push-platform-update", requireAdmin, async (req, res): Promise<void> => {
+router.post("/admin/push-platform-update", async (req, res): Promise<void> => {
+  if (!(await requireAdmin(req, res))) return;
   const parsed = z.object({
     title: z.string().min(1).max(100),
     body: z.string().min(1).max(300),

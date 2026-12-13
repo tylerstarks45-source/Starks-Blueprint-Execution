@@ -22,6 +22,7 @@ import {
   isNamecheapConfigured,
   namecheapMode,
   pingNamecheap,
+  getTldPricing,
 } from "../lib/namecheap";
 import { z } from "zod";
 
@@ -127,6 +128,12 @@ router.get("/domains/status", async (_req, res): Promise<void> => {
 const purchaseSchema = z.object({
   domain: z.string().min(3),
   years: z.number().int().min(1).max(10).default(1),
+  costAuthorization: z.object({
+    confirmedDomain: z.string().min(3),
+    years: z.number().int().min(1).max(10),
+    maxAmount: z.number().positive(),
+    currency: z.string().length(3).default("USD"),
+  }),
   registrant: z.object({
     firstName: z.string().min(1),
     lastName: z.string().min(1),
@@ -147,7 +154,16 @@ router.post("/domains/purchase", async (req, res): Promise<void> => {
   const parsed = purchaseSchema.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: parsed.error.flatten() }); return; }
 
-  const { domain, years, registrant } = parsed.data;
+  const { domain, years, costAuthorization, registrant } = parsed.data;
+
+  if (costAuthorization.confirmedDomain.toLowerCase() !== domain.toLowerCase() || costAuthorization.years !== years) {
+    res.status(409).json({ error: "Explicit cost authorization must match the exact domain and registration years" });
+    return;
+  }
+  if (costAuthorization.currency !== "USD") {
+    res.status(409).json({ error: "Domain purchases currently require a USD cost authorization" });
+    return;
+  }
 
   if (!isNamecheapConfigured()) {
     res.json({
@@ -159,6 +175,25 @@ router.post("/domains/purchase", async (req, res): Promise<void> => {
   }
 
   try {
+    const tld = `.${domain.split(".").slice(1).join(".")}`;
+    const [availability] = await checkDomains([domain]);
+    const tldPricing = await getTldPricing(tld);
+    const quotedTotal = availability?.premium
+      ? availability.price != null && years === 1
+        ? availability.price
+        : null
+      : tldPricing?.register != null
+        ? tldPricing.register * years
+        : null;
+    if (quotedTotal == null || !Number.isFinite(quotedTotal) || quotedTotal <= 0) {
+      res.status(409).json({ error: "Domain cost could not be verified before purchase; purchase blocked" });
+      return;
+    }
+    if (quotedTotal > costAuthorization.maxAmount) {
+      res.status(409).json({ error: `Verified domain cost ${quotedTotal.toFixed(2)} USD exceeds authorized maximum ${costAuthorization.maxAmount.toFixed(2)} USD` });
+      return;
+    }
+
     const result = await purchaseDomain(domain, years, registrant);
 
     const [created] = await db.insert(userDomainsTable).values({

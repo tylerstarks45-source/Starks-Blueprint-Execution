@@ -7,7 +7,7 @@ import {
   businessExperiences, experiencePages, experienceSections,
   experienceRegistry,
 } from "@workspace/db/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import type { ExperienceType, ExperienceStatus, PageType, SectionType } from "./types";
 import { randomUUID } from "crypto";
 
@@ -102,9 +102,12 @@ export async function createPage(input: PageInput): Promise<any> {
   }).returning() as any[];
 
   // Update page count in registry
-  await db.execute(
-    `UPDATE experience_registry SET page_count = page_count + 1, updated_at = NOW() WHERE experience_id = '${input.experienceId}'`
-  );
+  await db.execute(sql`
+    UPDATE experience_registry
+       SET page_count = page_count + 1,
+           updated_at = NOW()
+     WHERE experience_id = ${input.experienceId}
+  `);
 
   return rows[0];
 }

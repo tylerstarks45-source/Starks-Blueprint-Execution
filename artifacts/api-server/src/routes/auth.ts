@@ -8,7 +8,8 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import crypto from "crypto";
 import { adjustCredits, SIGNUP_GRANT } from "../lib/credits";
-import { getActiveCallerPayload } from "../lib/auth";
+import { rolloutAllowsEmail, testerNeedsVerification } from "../lib/rollout";
+import { getActiveCallerPayload, verifyActiveToken } from "../lib/auth";
 import {
   sendPasswordResetEmail,
   sendEmailVerification,
@@ -92,6 +93,9 @@ router.post("/auth/register", authLimiter, async (req, res) => {
 
   const { email: rawEmail, password, name, referralCode } = parsed.data;
   const email = rawEmail.toLowerCase().trim();
+  if (!rolloutAllowsEmail(email)) {
+    return res.status(403).json({ error: "Signup opens with the public launch.", code: "rollout_closed" });
+  }
 
   const existing = await db.select().from(usersTable).where(eq(usersTable.email, email)).limit(1);
   if (existing.length > 0) {
@@ -207,6 +211,10 @@ router.post("/auth/register", authLimiter, async (req, res) => {
       notifyEmailFailed();
     });
 
+  if (testerNeedsVerification(newUser)) {
+    return res.status(201).json({ verificationRequired: true, user: userResponse({ ...newUser, creditsBalance: balance }) });
+  }
+
   const token = signToken(newUser.id, newUser.email, newUser.role ?? "USER", newUser.tokenVersion ?? 1);
 
   return res.status(201).json({ token, user: userResponse({ ...newUser, creditsBalance: balance }) });
@@ -242,6 +250,10 @@ router.post("/auth/login", authLimiter, async (req, res) => {
     return res.status(403).json({ error: "Account is deactivated." });
   }
 
+  if (testerNeedsVerification(user)) {
+    return res.status(403).json({ error: "Verify your email to sign in before the public launch.", code: "email_unverified" });
+  }
+
   const token = signToken(user.id, user.email, user.role ?? "USER", user.tokenVersion ?? 1);
 
   return res.json({ token, user: userResponse(user) });
@@ -255,15 +267,11 @@ router.get("/auth/me", async (req, res) => {
   }
 
   const token = authHeader.slice(7);
-  let payload: jwt.JwtPayload;
-
-  try {
-    payload = jwt.verify(token, JWT_SECRET) as jwt.JwtPayload;
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token." });
+  const userId = await verifyActiveToken(token);
+  if (userId === null) {
+    return res.status(401).json({ error: "Invalid, expired, or revoked token." });
   }
 
-  const userId = Number(payload["sub"]);
   const users = await db.select().from(usersTable).where(eq(usersTable.id, userId)).limit(1);
 
   if (users.length === 0) {

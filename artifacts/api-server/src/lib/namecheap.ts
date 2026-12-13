@@ -232,12 +232,21 @@ export async function getTldPricing(tld: string): Promise<{ register: number } |
       ActionName:       "REGISTER",
       ProductName:      tld,
     });
+    const asRows = (value: unknown): Record<string, unknown>[] => Array.isArray(value) ? value as Record<string, unknown>[] : value && typeof value === "object" ? [value as Record<string, unknown>] : [];
     const pricing = (data["CommandResponse"] as Record<string, unknown>)
       ?.["UserGetPricingResult"] as Record<string, unknown>;
-    const price = (pricing?.["ProductType"] as Record<string, unknown>)
-      ?.["ProductCategory"] as Record<string, unknown>;
-    const reg = Number((price?.["Product"] as Record<string, unknown>)?.["@_Price"] ?? 0);
-    return { register: reg };
+    const productTypes = asRows(pricing?.["ProductType"]);
+    const domainType = productTypes.find((row) => String(row["@_Name"] ?? "").toUpperCase() === "DOMAIN") ?? productTypes[0];
+    const categories = asRows(domainType?.["ProductCategory"]);
+    const registerCategory = categories.find((row) => String(row["@_Name"] ?? "").toUpperCase() === "REGISTER") ?? categories[0];
+    const products = asRows(registerCategory?.["Product"]);
+    const product = products.find((row) => String(row["@_Name"] ?? "").toLowerCase() === tld.toLowerCase()) ?? products[0];
+    const prices = asRows(product?.["Price"]);
+    const oneYear = prices.find((row) => String(row["@_Duration"] ?? "") === "1" && String(row["@_DurationType"] ?? "").toUpperCase() === "YEAR") ?? prices[0];
+    const registration = Number(oneYear?.["@_Price"] ?? NaN);
+    const additional = Number(oneYear?.["@_AdditionalCost"] ?? 0);
+    if (!Number.isFinite(registration) || registration <= 0) return null;
+    return { register: registration + (Number.isFinite(additional) ? additional : 0) };
   } catch {
     return null;
   }

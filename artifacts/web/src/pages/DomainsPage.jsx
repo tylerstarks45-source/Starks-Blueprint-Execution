@@ -29,7 +29,12 @@ const EMPTY_REGISTRANT = {
 function PurchaseModal({ domain, price, onClose, onPurchased }) {
   const [registrant, setRegistrant] = useState(EMPTY_REGISTRANT);
   const [years, setYears] = useState(1);
+  const [maxAmount, setMaxAmount] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (price != null && Number.isFinite(Number(price))) setMaxAmount((Number(price) * years).toFixed(2));
+  }, [price, years]);
 
   const set = (key) => (e) => setRegistrant((r) => ({ ...r, [key]: e.target.value }));
 
@@ -40,12 +45,22 @@ function PurchaseModal({ domain, price, onClose, onPurchased }) {
       toast.error('Please fill in all registrant fields');
       return;
     }
+    const authorizedMaximum = Number(maxAmount);
+    if (!Number.isFinite(authorizedMaximum) || authorizedMaximum <= 0) {
+      toast.error('Enter the maximum total USD cost you authorize');
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch(`${API}/domains/purchase`, {
         method: 'POST',
         headers: authHeaders(),
-        body: JSON.stringify({ domain, years, registrant }),
+        body: JSON.stringify({
+          domain,
+          years,
+          costAuthorization: { confirmedDomain: domain, years, maxAmount: authorizedMaximum, currency: 'USD' },
+          registrant,
+        }),
       });
       const data = await res.json();
       if (res.ok && data?.domain) {
@@ -99,6 +114,13 @@ function PurchaseModal({ domain, price, onClose, onPurchased }) {
             {[1, 2, 3, 5, 10].map((y) => <option key={y} value={y}>{y} year{y > 1 ? 's' : ''}</option>)}
           </select>
         </div>
+
+        <label className="block">
+          <span className="text-xs font-mono text-white/35 uppercase tracking-widest">Authorized maximum total USD</span>
+          <input value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} type="number" min="0.01" step="0.01"
+            className="mt-1 w-full bg-white/4 border border-white/10 rounded-lg px-3 py-2 text-sm text-white/80 focus:outline-none focus:border-primary/40" />
+          <p className="mt-1 text-[11px] text-white/35">Purchase is blocked unless the verified registrar cost is at or below this exact authorization.</p>
+        </label>
 
         <div className="flex gap-3 pt-2">
           <button onClick={onClose} className="flex-1 py-2.5 rounded-xl border border-white/10 text-white/50 text-sm font-semibold hover:bg-white/5 transition-all">

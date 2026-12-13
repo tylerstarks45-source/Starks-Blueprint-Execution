@@ -13,6 +13,13 @@ if (!process.env.DATABASE_URL) {
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 export const db = drizzle(pool, { schema });
 
+// Long-running mission locks must leave the application pool free for queries.
+export const missionLockPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 3,
+  allowExitOnIdle: true,
+});
+
 // Readiness probe on its own short-lived connection with hard timeouts, so a
 // stalled database can never tie up connections in the shared pool.
 export async function probeDatabase(timeoutMs = 3000): Promise<void> {

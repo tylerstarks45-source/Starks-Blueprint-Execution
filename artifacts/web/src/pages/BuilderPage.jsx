@@ -24,11 +24,12 @@ import SkillActivationPanel from '@/components/builder/SkillActivationPanel.jsx'
 import BrowserView from '@/components/builder/BrowserView.jsx';
 import RevenueSetupModal from '@/components/RevenueSetupModal.jsx';
 import AIModelBadge from '@/components/AIModelBadge.jsx';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import { useAshConversation } from '@/contexts/AshConversationContext.jsx';
 
 const authHeaders = () => {
   const token = localStorage.getItem('sbep_auth_token');
@@ -1554,10 +1555,10 @@ const MessageBubble = ({ msg, onConfirmPlan }) => {
             className="text-[10px] font-mono font-semibold px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-500/30 text-violet-300 hover:bg-violet-500/30 transition-colors flex items-center gap-1.5">
             <RotateCcw className="w-2.5 h-2.5" /> Retry
           </button>
-          <button onClick={msg.skipFn}
+          {msg.skipFn && <button onClick={msg.skipFn}
             className="text-[10px] font-mono px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white/50 hover:text-white/70 transition-colors">
             Skip step →
-          </button>
+          </button>}
         </div>
       </div>
     </div>
@@ -2323,6 +2324,7 @@ const saveCheckpoint = (userId, { messages, phase, buildData, stepOutputs, curre
 // ─── Builder Page ─────────────────────────────────────────────────────────────
 const BuilderPage = () => {
   const navigate = useNavigate();
+  const { openDock } = useAshConversation();
   const [searchParams] = useSearchParams();
   const { currentUser } = useAuth();
 
@@ -3056,8 +3058,10 @@ const BuilderPage = () => {
           setStepPaused(true);
 
           // Stream an AI explanation from ai-orchestrator/step-recovery (SSE)
-          let explanation = 'Try retrying the step — transient AI errors often resolve on retry.';
-          try {
+          let explanation = data.connectorBlocked
+            ? (data.recoveryMessage || 'Check the required service and ASH Control settings before retrying.')
+            : 'Try retrying the step — transient AI errors often resolve on retry.';
+          if (!data.connectorBlocked) try {
             const sseResp = await fetch('/api/ai-orchestrator/step-recovery', {
               method: 'POST',
               headers: authHeaders(),
@@ -3145,7 +3149,7 @@ const BuilderPage = () => {
               stepNumber: step.stepNumber,
             },
             retryFn,
-            skipFn,
+            skipFn: data.connectorBlocked ? undefined : skipFn,
           }]);
           return;
         }
@@ -3343,13 +3347,14 @@ const BuilderPage = () => {
       .filter(m => m.id !== 'welcome' && typeof m.content === 'string' && m.content.length > 0)
       .map(m => ({ role: m.role, content: m.content }));
 
-    setMessages(prev => [...prev, { id: Date.now(), role: 'user', content: msg, ts: Date.now() }]);
+    const userMessage = { id: crypto.randomUUID(), role: 'user', content: msg, ts: Date.now() };
+    setMessages(prev => [...prev, userMessage]);
     setChatLoading(true);
     setThinkingSteps([]);
     setThinkingCurrentIdx(-1);
     setExpandedSteps(new Set());
 
-    const msgId = Date.now() + 1;
+    const msgId = crypto.randomUUID();
     let doneData = null;
 
     try {
@@ -3415,7 +3420,8 @@ const BuilderPage = () => {
             } else if (event.tool === 'connector') {
               const connData = event.data || {};
               // Build a retry function using the call context embedded in the SSE payload
-              const retryFn = !connData.ok && connData.connectorId ? async () => {
+              // Actions ASH Control declined or queued for approval (they carry a status) get no Retry.
+              const retryFn = !connData.ok && connData.connectorId && !connData.status ? async () => {
                 try {
                   const res = await fetch('/api/ash/connector-action', {
                     method: 'POST',
@@ -3430,7 +3436,7 @@ const BuilderPage = () => {
                   const data = await res.json();
                   setMessages(prev => prev.map(m => m.id === toolMsgId ? {
                     ...m, data,
-                    retryFn: !data.ok ? retryFn : undefined,
+                    retryFn: !data.ok && !data.status ? retryFn : undefined,
                   } : m));
                 } catch (err) {
                   setMessages(prev => prev.map(m => m.id === toolMsgId ? {
@@ -3684,7 +3690,7 @@ const BuilderPage = () => {
                   data,
                   tool: undefined,
                   label: undefined,
-                  retryFn: !data.ok ? executeConnectorAction : undefined,
+                  retryFn: !data.ok && !data.status ? executeConnectorAction : undefined,
                 } : m));
               } catch (err) {
                 setMessages(prev => prev.map(m => m.id === toolMsgId ? {
@@ -3784,8 +3790,7 @@ const BuilderPage = () => {
 
       // Auto-save checkpoint
       const finalMsg = doneData?.content ?? '';
-      const updatedMessages = [...messages,
-        { id: Date.now(), role: 'user', content: msg, ts: Date.now() },
+      const updatedMessages = [...messages, userMessage,
         { id: msgId, role: 'assistant', content: finalMsg, ts: Date.now() },
       ];
       saveCheckpoint(currentUser?.id, { messages: updatedMessages, phase, buildData, stepOutputs, currentStepIdx, activatedSkills, mode, selectedBp });
@@ -5773,6 +5778,8 @@ const BuilderPage = () => {
             {/* ── PLATFORM CONTEXT ── */}
             {rightPanel === 'empire' && (
               <div className="p-3 flex flex-col gap-3">
+                <button type="button" onClick={openDock} className="rounded-lg border border-cyan-400/25 px-3 py-2 text-sm text-cyan-200 hover:bg-cyan-400/10">Open shared ASH conversation</button>
+                <Link to="/download" className="px-3 text-xs text-cyan-200 underline">Install app</Link>
                 <div className="rounded-lg border border-white/6 bg-white/2 p-2.5">
                   <EmpireSummary compact />
                 </div>
@@ -5782,13 +5789,14 @@ const BuilderPage = () => {
                   'Start a new business for me and add its usual income streams',
                   'Add an income stream to my newest business',
                   'Save what we just built to the Asset Vault',
+                  'I want to make $5,000 a month. Find a business, build it and run it for me',
                   'Start a mission: build 3 income streams for my newest business',
                   'What missions are you working on?',
                 ].map((ex) => (
                   <button key={ex} type="button" onClick={() => setInput(ex)} className="text-left text-[10px] font-mono text-cyan-300/70 hover:text-cyan-200">→ {ex}</button>
                 ))}
                 <div className="grid grid-cols-2 gap-1.5 pt-1">
-                  {[['/empire', 'Command Center'], ['/income-streams', 'Income Streams'], ['/asset-vault', 'Asset Vault'], ['/business-types', 'Business Types'], ['/missions', 'Missions'], ['/approvals', 'Approvals'], ['/ash-control', 'ASH Control']].map(([to, l]) => (
+                  {[['/empire', 'Command Center'], ['/income-streams', 'Income Streams'], ['/asset-vault', 'Asset Vault'], ['/business-types', 'Business Types'], ['/ash-live', 'ASH Live'], ['/missions', 'Missions & strategy reviews'], ['/capabilities', 'Capabilities'], ['/approvals', 'Approvals'], ['/ash-control', 'ASH Control']].map(([to, l]) => (
                     <button key={to} type="button" onClick={() => navigate(to)} className="text-[9px] font-mono px-2 py-1.5 rounded-md border border-white/8 text-white/55 hover:text-white hover:bg-white/5">{l} →</button>
                   ))}
                 </div>

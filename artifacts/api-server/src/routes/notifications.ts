@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { eq, and, desc } from "drizzle-orm";
 import { db, notificationsTable } from "@workspace/db";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   ListNotificationsResponse,
   MarkNotificationReadResponse,
@@ -13,7 +13,7 @@ import {
 const router: IRouter = Router();
 
 router.get("/notifications", async (req, res): Promise<void> => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const conditions = [eq(notificationsTable.userId, userId)];
@@ -41,7 +41,7 @@ router.post("/notifications", async (req, res): Promise<void> => {
 });
 
 router.patch("/notifications/:id/read", async (req, res): Promise<void> => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const params = MarkNotificationReadParams.safeParse(req.params);

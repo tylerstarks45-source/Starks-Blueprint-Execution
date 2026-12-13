@@ -225,10 +225,26 @@ router.post("/runtime/jobs/:jobId/retry", async (req, res): Promise<void> => {
     return;
   }
 
+  const payload = (job.payload ?? {}) as Record<string, unknown>;
+  let ownerUserId: number | null = null;
+  if (job.systemInstanceId) {
+    const [instance] = await db
+      .select({ userId: systemInstancesTable.userId })
+      .from(systemInstancesTable)
+      .where(eq(systemInstancesTable.id, job.systemInstanceId));
+    ownerUserId = instance?.userId ?? null;
+  } else if (typeof payload["userId"] === "number") {
+    ownerUserId = payload["userId"];
+  }
+  if (ownerUserId !== userId) {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+
   // Re-enqueue with same payload
   const newJobId = await enqueue(
     job.jobType as any,
-    (job.payload ?? {}) as Record<string, unknown>,
+    payload,
     { systemInstanceId: job.systemInstanceId ?? undefined, priority: job.priority },
   );
 

@@ -1,4 +1,4 @@
 #!/bin/bash
 set -e
 pnpm install --frozen-lockfile
-pnpm --filter db push
+echo "Database unchanged. Follow docs/engineering/REPLIT-HANDOFF.md before deploying."

@@ -13,6 +13,7 @@ const PROVIDERS = [
     id: 'stripe',
     label: 'Stripe',
     description: 'Payments, subscriptions, SaaS billing',
+    importNotes: 'Imports USD payments and refunds. Record fees and reconcile dispute adjustments and payouts separately.',
     color: 'text-violet-400',
     border: 'border-violet-500/30',
     bg: 'bg-violet-500/8',
@@ -25,6 +26,7 @@ const PROVIDERS = [
     id: 'gumroad',
     label: 'Gumroad',
     description: 'Digital products, courses, memberships',
+    importNotes: 'Reconciles full sales history, full refunds and chargebacks. Partial refunds are held for reconciliation. Record fees and reconcile payouts separately.',
     color: 'text-pink-400',
     border: 'border-pink-500/30',
     bg: 'bg-pink-500/8',
@@ -37,6 +39,7 @@ const PROVIDERS = [
     id: 'paypal',
     label: 'PayPal',
     description: 'Global payments & invoicing',
+    importNotes: 'Imports supported merchant payments, refunds and chargeback reversals. Reconcile general payments, transfers, provider fees and payouts with PayPal.',
     color: 'text-blue-400',
     border: 'border-blue-500/30',
     bg: 'bg-blue-500/8',
@@ -50,6 +53,7 @@ const PROVIDERS = [
     id: 'clickbank',
     label: 'ClickBank',
     description: 'Affiliate marketplace, digital products',
+    importNotes: 'Imports sales. Reconcile refunds, chargebacks, commissions and payouts with ClickBank.',
     color: 'text-orange-400',
     border: 'border-orange-500/30',
     bg: 'bg-orange-500/8',
@@ -191,6 +195,7 @@ export default function RevenueSetupModal({ systemInstanceId, blueprintName, onC
                   <span className={`text-sm font-bold ${provider.color}`}>{provider.label}</span>
                   <span className="text-[10px] text-white/30 ml-auto font-mono">payment provider</span>
                 </div>
+                <p className="text-xs text-white/60">{provider.importNotes}</p>
                 {error && (
                   <div className="flex items-center gap-2 p-2.5 rounded-lg bg-rose-500/8 border border-rose-500/20 text-[11px] text-rose-400">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />{error}

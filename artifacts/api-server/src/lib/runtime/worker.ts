@@ -1,13 +1,13 @@
 import { claimNextJob, completeJob, failJob, upsertConnectorStatus, resetOrphanedJobs } from "./jobs";
 import { getConnector } from "../connectors/registry";
+import { executeConnectorContract, recordConnectionTestHealth } from "../provider-gateway/execution";
 import {
-  db, pool, systemInstancesTable, userCredentialsTable, systemActivityEventsTable, usersTable,
+  db, pool, systemInstancesTable, systemActivityEventsTable, usersTable,
   businessesTable, businessHealthScoresTable, businessRecommendationsTable, toolsTable, toolCategoriesTable,
   generatedFilesTable,
   type RecommendationCategory,
 } from "@workspace/db";
 import { eq, and, inArray } from "drizzle-orm";
-import { decrypt } from "../crypto";
 import { logger } from "../logger";
 import { complete } from "../openrouter";
 import { OutOfCreditsError } from "../credits";
@@ -29,22 +29,7 @@ import { refreshExpiringCredentials } from "../social-oauth";
 import { insertHealthScore } from "../governance/writes/health-writes";
 import { insertRecommendation, updateRecommendation } from "../governance/writes/recommendations-writes";
 import { actorFor, type GovernedWriteContext } from "../governance/types";
-
-// Fetch and decrypt a single user-level credential (mirrors the private helper
-// in routes/media-gen.ts) so worker handlers can reach provider API keys.
-async function getUserCredentialValue(userId: number, key: string): Promise<string | null> {
-  const rows = await db
-    .select({ encryptedValue: userCredentialsTable.encryptedValue })
-    .from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, key)))
-    .limit(1);
-  if (!rows[0]?.encryptedValue) return null;
-  try {
-    return await decrypt(rows[0].encryptedValue);
-  } catch {
-    return null;
-  }
-}
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -164,23 +149,8 @@ export async function loadCredentials(systemInstanceId: number): Promise<Record<
     logger.warn({ err, systemInstanceId }, "Proactive credential refresh check failed");
   }
 
-  const rows = await db
-    .select()
-    .from(userCredentialsTable)
-    .where(eq(userCredentialsTable.userId, instance.userId));
-
-  const creds: Record<string, string> = {};
-  for (const row of rows) {
-    if (row.encryptedValue) {
-      try {
-        creds[row.credentialKey] = await decrypt(row.encryptedValue);
-      } catch (err) {
-        // M-08 fix: log decryption failures so they are visible in ops, not silently swallowed
-        logger.warn({ err, credentialKey: row.credentialKey }, "Credential decryption failed — skipping entry");
-      }
-    }
-  }
-  return creds;
+  const scope = await connectorScope(instance.userId, systemInstanceId);
+  return scope?.businessActive ? loadConnectorCredentials(scope) : {};
 }
 
 // ─── Job Handlers ─────────────────────────────────────────────────────────────
@@ -189,13 +159,24 @@ async function handleConnectorTest(payload: Record<string, unknown>): Promise<un
   const connectorId = payload["connectorId"] as string;
   const systemInstanceId = payload["systemInstanceId"] as number | undefined;
   const rawCreds = (payload["credentials"] as Record<string, string>) ?? {};
+  const adHocCredentials = Object.keys(rawCreds).length > 0;
+  let effectiveCreds = rawCreds;
+  let ownerId: number | null = null;
+  if (systemInstanceId && !adHocCredentials) {
+    const [instance] = await db.select({ userId: systemInstancesTable.userId }).from(systemInstancesTable).where(eq(systemInstancesTable.id, systemInstanceId)).limit(1);
+    ownerId = instance?.userId ?? null;
+    effectiveCreds = await loadCredentials(systemInstanceId);
+  }
 
-  const connector = getConnector(connectorId, rawCreds);
+  const connector = getConnector(connectorId, effectiveCreds);
   if (!connector) throw new Error(`Unknown connector: ${connectorId}`);
 
   const result = await connector.testConnection();
 
   if (systemInstanceId) {
+    if (!adHocCredentials && ownerId != null) {
+      await recordConnectionTestHealth({ userId: ownerId, connectorId, systemInstanceId, ok: result.ok, latencyMs: result.latencyMs, message: result.message });
+    }
     await upsertConnectorStatus(
       systemInstanceId,
       connectorId,
@@ -272,22 +253,7 @@ async function handleHealthCheck(payload: Record<string, unknown>): Promise<unkn
 // ─── Credential loader ────────────────────────────────────────────────────────
 
 async function loadUserCredentialsByUserId(userId: number): Promise<Record<string, string>> {
-  const rows = await pool.query<{ credential_key: string; encrypted_value: string | null }>(
-    `SELECT credential_key, encrypted_value FROM user_credentials WHERE user_id = $1`,
-    [userId],
-  );
-  const creds: Record<string, string> = {};
-  for (const row of rows.rows) {
-    if (row.encrypted_value) {
-      try {
-        creds[row.credential_key] = await decrypt(row.encrypted_value);
-      } catch (err) {
-        // M-08 fix: log decryption failures so ops can detect corrupt credentials
-        logger.warn({ err, credentialKey: row.credential_key }, "Credential decryption failed — skipping entry");
-      }
-    }
-  }
-  return creds;
+  return loadConnectorCredentials((await connectorScope(userId, null))!);
 }
 
 // ─── ash_task handler ─────────────────────────────────────────────────────────
@@ -342,7 +308,10 @@ async function handleSendEmail(payload: Record<string, unknown>): Promise<unknow
   const connector = getConnector(preferredId, creds);
   if (!connector) throw new Error(`No email connector available (tried ${preferredId})`);
 
-  const result = await connector.execute("sendEmail", { to, subject, body, html: body });
+  if (userId == null) throw new Error("send_email job missing required field: userId");
+  const scope = await connectorScope(userId, systemInstanceId ?? null);
+  if (!scope) throw new Error("send_email job system is unavailable for connector execution");
+  const result = await executeConnectorContract(scope, connector, "sendEmail", { to, subject, body, html: body });
 
   await db.insert(systemActivityEventsTable).values({
     systemInstanceId,
@@ -350,7 +319,7 @@ async function handleSendEmail(payload: Record<string, unknown>): Promise<unknow
     description: result.ok
       ? `Email sent to ${to}: "${subject}"`
       : `Email to ${to} failed: ${(result.error ?? "unknown").slice(0, 150)}`,
-    metadata: JSON.stringify({ triggeredBy: "webhook_send_email", to, subject, result: result.data ?? result.error }),
+    metadata: JSON.stringify({ triggeredBy: "webhook_send_email", to, subject, result: ("data" in result ? result.data : undefined) ?? result.error }),
   });
 
   if (!result.ok) throw new Error(result.error ?? "Email send failed");
@@ -742,7 +711,9 @@ async function handleMediaGenAudio(payload: Record<string, unknown>): Promise<un
   const userId = Number(p.userId);
   if (!Number.isInteger(userId)) throw new Error("media_gen_audio job missing userId");
 
-  const elevenLabsKey = await getUserCredentialValue(userId, "ELEVENLABS_API_KEY");
+  const { ELEVENLABS_API_KEY: elevenLabsKey } = await loadConnectorCredentials(
+    (await connectorScope(userId, null))!, ["ELEVENLABS_API_KEY"],
+  );
   if (!elevenLabsKey) throw new Error("ElevenLabs API key is not connected");
 
   const text =

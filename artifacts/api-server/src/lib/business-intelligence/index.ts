@@ -4,6 +4,7 @@ export {
   publishBusinessEvent,
   publishBusinessEventTx,
   processBusinessEvent,
+  redriveDueBusinessEvents,
   registerBusinessEventSubscriber,
   businessEventBus,
   type BusinessEventBus,

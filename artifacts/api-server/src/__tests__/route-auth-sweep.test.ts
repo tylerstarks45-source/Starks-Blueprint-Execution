@@ -123,6 +123,13 @@ describe("route authorization sweep", () => {
     }
   });
 
+  it("does not register duplicate mutating routes that shadow each other", () => {
+    const counts = new Map<string, number>();
+    for (const r of routes) counts.set(key(r), (counts.get(key(r)) ?? 0) + 1);
+    const duplicates = [...counts.entries()].filter(([, count]) => count > 1).map(([route]) => route);
+    expect(duplicates).toEqual([]);
+  });
+
   it("rejects anonymous callers on every non-public mutating route", async () => {
     const open: string[] = [];
     for (const r of routes) {
@@ -131,6 +138,23 @@ describe("route authorization sweep", () => {
       if (res.status !== 401 && res.status !== 403) open.push(`${key(r)} -> ${res.status}`);
     }
     expect(open).toEqual([]);
+  }, 300_000);
+
+  it("rejects revoked tokens on every non-public mutating route", async () => {
+    const { db, usersTable } = await import("@workspace/db");
+    const { eq } = await import("drizzle-orm");
+    await db.update(usersTable).set({ tokenVersion: 2 }).where(eq(usersTable.id, userId));
+    try {
+      const allowed: string[] = [];
+      for (const r of routes) {
+        if (PUBLIC_ROUTES.has(key(r))) continue;
+        const res = await (request(app) as any)[r.method](concrete(r.path)).set("Authorization", `Bearer ${userToken}`).send({});
+        if (res.status !== 401 && res.status !== 403) allowed.push(`${key(r)} -> ${res.status}`);
+      }
+      expect(allowed).toEqual([]);
+    } finally {
+      await db.update(usersTable).set({ tokenVersion: 1 }).where(eq(usersTable.id, userId));
+    }
   }, 300_000);
 
   it("rejects a plain USER on admin-only routes", async () => {

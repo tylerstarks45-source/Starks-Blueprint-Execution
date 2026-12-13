@@ -1,4 +1,5 @@
 import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
+import { searchWeb } from "../lib/search-providers";
 import { transcribeAudio, audioFormatFor } from "../lib/openrouter-media";
 import { Router, type IRouter } from "express";
 import { publicErrorMessage } from "../middlewares/security";
@@ -36,7 +37,7 @@ import {
   landingPagesTable,
   usersTable,
 } from "@workspace/db";
-import { publish, PUBLISHING_CHANNELS } from "../lib/publishing";
+import { publishForOwnedSystem, PUBLISHING_CHANNELS } from "../lib/publishing";
 import { computeNextRunAt as _computeNextRunAt } from "./scheduled-tasks";
 import { complete, streamCompletion } from "../lib/openrouter";
 import { MODELS, chainFor, chainForAgentMode, depthNoteForAgentMode, resolveAgentMode } from "../lib/models";
@@ -45,8 +46,8 @@ import { buildOpportunityResearchNote } from "../lib/research-engine/opportunity
 import { hasCredits } from "../lib/credits";
 import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
-import { getConnector, isKnownConnector } from "../lib/connectors/registry";
 import { z } from "zod";
+import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
 
 const router: IRouter = Router();
 
@@ -1038,40 +1039,15 @@ function detectAutoTools(message: string): { search?: string; image?: string } {
 }
 
 async function runAutoSearch(query: string, userId: number): Promise<Record<string, unknown>> {
-  const result = await complete({
-    systemPrompt: `You are a business research assistant. Given a search query, provide concise, factual research results.
-Return ONLY valid JSON in this exact format (no markdown, no extra text):
-{
-  "query": "the search query",
-  "summary": "2-3 sentence overview of findings",
-  "findings": [
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"},
-    {"point": "key finding", "source": "source name or URL if known"}
-  ],
-  "marketOpportunity": "1 sentence on the business opportunity or relevance"
-}`,
-    prompt: `Research this for a business automation context: ${query}`,
-    models: chainFor("research"),
-    userId,
-  });
-
-  try {
-    const jsonMatch = result.content.match(/\{[\s\S]*\}/);
-    return jsonMatch ? JSON.parse(jsonMatch[0]) : {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  } catch {
-    return {
-      query,
-      summary: result.content.slice(0, 500),
-      findings: [],
-      marketOpportunity: "",
-    };
-  }
+  const result = await searchWeb(query, { userId });
+  return {
+    query,
+    summary: result.content,
+    findings: (result.results ?? []).map(source => ({ point: source.snippet ?? source.title ?? "", source: source.url ?? "" })),
+    marketOpportunity: "",
+    provider: result.provider,
+    researchedAt: new Date().toISOString(),
+  };
 }
 
 function buildAutoImageUrl(prompt: string): Record<string, unknown> {
@@ -1402,83 +1378,32 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       const connectorCalls = calls.filter(c => c.type === "connector_action");
 
       if (connectorCalls.length > 0) {
-        // Fetch and decrypt all user credentials for connector execution
-        const credRows = await db
-          .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-          .from(userCredentialsTable)
-          .where(eq(userCredentialsTable.userId, userId));
-
-        const userCreds: Record<string, string> = {};
-        for (const row of credRows) {
-          if (row.encryptedValue) {
-            try { userCreds[row.credentialKey] = await decrypt(row.encryptedValue); } catch { /* skip */ }
-          }
-        }
-
-        // Verify systemInstanceId ownership once for the whole batch
-        let verifiedInstanceId: number | undefined;
-        const requestedInstanceId = parsed.data.systemInstanceId;
-        if (requestedInstanceId != null) {
-          const [owned] = await db
-            .select({ id: systemInstancesTable.id })
-            .from(systemInstancesTable)
-            .where(and(
-              eq(systemInstancesTable.id, requestedInstanceId),
-              eq(systemInstancesTable.userId, userId),
-            ))
-            .limit(1);
-          if (owned) verifiedInstanceId = requestedInstanceId;
-        }
-
+        const systemInstanceId = parsed.data.systemInstanceId;
+        const scope = await connectorScope(userId, systemInstanceId ?? null);
         for (const call of connectorCalls) {
-          const connectorId = call.connectorId as string | undefined;
-          const action = call.action as string | undefined;
-          const params = (call.params ?? {}) as Record<string, unknown>;
+          const { connectorId, action, params = {} } = call;
+          if (typeof connectorId !== "string" || typeof action !== "string" || !params || typeof params !== "object" || Array.isArray(params)) continue;
 
-          if (!connectorId || !action || !isKnownConnector(connectorId)) continue;
-          const connector = getConnector(connectorId, userCreds);
-          if (!connector) continue;
-
-          const startMs = Date.now();
-          let execResult: { ok: boolean; data?: unknown; error?: string };
-          try {
-            execResult = await connector.execute(action, params);
-          } catch (err) {
-            execResult = { ok: false, error: err instanceof Error ? err.message : String(err) };
+          if (!scope) {
+            send({ type: "tool_result", tool: "connector", data: {
+              connectorId, connectorName: connectorId, action, ok: false, status: "not_allowed",
+              error: "No uniquely owned system found for this action.",
+            } });
+            continue;
           }
-          const latencyMs = Date.now() - startMs;
 
-          // Activity logging — only when we have an owned instance
-          if (verifiedInstanceId != null) {
-            const eventDescription = execResult.ok
-              ? `Connector action executed: ${connector.displayName} → ${action} (${latencyMs}ms)`
-              : `Connector action failed: ${connector.displayName} → ${action} — ${(execResult.error ?? "unknown error").slice(0, 200)}`;
-            db.insert(systemActivityEventsTable).values({
-              systemInstanceId: verifiedInstanceId,
-              eventType: execResult.ok ? "action" : "warning",
-              description: eventDescription,
-              metadata: JSON.stringify({ connectorId, connectorName: connector.displayName, action, ok: execResult.ok, latencyMs }),
+          const result = await runConnectorAction(scope, connectorId, action, params as Record<string, unknown>);
+          const { connectorName, ok, latencyMs } = result;
+          if (systemInstanceId != null && !result.status) {
+            void db.insert(systemActivityEventsTable).values({
+              systemInstanceId,
+              eventType: ok ? "action" : "warning",
+              description: `Connector action ${ok ? "executed" : "failed"}: ${connectorName} → ${action}`,
+              metadata: JSON.stringify({ connectorId, connectorName, action, ok, latencyMs }),
             }).catch(() => { /* non-critical */ });
           }
-
-          // Include original params in the SSE payload so the client can build a retry call
-          send({
-            type: "tool_result",
-            tool: "connector",
-            data: {
-              connectorId,
-              connectorName: connector.displayName,
-              action,
-              params,              // included for client-side retry
-              systemInstanceId: verifiedInstanceId,
-              ok: execResult.ok,
-              data: execResult.ok ? execResult.data : undefined,
-              error: execResult.ok ? undefined : execResult.error,
-              latencyMs,
-            },
-          });
+          send({ type: "tool_result", tool: "connector", data: { ...result, params, systemInstanceId } });
         }
-
         // Remove executed connector calls so the client doesn't double-execute
         (structuredData as Record<string, unknown>).calls = calls.filter(c => c.type !== "connector_action");
         if ((structuredData.calls as unknown[]).length === 0) {
@@ -1583,16 +1508,15 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       const mediaGenCalls = allCalls.filter(c => c.type === "generate_video" || c.type === "generate_music");
 
       if (mediaGenCalls.length > 0) {
-        const credKeyRows = await db
-          .select({ credentialKey: userCredentialsTable.credentialKey })
-          .from(userCredentialsTable)
-          .where(eq(userCredentialsTable.userId, userId));
-        const userCredKeys = new Set(credKeyRows.map(r => r.credentialKey));
+        const mediaCredentials = await loadConnectorCredentials(
+          (await connectorScope(userId, null))!,
+          ["HEYGEN_API_KEY", "RUNWAY_API_KEY", "ELEVENLABS_API_KEY"],
+        );
 
         for (const call of mediaGenCalls) {
           try {
             if (call.type === "generate_video") {
-              const hasVideo = userCredKeys.has("HEYGEN_API_KEY") || userCredKeys.has("RUNWAY_API_KEY");
+              const hasVideo = mediaCredentials["HEYGEN_API_KEY"] || mediaCredentials["RUNWAY_API_KEY"];
               if (!hasVideo) {
                 send({
                   type: "tool_result",
@@ -1635,7 +1559,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
             }
 
             if (call.type === "generate_music") {
-              const hasMusic = userCredKeys.has("ELEVENLABS_API_KEY");
+              const hasMusic = mediaCredentials["ELEVENLABS_API_KEY"];
               if (!hasMusic) {
                 send({
                   type: "tool_result",
@@ -2013,19 +1937,6 @@ Return ONLY valid JSON: {"emails":[{"stepNumber":1,"delayDays":0,"subject":"subj
 
       if (owned) {
         try {
-          // Load + decrypt user credentials
-          const credRows = await db
-            .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-            .from(userCredentialsTable)
-            .where(eq(userCredentialsTable.userId, userId));
-
-          const creds: Record<string, string> = {};
-          for (const row of credRows) {
-            if (row.encryptedValue) {
-              try { creds[row.credentialKey] = await decrypt(row.encryptedValue); } catch { /* skip */ }
-            }
-          }
-
           const channel     = (structuredData.channel as string) ?? "";
           const contentType = (structuredData.contentType as string) ?? "post";
           const title       = (structuredData.title as string | null) ?? null;
@@ -2062,11 +1973,11 @@ Return ONLY valid JSON: {"emails":[{"stepNumber":1,"delayDays":0,"subject":"subj
           const publishArgs = { channel, contentType, title: title ?? undefined, content, imageUrl, listId, siteUrl, videoId, tags, categoryId };
 
           // Attempt publish — auto-retry once on first failure
-          let result = await publish(channel, creds, publishArgs);
+          let result = await publishForOwnedSystem(userId, instanceId, publishArgs);
           let autoRetried = false;
           if (!result.ok) {
             await new Promise(r => setTimeout(r, 2000));
-            result = await publish(channel, creds, publishArgs);
+            result = await publishForOwnedSystem(userId, instanceId, publishArgs);
             autoRetried = true;
           }
 
@@ -2268,16 +2179,17 @@ router.post("/ai-orchestrator/execute", async (req, res): Promise<void> => {
     await Promise.all(
       parsed.data.credentials.map(async (cred) => {
         const encryptedValue = encrypt(cred.value);
+        const connection = { encryptedValue, status: "connected", connectedAt: new Date(), expiresAt: null, clientWorkspaceId: instance.clientWorkspaceId };
         const existing = instanceKeyMap[cred.key];
         if (existing) {
           await db.update(userCredentialsTable)
-            .set({ encryptedValue, updatedAt: new Date() })
+            .set(connection)
             .where(eq(userCredentialsTable.id, existing.id));
         } else {
           await db.insert(userCredentialsTable).values({
             userId,
             credentialKey: cred.key,
-            encryptedValue,
+            ...connection,
             systemInstanceId: instance.id,
           });
         }

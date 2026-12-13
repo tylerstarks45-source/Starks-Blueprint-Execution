@@ -150,6 +150,7 @@ export * from './domainDnsSetupResponse';
 export * from './domainDnsVerifyResponse';
 export * from './domainLinkBody';
 export * from './domainPurchaseBody';
+export * from './domainPurchaseBodyCostAuthorization';
 export * from './domainPurchaseFailure';
 export * from './domainRegistrant';
 export * from './domainSearchBody';

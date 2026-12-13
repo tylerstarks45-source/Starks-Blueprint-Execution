@@ -1,0 +1,131 @@
+{
+  "phase": 17,
+  "task_id": "INTEGRATION_CANDIDATE_CONSOLIDATION",
+  "candidate_branch": "devin/final-integration-candidate",
+  "candidate_sha": "3a92a173856a493962e963fcf6318008c3289473",
+  "candidate_tree": "26cac4f9d84b9dfcc936c07843a0de396920c497",
+  "base_branch": "main",
+  "base_sha": "9ac901be8104163e56d4b271fdb2d80151fb6c23",
+  "validated_backend_code_revision": "e23855b1fd21238eca85246b9aaf7b66c7177d9c",
+  "result": "PASS - final integration candidate consolidation and exact-SHA owner approval only; merging, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates",
+  "externalProviderAcceptance": "independent/not claimed",
+  "ownerApproval": {
+    "approved": true,
+    "approved_exact_sha": "3a92a173856a493962e963fcf6318008c3289473",
+    "approval_scope": "Candidate SHA approval only; no merge, deployment, live-provider activation, financial custody or public launch authorization is granted by this record.",
+    "evidence": "Owner selected 'Approve this exact candidate SHA' in response to the Phase 17 approval question in this Devin session."
+  },
+  "acceptance_evidence": {
+    "dependency_chain": "The full corrected dependency chain is PRs 33-62, registered as GitHub stack 64 targeting main. Every exact remote branch head was verified as an ancestor of candidate SHA 3a92a173856a493962e963fcf6318008c3289473.",
+    "mergeability": "At observation time all 30 PRs in stack 64 were open, mergeable, and had successful check rollups. This is consolidation evidence only and does not authorize merging.",
+    "candidate_source": "devin/final-integration-candidate was pushed at exact SHA 3a92a173856a493962e963fcf6318008c3289473. The candidate is 383 commits ahead of main at 9ac901be8104163e56d4b271fdb2d80151fb6c23 and main has zero unique commits.",
+    "merge_strategy": "Use the existing reviewed pull-request chain bottom-to-top only after separate merge authorization. Do not create a replacement mega-PR, reorder layers, manually retarget stacked PRs or merge around a failed gate.",
+    "replit_handoff": "REPLIT-HANDOFF.md now directs future integration to FINAL-INTEGRATION-CANDIDATE.md and requires origin/devin/final-integration-candidate to resolve exactly to 3a92a173856a493962e963fcf6318008c3289473.",
+    "historical_handoff": "FINAL-BACKEND-CANDIDATE.md remains the historical Phase 15 record and is superseded for candidate selection by FINAL-INTEGRATION-CANDIDATE.md.",
+    "acceptance_revision_boundary": "A commit cannot contain its own hash. The Phase 17 documentation commit records validation already performed on the exact candidate SHA; any non-documentation backend code change after e23855b1fd21238eca85246b9aaf7b66c7177d9c invalidates controlled validation until rerun."
+  },
+  "gates": {
+    "dependencyChainAncestry": "PASS",
+    "stackObservation": "PASS",
+    "exactCandidateSha": "PASS",
+    "ownerApprovedExactSha": "PASS",
+    "cleanCheckoutFrozenInstall": "PASS",
+    "cleanCheckoutFullApiRegression": "PASS",
+    "cleanCheckoutBrowserEgress": "PASS",
+    "cleanCheckoutTypecheck": "PASS",
+    "cleanCheckoutApiBuild": "PASS",
+    "cleanCheckoutWebBuild": "PASS",
+    "cleanCheckoutCodegen": "PASS",
+    "cleanCheckoutAudit": "PASS",
+    "cleanCheckoutMigrations": "PASS",
+    "cleanCheckoutDrizzleGenerate": "PASS",
+    "cleanCheckoutDrill": "PASS",
+    "cleanCheckoutStructuralVerifiers": "PASS",
+    "cleanCheckoutStartupSmoke": "PASS",
+    "replitCandidateDirective": "PASS",
+    "launchVerifier": "PASS",
+    "phase17PrGithubCi": "PASS",
+    "phase17PrDevinReview": "PASS"
+  },
+  "commands": [
+    {
+      "command": "git ls-remote --heads origin devin/final-integration-candidate",
+      "result": "PASS - branch resolves to exactly 3a92a173856a493962e963fcf6318008c3289473"
+    },
+    {
+      "command": "git ls-remote branch-head ancestry verification for PRs 33-62",
+      "result": "PASS - all 30 exact remote branch heads are ancestors of candidate SHA 3a92a173856a493962e963fcf6318008c3289473"
+    },
+    {
+      "command": "GitHub stack observation for stack 64",
+      "result": "PASS - all 30 PRs open, MERGEABLE, checks SUCCESS at observation time"
+    },
+    {
+      "command": "clean checkout of 3a92a173856a493962e963fcf6318008c3289473; corepack pnpm install --frozen-lockfile",
+      "result": "PASS - frozen installation completed and checkout remained clean"
+    },
+    {
+      "command": "clean checkout DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase17_clean corepack pnpm --filter @workspace/scripts run db:migrate && db:migrate:check",
+      "result": "PASS - 33 migration records and 634 public tables verified in the isolated clean-checkout database"
+    },
+    {
+      "command": "clean checkout DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase17_clean corepack pnpm --filter @workspace/api-server test",
+      "result": "PASS - 93 files passed, 2 skipped; 530 tests passed, 5 skipped"
+    },
+    {
+      "command": "clean checkout PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=Edge corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/browser-egress-chromium.test.ts",
+      "result": "PASS - 4/4 Chromium browser egress policy tests passed using the local Edge executable"
+    },
+    {
+      "command": "clean checkout corepack pnpm run typecheck",
+      "result": "PASS"
+    },
+    {
+      "command": "clean checkout corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "clean checkout corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - 19 prerendered route files, sitemap, robots and PWA generation completed"
+    },
+    {
+      "command": "clean checkout corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - zero generated-file checkout differences"
+    },
+    {
+      "command": "clean checkout corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "clean checkout cd lib/db && drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate; zero checkout differences"
+    },
+    {
+      "command": "clean checkout bash scripts/db/drill.sh after regression completion",
+      "result": "PASS - 635 tables and 643 rows restored identically"
+    },
+    {
+      "command": "clean checkout python docs/engineering/unified-program/verify.py; verify-phase15.py; launch-program/verify-launch.py",
+      "result": "PASS - structural verifiers passed in the clean reproduction checkout before the Phase 17 documentation additions"
+    },
+    {
+      "command": "clean checkout production build startup smoke",
+      "result": "PASS - /api/healthz returned {\"status\":\"ok\"}"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 65 at b78fd14ab7ea675bb42ecfcdb9eea09eddc7c5dc",
+      "result": "PASS - ci passed and Devin Review reported no issues found"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "The pull-request chain remains open and unmerged; merging requires separate authorization and bottom-to-top execution.",
+    "Frontend/Replit integration remains unimplemented and the seven lifecycle surfaces are not yet connected in the product frontend.",
+    "ASH server-owned cross-page continuity is backend-ready but not fully wired through every frontend surface.",
+    "Production signed desktop/mobile clients, scoped local-control executors, physical mobile validation and owner-verified Unreal integration remain incomplete.",
+    "External provider/live acceptance remains independent and unverified: no live Stripe settlement, live ads/social platform acceptance, live supplier execution, real financial custody or production provider synchronization is claimed.",
+    "Production deployment, live provider configuration, final public acceptance and authorized public launch remain owner-gated later work.",
+    "Treasury/wallet behavior remains simulation-only until live financial custody is explicitly approved and verified.",
+    "R26 remains blocked because its source specification is unavailable and is therefore not counted as an accepted named revenue stream."
+  ]
+}

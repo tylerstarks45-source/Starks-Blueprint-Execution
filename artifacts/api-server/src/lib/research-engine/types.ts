@@ -18,6 +18,8 @@ export interface ResearchRequest {
   businessId?: number | null;
   /** With forceFresh and no businessId: replace the previous entry carrying this tag instead of inserting a new one. */
   knowledgeTag?: string;
+  /** False for read-only research answers under owner settings that do not authorize memory changes. */
+  persistKnowledge?: boolean;
 }
 
 export interface ResearchPlanStep {
@@ -38,6 +40,7 @@ export interface RawFinding {
 
 export interface ScoredSource {
   label: string; // the query/finding this source backs
+  urls?: string[];
   reliability: number; // 0-100 heuristic score
   reasoning: string;
 }
@@ -63,6 +66,8 @@ export interface ResearchEngineResult {
   summary: string;
   keyFindings: string[];
   confidenceScore: number;
+  /** Provenance for the summary: labels, URLs where available, reliability and reasoning. */
+  sources: ScoredSource[];
   contextNote: string; // folded into the same internal context block as
   // Planning/Memory Engine notes — no change to the orchestrator's prompt
   // assembly code.

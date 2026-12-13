@@ -46,7 +46,7 @@ export async function insertDomainEvent(tx: DbExecutor, ctx: GovernedWriteContex
 export async function markDomainEventProcessed(
   tx: DbExecutor,
   id: number,
-  values: { status: "processed" | "failed"; processedAt: Date; errorMessage: string | null },
+  values: { status: "processed" | "failed"; processedAt: Date; errorMessage: string | null; nextRetryAt?: Date | null },
 ): Promise<void> {
   await tx.update(businessDomainEventsTable).set(values).where(eq(businessDomainEventsTable.id, id));
 }

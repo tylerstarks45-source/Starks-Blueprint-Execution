@@ -36,6 +36,9 @@ export function getUserId(req: Request): number | null {
 // Returns full token payload (id, email, role) without a DB round-trip, or null if absent/invalid.
 // Also synthesizes a payload from pre-validated API key callers (email + role are cached by apiKeyMiddleware).
 export function getTokenPayload(req: Request): { id: number; email: string; role: string } | null {
+  const activeCaller = (req as any).activeAuthCaller as { id: number; email: string; role: string } | undefined;
+  if (activeCaller) return activeCaller;
+
   // API key path — email and role are embedded in the caller by apiKeyMiddleware
   const apiCaller = (req as any).apiKeyCaller as { userId: number; email: string; role: string } | undefined;
   if (apiCaller) {
@@ -56,6 +59,7 @@ export function getTokenPayload(req: Request): { id: number; email: string; role
 
 // Derives the authenticated user id or sends a 401 and returns null.
 // Accepts both JWT Bearer tokens and pre-validated X-API-Key callers.
+/** @deprecated Route handlers must use requireAuthActive so account state and tokenVersion are enforced. */
 export function requireAuth(req: Request, res: Response): number | null {
   const id = getUserId(req);
   if (id === null) {
@@ -85,8 +89,14 @@ export function isFounderAdmin(role: string | null | undefined): boolean {
 // API key callers have already been validated (account active check included) by
 // apiKeyMiddleware — skip the DB lookup for them to avoid the redundant round-trip.
 export async function requireAuthActive(req: Request, res: Response): Promise<number | null> {
-  const apiCaller = (req as any).apiKeyCaller as { userId: number } | undefined;
-  if (apiCaller) return apiCaller.userId;
+  const apiCaller = (req as any).apiKeyCaller as { userId: number; email: string; role: string } | undefined;
+  if (apiCaller) {
+    (req as any).activeAuthUserId = apiCaller.userId;
+    (req as any).activeAuthCaller = { id: apiCaller.userId, email: apiCaller.email, role: apiCaller.role };
+    return apiCaller.userId;
+  }
+  const cachedUserId = (req as any).activeAuthUserId as number | undefined;
+  if (cachedUserId !== undefined) return cachedUserId;
 
   const header = req.headers["authorization"];
   if (!header?.startsWith("Bearer ")) {
@@ -107,7 +117,7 @@ export async function requireAuthActive(req: Request, res: Response): Promise<nu
   }
   // C-04 fix: select tokenVersion to validate against JWT claim
   const [user] = await db
-    .select({ active: usersTable.active, tokenVersion: usersTable.tokenVersion })
+    .select({ active: usersTable.active, tokenVersion: usersTable.tokenVersion, email: usersTable.email, role: usersTable.role })
     .from(usersTable)
     .where(eq(usersTable.id, id));
   if (!user || user.active === false) {
@@ -120,7 +130,52 @@ export async function requireAuthActive(req: Request, res: Response): Promise<nu
     res.status(401).json({ error: "Token revoked. Please log in again." });
     return null;
   }
+  (req as any).activeAuthUserId = id;
+  (req as any).activeAuthCaller = { id, email: user.email, role: user.role ?? "USER" };
   return id;
+}
+
+/** Returns the active caller for optionally authenticated public routes, or null for missing/invalid/revoked credentials without sending a response. */
+export async function getOptionalActiveCallerPayload(
+  req: Request,
+): Promise<{ id: number; email: string; role: string } | null> {
+  const apiCaller = (req as any).apiKeyCaller as { userId: number; email: string; role: string } | undefined;
+  if (apiCaller) return { id: apiCaller.userId, email: apiCaller.email, role: apiCaller.role };
+
+  const header = req.headers["authorization"];
+  if (!header?.startsWith("Bearer ")) return null;
+  try {
+    const payload = jwt.verify(header.slice(7), JWT_SECRET) as jwt.JwtPayload;
+    const id = Number(payload.sub);
+    if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) return null;
+    const [user] = await db
+      .select({ active: usersTable.active, tokenVersion: usersTable.tokenVersion, email: usersTable.email, role: usersTable.role })
+      .from(usersTable)
+      .where(eq(usersTable.id, id));
+    if (!user || user.active === false) return null;
+    if (Number(payload["tokenVersion"] ?? 1) !== (user.tokenVersion ?? 1)) return null;
+    return { id, email: user.email, role: user.role ?? "USER" };
+  } catch {
+    return null;
+  }
+}
+
+/** Verifies a raw JWT the way requireAuthActive does (signature, active account, token version), for non-HTTP transports. */
+export async function verifyActiveToken(token: string): Promise<number | null> {
+  let payload: import("jsonwebtoken").JwtPayload;
+  try {
+    payload = jwt.verify(token, JWT_SECRET) as import("jsonwebtoken").JwtPayload;
+  } catch {
+    return null;
+  }
+  const id = Number(payload.sub);
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) return null;
+  const [user] = await db
+    .select({ active: usersTable.active, tokenVersion: usersTable.tokenVersion })
+    .from(usersTable)
+    .where(eq(usersTable.id, id));
+  if (!user || user.active === false) return null;
+  return Number(payload["tokenVersion"] ?? 1) === (user.tokenVersion ?? 1) ? id : null;
 }
 
 // Async version of getTokenPayload that also verifies users.active.
@@ -209,23 +264,11 @@ export async function requireAdmin(
   req: Request,
   res: Response,
 ): Promise<{ id: number; role: string } | null> {
-  const id = getUserId(req);
-  if (id === null) {
-    res.status(401).json({ error: "Unauthorized" });
-    return null;
-  }
-  const [user] = await db
-    .select({ role: usersTable.role, active: usersTable.active })
-    .from(usersTable)
-    .where(eq(usersTable.id, id));
-  if (!user || user.active === false) {
-    res.status(403).json({ error: "Account suspended" });
-    return null;
-  }
-  const role = user.role ?? "USER";
-  if (!ADMIN_ROLES.has(role)) {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return null;
+  if (!ADMIN_ROLES.has(caller.role)) {
     res.status(403).json({ error: "Admin privileges required" });
     return null;
   }
-  return { id, role };
+  return { id: caller.id, role: caller.role };
 }

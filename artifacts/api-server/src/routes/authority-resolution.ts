@@ -16,6 +16,7 @@ import {
 } from "@workspace/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
 import { requireAuthActive } from "../lib/auth";
+import { tenantRecordVisible, userOwnsBusiness } from "../lib/tenant-access";
 import { runAuthorityResolution } from "../lib/authority-resolution/authority-orchestrator";
 
 const router = Router();
@@ -24,13 +25,18 @@ const p = (v: string | string[] | undefined): string =>
 
 // ── POST /api/authority-resolution/resolve/:businessId ───────────────────────
 // Trigger a full authority resolution run for the given business.
-router.post("/api/authority-resolution/resolve/:businessId", async (req, res) => {
+router.post("/authority-resolution/resolve/:businessId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -48,13 +54,18 @@ router.post("/api/authority-resolution/resolve/:businessId", async (req, res) =>
 
 // ── GET /api/authority-resolution/businesses/:businessId/reports ──────────────
 // List authority reports for a business (20 most recent).
-router.get("/api/authority-resolution/businesses/:businessId/reports", async (req, res) => {
+router.get("/authority-resolution/businesses/:businessId/reports", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -73,7 +84,7 @@ router.get("/api/authority-resolution/businesses/:businessId/reports", async (re
 
 // ── GET /api/authority-resolution/reports/:reportId ──────────────────────────
 // Single authority report.
-router.get("/api/authority-resolution/reports/:reportId", async (req, res) => {
+router.get("/authority-resolution/reports/:reportId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
@@ -83,7 +94,7 @@ router.get("/api/authority-resolution/reports/:reportId", async (req, res) => {
       .from(authorityReports)
       .where(eq(authorityReports.id, p(req.params["reportId"])))
       .limit(1);
-    if (!rows[0]) {
+    if (!rows[0] || !(await tenantRecordVisible(rows[0], userId))) {
       res.status(404).json({ error: "Report not found" });
       return;
     }
@@ -95,7 +106,7 @@ router.get("/api/authority-resolution/reports/:reportId", async (req, res) => {
 
 // ── GET /api/authority-resolution/plans/:planId ───────────────────────────────
 // Single authority plan.
-router.get("/api/authority-resolution/plans/:planId", async (req, res) => {
+router.get("/authority-resolution/plans/:planId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
@@ -105,7 +116,7 @@ router.get("/api/authority-resolution/plans/:planId", async (req, res) => {
       .from(authorityPlans)
       .where(eq(authorityPlans.id, p(req.params["planId"])))
       .limit(1);
-    if (!rows[0]) {
+    if (!rows[0] || !(await tenantRecordVisible(rows[0], userId))) {
       res.status(404).json({ error: "Plan not found" });
       return;
     }
@@ -117,11 +128,17 @@ router.get("/api/authority-resolution/plans/:planId", async (req, res) => {
 
 // ── GET /api/authority-resolution/plans/:planId/requirements ─────────────────
 // Authority requirements for a plan.
-router.get("/api/authority-resolution/plans/:planId/requirements", async (req, res) => {
+router.get("/authority-resolution/plans/:planId/requirements", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [plan] = await db.select().from(authorityPlans)
+      .where(eq(authorityPlans.id, p(req.params["planId"]))).limit(1);
+    if (!plan || !(await tenantRecordVisible(plan, userId))) {
+      res.status(404).json({ error: "Plan not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(authorityRequirements)
@@ -135,11 +152,17 @@ router.get("/api/authority-resolution/plans/:planId/requirements", async (req, r
 
 // ── GET /api/authority-resolution/plans/:planId/grants ───────────────────────
 // Authority grants for a plan.
-router.get("/api/authority-resolution/plans/:planId/grants", async (req, res) => {
+router.get("/authority-resolution/plans/:planId/grants", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [plan] = await db.select().from(authorityPlans)
+      .where(eq(authorityPlans.id, p(req.params["planId"]))).limit(1);
+    if (!plan || !(await tenantRecordVisible(plan, userId))) {
+      res.status(404).json({ error: "Plan not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(authorityGrants)
@@ -153,11 +176,17 @@ router.get("/api/authority-resolution/plans/:planId/grants", async (req, res) =>
 
 // ── GET /api/authority-resolution/plans/:planId/scopes ───────────────────────
 // Authority scopes for a plan.
-router.get("/api/authority-resolution/plans/:planId/scopes", async (req, res) => {
+router.get("/authority-resolution/plans/:planId/scopes", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [plan] = await db.select().from(authorityPlans)
+      .where(eq(authorityPlans.id, p(req.params["planId"]))).limit(1);
+    if (!plan || !(await tenantRecordVisible(plan, userId))) {
+      res.status(404).json({ error: "Plan not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(authorityScopes)
@@ -170,11 +199,17 @@ router.get("/api/authority-resolution/plans/:planId/scopes", async (req, res) =>
 
 // ── GET /api/authority-resolution/plans/:planId/decisions ────────────────────
 // Authority decisions for a plan.
-router.get("/api/authority-resolution/plans/:planId/decisions", async (req, res) => {
+router.get("/authority-resolution/plans/:planId/decisions", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [plan] = await db.select().from(authorityPlans)
+      .where(eq(authorityPlans.id, p(req.params["planId"]))).limit(1);
+    if (!plan || !(await tenantRecordVisible(plan, userId))) {
+      res.status(404).json({ error: "Plan not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(authorityDecisions)
@@ -188,13 +223,18 @@ router.get("/api/authority-resolution/plans/:planId/decisions", async (req, res)
 
 // ── GET /api/authority-resolution/businesses/:businessId/registry ─────────────
 // Authority registry entry for a business.
-router.get("/api/authority-resolution/businesses/:businessId/registry", async (req, res) => {
+router.get("/authority-resolution/businesses/:businessId/registry", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -216,11 +256,17 @@ router.get("/api/authority-resolution/businesses/:businessId/registry", async (r
 
 // ── GET /api/authority-resolution/reports/:reportId/snapshots ────────────────
 // Snapshots for a report.
-router.get("/api/authority-resolution/reports/:reportId/snapshots", async (req, res) => {
+router.get("/authority-resolution/reports/:reportId/snapshots", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [report] = await db.select().from(authorityReports)
+      .where(eq(authorityReports.id, p(req.params["reportId"]))).limit(1);
+    if (!report || !(await tenantRecordVisible(report, userId))) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(authoritySnapshots)

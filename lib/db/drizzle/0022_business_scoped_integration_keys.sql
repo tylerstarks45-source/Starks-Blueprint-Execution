@@ -1,0 +1,3 @@
+DROP INDEX "custom_integrations_user_key_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "custom_integrations_account_key_idx" ON "custom_integrations" USING btree ("user_id","key") WHERE "custom_integrations"."business_id" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "custom_integrations_business_key_idx" ON "custom_integrations" USING btree ("user_id","business_id","key") WHERE "custom_integrations"."business_id" is not null;

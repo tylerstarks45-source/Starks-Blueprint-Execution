@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth } from "../lib/auth";
+import { requireAuthActive } from "../lib/auth";
 import { requireAdmin } from "../lib/auth";
 import {
   registerApplication,
@@ -22,9 +22,15 @@ import { db } from "@workspace/db";
 
 export const unifiedApplicationFrameworkRouter = Router();
 
+unifiedApplicationFrameworkRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
+  if (!userId) return;
+  next();
+});
+
 // ── POST /applications/register ───────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/register", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -36,7 +42,7 @@ unifiedApplicationFrameworkRouter.post("/register", (async (req, res) => {
 
 // ── POST /applications/manifest ───────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/manifest", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -62,7 +68,7 @@ unifiedApplicationFrameworkRouter.post("/manifest", (async (req, res) => {
 
 // ── POST /applications/pages ──────────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/pages", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -74,7 +80,7 @@ unifiedApplicationFrameworkRouter.post("/pages", (async (req, res) => {
 
 // ── POST /applications/capabilities ──────────────────────────────────────────
 unifiedApplicationFrameworkRouter.post("/capabilities", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -113,6 +119,7 @@ unifiedApplicationFrameworkRouter.get("/widgets", (async (req, res) => {
 
 // ── GET /applications/services ────────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.get("/services", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const { eq } = await import("drizzle-orm");
   let rows: any[];
   if (req.query.appId) {
@@ -130,7 +137,8 @@ unifiedApplicationFrameworkRouter.get("/registry", (async (_req, res) => {
 }) as RequestHandler);
 
 // ── GET /applications/health ──────────────────────────────────────────────────
-unifiedApplicationFrameworkRouter.get("/health", (async (_req, res) => {
+unifiedApplicationFrameworkRouter.get("/health", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const result = await runPlatformHealthCheck();
   res.json(result);
 }) as RequestHandler);
@@ -145,6 +153,7 @@ unifiedApplicationFrameworkRouter.get("/search", (async (req, res) => {
 
 // ── GET /applications/snapshots ───────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.get("/snapshots", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "10", 10), 50);
   const snaps = await listSnapshots(limit);
   res.json({ snapshots: snaps, total: snaps.length });
@@ -152,6 +161,7 @@ unifiedApplicationFrameworkRouter.get("/snapshots", (async (req, res) => {
 
 // ── GET /applications/diagnostics ─────────────────────────────────────────────
 unifiedApplicationFrameworkRouter.get("/diagnostics", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
   const diags = await listDiagnostics(req.query.appId as string | undefined, limit);
   res.json({ diagnostics: diags, total: diags.length });

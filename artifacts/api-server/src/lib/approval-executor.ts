@@ -1,6 +1,10 @@
-import { db, pool, systemActivityEventsTable, ashMissionsTable, type PendingApproval } from "@workspace/db";
-import { and, eq, ne } from "drizzle-orm";
+import { db, pool, systemActivityEventsTable, ashMissionsTable, pendingApprovalsTable, type PendingApproval } from "@workspace/db";
+import { and, eq, inArray } from "drizzle-orm";
 import { getTool, checkToolArgs } from "./ash-agent/tools";
+import { connectorScope, runConnectorAction } from "./connector-actions";
+import { runMissionAction } from "./ash-missions/action-journal";
+import { launchInput, runLaunchAction } from "./launch";
+import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-integrations";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -19,6 +23,7 @@ export interface ExecutionResult {
   executed: boolean;
   reversible: boolean;
   detail: string;
+  checkoutUrl?: string;
   undoPayload?: Record<string, unknown> | null;
 }
 
@@ -31,7 +36,7 @@ export function isExecutableApproval(approval: Pick<PendingApproval, "payload">)
   return typeof action === "string" && KNOWN_ACTIONS.has(action);
 }
 
-const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool"]);
+const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action"]);
 
 // ─── Execute an approved action ───────────────────────────────────────────────
 
@@ -48,6 +53,8 @@ export async function executeApprovedAction(approval: PendingApproval): Promise<
       return promoteAbVariant(approval, payload);
     case "ash_tool":
       return runApprovedAshTool(approval, payload);
+    case "run_connector_action":
+      return runApprovedConnectorAction(approval, payload);
     default:
       return { executed: false, reversible: false, detail: `Unknown action: ${action}` };
   }
@@ -60,24 +67,110 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   if (!tool || tool.kind !== "server" || !tool.run) {
     return { executed: false, reversible: false, detail: "This ASH action can't be run automatically." };
   }
-  const checked = checkToolArgs(tool.name, (payload["args"] ?? {}) as Record<string, unknown>);
+  const journalArgs = (payload["args"] ?? {}) as Record<string, unknown>;
+  const executionArgsValue = payload["executionArgs"];
+  const executionArgs = executionArgsValue && typeof executionArgsValue === "object" && !Array.isArray(executionArgsValue)
+    ? executionArgsValue as Record<string, unknown>
+    : journalArgs;
+  const checked = checkToolArgs(tool.name, executionArgs);
   if (!checked.ok) return { executed: false, reversible: false, detail: checked.error };
-  const run = async (): Promise<ExecutionResult> => {
-    const result = await tool.run!(approval.userId, checked.args);
-    if (result && typeof result === "object" && "error" in result) {
-      return { executed: false, reversible: false, detail: String((result as { error: unknown }).error) };
+  const journalChecked = checkToolArgs(tool.name, journalArgs);
+  if (!journalChecked.ok) return { executed: false, reversible: false, detail: journalChecked.error };
+  if (tool.name === "run_integration_action") {
+    const expectedIntegrationFingerprint = payload["integrationFingerprint"];
+    if (typeof expectedIntegrationFingerprint !== "string") {
+      return { executed: false, reversible: false, detail: "This integration approval predates revision binding. Request a new approval." };
     }
-    return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500) };
+    const currentIntegrationFingerprint = await integrationExecutionFingerprint(approval.userId, String(checked.args["integration"] ?? ""), approval.businessId ?? null);
+    if (currentIntegrationFingerprint !== expectedIntegrationFingerprint) {
+      return { executed: false, reversible: false, detail: "The integration or its credential changed after approval. Request a new approval." };
+    }
+  }
+  const fingerprint = tool.name === "launch" && typeof payload.connectionFingerprint === "string" ? payload.connectionFingerprint : undefined;
+  // Legacy custom-integration approvals may predate the business argument.
+  const runArgs = tool.name === "run_integration_action" && approval.businessId != null
+    ? { ...checked.args, businessId: approval.businessId }
+    : tool.name === "research"
+      ? { ...checked.args, __ownerApproved: true }
+      : checked.args;
+  const run = () => {
+    if (fingerprint) return runLaunchAction(approval.userId, launchInput(checked.args), fingerprint);
+    if (tool.name === "run_integration_action") {
+      return runIntegrationAction(
+        approval.userId,
+        String(checked.args["integration"] ?? ""),
+        String(checked.args["action"] ?? ""),
+        ((checked.args["params"] ?? {}) as Record<string, unknown>),
+        approval.businessId ?? null,
+        String(payload["integrationFingerprint"] ?? ""),
+      );
+    }
+    return tool.run!(approval.userId, runArgs);
   };
   const missionId = Number(payload["missionId"]);
-  if (Number.isInteger(missionId)) {
-    // An UPDATE waits for an in-flight cancel to commit and re-checks the status, so a cancel that got there first wins.
-    const live = await db.update(ashMissionsTable).set({ updatedAt: new Date() })
-      .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, approval.userId), ne(ashMissionsTable.status, "cancelled")))
-      .returning({ id: ashMissionsTable.id });
-    if (!live.length) return { executed: false, reversible: false, detail: "The mission behind this action was cancelled." };
+  const stepIndex = typeof payload["stepIndex"] === "number" && Number.isInteger(payload["stepIndex"]) ? payload["stepIndex"] : null;
+  const result = Number.isInteger(missionId) && missionId > 0
+    ? await runMissionAction(approval.userId, missionId, stepIndex, tool.name, journalChecked.args, run, approval.id)
+    : await run();
+  if (result && typeof result === "object" && "error" in result) {
+    const detail = String(result.error);
+    if (fingerprint && "needsConnection" in result && result.needsConnection) {
+      await db.transaction(async tx => {
+        const [mission] = await tx.select().from(ashMissionsTable).where(and(eq(ashMissionsTable.id, missionId),
+          eq(ashMissionsTable.userId, approval.userId))).for("update");
+        const step = stepIndex == null ? undefined : mission?.steps[stepIndex];
+        if (!mission || !step?.connectionWait || step.connectionWait.fingerprint !== fingerprint ||
+          !["running", "waiting_approval", "paused"].includes(mission.status)) return;
+        step.connectionWait = { input: step.connectionWait.input };
+        await tx.update(ashMissionsTable).set({
+          steps: mission.steps, approvalId: null, waitingFor: detail, updatedAt: new Date(),
+          ...(mission.status === "paused" ? {} : { status: "waiting_connection" }),
+        }).where(eq(ashMissionsTable.id, missionId));
+        await tx.update(pendingApprovalsTable).set({ status: "rejected", resolvedAt: new Date() })
+          .where(and(eq(pendingApprovalsTable.id, approval.id), eq(pendingApprovalsTable.status, "pending")));
+      });
+    }
+    if ("reconciliationRequired" in result && result.reconciliationRequired) {
+      await db.update(ashMissionsTable).set({ status: "waiting_owner", waitingFor: detail, updatedAt: new Date() })
+        .where(and(eq(ashMissionsTable.id, missionId), eq(ashMissionsTable.userId, approval.userId),
+          inArray(ashMissionsTable.status, ["running", "waiting_approval"])));
+    }
+    return { executed: false, reversible: false, detail };
   }
-  return run();
+  const checkoutUrl = tool.name === "launch" && checked.args.connectorId === "stripe" &&
+    result && typeof result === "object" && "url" in result && typeof result.url === "string" ? result.url : undefined;
+  return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500), checkoutUrl };
+}
+
+// A connector action ASH proposed in chat or the Builder. It runs with the owner's credentials as they are at approval time.
+async function runApprovedConnectorAction(approval: PendingApproval, payload: ActionPayload): Promise<ExecutionResult> {
+  const { connectorId, connectorAction, params, systemInstanceId, workspaceId } = payload;
+  if (typeof connectorId !== "string" || typeof connectorAction !== "string" ||
+      (systemInstanceId !== null && typeof systemInstanceId !== "number") ||
+      !params || typeof params !== "object" || Array.isArray(params)) {
+    return { executed: false, reversible: false, detail: "This connector action is missing its service or action name." };
+  }
+  const scope = await connectorScope(approval.userId, systemInstanceId);
+  if (!scope || scope.businessId !== approval.businessId || scope.workspaceId !== workspaceId) {
+    return { executed: false, reversible: false, detail: "The connector action's system or business changed. Request a new approval." };
+  }
+  const expectedFingerprint = payload["credentialFingerprint"];
+  if (typeof expectedFingerprint !== "string") {
+    return { executed: false, reversible: false, detail: "This connector approval predates credential binding. Request a new approval." };
+  }
+  const result = await runConnectorAction(scope, connectorId, connectorAction, params as Record<string, unknown>, true, expectedFingerprint);
+  if (!result.ok) return { executed: false, reversible: false, detail: result.error ?? "The connector action failed." };
+  const outcome = { executed: true, reversible: false, detail: `${result.connectorName} reported success for ${connectorAction}.` };
+  if (connectorId === "stripe" && (connectorAction === "createCheckout" || connectorAction === "createPaymentLink")) {
+    const data = result.data as { checkoutUrl?: unknown } | null | undefined;
+    if (typeof data?.checkoutUrl === "string") {
+      try {
+        const url = new URL(data.checkoutUrl);
+        if (url.protocol === "https:" && !url.username && !url.password) return { ...outcome, checkoutUrl: url.href };
+      } catch { /* The approval ran, but Stripe did not return a usable checkout URL. */ }
+    }
+  }
+  return outcome;
 }
 
 async function promoteAbVariant(approval: PendingApproval, payload: ActionPayload): Promise<ExecutionResult> {

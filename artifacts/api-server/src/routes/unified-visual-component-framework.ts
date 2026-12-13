@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { Router } from "express";
 import type { RequestHandler } from "express";
-import { requireAuth, requireAdmin } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   registerComponent, listComponents, searchComponents,
   getRegistryStats, listFamilies, registerFamily,
@@ -20,9 +20,15 @@ import { db } from "@workspace/db";
 
 export const unifiedVisualComponentFrameworkRouter = Router();
 
+unifiedVisualComponentFrameworkRouter.use(async (req, res, next) => {
+  const userId = await requireAuthActive(req, res);
+  if (!userId) return;
+  next();
+});
+
 // ── POST /components/register ─────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/register", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -37,7 +43,7 @@ unifiedVisualComponentFrameworkRouter.post("/register", (async (req, res) => {
 
 // ── POST /components/variants ─────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/variants", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -49,7 +55,7 @@ unifiedVisualComponentFrameworkRouter.post("/variants", (async (req, res) => {
 
 // ── POST /components/themes ───────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/themes", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -61,7 +67,7 @@ unifiedVisualComponentFrameworkRouter.post("/themes", (async (req, res) => {
 
 // ── POST /components/manifests ────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.post("/manifests", (async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
@@ -90,7 +96,8 @@ unifiedVisualComponentFrameworkRouter.get("/tokens", (async (req, res) => {
 }) as RequestHandler);
 
 // ── GET /components/registry ──────────────────────────────────────────────────
-unifiedVisualComponentFrameworkRouter.get("/registry", (async (_req, res) => {
+unifiedVisualComponentFrameworkRouter.get("/registry", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const rows = await db.select().from(componentRegistry);
   const stats = await getRegistryStats();
   res.json({ ...stats, registry: rows });
@@ -98,6 +105,7 @@ unifiedVisualComponentFrameworkRouter.get("/registry", (async (_req, res) => {
 
 // ── GET /components/usage ─────────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.get("/usage", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
   const usage = await listUsage(limit);
   res.json({ usage, total: usage.length });
@@ -105,6 +113,7 @@ unifiedVisualComponentFrameworkRouter.get("/usage", (async (req, res) => {
 
 // ── GET /components/diagnostics ───────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.get("/diagnostics", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "50", 10), 100);
   const diags = await listDiagnostics(req.query.componentKey as string | undefined, limit);
   res.json({ diagnostics: diags, total: diags.length });
@@ -120,6 +129,7 @@ unifiedVisualComponentFrameworkRouter.get("/search", (async (req, res) => {
 
 // ── GET /components/snapshots ─────────────────────────────────────────────────
 unifiedVisualComponentFrameworkRouter.get("/snapshots", (async (req, res) => {
+  if (!(await requireAdmin(req, res))) return;
   const limit = Math.min(parseInt(req.query.limit as string ?? "10", 10), 50);
   const snaps = await listSnapshots(limit);
   res.json({ snapshots: snaps, total: snaps.length });

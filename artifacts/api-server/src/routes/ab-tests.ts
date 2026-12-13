@@ -21,7 +21,7 @@ const CreateAbTestBody = z.object({
   landingPageId: z.number().int().optional(),
   /** For email_subject tests: links the test to a specific email sequence */
   sequenceId: z.number().int().optional(),
-  config: z.record(z.unknown()).optional().default({}),
+  config: z.record(z.string(), z.unknown()).optional().default({}),
 });
 
 router.post("/ab-tests", async (req, res): Promise<void> => {

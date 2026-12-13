@@ -47,6 +47,7 @@ export async function listOrganizations(userId: number, businessId?: number) {
 
 // ─── Relationships ─────────────────────────────────────────────────────────
 export interface CreateRelationshipInput {
+  userId:           number;
   sourceId:         string;
   sourceType:       "customer" | "organization";
   targetId:         string;
@@ -57,7 +58,32 @@ export interface CreateRelationshipInput {
   metadata?:        Record<string, unknown>;
 }
 
+async function endpointOwnerId(type: string, id: string): Promise<number | null> {
+  if (type === "customer") {
+    const [row] = await db.select({ userId: customerRegistry.userId }).from(customerRegistry)
+      .where(eq(customerRegistry.customerId, id)).limit(1);
+    return typeof row?.userId === "number" ? row.userId : null;
+  }
+  if (type === "organization") {
+    const [row] = await db.select({ userId: organizationProfiles.userId }).from(organizationProfiles)
+      .where(eq(organizationProfiles.orgId, id)).limit(1);
+    return typeof row?.userId === "number" ? row.userId : null;
+  }
+  return null;
+}
+
+async function endpointsOwnedByUser(userId: number, sourceType: string, sourceId: string, targetType: string, targetId: string): Promise<boolean> {
+  const [sourceOwner, targetOwner] = await Promise.all([
+    endpointOwnerId(sourceType, sourceId),
+    endpointOwnerId(targetType, targetId),
+  ]);
+  return sourceOwner === userId && targetOwner === userId;
+}
+
 export async function createRelationship(input: CreateRelationshipInput) {
+  if (!(await endpointsOwnedByUser(input.userId, input.sourceType, input.sourceId, input.targetType, input.targetId))) {
+    throw new Error("Relationship endpoints not found");
+  }
   const relationshipId = `rel_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
   const rows = (await db.insert(customerRelationships).values({
     relationshipId,
@@ -82,16 +108,21 @@ export async function createRelationship(input: CreateRelationshipInput) {
   return rows[0];
 }
 
-export async function listRelationships(customerId: string) {
-  return db.select().from(customerRelationships)
+export async function listRelationships(customerId: string, userId: number) {
+  const rows = await db.select().from(customerRelationships)
     .where(or(
       eq(customerRelationships.sourceId, customerId),
       eq(customerRelationships.targetId, customerId),
     ));
+  const visible = [];
+  for (const row of rows) {
+    if (await endpointsOwnedByUser(userId, row.sourceType, row.sourceId, row.targetType, row.targetId)) visible.push(row);
+  }
+  return visible;
 }
 
 /** Return a lightweight adjacency structure for graph traversal (BFS, depth ≤ 3). */
-export async function buildRelationshipGraph(rootId: string, maxDepth = 3): Promise<{
+export async function buildRelationshipGraph(rootId: string, userId: number, maxDepth = 3): Promise<{
   nodes: Array<{ id: string; type: string }>;
   edges: Array<{ source: string; target: string; relationship: string; strength: number }>;
 }> {
@@ -110,6 +141,7 @@ export async function buildRelationshipGraph(rootId: string, maxDepth = 3): Prom
       ));
 
     for (const r of rels) {
+      if (!(await endpointsOwnedByUser(userId, r.sourceType, r.sourceId, r.targetType, r.targetId))) continue;
       const otherId = r.sourceId === item.id ? r.targetId : r.sourceId;
       edges.push({
         source:       r.sourceId,

@@ -1,0 +1,80 @@
+{
+  "phase": 11,
+  "task_id": "LEARN",
+  "validated_revision": "8a3f08712f02a540e2aff83b257b5bd4e29af825",
+  "result": "PASS - scoped learning lifecycle backend only",
+  "acceptance_evidence": {
+    "verified_workflow_compilation": "The focused integration regression seeds and completes a business-scoped operations workflow with consented customer, accepted contract, settled invoice, delivered service and resolved support evidence. Compiling that completed workflow creates a procedural learning package and immutable first package version with five verified procedure steps, capability manifest entries, operations workflow/step evidence references, a compile hash and a tenant-scoped Knowledge Memory entry. Incomplete workflows and cross-tenant workflow/package access are rejected.",
+    "measured_missing_and_failed_step_reduction": "The deterministic evaluation harness compares baseline procedural coverage with package reuse coverage for the same required step set. In the default regression the baseline has two missing steps and one failed/unverified step, while reuse of the learned procedure verifies all five required steps; both missing-step and failed-step reductions measure 100 percent and the evaluation passes. Activation requires the latest evaluation for that exact version to be passing, so later stricter evidence prevents further use even if an older evaluation passed.",
+    "reuse_in_later_task_and_cited_decisions": "A later package execution creates a real durable operations task whose instructions preserve the verified learned procedure steps and whose payload carries the package/version/evaluation citations, compile hash and measured missing/failed-step reduction evidence. The associated learning decision cites the active package, exact package version, passing evaluation and underlying operations workflow/step evidence. Exact execution retries return the original decision/task without duplication, mismatched idempotency keys conflict, and decisions are blocked after the active version's latest evaluation fails.",
+    "versioned_upgrades_failure_evidence_and_rollback": "The regression creates a second version with an added customer-success step, evaluates and activates it, then applies a stricter post-launch scenario requiring follow-up review. That evaluation measures the missing follow-up step and fails; subsequent decisions are blocked, rollback requires the failing evidence, and the package rolls back to the prior passing version. The failed version becomes rolled_back, the restored version becomes active, exact rollback retries return the original outcome, mismatched rollback keys conflict, and a deliberately broken third version fails evaluation and cannot be activated.",
+    "recurring_research_learning_and_failure_analysis": "A weekly learning research cycle due immediately analyzes measured operations failure/crash/reconciliation events and failing learning evaluations, writes a business-scoped Knowledge Memory entry with failure counts and evidence references, records the research run, advances the next occurrence by one week, and does not duplicate a run when invoked again immediately.",
+    "leakage_rejection_and_tenant_isolation": "Customer-identifying email data in workflow objectives, secret-like material in workflow event evidence, secret-like learning decision input, and secret-like package/research input are rejected before reusable learning knowledge is persisted. Learning compilation, evaluation, decisions, execution, upgrade, rollback and research are scoped to the owning user and business; cross-tenant access returns authorization/not-found failures in the regression and route-auth sweep."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 89 files passed, 2 skipped; 513 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=1 src/__tests__/phase11-learning.test.ts src/__tests__/route-auth-sweep.test.ts",
+      "result": "PASS - focused learning compilation, measured evaluation, cited execution, exact retry, upgrade, rollback, recurring research, leakage rejection and tenant-isolation regression plus route-auth sweep; 10/10 tests passed"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including PWA generation, prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed and checkout remained clean"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied to the existing local PostgreSQL database"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/phase11_fresh corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - fresh database migrated through 0029 and then dropped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 30 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep",
+      "result": "PASS - 624 tables and 15,085 rows restored identically using the isolated PostgreSQL 16 client container"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 57",
+      "result": "PASS - 2/2 checks green at the validated code revision; latest Devin Review reported no findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Validation uses authenticated backend lifecycle APIs, deterministic local measurement and local PostgreSQL; it is not live external customer, business-outcome or provider verification.",
+    "The measured reduction evidence is procedural coverage against a deterministic baseline harness, not proof that a live business became more profitable or that external customer outcomes improved.",
+    "Recurring learning research in this phase analyzes measured internal operations failures and failing learning evaluations into Knowledge Memory; live web/search-engine research, production scheduling and autonomous self-improvement loops remain later provider/production gates.",
+    "Package execution creates durable operations tasks and evidence-carrying decisions, but live provider side effects, customer communications and financial execution remain governed by their separate provider/commerce/economy gates.",
+    "This phase implements backend lifecycle APIs and regression coverage only; frontend/Replit integration, production deployment, live provider configuration and public launch remain later explicitly gated phases."
+  ]
+}

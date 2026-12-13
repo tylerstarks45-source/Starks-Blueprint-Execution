@@ -16,10 +16,13 @@ const TOOL_KINDS: Record<string, ToolActionKind> = {
   list_businesses: "read", get_business_context: "read", get_portfolio_summary: "read",
   get_empire_overview: "read", list_business_types: "read", research: "read",
   get_learned_patterns: "read", consult_specialist: "read", navigate: "read",
-  get_ash_control: "read", list_missions: "read", start_mission: "read", request_owner_action: "read",
+  get_ash_control: "read", list_missions: "read", start_mission: "read", plan_income_mission: "read", request_owner_action: "read", list_capabilities: "read", request_capability: "read", list_integrations: "read", get_venture: "read", list_launch_options: "read", launch: "publish", review_strategy: "read",
+  // Private memory: only this user's own notes, no outside effect. Deleting one follows the owner's delete rules.
+  remember: "build", recall_memory: "read", forget_memory: "delete",
+  define_integration: "build", generate_integration: "build", rollback_integration: "build", revoke_integration: "delete", test_integration: "connect_service", run_integration_action: "connect_service",
   create_business: "build", add_income_stream: "build", register_asset: "build",
   image: "build", generate_video: "build", generate_music: "build", text_to_speech: "build", file: "build",
-  schedule_post: "publish", connector_action: "connect_service",
+  schedule_post: "publish", connector_action: "connect_service", read_connected_service: "read",
 };
 
 export function toolActionKind(tool: string): ToolActionKind {
@@ -44,8 +47,8 @@ export const DEFAULT_CONTROL: Omit<EffectiveControl, "source"> = {
 export const isLevel = (v: unknown): v is AshControlLevel => typeof v === "string" && (ASH_CONTROL_LEVELS as readonly string[]).includes(v);
 export const isActionKind = (v: unknown): v is AshActionKind => typeof v === "string" && (ASH_ACTION_KINDS as readonly string[]).includes(v);
 
-export async function getEffectiveControl(userId: number, businessId: number | null): Promise<EffectiveControl> {
-  const rows = await db.select().from(ashControlSettingsTable).where(and(
+export async function getEffectiveControl(userId: number, businessId: number | null, client: Pick<typeof db, "select"> = db): Promise<EffectiveControl> {
+  const rows = await client.select().from(ashControlSettingsTable).where(and(
     eq(ashControlSettingsTable.userId, userId),
     businessId != null
       ? sql`(${ashControlSettingsTable.businessId} is null or ${ashControlSettingsTable.businessId} = ${businessId})`
@@ -91,6 +94,8 @@ export async function decide(opts: {
   interactive: boolean;
   clientTool?: boolean;
   costCents?: number;
+  /** The spend amount isn't known up front (e.g. a custom integration call), so limits can't be checked. */
+  costUnknown?: boolean;
 }): Promise<Decision> {
   if (opts.kind === "read") return { decision: "allow", reason: "Read-only" };
   const c = await getEffectiveControl(opts.userId, opts.businessId);
@@ -102,6 +107,7 @@ export async function decide(opts: {
 
   if (opts.kind === "spend") {
     if (c.level !== "autopilot") return queue("Spending needs approval below Autopilot");
+    if (opts.costUnknown) return queue("ASH can't check this action's cost against your spending limits");
     const cost = Math.max(0, opts.costCents ?? 0);
     if (c.dailySpendLimitCents <= 0 && c.monthlySpendLimitCents <= 0) return queue("No spending limit set");
     const s = await spendSummary(opts.userId);

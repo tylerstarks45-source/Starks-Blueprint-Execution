@@ -228,7 +228,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
   // updateProjectRollup is non-fatal (continue) — it is a rollup optimisation.
   let projectScaffold!: Awaited<ReturnType<typeof resolveActiveProject>>;
   try {
-    projectScaffold = await resolveActiveProject({ userId, message, systemInstanceId });
+    projectScaffold = await resolveActiveProject({ userId, message, systemInstanceId, deterministic: req.planningMode === "deterministic" });
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain: resolveActiveProject failed — re-throwing to route handler");
     throw err;
@@ -237,7 +237,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
 
   let goal: Awaited<ReturnType<typeof resolveGoalForRequest>>;
   try {
-    goal = await resolveGoalForRequest({ projectId: project.id, message, isNewProject: isNew, userId });
+    goal = await resolveGoalForRequest({ projectId: project.id, message, isNewProject: isNew, userId, deterministic: req.planningMode === "deterministic" });
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain: resolveGoalForRequest failed — re-throwing to route handler");
     throw err;
@@ -245,7 +245,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
 
   let tasks: Awaited<ReturnType<typeof planTasks>>;
   try {
-    tasks = await planTasks({ projectId: project.id, goalId: goal?.id ?? null, message, userId });
+    tasks = await planTasks({ projectId: project.id, goalId: goal?.id ?? null, message, userId, deterministic: req.planningMode === "deterministic" });
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain: planTasks failed — re-throwing to route handler");
     throw err;
@@ -524,7 +524,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
   let ubpeSummary:                   UBPESummary | undefined;
   let urcmpSummary:                  URCMPSummary | undefined;
   let ueciosSummary:                 UECIOSSummary | undefined;
-  try {
+  if (req.includeCognitiveCycle !== false) try {
     const cycleResult: CognitiveCycleResult = await runUnifiedCognitiveCycle(userId);
     businessGraphSummary            = cycleResult.businessGraphSummary;
     businessAnalysisSummary         = cycleResult.businessAnalysisSummary;

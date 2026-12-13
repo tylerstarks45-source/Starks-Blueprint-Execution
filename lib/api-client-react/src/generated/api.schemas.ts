@@ -1221,6 +1221,23 @@ export interface DomainRegistrant {
   phone: string;
 }
 
+export type DomainPurchaseBodyCostAuthorization = {
+  /** @minLength 3 */
+  confirmedDomain: string;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  years: number;
+  /** @exclusiveMinimum 0 */
+  maxAmount: number;
+  /**
+     * @minLength 3
+     * @maxLength 3
+     */
+  currency?: string;
+};
+
 export interface DomainPurchaseBody {
   /** @minLength 3 */
   domain: string;
@@ -1229,6 +1246,7 @@ export interface DomainPurchaseBody {
      * @maximum 10
      */
   years?: number;
+  costAuthorization: DomainPurchaseBodyCostAuthorization;
   registrant: DomainRegistrant;
 }
 
@@ -1990,6 +2008,11 @@ export interface PendingApproval {
   resolvedAt?: string | null;
   /** @nullable */
   executedAt?: string | null;
+  /**
+     * Stripe checkout URL created by an approved connector action.
+     * @nullable
+     */
+  checkoutUrl?: string | null;
   /** @nullable */
   revertedAt?: string | null;
   /** @nullable */

@@ -1,0 +1,121 @@
+{
+  "phase": 16,
+  "task_id": "LAUNCH_HARDENING",
+  "validated_revision": "e23855b1fd21238eca85246b9aaf7b66c7177d9c",
+  "result": "PASS - launch-blocking backend hardening only; final candidate consolidation, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates",
+  "externalProviderAcceptance": "independent/not claimed",
+  "acceptance_evidence": {
+    "revoked_token_enforcement": "Remaining legacy route handlers no longer use signature-only requireAuth. Protected routes use requireAuthActive, which verifies bearer signature, active account state, and current tokenVersion. Regression coverage proves revoked user tokens are rejected across converted route families and every non-public mutating route.",
+    "admin_and_role_enforcement": "requireAdmin now uses active-token verification before checking the current database role. requireAuthActive caches the verified caller for the request, and getTokenPayload prefers that active caller so a stale elevated JWT role cannot authorize cross-user or admin access.",
+    "remaining_revocation_bypasses": "GET /api/auth/me, social OAuth authorization, credential deletion, admin skill routes, and optionally authenticated blueprint/leaderboard personalization now enforce active credentials. Public personalized routes treat missing, invalid, suspended, or revoked credentials as anonymous.",
+    "provider_domain_readiness": "UECIOS provider-domain readiness expands active provider domains with CROSS JOIN LATERAL and counts only covered CORE_DOMAINS. Non-core provider domains cannot inflate readiness, and the invalid aggregate-query failure is no longer hidden as zero coverage.",
+    "provider_registration_storage": "POST /api/capabilities/providers now stores domains and authMethods as jsonb arrays rather than JSON-encoded scalar strings. API-level regression coverage proves registered domains are stored as arrays and produce full core-domain readiness.",
+    "dependency_audit": "Unused cheerio was removed, eliminating newly reported moderate production dependency vulnerabilities without changing runtime behavior.",
+    "acceptance_revision_boundary": "A commit cannot contain its own hash. The validated backend code revision is e23855b1fd21238eca85246b9aaf7b66c7177d9c; this acceptance-evidence commit is documentation-only and must be distinguished from that code revision."
+  },
+  "gates": {
+    "fullApiRegression": "PASS",
+    "focusedPhase16Regression": "PASS",
+    "browserEgress": "PASS",
+    "typecheck": "PASS",
+    "apiBuild": "PASS",
+    "webBuild": "PASS",
+    "codegen": "PASS",
+    "audit": "PASS",
+    "migrations": "PASS",
+    "freshMigration": "PASS",
+    "drizzleGenerate": "PASS",
+    "drill": "PASS",
+    "programVerifier": "PASS",
+    "phase15Verifier": "PASS",
+    "startupSmoke": "PASS",
+    "githubCi": "PASS",
+    "devinReview": "PASS",
+    "launchVerifier": "PASS"
+  },
+  "commands": [
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm --filter @workspace/api-server test",
+      "result": "PASS - 93 files passed, 2 skipped; 530 tests passed, 5 skipped at e23855b1fd21238eca85246b9aaf7b66c7177d9c"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/phase16-launch-hardening.test.ts",
+      "result": "PASS - 5/5 focused launch-hardening tests passed, including API-level provider registration storage coverage"
+    },
+    {
+      "command": "route-auth-sweep within the full API regression",
+      "result": "PASS - every non-public mutating route rejects a revoked token"
+    },
+    {
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=Edge corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/browser-egress-chromium.test.ts",
+      "result": "PASS - 4/4 Chromium browser egress policy tests passed using the local Edge executable"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - PWA generation, 19 prerendered route files, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - generated React client and zod output typechecked with zero generated-file checkout differences"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm --filter @workspace/scripts run db:migrate && db:migrate:check",
+      "result": "PASS - migrations applied and 33 migration records verified"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase16_final_fresh corepack pnpm --filter @workspace/scripts run db:migrate && db:migrate:check",
+      "result": "PASS - fresh database verified 33 migration records and 634 public tables, then dropped"
+    },
+    {
+      "command": "cd lib/db && DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate; zero Drizzle checkout differences"
+    },
+    {
+      "command": "bash scripts/db/drill.sh with DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep after the regression finished",
+      "result": "PASS - 635 tables and 19,956 rows restored identically"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify-phase15.py",
+      "result": "PASS - 83 existing routes, 90 page-map entries, 7 required lifecycle surfaces; dependency PRs 47-61; external provider acceptance independent/not claimed"
+    },
+    {
+      "command": "production build startup smoke",
+      "result": "PASS - /api/healthz returned {\"status\":\"ok\"}"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 62 at e23855b1fd21238eca85246b9aaf7b66c7177d9c",
+      "result": "PASS - ci and Devin Review green; zero findings on the validated code revision"
+    },
+    {
+      "command": "python docs/engineering/launch-program/verify-launch.py",
+      "result": "PASS - launch ledger, validation evidence, auth conversion, provider readiness implementation and regression-case structure verified"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "Phase 17 final integration candidate consolidation is still required; the PR chain remains open and unmerged.",
+    "Frontend/Replit integration remains unimplemented and the seven lifecycle surfaces are not yet connected in the product frontend.",
+    "ASH server-owned cross-page continuity is backend-ready but not fully wired through every frontend surface.",
+    "Production signed desktop/mobile clients, scoped local-control executors, physical mobile validation and owner-verified Unreal integration remain incomplete.",
+    "External provider/live acceptance remains independent and unverified: no live Stripe settlement, live ads/social platform acceptance, live supplier execution, real financial custody or production provider synchronization is claimed.",
+    "Production deployment, live provider configuration, final public acceptance and authorized public launch remain owner-gated later work.",
+    "Treasury/wallet behavior remains simulation-only until live financial custody is explicitly approved and verified.",
+    "R26 remains blocked because its source specification is unavailable and is therefore not counted as an accepted named revenue stream."
+  ]
+}

@@ -43,7 +43,7 @@ export const ashSpendEventsTable = pgTable("ash_spend_events", {
   index("ash_spend_events_user_created_idx").on(t.userId, t.createdAt),
 ]);
 
-export const MISSION_STATUSES = ["planning", "running", "waiting_approval", "waiting_owner", "paused", "completed", "failed", "cancelled"] as const;
+export const MISSION_STATUSES = ["planning", "running", "waiting_approval", "waiting_connection", "waiting_owner", "paused", "completed", "failed", "cancelled"] as const;
 export type MissionStatus = (typeof MISSION_STATUSES)[number];
 
 export interface MissionStep {
@@ -52,6 +52,25 @@ export interface MissionStep {
   result?: string;
   /** What already happened in this step (approved/rejected actions), so ASH doesn't redo it. */
   notes?: string[];
+  /** Durable tool outcomes. A started action needs reconciliation after an interrupted request. */
+  actions?: Array<{
+    key: string;
+    tool: string;
+    status: "started" | "succeeded" | "retry_required";
+    result?: string;
+    approvalId?: number;
+    assetId?: number;
+    providerReceipt?: { provider: string; id: string };
+    /** Server-side retry input, omitted from public mission views. */
+    input?: Record<string, unknown>;
+  }>;
+  ownerAction?: {
+    request: string;
+    requestedAt: string;
+    confirmation?: { note: string; at: string; completesStep?: boolean };
+  };
+  /** Exact server-side launch input and a proof bound to the tested credential set. */
+  connectionWait?: { input: Record<string, unknown>; fingerprint?: string };
 }
 
 export interface MissionLogEntry {
@@ -73,6 +92,8 @@ export const ashMissionsTable = pgTable("ash_missions", {
   approvalId: integer("approval_id"),
   stepRuns: integer("step_runs").notNull().default(0),
   maxStepRuns: integer("max_step_runs").notNull().default(20),
+  // Set when the mission carries out an approved income plan (income_plans.id).
+  planId: integer("plan_id"),
   failureCount: integer("failure_count").notNull().default(0),
   nextRunAt: timestamp("next_run_at", { withTimezone: true }).notNull().defaultNow(),
   leaseUntil: timestamp("lease_until", { withTimezone: true }),

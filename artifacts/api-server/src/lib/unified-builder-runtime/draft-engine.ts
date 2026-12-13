@@ -17,7 +17,11 @@ export async function saveDraft(params: {
   content:       Record<string, unknown>;
   changesSummary?: string;
   isAutosave?:   boolean;
-}): Promise<{ draftId: number; draftVersion: number }> {
+}): Promise<{ draftId: number; draftVersion: number } | null> {
+  const [session] = await db.select({ id: builderSessions.id, builderType: builderSessions.builderType }).from(builderSessions)
+    .where(and(eq(builderSessions.id, params.sessionId), eq(builderSessions.userId, params.userId))).limit(1);
+  if (!session || session.builderType !== params.builderType) return null;
+
   // Get current max version for this session
   const prev = await db
     .select({ maxVer: sql<string>`max(draft_version)` })
@@ -80,9 +84,9 @@ export async function getLatestDraft(sessionId: number) {
   return rows[0] ?? null;
 }
 
-export async function getDraftHistory(sessionId: number, limit: number = 20) {
+export async function getDraftHistory(sessionId: number, userId: number, limit: number = 20) {
   return db.select().from(builderDrafts)
-    .where(eq(builderDrafts.sessionId, sessionId))
+    .where(and(eq(builderDrafts.sessionId, sessionId), eq(builderDrafts.userId, userId)))
     .orderBy(desc(builderDrafts.draftVersion))
     .limit(limit);
 }

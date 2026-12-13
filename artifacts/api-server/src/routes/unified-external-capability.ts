@@ -22,14 +22,22 @@ import {
   providerPolicies,
   providerAudits,
 } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
-import { requireAuth } from "../lib/auth.js";
+import { requireAuthActive } from "../lib/auth.js";
+import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { buildUECIOSSummary, captureUECIOSSnapshot } from "../lib/unified-external-capability/uecios-orchestrator.js";
+import { buildProviderDirectoryForUser } from "../lib/provider-gateway/directory";
 
 const router = Router();
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
+
+async function ownsConnection(userId: number, connectionId: string): Promise<boolean> {
+  const [row] = await db.select({ connectionId: providerConnections.connectionId }).from(providerConnections)
+    .where(and(eq(providerConnections.connectionId, connectionId), eq(providerConnections.userId, userId))).limit(1);
+  return !!row;
+}
 
 function isFounderOrSuperAdmin(role: string | undefined): boolean {
   return role === "FOUNDER_ADMIN" || role === "SUPER_ADMIN";
@@ -42,7 +50,7 @@ async function getUserRole(userId: number): Promise<string | undefined> {
 
 // ─── GET /capabilities/domains ────────────────────────────────────────────────
 router.get("/domains", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const result = await db.execute(sql`
@@ -54,9 +62,33 @@ router.get("/domains", async (req, res) => {
   }
 });
 
+// ─── GET /capabilities/provider-directory ────────────────────────────────────
+// Versioned typed contracts generated from the connector registry, with user-scoped
+// credential/readiness state and persisted catalog synchronization.
+router.get("/provider-directory", async (req, res) => {
+  const userId = await requireAuthActive(req, res);
+  if (!userId) return;
+  const parseId = (name: string): number | null | undefined => {
+    const raw = req.query[name];
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    return Number.isInteger(value) && value > 0 ? value : null;
+  };
+  const systemInstanceId = parseId("systemInstanceId");
+  const businessId = parseId("businessId");
+  if (systemInstanceId === null || businessId === null) return res.status(400).json({ error: "systemInstanceId and businessId must be positive integers" });
+  if (systemInstanceId !== undefined && businessId !== undefined) return res.status(400).json({ error: "Choose either systemInstanceId or businessId, not both" });
+  try {
+    return res.json(await buildProviderDirectoryForUser(userId, { systemInstanceId, businessId }));
+  } catch (err: any) {
+    const status = err.message === "Provider scope not found" ? 404 : err.message.startsWith("Choose either") ? 400 : 500;
+    return res.status(status).json({ error: err.message });
+  }
+});
+
 // ─── GET /capabilities/providers ──────────────────────────────────────────────
 router.get("/providers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { status, domain } = req.query as Record<string, any>;
@@ -74,7 +106,7 @@ router.get("/providers", async (req, res) => {
 
 // ─── POST /capabilities/providers ─────────────────────────────────────────────
 router.post("/providers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const role = await getUserRole(userId);
@@ -92,8 +124,8 @@ router.post("/providers", async (req, res) => {
       providerId: `prov-${randomUUID()}`,
       name, slug, docsUrl, baseUrl, apiVersion, connectorId,
       existingConnector,
-      domains: JSON.stringify(domains),
-      authMethods: JSON.stringify(authMethods),
+      domains,
+      authMethods,
       status: "active",
       isOfficiallySupported: isFounderOrSuperAdmin(role),
     }).returning()) as any[];
@@ -115,7 +147,7 @@ router.post("/providers", async (req, res) => {
 
 // ─── GET /capabilities/capabilities ───────────────────────────────────────────
 router.get("/capabilities", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { providerId, domainSlug, status } = req.query as Record<string, any>;
@@ -134,16 +166,26 @@ router.get("/capabilities", async (req, res) => {
 
 // ─── POST /capabilities/connections ───────────────────────────────────────────
 router.post("/connections", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { providerId, authMethod = "api_key", businessId } = req.body as Record<string, any>;
     if (!providerId) { res.status(400).json({ error: "providerId is required" }); return; }
 
+    let ownedBusinessId: number | undefined;
+    if (businessId != null) {
+      const parsedBusinessId = Number(businessId);
+      if (!Number.isInteger(parsedBusinessId) || parsedBusinessId <= 0 || !(await userOwnsBusiness(userId, parsedBusinessId))) {
+        res.status(404).json({ error: "Business not found" });
+        return;
+      }
+      ownedBusinessId = parsedBusinessId;
+    }
+
     const rows = (await db.insert(providerConnections).values({
       connectionId: `conn-${randomUUID()}`,
       userId, providerId, authMethod,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       status: "pending",
     }).returning()) as any[];
 
@@ -167,7 +209,7 @@ router.post("/connections", async (req, res) => {
 
 // ─── GET /capabilities/connections ────────────────────────────────────────────
 router.get("/connections", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { status, providerId } = req.query as Record<string, any>;
@@ -185,11 +227,11 @@ router.get("/connections", async (req, res) => {
 
 // ─── GET /capabilities/health ──────────────────────────────────────────────────
 router.get("/health", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { providerId, status: healthStatus } = req.query as Record<string, any>;
-    let where = sql`WHERE 1=1`;
+    let where = sql`WHERE user_id = ${userId}`;
     if (providerId)    where = sql`${where} AND provider_id = ${providerId}`;
     if (healthStatus)  where = sql`${where} AND health_status = ${healthStatus}`;
     const result = await db.execute(sql`
@@ -207,11 +249,11 @@ router.get("/health", async (req, res) => {
 
 // ─── GET /capabilities/diagnostics ────────────────────────────────────────────
 router.get("/diagnostics", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { severity, providerId } = req.query as Record<string, any>;
-    let where = sql`WHERE is_resolved = false`;
+    let where = sql`WHERE user_id = ${userId} AND is_resolved = false`;
     if (severity)   where = sql`${where} AND severity = ${severity}`;
     if (providerId) where = sql`${where} AND provider_id = ${providerId}`;
     const result = await db.execute(sql`
@@ -227,7 +269,7 @@ router.get("/diagnostics", async (req, res) => {
 // ─── GET /capabilities/recommendations ────────────────────────────────────────
 // FOUNDER_ADMIN / SUPER_ADMIN only — infrastructure and capability recommendations
 router.get("/recommendations", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const role = await getUserRole(userId);
@@ -251,7 +293,7 @@ router.get("/recommendations", async (req, res) => {
 
 // ─── GET /capabilities/registry ───────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { refresh } = req.query as Record<string, any>;
@@ -270,11 +312,11 @@ router.get("/registry", async (req, res) => {
 
 // ─── GET /capabilities/snapshots ──────────────────────────────────────────────
 router.get("/snapshots", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const result = await db.execute(sql`
-      SELECT * FROM provider_snapshots ORDER BY created_at DESC LIMIT 30
+      SELECT * FROM provider_snapshots WHERE user_id = ${userId} ORDER BY created_at DESC LIMIT 30
     `);
     res.json({ snapshots: (result as any).rows ?? [] });
   } catch (err: any) {
@@ -284,7 +326,7 @@ router.get("/snapshots", async (req, res) => {
 
 // ─── GET /capabilities/search ─────────────────────────────────────────────────
 router.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { q = "" } = req.query as Record<string, any>;
@@ -311,7 +353,7 @@ router.get("/search", async (req, res) => {
 
 // ─── GET /capabilities/audits ─────────────────────────────────────────────────
 router.get("/audits", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const role = await getUserRole(userId);
@@ -334,11 +376,16 @@ router.get("/audits", async (req, res) => {
 
 // ─── POST /capabilities/sync ──────────────────────────────────────────────────
 router.post("/sync", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { providerId, syncType = "health_check", connectionId } = req.body as Record<string, any>;
     if (!providerId) { res.status(400).json({ error: "providerId is required" }); return; }
+
+    if (connectionId != null && !(await ownsConnection(userId, String(connectionId)))) {
+      res.status(404).json({ error: "Connection not found" });
+      return;
+    }
 
     const rows = (await db.insert(providerSyncJobs).values({
       syncJobId:    `sync-${randomUUID()}`,
@@ -357,7 +404,7 @@ router.post("/sync", async (req, res) => {
 
 // ─── GET /capabilities/lifecycle ──────────────────────────────────────────────
 router.get("/lifecycle", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { providerId, connectionId } = req.query as Record<string, any>;
@@ -376,7 +423,7 @@ router.get("/lifecycle", async (req, res) => {
 
 // ─── GET /capabilities/webhooks ───────────────────────────────────────────────
 router.get("/webhooks", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { status, providerId } = req.query as Record<string, any>;
@@ -395,7 +442,7 @@ router.get("/webhooks", async (req, res) => {
 
 // ─── GET /capabilities/events ─────────────────────────────────────────────────
 router.get("/events", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { eventType, severity, providerId } = req.query as Record<string, any>;
@@ -415,7 +462,7 @@ router.get("/events", async (req, res) => {
 
 // ─── POST /capabilities/policies ──────────────────────────────────────────────
 router.post("/policies", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const role = await getUserRole(userId);

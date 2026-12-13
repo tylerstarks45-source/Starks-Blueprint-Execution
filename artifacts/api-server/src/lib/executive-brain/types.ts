@@ -12,6 +12,8 @@ export interface ExecutiveBrainRequest {
   systemInstanceId?: number;
   businessType?: string | null;
   revenueGoal?: string | null;
+  planningMode?: "ai" | "deterministic";
+  includeCognitiveCycle?: boolean;
 }
 
 export interface PlannedTask {

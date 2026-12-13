@@ -6,7 +6,7 @@ import { db } from "@workspace/db";
 import {
   componentDiagnostics, componentRegistry, componentUsage,
 } from "@workspace/db/schema";
-import { eq, desc, gt, and } from "drizzle-orm";
+import { eq, desc, gt, and, sql } from "drizzle-orm";
 
 export async function recordDiagnostic(input: {
   componentKey?: string;
@@ -34,9 +34,12 @@ export async function recordUsage(componentKey: string, appId?: string, context?
     lastUsedAt: new Date(),
   });
   // Update registry usage counter
-  await db.execute(
-    `UPDATE component_registry SET usage_count = usage_count + 1, last_used_at = NOW() WHERE component_key = '${componentKey}'`
-  );
+  await db.execute(sql`
+    UPDATE component_registry
+       SET usage_count = usage_count + 1,
+           last_used_at = NOW()
+     WHERE component_key = ${componentKey}
+  `);
 }
 
 export async function listDiagnostics(componentKey?: string, limit = 50): Promise<any[]> {

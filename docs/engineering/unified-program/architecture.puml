@@ -1,0 +1,46 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+LAYOUT_TOP_DOWN()
+title STARKS / ASH — Unified backend integration plan
+Person(owner, "Business owner", "Objectives, authority, approvals and business context")
+System_Ext(clients, "Web / PWA / Expo / Tauri / Unreal", "Existing clients and protocol consumers; device acceptance remains open")
+System_Ext(models, "OpenRouter", "Central model gateway")
+System_Ext(providers, "Business providers", "Research, publishing, payments, advertising and fulfillment; per-action acceptance")
+System_Boundary(platform, "STARKS Global Group") {
+  Container(api, "Authenticated API and events", "Express / SSE / WebSocket", "Existing routes and compatibility contracts")
+  Container_Boundary(intelligence, "One ASH coordination path — Phase 2 integration") {
+    Component(agent, "ASH agent and Executive Brain", "TypeScript", "Existing tool loop plus executive planning context; unified orchestration work")
+    Component(brains, "Brain Registry and specialists", "TypeScript", "Existing analysis/consultation; durable delegation in Phase 10")
+    Component(memory, "Research, memory and lessons", "TypeScript", "Existing sources and outcomes; shared retrieval and knowledge compilation in Phases 3 and 11")
+  }
+  Container_Boundary(execution, "Durable authorized execution") {
+    Component(policy, "ASH Control and approvals", "TypeScript", "Current authority, owner/business scope, budget and revocation")
+    Component(tools, "Capabilities and execution gateway", "TypeScript", "Existing launch/custom adapters; typed/versioned contracts in Phases 4 and 5")
+    Component(missions, "Mission journal and workers", "PostgreSQL leases", "Existing intent, receipts, replay and uncertain-effect reconciliation")
+    Component(factories, "Business lifecycle services", "TypeScript", "Existing Builder, Venture and Empire extended in Phases 6 through 10")
+    Component(sandbox, "Generated-code isolation", "Planned Phase 7", "Build/test limits, restricted network, artifact verification and rollback")
+  }
+  ContainerDb(db, "Owned records and evidence", "PostgreSQL / Drizzle", "Business, assets, streams, missions, credentials, conversations and finance; additive migrations")
+  Container(finance, "Financial measurement", "TypeScript", "Provider ledger and outcomes; business customer lifecycle Phase 8 and separate simulated economy Phase 12")
+}
+Rel(owner, clients, "Uses")
+Rel(clients, api, "Authenticated requests and events", "HTTPS / WSS")
+Rel(api, agent, "Resolves scoped intent")
+Rel(agent, brains, "Delegates and consumes evidence")
+Rel(agent, memory, "Retrieves and records provenance")
+Rel(agent, models, "Metered reasoning", "HTTPS")
+Rel(agent, policy, "Requests authorized action")
+Rel(policy, tools, "Allows or queues approval")
+Rel(tools, missions, "Journals durable side effects")
+Rel(missions, factories, "Runs scoped workflow steps")
+Rel(factories, sandbox, "Builds and verifies generated artifacts")
+Rel(tools, providers, "Executes supported adapter", "Protected HTTPS")
+Rel(missions, db, "Persists exact inputs and receipts")
+Rel(factories, db, "Creates owned assets and business records")
+Rel(memory, db, "Retrieves private knowledge")
+Rel(finance, providers, "Reconciles events")
+Rel(finance, db, "Stores attributed financial evidence")
+Rel(finance, memory, "Feeds measured outcomes")
+SHOW_LEGEND()
+@enduml

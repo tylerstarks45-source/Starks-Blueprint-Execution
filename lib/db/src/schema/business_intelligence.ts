@@ -25,7 +25,7 @@ export type BusinessConflictStatus = (typeof BUSINESS_CONFLICT_STATUSES)[number]
 export const BUSINESS_REVIEW_STATUSES = ["open", "dismissed", "resolved"] as const;
 export type BusinessReviewStatus = (typeof BUSINESS_REVIEW_STATUSES)[number];
 
-export const BUSINESS_EVENT_STATUSES = ["pending", "processed", "failed"] as const;
+export const BUSINESS_EVENT_STATUSES = ["pending", "processing", "processed", "failed"] as const;
 export type BusinessEventStatus = (typeof BUSINESS_EVENT_STATUSES)[number];
 
 export const businessDnaClaimsTable = pgTable(
@@ -146,6 +146,9 @@ export const businessTimelineEventsTable = pgTable(
     description: text("description").notNull(),
     trigger: text("trigger").notNull(),
     relatedObjects: jsonb("related_objects").notNull().default({}),
+    // Links a timeline row back to the outbox event that produced it so
+    // retrying event delivery cannot duplicate the user-visible timeline entry.
+    domainEventId: integer("domain_event_id"),
     ...ownershipColumns(),
     occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -154,6 +157,7 @@ export const businessTimelineEventsTable = pgTable(
     index("business_timeline_events_business_occurred_idx").on(t.businessId, t.occurredAt),
     index("business_timeline_events_project_id_idx").on(t.projectId),
     index("business_timeline_events_owner_user_id_idx").on(t.ownerUserId),
+    uniqueIndex("business_timeline_events_domain_event_idx").on(t.domainEventId),
   ],
 );
 
@@ -171,6 +175,8 @@ export const businessDomainEventsTable = pgTable(
     payload: jsonb("payload").notNull().default({}),
     dedupeKey: text("dedupe_key").notNull(),
     status: text("status").notNull().default("pending"),
+    processingAttempts: integer("processing_attempts").notNull().default(0),
+    nextRetryAt: timestamp("next_retry_at", { withTimezone: true }),
     processedAt: timestamp("processed_at", { withTimezone: true }),
     errorMessage: text("error_message"),
     ...ownershipColumns(),
@@ -179,6 +185,7 @@ export const businessDomainEventsTable = pgTable(
   (t) => [
     uniqueIndex("business_domain_events_dedupe_key_idx").on(t.dedupeKey),
     index("business_domain_events_business_status_idx").on(t.businessId, t.status),
+    index("business_domain_events_retry_idx").on(t.status, t.nextRetryAt),
     index("business_domain_events_owner_user_id_idx").on(t.ownerUserId),
   ],
 );

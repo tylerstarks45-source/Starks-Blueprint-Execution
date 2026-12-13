@@ -34,7 +34,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Apply migrations to an empty database
-        run: pnpm --filter @workspace/scripts run db:migrate
+        run: |
+          pnpm --filter @workspace/scripts run db:migrate
+          pnpm --filter @workspace/scripts run db:migrate:check
       - name: Seed (run twice to prove idempotency)
         run: pnpm --filter @workspace/scripts run seed && pnpm --filter @workspace/scripts run seed
       - name: Backup/restore drill
@@ -63,7 +65,34 @@ jobs:
       - run: pnpm run typecheck
       - name: API tests
         run: pnpm --filter @workspace/api-server exec vitest run
-      - name: Web build
-        run: pnpm --filter @workspace/web run build
+      - name: Build and smoke-test the release on Replit's Node version
         env:
           NODE_ENV: production
+          PORT: "8080"
+          PUBLIC_ROLLOUT_OPEN: "false"
+          OPENROUTER_API_KEY: release-ci-placeholder
+        run: |
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+          export CREDENTIAL_ENCRYPTION_KEY="$(openssl rand -hex 32)"
+          pnpm --filter @workspace/api-server run build
+          pnpm --filter @workspace/web run build
+          node --enable-source-maps artifacts/api-server/dist/index.mjs >"$RUNNER_TEMP/release-api.log" 2>&1 &
+          api_pid=$!
+          node --input-type=module -e '
+            import { preview } from "./artifacts/web/node_modules/vite/dist/node/index.js";
+            await preview({
+              root: "artifacts/web",
+              preview: { host: "127.0.0.1", port: 4173, strictPort: true, proxy: { "/api": "http://127.0.0.1:8080" } },
+            });
+          ' >"$RUNNER_TEMP/release-web.log" 2>&1 &
+          web_pid=$!
+          cleanup() {
+            kill "$api_pid" "$web_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          if ! curl -fs --retry 30 --retry-connrefused --retry-delay 1 --max-time 4 \
+            http://127.0.0.1:4173/api/readyz >/dev/null ||
+            ! pnpm --filter @workspace/scripts run release:smoke http://127.0.0.1:4173 "$(git rev-parse HEAD)"; then
+            tail -75 "$RUNNER_TEMP/release-api.log" "$RUNNER_TEMP/release-web.log"
+            exit 1
+          fi

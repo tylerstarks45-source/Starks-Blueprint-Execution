@@ -1,0 +1,72 @@
+{
+  "phase": 5,
+  "task_id": "EXTEND",
+  "validated_revision": "3f5bebf00ade5a0cbe1bd8e5c29006781628eec0",
+  "result": "PASS - governed extension integration backend only",
+  "acceptance_evidence": {
+    "documentation_grounded_generation": "Official public HTTPS documentation is fetched through the bounded network guard; the model may only propose the constrained declarative integration schema; generated base URLs must parse as HTTPS and be grounded in the fetched documentation; source evidence records the documentation URL, digest, objective and generator model.",
+    "test_install_and_owner_approval": "Generated and edited integrations remain draft. A read-only sandbox GET must succeed before owner approval, and unapproved packages fail before provider transport.",
+    "original_mission_use_and_reuse": "The isolated Orbit Metrics service regression acquires an unfamiliar declarative integration, validates it, approves it, uses it in the original mission, reuses it for a second action, and verifies the exact isolated-service request state.",
+    "business_scoped_registration": "Integration keys can differ by account and business scope. Business-owned packages execute only for their owning business; account packages are shadowed by same-key business packages so capability readiness matches execution scope.",
+    "versioning_rollback_and_revocation": "Every installation/edit records an immutable canonical SHA-256 package version. Rollback installs a prior immutable definition as a new draft requiring fresh test/approval, tampered immutable versions cannot be restored, and revoked packages cannot be tested, approved or executed.",
+    "network_and_package_integrity": "Private/plain-HTTP documentation and integration hosts are rejected before transport. Ungrounded or malformed generated hosts are rejected. Installed packages whose current definition no longer matches the recorded digest cannot execute or produce an approval fingerprint.",
+    "scoped_credentials_and_approval_replay": "Execution and approval fingerprints bind integration revision, business/workspace scope and effective credential state. Client-workspace integrations use workspace-scoped credentials, missing scoped credentials cannot create impossible approvals, and approved mission actions replay with original mission arguments plus business-qualified execution arguments."
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2",
+      "result": "PASS - 83 files passed, 2 skipped; 498 tests passed, 5 skipped"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=2 src/__tests__/phase5-extension-system.test.ts src/__tests__/custom-integrations.test.ts src/__tests__/mission-service-actions.test.ts",
+      "result": "PASS - 18/18 focused extension lifecycle tests"
+    },
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS - including prerender, sitemap and robots generation"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-spec run codegen",
+      "result": "PASS - React client and zod generated; library typecheck passed"
+    },
+    {
+      "command": "corepack pnpm audit --prod",
+      "result": "PASS - no known vulnerabilities"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate",
+      "result": "PASS - migrations applied"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - 23 migration records verified"
+    },
+    {
+      "command": "cd lib/db && corepack pnpm exec drizzle-kit generate --config ./drizzle.config.ts",
+      "result": "PASS - no schema changes, nothing to migrate"
+    },
+    {
+      "command": "python docs/engineering/unified-program/verify.py",
+      "result": "PASS - 1,144 clauses, 500 lifecycle cells, 57 builds, 82 inherited items, 16 gates, 14 PR ancestors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on validated revision",
+      "result": "PASS - 2/2 checks green; latest Devin Review reported no new findings"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "The required acquisition lifecycle uses a stateful isolated test-service double and deterministic mocked documentation/model/provider behavior; this is not live-provider verification.",
+    "The extension system supports constrained declarative HTTPS API adapters only; it does not execute arbitrary generated code or unbounded package installs.",
+    "Production/Replit release, real provider accounts, live credentials and provider-specific production acceptance remain later owner-authorized dependencies."
+  ],
+  "external_blockers": []
+}

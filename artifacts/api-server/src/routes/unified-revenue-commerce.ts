@@ -15,28 +15,42 @@ import {
   contracts,
   invoiceProfiles,
 } from "@workspace/db/schema";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
-import { requireAuth } from "../lib/auth.js";
+import { requireAuthActive } from "../lib/auth.js";
+import { userOwnsBusiness } from "../lib/tenant-access.js";
 import { buildURCMPSummary, upsertCommerceRegistry } from "../lib/unified-revenue-commerce/urcmp-orchestrator.js";
 
 const router = Router();
 
+async function validatedBusinessId(userId: number, value: unknown): Promise<number | undefined | null> {
+  if (value == null) return undefined;
+  const businessId = Number(value);
+  if (!Number.isInteger(businessId) || businessId <= 0) return null;
+  return (await userOwnsBusiness(userId, businessId)) ? businessId : null;
+}
+
 // ─── POST /commerce/catalogs ──────────────────────────────────────────────────
 router.post("/catalogs", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
       title, description, catalogType = "general",
       defaultCurrency = "USD", supportedCurrencies = [], businessId, isDefault = false,
     } = req.body as Record<string, any>;
-    if (!title) res.status(400).json({ error: "title is required" }); return;
+    if (!title) { res.status(400).json({ error: "title is required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(commerceCatalogs).values({
       catalogId: `cat-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       title, description, catalogType, defaultCurrency, isDefault,
       supportedCurrencies: JSON.stringify(supportedCurrencies),
     }).returning()) as any[];
@@ -48,23 +62,42 @@ router.post("/catalogs", async (req, res) => {
 
 // ─── POST /commerce/products ──────────────────────────────────────────────────
 router.post("/products", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
       title, description, productType, catalogId, businessId,
       sku, basePrice, currency = "USD", isDigital = false,
-      inventoryPolicy = "unlimited", inventoryQty,
+      inventoryPolicy = "unlimited", inventoryQty, status = "draft",
     } = req.body as Record<string, any>;
-    if (!title || !productType) res.status(400).json({ error: "title and productType are required" }); return;
+    if (!title || !productType) { res.status(400).json({ error: "title and productType are required" }); return; }
+    if (!["draft", "active", "paused", "archived", "out_of_stock"].includes(String(status))) {
+      res.status(400).json({ error: "status must be draft, active, paused, archived or out_of_stock" });
+      return;
+    }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
+    if (catalogId) {
+      const catalogConditions = [eq(commerceCatalogs.userId, userId), eq(commerceCatalogs.catalogId, String(catalogId))];
+      if (ownedBusinessId !== undefined) catalogConditions.push(eq(commerceCatalogs.businessId, ownedBusinessId));
+      const catalog = await db.select({ id: commerceCatalogs.id }).from(commerceCatalogs).where(and(...catalogConditions)).limit(1);
+      if (!catalog.length) {
+        res.status(404).json({ error: "Catalog not found" });
+        return;
+      }
+    }
 
     const rows = (await db.insert(commerceProducts).values({
       productId: `prod-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       catalogId, title, description, productType, sku,
       basePrice: basePrice != null ? Number(basePrice) : undefined,
-      currency, isDigital, inventoryPolicy,
+      currency, isDigital, inventoryPolicy, status,
       inventoryQty: inventoryQty != null ? Number(inventoryQty) : undefined,
     }).returning()) as any[];
     res.json({ success: true, product: rows[0] });
@@ -75,7 +108,7 @@ router.post("/products", async (req, res) => {
 
 // ─── POST /commerce/services ──────────────────────────────────────────────────
 router.post("/services", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -83,12 +116,18 @@ router.post("/services", async (req, res) => {
       deliveryMode = "remote", basePrice, pricingModel = "fixed", currency = "USD",
       durationHours, capacityLimit, requiresBooking = false,
     } = req.body as Record<string, any>;
-    if (!title || !serviceType) res.status(400).json({ error: "title and serviceType are required" }); return;
+    if (!title || !serviceType) { res.status(400).json({ error: "title and serviceType are required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(commerceServices).values({
       serviceId: `svc-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       catalogId, title, description, serviceType, deliveryMode, pricingModel,
       basePrice: basePrice != null ? Number(basePrice) : undefined,
       currency,
@@ -104,7 +143,7 @@ router.post("/services", async (req, res) => {
 
 // ─── POST /commerce/offers ────────────────────────────────────────────────────
 router.post("/offers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -112,12 +151,18 @@ router.post("/offers", async (req, res) => {
       price, compareAtPrice, currency = "USD", pricingModelId,
       productIds = [], serviceIds = [], validFrom, validUntil, maxRedemptions,
     } = req.body as Record<string, any>;
-    if (!title || !offerType) res.status(400).json({ error: "title and offerType are required" }); return;
+    if (!title || !offerType) { res.status(400).json({ error: "title and offerType are required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(commerceOffers).values({
       offerId: `offer-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       catalogId, title, headline, description, offerType,
       price: price != null ? Number(price) : undefined,
       compareAtPrice: compareAtPrice != null ? Number(compareAtPrice) : undefined,
@@ -136,7 +181,7 @@ router.post("/offers", async (req, res) => {
 
 // ─── POST /commerce/bundles ────────────────────────────────────────────────────
 router.post("/bundles", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -144,12 +189,18 @@ router.post("/bundles", async (req, res) => {
       bundlePrice, currency = "USD", discountType = "none", discountValue,
       offerIds = [], productIds = [], serviceIds = [], isLimitedTime = false, expiresAt,
     } = req.body as Record<string, any>;
-    if (!title) res.status(400).json({ error: "title is required" }); return;
+    if (!title) { res.status(400).json({ error: "title is required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(commerceBundles).values({
       bundleId: `bundle-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       catalogId, title, description, bundleType,
       bundlePrice: bundlePrice != null ? Number(bundlePrice) : undefined,
       currency, discountType,
@@ -168,7 +219,7 @@ router.post("/bundles", async (req, res) => {
 
 // ─── POST /commerce/pricing ────────────────────────────────────────────────────
 router.post("/pricing", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -176,12 +227,18 @@ router.post("/pricing", async (req, res) => {
       currency = "USD", baseAmount, billingInterval, trialDays, setupFee,
       tiers = [], usageMetric, regionOverrides = {},
     } = req.body as Record<string, any>;
-    if (!title || !modelType) res.status(400).json({ error: "title and modelType are required" }); return;
+    if (!title || !modelType) { res.status(400).json({ error: "title and modelType are required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(pricingModels).values({
       modelId: `price-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       catalogId, title, modelType, currency,
       baseAmount: baseAmount != null ? Number(baseAmount) : undefined,
       billingInterval,
@@ -199,23 +256,29 @@ router.post("/pricing", async (req, res) => {
 
 // ─── POST /commerce/subscriptions ─────────────────────────────────────────────
 router.post("/subscriptions", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
       customerId, offerId, pricingModelId, businessId, planTitle,
       amount, currency = "USD", billingInterval = "monthly", trialDays,
     } = req.body as Record<string, any>;
-    if (!billingInterval) res.status(400).json({ error: "billingInterval is required" }); return;
+    if (!billingInterval) { res.status(400).json({ error: "billingInterval is required" }); return; }
 
     const trialEndsAt = trialDays
       ? new Date(Date.now() + Number(trialDays) * 86400_000)
       : undefined;
 
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
+
     const rows = (await db.insert(subscriptionContracts).values({
       contractId: `sub-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       customerId, offerId, pricingModelId, planTitle,
       amount: amount != null ? Number(amount) : undefined,
       currency, billingInterval,
@@ -230,19 +293,25 @@ router.post("/subscriptions", async (req, res) => {
 
 // ─── POST /commerce/contracts ──────────────────────────────────────────────────
 router.post("/contracts", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
       title, contractType, customerId, businessId, totalValue, currency = "USD",
       termStartDate, termEndDate, renewalTerms, clauses = [], relatedQuoteId,
     } = req.body as Record<string, any>;
-    if (!title || !contractType) res.status(400).json({ error: "title and contractType are required" }); return;
+    if (!title || !contractType) { res.status(400).json({ error: "title and contractType are required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(contracts).values({
       contractDocId: `contract-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       customerId, title, contractType,
       totalValue: totalValue != null ? Number(totalValue) : undefined,
       currency,
@@ -259,19 +328,25 @@ router.post("/contracts", async (req, res) => {
 
 // ─── POST /commerce/quotes ─────────────────────────────────────────────────────
 router.post("/quotes", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
       title, description, customerId, businessId,
       lineItems = [], subtotal, total, currency = "USD", validUntil, terms, notes,
     } = req.body as Record<string, any>;
-    if (!title) res.status(400).json({ error: "title is required" }); return;
+    if (!title) { res.status(400).json({ error: "title is required" }); return; }
+
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
 
     const rows = (await db.insert(quotes).values({
       quoteId: `quote-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       customerId, title, description,
       lineItems: JSON.stringify(lineItems),
       subtotal: subtotal != null ? Number(subtotal) : undefined,
@@ -287,7 +362,7 @@ router.post("/quotes", async (req, res) => {
 
 // ─── POST /commerce/invoices ───────────────────────────────────────────────────
 router.post("/invoices", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const {
@@ -295,10 +370,16 @@ router.post("/invoices", async (req, res) => {
       lineItems = [], subtotal, total, currency = "USD", dueDate, notes,
     } = req.body as Record<string, any>;
 
+    const ownedBusinessId = await validatedBusinessId(userId, businessId);
+    if (ownedBusinessId === null) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
+
     const rows = (await db.insert(invoiceProfiles).values({
       invoiceId: `inv-${randomUUID()}`,
       userId,
-      businessId: businessId ? Number(businessId) : undefined,
+      businessId: ownedBusinessId,
       customerId, title, contractDocId, subscriptionContractId,
       lineItems: JSON.stringify(lineItems),
       subtotal: subtotal != null ? Number(subtotal) : undefined,
@@ -314,7 +395,7 @@ router.post("/invoices", async (req, res) => {
 
 // ─── GET /commerce/catalogs ────────────────────────────────────────────────────
 router.get("/catalogs", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -330,7 +411,7 @@ router.get("/catalogs", async (req, res) => {
 
 // ─── GET /commerce/products ────────────────────────────────────────────────────
 router.get("/products", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { catalogId, status, productType } = req.query as Record<string, any>;
@@ -347,7 +428,7 @@ router.get("/products", async (req, res) => {
 
 // ─── GET /commerce/offers ──────────────────────────────────────────────────────
 router.get("/offers", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { catalogId, status, offerType } = req.query as Record<string, any>;
@@ -364,7 +445,7 @@ router.get("/offers", async (req, res) => {
 
 // ─── GET /commerce/revenue ─────────────────────────────────────────────────────
 router.get("/revenue", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -389,7 +470,7 @@ router.get("/revenue", async (req, res) => {
 
 // ─── GET /commerce/forecast ────────────────────────────────────────────────────
 router.get("/forecast", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -405,7 +486,7 @@ router.get("/forecast", async (req, res) => {
 
 // ─── GET /commerce/diagnostics ─────────────────────────────────────────────────
 router.get("/diagnostics", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId, severity } = req.query as Record<string, any>;
@@ -421,7 +502,7 @@ router.get("/diagnostics", async (req, res) => {
 
 // ─── GET /commerce/search ──────────────────────────────────────────────────────
 router.get("/search", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { q = "" } = req.query as Record<string, any>;
@@ -444,7 +525,7 @@ router.get("/search", async (req, res) => {
 
 // ─── GET /commerce/snapshots ───────────────────────────────────────────────────
 router.get("/snapshots", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId } = req.query as Record<string, any>;
@@ -460,7 +541,7 @@ router.get("/snapshots", async (req, res) => {
 
 // ─── GET /commerce/registry ────────────────────────────────────────────────────
 router.get("/registry", async (req, res) => {
-  const userId = requireAuth(req, res);
+  const userId = await requireAuthActive(req, res);
   if (!userId) return;
   try {
     const { businessId, refresh } = req.query as Record<string, any>;

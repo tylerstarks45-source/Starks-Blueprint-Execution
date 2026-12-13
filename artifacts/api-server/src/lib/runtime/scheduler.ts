@@ -3,7 +3,9 @@ import { eq, and, lte, sql, gt } from "drizzle-orm";
 import { logger } from "../logger";
 import { runIfLockAcquired, SCHEDULER_LOCK_KEY } from "./single-runner";
 import { getConnector } from "../connectors/registry";
-import { decrypt } from "../crypto";
+import { connectorScope, loadConnectorCredentials } from "../connector-actions";
+import { executeConnectorContract } from "../provider-gateway/execution";
+import { decide } from "../ash-control/policy";
 import { complete } from "../openrouter";
 import { sendWeeklyDigestEmail } from "../email";
 import { sendPushNotification } from "../push";
@@ -25,8 +27,9 @@ import { distillAshBrain } from "../ash-brain";
 import { runScheduledResearch } from "../research-engine/scheduled";
 import { measureRecommendationOutcomes } from "../recommendation-outcomes";
 import { runOpportunityScan } from "../research-engine/opportunity-scan";
+import { runDueStrategyReviews, applyHeldReviews } from "../strategy-reviews";
 import { runMemoryMaintenance } from "../memory-engine";
-import { initializeBusinessDna, publishBusinessEvent } from "../business-intelligence";
+import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents } from "../business-intelligence";
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
 
@@ -91,23 +94,18 @@ function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<str
   return _computeNextRunAt(scheduleType, scheduleConfig, new Date());
 }
 
-// Load decrypted credentials for a user
-async function loadUserCredentials(userId: number): Promise<Record<string, string>> {
-  const rows = await pool.query(
-    `SELECT credential_key, encrypted_value FROM user_credentials WHERE user_id = $1`,
-    [userId],
-  );
-  const creds: Record<string, string> = {};
-  for (const row of rows.rows as { credential_key: string; encrypted_value: string | null }[]) {
-    if (row.encrypted_value) {
-      try {
-        creds[row.credential_key] = await decrypt(row.encrypted_value);
-      } catch {
-        // Skip malformed entries
-      }
-    }
-  }
-  return creds;
+class ScheduledActionHeld extends Error {}
+
+// Resolve current ownership and authority again when a scheduled action actually runs.
+async function scheduledScope(userId: number, systemInstanceId: number | null, kind: "publish" | "connect_service", ownerScheduled = false) {
+  const [owner] = await db.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId));
+  if (!owner || !owner.active) throw new ScheduledActionHeld("The scheduled action's account is unavailable or suspended.");
+  const scope = await connectorScope(userId, systemInstanceId);
+  if (!scope || !scope.businessActive) throw new ScheduledActionHeld("The scheduled action's system or business is unavailable or paused.");
+  if (ownerScheduled) return scope;
+  const control = await decide({ userId, businessId: scope.businessId, kind, interactive: false });
+  if (control.decision !== "allow") throw new ScheduledActionHeld(`Scheduled action held by ASH Control. ${control.reason}.`);
+  return scope;
 }
 
 // Execute a single scheduled task
@@ -123,13 +121,19 @@ async function executeTask(task: typeof scheduledTasksTable.$inferSelect): Promi
       return { ok: false, output: "Missing connectorId or action in actionParams" };
     }
 
-    const creds = await loadUserCredentials(task.userId);
+    const scope = await scheduledScope(task.userId, task.systemInstanceId, "connect_service");
+    const creds = await loadConnectorCredentials(scope);
     const connector = getConnector(connectorId, creds);
     if (!connector) {
       return { ok: false, output: `Unknown connector: ${connectorId}` };
     }
+    const metadata = connector.describe();
+    if (!metadata.available || !metadata.actions.includes(action) || metadata.actionMeta[action] !== "automated") {
+      return { ok: false, output: "This service action is unavailable for automated execution." };
+    }
+    if (!connector.validateCredentials()) return { ok: false, output: `${connector.displayName} is missing active credentials. Check Connections.` };
 
-    const result = await connector.execute(action, params);
+    const result = await executeConnectorContract(scope, connector, action, params);
     if (result.ok) {
       return { ok: true, output: JSON.stringify(result.data ?? { success: true }) };
     }
@@ -156,7 +160,8 @@ async function executeTask(task: typeof scheduledTasksTable.$inferSelect): Promi
     if (!channel) return { ok: false, output: "publish action requires actionParams.channel" };
     if (!content) return { ok: false, output: "publish action requires actionParams.content" };
 
-    const creds = await loadUserCredentials(task.userId);
+    const scope = await scheduledScope(task.userId, task.systemInstanceId, "publish");
+    const creds = await loadConnectorCredentials(scope);
     const result = await publish(channel, creds, { channel, contentType, title, content, imageUrl, listId, siteUrl, videoId, tags, categoryId });
 
     // Reconcile: find the pre-created scheduled record (if any) that was inserted
@@ -305,6 +310,11 @@ async function processDueTasks(): Promise<void> {
         await handleTaskFailure(row.id, row.system_instance_id, row.user_id, row.name, row.failure_count, result.output);
       }
     } catch (err: unknown) {
+      if (err instanceof ScheduledActionHeld) {
+        await db.update(scheduledTasksTable).set({ lastRunStatus: "held", lastRunError: err.message })
+          .where(eq(scheduledTasksTable.id, row.id));
+        continue;
+      }
       const errorMsg = err instanceof Error ? err.message : String(err);
       await handleTaskFailure(row.id, row.system_instance_id, row.user_id, row.name, row.failure_count, errorMsg);
     }
@@ -795,6 +805,7 @@ async function processDuePosts(): Promise<void> {
     content: string;
     media_urls: string[];
     link_url: string | null;
+    owner_scheduled: boolean;
   }>(
     `UPDATE scheduled_posts
      SET status = 'publishing', updated_at = NOW()
@@ -805,7 +816,7 @@ async function processDuePosts(): Promise<void> {
        LIMIT 25
        FOR UPDATE SKIP LOCKED
      )
-     RETURNING id, user_id, system_instance_id, platform, content, media_urls, link_url`,
+     RETURNING id, user_id, system_instance_id, platform, content, media_urls, link_url, owner_scheduled`,
     [nowDate],
   );
 
@@ -815,7 +826,8 @@ async function processDuePosts(): Promise<void> {
 
   for (const row of claimed.rows) {
     try {
-      const creds = await loadUserCredentials(row.user_id);
+      const scope = await scheduledScope(row.user_id, row.system_instance_id, "publish", row.owner_scheduled);
+      const creds = await loadConnectorCredentials(scope);
       const mediaUrls = Array.isArray(row.media_urls) ? row.media_urls : [];
       // Route the outbound link through the click-tracking redirect so
       // clicks are counted before landing on the destination page.
@@ -973,6 +985,22 @@ async function processBusinessIntelligenceReconciliation(): Promise<void> {
   }
 }
 
+const BUSINESS_EVENT_OUTBOX_INTERVAL_MS = 60 * 1000;
+
+async function processBusinessEventOutbox(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("business_event_outbox") < BUSINESS_EVENT_OUTBOX_INTERVAL_MS) return;
+  await setState("business_event_outbox", now);
+  try {
+    const result = await redriveDueBusinessEvents(100);
+    if (result.candidates > 0) {
+      logger.info(result, "Business event outbox redrive complete");
+    }
+  } catch (err) {
+    logger.warn({ err }, "Business event outbox redrive failed");
+  }
+}
+
 // ─── Hung-job watchdog tick ───────────────────────────────────────────────────
 // Runs every 5 minutes. Finds jobs that have been stuck in 'active' status
 // longer than their per-type timeout (e.g. a handler awaiting a call that
@@ -1079,6 +1107,30 @@ async function processScheduledResearch(): Promise<void> {
     logger.info(result, "Scheduled research tick complete");
   } catch (err) {
     logger.warn({ err }, "Scheduled research tick failed");
+  }
+}
+
+const STRATEGY_REVIEW_CHECK_MS = 6 * 60 * 60 * 1000;
+const HELD_REVIEW_CHECK_MS = 10 * 60 * 1000;
+
+async function processStrategyReviews(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("strategy_reviews_held") >= HELD_REVIEW_CHECK_MS) {
+    await setState("strategy_reviews_held", now);
+    try {
+      const r = await applyHeldReviews();
+      if (r.applied) logger.info(r, "Held strategy reviews applied");
+    } catch (err) {
+      logger.warn({ err }, "Applying held strategy reviews failed");
+    }
+  }
+  if (now - getState("strategy_reviews") < STRATEGY_REVIEW_CHECK_MS) return;
+  await setState("strategy_reviews", now);
+  try {
+    const r = await runDueStrategyReviews();
+    if (r.reviewed) logger.info(r, "Strategy reviews completed");
+  } catch (err) {
+    logger.warn({ err }, "Strategy reviews failed");
   }
 }
 
@@ -1204,10 +1256,12 @@ export function startScheduler(): void {
     await processDuePosts();
     await processHealthMonitoring();
     await processHungJobWatchdog();
+    await processBusinessEventOutbox();
     await processImprovementPasses();
     await processBrainDistillation();
     await processScheduledResearch();
     await processOpportunityScan();
+    await processStrategyReviews();
     await processRecommendationOutcomes();
     await processExpiringCredentialWarnings();
     await processMemoryMaintenance();
@@ -1252,4 +1306,4 @@ export function stopScheduler(): Promise<void> {
   return inFlight;
 }
 
-export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState };
+export const __schedulerStateForTests = { ensureSchedulerStateTable, loadSchedulerState, getState, setState, executeTask, processDueTasks, processDuePosts };

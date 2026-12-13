@@ -1,5 +1,7 @@
-import { runAshTurn, ASH_AGENT_PROMPT } from "../lib/ash-agent";
-import { loadStyleProfile, personaNote, recordUserMessage } from "../lib/ash-agent/persona";
+import { runAshTurn } from "../lib/ash-agent";
+import { recordUserMessage } from "../lib/ash-agent/persona";
+import { buildAshSystemPrompt } from "../lib/ash-agent/context";
+import { appendAshConversation, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
 import { ASH_TOOLS, getTool } from "../lib/ash-agent/tools";
 
 // The global dock can only run navigation; workspace actions need the Builder.
@@ -29,9 +31,9 @@ import { deleteMediaForContent } from "../lib/media-store";
 import { complete } from "../lib/openrouter";
 import { MODELS, chainFor, chainForAgentMode, resolveAgentMode } from "../lib/models";
 import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
-import { decrypt } from "../lib/crypto";
-import { getConnector, isKnownConnector, listConnectors } from "../lib/connectors/registry";
+import { isKnownConnector, listConnectors } from "../lib/connectors/registry";
 import { z } from "zod";
+import { connectorScope, runConnectorAction } from "../lib/connector-actions";
 
 const SOCIAL_PLATFORM_KEYS = [
   { key: "TIKTOK_ACCESS_TOKEN",    name: "TikTok" },
@@ -177,6 +179,15 @@ router.post("/ai-orchestrator/files", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.systemInstanceId != null) {
+    const [ownedSystem] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+      .where(and(eq(systemInstancesTable.id, parsed.data.systemInstanceId), eq(systemInstancesTable.userId, userId)));
+    if (!ownedSystem) {
+      res.status(404).json({ error: "System instance not found" });
+      return;
+    }
+  }
+
   const [row] = await db
     .insert(generatedFilesTable)
     .values({
@@ -219,7 +230,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [existing] = await db
     .select({ id: generatedFilesTable.id })
     .from(generatedFilesTable)
-    .where(eq(generatedFilesTable.id, fileId));
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)));
 
   if (!existing) {
     res.status(404).json({ error: "File not found" });
@@ -234,7 +245,7 @@ router.put("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const [updated] = await db
     .update(generatedFilesTable)
     .set(updates)
-    .where(eq(generatedFilesTable.id, fileId))
+    .where(and(eq(generatedFilesTable.id, fileId), eq(generatedFilesTable.userId, userId)))
     .returning();
 
   res.json(serialize(updated));
@@ -265,7 +276,7 @@ router.delete("/ai-orchestrator/files/:id", async (req, res): Promise<void> => {
   const caller = getTokenPayload(req);
   const admin = caller && isAdminRole(caller.role);
   if (!admin && existing.userId !== userId) {
-    res.status(403).json({ error: "Access denied" });
+    res.status(404).json({ error: "File not found" });
     return;
   }
 
@@ -289,7 +300,7 @@ router.post("/ai-orchestrator/connector-action", async (req, res): Promise<void>
   const schema = z.object({
     connectorId: z.string().min(1).max(64),
     action: z.string().min(1).max(64),
-    params: z.record(z.unknown()).optional().default({}),
+    params: z.record(z.string(), z.unknown()).optional().default({}),
     systemInstanceId: z.number().int().optional(),
   });
 
@@ -306,86 +317,23 @@ router.post("/ai-orchestrator/connector-action", async (req, res): Promise<void>
     return;
   }
 
-  // Fetch all credentials for this user, decrypt them
-  const credRows = await db
-    .select({ credentialKey: userCredentialsTable.credentialKey, encryptedValue: userCredentialsTable.encryptedValue })
-    .from(userCredentialsTable)
-    .where(eq(userCredentialsTable.userId, userId));
-
-  const creds: Record<string, string> = {};
-  for (const row of credRows) {
-    if (row.encryptedValue) {
-      try {
-        creds[row.credentialKey] = await decrypt(row.encryptedValue);
-      } catch {
-        // Skip malformed entries — connector will report missing cred gracefully
-      }
-    }
-  }
-
-  const connector = getConnector(connectorId, creds);
-  if (!connector) {
-    res.status(404).json({ error: `Connector ${connectorId} not available` });
+  const scope = await connectorScope(userId, systemInstanceId ?? null);
+  if (!scope) {
+    res.status(404).json({ error: "No uniquely owned system found for this action." });
     return;
   }
 
-  const startMs = Date.now();
-  let execResult: { ok: boolean; data?: unknown; error?: string };
-
-  try {
-    execResult = await connector.execute(action, params as Record<string, unknown>);
-  } catch (err: unknown) {
-    execResult = { ok: false, error: err instanceof Error ? err.message : String(err) };
+  const result = await runConnectorAction(scope, connectorId, action, params);
+  if (systemInstanceId != null && !result.status) {
+    const { connectorName, ok, latencyMs } = result;
+    void db.insert(systemActivityEventsTable).values({
+      systemInstanceId,
+      eventType: ok ? "action" : "warning",
+      description: `Connector action ${ok ? "executed" : "failed"}: ${connectorName} → ${action}`,
+      metadata: JSON.stringify({ connectorId, connectorName, action, ok, latencyMs }),
+    }).catch(() => { /* non-critical */ });
   }
-
-  const latencyMs = Date.now() - startMs;
-
-  // Log to activity feed only when we have a system instance to attach to
-  // (systemActivityEventsTable.systemInstanceId is NOT NULL).
-  // First verify the instance belongs to the authenticated user to prevent
-  // cross-instance event injection.
-  if (systemInstanceId != null) {
-    const [ownedInstance] = await db
-      .select({ id: systemInstancesTable.id })
-      .from(systemInstancesTable)
-      .where(
-        and(
-          eq(systemInstancesTable.id, systemInstanceId),
-          eq(systemInstancesTable.userId, userId),
-        )
-      )
-      .limit(1);
-
-    if (ownedInstance) {
-      const eventDescription = execResult.ok
-        ? `Connector action executed: ${connector.displayName} → ${action} (${latencyMs}ms)`
-        : `Connector action failed: ${connector.displayName} → ${action} — ${(execResult.error ?? "unknown error").slice(0, 200)}`;
-
-      db.insert(systemActivityEventsTable).values({
-        systemInstanceId,
-        eventType: execResult.ok ? "action" : "warning",
-        description: eventDescription,
-        metadata: JSON.stringify({
-          connectorId,
-          connectorName: connector.displayName,
-          action,
-          ok: execResult.ok,
-          latencyMs,
-          ...(execResult.ok ? { data: execResult.data } : { error: execResult.error }),
-        }),
-      }).catch(() => { /* non-critical — never crash the response */ });
-    }
-  }
-
-  res.json({
-    connectorId,
-    connectorName: connector.displayName,
-    action,
-    ok: execResult.ok,
-    data: execResult.ok ? execResult.data : undefined,
-    error: execResult.ok ? undefined : execResult.error,
-    latencyMs,
-  });
+  res.json(result);
 });
 
 // ─── GET /api/ash/connectors — list connected connectors for the current user ──
@@ -510,7 +458,7 @@ router.post("/ai-orchestrator/platform-action", async (req, res): Promise<void> 
 
   const schema = z.object({
     tool:   z.enum(["update_system_status", "trigger_system_rebuild", "create_business_note", "schedule_social_post", "send_email_blast"]),
-    params: z.record(z.unknown()),
+    params: z.record(z.string(), z.unknown()),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -710,6 +658,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     mode: z.string().optional(),
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     surface: z.enum(["dock"]).optional(),
+    sessionId: z.number().int().positive().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -718,26 +667,36 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
   }
 
   try {
-    const { message, history, mode, page, surface } = parsed.data;
-    const style = await loadStyleProfile(userId).catch(() => null);
+    const { message, history, mode, page, surface, sessionId } = parsed.data;
+    const storedConversation = sessionId == null ? null : await loadAshConversation(userId, sessionId);
+    if (sessionId != null && !storedConversation) {
+      res.status(404).json({ error: "Conversation session not found" });
+      return;
+    }
+    const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
+    if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
     const result = await runAshTurn({
       userId,
       message,
-      history,
+      history: effectiveHistory,
       mode,
-      systemPrompt: ASH_AGENT_PROMPT + personaNote(style) + (page ? `\n\nThe user is currently on the ${page} page of the platform.` : "") + (surface === "dock" ? DOCK_NOTE : ""),
+      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" }),
       ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
     });
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
+    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
     res.json({
       content: result.content,
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
       steps: result.steps,
       model: result.model,
+      ...(result.brain ? { brain: result.brain } : {}),
+      ...(conversation ? { conversation } : {}),
     });
   } catch (err) {
+    if (parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
     if (err instanceof DailyAiLimitError) {
       res.status(429).json({ error: err.message, code: "daily_ai_limit" });
       return;
@@ -748,6 +707,101 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     }
     req.log.error({ err: err instanceof Error ? err.message : String(err) }, "ASH agent failed");
     res.status(502).json({ error: "ASH is unavailable right now" });
+  }
+});
+
+
+// ─── POST /api/ash/agent/stream — SSE-compatible ASH agent turn ─────────────
+// Existing JSON clients remain unchanged. Streaming clients receive brain/tool
+// status first, then the final answer as ordered chunks; closing the connection
+// aborts the underlying model/tool turn so cancelled work is not persisted.
+router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+
+  const schema = z.object({
+    message: z.string().min(1).max(8000),
+    history: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8000) })).max(20).optional().default([]),
+    mode: z.string().optional(),
+    page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
+    surface: z.enum(["dock"]).optional(),
+    sessionId: z.number().int().positive().optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+  const send = (event: object) => {
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify(event)}
+
+`);
+  };
+  const controller = new AbortController();
+  req.on("close", () => controller.abort());
+  res.on("close", () => controller.abort());
+  send({ type: "status", status: "started" });
+
+  try {
+    const { message, history, mode, page, surface, sessionId } = parsed.data;
+    const storedConversation = sessionId == null ? null : await loadAshConversation(userId, sessionId);
+    if (sessionId != null && !storedConversation) {
+      send({ type: "error", status: 404, message: "Conversation session not found" });
+      res.end();
+      return;
+    }
+    const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
+    if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
+    if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length });
+    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" });
+    controller.signal.throwIfAborted();
+    const result = await runAshTurn({
+      userId,
+      message,
+      history: effectiveHistory,
+      mode,
+      signal: controller.signal,
+      onBrain: (brain) => send({ type: "brain", brain }),
+      systemPrompt,
+      ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
+    });
+    if (controller.signal.aborted) return;
+    recordUserMessage(userId, message).catch((err) =>
+      req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
+    );
+    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
+    send({ type: "steps", steps: result.steps });
+    const chunkSize = 120;
+    for (let i = 0; i < result.content.length; i += chunkSize) {
+      if (controller.signal.aborted) return;
+      send({ type: "delta", content: result.content.slice(i, i + chunkSize) });
+    }
+    send({
+      type: "done",
+      content: result.content,
+      structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
+      steps: result.steps,
+      model: result.model,
+      ...(result.brain ? { brain: result.brain } : {}),
+      ...(conversation ? { conversation } : {}),
+    });
+    res.end();
+  } catch (err) {
+    if (controller.signal.aborted) return;
+    if (parsed.success && parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
+    if (err instanceof DailyAiLimitError) send({ type: "error", status: 429, message: err.message, code: "daily_ai_limit" });
+    else if (err instanceof OutOfCreditsError) send({ type: "error", status: 402, message: "Out of credits" });
+    else {
+      req.log.error({ err: err instanceof Error ? err.message : String(err) }, "ASH streaming agent failed");
+      send({ type: "error", status: 502, message: "ASH is unavailable right now" });
+    }
+    res.end();
   }
 });
 

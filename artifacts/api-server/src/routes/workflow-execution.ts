@@ -15,6 +15,7 @@ import {
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { requireAuthActive } from "../lib/auth";
+import { tenantRecordVisible, userOwnsBusiness } from "../lib/tenant-access";
 import { buildExecutionWorkflow } from "../lib/workflow-execution/workflow-orchestrator";
 
 const router = Router();
@@ -22,13 +23,18 @@ const p = (v: string | string[] | undefined): string =>
   Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
 
 // POST /api/workflow-execution/build-workflow/:businessId
-router.post("/api/workflow-execution/build-workflow/:businessId", async (req, res) => {
+router.post("/workflow-execution/build-workflow/:businessId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -45,13 +51,18 @@ router.post("/api/workflow-execution/build-workflow/:businessId", async (req, re
 });
 
 // GET /api/workflow-execution/businesses/:businessId/workflows
-router.get("/api/workflow-execution/businesses/:businessId/workflows", async (req, res) => {
+router.get("/workflow-execution/businesses/:businessId/workflows", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -69,7 +80,7 @@ router.get("/api/workflow-execution/businesses/:businessId/workflows", async (re
 });
 
 // GET /api/workflow-execution/workflows/:workflowId
-router.get("/api/workflow-execution/workflows/:workflowId", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
@@ -79,7 +90,7 @@ router.get("/api/workflow-execution/workflows/:workflowId", async (req, res) => 
       .from(executionWorkflows)
       .where(eq(executionWorkflows.id, p(req.params["workflowId"])))
       .limit(1);
-    if (!rows[0]) {
+    if (!rows[0] || !(await tenantRecordVisible(rows[0], userId))) {
       res.status(404).json({ error: "Workflow not found" });
       return;
     }
@@ -90,11 +101,17 @@ router.get("/api/workflow-execution/workflows/:workflowId", async (req, res) => 
 });
 
 // GET /api/workflow-execution/workflows/:workflowId/nodes
-router.get("/api/workflow-execution/workflows/:workflowId/nodes", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId/nodes", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [workflow] = await db.select().from(executionWorkflows)
+      .where(eq(executionWorkflows.id, p(req.params["workflowId"]))).limit(1);
+    if (!workflow || !(await tenantRecordVisible(workflow, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(workflowNodes)
@@ -107,11 +124,17 @@ router.get("/api/workflow-execution/workflows/:workflowId/nodes", async (req, re
 });
 
 // GET /api/workflow-execution/workflows/:workflowId/edges
-router.get("/api/workflow-execution/workflows/:workflowId/edges", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId/edges", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [workflow] = await db.select().from(executionWorkflows)
+      .where(eq(executionWorkflows.id, p(req.params["workflowId"]))).limit(1);
+    if (!workflow || !(await tenantRecordVisible(workflow, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(workflowEdges)
@@ -123,11 +146,17 @@ router.get("/api/workflow-execution/workflows/:workflowId/edges", async (req, re
 });
 
 // GET /api/workflow-execution/workflows/:workflowId/checkpoints
-router.get("/api/workflow-execution/workflows/:workflowId/checkpoints", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId/checkpoints", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [workflow] = await db.select().from(executionWorkflows)
+      .where(eq(executionWorkflows.id, p(req.params["workflowId"]))).limit(1);
+    if (!workflow || !(await tenantRecordVisible(workflow, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(workflowCheckpoints)
@@ -139,11 +168,17 @@ router.get("/api/workflow-execution/workflows/:workflowId/checkpoints", async (r
 });
 
 // GET /api/workflow-execution/workflows/:workflowId/branches
-router.get("/api/workflow-execution/workflows/:workflowId/branches", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId/branches", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [workflow] = await db.select().from(executionWorkflows)
+      .where(eq(executionWorkflows.id, p(req.params["workflowId"]))).limit(1);
+    if (!workflow || !(await tenantRecordVisible(workflow, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(workflowBranches)
@@ -155,11 +190,17 @@ router.get("/api/workflow-execution/workflows/:workflowId/branches", async (req,
 });
 
 // GET /api/workflow-execution/workflows/:workflowId/rollback
-router.get("/api/workflow-execution/workflows/:workflowId/rollback", async (req, res) => {
+router.get("/workflow-execution/workflows/:workflowId/rollback", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   try {
+    const [workflow] = await db.select().from(executionWorkflows)
+      .where(eq(executionWorkflows.id, p(req.params["workflowId"]))).limit(1);
+    if (!workflow || !(await tenantRecordVisible(workflow, userId))) {
+      res.status(404).json({ error: "Workflow not found" });
+      return;
+    }
     const rows = await db
       .select()
       .from(workflowRollbacks)
@@ -171,13 +212,18 @@ router.get("/api/workflow-execution/workflows/:workflowId/rollback", async (req,
 });
 
 // GET /api/workflow-execution/businesses/:businessId/registry
-router.get("/api/workflow-execution/businesses/:businessId/registry", async (req, res) => {
+router.get("/workflow-execution/businesses/:businessId/registry", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
   const businessId = parseInt(p(req.params["businessId"]), 10);
   if (isNaN(businessId)) {
     res.status(400).json({ error: "Invalid businessId" });
+    return;
+  }
+
+  if (!(await userOwnsBusiness(userId, businessId))) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 

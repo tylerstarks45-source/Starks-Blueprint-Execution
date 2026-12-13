@@ -11,7 +11,7 @@ import {
   adapterHealth,
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { requireAuthActive } from "../lib/auth";
+import { requireAuthActive, requireAdmin } from "../lib/auth";
 import {
   registerAdapter,
   executeViaAdapter,
@@ -29,9 +29,10 @@ const p = (v: string | string[] | undefined): string =>
 
 // POST /api/adapter-framework/register
 // Register (install) an adapter from a manifest.
-router.post("/api/adapter-framework/register", async (req, res) => {
+router.post("/adapter-framework/register", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const manifest = req.body as AdapterManifest;
   if (!manifest?.name || !manifest?.adapterType) {
@@ -49,9 +50,10 @@ router.post("/api/adapter-framework/register", async (req, res) => {
 
 // GET /api/adapter-framework/adapters
 // List all installed adapters.
-router.get("/api/adapter-framework/adapters", async (req, res) => {
+router.get("/adapter-framework/adapters", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   try {
     const rows = await db.select().from(executionAdapters).orderBy(executionAdapters.adapterType);
@@ -63,9 +65,10 @@ router.get("/api/adapter-framework/adapters", async (req, res) => {
 
 // GET /api/adapter-framework/adapters/:adapterId
 // Get a single adapter with its capabilities and latest health.
-router.get("/api/adapter-framework/adapters/:adapterId", async (req, res) => {
+router.get("/adapter-framework/adapters/:adapterId", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const adapterId = p(req.params["adapterId"]);
   try {
@@ -84,9 +87,10 @@ router.get("/api/adapter-framework/adapters/:adapterId", async (req, res) => {
 
 // GET /api/adapter-framework/adapters/:adapterId/capabilities
 // List capabilities for an adapter.
-router.get("/api/adapter-framework/adapters/:adapterId/capabilities", async (req, res) => {
+router.get("/adapter-framework/adapters/:adapterId/capabilities", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const adapterId = p(req.params["adapterId"]);
   try {
@@ -99,9 +103,10 @@ router.get("/api/adapter-framework/adapters/:adapterId/capabilities", async (req
 
 // GET /api/adapter-framework/adapters/:adapterId/health
 // Get health history for an adapter.
-router.get("/api/adapter-framework/adapters/:adapterId/health", async (req, res) => {
+router.get("/adapter-framework/adapters/:adapterId/health", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const adapterId = p(req.params["adapterId"]);
   try {
@@ -113,9 +118,10 @@ router.get("/api/adapter-framework/adapters/:adapterId/health", async (req, res)
 });
 
 // POST /api/adapter-framework/adapters/:adapterId/enable
-router.post("/api/adapter-framework/adapters/:adapterId/enable", async (req, res) => {
+router.post("/adapter-framework/adapters/:adapterId/enable", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const adapterId = p(req.params["adapterId"]);
   try {
@@ -131,9 +137,10 @@ router.post("/api/adapter-framework/adapters/:adapterId/enable", async (req, res
 });
 
 // POST /api/adapter-framework/adapters/:adapterId/disable
-router.post("/api/adapter-framework/adapters/:adapterId/disable", async (req, res) => {
+router.post("/adapter-framework/adapters/:adapterId/disable", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const adapterId = p(req.params["adapterId"]);
   try {
@@ -150,9 +157,10 @@ router.post("/api/adapter-framework/adapters/:adapterId/disable", async (req, re
 
 // GET /api/adapter-framework/registry
 // Get the full adapter registry (one row per adapter type).
-router.get("/api/adapter-framework/registry", async (req, res) => {
+router.get("/adapter-framework/registry", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   try {
     const rows = await db.select().from(adapterRegistry).orderBy(adapterRegistry.adapterType);
@@ -165,9 +173,10 @@ router.get("/api/adapter-framework/registry", async (req, res) => {
 
 // POST /api/adapter-framework/resolve
 // Resolve which adapter(s) satisfy an execution request.
-router.post("/api/adapter-framework/resolve", async (req, res) => {
+router.post("/adapter-framework/resolve", async (req, res) => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
+  if (!(await requireAdmin(req, res))) return;
 
   const { executionClass, actionType, resourceType, platform, preferredAdapterTypes } = req.body ?? {};
   if (!executionClass) {

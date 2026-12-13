@@ -1,0 +1,1312 @@
+{
+  "phase": 14,
+  "taskId": "REGRESS",
+  "scope": "backend regression matrix and controlled local evidence map; provider/live-production acceptance is independent and not implied",
+  "acceptanceModel": "All 50 original business types retain individual acceptance records through their workflow family. Shared implementations satisfy multiple businesses only where the family boundary evidence covers the applicable behavior. R26 remains blocked because its source specification is unavailable.",
+  "families": {
+    "affiliate-lead": {
+      "name": "Affiliate/lead",
+      "coveredBusinessIds": [
+        18,
+        19
+      ],
+      "coveredBusinessTypes": [
+        "Affiliate marketing websites",
+        "Lead generation businesses"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Composed implementation: acquisition creatives/posts carry disclosure and tracked links, operations consent/customer records provide consent, acquisition attribution imports qualified referral outcomes, operations contracts/invoices represent approved commission or lead-fee settlement, and economy reconciliation attributes results.",
+      "boundaryEvidence": {
+        "source_offer_account_permission": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "site_disclosure": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+        ],
+        "tracked_link_form": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+        ],
+        "consent_attributable_referral_lead": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation",
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+        ],
+        "approved_commission_invoice": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "reconciliation": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible"
+        ],
+        "support": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "channel_optimization": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::uses measured A/B results to create an owner-authorized promotion action and reconciles execution",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::uses measured A/B results to create an owner-authorized promotion action and reconciles execution",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "community-marketplace": {
+      "name": "Community/marketplace",
+      "coveredBusinessIds": [
+        31,
+        32,
+        33,
+        34,
+        46,
+        47
+      ],
+      "coveredBusinessTypes": [
+        "Membership websites",
+        "Online directories",
+        "Job board businesses",
+        "Online marketplaces",
+        "Digital asset marketplaces",
+        "Booking and scheduling platforms"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Composed implementation: authenticated users and customer/consent records provide roles; products/assets/inventory provide listings/content/availability; commerce checkout and entitlements provide paid access; operations service plans/tasks provide booking or service transaction execution; operations support queues plus commerce refunds provide moderation/support/refund handling; creator payout tests cover seller payout safety where marketplace payout applies.",
+      "boundaryEvidence": {
+        "authenticated_roles": [
+          "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts::rejects anonymous callers on every non-public mutating route",
+          "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "listing_content_availability": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace"
+        ],
+        "payment": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "access_booking_or_seller_transaction": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "moderation_support_refund": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "payouts_where_applicable": [
+          "artifacts/api-server/src/__tests__/creator-payouts.test.ts::pays the available balance once, even when two withdrawals race",
+          "artifacts/api-server/src/__tests__/creator-payouts.test.ts::an unknown transfer outcome stays claimed until Stripe is checked",
+          "artifacts/api-server/src/__tests__/creator-payouts.test.ts::refunds void unpaid earnings and claw back paid ones once"
+        ],
+        "conversion_retention": [
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ],
+        "improvement": [
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::pays the available balance once, even when two withdrawals race",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::an unknown transfer outcome stays claimed until Stripe is checked",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::refunds void unpaid earnings and claw back paid ones once",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "digital-education": {
+      "name": "Digital/education",
+      "coveredBusinessIds": [
+        15,
+        29,
+        30,
+        37,
+        38,
+        39,
+        48
+      ],
+      "coveredBusinessTypes": [
+        "Digital product stores",
+        "Online course businesses",
+        "E-book publishing businesses",
+        "Website template businesses",
+        "AI prompt and workflow stores",
+        "Data and research businesses",
+        "Online education platforms"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Shared lifecycle primitives are exercised by the referenced controlled local API regression evidence.",
+      "boundaryEvidence": {
+        "source_licensing": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "versioned_asset_course": [
+          "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "offer": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "acquisition": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+        ],
+        "checkout": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "verified_delivery_enrollment": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+        ],
+        "access_refund": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "support": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+        ],
+        "attributed_outcome": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "hybrid": {
+      "name": "Hybrid/open-ended",
+      "coveredBusinessIds": [
+        50
+      ],
+      "coveredBusinessTypes": [
+        "Custom hybrid businesses"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Shared lifecycle primitives are exercised by the referenced controlled local API regression evidence.",
+      "boundaryEvidence": {
+        "unfamiliar_research": [
+          "artifacts/api-server/src/__tests__/income-missions.test.ts::drafts a plan for an unregistered business type and builds it only after approval",
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::runs recurring learning research with failure analysis and tenant-scoped knowledge memory"
+        ],
+        "compose_supported_dependencies": [
+          "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+        ],
+        "acquire_verify_missing_integration": [
+          "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::acquires, tests, approves, uses in a mission, reuses, versions, rolls back and revokes a business-scoped integration"
+        ],
+        "revenue_specific_fulfillment": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "compile_reusable_package": [
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions"
+        ],
+        "second_request_success": [
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::upgrades versions, rejects failing activation, and rolls back a failing active package to prior evidence"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/income-missions.test.ts::drafts a plan for an unregistered business type and builds it only after approval",
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::acquires, tests, approves, uses in a mission, reuses, versions, rolls back and revokes a business-scoped integration",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::upgrades versions, rejects failing activation, and rolls back a failing active package to prior evidence",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "media": {
+      "name": "Media",
+      "coveredBusinessIds": [
+        24,
+        25,
+        26,
+        27,
+        28,
+        43
+      ],
+      "coveredBusinessTypes": [
+        "YouTube channels",
+        "Faceless media channels",
+        "Blogging businesses",
+        "Newsletter businesses",
+        "Podcast businesses",
+        "Content production studios"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Controlled local provider sandbox evidence only; live platform publication and advertising/sponsor network acceptance remain external.",
+      "boundaryEvidence": {
+        "rights_cleared_asset": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+        ],
+        "processing": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap"
+        ],
+        "scheduled_provider_publication": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+        ],
+        "receipt_readback": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+        ],
+        "audience_conversion_evidence": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap"
+        ],
+        "ad_sponsor_subscriber_revenue": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "fulfillment_support": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "next_content_decision": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::uses measured A/B results to create an owner-authorized promotion action and reconciles execution",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::uses measured A/B results to create an owner-authorized promotion action and reconciles execution",
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "services": {
+      "name": "Services",
+      "coveredBusinessIds": [
+        5,
+        6,
+        20,
+        21,
+        22,
+        23,
+        35,
+        36,
+        42,
+        44
+      ],
+      "coveredBusinessTypes": [
+        "AI automation agencies",
+        "Web development agencies",
+        "SEO agencies",
+        "Advertising agencies",
+        "Social media agencies",
+        "Email marketing agencies",
+        "Consulting businesses",
+        "Digital service agencies",
+        "Customer support services",
+        "Website maintenance businesses"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Shared lifecycle primitives are exercised by the referenced controlled local API regression evidence.",
+      "boundaryEvidence": {
+        "proposal_consent": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "contract_invoice": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "assigned_employee_tasks": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::keeps simultaneous business employee tasks isolated and continues durable work after logout"
+        ],
+        "actual_service_artifact": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "delivery_approval": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "support_sla": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "recurring_billing_cancellation": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+        ],
+        "economics": [
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ],
+        "measured_improvement": [
+          "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::recovers worker crashes through side-effect reconciliation and isolates tenants",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation",
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions"
+      ]
+    },
+    "software": {
+      "name": "Software",
+      "coveredBusinessIds": [
+        1,
+        2,
+        3,
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        40,
+        41,
+        45,
+        49
+      ],
+      "coveredBusinessTypes": [
+        "AI SaaS companies",
+        "Traditional SaaS",
+        "Micro-SaaS",
+        "AI agent businesses",
+        "Mobile app businesses",
+        "Desktop software businesses",
+        "API businesses",
+        "Software licensing businesses",
+        "White-label software",
+        "Browser extension businesses",
+        "WordPress plugin businesses",
+        "Business automation platforms",
+        "Cloud software services"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Representative software products are built and deployed by the deterministic factory; signed native distribution remains external.",
+      "boundaryEvidence": {
+        "requirements": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+        ],
+        "source": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+        ],
+        "isolated_build_tests": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+        ],
+        "authenticated_deployment_installable_artifact": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+        ],
+        "artifact_hash_test_log_deployment_entitlement_ids": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "offer_acquisition": [
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+          "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+        ],
+        "purchase_or_metered_use": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "provisioning_license": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "update_revoke": [
+          "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "support": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+        ],
+        "revenue_cost": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ],
+        "next_decision": [
+          "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "store": {
+      "name": "Store",
+      "coveredBusinessIds": [
+        12,
+        13,
+        14,
+        16,
+        17
+      ],
+      "coveredBusinessTypes": [
+        "Shopify stores",
+        "Dropshipping businesses",
+        "Print-on-demand businesses",
+        "Private-label brands",
+        "Subscription commerce"
+      ],
+      "acceptanceModel": "shared family lifecycle regression with per-business acceptance records; backend scoped, provider acceptance independent",
+      "implementationMapping": "Shared lifecycle primitives are exercised by the referenced controlled local API regression evidence.",
+      "boundaryEvidence": {
+        "supplier_product_variant": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "stock": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "offer": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "customer_order": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "payment": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "fulfillment_tracking": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "return_refund": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+        ],
+        "fee_cost_reconciliation": [
+          "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible"
+        ],
+        "catalog_decision": [
+          "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+        ]
+      },
+      "primaryEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    }
+  },
+  "scenarios": {
+    "A": {
+      "name": "financial objective",
+      "primaryGates": [
+        "P2",
+        "P3",
+        "P6",
+        "P10"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/income-missions.test.ts::retains researched evaluations and measures net-profit targets after recorded fees and costs",
+        "artifacts/api-server/src/__tests__/ash-agent.test.ts::resolves a complex informal request into durable project, goal and task context",
+        "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "B": {
+      "name": "affiliate marketing",
+      "primaryGates": [
+        "P3",
+        "P7",
+        "P9",
+        "P10"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "C": {
+      "name": "SaaS",
+      "primaryGates": [
+        "P7",
+        "P8",
+        "P10"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "D": {
+      "name": "e-commerce",
+      "primaryGates": [
+        "P6",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible"
+      ]
+    },
+    "E": {
+      "name": "unfamiliar business",
+      "primaryGates": [
+        "P3",
+        "P5",
+        "P7",
+        "P10"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/income-missions.test.ts::drafts a plan for an unregistered business type and builds it only after approval",
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::acquires, tests, approves, uses in a mission, reuses, versions, rolls back and revokes a business-scoped integration",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+      ]
+    },
+    "F": {
+      "name": "dynamic integration",
+      "primaryGates": [
+        "P4",
+        "P5"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::acquires, tests, approves, uses in a mission, reuses, versions, rolls back and revokes a business-scoped integration",
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::rejects forbidden network access, ungrounded generation and changed installed packages before transport"
+      ]
+    },
+    "G": {
+      "name": "capability learning",
+      "primaryGates": [
+        "P11"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::upgrades versions, rejects failing activation, and rolls back a failing active package to prior evidence",
+        "artifacts/api-server/src/__tests__/phase11-learning.test.ts::rejects customer-identifying and secret leakage before it can enter reusable learning knowledge"
+      ]
+    },
+    "H": {
+      "name": "advertising",
+      "primaryGates": [
+        "P9"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::uses measured A/B results to create an owner-authorized promotion action and reconciles execution",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "I": {
+      "name": "multiple businesses",
+      "primaryGates": [
+        "P6",
+        "P10",
+        "P12"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::keeps simultaneous business employee tasks isolated and continues durable work after logout",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "J": {
+      "name": "offline operations",
+      "primaryGates": [
+        "P10",
+        "P14"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::keeps simultaneous business employee tasks isolated and continues durable work after logout",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::recovers worker crashes through side-effect reconciliation and isolates tenants",
+        "artifacts/api-server/src/__tests__/runtime-job-retry.test.ts::rejects another tenant and preserves the owner's retry behavior",
+        "artifacts/api-server/src/__tests__/business-event-retry.test.ts::retries a failed subscriber without duplicating timeline delivery"
+      ]
+    },
+    "K": {
+      "name": "conversation",
+      "primaryGates": [
+        "P2",
+        "P13"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/ash-agent.test.ts::resolves a complex informal request into durable project, goal and task context",
+        "artifacts/api-server/src/__tests__/ash-agent.test.ts::continues a server-owned conversation across turns without client history",
+        "artifacts/api-server/src/__tests__/phase13-devices.test.ts::shares one server-owned conversation across devices with ordered sequence replay, reconnect, interruption and exact retries",
+        "artifacts/api-server/src/__tests__/ash-live.test.ts::passes the durable device flow through a real browser WebSocket client"
+      ]
+    },
+    "L": {
+      "name": "security and recovery",
+      "primaryGates": [
+        "P1",
+        "P4",
+        "P8",
+        "P10",
+        "P14"
+      ],
+      "evidence": [
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts::rejects anonymous callers on every non-public mutating route",
+        "artifacts/api-server/src/__tests__/browser-agent-authority.test.ts::passes only credential placeholders to the agent and does not log credentials or extracted values",
+        "artifacts/api-server/src/__tests__/browser-egress-chromium.test.ts::loads public pages while blocking private subresources and redirects",
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::rejects forbidden network access, ungrounded generation and changed installed packages before transport",
+        "artifacts/api-server/src/__tests__/phase13-devices.test.ts::revokes device access and rejects later connect, event and cross-tenant use",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::recovers worker crashes through side-effect reconciliation and isolates tenants",
+        "artifacts/api-server/src/__tests__/business-event-retry.test.ts::retries a failed subscriber without duplicating timeline delivery"
+      ]
+    }
+  },
+  "revenueStreams": {
+    "R01": {
+      "name": "Monthly subscriptions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "R02": {
+      "name": "Annual subscriptions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::computes attributed profitability, portfolio comparison, cost intelligence and risk-limited simulated growth allocation"
+      ]
+    },
+    "R03": {
+      "name": "One-time software sales",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+      ]
+    },
+    "R04": {
+      "name": "Software licensing",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+      ]
+    },
+    "R05": {
+      "name": "Usage-based billing",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R06": {
+      "name": "Product sales",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R07": {
+      "name": "Dropshipping profits",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R08": {
+      "name": "Print-on-demand profits",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R09": {
+      "name": "Digital product sales",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "R10": {
+      "name": "Affiliate commissions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "R11": {
+      "name": "Advertising revenue",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap"
+      ]
+    },
+    "R12": {
+      "name": "Sponsorship revenue",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::prepares paid media, executes a bounded sandbox test, imports exact results, and enforces the authorized cap"
+      ]
+    },
+    "R13": {
+      "name": "Membership fees",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R14": {
+      "name": "Course sales",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R15": {
+      "name": "Service contracts",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+      ]
+    },
+    "R16": {
+      "name": "Agency retainers",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::enforces consent revocation/restoration, exact invoice settlement and idempotent creation"
+      ]
+    },
+    "R17": {
+      "name": "Lead generation fees",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review",
+        "artifacts/api-server/src/__tests__/phase14-regression.test.ts::composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey"
+      ]
+    },
+    "R18": {
+      "name": "Marketplace commissions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::pays the available balance once, even when two withdrawals race",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::refunds void unpaid earnings and claw back paid ones once"
+      ]
+    },
+    "R19": {
+      "name": "Transaction fees",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible"
+      ]
+    },
+    "R20": {
+      "name": "White-label licensing",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests"
+      ]
+    },
+    "R21": {
+      "name": "Support subscriptions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::completes the supported objective-to-delivery workflow and a subsequent strategy review"
+      ]
+    },
+    "R22": {
+      "name": "Premium feature upgrades",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once"
+      ]
+    },
+    "R23": {
+      "name": "Content licensing",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+      ]
+    },
+    "R24": {
+      "name": "Newsletter subscriptions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+      ]
+    },
+    "R25": {
+      "name": "Data subscriptions",
+      "backendStatus": "ACCEPTED_BACKEND_COMPOSED_LIFECYCLE",
+      "providerEvidence": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE",
+      "lifecycleEvidence": [
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts::keeps paid ads separate from organic publishing while scheduling, publishing, and attributing organic results"
+      ]
+    },
+    "R26": {
+      "name": "Unspecified in supplied source",
+      "backendStatus": "BLOCKED_MISSING_SOURCE_SPECIFICATION",
+      "providerEvidence": "UNAVAILABLE",
+      "lifecycleEvidence": []
+    }
+  },
+  "businessCoverage": [
+    {
+      "businessId": 1,
+      "businessType": "AI SaaS companies",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 2,
+      "businessType": "Traditional SaaS",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 3,
+      "businessType": "Micro-SaaS",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 4,
+      "businessType": "AI agent businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 5,
+      "businessType": "AI automation agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 6,
+      "businessType": "Web development agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 7,
+      "businessType": "Mobile app businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 8,
+      "businessType": "Desktop software businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 9,
+      "businessType": "API businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 10,
+      "businessType": "Software licensing businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 11,
+      "businessType": "White-label software",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 12,
+      "businessType": "Shopify stores",
+      "workflowFamily": "store",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 13,
+      "businessType": "Dropshipping businesses",
+      "workflowFamily": "store",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 14,
+      "businessType": "Print-on-demand businesses",
+      "workflowFamily": "store",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 15,
+      "businessType": "Digital product stores",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 16,
+      "businessType": "Private-label brands",
+      "workflowFamily": "store",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 17,
+      "businessType": "Subscription commerce",
+      "workflowFamily": "store",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 18,
+      "businessType": "Affiliate marketing websites",
+      "workflowFamily": "affiliate-lead",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 19,
+      "businessType": "Lead generation businesses",
+      "workflowFamily": "affiliate-lead",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 20,
+      "businessType": "SEO agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 21,
+      "businessType": "Advertising agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 22,
+      "businessType": "Social media agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 23,
+      "businessType": "Email marketing agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 24,
+      "businessType": "YouTube channels",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 25,
+      "businessType": "Faceless media channels",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 26,
+      "businessType": "Blogging businesses",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 27,
+      "businessType": "Newsletter businesses",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 28,
+      "businessType": "Podcast businesses",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 29,
+      "businessType": "Online course businesses",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 30,
+      "businessType": "E-book publishing businesses",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 31,
+      "businessType": "Membership websites",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 32,
+      "businessType": "Online directories",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 33,
+      "businessType": "Job board businesses",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 34,
+      "businessType": "Online marketplaces",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 35,
+      "businessType": "Consulting businesses",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 36,
+      "businessType": "Digital service agencies",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 37,
+      "businessType": "Website template businesses",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 38,
+      "businessType": "AI prompt and workflow stores",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 39,
+      "businessType": "Data and research businesses",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 40,
+      "businessType": "Browser extension businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 41,
+      "businessType": "WordPress plugin businesses",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 42,
+      "businessType": "Customer support services",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 43,
+      "businessType": "Content production studios",
+      "workflowFamily": "media",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 44,
+      "businessType": "Website maintenance businesses",
+      "workflowFamily": "services",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 45,
+      "businessType": "Business automation platforms",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 46,
+      "businessType": "Digital asset marketplaces",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 47,
+      "businessType": "Booking and scheduling platforms",
+      "workflowFamily": "community-marketplace",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 48,
+      "businessType": "Online education platforms",
+      "workflowFamily": "digital-education",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 49,
+      "businessType": "Cloud software services",
+      "workflowFamily": "software",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    },
+    {
+      "businessId": 50,
+      "businessType": "Custom hybrid businesses",
+      "workflowFamily": "hybrid",
+      "backendAcceptance": "ACCEPTED_SHARED_FAMILY_BACKEND",
+      "providerAcceptance": "UNVERIFIED_EXTERNAL_PROVIDER_ACCEPTANCE"
+    }
+  ],
+  "qualityGates": {
+    "compatibility": {
+      "evidence": [
+        "docs/engineering/unified-program/phase13-validation.json::fresh database migrated through 0032",
+        "docs/engineering/unified-program/phase13-validation.json::React client and zod generated",
+        "artifacts/api-server/src/__tests__/phase7-factory.test.ts::builds, exercises, deploys, maintains and rolls back representative software products while preserving source and tests",
+        "artifacts/api-server/src/__tests__/phase6-workspace.test.ts::creates, lists, mutates and recovers scoped missions, assets and finances across two businesses and a client workspace"
+      ],
+      "result": "fresh migrations, generated clients, versioned assets and rollback-compatible factory/workspace behavior are regression-covered"
+    },
+    "security": {
+      "evidence": [
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts::rejects anonymous callers on every non-public mutating route",
+        "artifacts/api-server/src/__tests__/browser-agent-authority.test.ts::passes only credential placeholders to the agent and does not log credentials or extracted values",
+        "artifacts/api-server/src/__tests__/browser-egress-chromium.test.ts::loads public pages while blocking private subresources and redirects",
+        "artifacts/api-server/src/__tests__/phase5-extension-system.test.ts::rejects forbidden network access, ungrounded generation and changed installed packages before transport",
+        "artifacts/api-server/src/__tests__/phase13-devices.test.ts::enforces device-bound scopes for reading, voice input, desktop/mobile control and surface-specific protocols",
+        "artifacts/api-server/src/__tests__/phase13-devices.test.ts::revokes device access and rejects later connect, event and cross-tenant use",
+        "docs/engineering/unified-program/phase13-validation.json::no known vulnerabilities"
+      ],
+      "result": "authentication, tenant isolation, network egress, credential redaction, scopes, revocation and dependency audit are regression-covered"
+    },
+    "load_reliability": {
+      "evidence": [
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible",
+        "artifacts/api-server/src/__tests__/phase8-commerce.test.ts::executes purchase-to-delivery, subscription, inventory, supplier, dispute, refund and settlement flows exactly once",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::keeps simultaneous business employee tasks isolated and continues durable work after logout",
+        "artifacts/api-server/src/__tests__/phase10-operations.test.ts::recovers worker crashes through side-effect reconciliation and isolates tenants",
+        "artifacts/api-server/src/__tests__/creator-payouts.test.ts::pays the available balance once, even when two withdrawals race",
+        "artifacts/api-server/src/__tests__/business-event-retry.test.ts::retries a failed subscriber without duplicating timeline delivery"
+      ],
+      "result": "concurrent reservations/checkouts/withdrawals, retry recovery, lease recovery and exactly-once side-effect controls are regression-covered"
+    },
+    "reproducibility": {
+      "evidence": [
+        "docs/engineering/unified-program/phase13-validation.json::fresh database migrated through 0032",
+        "docs/engineering/unified-program/phase13-validation.json::restored identically using the isolated PostgreSQL 16 client container",
+        "docs/engineering/unified-program/phase13-validation.json::React client and zod generated",
+        "artifacts/api-server/src/__tests__/phase12-economy.test.ts::reconciles exact-cent receipts, fees, liabilities and cash while reservations are concurrent, replayable and reversible",
+        "artifacts/api-server/src/__tests__/phase13-devices.test.ts::shares one server-owned conversation across devices with ordered sequence replay, reconnect, interruption and exact retries"
+      ],
+      "result": "fresh schema reproduction, backup/restore equality, generated-client reproducibility and exact idempotent replay are regression-covered"
+    }
+  },
+  "externalProviderAcceptance": {
+    "independent": true,
+    "notClaimed": [
+      "live Stripe/payment settlement and provider-approved commerce",
+      "live advertising campaign provider acceptance",
+      "live social/media platform publication acceptance",
+      "signed native desktop/mobile releases and physical-device validation",
+      "owner-verified real Unreal assets",
+      "live financial custody, transfers or reinvestment",
+      "Replit/production deployment and public launch"
+    ]
+  }
+}

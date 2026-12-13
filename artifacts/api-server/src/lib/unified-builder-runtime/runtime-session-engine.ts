@@ -1,9 +1,15 @@
 // ── Build 049: Runtime Session Engine ────────────────────────────────────────
 // Owns every active editing session across all builders.
 import { db } from "@workspace/db";
-import { builderSessions, builderEvents, runtimeRegistry } from "@workspace/db/schema";
+import { builderSessions, builderEvents, runtimeRegistry, businessesTable, businessProjects, canonicalAssets } from "@workspace/db/schema";
 import { eq, and, sql } from "drizzle-orm";
 import type { BuilderType, SessionState } from "./types";
+
+export async function getOwnedSession(sessionId: number, userId: number) {
+  const rows = await db.select().from(builderSessions)
+    .where(and(eq(builderSessions.id, sessionId), eq(builderSessions.userId, userId))).limit(1);
+  return rows[0] ?? null;
+}
 
 export async function startSession(params: {
   userId:       number;
@@ -12,7 +18,22 @@ export async function startSession(params: {
   projectId?:   number;
   businessId?:  number;
   metadata?:    Record<string, unknown>;
-}): Promise<{ sessionId: number }> {
+}): Promise<{ sessionId: number } | { error: string }> {
+  if (params.businessId != null) {
+    const [owned] = await db.select({ id: businessesTable.id }).from(businessesTable)
+      .where(and(eq(businessesTable.id, params.businessId), eq(businessesTable.ownerId, params.userId))).limit(1);
+    if (!owned) return { error: "Business not found" };
+  }
+  if (params.projectId != null) {
+    const [owned] = await db.select({ id: businessProjects.id }).from(businessProjects)
+      .where(and(eq(businessProjects.id, params.projectId), eq(businessProjects.userId, params.userId))).limit(1);
+    if (!owned) return { error: "Project not found" };
+  }
+  if (params.assetId != null) {
+    const [owned] = await db.select({ id: canonicalAssets.id }).from(canonicalAssets)
+      .where(and(eq(canonicalAssets.id, params.assetId), eq(canonicalAssets.userId, params.userId))).limit(1);
+    if (!owned) return { error: "Asset not found" };
+  }
   const result = await db
     .insert(builderSessions)
     .values({

@@ -1593,6 +1593,16 @@ export const purchaseDomainBodyDomainMin = 3;
 export const purchaseDomainBodyYearsDefault = 1;
 export const purchaseDomainBodyYearsMax = 10;
 
+export const purchaseDomainBodyCostAuthorizationConfirmedDomainMin = 3;
+
+export const purchaseDomainBodyCostAuthorizationYearsMax = 10;
+
+export const purchaseDomainBodyCostAuthorizationMaxAmountExclusiveMin = 0;
+
+export const purchaseDomainBodyCostAuthorizationCurrencyDefault = `USD`;
+export const purchaseDomainBodyCostAuthorizationCurrencyMin = 3;
+export const purchaseDomainBodyCostAuthorizationCurrencyMax = 3;
+
 export const purchaseDomainBodyRegistrantCountryMin = 2;
 export const purchaseDomainBodyRegistrantCountryMax = 2;
 
@@ -1601,6 +1611,12 @@ export const purchaseDomainBodyRegistrantCountryMax = 2;
 export const PurchaseDomainBody = zod.object({
   "domain": zod.string().min(purchaseDomainBodyDomainMin),
   "years": zod.number().min(1).max(purchaseDomainBodyYearsMax).default(purchaseDomainBodyYearsDefault),
+  "costAuthorization": zod.object({
+  "confirmedDomain": zod.string().min(purchaseDomainBodyCostAuthorizationConfirmedDomainMin),
+  "years": zod.number().min(1).max(purchaseDomainBodyCostAuthorizationYearsMax),
+  "maxAmount": zod.number().gt(purchaseDomainBodyCostAuthorizationMaxAmountExclusiveMin),
+  "currency": zod.string().min(purchaseDomainBodyCostAuthorizationCurrencyMin).max(purchaseDomainBodyCostAuthorizationCurrencyMax).default(purchaseDomainBodyCostAuthorizationCurrencyDefault)
+}),
   "registrant": zod.object({
   "firstName": zod.string(),
   "lastName": zod.string(),
@@ -3300,6 +3316,7 @@ export const ListApprovalsResponseItem = zod.object({
   "status": zod.enum(['pending', 'approved', 'rejected']),
   "resolvedAt": zod.string().nullish(),
   "executedAt": zod.string().nullish(),
+  "checkoutUrl": zod.string().nullish().describe('Stripe checkout URL created by an approved connector action.'),
   "revertedAt": zod.string().nullish(),
   "undoPayload": zod.record(zod.string(), zod.unknown()).nullish(),
   "createdAt": zod.string(),
@@ -3327,6 +3344,7 @@ export const ApprovePendingApprovalResponse = zod.object({
   "status": zod.enum(['pending', 'approved', 'rejected']),
   "resolvedAt": zod.string().nullish(),
   "executedAt": zod.string().nullish(),
+  "checkoutUrl": zod.string().nullish().describe('Stripe checkout URL created by an approved connector action.'),
   "revertedAt": zod.string().nullish(),
   "undoPayload": zod.record(zod.string(), zod.unknown()).nullish(),
   "createdAt": zod.string(),
@@ -3353,6 +3371,7 @@ export const RejectPendingApprovalResponse = zod.object({
   "status": zod.enum(['pending', 'approved', 'rejected']),
   "resolvedAt": zod.string().nullish(),
   "executedAt": zod.string().nullish(),
+  "checkoutUrl": zod.string().nullish().describe('Stripe checkout URL created by an approved connector action.'),
   "revertedAt": zod.string().nullish(),
   "undoPayload": zod.record(zod.string(), zod.unknown()).nullish(),
   "createdAt": zod.string(),
@@ -3379,6 +3398,7 @@ export const RevertPendingApprovalResponse = zod.object({
   "status": zod.enum(['pending', 'approved', 'rejected']),
   "resolvedAt": zod.string().nullish(),
   "executedAt": zod.string().nullish(),
+  "checkoutUrl": zod.string().nullish().describe('Stripe checkout URL created by an approved connector action.'),
   "revertedAt": zod.string().nullish(),
   "undoPayload": zod.record(zod.string(), zod.unknown()).nullish(),
   "createdAt": zod.string(),

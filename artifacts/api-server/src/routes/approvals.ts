@@ -6,6 +6,7 @@ import { getActiveCallerPayload } from "../lib/auth";
 import { executeApprovedAction, revertApprovedAction, isExecutableApproval } from "../lib/approval-executor";
 import { logger } from "../lib/logger";
 import { onApprovalResolved } from "../lib/ash-missions";
+import { settleOperationsTaskApprovalDecision } from "../lib/operations-lifecycle";
 import {
   ListApprovalsQueryParams,
   ListApprovalsResponse,
@@ -92,11 +93,13 @@ router.post("/approvals/:id/approve", async (req, res): Promise<void> => {
     // (no executable action) are simply marked approved with no side effects.
     const executable = isExecutableApproval(existing);
     let executedAt: Date | null = null;
+    let checkoutUrl: string | null = null;
     let undoPayload: Record<string, unknown> | null = null;
     try {
       const outcome = await executeApprovedAction(existing);
       if (outcome.executed) {
         executedAt = new Date();
+        checkoutUrl = outcome.checkoutUrl ?? null;
         undoPayload = outcome.undoPayload ?? null;
       } else if (executable) {
         // The action was supposed to run but failed (e.g. target resource missing
@@ -112,12 +115,14 @@ router.post("/approvals/:id/approve", async (req, res): Promise<void> => {
 
     const [row] = await db
       .update(pendingApprovalsTable)
-      .set({ status: "approved", resolvedAt: new Date(), executedAt, undoPayload })
+      .set({ status: "approved", resolvedAt: new Date(), executedAt, checkoutUrl, undoPayload })
       .where(eq(pendingApprovalsTable.id, params.data.id))
       .returning();
 
     await onApprovalResolved(existing, true, executedAt ? "done" : undefined)
       .catch((err) => logger.warn({ err, approvalId: existing.id }, "Failed to update mission after approval"));
+    if (row) await settleOperationsTaskApprovalDecision(caller.id, row.id, true)
+      .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update operations task after approval"));
 
     res.json(ApprovePendingApprovalResponse.parse(serialize(row)));
   });
@@ -162,6 +167,8 @@ router.post("/approvals/:id/reject", async (req, res): Promise<void> => {
   if (row) {
     await onApprovalResolved(row, false)
       .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update mission after rejection"));
+    await settleOperationsTaskApprovalDecision(caller.id, row.id, false)
+      .catch((err) => logger.warn({ err, approvalId: row.id }, "Failed to update operations task after rejection"));
   }
 
   res.json(RejectPendingApprovalResponse.parse(serialize(row)));

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { encrypt, decrypt, isEncrypted } from "../lib/crypto";
-import { eq, and, inArray, isNull } from "drizzle-orm";
+import { eq, and, desc, inArray, isNull, sql } from "drizzle-orm";
 import {
   db,
   userCredentialsTable,
@@ -64,6 +64,28 @@ router.get("/user-credentials/summary", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
 
+  if (req.query.scope === "system") {
+    // Show the primary credential that controls each recoverable launch
+    // connection. Disconnecting it via PATCH keeps shared keys from taking over.
+    const rows = await db.selectDistinctOn([systemInstancesTable.id, userCredentialsTable.credentialKey], {
+      id: userCredentialsTable.id,
+      systemId: systemInstancesTable.id,
+      systemName: systemInstancesTable.name,
+      credentialKey: userCredentialsTable.credentialKey,
+      status: userCredentialsTable.status,
+    }).from(userCredentialsTable)
+      .innerJoin(systemInstancesTable, and(
+        eq(systemInstancesTable.id, userCredentialsTable.systemInstanceId),
+        eq(systemInstancesTable.userId, userId),
+        sql`${systemInstancesTable.clientWorkspaceId} is not distinct from ${userCredentialsTable.clientWorkspaceId}`,
+      ))
+      .where(and(eq(userCredentialsTable.userId, userId),
+        inArray(userCredentialsTable.credentialKey, ["STRIPE_SECRET_KEY", "WORDPRESS_APP_PASSWORD"])))
+      .orderBy(systemInstancesTable.id, userCredentialsTable.credentialKey, desc(userCredentialsTable.id));
+    res.json(rows);
+    return;
+  }
+
   const rows = await db
     .select({
       id: userCredentialsTable.id,
@@ -79,8 +101,7 @@ router.get("/user-credentials/summary", async (req, res): Promise<void> => {
       updatedAt: userCredentialsTable.updatedAt,
     })
     .from(userCredentialsTable)
-    // Connections Hub manages shared, user-level credentials only. Instance-scoped
-    // build credentials (systemInstanceId set) belong to a specific system, not the Hub.
+    // Account catalog statistics describe shared credentials only.
     .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId)))
     .orderBy(userCredentialsTable.credentialKey);
 
@@ -243,7 +264,7 @@ router.post("/user-credentials", async (req, res): Promise<void> => {
   }
 
   const [existing] = await db
-    .select({ id: userCredentialsTable.id, connectedAt: userCredentialsTable.connectedAt })
+    .select({ id: userCredentialsTable.id })
     .from(userCredentialsTable)
     .where(and(...upsertConditions));
 
@@ -269,6 +290,8 @@ router.post("/user-credentials", async (req, res): Promise<void> => {
       .set({
         encryptedValue,
         status: "connected",
+        connectedAt: now,
+        expiresAt: null,
         lastSyncAt: now,
         updatedAt: now,
       })
@@ -336,20 +359,29 @@ router.post("/user-credentials/:id/test", async (req, res): Promise<void> => {
         newStatus = "needs_reconnect";
       }
     } else if (cred.credentialKey === "STRIPE_SECRET_KEY") {
-      const r = await fetch("https://api.stripe.com/v1/account", {
-        headers: { Authorization: `Bearer ${plaintext}` },
-      });
-      if (r.ok) {
-        testOk = true;
-        testMessage = "Stripe API reachable — authentication valid";
-      } else if (r.status === 401) {
-        testOk = false;
-        testMessage = "Invalid Stripe key";
+      if (!plaintext || /[^!-~]/.test(plaintext)) {
+        testMessage = "Invalid Stripe key format";
         newStatus = "invalid";
       } else {
-        testOk = false;
-        testMessage = `Stripe returned ${r.status}`;
-        newStatus = "needs_reconnect";
+        const r = await fetch("https://api.stripe.com/v1/account", {
+          headers: { Authorization: `Bearer ${plaintext}` },
+          signal: AbortSignal.timeout(10_000),
+        }).catch(() => null);
+        if (!r || r.status === 408 || r.status === 429 || r.status >= 500) {
+          // A temporary provider failure doesn't change the owner's saved connection.
+          res.json({ ok: false, message: "Stripe is temporarily unavailable. Try again shortly.", status: cred.status });
+          return;
+        }
+        if (r.ok) {
+          testOk = true;
+          testMessage = "Stripe API reachable — authentication valid";
+        } else if (r.status === 401) {
+          testMessage = "Invalid Stripe key";
+          newStatus = "invalid";
+        } else {
+          testMessage = `Stripe returned ${r.status}`;
+          newStatus = "needs_reconnect";
+        }
       }
     } else if (KEY_TO_CONNECTOR[cred.credentialKey]) {
       // Route through the real connector implementation for anything with
@@ -367,7 +399,13 @@ router.post("/user-credentials/:id/test", async (req, res): Promise<void> => {
       const allRows = await db
         .select()
         .from(userCredentialsTable)
-        .where(and(eq(userCredentialsTable.userId, userId), isNull(userCredentialsTable.systemInstanceId)));
+        .where(and(
+          eq(userCredentialsTable.userId, userId),
+          isNull(userCredentialsTable.systemInstanceId),
+          cred.clientWorkspaceId == null
+            ? isNull(userCredentialsTable.clientWorkspaceId)
+            : eq(userCredentialsTable.clientWorkspaceId, cred.clientWorkspaceId),
+        ));
 
       const creds: Record<string, string> = {};
       for (const row of allRows) {
@@ -459,14 +497,14 @@ router.patch("/user-credentials/:id", async (req, res): Promise<void> => {
 // ─── DELETE /api/user-credentials/:id ────────────────────────────────────────
 
 router.delete("/user-credentials/:id", async (req, res): Promise<void> => {
+  const callerId = await requireAuthActive(req, res);
+  if (callerId === null) return;
+
   const params = DeleteUserCredentialParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
-
-  const caller = getTokenPayload(req);
-  if (!caller) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const [existing] = await db
     .select({ userId: userCredentialsTable.userId })
@@ -474,7 +512,7 @@ router.delete("/user-credentials/:id", async (req, res): Promise<void> => {
     .where(eq(userCredentialsTable.id, params.data.id));
 
   if (!existing) { res.status(404).json({ error: "Not found" }); return; }
-  if (existing.userId !== caller.id) { res.status(403).json({ error: "Forbidden" }); return; }
+  if (existing.userId !== callerId) { res.status(403).json({ error: "Forbidden" }); return; }
 
   await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, params.data.id));
   triggerDisconnectRecompute(existing.userId);

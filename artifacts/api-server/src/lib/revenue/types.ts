@@ -4,6 +4,10 @@ export interface RevenueTransaction {
   currency: string;
   description: string;
   occurredAt: Date;
+  disposition?: "test" | "unreconciled";
+  providerFeeCents?: number;
+  reportingCategory?: string;
+  requiredDebitExternalIds?: string[];
 }
 
 export interface FetchResult {

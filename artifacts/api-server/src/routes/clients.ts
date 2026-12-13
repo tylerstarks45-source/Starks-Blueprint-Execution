@@ -179,17 +179,19 @@ router.delete("/clients/:id", async (req, res): Promise<void> => {
   const params = WorkspaceIdParam.safeParse(req.params);
   if (!params.success) { res.status(400).json({ error: "Invalid id" }); return; }
 
-  const [existing] = await db
-    .select()
-    .from(clientWorkspacesTable)
-    .where(eq(clientWorkspacesTable.id, params.data.id));
-
-  if (!existing) { res.status(404).json({ error: "Client workspace not found" }); return; }
-  if (!isAdminRole(caller.role) && existing.agencyUserId !== caller.id) {
-    res.status(403).json({ error: "Forbidden" }); return;
-  }
-
-  await db.delete(clientWorkspacesTable).where(eq(clientWorkspacesTable.id, params.data.id));
+  const id = params.data.id;
+  const status = await db.transaction(async tx => {
+    const [existing] = await tx.select({ ownerId: clientWorkspacesTable.agencyUserId })
+      .from(clientWorkspacesTable).where(eq(clientWorkspacesTable.id, id)).for("update");
+    if (!existing) return 404;
+    if (!isAdminRole(caller.role) && existing.ownerId !== caller.id) return 403;
+    // Remove credentials before the workspace foreign key can reclassify them as shared.
+    await tx.delete(userCredentialsTable).where(eq(userCredentialsTable.clientWorkspaceId, id));
+    await tx.delete(clientWorkspacesTable).where(eq(clientWorkspacesTable.id, id));
+    return 204;
+  });
+  if (status === 404) { res.status(404).json({ error: "Client workspace not found" }); return; }
+  if (status === 403) { res.status(403).json({ error: "Forbidden" }); return; }
   res.sendStatus(204);
 });
 

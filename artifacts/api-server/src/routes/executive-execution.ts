@@ -46,7 +46,7 @@ router.post("/", async (req, res) => {
   if (userId === null) return;
 
   try {
-    const execution = await createExecution({ userId, ...req.body });
+    const execution = await createExecution({ ...req.body, userId });
     res.status(201).json({ execution });
   } catch (err) {
     logger.error({ err }, "POST /api/executive-execution failed");

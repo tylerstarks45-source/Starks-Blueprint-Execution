@@ -163,6 +163,8 @@ if validation17:
         "cleanCheckoutStartupSmoke",
         "replitCandidateDirective",
         "launchVerifier",
+        "phase17PrGithubCi",
+        "phase17PrDevinReview",
     ]
     for gate in required_gates:
         if gates.get(gate) != "PASS":

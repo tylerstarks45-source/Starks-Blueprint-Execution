@@ -97,7 +97,8 @@
       "clean checkout backup/restore drill after regression completion",
       "clean checkout structural verifiers",
       "clean checkout production build startup smoke",
-      "python docs/engineering/launch-program/verify-launch.py"
+      "python docs/engineering/launch-program/verify-launch.py",
+      "GitHub CI and Devin Review on pull request 65"
     ],
     "results": [
       "PASS - candidate branch resolves exactly to 3a92a173856a493962e963fcf6318008c3289473",
@@ -115,7 +116,8 @@
       "PASS - 635 tables and 643 rows restored identically",
       "PASS - structural verifiers passed in the clean reproduction checkout before Phase 17 documentation additions",
       "PASS - /api/healthz returned {\"status\":\"ok\"}",
-      "PASS - launch ledger, validation evidence, candidate chain, exact owner-approved SHA and Replit candidate directive verified"
+      "PASS - launch ledger, validation evidence, candidate chain, exact owner-approved SHA and Replit candidate directive verified",
+      "PASS - ci passed and Devin Review reported no issues found at b78fd14ab7ea675bb42ecfcdb9eea09eddc7c5dc"
     ],
     "evidence": [
       "launch-program/phase17-validation.json",

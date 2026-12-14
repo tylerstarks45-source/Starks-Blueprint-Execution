@@ -272,6 +272,11 @@ function AshSession({ ownerId, available, path, children }) {
         setTasks([]);
         setAvatar({ state: 'idle', emotion: 'neutral', gesture: 'none' });
         if (ev.code === 4401 || !canAttemptConnection(localStorage.getItem('sbep_auth_token'))) { setStatus('signed out'); return; }
+        if (ev.code === 4403) {
+          setStatus('disconnected');
+          setError('This ASH device session is no longer active. Turn ASH off and on again to establish a fresh session.');
+          return;
+        }
         retry += 1;
         if (retry > 6) {
           setStatus('disconnected');

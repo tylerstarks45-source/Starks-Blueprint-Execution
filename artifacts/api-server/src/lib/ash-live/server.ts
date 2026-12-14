@@ -246,6 +246,11 @@ class LiveSession {
         this.close(4401, "Unauthorized");
         return;
       }
+      if (this.deviceSessionId && !(await validateLiveDeviceSession(userId, this.deviceSessionId))) {
+        this.send("error", { code: "device_session_invalid", message: "Device session is no longer active", turnId });
+        this.close(4403, "Device session inactive");
+        return;
+      }
       signal.throwIfAborted();
       let text = input.text ?? "";
       if (input.audio && this.deviceSessionId) {

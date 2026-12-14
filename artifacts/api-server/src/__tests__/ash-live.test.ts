@@ -272,6 +272,38 @@ describe("ASH Live sessions", () => {
     expect(finalEvents.body.events.find((event: any) => event.eventType === "page.change")?.payload).toMatchObject({ page: "/factory", source: "ash_live" });
   });
 
+  it("rejects ASH Live turns after the bound device is revoked", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Revocable live device",
+      surface: "web",
+      idempotencyKey: `revoke-device-${stamp}`,
+    });
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Revocable live conversation",
+      idempotencyKey: `revoke-conversation-${stamp}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `revoke-connect-${stamp}`,
+    });
+    const c = await signedIn();
+    c.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+    await c.next((m) => m.type === "session.updated");
+
+    const revoked = await request(app).post(`/api/devices/${device.body.device.deviceId}/revoke`).set(auth).send({
+      reason: "test revocation",
+      idempotencyKey: `revoke-device-action-${stamp}`,
+    });
+    expect(revoked.status).toBe(200);
+    c.send({ type: "user.text", text: "are you still there?", turnId: `revoked-${stamp}` });
+    expect((await c.next((m) => m.type === "error" && m.code === "device_session_invalid")).turnId).toBe(`revoked-${stamp}`);
+    await expect(c.closed).resolves.toMatchObject({ code: 4403 });
+  });
+
   (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {
     const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
     const device = await request(app).post("/api/devices/register").set(auth).send({

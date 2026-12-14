@@ -94,6 +94,7 @@ export default function CommercePage() {
           fields={[
             { name: 'supplierId', label: 'Supplier ID', required: true },
             { name: 'operationKey', label: 'Operation key', required: true },
+            { name: 'occurredAt', label: 'Observed at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z', hint: 'Use the supplier observation time for delayed stock updates.' },
             { name: 'updates', label: 'Updates JSON array', type: 'json', required: true, hint: 'Delta must be a non-zero integer.' },
           ]}
           submitLabel="Sync stock"
@@ -127,6 +128,7 @@ export default function CommercePage() {
             { name: 'checkoutId', label: 'Checkout ID', required: true },
             { name: 'action', label: 'Action', type: 'select', required: true, options: ['complete', 'cancel'] },
             { name: 'paymentKey', label: 'Payment provider receipt/event reference', hint: 'Required for complete; never auto-generated.' },
+            { name: 'occurredAt', label: 'Payment occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
             { name: 'feeCents', label: 'Fee cents', type: 'number' },
           ]}
           submitLabel="Apply checkout action"
@@ -146,6 +148,7 @@ export default function CommercePage() {
             { name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions },
             { name: 'eventKey', label: 'Event key', required: true },
             { name: 'eventType', label: 'Event type', type: 'select', required: true, options: ['renewal_succeeded', 'renewal_failed', 'cancellation', 'dispute_opened', 'dispute_closed', 'refund_succeeded', 'fulfillment_update'] },
+            { name: 'occurredAt', label: 'Occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z', hint: 'Required when importing delayed provider events so stale updates cannot overwrite newer state.' },
             { name: 'orderId', label: 'Order ID' },
             { name: 'subscriptionContractId', label: 'Subscription contract ID' },
             { name: 'amountCents', label: 'Amount cents', type: 'number' },

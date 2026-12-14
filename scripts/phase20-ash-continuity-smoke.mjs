@@ -100,11 +100,24 @@ function chromiumPath() {
 }
 
 async function enableAsh(page) {
+  if (!page.ashConsoleMessages) {
+    page.ashConsoleMessages = [];
+    page.on('console', (message) => {
+      if (['error', 'warning'].includes(message.type())) page.ashConsoleMessages.push(`${message.type()}: ${message.text()}`.slice(0, 500));
+    });
+    page.on('pageerror', (error) => page.ashConsoleMessages.push(`pageerror: ${error.message}`.slice(0, 500)));
+  }
   const talk = page.locator('button[aria-label="Talk to ASH"]');
   if (await talk.count()) await talk.first().click();
   const turnOn = page.getByRole('button', { name: 'Turn on ASH' });
   if (await turnOn.count()) await turnOn.first().click();
-  await page.waitForSelector('button[aria-label="Stop ASH"]:not([disabled])', { timeout: 25000 });
+  try {
+    await page.waitForSelector('button[aria-label="Stop ASH"]:not([disabled])', { timeout: 25000 });
+  } catch (error) {
+    const body = await page.locator('body').innerText().catch(() => '');
+    const alerts = await page.locator('[role="alert"]').allInnerTexts().catch(() => []);
+    throw new Error(`${error instanceof Error ? error.message : error}; alerts=${JSON.stringify(alerts)}; console=${JSON.stringify(page.ashConsoleMessages?.slice(-8) ?? [])}; body=${JSON.stringify(body.slice(0, 1200))}`);
+  }
 }
 
 async function continuityState(page) {

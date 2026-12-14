@@ -143,9 +143,9 @@ function parseFieldValue(field, value) {
   return value;
 }
 
-export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult }) {
+export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult, resetKey }) {
   const initial = useMemo(() => ({ ...initialValues }), [initialValues]);
-  const initialSignature = JSON.stringify(initialValues ?? {});
+  const initialSignature = JSON.stringify([resetKey ?? null, initialValues ?? {}]);
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);

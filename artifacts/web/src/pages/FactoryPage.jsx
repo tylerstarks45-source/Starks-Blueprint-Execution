@@ -117,6 +117,7 @@ export default function FactoryPage() {
               <div className="grid gap-5 lg:grid-cols-2">
                 <ActionForm
                   title="Create revision"
+                  resetKey={detail.build.id}
                   initialValues={{ objective: detail.build.objective, changeSummary: '' }}
                   fields={[
                     { name: 'objective', label: 'Objective', type: 'textarea' },

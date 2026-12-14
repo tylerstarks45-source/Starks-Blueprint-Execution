@@ -54,10 +54,16 @@ export default function FactoryPage() {
     if (selected?.id) await detailState.reload();
   };
   const action = async (path, body, success) => {
-    const result = await apiFetch(path, { method: 'POST', body });
-    toast.success(success);
-    await refresh();
-    return result;
+    try {
+      const result = await apiFetch(path, { method: 'POST', body });
+      toast.success(success);
+      await refresh();
+      return result;
+    } catch (error) {
+      toast.error(error.message);
+      await refresh();
+      return { error: error.message };
+    }
   };
 
   return (

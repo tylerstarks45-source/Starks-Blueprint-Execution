@@ -5,6 +5,12 @@ packages:
   - lib/integrations/*
   - scripts
 
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+  msw: true
+  unrs-resolver: true
+
 autoInstallPeers: false
 
 catalog:

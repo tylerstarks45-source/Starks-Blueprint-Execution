@@ -202,8 +202,10 @@ function AshSession({ ownerId, available, path, children }) {
         switch (m.type) {
           case 'session.ready':
             readyRef.current = true;
-            retry = 0; setStatus('connected'); setError(null);
             ws.send(JSON.stringify({ type: 'session.start', ...settingsRef.current, deviceSessionId: deviceLinkRef.current?.session?.sessionId }));
+            break;
+          case 'session.updated':
+            retry = 0; setStatus('connected'); setError(null);
             break;
           case 'session.history': {
             const messages = Array.isArray(m.messages) ? m.messages : [];

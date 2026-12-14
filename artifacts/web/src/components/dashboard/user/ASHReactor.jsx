@@ -37,26 +37,32 @@ export default function ASHReactor({
 
   return (
     <div className="relative min-h-[420px] h-full w-full">
-      {failed ? (
-        <div role="status" className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-sm text-white/70">
-          <p>3D laboratory unavailable. Use the dashboard navigation to continue.</p>
-          <button type="button" className="helix-button" onClick={onOpenASH}>Open ASH chat</button>
-        </div>
-      ) : (
-        <HelixLaboratoryScene
-          systems={systems}
-          businesses={businesses}
-          credits={credits}
-          systemsState={systemsState}
-          businessState={businessState}
-          creditState={creditState}
-          reducedMotion={reducedMotion}
-          quality="Balanced"
-          onOpenAsh={onOpenASH}
-          onOpenSystem={setSelectedSystem}
-          setFailed={setSceneFailed}
-        />
-      )}
+      <div className={`absolute inset-0 ${selectedSystem ? 'pointer-events-none' : ''}`}>
+        {failed ? (
+          <div role="status" className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 px-4 text-center text-sm text-white/70">
+            <p>
+              3D laboratory unavailable.
+              <span className="hidden lg:inline"> Use the ASH panel or dashboard navigation to continue.</span>
+              <span className="lg:hidden"> Use ASH chat or dashboard navigation to continue.</span>
+            </p>
+            <button type="button" className="helix-button lg:hidden" onClick={onOpenASH}>Open ASH chat</button>
+          </div>
+        ) : (
+          <HelixLaboratoryScene
+            systems={systems}
+            businesses={businesses}
+            credits={credits}
+            systemsState={systemsState}
+            businessState={businessState}
+            creditState={creditState}
+            reducedMotion={reducedMotion}
+            quality="Balanced"
+            onOpenAsh={onOpenASH}
+            onOpenSystem={setSelectedSystem}
+            setFailed={setSceneFailed}
+          />
+        )}
+      </div>
       {selectedSystem && <VaultModal system={selectedSystem} onClose={() => setSelectedSystem(null)} />}
     </div>
   );

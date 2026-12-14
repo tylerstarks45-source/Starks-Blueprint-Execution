@@ -228,7 +228,7 @@ const checkout = await step('commerce create checkout', async () => api('POST', 
   idempotencyKey: `${runId}-checkout`,
   currency: 'USD',
   items: [{ productId: product.product.productId, variantId: variant.variant.variantId, itemType: 'physical', quantity: 1, lineId: 'smoke-line' }],
-  attribution: { streamId: `${runId}-stream`, channel: 'smoke' },
+  attribution: { channel: 'smoke', source: 'phase19_smoke' },
 }, [201]));
 const completedOrder = await step('commerce complete sandbox checkout with explicit receipt reference', async () => api('POST', `/commerce/checkout-sessions/${checkout.checkout.checkoutId}/complete`, {
   paymentKey: `${runId}-sandbox-payment-receipt`,

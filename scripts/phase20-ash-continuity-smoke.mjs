@@ -104,7 +104,7 @@ async function enableAsh(page) {
   if (await talk.count()) await talk.first().click();
   const turnOn = page.getByRole('button', { name: 'Turn on ASH' });
   if (await turnOn.count()) await turnOn.first().click();
-  await page.waitForSelector('button[aria-label="Send message"]:not([disabled])', { timeout: 25000 });
+  await page.waitForSelector('button[aria-label="Stop ASH"]:not([disabled])', { timeout: 25000 });
 }
 
 async function continuityState(page) {

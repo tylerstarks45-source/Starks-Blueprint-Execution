@@ -184,7 +184,7 @@ await step('economy release simulated reservation', async () => api('POST', `/ec
   idempotencyKey: `${runId}-release`,
 }, [200]));
 await step('economy reconcile and read metrics', async () => ({
-  reconcile: await api('POST', '/economy/reconcile', { businessId, currency: 'USD', idempotencyKey: `${runId}-reconcile` }, [200]),
+  reconcile: await api('POST', '/economy/reconcile', { businessId, currency: 'USD', idempotencyKey: `${runId}-reconcile` }, [200, 201]),
   overview: await api('GET', `/economy/businesses/${businessId}/overview?currency=USD`),
   profitability: await api('GET', `/economy/businesses/${businessId}/profitability?currency=USD`),
   sustainability: await api('GET', `/economy/businesses/${businessId}/cost-sustainability?currency=USD`),

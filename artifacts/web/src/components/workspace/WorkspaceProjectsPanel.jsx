@@ -30,7 +30,8 @@ export default function WorkspaceProjectsPanel() {
   const health = asArray(healthState.data, 'health');
   const activity = asArray(activityState.data, 'activity');
   const summary = summaryState.data?.summary;
-  const portfolio = asArray(portfolioState.data, 'portfolio');
+  const portfolio = portfolioState.data?.portfolio ?? null;
+  const legacyPortfolioAssets = asArray(portfolio, 'legacyAssets');
 
   const reloadAll = () => {
     workspacesState.reload(); projectsState.reload(); assetsState.reload(); healthState.reload(); activityState.reload(); summaryState.reload(); portfolioState.reload();
@@ -47,9 +48,9 @@ export default function WorkspaceProjectsPanel() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat icon={Layers} label="Workspaces" value={workspaces.length} hint="owner-scoped" />
-        <Stat icon={FolderKanban} label="Projects" value={projects.length} hint="registry records" />
-        <Stat icon={Activity} label="Assets" value={assets.length} hint="registered assets" />
+        <Stat icon={Layers} label="Workspaces" value={summary?.totalWorkspaces ?? workspaces.length} hint="owner-scoped" />
+        <Stat icon={FolderKanban} label="Projects" value={summary?.totalProjects ?? projects.length} hint="registry records" />
+        <Stat icon={Activity} label="Assets" value={summary?.totalAssets ?? assets.length} hint="registered assets" />
         <Stat icon={HeartPulse} label="Health records" value={health.length} hint="computed project health" />
       </div>
 
@@ -162,9 +163,17 @@ export default function WorkspaceProjectsPanel() {
         <Card title="Portfolio / summary evidence">
           <DataStatus state={summaryState} empty="No workspace summary returned.">
             <div className="space-y-3">
-              {summary && <div className="grid grid-cols-2 gap-3"><KeyValue label="Workspace count" value={summary.workspaceCount ?? summary.workspaces} /><KeyValue label="Project count" value={summary.projectCount ?? summary.projects} /><KeyValue label="Asset count" value={summary.assetCount ?? summary.assets} /><KeyValue label="Snapshot count" value={summary.snapshotCount ?? summary.snapshots} /></div>}
+              {summary && <div className="grid grid-cols-2 gap-3"><KeyValue label="Workspace count" value={summary.totalWorkspaces} /><KeyValue label="Project count" value={summary.totalProjects} /><KeyValue label="Asset count" value={summary.totalAssets} /><KeyValue label="Average health" value={summary.avgHealthScore} /></div>}
+              {portfolio && (
+                <div className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                  <div className="font-semibold text-white/75">Portfolio comparison</div>
+                  <div className="mt-1">Workspace counts: {Object.entries(portfolio.workspaceCounts ?? {}).map(([scope, count]) => `${scope}: ${count}`).join(' · ') || 'none'}</div>
+                  <div className="mt-1">Mission counts: {Object.entries(portfolio.missionCounts ?? {}).map(([scope, count]) => `${scope}: ${count}`).join(' · ') || 'none'}</div>
+                  <div className="mt-1">Legacy unassigned assets: {legacyPortfolioAssets.length}</div>
+                </div>
+              )}
               <details><summary className="cursor-pointer text-xs text-cyan-300">Raw summary</summary><JsonBlock value={summary} /></details>
-              <details><summary className="cursor-pointer text-xs text-cyan-300">Portfolio comparison</summary><JsonBlock value={portfolio} /></details>
+              <details><summary className="cursor-pointer text-xs text-cyan-300">Raw portfolio evidence</summary><JsonBlock value={portfolio} /></details>
             </div>
           </DataStatus>
         </Card>

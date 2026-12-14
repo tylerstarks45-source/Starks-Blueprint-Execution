@@ -48,7 +48,7 @@ async function seedTools(toolCategoryByName: Map<string, number>) {
   const existingTools = await db.select().from(toolsTable);
   const toolByName = new Map(existingTools.map((tool) => [tool.name, tool]));
   let inserted = 0;
-  let updated = 0;
+  let existingCount = 0;
 
   for (const seed of toolSeeds) {
     const seedLinks = seed as { affiliate_link?: string; cta_link?: string };
@@ -64,9 +64,8 @@ async function seedTools(toolCategoryByName: Map<string, number>) {
     const existing = toolByName.get(seed.name);
     let toolId: number;
     if (existing) {
-      await db.update(toolsTable).set(values).where(eq(toolsTable.id, existing.id));
       toolId = existing.id;
-      updated++;
+      existingCount++;
     } else {
       const [row] = await db.insert(toolsTable).values({ ...values, activeStatus: true }).returning({ id: toolsTable.id });
       toolId = row.id;
@@ -88,14 +87,14 @@ async function seedTools(toolCategoryByName: Map<string, number>) {
     }
   }
 
-  return { inserted, updated };
+  return { inserted, existing: existingCount };
 }
 
 async function seedSkills() {
   const existingSkills = await db.select().from(skillsTable);
   const skillBySlug = new Map(existingSkills.map((skill) => [skill.slug, skill]));
   let inserted = 0;
-  let updated = 0;
+  let existingCount = 0;
 
   for (const seed of skillSeeds) {
     const values = {
@@ -110,22 +109,21 @@ async function seedSkills() {
     };
     const existing = skillBySlug.get(seed.slug);
     if (existing) {
-      await db.update(skillsTable).set(values).where(eq(skillsTable.id, existing.id));
-      updated++;
+      existingCount++;
     } else {
       await db.insert(skillsTable).values({ ...values, activeStatus: true });
       inserted++;
     }
   }
 
-  return { inserted, updated };
+  return { inserted, existing: existingCount };
 }
 
 async function seedBlueprints(blueprintCategoryByName: Map<string, number>) {
   const existingBlueprints = await db.select().from(blueprintsTable);
   const blueprintBySlug = new Map(existingBlueprints.map((blueprint) => [blueprint.slug, blueprint]));
   let inserted = 0;
-  let updated = 0;
+  let existingCount = 0;
 
   for (const seed of blueprintSeeds) {
     const values = {
@@ -143,8 +141,7 @@ async function seedBlueprints(blueprintCategoryByName: Map<string, number>) {
     };
     const existing = blueprintBySlug.get(seed.slug);
     if (existing) {
-      await db.update(blueprintsTable).set(values).where(eq(blueprintsTable.id, existing.id));
-      updated++;
+      existingCount++;
     } else {
       await db.insert(blueprintsTable).values({
         ...values,
@@ -157,7 +154,7 @@ async function seedBlueprints(blueprintCategoryByName: Map<string, number>) {
     }
   }
 
-  return { inserted, updated };
+  return { inserted, existing: existingCount };
 }
 
 export async function ensureCatalogSeed(): Promise<void> {

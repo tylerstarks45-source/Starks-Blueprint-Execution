@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import Header from '@/components/Header.jsx';
 import Footer from '@/components/Footer.jsx';
 import { useAuth } from '@/contexts/AuthContext.jsx';
+import { parseCatalogSteps } from '@/lib/catalogText.js';
 
 const authHeaders = () => {
   const token = localStorage.getItem('sbep_auth_token');
@@ -339,7 +340,7 @@ const BlueprintDetailPage = () => {
     );
   }
 
-  const steps = blueprint.setupSteps || blueprint.setup_steps || [];
+  const steps = parseCatalogSteps(blueprint.setupSteps || blueprint.setup_steps);
   const diffKey = (blueprint.difficulty || 'intermediate').toLowerCase();
   const diffBadge = DIFF_COLOR[diffKey] || DIFF_COLOR.intermediate;
   const srcBadgeClass = SOURCE_BADGE[blueprint.source] || SOURCE_BADGE.platform;

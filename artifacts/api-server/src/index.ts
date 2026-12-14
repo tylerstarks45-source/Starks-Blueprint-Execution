@@ -12,6 +12,7 @@ import { checkEnv } from "./lib/env-check";
 import { pool, missionLockPool } from "@workspace/db";
 import { backfillBuiltBusinesses } from "./lib/built-businesses";
 import { initializeCognitiveFoundation } from "./lib/cognitive-foundation";
+import { ensureCatalogSeed } from "./lib/catalog-seed";
 
 process.on("unhandledRejection", (reason) => {
   logger.error({ err: reason }, "Unhandled promise rejection");
@@ -80,6 +81,12 @@ async function start() {
   // health probes) in the Cognitive Foundation before the port opens, so
   // the registry endpoints have data from the first request. Never throws.
   initializeCognitiveFoundation();
+
+  try {
+    await ensureCatalogSeed();
+  } catch (err) {
+    logger.error({ err }, "Catalog seed failed at startup — continuing without blocking the service");
+  }
 
   const server = app.listen(port, (err) => {
     if (err) {

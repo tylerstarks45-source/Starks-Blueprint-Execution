@@ -42,7 +42,7 @@ function numberValue(key) {
 
 const continuityClientId = randomId();
 const presenceKeyFor = (ownerId) => `ash_web_presence_${ownerId}`;
-const PRESENCE_TTL_MS = 8000;
+const PRESENCE_TTL_MS = 5 * 60_000;
 function readPresence(ownerId) {
   const now = Date.now();
   try {

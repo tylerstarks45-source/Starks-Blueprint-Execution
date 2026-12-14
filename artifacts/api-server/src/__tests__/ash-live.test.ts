@@ -227,6 +227,8 @@ describe("ASH Live sessions", () => {
     first.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
     const updated = await first.next((m) => m.type === "session.updated");
     expect(updated.deviceSessionId).toBe(session.body.session.sessionId);
+    const initialHistory = await first.next((m) => m.type === "session.history");
+    expect(initialHistory).toMatchObject({ deviceSessionId: session.body.session.sessionId, source: "server", messages: [] });
     turn.mockResolvedValueOnce(reply("The durable answer is blue."));
     first.send({ type: "user.text", text: "remember the durable answer", turnId: "durable-live-1" });
     await first.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-1");
@@ -246,6 +248,13 @@ describe("ASH Live sessions", () => {
     try {
       second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
       await second.next((m) => m.type === "session.updated");
+      const restored = await second.next((m) => m.type === "session.history");
+      expect(restored.messages).toEqual(expect.arrayContaining([
+        { role: "user", content: "remember the durable answer" },
+        { role: "assistant", content: "The durable answer is blue." },
+      ]));
+      second.send({ type: "session.start", page: "/factory" });
+      await second.next((m) => m.type === "session.updated" && m.settings?.page === "/factory");
       turn.mockResolvedValueOnce(reply("It was blue."));
       second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
       await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");
@@ -257,6 +266,10 @@ describe("ASH Live sessions", () => {
     } finally {
       second.ws.close();
     }
+    const finalEvents = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
+    expect(finalEvents.status).toBe(200);
+    expect(finalEvents.body.events.map((event: any) => event.eventType)).toContain("page.change");
+    expect(finalEvents.body.events.find((event: any) => event.eventType === "page.change")?.payload).toMatchObject({ page: "/factory", source: "ash_live" });
   });
 
   (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {

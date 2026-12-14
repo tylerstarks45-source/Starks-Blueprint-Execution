@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
-import { appendEntry, clearLog, historyForTurn, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
+import { appendEntry, clearLog, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
+import { disconnectWebAshContinuity, ensureWebAshContinuity } from '@/lib/ashDeviceContinuity.js';
 
 const AshConversationContext = createContext(null);
 
@@ -81,6 +82,9 @@ function AshSession({ ownerId, available, path, children }) {
   const [level, setLevel] = useState(0);
   const [error, setError] = useState(null);
   const [speech, setSpeech] = useState(null);
+  const [deviceLink, setDeviceLink] = useState(null);
+  const deviceLinkRef = useRef(null);
+  deviceLinkRef.current = deviceLink;
   const logRef = useRef(log);
   logRef.current = log;
   const navigateRef = useRef(navigate);
@@ -159,7 +163,29 @@ function AshSession({ ownerId, available, path, children }) {
   }, [send, stopPlayback]);
 
   useEffect(() => {
+    if (!active || !ownerId) { setDeviceLink(null); return undefined; }
+    let cancelled = false;
+    setDeviceLink(null);
+    setStatus('preparing continuity');
+    const settings = settingsRef.current;
+    ensureWebAshContinuity(ownerId, { page: settings.page ?? '/', speak: settings.speak, voice: settings.voice })
+      .then((link) => {
+        if (cancelled) return;
+        setDeviceLink(link);
+        setError(null);
+      })
+      .catch((setupError) => {
+        if (cancelled) return;
+        setDeviceLink(null);
+        setStatus('disconnected');
+        setError(`ASH continuity setup failed: ${setupError.message}`);
+      });
+    return () => { cancelled = true; };
+  }, [active, ownerId, connectionAttempt]);
+
+  useEffect(() => {
     if (!active) { setStatus('off'); setHandsFree(false); return undefined; }
+    if (!deviceLink) { setStatus((current) => current === 'disconnected' ? current : 'preparing continuity'); return undefined; }
     let closed = false;
     let retry = 0;
     let timer;
@@ -177,8 +203,17 @@ function AshSession({ ownerId, available, path, children }) {
           case 'session.ready':
             readyRef.current = true;
             retry = 0; setStatus('connected'); setError(null);
-            ws.send(JSON.stringify({ type: 'session.start', ...settingsRef.current, history: historyForTurn(logRef.current) }));
+            ws.send(JSON.stringify({ type: 'session.start', ...settingsRef.current, deviceSessionId: deviceLinkRef.current?.session?.sessionId }));
             break;
+          case 'session.history': {
+            const messages = Array.isArray(m.messages) ? m.messages : [];
+            setLog(messages.map((row, index) => ({
+              id: `server-${m.deviceSessionId ?? 'ash'}-${index}-${row.turnId ?? row.sequence ?? index}`,
+              role: row.role === 'assistant' ? 'ash' : 'user',
+              text: String(row.content ?? ''),
+            })).filter((row) => row.text.trim()));
+            break;
+          }
           case 'session.cleared':
             stopPlayback(); clearLog(ownerId); setLog([]); setText(''); clearPendingText(); turnRef.current = null; setError(null);
             break;
@@ -259,7 +294,7 @@ function AshSession({ ownerId, available, path, children }) {
       clearPendingText();
       stopPlayback();
     };
-  }, [active, add, playNext, stopPlayback, clearPendingText, connectionAttempt, ownerId]);
+  }, [active, add, playNext, stopPlayback, clearPendingText, connectionAttempt, ownerId, deviceLink]);
 
   useEffect(() => { if (status === 'connected') send({ type: 'session.start', ...settingsRef.current }); }, [path, speak, voice, send, status]);
   useEffect(() => { if (!speak) stopPlayback(); }, [speak, stopPlayback]);
@@ -444,12 +479,16 @@ function AshSession({ ownerId, available, path, children }) {
     queuedPrompt.current = null;
     pauseMic();
     interrupt('user.interrupt');
+    if (deviceLinkRef.current?.session?.sessionId) {
+      disconnectWebAshContinuity(ownerId).catch(() => {});
+    }
+    setDeviceLink(null);
     setDockOpen(false);
     setEnabled(false);
     setError(null);
     setTasks([]);
     setAvatar({ state: 'idle', emotion: 'neutral', gesture: 'none' });
-  }, [pauseMic, interrupt]);
+  }, [pauseMic, interrupt, ownerId]);
   const clear = () => {
     queuedPrompt.current = null;
     pauseMic();

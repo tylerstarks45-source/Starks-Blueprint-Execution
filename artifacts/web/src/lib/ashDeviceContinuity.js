@@ -1,0 +1,131 @@
+import { apiFetch } from './lifecycle.jsx';
+
+const DEVICE_SCOPES = ['conversation.read', 'conversation.write', 'ash.live', 'voice.input', 'voice.output'];
+const sharedConversationBody = {
+  title: 'ASH shared conversation',
+  metadata: { ashShared: true, client: 'ash-web' },
+  idempotencyKey: 'ash-shared-conversation-v1',
+};
+
+const instanceKeyFor = (ownerId) => `ash_web_instance_${ownerId}`;
+const deviceKeyFor = (ownerId) => `ash_web_device_v2_${ownerId}`;
+const sessionKeyFor = (ownerId) => `ash_web_device_session_${ownerId}`;
+const sequenceKeyFor = (ownerId) => `ash_web_event_seq_${ownerId}`;
+const reconnectKeyFor = (ownerId) => `ash_web_reconnect_count_${ownerId}`;
+const disconnectKeyFor = (ownerId) => `ash_web_disconnect_count_${ownerId}`;
+
+function getItem(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function setItem(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Storage unavailable. */ }
+}
+function instanceKey(ownerId) {
+  const key = instanceKeyFor(ownerId);
+  let value = getItem(key);
+  if (!value) {
+    value = crypto.randomUUID();
+    setItem(key, value);
+  }
+  return value;
+}
+function numberValue(key) {
+  const value = Number(getItem(key) ?? 0);
+  return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+async function ensureDevice(ownerId, instance) {
+  const storedId = getItem(deviceKeyFor(ownerId));
+  const listed = await apiFetch('/api/devices');
+  const devices = Array.isArray(listed?.devices) ? listed.devices : [];
+  const usable = (device) => device?.status === 'active' && device?.surface === 'web'
+    && DEVICE_SCOPES.every((scope) => Array.isArray(device.scopes) && device.scopes.includes(scope));
+  const existing = devices.find((device) => device.deviceId === storedId && usable(device));
+  if (existing) return existing;
+  const epochKey = `ash_web_device_epoch_${ownerId}`;
+  let epoch = numberValue(epochKey);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const created = await apiFetch('/api/devices/register', {
+      method: 'POST',
+      body: {
+        name: 'ASH web browser',
+        surface: 'web',
+        scopes: DEVICE_SCOPES,
+        metadata: { client: 'ash-web', instance, epoch },
+        idempotencyKey: `ash-web-device-v2-${instance}-${epoch}`,
+      },
+    });
+    if (usable(created?.device)) {
+      setItem(deviceKeyFor(ownerId), created.device.deviceId);
+      setItem(epochKey, String(epoch));
+      return created.device;
+    }
+    epoch += 1;
+  }
+  throw new Error('No active web ASH device with the required scopes is available');
+}
+
+async function ensureSharedConversation() {
+  const result = await apiFetch('/api/devices/conversations', { method: 'POST', body: sharedConversationBody });
+  return result.conversation;
+}
+
+export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
+  const instance = instanceKey(ownerId);
+  const device = await ensureDevice(ownerId, instance);
+  const conversation = await ensureSharedConversation();
+  if (!device?.deviceId || !conversation?.conversationId) throw new Error('ASH continuity device setup did not return server identifiers');
+
+  const storedSessionId = getItem(sessionKeyFor(ownerId));
+  const reconnectCount = numberValue(reconnectKeyFor(ownerId));
+  const clientLastEventSeq = numberValue(sequenceKeyFor(ownerId));
+  const connect = (sessionId) => apiFetch('/api/devices/sessions', {
+    method: 'POST',
+    body: {
+      deviceId: device.deviceId,
+      conversationId: conversation.conversationId,
+      ...(sessionId ? { sessionId } : {}),
+      page,
+      speak,
+      voice,
+      clientLastEventSeq,
+      metadata: { client: 'ash-web', instance },
+      idempotencyKey: sessionId
+        ? `ash-web-reconnect-${instance}-${reconnectCount}`
+        : `ash-web-connect-${instance}`,
+    },
+  });
+
+  let result;
+  try {
+    result = await connect(storedSessionId || undefined);
+  } catch (error) {
+    if (!storedSessionId || error.status !== 404) throw error;
+    result = await connect(undefined);
+  }
+  const session = result?.session;
+  if (!session?.sessionId) throw new Error('ASH continuity session setup did not return a server session');
+  setItem(sessionKeyFor(ownerId), session.sessionId);
+  setItem(sequenceKeyFor(ownerId), String(Number(result.latestSequence ?? clientLastEventSeq) || 0));
+  if (storedSessionId) setItem(reconnectKeyFor(ownerId), String(reconnectCount + 1));
+  return {
+    device,
+    conversation,
+    session,
+    latestSequence: Number(result.latestSequence ?? clientLastEventSeq) || 0,
+    reconnected: result.reconnected === true,
+  };
+}
+
+export async function disconnectWebAshContinuity(ownerId, note = 'ASH turned off in the web client') {
+  const sessionId = getItem(sessionKeyFor(ownerId));
+  if (!sessionId) return null;
+  const instance = instanceKey(ownerId);
+  const count = numberValue(disconnectKeyFor(ownerId)) + 1;
+  const result = await apiFetch(`/api/devices/sessions/${encodeURIComponent(sessionId)}/disconnect`, {
+    method: 'POST',
+    body: { note, idempotencyKey: `ash-web-disconnect-${instance}-${count}` },
+  });
+  setItem(disconnectKeyFor(ownerId), String(count));
+  return result;
+}

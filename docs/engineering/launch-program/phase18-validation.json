@@ -26,7 +26,8 @@
     "runtime_auth": "Unauthenticated /api/factory/builds returned 401; a valid active token returned 200; invalid login returned 401; a revoked token returned 401 Token revoked; the temporary auth test user was removed. Login responses exposed RateLimit-Limit 15, RateLimit-Remaining 14 and RateLimit-Reset 900.",
     "provider_posture": "system_revenue_providers has 0 rows and 0 enabled rows. A pre-existing Stripe secret is live-format and intentionally retained by owner exception. Stripe webhook and Resend credentials are present, OpenRouter is present and Namecheap is absent. No live payment, email, model, synchronization, custody or provider-verification call was performed.",
     "port_safety": "The manual validation API listened on localhost port 8080. Replit initially announced a .replit.dev forwarding URL, but the port was then explicitly left opened but not exposed to the web and .replit was updated to remove the direct externalPort mapping for 8080.",
-    "artifact_typecheck_note": "Running only the artifact typecheck initially used stale library declarations and failed; the correct repository gate `pnpm run typecheck` builds libraries first and passed cleanly."
+    "artifact_typecheck_note": "Running only the artifact typecheck initially used stale library declarations and failed; the correct repository gate `pnpm run typecheck` builds libraries first and passed cleanly.",
+    "branch_preservation": "After validation, replit-phase18-integration and the two pre-Phase-18 backup branches were pushed to GitHub using Replit session-scoped GitHub credential authorization; no token was written to shell history or the repository."
   },
   "gates": {
     "candidateAncestry": "PASS",
@@ -87,11 +88,14 @@
     {
       "command": "runtime authentication and rate-limit probes against /api/factory/builds and /api/auth/login",
       "result": "PASS - 401 unauthenticated, 200 active token, 401 invalid login, 401 revoked token, cleanup complete, rate-limit headers present"
+    },
+    {
+      "command": "git push origin replit-phase18-integration backup/pre-phase18-integration-head-2026-12-14 backup/pre-phase18-main-2026-12-14",
+      "result": "PASS - integration and pre-integration backup branches preserved on GitHub"
     }
   ],
   "known_critical_defects": [],
   "known_gaps": [
-    "The integration branch and backup branches currently exist only inside the Replit workspace because shell git lacks GitHub credentials; they must not be lost before they are pushed or otherwise preserved.",
     "A pre-existing live-format Stripe credential remains intentionally present by owner decision. This is a safety exception, not live-payment verification or authorization for new spending.",
     "No live provider, live payment, live financial custody, production deployment, DNS cutover or public launch was performed or verified.",
     "APP_URL is unset in the development workspace and produced a startup warning.",

@@ -142,7 +142,7 @@
     "task_id": "REPLIT_BACKEND_INTEGRATION_BASELINE",
     "original_requirement": "Launch completion plan Phase 18: import the exact validated backend candidate into the correct original Replit project, configure necessary environment, migrate safely, verify health/auth/rollback and preserve existing Replit work",
     "source_files": "docs/engineering/REPLIT-HANDOFF.md; docs/engineering/FINAL-INTEGRATION-CANDIDATE.md; docs/engineering/BACKEND-ENVIRONMENT.md; docs/engineering/ROLLBACK-RUNBOOK.md",
-    "deliverables": "Original Replit development workspace integrated on replit-phase18-integration, Replit-only Helix work preserved, database backup/adoption/migration verification completed, backend boot/health/auth validation completed, rollback rehearsal completed, and owner-approved live-Stripe safety exception recorded",
+    "deliverables": "Original Replit development workspace integrated on replit-phase18-integration, Replit-only Helix work preserved, database backup/adoption/migration verification completed, backend boot/health/auth validation completed, rollback rehearsal completed, and owner-approved live-Stripe safety exception recorded; GitHub branch preservation completed",
     "acceptance_criteria": "Backend boots in the original Replit workspace; migration state verified; health check passes; authentication/token revocation behavior verified; rollback rehearsal passes on scratch; no production deployment, public launch or live-provider verification performed",
     "implementation_status": "COMPLETE",
     "dependencies": [
@@ -162,7 +162,8 @@
       "PORT=8080 NODE_ENV=development pnpm --filter @workspace/api-server run start",
       "curl http://localhost:8080/api/healthz",
       "runtime probes for unauthenticated, active, invalid-login and revoked-token behavior",
-      "login rate-limit header probe"
+      "login rate-limit header probe",
+      "git push origin replit-phase18-integration and pre-Phase-18 backup branches"
     ],
     "results": [
       "PASS - replit-phase18-integration was ahead of origin/main by 5 at 5eb9fb8ca029519835d146dd6d779337273d6351 before this evidence commit; approved candidate and origin/main ancestry checks both passed",
@@ -175,7 +176,8 @@
       "PASS - migrations applied and 33 migration records verified; 634 public base tables present",
       "PASS - backend booted with healthy cognitive foundation and /api/healthz returned HTTP 200",
       "PASS - unauthenticated 401, active token 200, invalid login 401 and revoked token 401; test user cleaned up",
-      "PASS - login rate-limit headers present: limit 15, remaining 14, reset 900"
+      "PASS - login rate-limit headers present: limit 15, remaining 14, reset 900",
+      "PASS - integration and pre-integration backup branches preserved on GitHub"
     ],
     "evidence": [
       "launch-program/phase18-validation.json",
@@ -184,7 +186,6 @@
     ],
     "known_defects": [],
     "external_blockers": [
-      "The integration branch and backup branches are local-only in the Replit workspace because shell git lacks GitHub credentials; preserving or pushing them is required before any destructive workspace reset.",
       "A pre-existing live-format Stripe credential remains intentionally present by owner decision. This does not authorize new live payments, spending, financial custody or provider verification.",
       "Frontend lifecycle integration, ASH continuity wiring, desktop/mobile/Unreal completion, provider verification rollout, production hardening and final owner launch approval remain future phases.",
       "APP_URL is unset in the development workspace.",

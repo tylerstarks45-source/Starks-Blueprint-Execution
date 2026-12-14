@@ -28,6 +28,7 @@ const MAX_CONNECTIONS = 500;
 const MAX_CONNECTIONS_PER_USER = 5;
 const MAX_TURNS_PER_MINUTE = 20;
 const MAX_PAYLOAD = 12 * 1024 * 1024;
+const LIVE_DISCONNECT_GRACE_MS = 60_000;
 
 type Settings = { surface: "live" | "unreal" | "desktop" | "mobile" | "web"; page: string | null; speak: boolean; voice: string };
 type Turn = { id: string; controller: AbortController };
@@ -36,6 +37,7 @@ const LIVE_TOOLS = ASH_TOOLS.map((tool) => tool.function.name)
 
 const connections = new Map<number, Set<WebSocket>>();
 const liveDeviceConnections = new Map<string, number>();
+const liveDeviceDisconnectTimers = new Map<string, NodeJS.Timeout>();
 
 function errorCode(err: unknown): { code: string; message: string } {
   if (err instanceof DailyAiLimitError) return { code: "daily_ai_limit", message: err.message };
@@ -60,7 +62,7 @@ class LiveSession {
   deviceSurface: Settings["surface"] | null = null;
   deviceScopes: string[] = [];
 
-  constructor(private ws: WebSocket, private readonly userId: number, private readonly token: string) {
+  constructor(private ws: WebSocket, private readonly userId: number, private readonly token: string, private readonly disconnectGraceMs = LIVE_DISCONNECT_GRACE_MS) {
     ws.on("message", (raw, isBinary) => {
       if (this.ws.readyState !== WebSocket.OPEN) return;
       void this.onMessage(raw.toString(), isBinary).catch(() => this.close(1011, "Session failed"));
@@ -100,10 +102,17 @@ class LiveSession {
       if (remaining > 0) liveDeviceConnections.set(this.deviceSessionId, remaining);
       else {
         liveDeviceConnections.delete(this.deviceSessionId);
-        void disconnectDeviceSession(this.userId, this.deviceSessionId, {
-          note: "ASH Live websocket closed",
-          idempotencyKey: `live-ws-close:${this.deviceSessionId}:${this.id}`,
-        }).catch(() => {});
+        const deviceSessionId = this.deviceSessionId;
+        const timer = setTimeout(() => {
+          liveDeviceDisconnectTimers.delete(deviceSessionId);
+          if ((liveDeviceConnections.get(deviceSessionId) ?? 0) > 0) return;
+          void disconnectDeviceSession(this.userId, deviceSessionId, {
+            note: "ASH Live websocket closed",
+            idempotencyKey: `live-ws-close:${deviceSessionId}:${this.id}`,
+          }).catch(() => {});
+        }, this.disconnectGraceMs);
+        timer.unref();
+        liveDeviceDisconnectTimers.set(deviceSessionId, timer);
       }
     }
   }
@@ -138,7 +147,12 @@ class LiveSession {
             this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
             return;
           }
-          if (!this.deviceSessionId) liveDeviceConnections.set(msg.deviceSessionId, (liveDeviceConnections.get(msg.deviceSessionId) ?? 0) + 1);
+          if (!this.deviceSessionId) {
+            const pendingDisconnect = liveDeviceDisconnectTimers.get(msg.deviceSessionId);
+            if (pendingDisconnect) clearTimeout(pendingDisconnect);
+            liveDeviceDisconnectTimers.delete(msg.deviceSessionId);
+            liveDeviceConnections.set(msg.deviceSessionId, (liveDeviceConnections.get(msg.deviceSessionId) ?? 0) + 1);
+          }
           this.deviceSessionId = msg.deviceSessionId;
           this.deviceSurface = linked.session.surface;
           this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
@@ -357,7 +371,7 @@ class LiveSession {
 }
 
 /** Adds the ASH Live WebSocket endpoint to the HTTP server. Returns a function that closes every session. */
-export function attachAshLive(server: Server, opts: { isAllowedOrigin: (origin: string) => boolean }): () => void {
+export function attachAshLive(server: Server, opts: { isAllowedOrigin: (origin: string) => boolean; disconnectGraceMs?: number }): () => void {
   const wss = new WebSocketServer({
     noServer: true,
     maxPayload: MAX_PAYLOAD,
@@ -387,7 +401,7 @@ export function attachAshLive(server: Server, opts: { isAllowedOrigin: (origin: 
     wss.handleUpgrade(req, socket, head, (ws) => {
       open.add(ws);
       connections.set(userId, open);
-      const session = new LiveSession(ws, userId, token);
+      const session = new LiveSession(ws, userId, token, opts.disconnectGraceMs ?? LIVE_DISCONNECT_GRACE_MS);
       sessions.set(ws, session);
       ws.on("close", () => sessions.delete(ws));
       void session.start().catch(() => session.close(1011, "Session failed"));

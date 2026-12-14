@@ -72,7 +72,7 @@ beforeAll(async () => {
   missionId = m!.id;
   await db.insert(ashMissionsTable).values({ userId: otherId, goal: "Other user's mission", status: "running" });
   server = http.createServer(app);
-  close = attachAshLive(server, { isAllowedOrigin });
+  close = attachAshLive(server, { isAllowedOrigin, disconnectGraceMs: 100 });
   await new Promise<void>((resolve) => server.listen(0, resolve));
   url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}/api/ash-live`;
 }, 120_000);

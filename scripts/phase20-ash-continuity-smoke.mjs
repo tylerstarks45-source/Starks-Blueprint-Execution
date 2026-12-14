@@ -292,6 +292,9 @@ try {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await page2.waitForFunction(() => location.pathname === '/about', null, { timeout: 8000 });
+    const closeAsh = page2.locator('button[aria-label="Close ASH"]');
+    if (await closeAsh.count()) await closeAsh.first().click();
+    await page2.evaluate(() => document.getElementById('replit-dev-banner')?.remove());
     await page2.getByLabel('Open account menu').click();
     await page2.getByText('Log Out', { exact: true }).click();
     return poll('logout session.disconnect event', async () => {

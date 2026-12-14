@@ -19,6 +19,7 @@ const key = (prefix) => `${prefix}-${crypto.randomUUID()}`;
 export default function AcquisitionPage() {
   const businessesState = useBusinesses();
   const businessOptions = useMemo(() => businessesState.businesses.map((b) => ({ value: b.id, label: b.name ?? `Business #${b.id}` })), [businessesState.businesses]);
+  const defaultScheduledAt = useMemo(() => new Date(Date.now() + 3600000).toISOString(), []);
 
   return (
     <LifecycleShell title="Acquisition" icon={Megaphone} subtitle="Campaign, creative and spend-control operations. Typed result imports remain imported evidence, not live-platform proof; test execution stays inside the backend sandbox/provider boundary.">
@@ -192,7 +193,7 @@ export default function AcquisitionPage() {
         <ActionForm
           title="Schedule post"
           description="Platform, schedule, content/link and campaign linkage are preserved exactly. Add UTM/disclosure evidence in content or link as appropriate."
-          initialValues={{ idempotencyKey: key('post'), platform: 'twitter', scheduledAt: new Date(Date.now() + 3600000).toISOString() }}
+          initialValues={{ idempotencyKey: key('post'), platform: 'twitter', scheduledAt: defaultScheduledAt }}
           fields={[
             { name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions },
             { name: 'campaignId', label: 'Campaign ID', required: true },

@@ -19,6 +19,8 @@ const key = (prefix) => `${prefix}-${crypto.randomUUID()}`;
 export default function OperationsPage() {
   const businessesState = useBusinesses();
   const businessOptions = useMemo(() => businessesState.businesses.map((b) => ({ value: b.id, label: b.name ?? `Business #${b.id}` })), [businessesState.businesses]);
+  const defaultInvoiceDueAt = useMemo(() => new Date(Date.now() + 7 * 86400000).toISOString(), []);
+  const defaultServiceStartAt = useMemo(() => new Date().toISOString(), []);
 
   return (
     <LifecycleShell title="Operations" icon={ClipboardList} subtitle="Customer service delivery, consent, contracts, invoices, tasks, leases, crash recovery, side-effect resolution and support operations. Unsafe externally uncertain work requires owner resolution before retry.">
@@ -156,7 +158,7 @@ export default function OperationsPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
           title="Create invoice"
-          initialValues={{ currency: 'USD', metadata: '{}', amountCents: 0, dueAt: new Date(Date.now() + 7 * 86400000).toISOString() }}
+          initialValues={{ currency: 'USD', metadata: '{}', amountCents: 0, dueAt: defaultInvoiceDueAt }}
           fields={[
             { name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions },
             { name: 'contractId', label: 'Contract ID', required: true },
@@ -192,7 +194,7 @@ export default function OperationsPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
           title="Create service plan"
-          initialValues={{ idempotencyKey: key('service-plan'), metadata: '{}', cadence: 'one_time', startAt: new Date().toISOString() }}
+          initialValues={{ idempotencyKey: key('service-plan'), metadata: '{}', cadence: 'one_time', startAt: defaultServiceStartAt }}
           fields={[
             { name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions },
             { name: 'contractId', label: 'Contract ID', required: true },

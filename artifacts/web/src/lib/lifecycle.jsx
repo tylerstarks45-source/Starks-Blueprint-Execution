@@ -143,9 +143,11 @@ function parseFieldValue(field, value) {
   return value;
 }
 
+const OPERATION_KEY_NAMES = new Set(['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']);
+
 export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult, resetKey }) {
   const initial = useMemo(() => ({ ...initialValues }), [initialValues]);
-  const initialSignature = JSON.stringify([resetKey ?? null, initialValues ?? {}]);
+  const initialSignature = JSON.stringify([resetKey ?? null, Object.fromEntries(Object.entries(initialValues ?? {}).filter(([name]) => !OPERATION_KEY_NAMES.has(name)))]);
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -155,15 +157,14 @@ export function ActionForm({ title, description, fields, initialValues = {}, sub
 
   const rotateOperationKeys = (current) => {
     const next = { ...current };
-    for (const keyName of ['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']) {
+    for (const keyName of OPERATION_KEY_NAMES) {
       if (typeof next[keyName] === 'string' && next[keyName]) next[keyName] = `ui-${crypto.randomUUID()}`;
     }
     return next;
   };
-  const operationKeyNames = new Set(['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']);
   const setField = (name, value) => setValues((current) => {
     const next = { ...current, [name]: value };
-    return submittedRef.current && !operationKeyNames.has(name) ? rotateOperationKeys(next) : next;
+    return submittedRef.current && !OPERATION_KEY_NAMES.has(name) ? rotateOperationKeys(next) : next;
   });
   const submit = async (event) => {
     event.preventDefault();

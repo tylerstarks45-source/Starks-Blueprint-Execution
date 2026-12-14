@@ -24,6 +24,7 @@ const password = `P20!${crypto.randomBytes(24).toString('base64url')}`;
 const marker = `continuity marker ${stamp}`;
 const results = [];
 let token = null;
+let authUser = null;
 let failed = false;
 
 function writeReport() {
@@ -166,7 +167,8 @@ await step('register isolated browser-smoke user', async () => {
     name: 'Phase 20 Smoke',
   }, [201]);
   token = data.token;
-  if (!token) throw new Error('registration did not return a token');
+  authUser = data.user;
+  if (!token || !authUser) throw new Error('registration did not return a token and user');
   return { userId: data.user?.id, emailVerified: data.user?.emailVerified };
 });
 
@@ -178,7 +180,10 @@ const browser = await chromium.launch({
 
 try {
   const context1 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await context1.addInitScript((value) => localStorage.setItem('sbep_auth_token', value), token);
+  await context1.addInitScript(({ token: value, user }) => {
+    localStorage.setItem('sbep_auth_token', value);
+    localStorage.setItem('sbep_auth_user', JSON.stringify(user));
+  }, { token, user: authUser });
   const page1 = await context1.newPage();
 
   await step('open workspace and establish bound ASH session', async () => {
@@ -263,7 +268,10 @@ try {
   });
 
   const context2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await context2.addInitScript((value) => localStorage.setItem('sbep_auth_token', value), token);
+  await context2.addInitScript(({ token: value, user }) => {
+    localStorage.setItem('sbep_auth_token', value);
+    localStorage.setItem('sbep_auth_user', JSON.stringify(user));
+  }, { token, user: authUser });
   const page2 = await context2.newPage();
   const secondState = await step('restore shared conversation on a separate browser device', async () => {
     await page2.goto(`${webBase}/learning`, { waitUntil: 'domcontentloaded' });

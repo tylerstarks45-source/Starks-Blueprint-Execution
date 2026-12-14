@@ -189,14 +189,20 @@ function AshSession({ ownerId, available, path, children }) {
     const clientId = joinWebAshPresence(ownerId);
     presenceIdRef.current = clientId;
     const heartbeat = setInterval(() => heartbeatWebAshPresence(ownerId, clientId), 2000);
-    return () => {
-      clearInterval(heartbeat);
+    const releasePresence = (note) => {
       if (presenceIdRef.current !== clientId) return;
       presenceIdRef.current = null;
       const remaining = leaveWebAshPresence(ownerId, clientId);
       if (remaining === 0 && deviceLinkRef.current?.session?.sessionId) {
-        disconnectWebAshContinuity(ownerId, 'ASH web client became inactive').catch(() => {});
+        disconnectWebAshContinuity(ownerId, note).catch(() => {});
       }
+    };
+    const onBeforeLogout = () => releasePresence('ASH web client logged out');
+    window.addEventListener('sbep:before-logout', onBeforeLogout);
+    return () => {
+      clearInterval(heartbeat);
+      window.removeEventListener('sbep:before-logout', onBeforeLogout);
+      releasePresence('ASH web client became inactive');
     };
   }, [active, ownerId]);
 

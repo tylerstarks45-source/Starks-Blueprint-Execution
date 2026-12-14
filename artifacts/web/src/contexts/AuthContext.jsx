@@ -145,6 +145,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(() => {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event('sbep:before-logout'));
     pb.authStore.clear();
     localStorage.removeItem('pb_token');
     updateReactState(null);

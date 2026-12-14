@@ -2,6 +2,7 @@
 // Phase 19 runtime smoke: creates an isolated pre-launch user and exercises the
 // lifecycle APIs used by the frontend. Sandbox/test records only; no live provider,
 // spending, custody, deployment, or launch action is performed.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 const args = process.argv.slice(2);
@@ -13,7 +14,7 @@ const base = opt('base', 'http://127.0.0.1:8080').replace(/\/$/, '');
 const out = opt('out', 'phase19-runtime-smoke.json');
 const stamp = Date.now();
 const runId = `p19-${stamp}`;
-const password = `P19!${stamp}x`;
+const password = `P19!${crypto.randomBytes(24).toString('base64url')}`;
 const results = [];
 let token = null;
 let failed = false;
@@ -24,7 +25,9 @@ function compact(value) {
   const copy = {};
   for (const [key, entry] of Object.entries(value)) {
     if (blocked.has(key)) continue;
-    if (key.endsWith('Id') || ['id', 'status', 'version', 'currency', 'amountCents', 'totalCents', 'simulationOnly', 'liveTransferDispatched', 'verdict'].includes(key)) copy[key] = entry;
+    if (key.endsWith('Id') || ['id', 'status', 'version', 'currency', 'amountCents', 'totalCents', 'simulationOnly', 'liveTransferDispatched', 'verdict'].includes(key)) {
+      copy[key] = typeof entry === 'string' ? entry.split(runId).join('[redacted-run-id]') : entry;
+    }
   }
   return copy;
 }
@@ -63,10 +66,9 @@ async function step(name, work) {
 }
 
 function writeReport() {
-  fs.writeFileSync(out, JSON.stringify({
+  const serialized = JSON.stringify({
     phase: 19,
     kind: 'runtime_api_smoke',
-    runId,
     base,
     generatedAt: new Date().toISOString(),
     status: failed ? 'FAIL' : 'PASS',
@@ -79,7 +81,8 @@ function writeReport() {
       publicLaunch: false,
     },
     results,
-  }, null, 2));
+  }, null, 2).split(runId).join('[redacted-run-id]');
+  fs.writeFileSync(out, serialized);
 }
 
 const nowIso = () => new Date().toISOString();
@@ -445,6 +448,20 @@ await step('devices disconnect session', async () => api('POST', `/devices/sessi
   note: 'Phase 19 smoke complete',
   idempotencyKey: `${runId}-disconnect`,
 }, [200]));
+await step('auth rotate disposable smoke password', async () => {
+  const rotatedPassword = `P19!${crypto.randomBytes(24).toString('base64url')}`;
+  await api('POST', '/auth/change-password', { currentPassword: password, newPassword: rotatedPassword }, [200]);
+  return { status: 'rotated' };
+});
+await step('auth old smoke password rejected', async () => {
+  const response = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: `phase19-smoke-${stamp}@example.test`, password }),
+  });
+  if (response.status !== 401) throw new Error(`old smoke password login expected 401 got ${response.status}`);
+  return { status: 'rejected' };
+});
 
 writeReport();
 console.log(`PHASE19_RUNTIME_SMOKE:PASS ${out}`);

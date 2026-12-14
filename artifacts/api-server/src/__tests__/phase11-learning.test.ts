@@ -406,6 +406,17 @@ describe("Phase 11 learning lifecycle", () => {
     expect(result.run.findings.join(" ")).toContain("Measured operations failure signals");
     expect(new Date(result.cycle.nextRunAt).getTime()).toBeGreaterThan(Date.now());
 
+    const listed = await request(app).get(`/api/learning/research-cycles?businessId=${business.id}`).set(await as(ownerId));
+    expect(listed.status).toBe(200);
+    expect(listed.body.cycles).toEqual(expect.arrayContaining([
+      expect.objectContaining({ cycleId: created.body.cycle.cycleId, cadence: "weekly", status: "active" }),
+    ]));
+    expect(listed.body.cycles[0].lastRunAt).toBeTruthy();
+    expect(listed.body.cycles[0].nextRunAt).toBeTruthy();
+    expect(listed.body.runs).toEqual(expect.arrayContaining([
+      expect.objectContaining({ runId: result.run.runId, status: "completed" }),
+    ]));
+
     const secondRun = await request(app).post("/api/learning/research-cycles/run-due").set(await as(ownerId)).send({ businessId: business.id });
     expect(secondRun.status).toBe(200);
     expect(secondRun.body.runs).toHaveLength(0);

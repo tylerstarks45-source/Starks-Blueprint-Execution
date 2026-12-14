@@ -165,14 +165,56 @@ export default function LearningPage() {
         />
       </div>
 
-      <ActionForm
-        title="Run due research cycles"
-        description="Runs only cycles whose backend next-due state is due. Privacy rejections and provider failures remain visible in the returned evidence."
-        fields={[{ name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions }]}
-        submitLabel="Run due cycles"
-        confirm="Run due research cycles for this business?"
-        onSubmit={async (payload) => apiFetch('/api/learning/research-cycles/run-due', { method: 'POST', body: payload })}
-      />
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ActionForm
+          title="Run due research cycles"
+          description="Runs only cycles whose backend next-due state is due. Privacy rejections and provider failures remain visible in the returned evidence."
+          fields={[{ name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions }]}
+          submitLabel="Run due cycles"
+          confirm="Run due research cycles for this business?"
+          onSubmit={async (payload) => apiFetch('/api/learning/research-cycles/run-due', { method: 'POST', body: payload })}
+        />
+        <ActionForm
+          title="Inspect recurring research state"
+          description="Server-authoritative cadence, next-due, last-run and recent run failure evidence. Deterministic research is not live outcome proof."
+          fields={[{ name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions }]}
+          submitLabel="Load research state"
+          onSubmit={async ({ businessId }) => apiFetch(`/api/learning/research-cycles?businessId=${encodeURIComponent(businessId)}`)}
+          renderResult={(data) => (
+            <div className="mt-4 space-y-4 border-t border-white/10 pt-4">
+              <div>
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">Recurring cycles</h4>
+                <div className="space-y-2">
+                  {asArray(data, 'cycles').map((row) => (
+                    <div key={row.cycleId} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                      <div className="flex justify-between gap-2"><span>{row.topic}</span><StateBadge>{row.status}</StateBadge></div>
+                      <div className="mt-1">cadence {row.cadence} · next due {fmtDate(row.nextRunAt)} · last run {fmtDate(row.lastRunAt)}</div>
+                      <div className="mt-1 break-all font-mono text-[11px] text-white/35">{row.cycleId}</div>
+                    </div>
+                  ))}
+                  {!asArray(data, 'cycles').length ? <p className="text-xs text-white/40">No recurring research cycles for this business.</p> : null}
+                </div>
+              </div>
+              <div>
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-white/45">Recent runs and failure evidence</h4>
+                <div className="space-y-2">
+                  {asArray(data, 'runs').map((row) => (
+                    <div key={row.runId} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                      <div className="flex justify-between gap-2"><span>{row.runId}</span><StateBadge>{row.status}</StateBadge></div>
+                      <div className="mt-1">started {fmtDate(row.startedAt)} · completed {fmtDate(row.completedAt)}</div>
+                      {row.error ? <div className="mt-1 text-rose-300">{row.error}</div> : null}
+                      {asArray(row, 'findings').length ? <div className="mt-1">{asArray(row, 'findings').join(' ')}</div> : null}
+                      {row.failureAnalysis && Object.keys(row.failureAnalysis).length ? <details className="mt-1"><summary className="cursor-pointer text-cyan-300">Failure analysis</summary><JsonBlock value={row.failureAnalysis} /></details> : null}
+                    </div>
+                  ))}
+                  {!asArray(data, 'runs').length ? <p className="text-xs text-white/40">No research runs recorded yet.</p> : null}
+                </div>
+              </div>
+              <details><summary className="cursor-pointer text-xs text-cyan-300">Raw research state JSON</summary><JsonBlock value={data} /></details>
+            </div>
+          )}
+        />
+      </div>
 
       <Card>
         <p className="text-sm text-white/50">Package detail responses expose the server-authoritative active version/history. Use exact server IDs from compile responses or detail JSON for version evaluation and activation.</p>

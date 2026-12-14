@@ -173,6 +173,7 @@ export default function AcquisitionPage() {
             { name: 'campaignId', label: 'Campaign ID', required: true },
             { name: 'creativeId', label: 'Creative ID' },
             { name: 'postId', label: 'Post ID' },
+            { name: 'occurredAt', label: 'Results occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z', hint: 'Use the provider observation time for delayed imports.' },
             { name: 'impressions', label: 'Impressions', type: 'number' },
             { name: 'clicks', label: 'Clicks', type: 'number' },
             { name: 'conversions', label: 'Conversions', type: 'number' },
@@ -212,6 +213,7 @@ export default function AcquisitionPage() {
             { name: 'postId', label: 'Post ID', required: true },
             { name: 'platformPostId', label: 'Platform post ID', required: true },
             { name: 'publishedUrl', label: 'Published URL' },
+            { name: 'occurredAt', label: 'Published at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
           ]}
           submitLabel="Record publish"
           onSubmit={async ({ postId, ...payload }) => apiFetch(`/api/acquisition/posts/${encodeURIComponent(postId)}/publish`, { method: 'POST', body: payload })}

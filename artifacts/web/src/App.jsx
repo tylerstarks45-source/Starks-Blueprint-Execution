@@ -74,6 +74,13 @@ const BusinessCommandCenterPage = lazy(() => import('@/pages/BusinessCommandCent
 const CreditsPage           = lazy(() => import('@/pages/CreditsPage.jsx'));
 const CreatorPayoutsPage    = lazy(() => import('@/pages/CreatorPayoutsPage.jsx'));
 const WorkspacePage         = lazy(() => import('@/pages/WorkspacePage.jsx'));
+const FactoryPage           = lazy(() => import('@/pages/FactoryPage.jsx'));
+const EconomyPage           = lazy(() => import('@/pages/EconomyPage.jsx'));
+const CommercePage          = lazy(() => import('@/pages/CommercePage.jsx'));
+const AcquisitionPage       = lazy(() => import('@/pages/AcquisitionPage.jsx'));
+const OperationsPage        = lazy(() => import('@/pages/OperationsPage.jsx'));
+const LearningPage          = lazy(() => import('@/pages/LearningPage.jsx'));
+const DevicesPage           = lazy(() => import('@/pages/DevicesPage.jsx'));
 const MemoryPage            = lazy(() => import('@/pages/MemoryPage.jsx'));
 const AshIntelligencePage   = lazy(() => import('@/pages/AshIntelligencePage.jsx'));
 const AshBrainPage          = lazy(() => import('@/pages/AshBrainPage.jsx'));
@@ -313,6 +320,27 @@ const App = () => {
               } />
               <Route path="/workspace" element={
                 <ProtectedRoute><WorkspacePage /></ProtectedRoute>
+              } />
+              <Route path="/factory" element={
+                <ProtectedRoute><FactoryPage /></ProtectedRoute>
+              } />
+              <Route path="/economy" element={
+                <ProtectedRoute><EconomyPage /></ProtectedRoute>
+              } />
+              <Route path="/commerce" element={
+                <ProtectedRoute><CommercePage /></ProtectedRoute>
+              } />
+              <Route path="/acquisition" element={
+                <ProtectedRoute><AcquisitionPage /></ProtectedRoute>
+              } />
+              <Route path="/operations" element={
+                <ProtectedRoute><OperationsPage /></ProtectedRoute>
+              } />
+              <Route path="/learning" element={
+                <ProtectedRoute><LearningPage /></ProtectedRoute>
+              } />
+              <Route path="/devices" element={
+                <ProtectedRoute><DevicesPage /></ProtectedRoute>
               } />
               <Route path="/media" element={
                 <ProtectedRoute><MediaGenPage /></ProtectedRoute>

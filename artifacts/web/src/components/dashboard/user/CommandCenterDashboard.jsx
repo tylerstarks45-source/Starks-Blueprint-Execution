@@ -71,6 +71,7 @@ function TopBar() {
             { label: '⬡ Analytics',  path: '/analytics'   },
             { label: '♛ Empire',     path: '/empire'      },
             { label: '◎ Income',     path: '/income-streams' },
+            { label: '▣ Lifecycle',  path: '/workspace'   },
             { label: '⚙ Settings',   path: '/settings'    },
           ].map(({ label, path, active }) => (
             <Link key={label} to={path ?? '/dashboard'}

@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import PushToSocialModal from '@/components/PushToSocialModal.jsx';
+import WorkspaceProjectsPanel from '@/components/workspace/WorkspaceProjectsPanel.jsx';
+import { lifecycleLinks } from '@/lib/lifecycle.jsx';
 
 const authHeaders = () => {
   const token = localStorage.getItem('sbep_auth_token');
@@ -59,7 +61,7 @@ export default function WorkspacePage() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
 
-  const [workspaceTab, setWorkspaceTab] = useState('files'); // 'files' | 'media'
+  const [workspaceTab, setWorkspaceTab] = useState('files'); // 'files' | 'media' | 'projects'
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -222,6 +224,17 @@ export default function WorkspacePage() {
                 <Image className="w-3 h-3" />
                 Media
               </button>
+              <button
+                onClick={() => setWorkspaceTab('projects')}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+                  workspaceTab === 'projects'
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/20'
+                    : 'text-white/35 hover:text-white/55'
+                }`}
+              >
+                <FolderOpen className="w-3 h-3" />
+                Projects
+              </button>
             </div>
             <button
               onClick={() => navigate('/builder')}
@@ -232,6 +245,28 @@ export default function WorkspacePage() {
             </button>
           </div>
         </div>
+
+        {/* ── Lifecycle integration navigation ── */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-white/8 bg-black/50 px-3 py-2">
+          <span className="mr-1 text-[10px] font-mono uppercase tracking-widest text-white/30">Lifecycle</span>
+          {lifecycleLinks.map(([label, path]) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => navigate(path)}
+              className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-all ${
+                path === '/workspace'
+                  ? 'border-cyan-400/35 bg-cyan-400/12 text-cyan-300'
+                  : 'border-white/10 bg-white/[0.03] text-white/40 hover:border-cyan-400/25 hover:text-cyan-200'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* ── Unified Workspace Projects Tab ── */}
+        {workspaceTab === 'projects' && <WorkspaceProjectsPanel />}
 
         {/* ── Media Gallery Tab ── */}
         {workspaceTab === 'media' && (

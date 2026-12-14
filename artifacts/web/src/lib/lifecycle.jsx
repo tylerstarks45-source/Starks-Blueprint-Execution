@@ -155,12 +155,12 @@ export function ActionForm({ title, description, fields, initialValues = {}, sub
 
   const rotateOperationKeys = (current) => {
     const next = { ...current };
-    for (const keyName of ['idempotencyKey', 'operationKey', 'paymentKey', 'importKey', 'executionKey', 'activationKey']) {
+    for (const keyName of ['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']) {
       if (typeof next[keyName] === 'string' && next[keyName]) next[keyName] = `ui-${crypto.randomUUID()}`;
     }
     return next;
   };
-  const operationKeyNames = new Set(['idempotencyKey', 'operationKey', 'paymentKey', 'importKey', 'executionKey', 'activationKey']);
+  const operationKeyNames = new Set(['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']);
   const setField = (name, value) => setValues((current) => {
     const next = { ...current, [name]: value };
     return submittedRef.current && !operationKeyNames.has(name) ? rotateOperationKeys(next) : next;

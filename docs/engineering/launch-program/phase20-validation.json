@@ -1,0 +1,85 @@
+{
+  "phase": 20,
+  "task_id": "ASH_CONTINUITY_LIVE_INTERACTION",
+  "pull_request": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/70",
+  "stacked_on": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/68",
+  "implementation_branch": "devin/phase20-ash-continuity",
+  "replit_validation_branch": "replit-phase20-validation",
+  "validated_code_revision": "09449e0ae878e641a5aefe0caecc47f788ee61fc",
+  "browser_evidence_commit": "f635053e09c1fb454eaa9ef71cab9735a12c4094",
+  "replit_project": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+  "result": "PASS - the web ASH Live client is bound to durable server-owned device sessions and shared conversations across pages, reloads, tabs and separate browser devices; native client control, provider verification, production hardening and public launch remain later gates",
+  "externalProviderAcceptance": "independent/not claimed",
+  "acceptance_evidence": {
+    "server_owned_conversation": "PASS - the global web ASH client now registers/uses a least-capability web device, shared server conversation and durable device session before opening the ASH Live websocket; browser-local history is not the authority.",
+    "cross_page_continuity": "PASS - in-browser smoke recorded a durable page.change event while preserving the same transcript and conversation after navigation.",
+    "reload_reconnect": "PASS - after a reload and clearing the browser transcript cache, the same durable session was reconnected and server history was restored.",
+    "multi_tab_behavior": "PASS - two enabled same-browser tabs shared one device/session; closing one tab kept it active and closing the final enabled tab disconnected it exactly once.",
+    "cross_device_behavior": "PASS - a separate browser context received its own device/session while restoring the same server-owned shared conversation.",
+    "explicit_control": "PASS - turning ASH off disconnected the durable session and turning it back on reconnected the same session; in-app logout disconnected the final active session before credentials were cleared.",
+    "durable_event_integrity": "PASS - ordered user/assistant/page/disconnect events are server-persisted; reconnect generation checks prevent stale page-close disconnects from undoing newer reconnects; exact retry fingerprints remain stable.",
+    "scope_and_revocation": "PASS - websocket turns validate the linked device session before model execution, revoked/inactive sessions close with an explicit error, and the client cannot escalate immutable surface or voice scopes across session.start messages.",
+    "voice_and_missions": "PASS - focused backend regression covers voice transcription/output, interruption, mission progress snapshots and tenant isolation around the durable ASH Live flow.",
+    "browser_smoke": "PASS - docs/engineering/launch-program/phase20-browser-smoke.json records 12/12 passing real-browser continuity steps at the validated revision in the original Replit development workspace.",
+    "setup_race_handling": "PASS - same-browser continuity setup is serialized with Web Locks when available, interrupted connect attempts replay exact idempotent bodies, and cancelled setup disconnects only when no enabled same-browser presence remains.",
+    "safety_boundary": "Browser smoke created one isolated test account with a random non-persisted password and sandbox/test conversation state only. No live provider verification, live payment operation, financial custody, production deployment or public launch was performed."
+  },
+  "gates": {
+    "rootTypecheck": "PASS",
+    "webProductionBuild": "PASS",
+    "apiBuild": "PASS",
+    "backendBoot": "PASS",
+    "healthCheck": "PASS",
+    "focusedAshContinuityRegression": "PASS",
+    "browserContinuitySmoke": "PASS",
+    "replitExactHeadSynchronization": "PASS",
+    "pullRequestCi": "PASS",
+    "devinReview": "PASS",
+    "noProductionDeployment": "PASS",
+    "noLiveProviderVerification": "PASS",
+    "noLivePaymentOperation": "PASS",
+    "noLiveFinancialCustody": "PASS",
+    "noPublicLaunch": "PASS"
+  },
+  "commands": [
+    {
+      "command": "corepack pnpm run typecheck",
+      "result": "PASS at validated revision; libraries, API server, web, mockup sandbox and scripts typecheck completed"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "result": "PASS at validated revision; production build/PWA generation completed and 19 prerendered route files were written"
+    },
+    {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "result": "PASS at validated revision"
+    },
+    {
+      "command": "PORT=8080 node artifacts/api-server/dist/index.mjs plus curl /api/healthz",
+      "result": "PASS in the original Replit workspace; rebuilt API process returned HTTP 200 {\"status\":\"ok\"}"
+    },
+    {
+      "command": "DATABASE_URL=$DATABASE_URL corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/phase13-devices.test.ts src/__tests__/ash-live.test.ts",
+      "result": "PASS in Replit at validated revision: 2 files passed, 17 tests passed and 1 optional test skipped"
+    },
+    {
+      "command": "node scripts/phase20-ash-continuity-smoke.mjs --api-base http://127.0.0.1:8080 --out docs/engineering/launch-program/phase20-browser-smoke.json",
+      "result": "PASS in Replit at exact HEAD 09449e0ae878e641a5aefe0caecc47f788ee61fc: 12/12 browser continuity steps passed"
+    },
+    {
+      "command": "GitHub CI on pull request 70",
+      "result": "PASS at validated revision before this acceptance-evidence commit"
+    },
+    {
+      "command": "Devin Review on pull request 70",
+      "result": "PASS at browser-evidence commit f635053e09c1fb454eaa9ef71cab9735a12c4094 with zero findings after one setup-cancellation finding was fixed"
+    }
+  ],
+  "known_critical_defects": [],
+  "remaining_external_boundaries": [
+    "Desktop/mobile/Unreal native completion, signed installers, production local-control executors and owner-verified Unreal assets remain Phase 21 scope.",
+    "Provider verification rollout, live payment/custody decisions, production hardening, owner acceptance and public launch remain Phases 22-24.",
+    "The browser smoke exercises real websocket/model interaction in the development workspace but is not live-provider acceptance or production deployment evidence.",
+    "Legacy renamed-column semantic backfill remains a pre-launch assessment item."
+  ]
+}

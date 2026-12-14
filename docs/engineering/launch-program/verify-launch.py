@@ -49,6 +49,8 @@ validation18 = read_json(LAUNCH / "phase18-validation.json")
 validation19 = read_json(LAUNCH / "phase19-validation.json")
 runtime19 = read_json(LAUNCH / "phase19-runtime-smoke.json")
 browser19 = read_json(LAUNCH / "phase19-browser-smoke.json")
+validation20 = read_json(LAUNCH / "phase20-validation.json")
+browser20 = read_json(LAUNCH / "phase20-browser-smoke.json")
 chain17 = read_json(LAUNCH / "phase17-chain.json")
 final_candidate_doc = read_text(DOCS / "FINAL-INTEGRATION-CANDIDATE.md")
 replit_handoff = read_text(DOCS / "REPLIT-HANDOFF.md")
@@ -259,6 +261,83 @@ if browser19:
     if set(route_results) != expected_routes or not all(row.get("ok") is True and not row.get("errors") for row in route_results.values()):
         fail("phase19 browser smoke does not pass exactly the required lifecycle routes")
 
+
+phase20 = next((row for row in ledger if row.get("phase") == 20), None)
+if phase20 is None:
+    fail("launch ledger does not contain Phase 20")
+else:
+    if phase20.get("implementation_status") != "COMPLETE":
+        fail("Phase 20 implementation_status is not COMPLETE")
+    if not str(phase20.get("final_status", "")).startswith("ACCEPTED"):
+        fail("Phase 20 final_status is not ACCEPTED")
+    if phase20.get("known_defects") != []:
+        fail("Phase 20 ledger still records known defects")
+    for required_evidence in ["launch-program/phase20-validation.json", "launch-program/phase20-browser-smoke.json", "launch-program/verify-launch.py"]:
+        if required_evidence not in phase20.get("evidence", []):
+            fail(f"Phase 20 ledger does not reference {required_evidence}")
+
+if validation20:
+    if validation20.get("phase") != 20:
+        fail("phase20-validation.json does not record phase 20")
+    validated_revision20 = validation20.get("validated_code_revision")
+    if not isinstance(validated_revision20, str) or not re.fullmatch(r"[0-9a-f]{40}", validated_revision20):
+        fail("phase20-validation.json does not record one full lowercase validated code revision")
+    elif validated_revision20 not in json.dumps(phase20, sort_keys=True):
+        fail("Phase 20 ledger does not record the same validated code revision as phase20-validation.json")
+    if validation20.get("externalProviderAcceptance") != "independent/not claimed":
+        fail("Phase 20 must keep external provider acceptance independent/not claimed")
+    if validation20.get("known_critical_defects") != []:
+        fail("Phase 20 validation still records critical defects")
+    required_gates20 = [
+        "rootTypecheck", "webProductionBuild", "apiBuild", "backendBoot", "healthCheck",
+        "focusedAshContinuityRegression", "browserContinuitySmoke", "replitExactHeadSynchronization",
+        "pullRequestCi", "devinReview", "noProductionDeployment", "noLiveProviderVerification",
+        "noLivePaymentOperation", "noLiveFinancialCustody", "noPublicLaunch",
+    ]
+    for gate in required_gates20:
+        if validation20.get("gates", {}).get(gate) != "PASS":
+            fail(f"Phase 20 gate {gate} is not PASS: {validation20.get('gates', {}).get(gate)}")
+
+if browser20:
+    if browser20.get("status") != "PASS":
+        fail("phase20 browser continuity smoke is not PASS")
+    results20 = browser20.get("results", [])
+    if len(results20) != 12 or any(row.get("status") != "pass" for row in results20):
+        fail("phase20 browser continuity smoke does not contain exactly 12 passing steps")
+    names20 = {row.get("name") for row in results20}
+    for required_step in [
+        "record page change without restarting the conversation",
+        "restore server history after reload and browser-cache clearing",
+        "share the same browser-device session across a second tab",
+        "closing the final enabled tab disconnects the shared session",
+        "restore shared conversation on a separate browser device",
+        "turning ASH off disconnects and turning it on reconnects the session",
+        "in-app logout disconnects the final active session",
+    ]:
+        if required_step not in names20:
+            fail(f"phase20 browser continuity smoke missing required step: {required_step}")
+    safety20 = browser20.get("safety", {})
+    for boundary in ["liveProviderVerification", "livePaymentOperation", "liveFinancialCustody", "productionDeployment", "publicLaunch"]:
+        if safety20.get(boundary) is not False:
+            fail(f"phase20 browser smoke safety boundary {boundary} is not false")
+
+continuity_source = read_text(ROOT / "artifacts" / "web" / "src" / "lib" / "ashDeviceContinuity.js")
+ash_context_source = read_text(ROOT / "artifacts" / "web" / "src" / "contexts" / "AshConversationContext.jsx")
+device_lifecycle_source = read_text(API / "src" / "lib" / "device-lifecycle" / "index.ts")
+ash_live_source = read_text(API / "src" / "lib" / "ash-live" / "server.ts")
+for needle in ["ensureWebAshContinuity", "ash-shared-conversation-v1", "expectedReconnectCount", "navigator.locks"]:
+    if needle not in continuity_source:
+        fail(f"web continuity helper missing implementation marker: {needle}")
+for needle in ["deviceSessionId", "session.history", "sbep:before-logout", "countWebAshPresence"]:
+    if needle not in ash_context_source:
+        fail(f"ASH conversation context missing continuity marker: {needle}")
+for needle in ["expectedReconnectCount", "Device session changed after disconnect was requested"]:
+    if needle not in device_lifecycle_source:
+        fail(f"device lifecycle missing generation-guard marker: {needle}")
+for needle in ["validateLiveDeviceSession", "device_session_invalid", "session.history"]:
+    if needle not in ash_live_source:
+        fail(f"ASH Live server missing durable-session marker: {needle}")
+
 app_source = read_text(ROOT / "artifacts" / "web" / "src" / "App.jsx")
 for route in ["/workspace", "/factory", "/economy", "/commerce", "/acquisition", "/operations", "/learning", "/devices"]:
     if f'path="{route}"' not in app_source:
@@ -365,7 +444,7 @@ for needle in [
     if needle not in phase16_test:
         fail(f"Phase 16 regression test missing evidence case: {needle}")
 
-for path in [LAUNCH / "launch-phase-ledger.json", LAUNCH / "phase16-validation.json", LAUNCH / "phase17-validation.json", LAUNCH / "phase17-chain.json", DOCS / "FINAL-INTEGRATION-CANDIDATE.md"]:
+for path in [LAUNCH / "launch-phase-ledger.json", LAUNCH / "phase16-validation.json", LAUNCH / "phase17-validation.json", LAUNCH / "phase17-chain.json", LAUNCH / "phase20-validation.json", DOCS / "FINAL-INTEGRATION-CANDIDATE.md"]:
     text = read_text(path)
     if re.search(r"\b(TODO|TBD|fill this in|placeholder text)\b", text, re.I):
         fail(f"unresolved placeholder language in {path.relative_to(ROOT)}")
@@ -380,6 +459,7 @@ print(json.dumps({
     "phase16ValidatedRevision": validation16.get("validated_revision") if validation16 else None,
     "phase17CandidateSha": validation17.get("candidate_sha") if validation17 else None,
     "phase17OwnerApprovedExactSha": validation17.get("ownerApproval", {}).get("approved_exact_sha") if validation17 else None,
+    "phase20ValidatedRevision": validation20.get("validated_code_revision") if validation20 else None,
     "originalBackendPhases": "0-15",
     "externalProviderAcceptance": "independent/not claimed",
 }, indent=2))

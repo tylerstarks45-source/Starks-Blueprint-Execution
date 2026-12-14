@@ -257,5 +257,48 @@
       "No live provider, live payment, financial custody, production deployment, DNS cutover or public launch was performed or verified."
     ],
     "final_status": "ACCEPTED - frontend lifecycle surfaces integrated and validated in the original Replit development workspace only; ASH continuity, native clients, provider verification, production hardening and public launch remain independent later gates"
+  },
+  {
+    "phase": 20,
+    "task_id": "ASH_CONTINUITY_LIVE_INTERACTION",
+    "original_requirement": "Launch completion plan Phase 20: server-owned cross-page/cross-device ASH continuity, voice/interruption/reconnect/mission state, explicit disconnect and no loss of existing ASH Live behavior",
+    "source_files": "artifacts/web/src/lib/ashDeviceContinuity.js; artifacts/web/src/contexts/AshConversationContext.jsx; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/ash-live/server.ts; scripts/phase20-ash-continuity-smoke.mjs",
+    "deliverables": "Durable web device/session binding before ASH Live websocket use; shared server-owned conversation restoration; ordered page/user/assistant/disconnect events; reconnect generation and exact retry handling; cross-tab presence coordination; explicit turn-off/tab-close/logout cleanup; revoked-device enforcement; browser continuity smoke evidence",
+    "acceptance_criteria": "Same conversation survives page navigation, reload and separate browser devices; same-browser tabs share one session safely; final tab close, explicit turn-off and logout disconnect without stranding active sessions; voice/interruption/mission behavior remains covered; focused regression, browser smoke, typechecks/builds, CI and Devin Review pass; no production deployment, live-provider verification, live payment operation or public launch occurs",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 19 accepted",
+      "Device lifecycle backend from Phase 13",
+      "Original Replit workspace available"
+    ],
+    "tests": [
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "DATABASE_URL=$DATABASE_URL corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/phase13-devices.test.ts src/__tests__/ash-live.test.ts",
+      "node scripts/phase20-ash-continuity-smoke.mjs --api-base http://127.0.0.1:8080 --out docs/engineering/launch-program/phase20-browser-smoke.json",
+      "GitHub CI on pull request 70",
+      "Devin Review on pull request 70"
+    ],
+    "results": [
+      "PASS - root typecheck passed at validated revision 09449e0ae878e641a5aefe0caecc47f788ee61fc",
+      "PASS - production web build/prerender passed with 19 route files and API build passed",
+      "PASS - focused device/ASH Live regression passed 17 tests with 1 optional skip in Replit",
+      "PASS - browser continuity smoke passed 12/12 steps covering server history, page change, reload, two tabs, final close, separate browser device, explicit off/on and logout",
+      "PASS - original Replit validation branch synchronized exactly to the validated revision before browser evidence generation",
+      "PASS - CI passed and Devin Review reported zero findings after remediation"
+    ],
+    "evidence": [
+      "launch-program/phase20-validation.json",
+      "launch-program/phase20-browser-smoke.json",
+      "launch-program/verify-launch.py"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Desktop/mobile/Unreal completion remains Phase 21 scope.",
+      "Provider verification, production hardening and owner-approved public launch remain later gates.",
+      "No live provider verification, live payment operation, financial custody, production deployment or public launch was performed."
+    ],
+    "final_status": "ACCEPTED - Phase 20 web ASH continuity/live interaction completion only; native clients, provider verification, production hardening and public launch remain independent later gates"
   }
 ]

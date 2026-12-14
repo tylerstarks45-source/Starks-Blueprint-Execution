@@ -1,0 +1,128 @@
+{
+  "phase": 20,
+  "kind": "browser_ash_continuity_smoke",
+  "apiBase": "http://127.0.0.1:8080",
+  "webBase": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev",
+  "generatedAt": "2026-12-14T17:37:24.620Z",
+  "status": "PASS",
+  "safety": {
+    "isolatedTestUser": true,
+    "liveProviderVerification": false,
+    "livePaymentOperation": false,
+    "liveFinancialCustody": false,
+    "productionDeployment": false,
+    "publicLaunch": false
+  },
+  "results": [
+    {
+      "name": "register isolated browser-smoke user",
+      "status": "pass",
+      "value": {
+        "userId": "122"
+      }
+    },
+    {
+      "name": "open workspace and establish bound ASH session",
+      "status": "pass",
+      "value": {
+        "deviceId": "dev-f5eaa1ea-dfc5-4192-82f9-3b093c3dea9c",
+        "sessionId": "dses-a9eb85f8-c411-4378-8f7b-1ec5071cc2ed"
+      }
+    },
+    {
+      "name": "read server-owned shared conversation",
+      "status": "pass",
+      "value": {
+        "id": 85,
+        "conversationId": "dconv-4f6fa4db-a84e-4e1a-b6b7-d4c6b3804df8",
+        "userId": 122,
+        "title": "ASH shared conversation",
+        "status": "active",
+        "stateJson": {
+          "messages": [],
+          "settings": {}
+        },
+        "latestSequence": 1,
+        "idempotencyKey": "ash-shared-conversation-v1",
+        "metadata": {
+          "client": "ash-web",
+          "ashShared": true,
+          "requestFingerprint": "dc8aafd42ca79e065ab752c1531f845c0ed7a2f7c1f052e1f48d157e454aa5d3"
+        },
+        "createdAt": "2026-12-14T17:37:14.426Z",
+        "updatedAt": "2026-12-14T17:37:14.453Z"
+      }
+    },
+    {
+      "name": "send a live ASH turn and persist it server-side",
+      "status": "pass",
+      "value": {
+        "userEvent": true,
+        "assistantEvent": true
+      }
+    },
+    {
+      "name": "record page change without restarting the conversation",
+      "status": "pass",
+      "value": {
+        "pageChangeRecorded": true
+      }
+    },
+    {
+      "name": "restore server history after reload and browser-cache clearing",
+      "status": "pass",
+      "value": {
+        "sessionIdPreserved": true,
+        "serverTranscriptRestored": true
+      }
+    },
+    {
+      "name": "share the same browser-device session across a second tab",
+      "status": "pass",
+      "value": {
+        "sharedDevice": true,
+        "sharedSession": true
+      }
+    },
+    {
+      "name": "closing one enabled tab keeps the shared session active",
+      "status": "pass",
+      "value": {
+        "disconnectCountBefore": 1,
+        "disconnectCountAfter": 1
+      }
+    },
+    {
+      "name": "closing the final enabled tab disconnects the shared session",
+      "status": "pass",
+      "value": {
+        "disconnectCountBefore": 1,
+        "disconnectCountAfter": 2
+      }
+    },
+    {
+      "name": "restore shared conversation on a separate browser device",
+      "status": "pass",
+      "value": {
+        "deviceId": "dev-54b018c4-63b1-42c3-90fc-ae3970b22f66",
+        "sessionId": "dses-07584868-0cbf-40d5-90b8-2b62cd35dc25"
+      }
+    },
+    {
+      "name": "turning ASH off disconnects and turning it on reconnects the session",
+      "status": "pass",
+      "value": {
+        "disconnected": true,
+        "reconnectedSameSession": true
+      }
+    },
+    {
+      "name": "in-app logout disconnects the final active session",
+      "status": "pass",
+      "value": {
+        "disconnectCountBefore": 3,
+        "disconnectCountAfter": 4
+      }
+    }
+  ]
+}

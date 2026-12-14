@@ -621,7 +621,12 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
   idempotencyKey: string;
 }) {
   const { session, device } = await lockSessionGraph(tx, userId, sessionId);
-  const requestFingerprint = fingerprint({ note: input.note ?? null, turnId: input.turnId ?? null, reason: input.reason ?? null, expectedReconnectCount: input.expectedReconnectCount ?? null });
+  const requestFingerprint = fingerprint({
+    note: input.note ?? null,
+    turnId: input.turnId ?? null,
+    reason: input.reason ?? null,
+    ...(input.expectedReconnectCount === undefined ? {} : { expectedReconnectCount: input.expectedReconnectCount }),
+  });
   const existing = actionMap(session, action, input.idempotencyKey);
   if (Object.keys(existing).length) {
     if (existing.requestFingerprint !== requestFingerprint) fail(409, `Device session ${action} idempotency key was already used with different parameters`);

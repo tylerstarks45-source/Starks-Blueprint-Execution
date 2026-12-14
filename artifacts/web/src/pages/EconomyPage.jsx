@@ -114,6 +114,7 @@ export default function EconomyPage() {
             { name: 'liabilityImpactCents', label: 'Liability impact cents', type: 'number' },
             { name: 'currency', label: 'Currency', required: true },
             { name: 'attribution', label: 'Attribution JSON', type: 'json', placeholder: '{"channel":"manual"}' },
+            { name: 'occurredAt', label: 'Occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
             { name: 'idempotencyKey', label: 'Idempotency key', required: true },
           ]}
           submitLabel="Record entry"
@@ -128,6 +129,7 @@ export default function EconomyPage() {
             { name: 'quantity', label: 'Quantity', type: 'number', required: true },
             { name: 'currency', label: 'Currency', required: true },
             { name: 'attribution', label: 'Attribution JSON', type: 'json', placeholder: '{"campaign":"manual"}' },
+            { name: 'occurredAt', label: 'Occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
             { name: 'idempotencyKey', label: 'Idempotency key', required: true },
           ]}
           submitLabel="Record measurement"

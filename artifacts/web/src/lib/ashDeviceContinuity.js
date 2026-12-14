@@ -9,10 +9,10 @@ const sharedConversationBody = {
 
 const instanceKeyFor = (ownerId) => `ash_web_instance_${ownerId}`;
 const deviceKeyFor = (ownerId) => `ash_web_device_v2_${ownerId}`;
-const sessionKeyFor = (ownerId) => `ash_web_device_session_${ownerId}`;
-const sequenceKeyFor = (ownerId) => `ash_web_event_seq_${ownerId}`;
-const reconnectKeyFor = (ownerId) => `ash_web_reconnect_count_${ownerId}`;
-const disconnectKeyFor = (ownerId) => `ash_web_disconnect_count_${ownerId}`;
+const sessionKeyFor = (ownerId, instance) => `ash_web_device_session_${ownerId}_${instance}`;
+const sequenceKeyFor = (ownerId, instance) => `ash_web_event_seq_${ownerId}_${instance}`;
+const reconnectKeyFor = (ownerId, instance) => `ash_web_reconnect_count_${ownerId}_${instance}`;
+const disconnectKeyFor = (ownerId, instance) => `ash_web_disconnect_count_${ownerId}_${instance}`;
 
 function getItem(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -76,9 +76,9 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   const conversation = await ensureSharedConversation();
   if (!device?.deviceId || !conversation?.conversationId) throw new Error('ASH continuity device setup did not return server identifiers');
 
-  const storedSessionId = getItem(sessionKeyFor(ownerId));
-  const reconnectCount = numberValue(reconnectKeyFor(ownerId));
-  const clientLastEventSeq = numberValue(sequenceKeyFor(ownerId));
+  const storedSessionId = getItem(sessionKeyFor(ownerId, instance));
+  const reconnectCount = numberValue(reconnectKeyFor(ownerId, instance));
+  const clientLastEventSeq = numberValue(sequenceKeyFor(ownerId, instance));
   const connect = (sessionId) => apiFetch('/api/devices/sessions', {
     method: 'POST',
     body: {
@@ -105,9 +105,9 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   }
   const session = result?.session;
   if (!session?.sessionId) throw new Error('ASH continuity session setup did not return a server session');
-  setItem(sessionKeyFor(ownerId), session.sessionId);
-  setItem(sequenceKeyFor(ownerId), String(Number(result.latestSequence ?? clientLastEventSeq) || 0));
-  if (storedSessionId) setItem(reconnectKeyFor(ownerId), String(reconnectCount + 1));
+  setItem(sessionKeyFor(ownerId, instance), session.sessionId);
+  setItem(sequenceKeyFor(ownerId, instance), String(Number(result.latestSequence ?? clientLastEventSeq) || 0));
+  if (storedSessionId) setItem(reconnectKeyFor(ownerId, instance), String(reconnectCount + 1));
   return {
     device,
     conversation,
@@ -118,14 +118,14 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
 }
 
 export async function disconnectWebAshContinuity(ownerId, note = 'ASH turned off in the web client') {
-  const sessionId = getItem(sessionKeyFor(ownerId));
-  if (!sessionId) return null;
   const instance = instanceKey(ownerId);
-  const count = numberValue(disconnectKeyFor(ownerId)) + 1;
+  const sessionId = getItem(sessionKeyFor(ownerId, instance));
+  if (!sessionId) return null;
+  const count = numberValue(disconnectKeyFor(ownerId, instance)) + 1;
   const result = await apiFetch(`/api/devices/sessions/${encodeURIComponent(sessionId)}/disconnect`, {
     method: 'POST',
     body: { note, idempotencyKey: `ash-web-disconnect-${instance}-${count}` },
   });
-  setItem(disconnectKeyFor(ownerId), String(count));
+  setItem(disconnectKeyFor(ownerId, instance), String(count));
   return result;
 }

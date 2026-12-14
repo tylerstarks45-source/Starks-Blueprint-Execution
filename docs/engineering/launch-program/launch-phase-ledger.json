@@ -136,5 +136,169 @@
       "R26 remains blocked because its source specification is unavailable and is therefore not accepted as a named revenue stream."
     ],
     "final_status": "ACCEPTED - Phase 17 final integration candidate consolidation and exact-SHA owner approval only; merging, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates"
+  },
+  {
+    "phase": 18,
+    "task_id": "REPLIT_BACKEND_INTEGRATION_BASELINE",
+    "original_requirement": "Launch completion plan Phase 18: import the exact validated backend candidate into the correct original Replit project, configure necessary environment, migrate safely, verify health/auth/rollback and preserve existing Replit work",
+    "source_files": "docs/engineering/REPLIT-HANDOFF.md; docs/engineering/FINAL-INTEGRATION-CANDIDATE.md; docs/engineering/BACKEND-ENVIRONMENT.md; docs/engineering/ROLLBACK-RUNBOOK.md",
+    "deliverables": "Original Replit development workspace integrated on replit-phase18-integration, Replit-only Helix work preserved, database backup/adoption/migration verification completed, backend boot/health/auth validation completed, rollback rehearsal completed, and owner-approved live-Stripe safety exception recorded; GitHub branch preservation completed; Devin Review remediation completed and original Replit workspace synchronized to final integration head 6d12fff0481051f621ac180377194c5542855e6d",
+    "acceptance_criteria": "Backend boots in the original Replit workspace; migration state verified; health check passes; authentication/token revocation behavior verified; rollback rehearsal passes on scratch; no production deployment, public launch or live-provider verification performed",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 17 accepted",
+      "Owner access to the original Replit project"
+    ],
+    "tests": [
+      "git ancestry and branch-state verification in the original Replit workspace",
+      "pnpm install --frozen-lockfile",
+      "pnpm run typecheck",
+      "pnpm --filter @workspace/api-server run build",
+      "pnpm --filter @workspace/web run build",
+      "scripts/db/backup.sh scripts/backups/sbep-20261214T090521Z.dump",
+      "scratch restore rehearsal from scripts/backups/sbep-20261214T090521Z.dump",
+      "pnpm --filter @workspace/scripts run db:migrate",
+      "pnpm --filter @workspace/scripts run db:migrate:check",
+      "PORT=8080 NODE_ENV=development pnpm --filter @workspace/api-server run start",
+      "curl http://localhost:8080/api/healthz",
+      "runtime probes for unauthenticated, active, invalid-login and revoked-token behavior",
+      "login rate-limit header probe",
+      "git push origin replit-phase18-integration and pre-Phase-18 backup branches",
+      "corepack pnpm --filter @workspace/web run typecheck after review remediation",
+      "corepack pnpm --filter @workspace/web run build after review remediation",
+      "GitHub CI and Devin Review on pull request 67",
+      "final git pull --ff-only synchronization in the original Replit workspace"
+    ],
+    "results": [
+      "PASS - replit-phase18-integration was ahead of origin/main by 5 at 5eb9fb8ca029519835d146dd6d779337273d6351 before this evidence commit; approved candidate and origin/main ancestry checks both passed",
+      "PASS - dependency installation completed",
+      "PASS - root typecheck completed for libraries, API server, web, mockup sandbox and scripts",
+      "PASS - API build completed",
+      "PASS - web build and prerender completed 19 route files",
+      "PASS - backup archive written: 3.0M, 4,886 entries",
+      "PASS - rollback rehearsal restored 556 tables and 59,449 rows into scratch and scratch was dropped",
+      "PASS - migrations applied and 33 migration records verified; 634 public base tables present",
+      "PASS - backend booted with healthy cognitive foundation and /api/healthz returned HTTP 200",
+      "PASS - unauthenticated 401, active token 200, invalid login 401 and revoked token 401; test user cleaned up",
+      "PASS - login rate-limit headers present: limit 15, remaining 14, reset 900",
+      "PASS - integration and pre-integration backup branches preserved on GitHub",
+      "PASS - all 14 distinct Devin Review dashboard findings were remediated and triaged across the review rounds",
+      "PASS - final review-remediation web typecheck passed; production web build passed before the final label-only commit",
+      "PASS - ci and Devin Review green at final integration head 6d12fff0481051f621ac180377194c5542855e6d",
+      "PASS - original Replit workspace synchronized exactly to final integration head 6d12fff0481051f621ac180377194c5542855e6d"
+    ],
+    "evidence": [
+      "launch-program/phase18-validation.json",
+      "launch-program/launch-phase-ledger.json",
+      "scripts/backups/sbep-20261214T090521Z.dump"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "A pre-existing live-format Stripe credential remains intentionally present by owner decision. This does not authorize new live payments, spending, financial custody or provider verification.",
+      "Frontend lifecycle integration, ASH continuity wiring, desktop/mobile/Unreal completion, provider verification rollout, production hardening and final owner launch approval remain future phases.",
+      "APP_URL is unset in the development workspace.",
+      "Legacy renamed-column semantic backfill requires later assessment before launch."
+    ],
+    "final_status": "ACCEPTED - original Replit backend integration baseline only, with owner-approved live-Stripe credential exception; frontend integration, live-provider verification, production deployment and public launch remain independent later gates"
+  },
+  {
+    "phase": 19,
+    "task_id": "FRONTEND_LIFECYCLE_INTEGRATION",
+    "original_requirement": "Launch completion plan Phase 19: build and connect /workspace, /factory, /economy, /commerce, /acquisition, /operations, /learning and /devices to the validated backend lifecycle APIs while preserving existing frontend functionality",
+    "source_files": "docs/engineering/REPLIT-HANDOFF.md; artifacts/web/src/App.jsx; artifacts/web/src/lib/lifecycle.jsx; artifacts/web/src/pages; artifacts/api-server/src/routes",
+    "deliverables": "Protected lifecycle routes and shared authenticated API/error handling; unified workspace registry integration preserving files/media; factory, economy, commerce, acquisition, operations, learning and device lifecycle surfaces; persistent operations side-effect visibility; recurring learning research state visibility; workspace snapshot admin-boundary visibility; runtime API and browser route smoke evidence",
+    "acceptance_criteria": "All eight lifecycle surfaces render against the Replit backend; lifecycle APIs execute end-to-end in sandbox/test mode; server-returned IDs/state, exact-cent/currency, idempotency and explicit safety boundaries are used; web/API typecheck and builds pass; backend boots healthy; CI and Devin Review pass; no production deployment, live-provider verification, live payment operation or public launch occurs",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 18 accepted",
+      "Original Replit workspace available",
+      "Backend lifecycle APIs from Phases 6-13"
+    ],
+    "tests": [
+      "git pull --ff-only exact-head synchronization in original Replit workspace",
+      "corepack pnpm --filter @workspace/web run typecheck",
+      "corepack pnpm --filter @workspace/api-server run typecheck",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "PORT=8080 node artifacts/api-server/dist/index.mjs and /api/healthz probe",
+      "node scripts/phase19-runtime-smoke.mjs --out docs/engineering/launch-program/phase19-runtime-smoke.json",
+      "CDP browser route smoke against the direct Replit development preview",
+      "GitHub CI on pull request 68",
+      "Devin Review on pull request 68"
+    ],
+    "results": [
+      "PASS - original Replit validation branch synchronized exactly to clean validated code revision 3a2bf297546eb6abd5b7171ebaad7d9617e477e5",
+      "PASS - web typecheck passed in Replit at the validated revision",
+      "PASS - API typecheck passed in Replit at the validated revision",
+      "PASS - production web build/prerender completed 19 route files in Replit",
+      "PASS - API build completed in Replit",
+      "PASS - rebuilt API process booted and /api/healthz returned HTTP 200 {\"status\":\"ok\"}",
+      "PASS - runtime API smoke completed 74/74 lifecycle steps with zero failures, including workspace, factory, economy, commerce, acquisition, operations, learning and devices",
+      "PASS - runtime smoke verified operations external side-effect detail state and recurring learning research cadence/last-run/next-due state",
+      "PASS - browser route smoke rendered all eight lifecycle routes with no browser error markers",
+      "PASS - forbidden unverified-claim scan passed after correcting the pre-existing provider status label to credential present/unverified",
+      "PASS - runtime smoke rotated the disposable smoke-account password, verified old-password rejection, and redacted credential-adjacent run identifiers from the published report",
+      "PASS - all six previously created Phase 19 smoke accounts were operationally rotated and old-password logins returned HTTP 401",
+      "PASS - GitHub CI passed at the validated revision",
+      "PASS - Devin Review completed with zero findings at the validated revision"
+    ],
+    "evidence": [
+      "launch-program/phase19-validation.json",
+      "launch-program/phase19-runtime-smoke.json",
+      "launch-program/phase19-browser-smoke.json",
+      "launch-program/verify-launch.py"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Browser evidence is route/render smoke plus runtime API smoke, not the full production user-journey regression required in Phase 23.",
+      "Workspace snapshot capture is not exposed as a user action because the backend currently exposes only admin snapshot listing and no user capture route; the UI labels that boundary instead of fabricating capability.",
+      "ASH server-owned cross-page continuity completion, native desktop/mobile/Unreal clients, provider verification, production hardening and owner-approved public launch remain Phases 20-24.",
+      "The Replit managed artifact panel still displays the earlier manually killed Vite process crash; validation used a healthy manual Vite process on port 22333 and a rebuilt API process on port 8080.",
+      "No live provider, live payment, financial custody, production deployment, DNS cutover or public launch was performed or verified."
+    ],
+    "final_status": "ACCEPTED - frontend lifecycle surfaces integrated and validated in the original Replit development workspace only; ASH continuity, native clients, provider verification, production hardening and public launch remain independent later gates"
+  },
+  {
+    "phase": 20,
+    "task_id": "ASH_CONTINUITY_LIVE_INTERACTION",
+    "original_requirement": "Launch completion plan Phase 20: server-owned cross-page/cross-device ASH continuity, voice/interruption/reconnect/mission state, explicit disconnect and no loss of existing ASH Live behavior",
+    "source_files": "artifacts/web/src/lib/ashDeviceContinuity.js; artifacts/web/src/contexts/AshConversationContext.jsx; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/ash-live/server.ts; scripts/phase20-ash-continuity-smoke.mjs",
+    "deliverables": "Durable web device/session binding before ASH Live websocket use; shared server-owned conversation restoration; ordered page/user/assistant/disconnect events; reconnect generation and exact retry handling; cross-tab presence coordination; explicit turn-off/tab-close/logout cleanup; revoked-device enforcement; browser continuity smoke evidence",
+    "acceptance_criteria": "Same conversation survives page navigation, reload and separate browser devices; same-browser tabs share one session safely; final tab close, explicit turn-off and logout disconnect without stranding active sessions; voice/interruption/mission behavior remains covered; focused regression, browser smoke, typechecks/builds, CI and Devin Review pass; no production deployment, live-provider verification, live payment operation or public launch occurs",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 19 accepted",
+      "Device lifecycle backend from Phase 13",
+      "Original Replit workspace available"
+    ],
+    "tests": [
+      "corepack pnpm run typecheck",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "DATABASE_URL=$DATABASE_URL corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/phase13-devices.test.ts src/__tests__/ash-live.test.ts",
+      "node scripts/phase20-ash-continuity-smoke.mjs --api-base http://127.0.0.1:8080 --out docs/engineering/launch-program/phase20-browser-smoke.json",
+      "GitHub CI on pull request 70",
+      "Devin Review on pull request 70"
+    ],
+    "results": [
+      "PASS - root typecheck passed at validated revision 09449e0ae878e641a5aefe0caecc47f788ee61fc",
+      "PASS - production web build/prerender passed with 19 route files and API build passed",
+      "PASS - focused device/ASH Live regression passed 17 tests with 1 optional skip in Replit",
+      "PASS - browser continuity smoke passed 12/12 steps covering server history, page change, reload, two tabs, final close, separate browser device, explicit off/on and logout",
+      "PASS - original Replit validation branch synchronized exactly to the validated revision before browser evidence generation",
+      "PASS - CI passed and Devin Review reported zero findings after remediation"
+    ],
+    "evidence": [
+      "launch-program/phase20-validation.json",
+      "launch-program/phase20-browser-smoke.json",
+      "launch-program/verify-launch.py"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Desktop/mobile/Unreal completion remains Phase 21 scope.",
+      "Provider verification, production hardening and owner-approved public launch remain later gates.",
+      "No live provider verification, live payment operation, financial custody, production deployment or public launch was performed."
+    ],
+    "final_status": "ACCEPTED - Phase 20 web ASH continuity/live interaction completion only; native clients, provider verification, production hardening and public launch remain independent later gates"
   }
 ]

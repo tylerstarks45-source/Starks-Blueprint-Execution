@@ -1107,7 +1107,7 @@ const SystemCommandCenterPage = () => {
                     <div className={`w-2 h-2 rounded-full shrink-0 ${hasProvider ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse'}`} />
                     <p className="text-[11px] text-white/65 flex-1 font-mono truncate">{sys.name ?? `System #${sys.id}`}</p>
                     {hasProvider ? (
-                      <span className="text-[9px] font-mono text-emerald-400 shrink-0">Provider connected</span>
+                      <span className="text-[9px] font-mono text-emerald-400 shrink-0">Credential present · unverified</span>
                     ) : (
                       <button
                         onClick={() => navigate(`/systems/${sys.id}`)}

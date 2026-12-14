@@ -105,6 +105,9 @@ const Header = () => {
             {isAuthenticated ? (
               <div className="relative">
                 <button 
+                  type="button"
+                  aria-label="Open account menu"
+                  aria-expanded={isAccountOpen}
                   onClick={() => setIsAccountOpen(!isAccountOpen)}
                   className="flex items-center gap-2 text-sm font-medium text-foreground hover:text-blue-500 transition-colors py-2 px-3 rounded-md hover:bg-primary/5"
                 >

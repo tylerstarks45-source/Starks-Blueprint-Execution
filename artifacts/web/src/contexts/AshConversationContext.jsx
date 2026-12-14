@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
-import { appendEntry, clearLog, historyForTurn, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
+import { appendEntry, clearLog, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
+import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity, heartbeatWebAshPresence, joinWebAshPresence, leaveWebAshPresence, countWebAshPresence } from '@/lib/ashDeviceContinuity.js';
 
 const AshConversationContext = createContext(null);
 
@@ -81,6 +82,11 @@ function AshSession({ ownerId, available, path, children }) {
   const [level, setLevel] = useState(0);
   const [error, setError] = useState(null);
   const [speech, setSpeech] = useState(null);
+  const [deviceLink, setDeviceLink] = useState(null);
+  const deviceLinkRef = useRef(null);
+  deviceLinkRef.current = deviceLink;
+  const presenceIdRef = useRef(null);
+  const continuitySetupRef = useRef(0);
   const logRef = useRef(log);
   logRef.current = log;
   const navigateRef = useRef(navigate);
@@ -96,7 +102,7 @@ function AshSession({ ownerId, available, path, children }) {
   const mic = useRef({ stream: null, ctx: null, rec: null, worklet: null });
   const sensRef = useRef(sensitivity);
   sensRef.current = sensitivity;
-  settingsRef.current = { speak, voice, page: path, surface: path === '/ash-live' ? 'live' : 'web' };
+  settingsRef.current = { speak, voice, page: path, surface: 'web' };
 
   useEffect(() => saveLog(ownerId, log), [ownerId, log]);
   useEffect(() => {
@@ -159,7 +165,79 @@ function AshSession({ ownerId, available, path, children }) {
   }, [send, stopPlayback]);
 
   useEffect(() => {
+    if (!active || !ownerId) { setDeviceLink(null); return undefined; }
+    let cancelled = false;
+    setDeviceLink(null);
+    setStatus('preparing continuity');
+    const settings = settingsRef.current;
+    const setupId = ++continuitySetupRef.current;
+    const authToken = localStorage.getItem('sbep_auth_token');
+    ensureWebAshContinuity(ownerId, { page: settings.page ?? '/', speak: settings.speak, voice: settings.voice })
+      .then((link) => {
+        deviceLinkRef.current = link;
+        if (cancelled) {
+          if (continuitySetupRef.current === setupId && countWebAshPresence(ownerId) === 0 && authToken && link?.session?.sessionId) {
+            void fetch(`/api/devices/sessions/${encodeURIComponent(link.session.sessionId)}/disconnect`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+              body: JSON.stringify({
+                note: 'ASH web client was turned off during continuity setup',
+                expectedReconnectCount: Number(link.session.reconnectCount ?? 0) || 0,
+                idempotencyKey: `ash-web-cancel-${link.session.sessionId}-${Date.now()}`,
+              }),
+            }).catch(() => {});
+          }
+          return;
+        }
+        setDeviceLink(link);
+        setError(null);
+      })
+      .catch((setupError) => {
+        if (cancelled) return;
+        setDeviceLink(null);
+        setStatus('disconnected');
+        setError(`ASH continuity setup failed: ${setupError.message}`);
+      });
+    return () => { cancelled = true; };
+  }, [active, ownerId, connectionAttempt]);
+
+  useEffect(() => {
+    if (!active || !ownerId) return undefined;
+    const clientId = joinWebAshPresence(ownerId);
+    presenceIdRef.current = clientId;
+    const heartbeat = setInterval(() => heartbeatWebAshPresence(ownerId, clientId), 2000);
+    const releasePresence = (note) => {
+      if (presenceIdRef.current !== clientId) return;
+      presenceIdRef.current = null;
+      const remaining = leaveWebAshPresence(ownerId, clientId);
+      if (remaining === 0 && deviceLinkRef.current?.session?.sessionId) {
+        disconnectWebAshContinuity(ownerId, note).catch(() => {});
+      }
+    };
+    const onBeforeLogout = () => releasePresence('ASH web client logged out');
+    window.addEventListener('sbep:before-logout', onBeforeLogout);
+    return () => {
+      clearInterval(heartbeat);
+      window.removeEventListener('sbep:before-logout', onBeforeLogout);
+      releasePresence('ASH web client became inactive');
+    };
+  }, [active, ownerId]);
+
+  useEffect(() => {
+    if (!active || !ownerId) return undefined;
+    const onPageHide = () => {
+      const clientId = presenceIdRef.current;
+      if (!clientId) return;
+      presenceIdRef.current = null;
+      if (leaveWebAshPresence(ownerId, clientId) === 0) disconnectWebAshContinuityOnUnload(ownerId);
+    };
+    window.addEventListener('pagehide', onPageHide);
+    return () => window.removeEventListener('pagehide', onPageHide);
+  }, [active, ownerId]);
+
+  useEffect(() => {
     if (!active) { setStatus('off'); setHandsFree(false); return undefined; }
+    if (!deviceLink) { setStatus((current) => current === 'disconnected' ? current : 'preparing continuity'); return undefined; }
     let closed = false;
     let retry = 0;
     let timer;
@@ -176,9 +254,20 @@ function AshSession({ ownerId, available, path, children }) {
         switch (m.type) {
           case 'session.ready':
             readyRef.current = true;
-            retry = 0; setStatus('connected'); setError(null);
-            ws.send(JSON.stringify({ type: 'session.start', ...settingsRef.current, history: historyForTurn(logRef.current) }));
+            ws.send(JSON.stringify({ type: 'session.start', ...settingsRef.current, deviceSessionId: deviceLinkRef.current?.session?.sessionId }));
             break;
+          case 'session.updated':
+            retry = 0; setStatus('connected'); setError(null);
+            break;
+          case 'session.history': {
+            const messages = Array.isArray(m.messages) ? m.messages : [];
+            setLog(messages.map((row, index) => ({
+              id: `server-${m.deviceSessionId ?? 'ash'}-${index}-${row.turnId ?? row.sequence ?? index}`,
+              role: row.role === 'assistant' ? 'ash' : 'user',
+              text: String(row.content ?? ''),
+            })).filter((row) => row.text.trim()));
+            break;
+          }
           case 'session.cleared':
             stopPlayback(); clearLog(ownerId); setLog([]); setText(''); clearPendingText(); turnRef.current = null; setError(null);
             break;
@@ -237,6 +326,11 @@ function AshSession({ ownerId, available, path, children }) {
         setTasks([]);
         setAvatar({ state: 'idle', emotion: 'neutral', gesture: 'none' });
         if (ev.code === 4401 || !canAttemptConnection(localStorage.getItem('sbep_auth_token'))) { setStatus('signed out'); return; }
+        if (ev.code === 4403) {
+          setStatus('disconnected');
+          setError('This ASH device session is no longer active. Turn ASH off and on again to establish a fresh session.');
+          return;
+        }
         retry += 1;
         if (retry > 6) {
           setStatus('disconnected');
@@ -259,7 +353,7 @@ function AshSession({ ownerId, available, path, children }) {
       clearPendingText();
       stopPlayback();
     };
-  }, [active, add, playNext, stopPlayback, clearPendingText, connectionAttempt, ownerId]);
+  }, [active, add, playNext, stopPlayback, clearPendingText, connectionAttempt, ownerId, deviceLink]);
 
   useEffect(() => { if (status === 'connected') send({ type: 'session.start', ...settingsRef.current }); }, [path, speak, voice, send, status]);
   useEffect(() => { if (!speak) stopPlayback(); }, [speak, stopPlayback]);
@@ -449,16 +543,12 @@ function AshSession({ ownerId, available, path, children }) {
     setError(null);
     setTasks([]);
     setAvatar({ state: 'idle', emotion: 'neutral', gesture: 'none' });
-  }, [pauseMic, interrupt]);
+  }, [pauseMic, interrupt, ownerId]);
   const clear = () => {
     queuedPrompt.current = null;
     pauseMic();
     if (!send({ type: 'session.clear' })) {
-      stopPlayback();
-      clearLog(ownerId);
-      setLog([]);
-      setText('');
-      setError(null);
+      setError('ASH is not connected, so the server-owned conversation was not cleared.');
     }
   };
   useEffect(() => {

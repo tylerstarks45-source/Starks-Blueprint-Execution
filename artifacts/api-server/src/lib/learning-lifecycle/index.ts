@@ -778,6 +778,22 @@ export async function createLearningResearchCycle(userId: number, input: {
   }));
 }
 
+export async function listLearningResearchCycles(userId: number, businessId: number) {
+  await requireBusinessAccess(userId, businessId);
+  return capture(async () => {
+    const [cycles, runs] = await Promise.all([
+      db.select().from(learningResearchCycles)
+        .where(and(eq(learningResearchCycles.userId, userId), eq(learningResearchCycles.businessId, businessId)))
+        .orderBy(asc(learningResearchCycles.nextRunAt)),
+      db.select().from(learningResearchRuns)
+        .where(and(eq(learningResearchRuns.userId, userId), eq(learningResearchRuns.businessId, businessId)))
+        .orderBy(desc(learningResearchRuns.id))
+        .limit(30),
+    ]);
+    return { cycles, runs };
+  });
+}
+
 export async function runDueLearningResearchCycles(userId: number, input: { businessId: number; now?: Date }) {
   await requireBusinessAccess(userId, input.businessId);
   const now = input.now ?? new Date();

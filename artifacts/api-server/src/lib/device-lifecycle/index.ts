@@ -512,6 +512,9 @@ async function connectDeviceSessionTx(tx: any, userId: number, input: {
     };
     if (reconnected) {
       updates.reconnectCount = session.reconnectCount + 1;
+      updates.page = page;
+      updates.speak = speak;
+      updates.voice = voice;
       nextMetadata.reconnects = {
         ...objectValue(objectValue(session.metadata).reconnects),
         [input.idempotencyKey]: { requestFingerprint, completedAt: new Date().toISOString() },
@@ -614,10 +617,16 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
   note?: string;
   turnId?: string;
   reason?: string;
+  expectedReconnectCount?: number;
   idempotencyKey: string;
 }) {
   const { session, device } = await lockSessionGraph(tx, userId, sessionId);
-  const requestFingerprint = fingerprint({ note: input.note ?? null, turnId: input.turnId ?? null, reason: input.reason ?? null });
+  const requestFingerprint = fingerprint({
+    note: input.note ?? null,
+    turnId: input.turnId ?? null,
+    reason: input.reason ?? null,
+    ...(input.expectedReconnectCount === undefined ? {} : { expectedReconnectCount: input.expectedReconnectCount }),
+  });
   const existing = actionMap(session, action, input.idempotencyKey);
   if (Object.keys(existing).length) {
     if (existing.requestFingerprint !== requestFingerprint) fail(409, `Device session ${action} idempotency key was already used with different parameters`);
@@ -625,6 +634,7 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
   }
   if (action === "disconnect") {
     if (!["active", "revoked"].includes(session.status)) fail(409, `Cannot disconnect a ${session.status} device session`);
+    if (input.expectedReconnectCount !== undefined && session.reconnectCount !== input.expectedReconnectCount) fail(409, "Device session changed after disconnect was requested");
   } else {
     assertActiveSession(session);
     assertActiveDevice(device);
@@ -663,7 +673,7 @@ async function sessionActionTx(tx: any, userId: number, sessionId: string, actio
   return { duplicate: false, session: updated[0] ?? session, device, event };
 }
 
-export async function disconnectDeviceSession(userId: number, sessionId: string, input: { note?: string; idempotencyKey: string }) {
+export async function disconnectDeviceSession(userId: number, sessionId: string, input: { note?: string; expectedReconnectCount?: number; idempotencyKey: string }) {
   return capture(async () => db.transaction(async (tx) => sessionActionTx(tx, userId, sessionId, "disconnect", input)));
 }
 

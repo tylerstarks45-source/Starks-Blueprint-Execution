@@ -61,6 +61,7 @@ const appendEventSchema = z.object({
 
 const disconnectSchema = z.object({
   note: z.string().trim().max(1000).optional(),
+  expectedReconnectCount: z.number().int().min(0).optional(),
   idempotencyKey: idempotencySchema,
 });
 

@@ -79,6 +79,7 @@ function StatTile({ label, value, icon: Icon, color = '#00c8ff' }) {
 /* ── Main component ─────────────────────────────────────────────────── */
 export default function VaultModal({ system, onClose }) {
   const [detail, setDetail]   = useState(null);
+  const [revenueDetail, setRevenueDetail] = useState(null);
   const [phase, setPhase]     = useState('opening'); // opening | open | closing
   const meta = STATUS_META[system?.buildStatus] ?? STATUS_META.pending;
 
@@ -87,6 +88,8 @@ export default function VaultModal({ system, onClose }) {
     if (!system?.id) return;
     fetch(`/api/system-instances/${system.id}`, { headers: authHeaders() })
       .then(r => r.json()).then(d => setDetail(d)).catch(() => {});
+    fetch(`/api/system-instances/${system.id}/real-revenue`, { headers: authHeaders() })
+      .then(r => r.json()).then(d => setRevenueDetail(d)).catch(() => {});
   }, [system?.id]);
 
   /* Sequence: vault panels animate out → content fades in */
@@ -101,8 +104,10 @@ export default function VaultModal({ system, onClose }) {
   };
 
   const buildPct = system?.buildProgress ?? (system?.buildStatus === 'completed' ? 100 : system?.buildStatus === 'building' ? 55 : 0);
-  const revenue  = detail?.lifetimeRevenueCents ?? 0;
-  const daily    = detail?.dailyRevenueCents    ?? 0;
+  const revenue  = revenueDetail?.stats?.lifetimeCents ?? detail?.lifetimeRevenueCents ?? 0;
+  const daily    = revenueDetail?.stats?.todayCents ?? detail?.dailyRevenueCents ?? 0;
+  const builderBlueprintId = system?.blueprintId ?? system?.blueprint?.id;
+  const builderHref = builderBlueprintId ? `/builder?blueprintId=${encodeURIComponent(builderBlueprintId)}` : '/builder';
 
   return (
     <AnimatePresence>
@@ -187,8 +192,8 @@ export default function VaultModal({ system, onClose }) {
                 <p className="text-[10px] text-white/40 uppercase tracking-widest">Progress</p>
               </div>
               <div className="flex-1 grid grid-cols-2 gap-3">
-                <StatTile label="Lifetime Revenue" value={fmtRevenue(revenue)} icon={DollarSign} color="#22c55e" />
-                <StatTile label="Daily Revenue"    value={fmtRevenue(daily)}   icon={TrendingUp}  color="#00c8ff" />
+                <StatTile label="Verified Imported Revenue" value={fmtRevenue(revenue)} icon={DollarSign} color="#22c55e" />
+                <StatTile label="Today's Verified Revenue"   value={fmtRevenue(daily)}   icon={TrendingUp}  color="#00c8ff" />
                 <StatTile label="Status"           value={meta.label}          icon={Activity}    color={meta.color} />
                 <StatTile label="Build Stage"      value={system?.buildStatus === 'building' ? 'In Progress' : meta.label}
                   icon={system?.buildStatus === 'building' ? Hammer : CheckCircle2} color="#8b5cf6" />
@@ -217,7 +222,7 @@ export default function VaultModal({ system, onClose }) {
                 <ExternalLink size={14} /> View Full Details
               </button>
               <button
-                onClick={() => { window.location.href = `/builder?system=${system?.id}`; }}
+                onClick={() => { window.location.href = builderHref; }}
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all hover:scale-105 hover:brightness-110"
                 style={{ background: 'rgba(139,92,246,0.15)', border: '1px solid rgba(139,92,246,0.4)', color: '#a78bfa' }}>
                 <Settings size={14} /> Open in Builder

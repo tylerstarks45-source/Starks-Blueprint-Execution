@@ -11,6 +11,7 @@ import {
   evaluateLearningPackageVersion,
   executeLearningPackage,
   getLearningPackageDetail,
+  listLearningResearchCycles,
   rollbackLearningPackage,
   runDueLearningResearchCycles,
 } from "../lib/learning-lifecycle";
@@ -164,6 +165,15 @@ router.post("/learning/package-versions/:versionId/activate", async (req, res): 
 
 router.post("/learning/research-cycles", async (req, res): Promise<void> => {
   await handleBody(req, res, researchCycleSchema, (userId, input) => createLearningResearchCycle(userId, input), true);
+});
+
+router.get("/learning/research-cycles", async (req, res): Promise<void> => {
+  const businessId = Number(req.query.businessId);
+  if (!Number.isInteger(businessId) || businessId <= 0) {
+    res.status(400).json({ error: "businessId query parameter must be a positive integer" });
+    return;
+  }
+  await handle(req, res, (userId) => listLearningResearchCycles(userId, businessId));
 });
 
 router.post("/learning/research-cycles/run-due", async (req, res): Promise<void> => {

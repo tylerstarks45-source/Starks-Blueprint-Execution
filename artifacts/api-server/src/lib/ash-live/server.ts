@@ -104,6 +104,7 @@ class LiveSession {
       case "session.start": {
         let linkedHistory: Array<{ role: "user" | "assistant"; content: string }> | null = null;
         let linkedSettings: Settings | null = null;
+        const previousPage = this.deviceSessionId ? this.settings.page : null;
         if (this.deviceSessionId && msg.surface && msg.surface !== this.deviceSurface) {
           this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
           return;
@@ -148,7 +149,22 @@ class LiveSession {
           speak: nextSpeak,
           voice: msg.voice ?? linkedSettings?.voice ?? this.settings.voice,
         };
+        if (this.deviceSessionId && previousPage && this.settings.page && previousPage !== this.settings.page) {
+          try {
+            await this.recordDeviceEvent(
+              "page.change",
+              { page: this.settings.page, surface: this.settings.surface, source: "ash_live" },
+              undefined,
+              `live-page:${this.deviceSessionId}:${randomUUID()}`,
+            );
+          } catch (err) {
+            logger.warn({ err: err instanceof Error ? err.message : String(err), userId: this.userId }, "ASH Live page-change event recording failed");
+          }
+        }
         this.send("session.updated", { settings: this.settings, deviceSessionId: this.deviceSessionId ?? undefined });
+        if (linkedHistory) {
+          this.send("session.history", { deviceSessionId: this.deviceSessionId, messages: linkedHistory, source: "server" });
+        }
         return;
       }
       case "session.clear": {
@@ -228,6 +244,11 @@ class LiveSession {
     try {
       if (await verifyActiveToken(this.token) !== userId) {
         this.close(4401, "Unauthorized");
+        return;
+      }
+      if (this.deviceSessionId && !(await validateLiveDeviceSession(userId, this.deviceSessionId))) {
+        this.send("error", { code: "device_session_invalid", message: "Device session is no longer active", turnId });
+        this.close(4403, "Device session inactive");
         return;
       }
       signal.throwIfAborted();

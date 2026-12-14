@@ -227,10 +227,13 @@ describe("ASH Live sessions", () => {
     first.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
     const updated = await first.next((m) => m.type === "session.updated");
     expect(updated.deviceSessionId).toBe(session.body.session.sessionId);
+    const initialHistory = await first.next((m) => m.type === "session.history");
+    expect(initialHistory).toMatchObject({ deviceSessionId: session.body.session.sessionId, source: "server", messages: [] });
     turn.mockResolvedValueOnce(reply("The durable answer is blue."));
     first.send({ type: "user.text", text: "remember the durable answer", turnId: "durable-live-1" });
     await first.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-1");
     first.ws.close();
+    await first.closed;
 
     const events = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
     expect(events.status).toBe(200);
@@ -242,10 +245,28 @@ describe("ASH Live sessions", () => {
     expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
     expect(new Set(sequences).size).toBe(sequences.length);
 
+    const reconnect = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      sessionId: session.body.session.sessionId,
+      page: "/dashboard",
+      speak: false,
+      idempotencyKey: `live-reconnect-${Date.now()}`,
+    });
+    expect(reconnect.status).toBe(201);
+    expect(reconnect.body.reconnected).toBe(true);
+
     const second = await signedIn();
     try {
       second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
       await second.next((m) => m.type === "session.updated");
+      const restored = await second.next((m) => m.type === "session.history");
+      expect(restored.messages).toEqual(expect.arrayContaining([
+        { role: "user", content: "remember the durable answer" },
+        { role: "assistant", content: "The durable answer is blue." },
+      ]));
+      second.send({ type: "session.start", page: "/factory" });
+      await second.next((m) => m.type === "session.updated" && (m.settings as { page?: string } | undefined)?.page === "/factory");
       turn.mockResolvedValueOnce(reply("It was blue."));
       second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
       await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");
@@ -257,6 +278,42 @@ describe("ASH Live sessions", () => {
     } finally {
       second.ws.close();
     }
+    const finalEvents = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
+    expect(finalEvents.status).toBe(200);
+    expect(finalEvents.body.events.map((event: any) => event.eventType)).toContain("page.change");
+    expect(finalEvents.body.events.find((event: any) => event.eventType === "page.change")?.payload).toMatchObject({ page: "/factory", source: "ash_live" });
+  });
+
+  it("rejects ASH Live turns after the bound device is revoked", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Revocable live device",
+      surface: "web",
+      idempotencyKey: `revoke-device-${stamp}`,
+    });
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Revocable live conversation",
+      idempotencyKey: `revoke-conversation-${stamp}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `revoke-connect-${stamp}`,
+    });
+    const c = await signedIn();
+    c.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+    await c.next((m) => m.type === "session.updated");
+
+    const revoked = await request(app).post(`/api/devices/${device.body.device.deviceId}/revoke`).set(auth).send({
+      reason: "test revocation",
+      idempotencyKey: `revoke-device-action-${stamp}`,
+    });
+    expect(revoked.status).toBe(200);
+    c.send({ type: "user.text", text: "are you still there?", turnId: `revoked-${stamp}` });
+    expect((await c.next((m) => m.type === "error" && m.code === "device_session_invalid")).turnId).toBe(`revoked-${stamp}`);
+    await expect(c.closed).resolves.toMatchObject({ code: 4403 });
   });
 
   (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {

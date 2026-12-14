@@ -81,6 +81,10 @@ export function leaveWebAshPresence(ownerId, clientId) {
   return Object.keys(rows).length;
 }
 
+export function countWebAshPresence(ownerId) {
+  return Object.keys(readPresence(ownerId)).length;
+}
+
 async function ensureDevice(ownerId, instance) {
   const storedId = getItem(deviceKeyFor(ownerId));
   const listed = await apiFetch('/api/devices');

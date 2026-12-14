@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { appendEntry, clearLog, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
-import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity, heartbeatWebAshPresence, joinWebAshPresence, leaveWebAshPresence } from '@/lib/ashDeviceContinuity.js';
+import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity, heartbeatWebAshPresence, joinWebAshPresence, leaveWebAshPresence, countWebAshPresence } from '@/lib/ashDeviceContinuity.js';
 
 const AshConversationContext = createContext(null);
 
@@ -176,7 +176,7 @@ function AshSession({ ownerId, available, path, children }) {
       .then((link) => {
         deviceLinkRef.current = link;
         if (cancelled) {
-          if (continuitySetupRef.current === setupId && authToken && link?.session?.sessionId) {
+          if (continuitySetupRef.current === setupId && countWebAshPresence(ownerId) === 0 && authToken && link?.session?.sessionId) {
             void fetch(`/api/devices/sessions/${encodeURIComponent(link.session.sessionId)}/disconnect`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },

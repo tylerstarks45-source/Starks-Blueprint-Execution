@@ -23,6 +23,7 @@ export default function WorkspaceProjectsPanel() {
   const activityState = useApi('/api/workspace/activity?limit=30', []);
   const summaryState = useApi('/api/workspace/summary', []);
   const portfolioState = useApi('/api/workspace/portfolio', []);
+  const snapshotsState = useApi('/api/workspace/snapshots?limit=10', []);
 
   const workspaces = asArray(workspacesState.data, 'workspaces');
   const projects = asArray(projectsState.data, 'projects');
@@ -32,9 +33,10 @@ export default function WorkspaceProjectsPanel() {
   const summary = summaryState.data?.summary;
   const portfolio = portfolioState.data?.portfolio ?? null;
   const legacyPortfolioAssets = asArray(portfolio, 'legacyAssets');
+  const snapshots = asArray(snapshotsState.data, 'snapshots');
 
   const reloadAll = () => {
-    workspacesState.reload(); projectsState.reload(); assetsState.reload(); healthState.reload(); activityState.reload(); summaryState.reload(); portfolioState.reload();
+    workspacesState.reload(); projectsState.reload(); assetsState.reload(); healthState.reload(); activityState.reload(); summaryState.reload(); portfolioState.reload(); snapshotsState.reload();
   };
 
   return (
@@ -178,6 +180,24 @@ export default function WorkspaceProjectsPanel() {
           </DataStatus>
         </Card>
       </div>
+
+      <Card title="Workspace snapshots">
+        {snapshotsState.error ? (
+          <p className="text-sm text-white/50">Workspace snapshot history is exposed only through the backend admin snapshot endpoint. This account cannot inspect it here; no user-side snapshot fabrication is shown. ({snapshotsState.error.message})</p>
+        ) : (
+          <DataStatus state={snapshotsState} empty="No workspace snapshots recorded yet.">
+            <div className="grid gap-2 md:grid-cols-2">
+              {snapshots.map((row) => (
+                <div key={row.id} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                  <div className="flex justify-between gap-2"><span>Snapshot #{row.id}</span><span>{fmtDate(row.createdAt)}</span></div>
+                  <div className="mt-1">workspaces {row.totalWorkspaces} · projects {row.totalProjects} · assets {row.totalAssets} · active projects {row.activeProjects}</div>
+                  <div className="mt-1">deployed assets {row.deployedAssets} · average health {row.avgHealthScore}</div>
+                </div>
+              ))}
+            </div>
+          </DataStatus>
+        )}
+      </Card>
     </div>
   );
 }

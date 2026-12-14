@@ -21,7 +21,7 @@ import { attachAshLive } from "../lib/ash-live/server";
 import { ClientMessage, MAX_LIVE_HISTORY, cueForReply, toSpokenText } from "../lib/ash-live/protocol";
 import { getTool } from "../lib/ash-agent/tools";
 import { toolActionKind } from "../lib/ash-control/policy";
-import { db, usersTable, userMemoryTable, ashMissionsTable } from "@workspace/db";
+import { db, usersTable, userMemoryTable, ashMissionsTable, deviceSessions } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 
 let server: http.Server;
@@ -233,6 +233,11 @@ describe("ASH Live sessions", () => {
     first.send({ type: "user.text", text: "remember the durable answer", turnId: "durable-live-1" });
     await first.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-1");
     first.ws.close();
+    await first.closed;
+    await vi.waitFor(async () => {
+      const rows = await db.select().from(deviceSessions).where(eq(deviceSessions.sessionId, session.body.session.sessionId));
+      expect(rows[0]?.status).toBe("disconnected");
+    });
 
     const events = await request(app).get(`/api/devices/conversations/${conversation.body.conversation.conversationId}/events?afterSeq=0&deviceId=${device.body.device.deviceId}`).set(auth);
     expect(events.status).toBe(200);

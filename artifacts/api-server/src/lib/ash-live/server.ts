@@ -15,7 +15,7 @@ import { listMissions } from "../ash-missions";
 import { synthesizeSpeech, transcribeAudio, audioFormatFor } from "../openrouter-media";
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { verifyActiveToken } from "../auth";
-import { recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
+import { disconnectDeviceSession, recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
@@ -35,6 +35,7 @@ const LIVE_TOOLS = ASH_TOOLS.map((tool) => tool.function.name)
   .filter((name) => getTool(name)?.kind !== "client" || name === "navigate");
 
 const connections = new Map<number, Set<WebSocket>>();
+const liveDeviceConnections = new Map<string, number>();
 
 function errorCode(err: unknown): { code: string; message: string } {
   if (err instanceof DailyAiLimitError) return { code: "daily_ai_limit", message: err.message };
@@ -54,6 +55,7 @@ class LiveSession {
   progress = new Map<number, string>();
   timers: NodeJS.Timeout[] = [];
   alive = true;
+  private disposed = false;
   deviceSessionId: string | null = null;
   deviceSurface: Settings["surface"] | null = null;
   deviceScopes: string[] = [];
@@ -85,12 +87,25 @@ class LiveSession {
   }
 
   dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
     for (const t of this.timers) clearTimeout(t);
     this.timers = [];
     this.turn?.controller.abort();
     const open = connections.get(this.userId);
     open?.delete(this.ws);
     if (open?.size === 0) connections.delete(this.userId);
+    if (this.deviceSessionId) {
+      const remaining = (liveDeviceConnections.get(this.deviceSessionId) ?? 1) - 1;
+      if (remaining > 0) liveDeviceConnections.set(this.deviceSessionId, remaining);
+      else {
+        liveDeviceConnections.delete(this.deviceSessionId);
+        void disconnectDeviceSession(this.userId, this.deviceSessionId, {
+          note: "ASH Live websocket closed",
+          idempotencyKey: `live-ws-close:${this.deviceSessionId}:${this.id}`,
+        }).catch(() => {});
+      }
+    }
   }
 
   async onMessage(raw: string, isBinary: boolean): Promise<void> {
@@ -123,6 +138,7 @@ class LiveSession {
             this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
             return;
           }
+          if (!this.deviceSessionId) liveDeviceConnections.set(msg.deviceSessionId, (liveDeviceConnections.get(msg.deviceSessionId) ?? 0) + 1);
           this.deviceSessionId = msg.deviceSessionId;
           this.deviceSurface = linked.session.surface;
           this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];

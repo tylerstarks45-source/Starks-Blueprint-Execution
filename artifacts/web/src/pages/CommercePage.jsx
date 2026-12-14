@@ -122,16 +122,19 @@ export default function CommercePage() {
         <ActionForm
           title="Complete or cancel checkout"
           description="Use completion only for a server-verified payment event/test receipt. Cancellation requires explicit confirmation."
-          initialValues={{ paymentKey: key('payment'), action: 'complete', feeCents: 0 }}
+          initialValues={{ action: 'complete', feeCents: 0 }}
           fields={[
             { name: 'checkoutId', label: 'Checkout ID', required: true },
             { name: 'action', label: 'Action', type: 'select', required: true, options: ['complete', 'cancel'] },
-            { name: 'paymentKey', label: 'Payment key', hint: 'Required for complete.' },
+            { name: 'paymentKey', label: 'Payment provider receipt/event reference', hint: 'Required for complete; never auto-generated.' },
             { name: 'feeCents', label: 'Fee cents', type: 'number' },
           ]}
           submitLabel="Apply checkout action"
           confirm="Apply this checkout state change?"
-          onSubmit={async ({ checkoutId, action, ...payload }) => apiFetch(`/api/commerce/checkout-sessions/${encodeURIComponent(checkoutId)}/${action}`, { method: 'POST', body: action === 'cancel' ? undefined : payload })}
+          onSubmit={async ({ checkoutId, action, ...payload }) => {
+            if (action === 'complete' && (!payload.paymentKey || String(payload.paymentKey).trim().length < 4)) throw new Error('Enter the server-verified payment receipt/event reference before completing checkout');
+            return apiFetch(`/api/commerce/checkout-sessions/${encodeURIComponent(checkoutId)}/${action}`, { method: 'POST', body: action === 'cancel' ? undefined : payload });
+          }}
         />
       </div>
 

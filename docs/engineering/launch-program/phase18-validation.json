@@ -1,0 +1,102 @@
+{
+  "phase": 18,
+  "task_id": "REPLIT_BACKEND_INTEGRATION_BASELINE",
+  "replit_project": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+  "integration_branch": "replit-phase18-integration",
+  "integration_head_before_evidence": "5eb9fb8ca029519835d146dd6d779337273d6351",
+  "main_sha": "6625cba515d735c823d0a5b733f21edd0f36dd82",
+  "candidate_sha": "3a92a173856a493962e963fcf6318008c3289473",
+  "validated_backend_code_revision": "e23855b1fd21238eca85246b9aaf7b66c7177d9c",
+  "database": "heliumdb",
+  "backup_archive": "scripts/backups/sbep-20261214T090521Z.dump",
+  "result": "PASS - original Replit development workspace backend integration baseline validated only; frontend lifecycle integration, production deployment, live-provider verification and public launch remain later gates",
+  "externalProviderAcceptance": "independent/not claimed",
+  "ownerExceptions": {
+    "liveStripeWorkspaceCredential": {
+      "approved": true,
+      "evidence": "Owner selected 'Keep it because live Stripe is intentionally part of this workspace' in this Devin session after the pre-existing live-format Stripe secret was reported.",
+      "scope": "Leave the pre-existing credential untouched only. This is not authorization for new live payments, spending, financial custody, provider verification, production cutover or public launch."
+    }
+  },
+  "acceptance_evidence": {
+    "candidate_source": "The Replit integration branch was created from origin/main at 6625cba515d735c823d0a5b733f21edd0f36dd82; both origin/main and approved candidate 3a92a173856a493962e963fcf6318008c3289473 are ancestors of HEAD.",
+    "preserved_replit_work": "Local Replit commits 1c7a079, 6a70cde, 12f9e8b and 21da810 were cherry-picked into the integration branch, with the validated backend kept from main and the Helix laboratory scene preserved. The lockfile repair commit is 5eb9fb8ca029519835d146dd6d779337273d6351.",
+    "database_adoption": "The push-managed database was first copied to scratch and validated. After a fresh backup, the real database was schema-aligned non-destructively, baseline migrations 0-12 were recorded, data/alignment migrations 13-18 and 20 were executed, and schema-only migrations 19 and 21-32 were journaled because push had already aligned their schema.",
+    "database_state": "Real development database verification: 634 public base tables and 33 records in drizzle.__drizzle_migrations; db:migrate printed Migrations applied and db:migrate:check verified 33 migration records.",
+    "runtime_auth": "Unauthenticated /api/factory/builds returned 401; a valid active token returned 200; invalid login returned 401; a revoked token returned 401 Token revoked; the temporary auth test user was removed. Login responses exposed RateLimit-Limit 15, RateLimit-Remaining 14 and RateLimit-Reset 900.",
+    "provider_posture": "system_revenue_providers has 0 rows and 0 enabled rows. A pre-existing Stripe secret is live-format and intentionally retained by owner exception. Stripe webhook and Resend credentials are present, OpenRouter is present and Namecheap is absent. No live payment, email, model, synchronization, custody or provider-verification call was performed.",
+    "port_safety": "The manual validation API listened on localhost port 8080. Replit initially announced a .replit.dev forwarding URL, but the port was then explicitly left opened but not exposed to the web and .replit was updated to remove the direct externalPort mapping for 8080.",
+    "artifact_typecheck_note": "Running only the artifact typecheck initially used stale library declarations and failed; the correct repository gate `pnpm run typecheck` builds libraries first and passed cleanly."
+  },
+  "gates": {
+    "candidateAncestry": "PASS",
+    "mainAncestry": "PASS",
+    "dependencyInstall": "PASS",
+    "rootTypecheck": "PASS",
+    "apiBuild": "PASS",
+    "webBuild": "PASS",
+    "migrationApply": "PASS",
+    "migrationCheck": "PASS",
+    "backendBoot": "PASS",
+    "healthCheck": "PASS",
+    "runtimeAuth": "PASS",
+    "rateLimitHeaders": "PASS",
+    "backupArchive": "PASS",
+    "rollbackRehearsal": "PASS",
+    "noProductionDeployment": "PASS",
+    "noPublicPortExposure": "PASS",
+    "providerSafetyPosture": "PASS_WITH_OWNER_EXCEPTION"
+  },
+  "commands": [
+    {
+      "command": "git status -sb; git rev-parse HEAD; git merge-base --is-ancestor 3a92a173856a493962e963fcf6318008c3289473 HEAD; git merge-base --is-ancestor origin/main HEAD",
+      "result": "PASS - branch replit-phase18-integration ahead 5 at 5eb9fb8ca029519835d146dd6d779337273d6351; candidate and origin/main ancestry checks both returned 0"
+    },
+    {
+      "command": "pnpm install --frozen-lockfile",
+      "result": "PASS - install completed; existing react-helmet/react-side-effect React peer warning remains nonblocking"
+    },
+    {
+      "command": "pnpm run typecheck",
+      "result": "PASS - libraries, API server, web, mockup sandbox and scripts typecheck completed"
+    },
+    {
+      "command": "pnpm --filter @workspace/api-server run build",
+      "result": "PASS - API build completed"
+    },
+    {
+      "command": "pnpm --filter @workspace/web run build",
+      "result": "PASS - web build and prerender completed 19 route files"
+    },
+    {
+      "command": "scripts/db/backup.sh scripts/backups/sbep-20261214T090521Z.dump",
+      "result": "PASS - 3.0M custom-format archive with 4,886 entries"
+    },
+    {
+      "command": "scratch restore rehearsal using sbep-20261214T090521Z.dump",
+      "result": "PASS - restore completed into phase18_rollback_20261214113714; 556 tables and 59,449 rows counted; scratch database dropped"
+    },
+    {
+      "command": "pnpm --filter @workspace/scripts run db:migrate && pnpm --filter @workspace/scripts run db:migrate:check",
+      "result": "PASS - Migrations applied; verified 33 migration records for this checkout"
+    },
+    {
+      "command": "PORT=8080 NODE_ENV=development pnpm --filter @workspace/api-server run start",
+      "result": "PASS - cognitive foundation initialized with 6 brains, 79 capabilities and 430 extension points; runtime worker, scheduler, ASH mission runner and revenue sync worker started; /api/healthz returned HTTP 200 {\"status\":\"ok\"}"
+    },
+    {
+      "command": "runtime authentication and rate-limit probes against /api/factory/builds and /api/auth/login",
+      "result": "PASS - 401 unauthenticated, 200 active token, 401 invalid login, 401 revoked token, cleanup complete, rate-limit headers present"
+    }
+  ],
+  "known_critical_defects": [],
+  "known_gaps": [
+    "The integration branch and backup branches currently exist only inside the Replit workspace because shell git lacks GitHub credentials; they must not be lost before they are pushed or otherwise preserved.",
+    "A pre-existing live-format Stripe credential remains intentionally present by owner decision. This is a safety exception, not live-payment verification or authorization for new spending.",
+    "No live provider, live payment, live financial custody, production deployment, DNS cutover or public launch was performed or verified.",
+    "APP_URL is unset in the development workspace and produced a startup warning.",
+    "The database adoption used a scratch-validated one-off procedure rather than a committed reusable adoption script. Schema-only migration journaling was intentional because the database had been provisioned by drizzle-kit push.",
+    "Drizzle push create-column choices preserve old columns physically but do not backfill renamed-column values into new columns; semantic backfill must be assessed before launch.",
+    "Frontend lifecycle integration, server-owned ASH continuity wiring, desktop/mobile/Unreal completion, provider verification rollout, production hardening and owner launch acceptance remain later phases."
+  ]
+}

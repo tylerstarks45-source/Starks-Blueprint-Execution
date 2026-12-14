@@ -136,5 +136,60 @@
       "R26 remains blocked because its source specification is unavailable and is therefore not accepted as a named revenue stream."
     ],
     "final_status": "ACCEPTED - Phase 17 final integration candidate consolidation and exact-SHA owner approval only; merging, frontend/Replit integration, production deployment, live-provider verification and public launch remain independent later gates"
+  },
+  {
+    "phase": 18,
+    "task_id": "REPLIT_BACKEND_INTEGRATION_BASELINE",
+    "original_requirement": "Launch completion plan Phase 18: import the exact validated backend candidate into the correct original Replit project, configure necessary environment, migrate safely, verify health/auth/rollback and preserve existing Replit work",
+    "source_files": "docs/engineering/REPLIT-HANDOFF.md; docs/engineering/FINAL-INTEGRATION-CANDIDATE.md; docs/engineering/BACKEND-ENVIRONMENT.md; docs/engineering/ROLLBACK-RUNBOOK.md",
+    "deliverables": "Original Replit development workspace integrated on replit-phase18-integration, Replit-only Helix work preserved, database backup/adoption/migration verification completed, backend boot/health/auth validation completed, rollback rehearsal completed, and owner-approved live-Stripe safety exception recorded",
+    "acceptance_criteria": "Backend boots in the original Replit workspace; migration state verified; health check passes; authentication/token revocation behavior verified; rollback rehearsal passes on scratch; no production deployment, public launch or live-provider verification performed",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 17 accepted",
+      "Owner access to the original Replit project"
+    ],
+    "tests": [
+      "git ancestry and branch-state verification in the original Replit workspace",
+      "pnpm install --frozen-lockfile",
+      "pnpm run typecheck",
+      "pnpm --filter @workspace/api-server run build",
+      "pnpm --filter @workspace/web run build",
+      "scripts/db/backup.sh scripts/backups/sbep-20261214T090521Z.dump",
+      "scratch restore rehearsal from scripts/backups/sbep-20261214T090521Z.dump",
+      "pnpm --filter @workspace/scripts run db:migrate",
+      "pnpm --filter @workspace/scripts run db:migrate:check",
+      "PORT=8080 NODE_ENV=development pnpm --filter @workspace/api-server run start",
+      "curl http://localhost:8080/api/healthz",
+      "runtime probes for unauthenticated, active, invalid-login and revoked-token behavior",
+      "login rate-limit header probe"
+    ],
+    "results": [
+      "PASS - replit-phase18-integration was ahead of origin/main by 5 at 5eb9fb8ca029519835d146dd6d779337273d6351 before this evidence commit; approved candidate and origin/main ancestry checks both passed",
+      "PASS - dependency installation completed",
+      "PASS - root typecheck completed for libraries, API server, web, mockup sandbox and scripts",
+      "PASS - API build completed",
+      "PASS - web build and prerender completed 19 route files",
+      "PASS - backup archive written: 3.0M, 4,886 entries",
+      "PASS - rollback rehearsal restored 556 tables and 59,449 rows into scratch and scratch was dropped",
+      "PASS - migrations applied and 33 migration records verified; 634 public base tables present",
+      "PASS - backend booted with healthy cognitive foundation and /api/healthz returned HTTP 200",
+      "PASS - unauthenticated 401, active token 200, invalid login 401 and revoked token 401; test user cleaned up",
+      "PASS - login rate-limit headers present: limit 15, remaining 14, reset 900"
+    ],
+    "evidence": [
+      "launch-program/phase18-validation.json",
+      "launch-program/launch-phase-ledger.json",
+      "scripts/backups/sbep-20261214T090521Z.dump"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "The integration branch and backup branches are local-only in the Replit workspace because shell git lacks GitHub credentials; preserving or pushing them is required before any destructive workspace reset.",
+      "A pre-existing live-format Stripe credential remains intentionally present by owner decision. This does not authorize new live payments, spending, financial custody or provider verification.",
+      "Frontend lifecycle integration, ASH continuity wiring, desktop/mobile/Unreal completion, provider verification rollout, production hardening and final owner launch approval remain future phases.",
+      "APP_URL is unset in the development workspace.",
+      "Legacy renamed-column semantic backfill requires later assessment before launch."
+    ],
+    "final_status": "ACCEPTED - original Replit backend integration baseline only, with owner-approved live-Stripe credential exception; frontend integration, live-provider verification, production deployment and public launch remain independent later gates"
   }
 ]

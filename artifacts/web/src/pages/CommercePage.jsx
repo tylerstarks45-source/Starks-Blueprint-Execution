@@ -56,19 +56,24 @@ export default function CommercePage() {
         />
         <ActionForm
           title="Create product variant"
-          initialValues={{ currency: 'USD', attributes: '{}', price: 0 }}
+          initialValues={{ currency: 'USD', attributes: '{}' }}
           fields={[
             { name: 'businessId', label: 'Business', type: 'select', required: true, options: businessOptions },
             { name: 'productId', label: 'Product ID', required: true },
             { name: 'title', label: 'Variant title', required: true },
             { name: 'sku', label: 'SKU' },
-            { name: 'price', label: 'Price cents', type: 'number', required: true },
+            { name: 'priceCents', label: 'Price cents', type: 'number', required: true },
             { name: 'currency', label: 'Currency' },
             { name: 'inventoryQty', label: 'Initial inventory quantity', type: 'number' },
             { name: 'attributes', label: 'Attributes JSON', type: 'json' },
           ]}
           submitLabel="Create variant"
-          onSubmit={async (payload) => { const result = await apiFetch('/api/commerce/variants', { method: 'POST', body: payload }); reloadInventory(); return result; }}
+          onSubmit={async ({ priceCents, ...payload }) => {
+            if (!Number.isInteger(priceCents) || priceCents <= 0) throw new Error('Price cents must be a positive integer');
+            const result = await apiFetch('/api/commerce/variants', { method: 'POST', body: { ...payload, price: priceCents / 100 } });
+            reloadInventory();
+            return result;
+          }}
         />
       </div>
 

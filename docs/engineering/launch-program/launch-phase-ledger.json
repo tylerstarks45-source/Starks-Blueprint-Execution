@@ -200,5 +200,60 @@
       "Legacy renamed-column semantic backfill requires later assessment before launch."
     ],
     "final_status": "ACCEPTED - original Replit backend integration baseline only, with owner-approved live-Stripe credential exception; frontend integration, live-provider verification, production deployment and public launch remain independent later gates"
+  },
+  {
+    "phase": 19,
+    "task_id": "FRONTEND_LIFECYCLE_INTEGRATION",
+    "original_requirement": "Launch completion plan Phase 19: build and connect /workspace, /factory, /economy, /commerce, /acquisition, /operations, /learning and /devices to the validated backend lifecycle APIs while preserving existing frontend functionality",
+    "source_files": "docs/engineering/REPLIT-HANDOFF.md; artifacts/web/src/App.jsx; artifacts/web/src/lib/lifecycle.jsx; artifacts/web/src/pages; artifacts/api-server/src/routes",
+    "deliverables": "Protected lifecycle routes and shared authenticated API/error handling; unified workspace registry integration preserving files/media; factory, economy, commerce, acquisition, operations, learning and device lifecycle surfaces; persistent operations side-effect visibility; recurring learning research state visibility; workspace snapshot admin-boundary visibility; runtime API and browser route smoke evidence",
+    "acceptance_criteria": "All eight lifecycle surfaces render against the Replit backend; lifecycle APIs execute end-to-end in sandbox/test mode; server-returned IDs/state, exact-cent/currency, idempotency and explicit safety boundaries are used; web/API typecheck and builds pass; backend boots healthy; CI and Devin Review pass; no production deployment, live-provider verification, live payment operation or public launch occurs",
+    "implementation_status": "COMPLETE",
+    "dependencies": [
+      "Phase 18 accepted",
+      "Original Replit workspace available",
+      "Backend lifecycle APIs from Phases 6-13"
+    ],
+    "tests": [
+      "git pull --ff-only exact-head synchronization in original Replit workspace",
+      "corepack pnpm --filter @workspace/web run typecheck",
+      "corepack pnpm --filter @workspace/api-server run typecheck",
+      "corepack pnpm --filter @workspace/web run build",
+      "corepack pnpm --filter @workspace/api-server run build",
+      "PORT=8080 node artifacts/api-server/dist/index.mjs and /api/healthz probe",
+      "node scripts/phase19-runtime-smoke.mjs --out docs/engineering/launch-program/phase19-runtime-smoke.json",
+      "CDP browser route smoke against the direct Replit development preview",
+      "GitHub CI on pull request 68",
+      "Devin Review on pull request 68"
+    ],
+    "results": [
+      "PASS - original Replit validation branch synchronized exactly to clean validated code revision 1efc8ecb3cc46bf3ebce18fe968572bd689d255a",
+      "PASS - web typecheck passed in Replit at the validated revision",
+      "PASS - API typecheck passed in Replit at the validated revision",
+      "PASS - production web build/prerender completed 19 route files in Replit",
+      "PASS - API build completed in Replit",
+      "PASS - rebuilt API process booted and /api/healthz returned HTTP 200 {\"status\":\"ok\"}",
+      "PASS - runtime API smoke completed 72/72 lifecycle steps with zero failures, including workspace, factory, economy, commerce, acquisition, operations, learning and devices",
+      "PASS - runtime smoke verified operations external side-effect detail state and recurring learning research cadence/last-run/next-due state",
+      "PASS - browser route smoke rendered all eight lifecycle routes with no browser error markers",
+      "PASS - forbidden unverified-claim scan passed after correcting the pre-existing provider status label to credential present/unverified",
+      "PASS - GitHub CI passed at the validated revision",
+      "PASS - Devin Review completed with zero findings at the validated revision"
+    ],
+    "evidence": [
+      "launch-program/phase19-validation.json",
+      "launch-program/phase19-runtime-smoke.json",
+      "launch-program/phase19-browser-smoke.json",
+      "launch-program/verify-launch.py"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Browser evidence is route/render smoke plus runtime API smoke, not the full production user-journey regression required in Phase 23.",
+      "Workspace snapshot capture is not exposed as a user action because the backend currently exposes only admin snapshot listing and no user capture route; the UI labels that boundary instead of fabricating capability.",
+      "ASH server-owned cross-page continuity completion, native desktop/mobile/Unreal clients, provider verification, production hardening and owner-approved public launch remain Phases 20-24.",
+      "The Replit managed artifact panel still displays the earlier manually killed Vite process crash; validation used a healthy manual Vite process on port 22333 and a rebuilt API process on port 8080.",
+      "No live provider, live payment, financial custody, production deployment, DNS cutover or public launch was performed or verified."
+    ],
+    "final_status": "ACCEPTED - frontend lifecycle surfaces integrated and validated in the original Replit development workspace only; ASH continuity, native clients, provider verification, production hardening and public launch remain independent later gates"
   }
 ]

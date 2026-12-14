@@ -1,0 +1,814 @@
+{
+  "phase": 19,
+  "kind": "runtime_api_smoke",
+  "runId": "p19-1797260889873",
+  "base": "http://127.0.0.1:8080",
+  "generatedAt": "2026-12-14T15:08:12.122Z",
+  "status": "PASS",
+  "safety": {
+    "sandboxOnly": true,
+    "liveProviderVerification": false,
+    "livePaymentOperation": false,
+    "liveFinancialCustody": false,
+    "productionDeployment": false,
+    "publicLaunch": false
+  },
+  "results": [
+    {
+      "name": "auth register isolated smoke user",
+      "status": "pass",
+      "value": {
+        "id": "80"
+      }
+    },
+    {
+      "name": "create business",
+      "status": "pass",
+      "value": {
+        "id": 75,
+        "ownerId": 80,
+        "status": "active",
+        "systemInstanceId": null,
+        "clientWorkspaceId": null
+      }
+    },
+    {
+      "name": "workspace create scoped workspace",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "workspace create project",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "workspace register asset",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "workspace compute health",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "workspace read aggregation surfaces",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "factory adapters available",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "factory create website build",
+      "status": "pass",
+      "value": {
+        "projectAssetId": 12,
+        "canonicalAssetId": 6
+      }
+    },
+    {
+      "name": "factory execute build",
+      "status": "pass",
+      "value": {
+        "version": "1.0.0"
+      }
+    },
+    {
+      "name": "factory deploy local sandbox adapter",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "factory health check local deployment",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "factory stop local deployment",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "factory inspect detail with evidence",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "economy create simulated wallet",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "economy record simulated ledger evidence",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "economy record conversion measurement",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "economy create simulated reservation",
+      "status": "pass",
+      "value": {
+        "simulationOnly": true,
+        "liveTransferDispatched": false
+      }
+    },
+    {
+      "name": "economy release simulated reservation",
+      "status": "pass",
+      "value": {
+        "simulationOnly": true,
+        "liveTransferDispatched": false
+      }
+    },
+    {
+      "name": "economy reconcile and read metrics",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce create canonical customer profile",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce create catalog product",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce create exact-cent variant",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce create typed sandbox supplier stock",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce create checkout",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce complete sandbox checkout with explicit receipt reference",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "commerce inspect order and inventory evidence",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition create bounded paid campaign",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition create media job",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition complete media job in typed sandbox",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition create creative",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition prepare campaign",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition authorize bounded test budget",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition execute typed sandbox test",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition import exact sandbox result evidence",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "acquisition inspect campaign detail",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create workflow",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create customer",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations grant granular consent",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create deal",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations advance deal qualified",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations advance deal proposal",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations advance deal negotiation",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create contract",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations send contract",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations accept contract",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create exact-cent invoice",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations send invoice",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations record exact invoice payment",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create service plan and first run",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations claim service run",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations complete service run",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create task with external side effect",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations claim side-effect task",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations start external side effect",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations complete external side effect",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations create support ticket",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations resolve support ticket",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "operations inspect completed workflow",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "learning compile completed workflow",
+      "status": "pass",
+      "value": {
+        "version": {
+          "id": 3,
+          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
+          "packageDbId": 3,
+          "userId": 80,
+          "businessId": 75,
+          "version": 1,
+          "status": "draft",
+          "procedureSteps": [
+            {
+              "key": "consented_customer",
+              "title": "Establish a consented customer relationship",
+              "required": true,
+              "capability": "crm_consent_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "accepted_contract",
+              "title": "Advance the pipeline and accept a contract",
+              "required": true,
+              "capability": "pipeline_contract_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "settled_invoice",
+              "title": "Record invoice settlement",
+              "required": true,
+              "capability": "invoice_settlement_control",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "delivered_service",
+              "title": "Complete recurring service delivery",
+              "required": true,
+              "capability": "recurring_service_delivery",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "resolved_support",
+              "title": "Resolve customer support",
+              "required": true,
+              "capability": "support_resolution",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+              ],
+              "verificationStatus": "verified"
+            }
+          ],
+          "capabilityManifest": {
+            "capabilities": [
+              {
+                "key": "consented_customer",
+                "required": true,
+                "verified": true,
+                "capability": "crm_consent_management"
+              },
+              {
+                "key": "accepted_contract",
+                "required": true,
+                "verified": true,
+                "capability": "pipeline_contract_management"
+              },
+              {
+                "key": "settled_invoice",
+                "required": true,
+                "verified": true,
+                "capability": "invoice_settlement_control"
+              },
+              {
+                "key": "delivered_service",
+                "required": true,
+                "verified": true,
+                "capability": "recurring_service_delivery"
+              },
+              {
+                "key": "resolved_support",
+                "required": true,
+                "verified": true,
+                "capability": "support_resolution"
+              }
+            ]
+          },
+          "evidenceRefs": [
+            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
+            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
+            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
+            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
+            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
+            "operations_event:39",
+            "operations_event:40",
+            "operations_event:41",
+            "operations_event:42",
+            "operations_event:43",
+            "operations_event:44",
+            "operations_event:45",
+            "operations_event:46",
+            "operations_event:47",
+            "operations_event:48",
+            "operations_event:49",
+            "operations_event:50",
+            "operations_event:51",
+            "operations_event:52",
+            "operations_event:53",
+            "operations_event:54",
+            "operations_event:55",
+            "operations_event:56",
+            "operations_event:57",
+            "operations_event:58"
+          ],
+          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
+          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "sourceSnapshot": {
+            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowStatus": "completed",
+            "completedStepCount": 5,
+            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "operationsEventCount": 20
+          },
+          "evaluationSummary": {},
+          "changeSummary": "Compiled from verified operations workflow",
+          "createdAt": "2026-12-14T15:08:11.975Z",
+          "updatedAt": "2026-12-14T15:08:11.975Z"
+        }
+      }
+    },
+    {
+      "name": "learning evaluate exact version",
+      "status": "pass",
+      "value": {
+        "version": {
+          "id": 3,
+          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
+          "packageDbId": 3,
+          "userId": 80,
+          "businessId": 75,
+          "version": 1,
+          "status": "evaluated",
+          "procedureSteps": [
+            {
+              "key": "consented_customer",
+              "title": "Establish a consented customer relationship",
+              "required": true,
+              "capability": "crm_consent_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "accepted_contract",
+              "title": "Advance the pipeline and accept a contract",
+              "required": true,
+              "capability": "pipeline_contract_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "settled_invoice",
+              "title": "Record invoice settlement",
+              "required": true,
+              "capability": "invoice_settlement_control",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "delivered_service",
+              "title": "Complete recurring service delivery",
+              "required": true,
+              "capability": "recurring_service_delivery",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "resolved_support",
+              "title": "Resolve customer support",
+              "required": true,
+              "capability": "support_resolution",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+              ],
+              "verificationStatus": "verified"
+            }
+          ],
+          "capabilityManifest": {
+            "capabilities": [
+              {
+                "key": "consented_customer",
+                "required": true,
+                "verified": true,
+                "capability": "crm_consent_management"
+              },
+              {
+                "key": "accepted_contract",
+                "required": true,
+                "verified": true,
+                "capability": "pipeline_contract_management"
+              },
+              {
+                "key": "settled_invoice",
+                "required": true,
+                "verified": true,
+                "capability": "invoice_settlement_control"
+              },
+              {
+                "key": "delivered_service",
+                "required": true,
+                "verified": true,
+                "capability": "recurring_service_delivery"
+              },
+              {
+                "key": "resolved_support",
+                "required": true,
+                "verified": true,
+                "capability": "support_resolution"
+              }
+            ]
+          },
+          "evidenceRefs": [
+            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
+            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
+            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
+            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
+            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
+            "operations_event:39",
+            "operations_event:40",
+            "operations_event:41",
+            "operations_event:42",
+            "operations_event:43",
+            "operations_event:44",
+            "operations_event:45",
+            "operations_event:46",
+            "operations_event:47",
+            "operations_event:48",
+            "operations_event:49",
+            "operations_event:50",
+            "operations_event:51",
+            "operations_event:52",
+            "operations_event:53",
+            "operations_event:54",
+            "operations_event:55",
+            "operations_event:56",
+            "operations_event:57",
+            "operations_event:58"
+          ],
+          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
+          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "sourceSnapshot": {
+            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowStatus": "completed",
+            "completedStepCount": 5,
+            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "operationsEventCount": 20
+          },
+          "evaluationSummary": {},
+          "changeSummary": "Compiled from verified operations workflow",
+          "createdAt": "2026-12-14T15:08:11.975Z",
+          "updatedAt": "2026-12-14T15:08:11.975Z"
+        }
+      }
+    },
+    {
+      "name": "learning activate passing exact version",
+      "status": "pass",
+      "value": {
+        "version": {
+          "id": 3,
+          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
+          "packageDbId": 3,
+          "userId": 80,
+          "businessId": 75,
+          "version": 1,
+          "status": "active",
+          "procedureSteps": [
+            {
+              "key": "consented_customer",
+              "title": "Establish a consented customer relationship",
+              "required": true,
+              "capability": "crm_consent_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "accepted_contract",
+              "title": "Advance the pipeline and accept a contract",
+              "required": true,
+              "capability": "pipeline_contract_management",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "settled_invoice",
+              "title": "Record invoice settlement",
+              "required": true,
+              "capability": "invoice_settlement_control",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "delivered_service",
+              "title": "Complete recurring service delivery",
+              "required": true,
+              "capability": "recurring_service_delivery",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+              ],
+              "verificationStatus": "verified"
+            },
+            {
+              "key": "resolved_support",
+              "title": "Resolve customer support",
+              "required": true,
+              "capability": "support_resolution",
+              "evidenceRefs": [
+                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+              ],
+              "verificationStatus": "verified"
+            }
+          ],
+          "capabilityManifest": {
+            "capabilities": [
+              {
+                "key": "consented_customer",
+                "required": true,
+                "verified": true,
+                "capability": "crm_consent_management"
+              },
+              {
+                "key": "accepted_contract",
+                "required": true,
+                "verified": true,
+                "capability": "pipeline_contract_management"
+              },
+              {
+                "key": "settled_invoice",
+                "required": true,
+                "verified": true,
+                "capability": "invoice_settlement_control"
+              },
+              {
+                "key": "delivered_service",
+                "required": true,
+                "verified": true,
+                "capability": "recurring_service_delivery"
+              },
+              {
+                "key": "resolved_support",
+                "required": true,
+                "verified": true,
+                "capability": "support_resolution"
+              }
+            ]
+          },
+          "evidenceRefs": [
+            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
+            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
+            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
+            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
+            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
+            "operations_event:39",
+            "operations_event:40",
+            "operations_event:41",
+            "operations_event:42",
+            "operations_event:43",
+            "operations_event:44",
+            "operations_event:45",
+            "operations_event:46",
+            "operations_event:47",
+            "operations_event:48",
+            "operations_event:49",
+            "operations_event:50",
+            "operations_event:51",
+            "operations_event:52",
+            "operations_event:53",
+            "operations_event:54",
+            "operations_event:55",
+            "operations_event:56",
+            "operations_event:57",
+            "operations_event:58"
+          ],
+          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
+          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "sourceSnapshot": {
+            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowStatus": "completed",
+            "completedStepCount": 5,
+            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "operationsEventCount": 20
+          },
+          "evaluationSummary": {
+            "verdict": "pass",
+            "scenarioKey": "phase19_runtime_smoke",
+            "latestEvaluationId": "leval-3b913c2c-f341-46b9-81df-9f6828c4126f",
+            "failedStepReductionPercent": 100,
+            "missingStepReductionPercent": 100
+          },
+          "changeSummary": "Compiled from verified operations workflow",
+          "createdAt": "2026-12-14T15:08:11.975Z",
+          "updatedAt": "2026-12-14T15:08:12.011Z"
+        }
+      }
+    },
+    {
+      "name": "learning inspect package detail",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "learning create recurring research cycle",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "learning run due research cycles",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "learning inspect recurring research state",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices register scoped browser device",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices create shared conversation",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices connect server-owned session",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices append replayable user event",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices replay server event history",
+      "status": "pass",
+      "value": {}
+    },
+    {
+      "name": "devices disconnect session",
+      "status": "pass",
+      "value": {}
+    }
+  ]
+}

@@ -45,6 +45,10 @@ def read_text(path: Path) -> str:
 ledger = read_json(LAUNCH / "launch-phase-ledger.json")
 validation16 = read_json(LAUNCH / "phase16-validation.json")
 validation17 = read_json(LAUNCH / "phase17-validation.json")
+validation18 = read_json(LAUNCH / "phase18-validation.json")
+validation19 = read_json(LAUNCH / "phase19-validation.json")
+runtime19 = read_json(LAUNCH / "phase19-runtime-smoke.json")
+browser19 = read_json(LAUNCH / "phase19-browser-smoke.json")
 chain17 = read_json(LAUNCH / "phase17-chain.json")
 final_candidate_doc = read_text(DOCS / "FINAL-INTEGRATION-CANDIDATE.md")
 replit_handoff = read_text(DOCS / "REPLIT-HANDOFF.md")
@@ -169,6 +173,115 @@ if validation17:
     for gate in required_gates:
         if gates.get(gate) != "PASS":
             fail(f"Phase 17 gate {gate} is not PASS: {gates.get(gate)}")
+
+phase18 = next((row for row in ledger if row.get("phase") == 18), None)
+if phase18 is None:
+    fail("launch ledger does not contain Phase 18")
+else:
+    if phase18.get("implementation_status") != "COMPLETE":
+        fail("Phase 18 implementation_status is not COMPLETE")
+    if not str(phase18.get("final_status", "")).startswith("ACCEPTED"):
+        fail("Phase 18 final_status is not ACCEPTED")
+    if "launch-program/phase18-validation.json" not in phase18.get("evidence", []):
+        fail("Phase 18 ledger does not reference phase18-validation.json")
+
+if validation18:
+    if validation18.get("phase") != 18:
+        fail("phase18-validation.json does not record phase 18")
+    if validation18.get("final_integration_head") != "6d12fff0481051f621ac180377194c5542855e6d":
+        fail("phase18-validation.json does not record the final integration head")
+    for gate in ["migrationCheck", "backendBoot", "healthCheck", "rollbackRehearsal", "pullRequestCi", "devinReview", "replitFinalSynchronization"]:
+        if validation18.get("gates", {}).get(gate) != "PASS":
+            fail(f"Phase 18 gate {gate} is not PASS")
+
+phase19 = next((row for row in ledger if row.get("phase") == 19), None)
+if phase19 is None:
+    fail("launch ledger does not contain Phase 19")
+else:
+    if phase19.get("implementation_status") != "COMPLETE":
+        fail("Phase 19 implementation_status is not COMPLETE")
+    if not str(phase19.get("final_status", "")).startswith("ACCEPTED"):
+        fail("Phase 19 final_status is not ACCEPTED")
+    if phase19.get("known_defects") != []:
+        fail("Phase 19 ledger still records known defects")
+    for required_evidence in [
+        "launch-program/phase19-validation.json",
+        "launch-program/phase19-runtime-smoke.json",
+        "launch-program/phase19-browser-smoke.json",
+    ]:
+        if required_evidence not in phase19.get("evidence", []):
+            fail(f"Phase 19 ledger does not reference {required_evidence}")
+
+if validation19:
+    if validation19.get("phase") != 19:
+        fail("phase19-validation.json does not record phase 19")
+    if validation19.get("validated_code_revision") != "8c014a98374c397d139a984b1c9abb55460c5123":
+        fail("phase19-validation.json does not record the validated code revision")
+    if validation19.get("externalProviderAcceptance") != "independent/not claimed":
+        fail("Phase 19 must keep external provider acceptance independent/not claimed")
+    required_gates = [
+        "webTypecheck", "apiTypecheck", "webProductionBuild", "apiBuild", "backendBoot", "healthCheck",
+        "runtimeApiSmoke", "browserRouteSmoke", "operationsSideEffectVisibility", "learningResearchState",
+        "workspaceSnapshotBoundary", "replitExactHeadSynchronization", "pullRequestCi", "devinReview",
+        "noProductionDeployment", "noLiveProviderVerification", "noLivePaymentOperation", "noPublicLaunch", "forbiddenClaimScan",
+    ]
+    for gate in required_gates:
+        if validation19.get("gates", {}).get(gate) != "PASS":
+            fail(f"Phase 19 gate {gate} is not PASS: {validation19.get('gates', {}).get(gate)}")
+
+if runtime19:
+    if runtime19.get("status") != "PASS":
+        fail("phase19 runtime smoke is not PASS")
+    results19 = runtime19.get("results", [])
+    if len(results19) < 70 or any(row.get("status") != "pass" for row in results19):
+        fail("phase19 runtime smoke does not contain at least 70 passing steps")
+    names19 = {row.get("name") for row in results19}
+    for required_step in ["operations inspect completed workflow", "learning inspect recurring research state", "devices replay server event history"]:
+        if required_step not in names19:
+            fail(f"phase19 runtime smoke missing required step: {required_step}")
+
+if browser19:
+    if browser19.get("status") != "PASS":
+        fail("phase19 browser smoke is not PASS")
+    expected_routes = {"/workspace", "/factory", "/economy", "/commerce", "/acquisition", "/operations", "/learning", "/devices"}
+    route_results = browser19.get("results", {})
+    if set(route_results) != expected_routes or not all(row.get("ok") is True and not row.get("errors") for row in route_results.values()):
+        fail("phase19 browser smoke does not pass exactly the required lifecycle routes")
+
+app_source = read_text(ROOT / "artifacts" / "web" / "src" / "App.jsx")
+for route in ["/workspace", "/factory", "/economy", "/commerce", "/acquisition", "/operations", "/learning", "/devices"]:
+    if f'path="{route}"' not in app_source:
+        fail(f"App.jsx missing protected lifecycle route {route}")
+if "<AshDock" not in app_source:
+    fail("App.jsx no longer renders the global AshDock")
+
+operations_source = read_text(API / "src" / "lib" / "operations-lifecycle" / "index.ts")
+learning_source = read_text(API / "src" / "lib" / "learning-lifecycle" / "index.ts")
+operations_page = read_text(ROOT / "artifacts" / "web" / "src" / "pages" / "OperationsPage.jsx")
+learning_page = read_text(ROOT / "artifacts" / "web" / "src" / "pages" / "LearningPage.jsx")
+workspace_panel = read_text(ROOT / "artifacts" / "web" / "src" / "components" / "workspace" / "WorkspaceProjectsPanel.jsx")
+if "sideEffects," not in operations_source:
+    fail("operations workflow detail does not expose persisted sideEffects")
+if "listLearningResearchCycles" not in learning_source:
+    fail("learning lifecycle does not expose recurring research state")
+if "External side effects" not in operations_page or "owner resolution is required" not in operations_page:
+    fail("operations page missing persistent side-effect resolution visibility")
+if "Inspect recurring research state" not in learning_page or "next due" not in learning_page:
+    fail("learning page missing recurring cadence/next-due visibility")
+if "Workspace snapshots" not in workspace_panel or "admin snapshot endpoint" not in workspace_panel:
+    fail("workspace panel missing snapshot state/admin-boundary visibility")
+web_source = "".join(path.read_text(encoding="utf-8", errors="ignore") for path in (ROOT / "artifacts" / "web" / "src").rglob("*.jsx"))
+for forbidden_claim in [
+    "live revenue verified",
+    "money transferred",
+    "desktop controlled",
+    "Unreal connected",
+    "production deployed",
+    "Provider connected",
+    "guaranteed earnings",
+]:
+    if forbidden_claim.lower() in web_source.lower():
+        fail(f"web source still contains forbidden unverified claim: {forbidden_claim}")
 
 if chain17:
     if chain17.get("candidateSha") != "3a92a173856a493962e963fcf6318008c3289473":

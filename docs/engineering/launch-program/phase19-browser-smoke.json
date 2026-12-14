@@ -1,0 +1,136 @@
+{
+  "kind": "phase19_browser_route_smoke",
+  "generatedAt": "2026-12-14T15:07:54Z",
+  "base": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev",
+  "results": {
+    "/workspace": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/workspace",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Workspace",
+        "Lifecycle"
+      ],
+      "foundMarkers": [
+        "Workspace",
+        "Lifecycle"
+      ],
+      "errors": [],
+      "textLength": 1016,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Builder / ASH Workspace Files Media Projects ASH Builder LIFECYCLE Workspace Factory Economy Commerce Acquisition Operations Learning Devices No files yet Ask ASH to generate files Select a file to view or edit Or as"
+    },
+    "/factory": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/factory",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Software factory",
+        "Factory"
+      ],
+      "foundMarkers": [
+        "Software factory",
+        "Factory"
+      ],
+      "errors": [],
+      "textLength": 1583,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Factory Software factory visibility and control. Local process and sandbox deployments are explicitly not production hosting. Command Center Workspace Factory Economy Commerce Acquisition Operations Learning Devices "
+    },
+    "/economy": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/economy",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Economy",
+        "simulation"
+      ],
+      "foundMarkers": [
+        "Economy",
+        "simulation"
+      ],
+      "errors": [],
+      "textLength": 4114,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Economy Simulation-only treasury, exact-cent cost measurement and portfolio intelligence. No wallet control here transfers real money or creates financial custody. Command Center Workspace Factory Economy Commerce Ac"
+    },
+    "/commerce": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/commerce",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Commerce",
+        "checkout"
+      ],
+      "foundMarkers": [
+        "Commerce",
+        "checkout"
+      ],
+      "errors": [],
+      "textLength": 4979,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Commerce Unified commerce lifecycle operations. Payment completion, access grants and delivery are server-verified only; test/sandbox records are never labeled live settlement. Command Center Workspace Factory Econom"
+    },
+    "/acquisition": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/acquisition",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Acquisition",
+        "campaign"
+      ],
+      "foundMarkers": [
+        "Acquisition",
+        "campaign"
+      ],
+      "errors": [],
+      "textLength": 4123,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Acquisition Campaign, creative and spend-control operations. Typed result imports remain imported evidence, not live-platform proof; test execution stays inside the backend sandbox/provider boundary. Command Center W"
+    },
+    "/operations": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/operations",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Operations",
+        "workflow"
+      ],
+      "foundMarkers": [
+        "Operations",
+        "workflow"
+      ],
+      "errors": [],
+      "textLength": 4555,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Operations Customer service delivery, consent, contracts, invoices, tasks, leases, crash recovery, side-effect resolution and support operations. Unsafe externally uncertain work requires owner resolution before retr"
+    },
+    "/learning": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/learning",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Learning",
+        "evaluation"
+      ],
+      "foundMarkers": [
+        "Learning",
+        "evaluation"
+      ],
+      "errors": [],
+      "textLength": 3627,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Learning ASH learning packages, versioned procedures, exact-version evaluation and activation, rollback, decisions, execution and recurring research cadence. Procedure coverage is deterministic evidence, not live out"
+    },
+    "/devices": {
+      "url": "https://4ee81d4a-7687-4e53-938a-35ca1024c0e3-00-24e4u9c2ntfw3.riker.replit.dev/devices",
+      "title": "Starks Global Group \u2014 Build. Launch. Run. Scale. With ASH AI.",
+      "ok": true,
+      "markers": [
+        "Devices",
+        "conversation"
+      ],
+      "foundMarkers": [
+        "Devices",
+        "conversation"
+      ],
+      "errors": [],
+      "textLength": 3704,
+      "excerpt": "BUSINESS My Businesses Build with ASH Dashboard Empire Command ASH Live Missions Approvals ASH Control COMMAND My Businesses Income Streams My Systems Activity Logs CREATE Asset Vault Business Types Landing Pages Media Studio Blueprints GROWTH Email Social Content Calendar Affiliates FINANCE Revenue Analytics Credits Creator Payouts INTELLIGENCE ASH Brain ASH Intelligence Memory Research Lab Stats ASH Guide CONNECTIONS Connections Capabilities Domains Marketplace UPGRADE PLAN Unlock more AI credits Notifications Settings P1 SIGNED IN AS phase19-smoke-1797258052274@example.test Devices Registered devices, shared server-owned conversations, ASH Live session state, scoped voice/control capabilities and Unreal adapter status. Browser access alone does not prove desktop/mobile control or a real"
+    }
+  },
+  "status": "PASS"
+}

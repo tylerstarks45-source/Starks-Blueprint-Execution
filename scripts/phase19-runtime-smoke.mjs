@@ -360,6 +360,20 @@ await step('operations complete service run', async () => api('POST', `/operatio
   workerId: 'phase19-worker',
   deliverableSummary: 'Completed the Phase 19 smoke operations report',
 }, [200]));
+const operationsTask = await step('operations create task with external side effect', async () => api('POST', '/operations/tasks', {
+  businessId,
+  workflowId,
+  role: 'operations',
+  title: 'Phase 19 smoke external delivery task',
+  instructions: 'Complete one sandbox external delivery side effect.',
+  idempotencyKey: `${runId}-operations-task`,
+  sideEffect: { effectKey: `${runId}-external-delivery`, effectType: 'external_delivery' },
+}, [201]));
+const operationsTaskId = operationsTask.task.taskId;
+const operationsEffectId = operationsTask.sideEffect.effectId;
+await step('operations claim side-effect task', async () => api('POST', `/operations/tasks/${operationsTaskId}/claim`, { workerId: 'phase19-worker', leaseSeconds: 120 }, [200]));
+await step('operations start external side effect', async () => api('POST', `/operations/tasks/${operationsTaskId}/start-side-effect`, { workerId: 'phase19-worker' }, [200]));
+await step('operations complete external side effect', async () => api('POST', `/operations/tasks/${operationsTaskId}/complete`, { workerId: 'phase19-worker' }, [200]));
 const ticket = await step('operations create support ticket', async () => api('POST', '/operations/support-tickets', {
   businessId,
   customerId: operationsCustomer.customer.customerId,
@@ -375,6 +389,7 @@ await step('operations resolve support ticket', async () => api('POST', `/operat
 }, [200]));
 const workflowDetail = await step('operations inspect completed workflow', async () => api('GET', `/operations/workflows/${workflowId}`));
 if (workflowDetail.workflow.status !== 'completed') throw new Error(`workflow status was ${workflowDetail.workflow.status}, expected completed`);
+if (!workflowDetail.sideEffects?.some((row) => row.effectId === operationsEffectId && row.status === 'succeeded')) throw new Error('workflow detail did not expose the completed external side effect');
 
 const compiled = await step('learning compile completed workflow', async () => api('POST', '/learning/packages/compile', {
   businessId,
@@ -390,6 +405,17 @@ const evaluation = await step('learning evaluate exact version', async () => api
 if (evaluation.evaluation.verdict !== 'pass') throw new Error(`learning evaluation verdict was ${evaluation.evaluation.verdict}`);
 await step('learning activate passing exact version', async () => api('POST', `/learning/package-versions/${version.versionId}/activate`, undefined, [200]));
 await step('learning inspect package detail', async () => api('GET', `/learning/packages/${compiled.package.packageId}`));
+const researchCycle = await step('learning create recurring research cycle', async () => api('POST', '/learning/research-cycles', {
+  businessId,
+  topic: 'Reduce measured Phase 19 operations failures',
+  cadence: 'weekly',
+  startAt: new Date(Date.now() - 1000).toISOString(),
+  idempotencyKey: `${runId}-research-cycle`,
+}, [201]));
+await step('learning run due research cycles', async () => api('POST', '/learning/research-cycles/run-due', { businessId }, [200]));
+const researchState = await step('learning inspect recurring research state', async () => api('GET', `/learning/research-cycles?businessId=${businessId}`));
+if (!researchState.cycles?.some((row) => row.cycleId === researchCycle.cycle.cycleId && row.cadence === 'weekly' && row.lastRunAt && row.nextRunAt)) throw new Error('research state did not expose cadence, last-run and next-due evidence');
+if (!researchState.runs?.some((row) => row.status === 'completed')) throw new Error('research state did not expose a completed run');
 
 const device = await step('devices register scoped browser device', async () => api('POST', '/devices/register', {
   name: `Phase 19 browser smoke ${stamp}`,

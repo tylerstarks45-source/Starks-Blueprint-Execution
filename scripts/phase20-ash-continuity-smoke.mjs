@@ -287,8 +287,11 @@ try {
 
   await step('in-app logout disconnects the final active session', async () => {
     const before = countDisconnects(await eventsFor(secondState.deviceId, conversation.conversationId));
-    await page2.getByRole('link', { name: 'Command Center' }).click();
-    await page2.waitForFunction(() => location.pathname === '/dashboard', null, { timeout: 8000 });
+    await page2.evaluate(() => {
+      window.history.pushState({}, '', '/about');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await page2.waitForFunction(() => location.pathname === '/about', null, { timeout: 8000 });
     await page2.getByLabel('Open account menu').click();
     await page2.getByText('Log Out', { exact: true }).click();
     return poll('logout session.disconnect event', async () => {

@@ -215,8 +215,17 @@ else:
 if validation19:
     if validation19.get("phase") != 19:
         fail("phase19-validation.json does not record phase 19")
-    if validation19.get("validated_code_revision") != "8c014a98374c397d139a984b1c9abb55460c5123":
-        fail("phase19-validation.json does not record the validated code revision")
+    validated_revision19 = validation19.get("validated_code_revision")
+    if not isinstance(validated_revision19, str) or not re.fullmatch(r"[0-9a-f]{40}", validated_revision19):
+        fail("phase19-validation.json does not record one full lowercase validated code revision")
+    else:
+        phase19_text = json.dumps(phase19, sort_keys=True)
+        ledger_revisions = set(re.findall(r"\b[0-9a-f]{40}\b", phase19_text))
+        if validated_revision19 not in ledger_revisions:
+            fail("Phase 19 ledger does not record the same validated code revision as phase19-validation.json")
+        conflicting_revisions = ledger_revisions - {validated_revision19}
+        if conflicting_revisions:
+            fail(f"Phase 19 ledger records conflicting validated revisions: {sorted(conflicting_revisions)}")
     if validation19.get("externalProviderAcceptance") != "independent/not claimed":
         fail("Phase 19 must keep external provider acceptance independent/not claimed")
     required_gates = [

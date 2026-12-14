@@ -26,7 +26,10 @@ const TOOL_CREDENTIAL_KEY_ALIASES = {
 
 export function credentialKeysForCatalogTool(tool) {
   const normalized = String(tool || '').toUpperCase().replace(/[^A-Z0-9]/g, '_');
-  const aliasKeys = TOOL_CREDENTIAL_KEY_ALIASES[String(tool || '').toLowerCase()] || [];
+  const aliasName = String(tool || '').toLowerCase();
+  const aliasKeys = Object.prototype.hasOwnProperty.call(TOOL_CREDENTIAL_KEY_ALIASES, aliasName)
+    ? TOOL_CREDENTIAL_KEY_ALIASES[aliasName]
+    : [];
   return [...new Set([`${normalized}_API_KEY`, `${normalized}_ACCESS_TOKEN`, ...aliasKeys])].filter(Boolean);
 }
 

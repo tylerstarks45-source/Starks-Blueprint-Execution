@@ -5,20 +5,21 @@
   "stacked_on": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/67",
   "implementation_branch": "devin/phase19-frontend-lifecycle",
   "replit_validation_branch": "replit-phase19-validation",
-  "validated_code_revision": "8c014a98374c397d139a984b1c9abb55460c5123",
+  "validated_code_revision": "3a2bf297546eb6abd5b7171ebaad7d9617e477e5",
   "replit_project": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
   "result": "PASS - lifecycle frontend surfaces are integrated and validated in the original Replit development workspace only; ASH continuity completion, native clients, provider verification, production hardening and public launch remain later gates",
   "externalProviderAcceptance": "independent/not claimed",
   "acceptance_evidence": {
     "route_inventory": "Protected routes exist for /workspace, /factory, /economy, /commerce, /acquisition, /operations, /learning and /devices; existing workspace files/media tabs and the global AshDock are preserved.",
     "server_authoritative_state": "Forms use backend-returned IDs/state, exact integer cents/currency where applicable, explicit confirmations for unsafe transitions, and operation/idempotency keys that rotate when edited after submission.",
-    "runtime_api_smoke": "PASS - 72 lifecycle API steps passed in Replit run p19-1797260889873; zero failed steps. The chain covers workspace, factory, economy, commerce, acquisition, operations, learning and devices, including operations external side-effect detail visibility and recurring learning research cadence/last-run/next-due state.",
+    "runtime_api_smoke": "PASS - 74 lifecycle API steps passed in the original Replit workspace; zero failed steps. The chain covers workspace, factory, economy, commerce, acquisition, operations, learning and devices, including operations external side-effect detail visibility, recurring learning research cadence/last-run/next-due state, disposable smoke-password rotation, and rejection of the old smoke password.",
     "browser_route_smoke": "PASS - all 8 lifecycle routes rendered in a real browser against the Replit development preview with no browser error markers: /acquisition, /commerce, /devices, /economy, /factory, /learning, /operations, /workspace",
     "operations_side_effects": "Workflow detail now returns persisted operations side effects and the operations page displays exact backend status, provider reference, timestamps and the owner-resolution warning for uncertain external results.",
     "learning_research_state": "A read-only research-cycle endpoint now returns server-owned cycles and recent runs; the learning page displays cadence, next-due, last-run and failure evidence instead of relying on transient creation responses.",
     "workspace_snapshots": "The workspace panel exposes backend admin snapshot history when authorized and explicitly labels the admin-only boundary otherwise; no user-side snapshot state is fabricated.",
     "safety_boundary": "Runtime smoke created isolated sandbox/test records only. No live provider verification, live payment operation, financial custody, production deployment or public launch was performed.",
-    "provider_copy_boundary": "PASS - source scan found none of the forbidden unverified claims (live revenue verified, money transferred, desktop controlled, Unreal connected, production deployed, provider connected, guaranteed earnings); the pre-existing system dashboard now labels provider state as credential present/unverified."
+    "provider_copy_boundary": "PASS - source scan found none of the forbidden unverified claims (live revenue verified, money transferred, desktop controlled, Unreal connected, production deployed, provider connected, guaranteed earnings); the pre-existing system dashboard now labels provider state as credential present/unverified.",
+    "smoke_credential_disposal": "PASS - the smoke runner uses a random password, rotates it before completion, verifies the old password is rejected, and redacts run IDs from published reports; all previously created Phase 19 smoke accounts were operationally rotated and old-password logins returned 401."
   },
   "gates": {
     "webTypecheck": "PASS",
@@ -39,12 +40,13 @@
     "noLiveProviderVerification": "PASS",
     "noLivePaymentOperation": "PASS",
     "noPublicLaunch": "PASS",
-    "forbiddenClaimScan": "PASS"
+    "forbiddenClaimScan": "PASS",
+    "smokeCredentialDisposal": "PASS"
   },
   "commands": [
     {
       "command": "git pull --ff-only in the original Replit workspace",
-      "result": "PASS - replit-phase19-validation synchronized exactly to clean HEAD 8c014a98374c397d139a984b1c9abb55460c5123 with zero local changes"
+      "result": "PASS - replit-phase19-validation synchronized exactly to clean HEAD 3a2bf297546eb6abd5b7171ebaad7d9617e477e5 with zero local changes"
     },
     {
       "command": "corepack pnpm --filter @workspace/web run typecheck",
@@ -68,7 +70,7 @@
     },
     {
       "command": "node scripts/phase19-runtime-smoke.mjs --out /tmp/p19-final-runtime.json",
-      "result": "PASS - runtime report status PASS with 72 passing steps; report copied into docs/engineering/launch-program/phase19-runtime-smoke.json"
+      "result": "PASS - runtime report status PASS with 74 passing steps, including smoke-password rotation and old-password rejection"
     },
     {
       "command": "CDP browser route smoke against the direct Replit development preview",
@@ -76,15 +78,19 @@
     },
     {
       "command": "GitHub CI on pull request 68",
-      "result": "PASS - ci job 151750419527 passed at validated revision before this evidence commit"
+      "result": "PASS - ci job 151762832849 passed at validated revision before this evidence commit"
     },
     {
       "command": "Devin Review on pull request 68",
-      "result": "PASS - zero findings at validated revision 8c014a98374c397d139a984b1c9abb55460c5123; review accepted 2026-12-14T15:06:07Z"
+      "result": "PASS - zero open findings at validated revision 3a2bf297546eb6abd5b7171ebaad7d9617e477e5; review accepted 2026-12-14T15:22:04Z after both prior findings were resolved"
     },
     {
       "command": "forbidden unverified-claim source scan across artifacts/web/src",
       "result": "PASS - no forbidden launch-status or provider-verification claims remained after the final copy correction"
+    },
+    {
+      "command": "operational smoke-account password rotation in the Replit development database",
+      "result": "PASS - all six previously created Phase 19 smoke accounts were rotated; every old derived-password login returned HTTP 401"
     }
   ],
   "evidence_files": [
@@ -99,5 +105,5 @@
     "The Replit managed artifact panel still displays the earlier manually killed Vite process crash; validation used a healthy manual Vite process on port 22333 and a rebuilt API process on port 8080.",
     "No live provider, live payment, financial custody, production deployment, DNS cutover or public launch was performed or verified."
   ],
-  "validatedAt": "2026-12-14T15:12:00Z"
+  "validatedAt": "2026-12-14T15:28:00Z"
 }

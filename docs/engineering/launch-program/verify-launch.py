@@ -232,7 +232,7 @@ if validation19:
         "webTypecheck", "apiTypecheck", "webProductionBuild", "apiBuild", "backendBoot", "healthCheck",
         "runtimeApiSmoke", "browserRouteSmoke", "operationsSideEffectVisibility", "learningResearchState",
         "workspaceSnapshotBoundary", "replitExactHeadSynchronization", "pullRequestCi", "devinReview",
-        "noProductionDeployment", "noLiveProviderVerification", "noLivePaymentOperation", "noPublicLaunch", "forbiddenClaimScan",
+        "noProductionDeployment", "noLiveProviderVerification", "noLivePaymentOperation", "noPublicLaunch", "forbiddenClaimScan", "smokeCredentialDisposal",
     ]
     for gate in required_gates:
         if validation19.get("gates", {}).get(gate) != "PASS":
@@ -244,8 +244,10 @@ if runtime19:
     results19 = runtime19.get("results", [])
     if len(results19) < 70 or any(row.get("status") != "pass" for row in results19):
         fail("phase19 runtime smoke does not contain at least 70 passing steps")
+    if "runId" in runtime19 or any("p19-" in str(row) and "[redacted-run-id]" not in str(row) for row in results19):
+        fail("phase19 runtime smoke exposes an unredacted credential-adjacent run identifier")
     names19 = {row.get("name") for row in results19}
-    for required_step in ["operations inspect completed workflow", "learning inspect recurring research state", "devices replay server event history"]:
+    for required_step in ["operations inspect completed workflow", "learning inspect recurring research state", "devices replay server event history", "auth rotate disposable smoke password", "auth old smoke password rejected"]:
         if required_step not in names19:
             fail(f"phase19 runtime smoke missing required step: {required_step}")
 

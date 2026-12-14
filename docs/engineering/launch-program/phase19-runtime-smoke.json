@@ -1,9 +1,8 @@
 {
   "phase": 19,
   "kind": "runtime_api_smoke",
-  "runId": "p19-1797260889873",
   "base": "http://127.0.0.1:8080",
-  "generatedAt": "2026-12-14T15:08:12.122Z",
+  "generatedAt": "2026-12-14T15:24:08.436Z",
   "status": "PASS",
   "safety": {
     "sandboxOnly": true,
@@ -18,15 +17,15 @@
       "name": "auth register isolated smoke user",
       "status": "pass",
       "value": {
-        "id": "80"
+        "id": "81"
       }
     },
     {
       "name": "create business",
       "status": "pass",
       "value": {
-        "id": 75,
-        "ownerId": 80,
+        "id": 76,
+        "ownerId": 81,
         "status": "active",
         "systemInstanceId": null,
         "clientWorkspaceId": null
@@ -66,8 +65,8 @@
       "name": "factory create website build",
       "status": "pass",
       "value": {
-        "projectAssetId": 12,
-        "canonicalAssetId": 6
+        "projectAssetId": 14,
+        "canonicalAssetId": 7
       }
     },
     {
@@ -333,11 +332,11 @@
       "status": "pass",
       "value": {
         "version": {
-          "id": 3,
-          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
-          "packageDbId": 3,
-          "userId": 80,
-          "businessId": 75,
+          "id": 4,
+          "versionId": "lver-0dfaed30-6636-4248-8d72-32f481fbd4c8",
+          "packageDbId": 4,
+          "userId": 81,
+          "businessId": 76,
           "version": 1,
           "status": "draft",
           "procedureSteps": [
@@ -347,7 +346,7 @@
               "required": true,
               "capability": "crm_consent_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+                "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb"
               ],
               "verificationStatus": "verified"
             },
@@ -357,7 +356,7 @@
               "required": true,
               "capability": "pipeline_contract_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+                "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143"
               ],
               "verificationStatus": "verified"
             },
@@ -367,7 +366,7 @@
               "required": true,
               "capability": "invoice_settlement_control",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+                "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc"
               ],
               "verificationStatus": "verified"
             },
@@ -377,7 +376,7 @@
               "required": true,
               "capability": "recurring_service_delivery",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+                "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6"
               ],
               "verificationStatus": "verified"
             },
@@ -387,7 +386,7 @@
               "required": true,
               "capability": "support_resolution",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+                "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7"
               ],
               "verificationStatus": "verified"
             }
@@ -427,46 +426,46 @@
             ]
           },
           "evidenceRefs": [
-            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
-            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
-            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
-            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
-            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
-            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
-            "operations_event:39",
-            "operations_event:40",
-            "operations_event:41",
-            "operations_event:42",
-            "operations_event:43",
-            "operations_event:44",
-            "operations_event:45",
-            "operations_event:46",
-            "operations_event:47",
-            "operations_event:48",
-            "operations_event:49",
-            "operations_event:50",
-            "operations_event:51",
-            "operations_event:52",
-            "operations_event:53",
-            "operations_event:54",
-            "operations_event:55",
-            "operations_event:56",
-            "operations_event:57",
-            "operations_event:58"
+            "operations_workflow:opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
+            "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb",
+            "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143",
+            "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc",
+            "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6",
+            "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7",
+            "operations_event:59",
+            "operations_event:60",
+            "operations_event:61",
+            "operations_event:62",
+            "operations_event:63",
+            "operations_event:64",
+            "operations_event:65",
+            "operations_event:66",
+            "operations_event:67",
+            "operations_event:68",
+            "operations_event:69",
+            "operations_event:70",
+            "operations_event:71",
+            "operations_event:72",
+            "operations_event:73",
+            "operations_event:74",
+            "operations_event:75",
+            "operations_event:76",
+            "operations_event:77",
+            "operations_event:78"
           ],
-          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
-          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "compileHash": "c0d08b2794ea0fd3b723cd1895cc5b9363386d633b6fb40408cb4ebfb40f747e",
+          "idempotencyKey": "compile:[redacted-run-id]-compile",
           "sourceSnapshot": {
-            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowId": "opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
             "workflowStatus": "completed",
             "completedStepCount": 5,
-            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "requestFingerprint": "cf93b52e2c2c34e905e8eb3c508c72b403b385bf65d758e9393c14e3854bc6a8",
             "operationsEventCount": 20
           },
           "evaluationSummary": {},
           "changeSummary": "Compiled from verified operations workflow",
-          "createdAt": "2026-12-14T15:08:11.975Z",
-          "updatedAt": "2026-12-14T15:08:11.975Z"
+          "createdAt": "2026-12-14T15:24:07.223Z",
+          "updatedAt": "2026-12-14T15:24:07.223Z"
         }
       }
     },
@@ -475,11 +474,11 @@
       "status": "pass",
       "value": {
         "version": {
-          "id": 3,
-          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
-          "packageDbId": 3,
-          "userId": 80,
-          "businessId": 75,
+          "id": 4,
+          "versionId": "lver-0dfaed30-6636-4248-8d72-32f481fbd4c8",
+          "packageDbId": 4,
+          "userId": 81,
+          "businessId": 76,
           "version": 1,
           "status": "evaluated",
           "procedureSteps": [
@@ -489,7 +488,7 @@
               "required": true,
               "capability": "crm_consent_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+                "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb"
               ],
               "verificationStatus": "verified"
             },
@@ -499,7 +498,7 @@
               "required": true,
               "capability": "pipeline_contract_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+                "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143"
               ],
               "verificationStatus": "verified"
             },
@@ -509,7 +508,7 @@
               "required": true,
               "capability": "invoice_settlement_control",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+                "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc"
               ],
               "verificationStatus": "verified"
             },
@@ -519,7 +518,7 @@
               "required": true,
               "capability": "recurring_service_delivery",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+                "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6"
               ],
               "verificationStatus": "verified"
             },
@@ -529,7 +528,7 @@
               "required": true,
               "capability": "support_resolution",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+                "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7"
               ],
               "verificationStatus": "verified"
             }
@@ -569,46 +568,46 @@
             ]
           },
           "evidenceRefs": [
-            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
-            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
-            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
-            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
-            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
-            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
-            "operations_event:39",
-            "operations_event:40",
-            "operations_event:41",
-            "operations_event:42",
-            "operations_event:43",
-            "operations_event:44",
-            "operations_event:45",
-            "operations_event:46",
-            "operations_event:47",
-            "operations_event:48",
-            "operations_event:49",
-            "operations_event:50",
-            "operations_event:51",
-            "operations_event:52",
-            "operations_event:53",
-            "operations_event:54",
-            "operations_event:55",
-            "operations_event:56",
-            "operations_event:57",
-            "operations_event:58"
+            "operations_workflow:opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
+            "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb",
+            "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143",
+            "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc",
+            "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6",
+            "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7",
+            "operations_event:59",
+            "operations_event:60",
+            "operations_event:61",
+            "operations_event:62",
+            "operations_event:63",
+            "operations_event:64",
+            "operations_event:65",
+            "operations_event:66",
+            "operations_event:67",
+            "operations_event:68",
+            "operations_event:69",
+            "operations_event:70",
+            "operations_event:71",
+            "operations_event:72",
+            "operations_event:73",
+            "operations_event:74",
+            "operations_event:75",
+            "operations_event:76",
+            "operations_event:77",
+            "operations_event:78"
           ],
-          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
-          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "compileHash": "c0d08b2794ea0fd3b723cd1895cc5b9363386d633b6fb40408cb4ebfb40f747e",
+          "idempotencyKey": "compile:[redacted-run-id]-compile",
           "sourceSnapshot": {
-            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowId": "opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
             "workflowStatus": "completed",
             "completedStepCount": 5,
-            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "requestFingerprint": "cf93b52e2c2c34e905e8eb3c508c72b403b385bf65d758e9393c14e3854bc6a8",
             "operationsEventCount": 20
           },
           "evaluationSummary": {},
           "changeSummary": "Compiled from verified operations workflow",
-          "createdAt": "2026-12-14T15:08:11.975Z",
-          "updatedAt": "2026-12-14T15:08:11.975Z"
+          "createdAt": "2026-12-14T15:24:07.223Z",
+          "updatedAt": "2026-12-14T15:24:07.223Z"
         }
       }
     },
@@ -617,11 +616,11 @@
       "status": "pass",
       "value": {
         "version": {
-          "id": 3,
-          "versionId": "lver-1b5b9b08-a7a7-4da5-a7b1-2e3bf9cea357",
-          "packageDbId": 3,
-          "userId": 80,
-          "businessId": 75,
+          "id": 4,
+          "versionId": "lver-0dfaed30-6636-4248-8d72-32f481fbd4c8",
+          "packageDbId": 4,
+          "userId": 81,
+          "businessId": 76,
           "version": 1,
           "status": "active",
           "procedureSteps": [
@@ -631,7 +630,7 @@
               "required": true,
               "capability": "crm_consent_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93"
+                "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb"
               ],
               "verificationStatus": "verified"
             },
@@ -641,7 +640,7 @@
               "required": true,
               "capability": "pipeline_contract_management",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e"
+                "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143"
               ],
               "verificationStatus": "verified"
             },
@@ -651,7 +650,7 @@
               "required": true,
               "capability": "invoice_settlement_control",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782"
+                "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc"
               ],
               "verificationStatus": "verified"
             },
@@ -661,7 +660,7 @@
               "required": true,
               "capability": "recurring_service_delivery",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f"
+                "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6"
               ],
               "verificationStatus": "verified"
             },
@@ -671,7 +670,7 @@
               "required": true,
               "capability": "support_resolution",
               "evidenceRefs": [
-                "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9"
+                "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7"
               ],
               "verificationStatus": "verified"
             }
@@ -711,52 +710,52 @@
             ]
           },
           "evidenceRefs": [
-            "operations_workflow:opwf-03a0b31a-79c0-481a-a888-679d7a688040",
-            "operations_workflow_step:opstep-9d213321-01b4-4034-b5ca-e460c2863a93",
-            "operations_workflow_step:opstep-a63daa8e-dba4-4e7d-909a-0a7b4822223e",
-            "operations_workflow_step:opstep-20edc6da-9db0-4b32-9619-abd8207b0782",
-            "operations_workflow_step:opstep-b2f6c176-b940-4897-9d89-2cc8db52063f",
-            "operations_workflow_step:opstep-68ae362a-7435-457b-8775-7c14f932abd9",
-            "operations_event:39",
-            "operations_event:40",
-            "operations_event:41",
-            "operations_event:42",
-            "operations_event:43",
-            "operations_event:44",
-            "operations_event:45",
-            "operations_event:46",
-            "operations_event:47",
-            "operations_event:48",
-            "operations_event:49",
-            "operations_event:50",
-            "operations_event:51",
-            "operations_event:52",
-            "operations_event:53",
-            "operations_event:54",
-            "operations_event:55",
-            "operations_event:56",
-            "operations_event:57",
-            "operations_event:58"
+            "operations_workflow:opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
+            "operations_workflow_step:opstep-83a03525-2d91-4697-a166-e1ddc75140bb",
+            "operations_workflow_step:opstep-a16a7b58-dbba-4ac2-80c5-bcce21c42143",
+            "operations_workflow_step:opstep-77f03ee9-7797-405c-93fa-92aff2352ebc",
+            "operations_workflow_step:opstep-ab610096-1c3a-4840-bbd7-2497c14896b6",
+            "operations_workflow_step:opstep-2d4831e4-15e3-44cc-8932-b247446e71b7",
+            "operations_event:59",
+            "operations_event:60",
+            "operations_event:61",
+            "operations_event:62",
+            "operations_event:63",
+            "operations_event:64",
+            "operations_event:65",
+            "operations_event:66",
+            "operations_event:67",
+            "operations_event:68",
+            "operations_event:69",
+            "operations_event:70",
+            "operations_event:71",
+            "operations_event:72",
+            "operations_event:73",
+            "operations_event:74",
+            "operations_event:75",
+            "operations_event:76",
+            "operations_event:77",
+            "operations_event:78"
           ],
-          "compileHash": "2ddd65d3da6c7337118dd446df8600f7474b0be2c46f0969f1c40cf8352f18f9",
-          "idempotencyKey": "compile:p19-1797260889873-compile",
+          "compileHash": "c0d08b2794ea0fd3b723cd1895cc5b9363386d633b6fb40408cb4ebfb40f747e",
+          "idempotencyKey": "compile:[redacted-run-id]-compile",
           "sourceSnapshot": {
-            "workflowId": "opwf-03a0b31a-79c0-481a-a888-679d7a688040",
+            "workflowId": "opwf-eb0a15e3-cbe5-496e-be9a-4d6b2ea3590c",
             "workflowStatus": "completed",
             "completedStepCount": 5,
-            "requestFingerprint": "c3fb17e676daef5db74a893389a9bc38f0cec8deff0feaa246b9d4e327a639d0",
+            "requestFingerprint": "cf93b52e2c2c34e905e8eb3c508c72b403b385bf65d758e9393c14e3854bc6a8",
             "operationsEventCount": 20
           },
           "evaluationSummary": {
             "verdict": "pass",
             "scenarioKey": "phase19_runtime_smoke",
-            "latestEvaluationId": "leval-3b913c2c-f341-46b9-81df-9f6828c4126f",
+            "latestEvaluationId": "leval-9eeff6f5-499a-435a-88e9-271c1590deed",
             "failedStepReductionPercent": 100,
             "missingStepReductionPercent": 100
           },
           "changeSummary": "Compiled from verified operations workflow",
-          "createdAt": "2026-12-14T15:08:11.975Z",
-          "updatedAt": "2026-12-14T15:08:12.011Z"
+          "createdAt": "2026-12-14T15:24:07.223Z",
+          "updatedAt": "2026-12-14T15:24:07.257Z"
         }
       }
     },
@@ -809,6 +808,20 @@
       "name": "devices disconnect session",
       "status": "pass",
       "value": {}
+    },
+    {
+      "name": "auth rotate disposable smoke password",
+      "status": "pass",
+      "value": {
+        "status": "rotated"
+      }
+    },
+    {
+      "name": "auth old smoke password rejected",
+      "status": "pass",
+      "value": {
+        "status": "rejected"
+      }
     }
   ]
 }

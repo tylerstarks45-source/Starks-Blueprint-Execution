@@ -17,6 +17,7 @@ import {
 } from '@/lib/lifecycle.jsx';
 
 const key = (prefix) => `${prefix}-${crypto.randomUUID()}`;
+const signed = (value) => value == null ? '—' : value > 0 ? `+${value}` : String(value);
 
 export default function CommercePage() {
   const businessesState = useBusinesses();
@@ -285,11 +286,13 @@ export default function CommercePage() {
             <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
               {movements.map((movement) => {
                 const item = inventoryById.get(movement.inventoryDbId);
+                const onHandDelta = movement.onHandBefore != null && movement.onHandAfter != null ? movement.onHandAfter - movement.onHandBefore : null;
+                const reservedDelta = movement.reservedBefore != null && movement.reservedAfter != null ? movement.reservedAfter - movement.reservedBefore : null;
                 return (
                 <div key={movement.id} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
                   <div className="flex flex-wrap justify-between gap-2"><span>{movement.movementType ?? movement.reason ?? 'movement'}</span><span>{fmtDate(movement.createdAt)}</span></div>
-                  <div className="mt-1">Quantity delta: {movement.quantity ?? '—'} · product {item?.productId ?? '—'}{item?.variantId ? ` · variant ${item.variantId}` : ''}</div>
-                  <div className="mt-1">On hand: {movement.onHandBefore ?? '—'} → {movement.onHandAfter ?? '—'} · reserved: {movement.reservedBefore ?? '—'} → {movement.reservedAfter ?? '—'}</div>
+                  <div className="mt-1">Recorded quantity: {movement.quantity ?? '—'} · product {item?.productId ?? '—'}{item?.variantId ? ` · variant ${item.variantId}` : ''}</div>
+                  <div className="mt-1">On hand: {movement.onHandBefore ?? '—'} → {movement.onHandAfter ?? '—'} ({signed(onHandDelta)}) · reserved: {movement.reservedBefore ?? '—'} → {movement.reservedAfter ?? '—'} ({signed(reservedDelta)})</div>
                   {movement.metadata && <JsonBlock value={movement.metadata} />}
                 </div>
                 );

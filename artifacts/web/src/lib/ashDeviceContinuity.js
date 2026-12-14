@@ -14,6 +14,8 @@ const sequenceKeyFor = (ownerId, instance) => `ash_web_event_seq_${ownerId}_${in
 const reconnectKeyFor = (ownerId, instance) => `ash_web_reconnect_count_${ownerId}_${instance}`;
 const disconnectKeyFor = (ownerId, instance) => `ash_web_disconnect_count_${ownerId}_${instance}`;
 const sessionReconnectCountKeyFor = (ownerId, instance) => `ash_web_session_reconnect_count_${ownerId}_${instance}`;
+const pendingConnectKeyFor = (ownerId, instance) => `ash_web_pending_connect_${ownerId}_${instance}`;
+const connectEpochKeyFor = (ownerId, instance, deviceId) => `ash_web_connect_epoch_${ownerId}_${instance}_${deviceId}`;
 
 function randomId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -25,6 +27,12 @@ function getItem(key) {
 }
 function setItem(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Storage unavailable. */ }
+}
+function removeItem(key) {
+  try { localStorage.removeItem(key); } catch { /* Storage unavailable. */ }
+}
+function getJsonItem(key) {
+  try { return JSON.parse(getItem(key) ?? 'null'); } catch { return null; }
 }
 function instanceKey(ownerId) {
   const key = instanceKeyFor(ownerId);
@@ -120,32 +128,56 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   const storedSessionId = deviceWasReplaced ? null : getItem(sessionKeyFor(ownerId, instance));
   const reconnectCount = numberValue(reconnectKeyFor(ownerId, instance));
   const clientLastEventSeq = numberValue(sequenceKeyFor(ownerId, instance));
-  const connect = (sessionId) => apiFetch('/api/devices/sessions', {
-    method: 'POST',
-    body: {
-      deviceId: device.deviceId,
-      conversationId: conversation.conversationId,
-      ...(sessionId ? { sessionId } : {}),
-      page,
-      speak,
-      voice,
-      clientLastEventSeq,
-      metadata: { client: 'ash-web', instance, continuityClientId },
-      idempotencyKey: sessionId
-        ? `ash-web-reconnect-${instance}-${continuityClientId}-${reconnectCount}`
-        : `ash-web-connect-${instance}-${device.deviceId}`,
-    },
+  const pendingKey = pendingConnectKeyFor(ownerId, instance);
+  const pendingBody = getJsonItem(pendingKey);
+  const usablePendingBody = pendingBody?.deviceId === device.deviceId && pendingBody?.conversationId === conversation.conversationId
+    ? pendingBody
+    : null;
+
+  const connectEpochKey = connectEpochKeyFor(ownerId, instance, device.deviceId);
+  let connectEpoch = getItem(connectEpochKey);
+  if (!connectEpoch) {
+    connectEpoch = randomId();
+    setItem(connectEpochKey, connectEpoch);
+  }
+  const initialBody = () => ({
+    deviceId: device.deviceId,
+    conversationId: conversation.conversationId,
+    page,
+    speak,
+    voice,
+    clientLastEventSeq,
+    metadata: { client: 'ash-web', instance },
+    idempotencyKey: `ash-web-connect-${instance}-${device.deviceId}-${connectEpoch}`,
   });
+  const reconnectBody = (sessionId) => ({
+    deviceId: device.deviceId,
+    conversationId: conversation.conversationId,
+    sessionId,
+    page,
+    speak,
+    voice,
+    clientLastEventSeq,
+    metadata: { client: 'ash-web', instance, continuityClientId },
+    idempotencyKey: `ash-web-reconnect-${instance}-${continuityClientId}-${reconnectCount}`,
+  });
+  const connect = async (body) => {
+    setItem(pendingKey, JSON.stringify(body));
+    return apiFetch('/api/devices/sessions', { method: 'POST', body });
+  };
 
   let result;
   try {
-    result = await connect(storedSessionId || undefined);
+    const body = usablePendingBody ?? (storedSessionId ? reconnectBody(storedSessionId) : initialBody());
+    result = await connect(body);
   } catch (error) {
     if (!storedSessionId || ![404, 409].includes(error.status)) throw error;
-    result = await connect(undefined);
+    removeItem(pendingKey);
+    result = await connect(initialBody());
   }
   const session = result?.session;
   if (!session?.sessionId) throw new Error('ASH continuity session setup did not return a server session');
+  removeItem(pendingKey);
   setItem(sessionKeyFor(ownerId, instance), session.sessionId);
   setItem(sequenceKeyFor(ownerId, instance), String(Number(result.latestSequence ?? clientLastEventSeq) || 0));
   setItem(sessionReconnectCountKeyFor(ownerId, instance), String(Number(session.reconnectCount ?? 0) || 0));

@@ -512,6 +512,9 @@ async function connectDeviceSessionTx(tx: any, userId: number, input: {
     };
     if (reconnected) {
       updates.reconnectCount = session.reconnectCount + 1;
+      updates.page = page;
+      updates.speak = speak;
+      updates.voice = voice;
       nextMetadata.reconnects = {
         ...objectValue(objectValue(session.metadata).reconnects),
         [input.idempotencyKey]: { requestFingerprint, completedAt: new Date().toISOString() },

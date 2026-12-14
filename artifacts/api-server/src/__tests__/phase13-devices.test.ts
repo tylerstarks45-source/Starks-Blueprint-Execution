@@ -193,6 +193,8 @@ describe("Phase 13 device lifecycle", () => {
     expect(reconnected.status).toBe(201);
     expect(reconnected.body.reconnected).toBe(true);
     expect(reconnected.body.session.reconnectCount).toBe(1);
+    expect(reconnected.body.session.page).toBe("/builder");
+    expect(reconnected.body.session.speak).toBe(false);
     expect(reconnected.body.event.eventType).toBe("session.reconnect");
     const duplicateReconnect = await connect(ownerId, {
       deviceId: webDevice.body.device.deviceId,

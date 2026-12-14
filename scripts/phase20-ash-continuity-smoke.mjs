@@ -287,10 +287,7 @@ try {
 
   await step('in-app logout disconnects the final active session', async () => {
     const before = countDisconnects(await eventsFor(secondState.deviceId, conversation.conversationId));
-    await page2.evaluate(() => {
-      const button = [...document.querySelectorAll('button')].find((entry) => entry.querySelector('.lucide-chevron-down'));
-      button?.click();
-    });
+    await page2.getByLabel('Open account menu').click();
     await page2.getByText('Log Out', { exact: true }).click();
     return poll('logout session.disconnect event', async () => {
       const after = countDisconnects(await eventsFor(secondState.deviceId, conversation.conversationId));

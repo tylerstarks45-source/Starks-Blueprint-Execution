@@ -158,7 +158,7 @@ const wallet = await step('economy create simulated wallet', async () => api('PO
 await step('economy record simulated ledger evidence', async () => api('POST', '/economy/ledger-entries', {
   businessId,
   walletId: wallet.wallet.walletId,
-  category: 'net_revenue',
+  category: 'receipt',
   amountCents: 10000,
   cashImpactCents: 10000,
   currency: 'USD',

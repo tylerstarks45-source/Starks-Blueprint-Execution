@@ -64,7 +64,6 @@ export default function CommercePage() {
             { name: 'sku', label: 'SKU' },
             { name: 'priceCents', label: 'Price cents', type: 'number', required: true },
             { name: 'currency', label: 'Currency' },
-            { name: 'inventoryQty', label: 'Initial inventory quantity', type: 'number' },
             { name: 'attributes', label: 'Attributes JSON', type: 'json' },
           ]}
           submitLabel="Create variant"

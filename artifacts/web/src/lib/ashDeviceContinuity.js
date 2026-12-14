@@ -15,6 +15,11 @@ const reconnectKeyFor = (ownerId, instance) => `ash_web_reconnect_count_${ownerI
 const disconnectKeyFor = (ownerId, instance) => `ash_web_disconnect_count_${ownerId}_${instance}`;
 const sessionReconnectCountKeyFor = (ownerId, instance) => `ash_web_session_reconnect_count_${ownerId}_${instance}`;
 
+function randomId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
 function getItem(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
@@ -25,7 +30,7 @@ function instanceKey(ownerId) {
   const key = instanceKeyFor(ownerId);
   let value = getItem(key);
   if (!value) {
-    value = crypto.randomUUID();
+    value = randomId();
     setItem(key, value);
   }
   return value;
@@ -35,7 +40,7 @@ function numberValue(key) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
-const continuityClientId = crypto.randomUUID();
+const continuityClientId = randomId();
 const presenceKeyFor = (ownerId) => `ash_web_presence_${ownerId}`;
 const PRESENCE_TTL_MS = 8000;
 function readPresence(ownerId) {
@@ -51,7 +56,7 @@ function writePresence(ownerId, rows) {
   setItem(presenceKeyFor(ownerId), JSON.stringify(rows));
 }
 export function joinWebAshPresence(ownerId) {
-  const clientId = crypto.randomUUID();
+  const clientId = randomId();
   heartbeatWebAshPresence(ownerId, clientId);
   return clientId;
 }

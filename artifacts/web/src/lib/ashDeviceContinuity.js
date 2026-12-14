@@ -72,11 +72,13 @@ async function ensureSharedConversation() {
 
 export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   const instance = instanceKey(ownerId);
+  const previousDeviceId = getItem(deviceKeyFor(ownerId));
   const device = await ensureDevice(ownerId, instance);
   const conversation = await ensureSharedConversation();
   if (!device?.deviceId || !conversation?.conversationId) throw new Error('ASH continuity device setup did not return server identifiers');
 
-  const storedSessionId = getItem(sessionKeyFor(ownerId, instance));
+  const deviceWasReplaced = Boolean(previousDeviceId && previousDeviceId !== device.deviceId);
+  const storedSessionId = deviceWasReplaced ? null : getItem(sessionKeyFor(ownerId, instance));
   const reconnectCount = numberValue(reconnectKeyFor(ownerId, instance));
   const clientLastEventSeq = numberValue(sequenceKeyFor(ownerId, instance));
   const connect = (sessionId) => apiFetch('/api/devices/sessions', {
@@ -92,7 +94,7 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
       metadata: { client: 'ash-web', instance },
       idempotencyKey: sessionId
         ? `ash-web-reconnect-${instance}-${reconnectCount}`
-        : `ash-web-connect-${instance}`,
+        : `ash-web-connect-${instance}-${device.deviceId}`,
     },
   });
 
@@ -100,7 +102,7 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   try {
     result = await connect(storedSessionId || undefined);
   } catch (error) {
-    if (!storedSessionId || error.status !== 404) throw error;
+    if (!storedSessionId || ![404, 409].includes(error.status)) throw error;
     result = await connect(undefined);
   }
   const session = result?.session;

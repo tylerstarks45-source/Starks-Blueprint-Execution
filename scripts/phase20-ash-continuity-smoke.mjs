@@ -237,8 +237,10 @@ try {
     return { sessionIdPreserved: true, serverTranscriptRestored: true };
   });
 
-  const secondTab = await step('share the same browser-device session across a second tab', async () => {
+  let secondTab;
+  await step('share the same browser-device session across a second tab', async () => {
     const tab = await context1.newPage();
+    secondTab = tab;
     await tab.goto(`${webBase}/operations`, { waitUntil: 'domcontentloaded' });
     await enableAsh(tab);
     const state = await continuityState(tab);
@@ -246,7 +248,7 @@ try {
       throw new Error(`second tab used a different session/device: ${JSON.stringify({ state, firstState })}`);
     }
     await tab.waitForSelector(`text=${marker}`, { timeout: 15000 });
-    return tab;
+    return { sharedDevice: true, sharedSession: true };
   });
 
   await step('closing one enabled tab keeps the shared session active', async () => {
@@ -283,6 +285,21 @@ try {
     }
     await page2.waitForSelector(`text=${marker}`, { timeout: 15000 });
     return state;
+  });
+
+
+  await step('turning ASH off disconnects and turning it on reconnects the session', async () => {
+    const before = countDisconnects(await eventsFor(secondState.deviceId, conversation.conversationId));
+    await page2.getByRole('button', { name: 'Turn off ASH' }).click();
+    await poll('explicit turn-off session.disconnect event', async () => {
+      const after = countDisconnects(await eventsFor(secondState.deviceId, conversation.conversationId));
+      return after > before ? { disconnectCountBefore: before, disconnectCountAfter: after } : null;
+    }, 10000);
+    await enableAsh(page2);
+    const state = await continuityState(page2);
+    if (state.sessionId !== secondState.sessionId) throw new Error('turning ASH back on did not reconnect the same durable session');
+    await page2.waitForSelector(`text=${marker}`, { timeout: 15000 });
+    return { disconnected: true, reconnectedSameSession: true };
   });
 
   await step('in-app logout disconnects the final active session', async () => {

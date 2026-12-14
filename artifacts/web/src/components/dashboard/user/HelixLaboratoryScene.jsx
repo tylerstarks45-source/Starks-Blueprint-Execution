@@ -232,7 +232,7 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
         </PhysicalMonitor>
         <PhysicalMonitor position={[5.2, 1.72, -5.1]} rotation={[0, -0.3, 0]} title="Credits">
           <h2>ASH CREDITS</h2>
-          {creditState === 'loading' ? <div className="helix-skeleton-line" /> : creditState === 'error' ? <p>Balance unavailable. Open credits for details.</p> : credits ? <><p className="helix-display-count">{Number(credits.balance ?? 0).toLocaleString()}</p><p>credits available</p><DisplayLink to="/credits" onNavigate={onNavigate}>Manage credits ↗</DisplayLink></> : <p>Credit balance is unavailable.</p>}
+          {creditState === 'loading' ? <div className="helix-skeleton-line" /> : creditState === 'error' ? <p>Balance unavailable. Open credits for details.</p> : credits ? <><p className="helix-display-count">{Number((credits.balance ?? 0) + (credits.walletBalance ?? 0)).toLocaleString()}</p><p>credits available</p><DisplayLink to="/credits" onNavigate={onNavigate}>Manage credits ↗</DisplayLink></> : <p>Credit balance is unavailable.</p>}
         </PhysicalMonitor>
         <group position={[0, 1.1, -6.4]}>
           <mesh><boxGeometry args={[1.45, 0.88, 0.18]} /><meshStandardMaterial color="#353e45" metalness={0.82} roughness={0.26} /></mesh>
@@ -244,6 +244,13 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
         {!mobile && <OrbitControls ref={controls} makeDefault target={[0, 0.2, 0]} enablePan={false} enableDamping dampingFactor={0.07} minDistance={9} maxDistance={23} minPolarAngle={0.55} maxPolarAngle={1.57} minAzimuthAngle={-1.05} maxAzimuthAngle={1.05} rotateSpeed={0.48} />}
         <Suspense fallback={null}><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.36, 0]}><circleGeometry args={[10.9, 96]} /><meshBasicMaterial color="#111820" wireframe transparent opacity={0.025} /></mesh></Suspense>
       </Canvas>
+      {mobile && <div className="absolute left-2 right-2 top-2 z-10 flex flex-wrap justify-center gap-1" aria-label="Laboratory quick actions">
+        <button type="button" className="helix-button" onClick={() => onNavigate('/systems')}>Systems</button>
+        <button type="button" className="helix-button" onClick={() => onNavigate('/business-portfolio')}>Portfolio</button>
+        <button type="button" className="helix-button" onClick={() => onNavigate('/workspace')}>Workspace</button>
+        <button type="button" className="helix-button" onClick={() => onNavigate('/credits')}>Credits</button>
+        <button type="button" className="helix-button" onClick={onOpenAsh}>ASH chat</button>
+      </div>}
       {!mobile && <div className="absolute right-3 bottom-3 z-10 flex gap-1" aria-label="Scene camera controls">
         <button className="helix-button" onClick={() => zoom(-1.5)} aria-label="Zoom in" data-testid="button-scene-zoom-in"><ZoomIn size={14}/></button>
         <button className="helix-button" onClick={reset} aria-label="Reset camera" data-testid="button-scene-reset"><RotateCcw size={13}/></button>

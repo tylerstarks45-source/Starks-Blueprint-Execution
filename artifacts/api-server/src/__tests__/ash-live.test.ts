@@ -254,7 +254,7 @@ describe("ASH Live sessions", () => {
         { role: "assistant", content: "The durable answer is blue." },
       ]));
       second.send({ type: "session.start", page: "/factory" });
-      await second.next((m) => m.type === "session.updated" && m.settings?.page === "/factory");
+      await second.next((m) => m.type === "session.updated" && (m.settings as { page?: string } | undefined)?.page === "/factory");
       turn.mockResolvedValueOnce(reply("It was blue."));
       second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
       await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");

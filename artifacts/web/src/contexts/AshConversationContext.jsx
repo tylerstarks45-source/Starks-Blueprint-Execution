@@ -493,11 +493,7 @@ function AshSession({ ownerId, available, path, children }) {
     queuedPrompt.current = null;
     pauseMic();
     if (!send({ type: 'session.clear' })) {
-      stopPlayback();
-      clearLog(ownerId);
-      setLog([]);
-      setText('');
-      setError(null);
+      setError('ASH is not connected, so the server-owned conversation was not cleared.');
     }
   };
   useEffect(() => {

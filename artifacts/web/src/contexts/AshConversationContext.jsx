@@ -100,7 +100,7 @@ function AshSession({ ownerId, available, path, children }) {
   const mic = useRef({ stream: null, ctx: null, rec: null, worklet: null });
   const sensRef = useRef(sensitivity);
   sensRef.current = sensitivity;
-  settingsRef.current = { speak, voice, page: path, surface: path === '/ash-live' ? 'live' : 'web' };
+  settingsRef.current = { speak, voice, page: path, surface: 'web' };
 
   useEffect(() => saveLog(ownerId, log), [ownerId, log]);
   useEffect(() => {

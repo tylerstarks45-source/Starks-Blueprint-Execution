@@ -178,11 +178,12 @@ export default function OperationsPage() {
             { name: 'amountCents', label: 'Payment amount cents', type: 'number' },
             { name: 'currency', label: 'Currency' },
             { name: 'paymentReference', label: 'Payment reference' },
+            { name: 'occurredAt', label: 'Payment occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
           ]}
           submitLabel="Apply invoice action"
           confirm="Apply this invoice action?"
-          onSubmit={async ({ invoiceId, invoiceAction, amountCents, currency, paymentReference }) => {
-            const body = invoiceAction === 'record-payment' ? { amountCents, currency, paymentReference } : undefined;
+          onSubmit={async ({ invoiceId, invoiceAction, amountCents, currency, paymentReference, occurredAt }) => {
+            const body = invoiceAction === 'record-payment' ? { amountCents, currency, paymentReference, occurredAt } : undefined;
             return apiFetch(`/api/operations/invoices/${encodeURIComponent(invoiceId)}/${invoiceAction}`, { method: 'POST', body });
           }}
         />

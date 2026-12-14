@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AuthLayout from '@/components/AuthLayout.jsx';
 import HealthDashboardCard from '@/components/HealthDashboardCard.jsx';
+import { parseCatalogList } from '@/lib/catalogText.js';
 import { toast } from 'sonner';
 import {
   AreaChart,
@@ -2893,6 +2894,7 @@ export default function UserSystemDetailPage() {
 
   const statusMeta = BUILD_STATUS_META[instance.buildStatus] ?? BUILD_STATUS_META.pending;
   const healthMeta = HEALTH_META[instance.healthStatus] ?? HEALTH_META.unknown;
+  const requiredTools = parseCatalogList(blueprint?.requiredTools);
 
   return (
     <AuthLayout>
@@ -3022,7 +3024,7 @@ export default function UserSystemDetailPage() {
         <HealthDashboardCard systemInstanceId={instance.id} />
 
         {/* ── Connected Tools Grid ── */}
-        {blueprint?.requiredTools && blueprint.requiredTools.length > 0 && (
+        {requiredTools.length > 0 && (
           <div className="rounded-xl border border-white/10 bg-black/80 backdrop-blur-sm">
             <div className="border-b border-white/5 px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -3032,7 +3034,7 @@ export default function UserSystemDetailPage() {
               <span className="text-xs text-gray-600">{storedCredKeys.length > 0 ? `${storedCredKeys.length} credential${storedCredKeys.length !== 1 ? 's' : ''} in vault` : 'No vault credentials yet'}</span>
             </div>
             <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {blueprint.requiredTools.map((tool) => {
+              {requiredTools.map((tool) => {
                 const toolKey = tool.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_API_KEY';
                 const altKey = tool.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_ACCESS_TOKEN';
                 const isStored = storedCredKeys.some((k) =>
@@ -3232,11 +3234,11 @@ export default function UserSystemDetailPage() {
                       </div>
                     )}
                   </div>
-                  {blueprint.requiredTools && blueprint.requiredTools.length > 0 && (
+                  {requiredTools.length > 0 && (
                     <div>
                       <p className="text-[10px] uppercase tracking-widest text-gray-600 font-mono mb-2">Required Tools</p>
                       <div className="flex flex-wrap gap-1.5">
-                        {blueprint.requiredTools.map((tool) => (
+                        {requiredTools.map((tool) => (
                           <span key={tool} className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-xs text-gray-300 font-mono">
                             {tool}
                           </span>

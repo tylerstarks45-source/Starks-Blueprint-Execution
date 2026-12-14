@@ -62,7 +62,7 @@ export default function FactoryPage() {
     } catch (error) {
       toast.error(error.message);
       await refresh();
-      return { error: error.message };
+      throw error;
     }
   };
 
@@ -114,9 +114,9 @@ export default function FactoryPage() {
                 </div>
                 <p className="mt-3 text-sm text-white/60">{detail.build.objective}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button type="button" className={btnPrimary} onClick={() => action(`/api/factory/builds/${detail.build.id}/build`, {}, 'Build executed')}><Play className="h-3.5 w-3.5" /> Execute build</button>
-                  <button type="button" className={btn} onClick={() => action(`/api/factory/builds/${detail.build.id}/maintenance`, { action: 'health_check' }, 'Health check complete')}><Wrench className="h-3.5 w-3.5" /> Health check</button>
-                  <button type="button" className={btn} onClick={() => action(`/api/factory/builds/${detail.build.id}/maintenance`, { action: 'restart' }, 'Restart requested')}><RotateCcw className="h-3.5 w-3.5" /> Restart</button>
+                  <button type="button" className={btnPrimary} onClick={() => { action(`/api/factory/builds/${detail.build.id}/build`, {}, 'Build executed').catch(() => {}); }}><Play className="h-3.5 w-3.5" /> Execute build</button>
+                  <button type="button" className={btn} onClick={() => { action(`/api/factory/builds/${detail.build.id}/maintenance`, { action: 'health_check' }, 'Health check complete').catch(() => {}); }}><Wrench className="h-3.5 w-3.5" /> Health check</button>
+                  <button type="button" className={btn} onClick={() => { action(`/api/factory/builds/${detail.build.id}/maintenance`, { action: 'restart' }, 'Restart requested').catch(() => {}); }}><RotateCcw className="h-3.5 w-3.5" /> Restart</button>
                 </div>
               </Card>
 
@@ -163,9 +163,9 @@ export default function FactoryPage() {
                           <div className="mt-3 flex flex-wrap gap-2">
                             <button type="button" className={btn} onClick={() => {
                               const toVersion = window.prompt('Rollback to semantic version (x.y.z)');
-                              if (toVersion && window.confirm(`Rollback deployment #${deployment.id} to ${toVersion}?`)) action(`/api/factory/deployments/${deployment.id}/rollback`, { toVersion }, 'Rollback created');
+                              if (toVersion && window.confirm(`Rollback deployment #${deployment.id} to ${toVersion}?`)) action(`/api/factory/deployments/${deployment.id}/rollback`, { toVersion }, 'Rollback created').catch(() => {});
                             }}><RotateCcw className="h-3.5 w-3.5" /> Rollback</button>
-                            <button type="button" className={btn} onClick={() => window.confirm(`Stop deployment #${deployment.id}?`) && action(`/api/factory/deployments/${deployment.id}/stop`, {}, 'Deployment stopped')}><Square className="h-3.5 w-3.5" /> Stop</button>
+                            <button type="button" className={btn} onClick={() => { if (window.confirm(`Stop deployment #${deployment.id}?`)) action(`/api/factory/deployments/${deployment.id}/stop`, {}, 'Deployment stopped').catch(() => {}); }}><Square className="h-3.5 w-3.5" /> Stop</button>
                           </div>
                         )}
                       </div>

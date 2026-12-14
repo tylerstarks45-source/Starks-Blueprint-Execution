@@ -179,6 +179,7 @@ export default function CommercePage() {
             { name: 'quantity', label: 'Quantity', type: 'number', required: true },
             { name: 'unitAmountCents', label: 'Unit amount cents', type: 'number', required: true },
             { name: 'currency', label: 'Currency', required: true },
+            { name: 'occurredAt', label: 'Occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
             { name: 'idempotencyKey', label: 'Idempotency key', required: true },
           ]}
           submitLabel="Record usage"
@@ -195,6 +196,7 @@ export default function CommercePage() {
             { name: 'amountCents', label: 'Amount cents', type: 'number' },
             { name: 'restock', label: 'Restock', type: 'checkbox' },
             { name: 'revokeAccess', label: 'Revoke access', type: 'checkbox' },
+            { name: 'occurredAt', label: 'Return occurred at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
             { name: 'idempotencyKey', label: 'Idempotency key', required: true },
           ]}
           submitLabel="Create return"
@@ -222,6 +224,7 @@ export default function CommercePage() {
           fields={[
             { name: 'deliveryId', label: 'Delivery ID', required: true },
             { name: 'token', label: 'Delivery token', required: true },
+            { name: 'deliveredAt', label: 'Delivered at ISO/UTC', placeholder: '2026-01-01T00:00:00.000Z' },
           ]}
           submitLabel="Mark delivered"
           confirm="Mark this digital delivery as delivered through the server?"

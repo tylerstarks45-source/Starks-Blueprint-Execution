@@ -145,12 +145,13 @@ function parseFieldValue(field, value) {
 
 export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult }) {
   const initial = useMemo(() => ({ ...initialValues }), [initialValues]);
+  const initialSignature = JSON.stringify(initialValues ?? {});
   const [values, setValues] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
   const submittedRef = useRef(false);
-  useEffect(() => setValues({ ...initialValues }), [initialValues]);
+  useEffect(() => setValues({ ...initialValues }), [initialSignature]);
 
   const rotateOperationKeys = (current) => {
     const next = { ...current };

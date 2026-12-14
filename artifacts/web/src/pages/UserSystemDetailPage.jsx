@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import AuthLayout from '@/components/AuthLayout.jsx';
 import HealthDashboardCard from '@/components/HealthDashboardCard.jsx';
-import { parseCatalogList } from '@/lib/catalogText.js';
+import { credentialKeysForCatalogTool, parseCatalogList } from '@/lib/catalogText.js';
 import { toast } from 'sonner';
 import {
   AreaChart,
@@ -3035,11 +3035,10 @@ export default function UserSystemDetailPage() {
             </div>
             <div className="p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {requiredTools.map((tool) => {
-                const toolKey = tool.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_API_KEY';
-                const altKey = tool.toUpperCase().replace(/[^A-Z0-9]/g, '_') + '_ACCESS_TOKEN';
+                const normalizedTool = tool.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+                const credentialKeys = credentialKeysForCatalogTool(tool);
                 const isStored = storedCredKeys.some((k) =>
-                  k.includes(tool.toUpperCase().replace(/[^A-Z0-9]/g, '_')) ||
-                  k === toolKey || k === altKey
+                  credentialKeys.includes(k) || k.includes(normalizedTool)
                 );
                 return (
                   <div

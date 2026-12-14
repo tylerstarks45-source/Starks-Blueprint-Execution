@@ -19,6 +19,17 @@ export function parseCatalogList(value) {
     .filter(Boolean);
 }
 
+const TOOL_CREDENTIAL_KEY_ALIASES = {
+  'make.com': ['MAKE_API_KEY'],
+  make: ['MAKE_API_KEY'],
+};
+
+export function credentialKeysForCatalogTool(tool) {
+  const normalized = String(tool || '').toUpperCase().replace(/[^A-Z0-9]/g, '_');
+  const aliasKeys = TOOL_CREDENTIAL_KEY_ALIASES[String(tool || '').toLowerCase()] || [];
+  return [...new Set([`${normalized}_API_KEY`, `${normalized}_ACCESS_TOKEN`, ...aliasKeys])].filter(Boolean);
+}
+
 export function parseCatalogSteps(value) {
   if (Array.isArray(value)) return value;
   if (typeof value !== 'string') return [];

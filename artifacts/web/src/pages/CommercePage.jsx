@@ -26,6 +26,7 @@ export default function CommercePage() {
   const inventoryState = useApi(selectedBusinessId ? `/api/commerce/inventory?businessId=${selectedBusinessId}` : null, [selectedBusinessId]);
   const inventoryItems = asArray(inventoryState.data, 'items');
   const movements = asArray(inventoryState.data, 'movements');
+  const inventoryById = new Map(inventoryItems.map((item) => [item.id, item]));
   const reloadInventory = () => inventoryState.reload();
 
   return (
@@ -273,7 +274,7 @@ export default function CommercePage() {
               {inventoryItems.map((item) => (
                 <div key={item.id ?? item.inventoryItemId} className="rounded-xl border border-white/10 p-3 text-xs text-white/55">
                   <div className="flex flex-wrap justify-between gap-2"><span className="text-sm font-semibold text-white">{item.title ?? item.productId} {item.variantId ? `· ${item.variantId}` : ''}</span><StateBadge>{item.status ?? 'tracked'}</StateBadge></div>
-                  <div className="mt-2 grid gap-2 md:grid-cols-3"><span>On hand: {item.quantity ?? item.quantityOnHand ?? '—'}</span><span>Reserved: {item.reservedQuantity ?? '—'}</span><span>Updated: {fmtDate(item.updatedAt)}</span></div>
+                  <div className="mt-2 grid gap-2 md:grid-cols-4"><span>On hand: {item.onHand ?? '—'}</span><span>Reserved: {item.reserved ?? '—'}</span><span>SKU: {item.sku ?? '—'}</span><span>Updated: {fmtDate(item.updatedAt)}</span></div>
                 </div>
               ))}
             </div>
@@ -282,13 +283,17 @@ export default function CommercePage() {
         <Card title="Inventory movements">
           <DataStatus state={inventoryState} empty="No inventory movements for this business.">
             <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-              {movements.map((movement) => (
+              {movements.map((movement) => {
+                const item = inventoryById.get(movement.inventoryDbId);
+                return (
                 <div key={movement.id} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
                   <div className="flex flex-wrap justify-between gap-2"><span>{movement.movementType ?? movement.reason ?? 'movement'}</span><span>{fmtDate(movement.createdAt)}</span></div>
-                  <div className="mt-1">Quantity delta: {movement.delta ?? movement.quantityDelta ?? '—'} · product {movement.productId ?? '—'}</div>
+                  <div className="mt-1">Quantity delta: {movement.quantity ?? '—'} · product {item?.productId ?? '—'}{item?.variantId ? ` · variant ${item.variantId}` : ''}</div>
+                  <div className="mt-1">On hand: {movement.onHandBefore ?? '—'} → {movement.onHandAfter ?? '—'} · reserved: {movement.reservedBefore ?? '—'} → {movement.reservedAfter ?? '—'}</div>
                   {movement.metadata && <JsonBlock value={movement.metadata} />}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </DataStatus>
         </Card>

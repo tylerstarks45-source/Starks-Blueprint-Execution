@@ -1518,6 +1518,13 @@ export async function getOperationsWorkflowDetail(userId: number, workflowId: st
       db.select().from(operationsEvents).where(eq(operationsEvents.workflowDbId, workflow.id)),
       db.select().from(businessTeamTable).where(and(eq(businessTeamTable.userId, userId), eq(businessTeamTable.businessId, workflow.businessId))),
     ]);
+    const taskDbIds = new Set(tasks.map((task) => task.id));
+    const runDbIds = new Set(runs.map((run) => run.id));
+    const businessSideEffects = await db.select().from(operationsSideEffects)
+      .where(and(eq(operationsSideEffects.userId, userId), eq(operationsSideEffects.businessId, workflow.businessId)));
+    const sideEffects = businessSideEffects.filter((effect) =>
+      (effect.taskDbId !== null && taskDbIds.has(effect.taskDbId)) ||
+      (effect.runDbId !== null && runDbIds.has(effect.runDbId)));
     return {
       workflow,
       steps: steps.sort((a, b) => a.stepOrder - b.stepOrder),
@@ -1528,6 +1535,7 @@ export async function getOperationsWorkflowDetail(userId: number, workflowId: st
       servicePlans: plans,
       serviceRuns: runs,
       tasks,
+      sideEffects,
       supportTickets: tickets,
       events: events.sort((a, b) => a.occurredAt.getTime() - b.occurredAt.getTime()),
       team,

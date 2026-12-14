@@ -482,6 +482,11 @@ describe("Phase 10 operations lifecycle", () => {
     });
     expect(resolved.status).toBe(200);
     expect(resolved.body.effect.status).toBe("succeeded");
+    const detail = await request(app).get(`/api/operations/workflows/${wf.workflowId}`).set(await as(ownerId));
+    expect(detail.status).toBe(200);
+    expect(detail.body.sideEffects).toEqual(expect.arrayContaining([
+      expect.objectContaining({ effectId: effect.effectId, status: "succeeded", providerReference: "artifact-provider-1" }),
+    ]));
     const [savedTask] = await db.select().from(operationsTasks).where(eq(operationsTasks.id, task.id));
     expect(savedTask?.status).toBe("completed");
 

@@ -78,11 +78,13 @@ async function seedTools(toolCategoryByName: Map<string, number>) {
         .from(affiliateLinksTable)
         .where(eq(affiliateLinksTable.toolId, toolId))
         .limit(1);
-      const linkValues = { toolId, url: link, campaign: extractCampaign(link) };
-      if (existingLink) {
-        await db.update(affiliateLinksTable).set(linkValues).where(eq(affiliateLinksTable.id, existingLink.id));
-      } else {
-        await db.insert(affiliateLinksTable).values({ ...linkValues, active: true });
+      if (!existingLink) {
+        await db.insert(affiliateLinksTable).values({
+          toolId,
+          url: link,
+          campaign: extractCampaign(link),
+          active: true,
+        });
       }
     }
   }

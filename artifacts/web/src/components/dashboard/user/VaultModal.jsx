@@ -192,8 +192,8 @@ export default function VaultModal({ system, onClose }) {
                 <p className="text-[10px] text-white/40 uppercase tracking-widest">Progress</p>
               </div>
               <div className="flex-1 grid grid-cols-2 gap-3">
-                <StatTile label="Lifetime Revenue" value={fmtRevenue(revenue)} icon={DollarSign} color="#22c55e" />
-                <StatTile label="Daily Revenue"    value={fmtRevenue(daily)}   icon={TrendingUp}  color="#00c8ff" />
+                <StatTile label="Verified Imported Revenue" value={fmtRevenue(revenue)} icon={DollarSign} color="#22c55e" />
+                <StatTile label="Today's Verified Revenue"   value={fmtRevenue(daily)}   icon={TrendingUp}  color="#00c8ff" />
                 <StatTile label="Status"           value={meta.label}          icon={Activity}    color={meta.color} />
                 <StatTile label="Build Stage"      value={system?.buildStatus === 'building' ? 'In Progress' : meta.label}
                   icon={system?.buildStatus === 'building' ? Hammer : CheckCircle2} color="#8b5cf6" />

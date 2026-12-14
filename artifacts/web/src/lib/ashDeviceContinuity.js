@@ -1,4 +1,4 @@
-import { apiFetch } from './lifecycle.jsx';
+import { apiFetch, authHeaders } from './lifecycle.jsx';
 
 const DEVICE_SCOPES = ['conversation.read', 'conversation.write', 'ash.live', 'voice.input', 'voice.output'];
 const sharedConversationBody = {
@@ -150,4 +150,22 @@ export async function disconnectWebAshContinuity(ownerId, note = 'ASH turned off
   });
   setItem(disconnectKeyFor(ownerId, tabInstance), String(count));
   return result;
+}
+
+export function disconnectWebAshContinuityOnUnload(ownerId, note = 'ASH browser tab closed') {
+  const instance = instanceKey(ownerId);
+  const tabInstance = tabInstanceKey(ownerId);
+  const sessionId = getItem(sessionKeyFor(ownerId, tabInstance));
+  if (!sessionId) return false;
+  const headers = authHeaders();
+  if (!headers.Authorization) return false;
+  const count = numberValue(disconnectKeyFor(ownerId, tabInstance)) + 1;
+  setItem(disconnectKeyFor(ownerId, tabInstance), String(count));
+  void fetch(`/api/devices/sessions/${encodeURIComponent(sessionId)}/disconnect`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ note, idempotencyKey: `ash-web-disconnect-${instance}-${tabInstance}-${count}` }),
+    keepalive: true,
+  }).catch(() => {});
+  return true;
 }

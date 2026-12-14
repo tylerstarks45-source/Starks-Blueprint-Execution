@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { appendEntry, clearLog, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
-import { disconnectWebAshContinuity, ensureWebAshContinuity } from '@/lib/ashDeviceContinuity.js';
+import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity } from '@/lib/ashDeviceContinuity.js';
 
 const AshConversationContext = createContext(null);
 
@@ -182,6 +182,13 @@ function AshSession({ ownerId, available, path, children }) {
       });
     return () => { cancelled = true; };
   }, [active, ownerId, connectionAttempt]);
+
+  useEffect(() => {
+    if (!active || !ownerId) return undefined;
+    const onPageHide = () => { disconnectWebAshContinuityOnUnload(ownerId); };
+    window.addEventListener('pagehide', onPageHide);
+    return () => window.removeEventListener('pagehide', onPageHide);
+  }, [active, ownerId]);
 
   useEffect(() => {
     if (!active) { setStatus('off'); setHandsFree(false); return undefined; }

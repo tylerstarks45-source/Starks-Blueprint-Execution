@@ -67,6 +67,7 @@ describe("strategy reviews", () => {
   });
 
   it("drops steps already pending and auto-applies on Operator", async () => {
+    await db.update(ashMissionsTable).set({ nextRunAt: new Date(Date.now() + 600_000) }).where(eq(ashMissionsTable.id, missionId));
     await db.insert(ashControlSettingsTable).values({ userId: ownerId, level: "operator" });
     reply.mockResolvedValueOnce(llm({ verdict: "behind", summary: "Behind.", adjustments: ["Launch a pricing page", "Email past leads"] }));
     const r = await request(app).post(`/api/missions/${missionId}/strategy-reviews`).set(as(ownerId));

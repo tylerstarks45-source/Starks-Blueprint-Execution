@@ -34,6 +34,7 @@ function numberValue(key) {
   return Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
+const continuityClientId = crypto.randomUUID();
 const presenceKeyFor = (ownerId) => `ash_web_presence_${ownerId}`;
 const PRESENCE_TTL_MS = 8000;
 function readPresence(ownerId) {
@@ -123,9 +124,9 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
       speak,
       voice,
       clientLastEventSeq,
-      metadata: { client: 'ash-web', instance },
+      metadata: { client: 'ash-web', instance, continuityClientId },
       idempotencyKey: sessionId
-        ? `ash-web-reconnect-${instance}-${reconnectCount}`
+        ? `ash-web-reconnect-${instance}-${continuityClientId}-${reconnectCount}`
         : `ash-web-connect-${instance}-${device.deviceId}`,
     },
   });

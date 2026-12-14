@@ -13,6 +13,7 @@ const sessionKeyFor = (ownerId, instance) => `ash_web_device_session_${ownerId}_
 const sequenceKeyFor = (ownerId, instance) => `ash_web_event_seq_${ownerId}_${instance}`;
 const reconnectKeyFor = (ownerId, instance) => `ash_web_reconnect_count_${ownerId}_${instance}`;
 const disconnectKeyFor = (ownerId, instance) => `ash_web_disconnect_count_${ownerId}_${instance}`;
+const sessionReconnectCountKeyFor = (ownerId, instance) => `ash_web_session_reconnect_count_${ownerId}_${instance}`;
 
 function getItem(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -142,6 +143,7 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
   if (!session?.sessionId) throw new Error('ASH continuity session setup did not return a server session');
   setItem(sessionKeyFor(ownerId, instance), session.sessionId);
   setItem(sequenceKeyFor(ownerId, instance), String(Number(result.latestSequence ?? clientLastEventSeq) || 0));
+  setItem(sessionReconnectCountKeyFor(ownerId, instance), String(Number(session.reconnectCount ?? 0) || 0));
   if (storedSessionId) setItem(reconnectKeyFor(ownerId, instance), String(reconnectCount + 1));
   return {
     device,
@@ -159,7 +161,7 @@ export async function disconnectWebAshContinuity(ownerId, note = 'ASH turned off
   const count = numberValue(disconnectKeyFor(ownerId, instance)) + 1;
   const result = await apiFetch(`/api/devices/sessions/${encodeURIComponent(sessionId)}/disconnect`, {
     method: 'POST',
-    body: { note, idempotencyKey: `ash-web-disconnect-${instance}-${count}` },
+    body: { note, expectedReconnectCount: numberValue(sessionReconnectCountKeyFor(ownerId, instance)), idempotencyKey: `ash-web-disconnect-${instance}-${count}` },
   });
   setItem(disconnectKeyFor(ownerId, instance), String(count));
   return result;
@@ -176,7 +178,7 @@ export function disconnectWebAshContinuityOnUnload(ownerId, note = 'ASH browser 
   void fetch(`/api/devices/sessions/${encodeURIComponent(sessionId)}/disconnect`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ note, idempotencyKey: `ash-web-disconnect-${instance}-${count}` }),
+    body: JSON.stringify({ note, expectedReconnectCount: numberValue(sessionReconnectCountKeyFor(ownerId, instance)), idempotencyKey: `ash-web-disconnect-${instance}-${count}` }),
     keepalive: true,
   }).catch(() => {});
   return true;

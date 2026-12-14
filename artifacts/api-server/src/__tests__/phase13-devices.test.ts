@@ -168,14 +168,22 @@ describe("Phase 13 device lifecycle", () => {
     expect(shared.status).toBe(200);
     expect(shared.body.messages).toEqual([expect.objectContaining({ role: "user", content: "Remember that the launch checklist is blue.", sequence: 2 })]);
 
+    const prematureDisconnect = await request(app).post(`/api/devices/sessions/${web.body.session.sessionId}/disconnect`).set(await as(ownerId)).send({
+      note: "stale browser tab close",
+      expectedReconnectCount: 1,
+      idempotencyKey: "disconnect-web-stale",
+    });
+    expect(prematureDisconnect.status).toBe(409);
     const disconnected = await request(app).post(`/api/devices/sessions/${web.body.session.sessionId}/disconnect`).set(await as(ownerId)).send({
       note: "browser tab closed",
+      expectedReconnectCount: 0,
       idempotencyKey: "disconnect-web",
     });
     expect(disconnected.status).toBe(200);
     expect(disconnected.body.session.status).toBe("disconnected");
     const duplicateDisconnect = await request(app).post(`/api/devices/sessions/${web.body.session.sessionId}/disconnect`).set(await as(ownerId)).send({
       note: "browser tab closed",
+      expectedReconnectCount: 0,
       idempotencyKey: "disconnect-web",
     });
     expect(duplicateDisconnect.status).toBe(200);
@@ -207,6 +215,11 @@ describe("Phase 13 device lifecycle", () => {
     });
     expect(duplicateReconnect.status).toBe(200);
     expect(duplicateReconnect.body.duplicate).toBe(true);
+    expect((await request(app).post(`/api/devices/sessions/${web.body.session.sessionId}/disconnect`).set(await as(ownerId)).send({
+      note: "stale browser tab close",
+      expectedReconnectCount: 0,
+      idempotencyKey: "disconnect-web-after-reconnect",
+    })).status).toBe(409);
 
     const interrupt = await request(app).post(`/api/devices/sessions/${desktop.body.session.sessionId}/interrupt`).set(await as(ownerId)).send({
       turnId: "turn-shared-1",

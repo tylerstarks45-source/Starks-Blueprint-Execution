@@ -2,7 +2,7 @@ import React, { Suspense, useMemo, useRef, useEffect } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 
 function HelixStrands({ reducedMotion, detail = 1 }) {
@@ -186,10 +186,18 @@ function PhysicalMonitor({ position, rotation, title, children }) {
   );
 }
 
-function LabScene({ systems, businesses, credits, systemsState, businessState, creditState, reducedMotion, quality, onOpenAsh }) {
+function DisplayLink({ to, onNavigate, children }) {
+  return (
+    <button type="button" className="helix-display-link helix-display-button" onClick={() => onNavigate(to)}>
+      {children}
+    </button>
+  );
+}
+
+function LabScene({ systems, businesses, credits, systemsState, businessState, creditState, reducedMotion, quality, onOpenAsh, onOpenSystem, onNavigate }) {
   const detail = quality === 'Lightweight' || quality === 'Performance' ? 0.45 : quality === 'Balanced' ? 0.72 : 1;
   const controls = useRef(null);
-  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+  const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
   const reset = () => { if (controls.current) { controls.current.target.set(0, 0.2, 0); controls.current.object.position.set(0, 3.2, 14.7); controls.current.update(); } };
   const zoom = (amount) => {
     if (!controls.current) return;
@@ -213,18 +221,18 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
         <CorePodium reducedMotion={reducedMotion} />
         <PhysicalMonitor position={[-5.45, 0.45, -1.4]} rotation={[0, 0.49, 0]} title="Systems">
           <h2>DEPLOYED SYSTEMS</h2>
-          {systemsState === 'loading' ? <><div className="helix-skeleton-line" /><div className="helix-skeleton-line" /></> : systemsState === 'error' ? <p>Systems could not be loaded. Retry from the overview.</p> : systems.length ? <><p className="helix-display-count">{systems.length}</p><p>systems in your workspace</p><Link className="helix-display-link" to="/systems">Open systems ↗</Link></> : <><p>No systems yet. Your deployed systems will appear here.</p><Link className="helix-display-link" to="/builder">Build a system ↗</Link></>}
+          {systemsState === 'loading' ? <><div className="helix-skeleton-line" /><div className="helix-skeleton-line" /></> : systemsState === 'error' ? <p>Systems could not be loaded. Retry from the overview.</p> : systems.length ? <><p className="helix-display-count">{systems.length}</p><p>systems in your workspace</p><div className="helix-display-list">{systems.map((system) => <button key={system.id ?? system.name} type="button" className="helix-display-item helix-display-button" onClick={() => onOpenSystem(system)}><span>{system.name}</span><span>Open vault</span></button>)}</div><DisplayLink to="/systems" onNavigate={onNavigate}>Open systems ↗</DisplayLink></> : <><p>No systems yet. Your deployed systems will appear here.</p><DisplayLink to="/builder" onNavigate={onNavigate}>Build a system ↗</DisplayLink></>}
         </PhysicalMonitor>
         <PhysicalMonitor position={[5.55, 0.4, -1.25]} rotation={[0, -0.49, 0]} title="Business portfolio">
           <h2>BUSINESS PORTFOLIO</h2>
-          {businessState === 'loading' ? <><div className="helix-skeleton-line" /><div className="helix-skeleton-line" /></> : businessState === 'error' ? <p>Businesses could not be loaded. Retry from the overview.</p> : businesses.length ? <><p className="helix-display-count">{businesses.length}</p><p>businesses in your portfolio</p><Link className="helix-display-link" to="/business-portfolio">View portfolio ↗</Link></> : <><p>Your business portfolio is ready for its first entry.</p><Link className="helix-display-link" to="/business-portfolio">Open portfolio ↗</Link></>}
+          {businessState === 'loading' ? <><div className="helix-skeleton-line" /><div className="helix-skeleton-line" /></> : businessState === 'error' ? <p>Businesses could not be loaded. Retry from the overview.</p> : businesses.length ? <><p className="helix-display-count">{businesses.length}</p><p>businesses in your portfolio</p><DisplayLink to="/business-portfolio" onNavigate={onNavigate}>View portfolio ↗</DisplayLink></> : <><p>Your business portfolio is ready for its first entry.</p><DisplayLink to="/business-portfolio" onNavigate={onNavigate}>Open portfolio ↗</DisplayLink></>}
         </PhysicalMonitor>
         <PhysicalMonitor position={[-5.2, 1.75, -5.35]} rotation={[0, 0.3, 0]} title="Workspace">
-          <h2>WORKSPACE</h2><p>Your tools for building, operating, and connecting systems.</p><Link className="helix-display-link" to="/workspace">Enter workspace ↗</Link>
+          <h2>WORKSPACE</h2><p>Your tools for building, operating, and connecting systems.</p><DisplayLink to="/workspace" onNavigate={onNavigate}>Enter workspace ↗</DisplayLink>
         </PhysicalMonitor>
         <PhysicalMonitor position={[5.2, 1.72, -5.1]} rotation={[0, -0.3, 0]} title="Credits">
           <h2>ASH CREDITS</h2>
-          {creditState === 'loading' ? <div className="helix-skeleton-line" /> : creditState === 'error' ? <p>Balance unavailable. Open credits for details.</p> : credits ? <><p className="helix-display-count">{credits.balance.toLocaleString()}</p><p>credits available</p><Link className="helix-display-link" to="/credits">Manage credits ↗</Link></> : <p>Credit balance is unavailable.</p>}
+          {creditState === 'loading' ? <div className="helix-skeleton-line" /> : creditState === 'error' ? <p>Balance unavailable. Open credits for details.</p> : credits ? <><p className="helix-display-count">{Number(credits.balance ?? 0).toLocaleString()}</p><p>credits available</p><DisplayLink to="/credits" onNavigate={onNavigate}>Manage credits ↗</DisplayLink></> : <p>Credit balance is unavailable.</p>}
         </PhysicalMonitor>
         <group position={[0, 1.1, -6.4]}>
           <mesh><boxGeometry args={[1.45, 0.88, 0.18]} /><meshStandardMaterial color="#353e45" metalness={0.82} roughness={0.26} /></mesh>
@@ -233,14 +241,14 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
             <button className="helix-button" onClick={onOpenAsh} data-testid="button-open-ash-core">Open ASH chat</button>
           </Html>
         </group>
-        <OrbitControls ref={controls} makeDefault target={[0, 0.2, 0]} enablePan={false} enableDamping dampingFactor={0.07} minDistance={9} maxDistance={23} minPolarAngle={0.55} maxPolarAngle={1.57} minAzimuthAngle={-1.05} maxAzimuthAngle={1.05} rotateSpeed={0.48} enabled={!mobile} />
+        {!mobile && <OrbitControls ref={controls} makeDefault target={[0, 0.2, 0]} enablePan={false} enableDamping dampingFactor={0.07} minDistance={9} maxDistance={23} minPolarAngle={0.55} maxPolarAngle={1.57} minAzimuthAngle={-1.05} maxAzimuthAngle={1.05} rotateSpeed={0.48} />}
         <Suspense fallback={null}><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.36, 0]}><circleGeometry args={[10.9, 96]} /><meshBasicMaterial color="#111820" wireframe transparent opacity={0.025} /></mesh></Suspense>
       </Canvas>
-      <div className="absolute right-3 bottom-3 z-10 flex gap-1" aria-label="Scene camera controls">
+      {!mobile && <div className="absolute right-3 bottom-3 z-10 flex gap-1" aria-label="Scene camera controls">
         <button className="helix-button" onClick={() => zoom(-1.5)} aria-label="Zoom in" data-testid="button-scene-zoom-in"><ZoomIn size={14}/></button>
         <button className="helix-button" onClick={reset} aria-label="Reset camera" data-testid="button-scene-reset"><RotateCcw size={13}/></button>
         <button className="helix-button" onClick={() => zoom(1.5)} aria-label="Zoom out" data-testid="button-scene-zoom-out"><ZoomOut size={14}/></button>
-      </div>
+      </div>}
     </>
   );
 }
@@ -248,11 +256,12 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
 export default function HelixLaboratoryScene(props) {
   const host = useRef(null);
   const failed = useRef(false);
+  const navigate = useNavigate();
   const { setFailed } = props;
   useEffect(() => {
     try {
       const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+      const gl = canvas.getContext('webgl2');
       if (!gl) setFailed(true);
     } catch { setFailed(true); }
   }, [setFailed]);
@@ -267,7 +276,7 @@ export default function HelixLaboratoryScene(props) {
   }, [setFailed]);
   return (
     <div ref={host} className="absolute inset-0">
-      <LabScene {...props} />
+      <LabScene {...props} onNavigate={navigate} />
     </div>
   );
 }

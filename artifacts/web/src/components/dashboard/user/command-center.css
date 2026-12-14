@@ -87,6 +87,7 @@
 .helix-display p {margin:0;color:#8996a0;font-size:10px;line-height:1.45;}
 .helix-display-count {font:700 22px 'Space Mono',monospace;color:#e8f1f8!important;margin:3px 0!important;}
 .helix-display-link {margin-top:10px;color:#a8dcff;font:9px 'Space Mono',monospace;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
+.helix-display-button {appearance:none;background:none;border:0;padding:0;cursor:pointer;text-align:left;}
 .helix-display-link:hover {color:white;}
 .helix-display-list {display:grid;gap:7px;max-height:76px;overflow:auto;}
 .helix-display-item {display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(166,176,186,.12);padding-top:6px;font-size:9px;}

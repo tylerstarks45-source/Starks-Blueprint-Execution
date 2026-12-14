@@ -1,16 +1,63 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import HelixLaboratoryScene from './HelixLaboratoryScene.jsx';
+import VaultModal from './VaultModal.jsx';
+
+function useReducedMotion() {
+  const [reducedMotion, setReducedMotion] = useState(() => (
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ));
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  return reducedMotion;
+}
 
 // Backwards-compatible name for the former 2D reactor; this now renders the
 // shared Three.js laboratory scene and contains no sample system fallbacks.
-export default function ASHReactor({ systems = [], onOpenASH }) {
+export default function ASHReactor({
+  systems = [],
+  businesses = [],
+  credits = null,
+  systemsState = 'ready',
+  businessState = 'ready',
+  creditState = 'ready',
+  onOpenASH,
+}) {
   const [failed, setFailed] = useState(false);
+  const [selectedSystem, setSelectedSystem] = useState(null);
+  const reducedMotion = useReducedMotion();
   const setSceneFailed = useCallback((value) => setFailed(value), []);
+
   return (
     <div className="relative min-h-[420px] h-full w-full">
-      {failed
-        ? <div role="status" className="flex h-full min-h-[420px] items-center justify-center text-sm text-white/70">3D laboratory unavailable. Use the dashboard navigation to continue.</div>
-        : <HelixLaboratoryScene systems={systems} businesses={[]} credits={null} systemsState="ready" businessState="ready" creditState="ready" reducedMotion={false} quality="Balanced" onOpenAsh={onOpenASH} setFailed={setSceneFailed} />}
+      {failed ? (
+        <div role="status" className="flex h-full min-h-[420px] flex-col items-center justify-center gap-3 text-sm text-white/70">
+          <p>3D laboratory unavailable. Use the dashboard navigation to continue.</p>
+          <button type="button" className="helix-button" onClick={onOpenASH}>Open ASH chat</button>
+        </div>
+      ) : (
+        <HelixLaboratoryScene
+          systems={systems}
+          businesses={businesses}
+          credits={credits}
+          systemsState={systemsState}
+          businessState={businessState}
+          creditState={creditState}
+          reducedMotion={reducedMotion}
+          quality="Balanced"
+          onOpenAsh={onOpenASH}
+          onOpenSystem={setSelectedSystem}
+          setFailed={setSceneFailed}
+        />
+      )}
+      {selectedSystem && <VaultModal system={selectedSystem} onClose={() => setSelectedSystem(null)} />}
     </div>
   );
 }

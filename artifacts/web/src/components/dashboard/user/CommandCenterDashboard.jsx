@@ -138,14 +138,29 @@ function ActiveTasksPanel({ systems }) {
 /* ── Main dashboard ──────────────────────────────────────────────────── */
 export default function CommandCenterDashboard() {
   const [systems,   setSystems]   = useState([]);
+  const [businesses, setBusinesses] = useState([]);
+  const [credits, setCredits] = useState(null);
+  const [systemsState, setSystemsState] = useState('loading');
+  const [businessState, setBusinessState] = useState('loading');
+  const [creditState, setCreditState] = useState('loading');
   const [ashOpen,   setAshOpen]   = useState(false);
   const brain = useBrainActivity();
 
   useEffect(() => {
+    let active = true;
     fetch('/api/system-instances?limit=20&sort=updatedAt&order=desc', { headers: authHeaders() })
-      .then(r => r.json())
-      .then(d => setSystems(Array.isArray(d) ? d : (d.data ?? [])))
-      .catch(() => {});
+      .then(r => { if (!r.ok) throw new Error('systems unavailable'); return r.json(); })
+      .then(d => { if (!active) return; setSystems(Array.isArray(d) ? d : (d.data ?? [])); setSystemsState('ready'); })
+      .catch(() => { if (active) setSystemsState('error'); });
+    fetch('/api/businesses', { headers: authHeaders() })
+      .then(r => { if (!r.ok) throw new Error('businesses unavailable'); return r.json(); })
+      .then(d => { if (!active) return; setBusinesses(Array.isArray(d) ? d : (d.data ?? [])); setBusinessState('ready'); })
+      .catch(() => { if (active) setBusinessState('error'); });
+    fetch('/api/credits/me', { headers: authHeaders() })
+      .then(r => { if (!r.ok) throw new Error('credits unavailable'); return r.json(); })
+      .then(d => { if (!active) return; setCredits(d); setCreditState('ready'); })
+      .catch(() => { if (active) setCreditState('error'); });
+    return () => { active = false; };
   }, []);
 
   const totalSystems = systems.length;
@@ -199,7 +214,7 @@ export default function CommandCenterDashboard() {
 
           {/* Canvas reactor */}
           <div className="flex-1 min-h-0">
-            <ASHReactor systems={systems} onOpenASH={() => setAshOpen(true)} />
+            <ASHReactor systems={systems} businesses={businesses} credits={credits} systemsState={systemsState} businessState={businessState} creditState={creditState} onOpenASH={() => setAshOpen(true)} />
           </div>
         </div>
 

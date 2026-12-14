@@ -86,6 +86,7 @@ function AshSession({ ownerId, available, path, children }) {
   const deviceLinkRef = useRef(null);
   deviceLinkRef.current = deviceLink;
   const presenceIdRef = useRef(null);
+  const continuitySetupRef = useRef(0);
   const logRef = useRef(log);
   logRef.current = log;
   const navigateRef = useRef(navigate);
@@ -169,9 +170,25 @@ function AshSession({ ownerId, available, path, children }) {
     setDeviceLink(null);
     setStatus('preparing continuity');
     const settings = settingsRef.current;
+    const setupId = ++continuitySetupRef.current;
+    const authToken = localStorage.getItem('sbep_auth_token');
     ensureWebAshContinuity(ownerId, { page: settings.page ?? '/', speak: settings.speak, voice: settings.voice })
       .then((link) => {
-        if (cancelled) return;
+        deviceLinkRef.current = link;
+        if (cancelled) {
+          if (continuitySetupRef.current === setupId && authToken && link?.session?.sessionId) {
+            void fetch(`/api/devices/sessions/${encodeURIComponent(link.session.sessionId)}/disconnect`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authToken}` },
+              body: JSON.stringify({
+                note: 'ASH web client was turned off during continuity setup',
+                expectedReconnectCount: Number(link.session.reconnectCount ?? 0) || 0,
+                idempotencyKey: `ash-web-cancel-${link.session.sessionId}-${Date.now()}`,
+              }),
+            }).catch(() => {});
+          }
+          return;
+        }
         setDeviceLink(link);
         setError(null);
       })

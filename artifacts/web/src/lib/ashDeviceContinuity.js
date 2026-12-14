@@ -117,7 +117,7 @@ async function ensureSharedConversation() {
   return result.conversation;
 }
 
-export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
+async function ensureWebAshContinuityInner(ownerId, { page, speak, voice }) {
   const instance = instanceKey(ownerId);
   const previousDeviceId = getItem(deviceKeyFor(ownerId));
   const device = await ensureDevice(ownerId, instance);
@@ -189,6 +189,11 @@ export async function ensureWebAshContinuity(ownerId, { page, speak, voice }) {
     latestSequence: Number(result.latestSequence ?? clientLastEventSeq) || 0,
     reconnected: result.reconnected === true,
   };
+}
+
+export async function ensureWebAshContinuity(ownerId, settings) {
+  if (!globalThis.navigator?.locks?.request) return ensureWebAshContinuityInner(ownerId, settings);
+  return globalThis.navigator.locks.request(`ash-web-continuity-${ownerId}`, () => ensureWebAshContinuityInner(ownerId, settings));
 }
 
 export async function disconnectWebAshContinuity(ownerId, note = 'ASH turned off in the web client') {

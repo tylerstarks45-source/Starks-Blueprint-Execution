@@ -124,9 +124,10 @@ export default function FactoryPage() {
                 <ActionForm
                   title="Create revision"
                   resetKey={detail.build.id}
-                  initialValues={{ objective: detail.build.objective, changeSummary: '' }}
+                  initialValues={{ objective: detail.build.objective, requirements: JSON.stringify(detail.build.requirements ?? {}), changeSummary: '' }}
                   fields={[
                     { name: 'objective', label: 'Objective', type: 'textarea' },
+                    { name: 'requirements', label: 'Requirements JSON', type: 'json' },
                     { name: 'changeSummary', label: 'Change summary' },
                   ]}
                   submitLabel="Create revision"

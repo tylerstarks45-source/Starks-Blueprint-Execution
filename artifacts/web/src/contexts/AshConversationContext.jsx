@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext.jsx';
 import { appendEntry, clearLog, restoreLog, saveLog } from '@/lib/ashConversationHistory.js';
-import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity } from '@/lib/ashDeviceContinuity.js';
+import { disconnectWebAshContinuity, disconnectWebAshContinuityOnUnload, ensureWebAshContinuity, heartbeatWebAshPresence, joinWebAshPresence, leaveWebAshPresence } from '@/lib/ashDeviceContinuity.js';
 
 const AshConversationContext = createContext(null);
 
@@ -85,6 +85,7 @@ function AshSession({ ownerId, available, path, children }) {
   const [deviceLink, setDeviceLink] = useState(null);
   const deviceLinkRef = useRef(null);
   deviceLinkRef.current = deviceLink;
+  const presenceIdRef = useRef(null);
   const logRef = useRef(log);
   logRef.current = log;
   const navigateRef = useRef(navigate);
@@ -185,7 +186,28 @@ function AshSession({ ownerId, available, path, children }) {
 
   useEffect(() => {
     if (!active || !ownerId) return undefined;
-    const onPageHide = () => { disconnectWebAshContinuityOnUnload(ownerId); };
+    const clientId = joinWebAshPresence(ownerId);
+    presenceIdRef.current = clientId;
+    const heartbeat = setInterval(() => heartbeatWebAshPresence(ownerId, clientId), 2000);
+    return () => {
+      clearInterval(heartbeat);
+      if (presenceIdRef.current !== clientId) return;
+      presenceIdRef.current = null;
+      const remaining = leaveWebAshPresence(ownerId, clientId);
+      if (remaining === 0 && deviceLinkRef.current?.session?.sessionId) {
+        disconnectWebAshContinuity(ownerId, 'ASH web client became inactive').catch(() => {});
+      }
+    };
+  }, [active, ownerId]);
+
+  useEffect(() => {
+    if (!active || !ownerId) return undefined;
+    const onPageHide = () => {
+      const clientId = presenceIdRef.current;
+      if (!clientId) return;
+      presenceIdRef.current = null;
+      if (leaveWebAshPresence(ownerId, clientId) === 0) disconnectWebAshContinuityOnUnload(ownerId);
+    };
     window.addEventListener('pagehide', onPageHide);
     return () => window.removeEventListener('pagehide', onPageHide);
   }, [active, ownerId]);
@@ -493,10 +515,6 @@ function AshSession({ ownerId, available, path, children }) {
     queuedPrompt.current = null;
     pauseMic();
     interrupt('user.interrupt');
-    if (deviceLinkRef.current?.session?.sessionId) {
-      disconnectWebAshContinuity(ownerId).catch(() => {});
-    }
-    setDeviceLink(null);
     setDockOpen(false);
     setEnabled(false);
     setError(null);

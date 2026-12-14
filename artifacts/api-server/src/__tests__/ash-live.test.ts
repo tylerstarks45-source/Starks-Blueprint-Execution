@@ -249,6 +249,17 @@ describe("ASH Live sessions", () => {
     expect(sequences).toEqual([...sequences].sort((a, b) => a - b));
     expect(new Set(sequences).size).toBe(sequences.length);
 
+    const reconnect = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      sessionId: session.body.session.sessionId,
+      page: "/dashboard",
+      speak: false,
+      idempotencyKey: `live-reconnect-${Date.now()}`,
+    });
+    expect(reconnect.status).toBe(201);
+    expect(reconnect.body.reconnected).toBe(true);
+
     const second = await signedIn();
     try {
       second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });

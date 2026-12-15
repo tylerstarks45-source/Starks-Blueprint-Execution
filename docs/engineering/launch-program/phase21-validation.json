@@ -3,9 +3,9 @@
   "task_id": "CLIENT_COMPLETION",
   "pull_request": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/72",
   "implementation_branch": "devin/phase21-client-continuity",
-  "validated_code_revision": "9702c7e6879f8d6d3dfbea3810db890e1e455503",
-  "main_merge_commit": "71acded30855bcf9a25a26232334d2ac8d34d718",
-  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation and downloadable reference-agent distribution are implemented and merged; complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, Replit synchronization, and owner-verified dashboard-only Unreal asset decisions",
+  "validated_code_revision": "430f83e7d41e7fa998228d7ce82910ddab9426e1",
+  "main_merge_commit": "260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
+  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation, downloadable reference-agent distribution and guided desktop-control device setup are implemented and merged; complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, Replit synchronization, and owner-verified dashboard-only Unreal asset decisions",
   "externalProviderAcceptance": "independent/not claimed",
   "acceptance_evidence": {
     "mobile_server_owned_continuity": "PASS - the mobile ASH Build screen registers a least-capability mobile device, connects to the shared server-owned ASH conversation, restores server messages, and keeps the conversation when switching CHAT/PLAN/BUILD modes.",
@@ -21,7 +21,12 @@
     "desktop_control_security_boundaries": "PASS - only system_info, open_url and show_notification are accepted; shell, file, credential, screen, mouse and keyboard control are rejected/not implemented; remote agent API access requires HTTPS except localhost development; no hidden or unrestricted computer control is claimed.",
     "desktop_control_regressions": "PASS - focused device-control/auth-route regressions passed 10/10, full API regression passed 535 tests with 5 skipped, API/web production builds passed, and a real local reference-agent end-to-end run completed a system_info job with created/claimed/succeeded audit evidence.",
     "desktop_control_review": "PASS - Devin Review on pull request 74 completed with zero findings at db4b190fa5e1c602ee318beba44c8d28c52fff2a; CI passed at the same revision.",
-    "control_agent_distribution": "PASS - pull request 76 merged a Devices-page download for the exact reference-agent source as starks-control-agent.mjs, with pairing instructions that use the browser download folder instead of requiring a repository checkout."
+    "control_agent_distribution": "PASS - pull request 76 merged a Devices-page download for the exact reference-agent source as starks-control-agent.mjs, with pairing instructions that use the browser download folder instead of requiring a repository checkout.",
+    "control_agent_install_page_distribution": "PASS - pull request 78 merged public Install-page distribution of the exact same reference-agent source as the Devices page, with explicit Node.js, pairing and safety-boundary instructions; the production bundle keeps one shared embedded agent chunk.",
+    "protected_route_return": "PASS - pull request 78 fixed protected-route return behavior so admins who open Devices while signed out return to Devices after authentication instead of being sent only to the admin dashboard; direct logins still use role dashboards and return paths are constrained to same-origin absolute paths.",
+    "guided_desktop_control_setup": "PASS - pull request 79 merged guided desktop-control setup on the Devices page. Users no longer hand-write registration JSON: preparation refreshes server state, uses a stable browser-local setup instance on the computer being configured, reuses only the matching guided device or creates a distinct least-privilege desktop-control device, and preselects it for pairing-code creation.",
+    "guided_desktop_setup_safety": "PASS - review remediation prevents silent reuse of the first computer identity on a second computer and keeps control-job action/payload drafts intact by requiring explicit job-target selection.",
+    "guided_desktop_setup_review": "PASS - GitHub CI and Devin Review passed pull request 79 at 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open findings after the desktop-identity and job-draft remediations."
   },
   "gates": {
     "rootTypecheck": "PASS",
@@ -85,11 +90,35 @@
     {
       "command": "GitHub CI on main merge commit 7dd0714191db6bc280fcbc2f5c8f8c19c90a4460",
       "result": "PASS"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 78",
+      "result": "PASS at b8cbfc2795bc44a45d56a4fadd0e144461f5852f with zero open review findings after fixing admin protected-route returns"
+    },
+    {
+      "command": "Web typecheck and production build for public control-agent download",
+      "result": "PASS - built output contained one shared embedded reference-agent chunk and download controls in both lazy page chunks"
+    },
+    {
+      "command": "GitHub CI on main merge commit 1ed1fdf2589ee6c665886bdd45e4a80f8df9f086",
+      "result": "PASS"
+    },
+    {
+      "command": "Web typecheck and production build for guided desktop-control setup",
+      "result": "PASS at 430f83e7d41e7fa998228d7ce82910ddab9426e1"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 79",
+      "result": "PASS at 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open review findings after remediating cross-computer identity reuse and job-draft reset behavior"
+    },
+    {
+      "command": "GitHub CI on main merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
+      "result": "PASS"
     }
   ],
   "known_critical_defects": [],
   "remaining_external_boundaries": [
-    "Replit synchronization/publish of merge commit 7dd0714191db6bc280fcbc2f5c8f8c19c90a4460 is pending because the VM browser returned signed out of Replit after a browser crash.",
+    "Replit synchronization/publish of merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059 is pending because the VM browser returned signed out of Replit after a browser crash.",
     "Physical or emulator mobile validation has not been performed; mobile dependencies are intentionally separate from the root workspace install.",
     "Signed Windows/macOS/Linux installers require owner-provided signing credentials, a release-hosting decision and installer acceptance evidence.",
     "The Tauri desktop artifact remains a thin webview shell; no production local-control executor, hidden control, or unrestricted shell access is claimed.",
@@ -102,5 +131,12 @@
     "Provide or choose signing credentials and release hosting for native desktop installers when native release work begins.",
     "Provide at least one physical/mobile validation target or authorize a cloud/emulator validation path for Android and iOS.",
     "Confirm whether the dashboard-only Unreal work should integrate a specific owner-supplied Unreal asset or continue using the current dashboard character preview until that asset is supplied."
+  ],
+  "implementation_pull_requests": [
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/72",
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/74",
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/76",
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/78",
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79"
   ]
 }

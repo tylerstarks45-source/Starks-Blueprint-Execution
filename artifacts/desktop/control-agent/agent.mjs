@@ -113,13 +113,39 @@ function spawnChecked(command, argv, timeoutMs = 10000, extraEnv = {}) {
   });
 }
 
-function spawnDetached(command, argv) {
+function spawnLaunchAccepted(command, argv, startupMs = 1500) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, argv, { stdio: "ignore", shell: false, detached: true });
-    child.once("error", reject);
-    child.once("spawn", () => {
+    const child = spawn(command, argv, { stdio: ["ignore", "ignore", "pipe"], shell: false, detached: true });
+    let stderr = "";
+    let settled = false;
+    const detach = () => {
+      child.stderr.destroy();
       child.unref();
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      detach();
       resolve();
+    }, startupMs);
+    const succeed = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      detach();
+      resolve();
+    };
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(error);
+    };
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    child.once("error", fail);
+    child.once("exit", (code) => {
+      if (code === 0) succeed();
+      else fail(new Error(stderr.trim() || `${command} exited with ${code}`));
     });
   });
 }
@@ -130,7 +156,8 @@ async function openUrl(url) {
   } else if (process.platform === "darwin") {
     await spawnChecked("open", [url]);
   } else {
-    await spawnDetached("xdg-open", [url]);
+    await spawnLaunchAccepted("xdg-open", [url]);
+    return { opened: true, verification: "xdg-open accepted the URL launch; browser visibility is not independently verified" };
   }
   return { opened: true };
 }

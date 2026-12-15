@@ -322,14 +322,14 @@ Rules:
 | `/api/devices/control/jobs/:jobId` | GET user | job detail plus ordered audit events |
 | `/api/devices/control/jobs/:jobId/cancel` | POST user | `{ reason?, idempotencyKey }` |
 | `/api/devices/control/agents/:agentId/revoke` | POST user | `{ reason? }`; revokes the agent credential and marks unfinished agent-claimed jobs cancelled without claiming execution |
-| `/api/devices/control/agent/heartbeat` | POST agent bearer | liveness plus emergency-stop state |
+| `/api/devices/control/agent/heartbeat` | POST agent bearer | liveness plus emergency-stop state and running-job cancellation signals |
 | `/api/devices/control/agent/poll` | POST agent bearer | atomically claims at most one queued low-risk job with a short lease |
 | `/api/devices/control/agent/jobs/:jobId/result` | POST agent bearer | `{ status: succeeded|failed|cancelled, result?, error? }` |
 
 Rules:
 
 - This is a least-capability foundation only. Supported actions are `system_info`, `open_url` and `show_notification`; shell commands, file access, credential access, screen capture, mouse control and keyboard control are not implemented or implied.
-- Control jobs require an active desktop-surface device with explicit `desktop.control` scope. Device/agent revocation and emergency stop are enforced server-side before job issue.
+- Control jobs require an active desktop-surface device with explicit `desktop.control` scope. Device/agent revocation, account suspension and emergency stop are enforced server-side before job issue or completion acceptance.
 - Revoking the underlying desktop device also revokes its control agents and cancels unfinished control jobs in the same transaction.
 - Agent tokens are random bearer secrets stored only as SHA-256 hashes. Pairing codes are also stored only as hashes, expire quickly, and can be used once.
 - Pairing is rate-limited more strictly; agent heartbeat/poll/result endpoints also have per-IP rate limits.
@@ -337,7 +337,7 @@ Rules:
 - At most 100 unfinished control jobs may exist per user at once; terminal jobs do not count against that queue bound.
 - Job cancellation is exact-retry safe through its recorded cancellation key/parameters; cancellation of an already terminal job or a mismatched retry returns 409.
 - Job status transitions and pairing/revocation/emergency-stop decisions are written to `device_control_audit_events`.
-- The reference Node agent is a development foundation, not a signed production installer and not proof of physical desktop control.
+- The reference Node agent is a development foundation, not a signed production installer and not proof of physical desktop control. It requires HTTPS for remote API access and permits plaintext HTTP only for localhost development.
 
 ## 15. Database schema groups by product area
 

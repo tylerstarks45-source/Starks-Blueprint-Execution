@@ -1,28 +1,28 @@
 {
   "phase": 21,
   "validation_type": "no_upgrade_left_behind_transfer_audit",
-  "status": "PASS - merged Devin upgrade chain is present in GitHub main, the current Replit workspace, the managed development runtime, and the live default Replit deployment; no transferred product upgrade gap was found",
-  "validated_at": "2026-12-15T13:19:37Z",
-  "scope": "Transfer completeness audit for merged upgrade PRs 67-81 across backend, lifecycle frontend, ASH continuity, catalog seeding, mobile continuity backend support, scoped desktop-control backend/UI, downloadable reference agent, guided desktop setup, and validation documentation. This is not final Phase 21 acceptance or public launch acceptance.",
+  "status": "PASS - merged Devin/Replit upgrade chain is present in GitHub main, the current Replit workspace, the managed development runtime, and the live default Replit deployment; no transferred product upgrade gap was found",
+  "validated_at": "2026-12-15T14:54:14Z",
+  "scope": "Transfer completeness audit for merged upgrade PRs 67-85 across backend, lifecycle frontend, ASH continuity, catalog seeding, mobile continuity backend support, scoped desktop-control backend/UI, downloadable reference agent, guided desktop setup, credential-storage/mobile-build hardening, the Replit-side Helix dashboard crash fix, and validation documentation. This is not final Phase 21 acceptance or public launch acceptance.",
   "git": {
-    "github_main": "8a728ec1db1bd48592c171fa9a60725031bf95f9",
-    "replit_workspace_head": "8a728ec1db1bd48592c171fa9a60725031bf95f9",
-    "workspace_status": "PASS - clean on main with tree exactly matching origin/main",
-    "production_git_commit": "8a728ec1db1bd48592c171fa9a60725031bf95f9",
-    "production_commit_source": "Replit publish log for build 43a69ba3-cdcb-443e-87bc-016b20e37f84"
+    "github_main": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
+    "replit_workspace_head": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
+    "workspace_status": "PASS - clean on main with tree exactly matching origin/main after preserving the empty publish commit on replit-publish-empty-d215-20261215",
+    "production_git_commit": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
+    "production_commit_source": "Replit publish log for build 973239c3-9c8b-4172-8d03-d601289f6c96"
   },
   "workspace": {
     "project_url": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
-    "database_migration": "PASS - migration check verified 34 migration records",
-    "managed_runtime": "PASS - artifacts/api-server: API Server workflow restarted through the Replit Console/Workflows UI; API process is again under the workspace supervisor instead of the temporary manual process",
-    "development_api_health": "PASS - HTTP 200 /api/healthz after managed workflow restart",
-    "development_device_control_route": "PASS - HTTP 401 unauthenticated /api/devices/control/status after managed workflow restart",
+    "database_migration": "PASS - migration apply/check verified 34 migration records in development; PRs 83-85 added no schema migration",
+    "managed_runtime": "PASS - artifacts/api-server workflow is serving the development API; health 200 and device-control unauthenticated 401 verified",
+    "development_api_health": "PASS - HTTP 200 /api/healthz",
+    "development_device_control_route": "PASS - HTTP 401 unauthenticated /api/devices/control/status",
     "port_8080_exposure": "PASS - development API port remains unexposed to the public web"
   },
   "publish": {
     "deployment_id": "5bc6ccab-e776-46a9-b80e-5ac6ccc05006",
-    "build_id": "43a69ba3-cdcb-443e-87bc-016b20e37f84",
-    "git_commit": "8a728ec1db1bd48592c171fa9a60725031bf95f9",
+    "build_id": "973239c3-9c8b-4172-8d03-d601289f6c96",
+    "git_commit": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
     "status": "LIVE",
     "url": "https://starks-blueprint-execution--ronaldbrandon25.replit.app",
     "domain_work": "SKIPPED_BY_OWNER_REQUEST"
@@ -31,7 +31,7 @@
     {
       "item": "Phase 18 Replit backend integration baseline",
       "status": "TRANSFERRED",
-      "evidence": "health 200, migration journal 34/34, managed API workflow running"
+      "evidence": "health 200, migration journal 34/34 in development, managed API workflow running"
     },
     {
       "item": "Phase 19 lifecycle frontend surfaces",
@@ -67,6 +67,21 @@
       "item": "Guided desktop-control setup",
       "status": "TRANSFERRED",
       "evidence": "production chunks contain Download reference agent, Prepare desktop device, Create pairing code, sbep_desktop_control_setup_instance and desktop-control-device"
+    },
+    {
+      "item": "Reference-agent credential-storage hardening",
+      "status": "TRANSFERRED",
+      "evidence": "production controlAgentDownload chunk contains realpathSync and the hardened embedded reference agent"
+    },
+    {
+      "item": "Reproducible mobile dependency/build inputs",
+      "status": "TRANSFERRED",
+      "evidence": "mobile lockfile/build script/package inputs are present through exact workspace synchronization; native mobile release validation remains a separate external blocker"
+    },
+    {
+      "item": "Replit-side Helix dashboard crash fix",
+      "status": "TRANSFERRED",
+      "evidence": "production DashboardPage chunk contains state-webgl-fallback after PR 85 merged without overwriting the Replit Agent work"
     }
   ],
   "production_audit_summary": {
@@ -80,14 +95,14 @@
       "skills": 45,
       "blueprints": 8
     },
-    "chunks_scanned": 146,
+    "chunks_scanned": 147,
     "errors": []
   },
   "raw_production_audit": {
     "base": "https://starks-blueprint-execution--ronaldbrandon25.replit.app",
-    "checked_at": "2026-12-15T13:14:59Z",
-    "publish_commit": "8a728ec1db1bd48592c171fa9a60725031bf95f9",
-    "build_id": "43a69ba3-cdcb-443e-87bc-016b20e37f84",
+    "checked_at": "2026-12-15T14:47:05Z",
+    "publish_commit": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
+    "build_id": "973239c3-9c8b-4172-8d03-d601289f6c96",
     "deployment_id": "5bc6ccab-e776-46a9-b80e-5ac6ccc05006",
     "static_routes": {
       "/": {
@@ -230,75 +245,89 @@
       "Download reference agent": {
         "present": true,
         "locations": [
-          "/assets/DownloadPage-ClmBUFGJ.js",
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/DownloadPage-BngikhDX.js"
         ]
       },
       "Prepare desktop device": {
         "present": true,
         "locations": [
-          "/assets/DownloadPage-ClmBUFGJ.js",
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/DownloadPage-BngikhDX.js"
         ]
       },
       "Create pairing code": {
         "present": true,
         "locations": [
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js"
         ]
       },
       "starks-control-agent.mjs": {
         "present": true,
         "locations": [
-          "/assets/controlAgentDownload-B7BUaQpM.js"
+          "/assets/controlAgentDownload-VG-gNeP5.js"
         ]
       },
       "system_info": {
         "present": true,
         "locations": [
-          "/assets/controlAgentDownload-B7BUaQpM.js",
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/controlAgentDownload-VG-gNeP5.js"
         ]
       },
       "open_url": {
         "present": true,
         "locations": [
-          "/assets/controlAgentDownload-B7BUaQpM.js",
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/controlAgentDownload-VG-gNeP5.js"
         ]
       },
       "show_notification": {
         "present": true,
         "locations": [
-          "/assets/controlAgentDownload-B7BUaQpM.js",
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/controlAgentDownload-VG-gNeP5.js"
         ]
       },
       "ASH Live": {
         "present": true,
         "locations": [
-          "/assets/index-BP3vyE1g.js",
-          "/assets/DashboardPage-CikELbfo.js",
-          "/assets/EmpireSummary-Dj5r6qiW.js",
-          "/assets/BuilderPage-Cd08Hifg.js",
-          "/assets/ashGuide-CfcO3iZR.js"
+          "/assets/AshLivePage-DDkMUztm.js",
+          "/assets/BuilderPage-Cn44FG-3.js",
+          "/assets/DashboardPage-DkAg7iV8.js",
+          "/assets/DevicesPage-Buugjn5i.js",
+          "/assets/EmpireSummary-BW0FEdHe.js",
+          "/assets/ashGuide-CfcO3iZR.js",
+          "/assets/index-C9ZIvN20.js"
         ]
       },
       "sbep_desktop_control_setup_instance": {
         "present": true,
         "locations": [
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js"
         ]
       },
       "desktop-control-device": {
         "present": true,
         "locations": [
-          "/assets/DevicesPage-c3w67tuG.js"
+          "/assets/DevicesPage-Buugjn5i.js"
+        ]
+      },
+      "realpathSync": {
+        "present": true,
+        "locations": [
+          "/assets/controlAgentDownload-VG-gNeP5.js"
+        ]
+      },
+      "state-webgl-fallback": {
+        "present": true,
+        "locations": [
+          "/assets/DashboardPage-DkAg7iV8.js"
         ]
       }
     },
     "errors": [],
-    "chunks_scanned": 146,
+    "chunks_scanned": 147,
     "summary": {
       "static_non200": [],
       "failed_api": [],
@@ -306,6 +335,9 @@
       "missing_markers": [],
       "errors": []
     }
+  },
+  "operational_caveats": {
+    "production_migration_journal": "OPEN - a Replit Agent read-only audit reported development/production Drizzle migration journal counts of 34/33 while base table counts matched; verify and reconcile before the next schema-changing publish. No schema migration was part of this transfer, and live control-schema probes pass."
   },
   "safety_boundaries": {
     "domain_connection": "NOT PERFORMED - explicitly skipped by owner request",

@@ -18,6 +18,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 import { apiFetch, getToken } from "@/lib/api";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  ensureMobileAshContinuity,
+  getMobileAshConversation,
+  type MobileAshContinuity,
+} from "@/lib/ashContinuity";
 
 function getStreamBaseUrl(): string {
   const domain = process.env["EXPO_PUBLIC_DOMAIN"];
@@ -365,6 +371,7 @@ export default function BuildScreen() {
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === "ios";
   const params = useLocalSearchParams<{ blueprintId?: string; blueprintName?: string }>();
+  const { user } = useAuth();
 
   const [ashMode, setAshMode] = useState<ASHMode>("chat");
   const [messages, setMessages] = useState<ChatMessage[]>([makeWelcome("chat")]);
@@ -372,6 +379,8 @@ export default function BuildScreen() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [voiceResponseEnabled, setVoiceResponseEnabled] = useState(false);
+  const [continuity, setContinuity] = useState<MobileAshContinuity | null>(null);
+  const [continuityReady, setContinuityReady] = useState(false);
   const flatRef = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -381,12 +390,41 @@ export default function BuildScreen() {
     }
   }, [params.blueprintId, params.blueprintName]);
 
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    setContinuityReady(false);
+    void (async () => {
+      try {
+        const nextContinuity = await ensureMobileAshContinuity(user.id, "/build");
+        const detail = await getMobileAshConversation(nextContinuity.device.deviceId, nextContinuity.conversation.conversationId);
+        if (cancelled) return;
+        setContinuity(nextContinuity);
+        const rows = Array.isArray(detail.conversation?.stateJson?.messages) ? detail.conversation.stateJson.messages : [];
+        const serverMessages = rows
+          .filter((row: any) => (row?.role === "user" || row?.role === "assistant") && typeof row?.content === "string" && row.content.trim())
+          .map((row: any) => ({ role: row.role as "user" | "assistant", content: String(row.content), sequence: Number(row.sequence ?? 0) }));
+        if (serverMessages.length > 0) {
+          setMessages(serverMessages.slice().reverse().map((row) => ({
+            id: `server-${row.sequence}-${row.role}`,
+            role: row.role,
+            content: row.content,
+          })));
+          setHistory(serverMessages.slice(-20).map((row) => ({ role: row.role, content: row.content })));
+        }
+      } catch {
+        if (!cancelled) setContinuity(null);
+      } finally {
+        if (!cancelled) setContinuityReady(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
   function switchMode(m: ASHMode) {
     if (m === ashMode) return;
     Haptics.selectionAsync();
     setAshMode(m);
-    setMessages([makeWelcome(m)]);
-    setHistory([]);
     setInput("");
   }
 
@@ -395,7 +433,7 @@ export default function BuildScreen() {
   // Native (iOS/Android) fetch doesn't reliably support incremental streamed
   // body reads, so only Platform.OS === "web" uses the real SSE stream;
   // native falls back to the non-streaming /ai-orchestrator/chat endpoint.
-  const sendStreaming = useCallback(async (text: string, loadingId: string, currentHistory: Array<{ role: "user" | "assistant"; content: string }>) => {
+  const sendStreaming = useCallback(async (text: string, loadingId: string, currentHistory: Array<{ role: "user" | "assistant"; content: string }>, continuityBody: Record<string, string>) => {
     const token = await getToken();
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -409,6 +447,7 @@ export default function BuildScreen() {
         message: text,
         history: currentHistory,
         planMode: ashMode === "plan",
+        ...continuityBody,
       }),
     });
 
@@ -478,8 +517,15 @@ export default function BuildScreen() {
       let content: string;
       let action: string | undefined;
 
-      if (Platform.OS === "web") {
-        const result = await sendStreaming(text, loadingId, currentHistory);
+      const continuityBody = continuity?.session?.sessionId
+        ? {
+            deviceSessionId: continuity.session.sessionId,
+            continuityIdempotencyKey: `ash-mobile-chat-${continuity.session.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+          }
+        : {};
+
+      if (Platform.OS === "web" && !continuity?.session?.sessionId) {
+        const result = await sendStreaming(text, loadingId, currentHistory, continuityBody);
         content = result.content;
         action = result.action;
       } else {
@@ -490,6 +536,7 @@ export default function BuildScreen() {
             history: currentHistory,
             chatOnly: ashMode === "chat",
             planMode: ashMode === "plan",
+            ...continuityBody,
           }),
         });
 
@@ -508,9 +555,9 @@ export default function BuildScreen() {
       }
 
       setHistory((h) => [
-        { role: "assistant", content },
+        ...h.slice(-18),
         { role: "user", content: text },
-        ...h.slice(0, 18),
+        { role: "assistant", content },
       ]);
 
       // TTS auto-playback if voice responses are enabled
@@ -531,7 +578,7 @@ export default function BuildScreen() {
     } finally {
       setSending(false);
     }
-  }, [input, sending, history, ashMode, voiceResponseEnabled, sendStreaming]);
+  }, [input, sending, history, ashMode, voiceResponseEnabled, sendStreaming, continuity]);
 
   const TAB_BAR_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "android" ? 56 : 49;
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
@@ -552,7 +599,7 @@ export default function BuildScreen() {
           </View>
           <View>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>ASH</Text>
-            <Text style={[styles.headerSub, { color: colors.success }]}>● Online</Text>
+            <Text style={[styles.headerSub, { color: colors.success }]}>{continuity ? "● Online · synced" : continuityReady ? "● Online · local only" : "● Syncing"}</Text>
           </View>
         </View>
 

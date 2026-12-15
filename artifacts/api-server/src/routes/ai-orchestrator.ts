@@ -48,6 +48,7 @@ import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
 import { z } from "zod";
 import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
+import { appendDeviceSessionEvent, validateDeviceSessionWriteAccess } from "../lib/device-lifecycle";
 
 const router: IRouter = Router();
 
@@ -731,6 +732,8 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
     revenueGoal: z.string().nullish(),
     planMode: z.boolean().optional().default(false),
     chatOnly: z.boolean().optional().default(false),
+    deviceSessionId: z.string().trim().min(4).max(240).optional(),
+    continuityIdempotencyKey: z.string().trim().min(4).max(200).optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -740,6 +743,18 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
   }
 
   try {
+    if (parsed.data.deviceSessionId && !parsed.data.continuityIdempotencyKey) {
+      res.status(400).json({ error: "continuityIdempotencyKey is required when deviceSessionId is provided" });
+      return;
+    }
+    const continuityValidation = parsed.data.deviceSessionId
+      ? await validateDeviceSessionWriteAccess(userId, parsed.data.deviceSessionId)
+      : null;
+    if (continuityValidation && "error" in continuityValidation) {
+      res.status(continuityValidation.status).json({ error: continuityValidation.error });
+      return;
+    }
+
     const [{ blueprintKB, toolKB }, storedCreds, activatedSkills, callerRows] = await Promise.all([
       buildPlatformKnowledge(),
       db.select({ credentialKey: userCredentialsTable.credentialKey, status: userCredentialsTable.status })
@@ -922,7 +937,26 @@ PACING:
     const topAction = sd?.action as string ?? null;
     const planActions = ["present_plan", "start_build", "build_step"];
     const topPlan = topAction && planActions.includes(topAction) ? structuredData : null;
-    res.json({ content: displayContent, structuredData, action: topAction, action_type: topAction, plan: topPlan, tokens: result.totalTokens, activatedSkills });
+    let continuityPersisted: boolean | undefined;
+    if (parsed.data.deviceSessionId && parsed.data.continuityIdempotencyKey) {
+      const baseKey = parsed.data.continuityIdempotencyKey;
+      const userEvent = await appendDeviceSessionEvent(userId, parsed.data.deviceSessionId, {
+        eventType: "user.text",
+        payload: { text: parsed.data.message, source: "mobile-chat" },
+        idempotencyKey: `${baseKey}:user`,
+      });
+      const assistantEvent = "error" in userEvent ? userEvent : await appendDeviceSessionEvent(userId, parsed.data.deviceSessionId, {
+        eventType: "assistant.text",
+        payload: { text: displayContent, source: "mobile-chat" },
+        idempotencyKey: `${baseKey}:assistant`,
+      });
+      continuityPersisted = !("error" in userEvent) && !("error" in assistantEvent);
+      if (!continuityPersisted) {
+        req.log.warn({ userEventError: "error" in userEvent ? userEvent.error : null, assistantEventError: "error" in assistantEvent ? assistantEvent.error : null }, "ASH chat response generated but durable continuity append failed");
+      }
+    }
+
+    res.json({ content: displayContent, structuredData, action: topAction, action_type: topAction, plan: topPlan, tokens: result.totalTokens, activatedSkills, continuityPersisted });
   } catch (err) {
     const message = err instanceof Error ? err.message : "STARK request failed";
     if ((err as { code?: string })?.code === "out_of_credits") {

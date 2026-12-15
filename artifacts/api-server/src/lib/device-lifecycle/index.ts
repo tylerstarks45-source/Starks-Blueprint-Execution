@@ -202,6 +202,18 @@ function assertActiveSession(session: any): void {
   if (session.status !== "active") fail(409, `Device session is ${session.status}`);
 }
 
+export async function validateDeviceSessionWriteAccess(userId: number, sessionId: string) {
+  return capture(async () => {
+    const session = await getSession(userId, sessionId);
+    assertActiveSession(session);
+    const deviceRows = await db.select().from(deviceIdentities).where(and(eq(deviceIdentities.id, session.deviceDbId), eq(deviceIdentities.userId, userId)));
+    const device = deviceRows[0];
+    assertActiveDevice(device);
+    requireScope(device, "conversation.write");
+    return { session, device };
+  });
+}
+
 function eventFingerprint(eventType: string, actorRole: string, payload: unknown, turnId: string | null | undefined): string {
   return fingerprint({ eventType, actorRole, payload: objectValue(payload), turnId: turnId ?? null });
 }

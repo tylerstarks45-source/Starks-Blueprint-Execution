@@ -758,6 +758,59 @@ describe("POST /api/ai-orchestrator/chat", () => {
 
     expect(res.status).toBe(400);
   });
+
+  it("persists mobile chat turns into the shared server-owned conversation with exact retry protection", async () => {
+    const stamp = Date.now();
+    const device = await request(app)
+      .post("/api/devices/register")
+      .set(auth())
+      .send({ name: "Regression mobile", surface: "mobile", idempotencyKey: `ash-pipeline-mobile-${stamp}` });
+    expect(device.status, JSON.stringify(device.body)).toBe(201);
+
+    const conversation = await request(app)
+      .post("/api/devices/conversations")
+      .set(auth())
+      .send({
+        title: "ASH shared conversation",
+        metadata: { ashShared: true, client: "ash-web" },
+        idempotencyKey: `ash-pipeline-conversation-${stamp}`,
+      });
+    expect(conversation.status, JSON.stringify(conversation.body)).toBe(201);
+
+    const session = await request(app)
+      .post("/api/devices/sessions")
+      .set(auth())
+      .send({
+        deviceId: device.body.device.deviceId,
+        conversationId: conversation.body.conversation.conversationId,
+        page: "/build",
+        idempotencyKey: `ash-pipeline-connect-${stamp}`,
+      });
+    expect(session.status, JSON.stringify(session.body)).toBe(201);
+
+    mockComplete.mockResolvedValue(fakeCompletion("This answer is durably synced."));
+    const continuityIdempotencyKey = `ash-pipeline-chat-${stamp}`;
+    const payload = {
+      message: "Remember this mobile continuity regression.",
+      history: [],
+      deviceSessionId: session.body.session.sessionId,
+      continuityIdempotencyKey,
+    };
+    const first = await request(app).post("/api/ai-orchestrator/chat").set(auth()).send(payload);
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    expect(first.body.continuityPersisted).toBe(true);
+
+    const retry = await request(app).post("/api/ai-orchestrator/chat").set(auth()).send(payload);
+    expect(retry.status, JSON.stringify(retry.body)).toBe(200);
+
+    const detail = await request(app)
+      .get(`/api/devices/conversations/${conversation.body.conversation.conversationId}?deviceId=${encodeURIComponent(device.body.device.deviceId)}`)
+      .set(auth());
+    expect(detail.status, JSON.stringify(detail.body)).toBe(200);
+    const messages = detail.body.conversation.stateJson.messages as Array<{ role: string; content: string }>;
+    expect(messages.filter((row) => row.role === "user" && row.content === payload.message)).toHaveLength(1);
+    expect(messages.filter((row) => row.role === "assistant" && row.content === "This answer is durably synced.")).toHaveLength(1);
+  });
 });
 
 // ─── 5. Auth guard — unauthenticated requests are rejected ───────────────────

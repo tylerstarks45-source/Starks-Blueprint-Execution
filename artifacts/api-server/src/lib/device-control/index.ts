@@ -8,6 +8,7 @@ import {
   deviceControlPairingCodes,
   deviceControlStates,
   deviceIdentities,
+  usersTable,
 } from "@workspace/db";
 
 class ServiceException extends Error {
@@ -169,6 +170,11 @@ async function getAgentDeviceTx(tx: any, agent: any): Promise<any> {
   return rows[0] ?? null;
 }
 
+async function requireActiveUserTx(tx: any, userId: number): Promise<void> {
+  const rows = await tx.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId)).for("update");
+  if (!rows[0] || rows[0].active === false) fail(403, "Account suspended");
+}
+
 function jobFingerprint(job: any): string {
   return fingerprint({ deviceDbId: job.deviceDbId, actionType: job.actionType, payload: objectValue(job.payload) });
 }
@@ -221,6 +227,7 @@ export async function pairDeviceControlAgent(input: {
     const device = deviceRows[0];
     if (!device || device.deviceId !== input.deviceId) fail(401, "Pairing code does not match this device");
     requireControlDevice(device);
+    await requireActiveUserTx(tx, pairing.userId);
 
     const claimed = await tx.update(deviceControlPairingCodes)
       .set({ usedAt: new Date() })
@@ -598,10 +605,14 @@ async function expireStaleJobsTx(tx: any, userId: number, input: { deviceDbId?: 
 }
 
 async function validateAgentForControlTx(tx: any, agent: any): Promise<any> {
-  if (!agent || agent.status !== "active") fail(401, "Control agent is revoked or unknown");
+  if (!agent) fail(401, "Control agent is revoked or unknown");
   const device = await getAgentDeviceTx(tx, agent);
   requireControlDevice(device);
   if (device.userId !== agent.userId) fail(403, "Control agent/device ownership mismatch");
+  await requireActiveUserTx(tx, agent.userId);
+  const agentRows = await tx.select().from(deviceControlAgents).where(eq(deviceControlAgents.id, agent.id)).for("update");
+  const currentAgent = agentRows[0];
+  if (!currentAgent || currentAgent.status !== "active") fail(401, "Control agent is revoked or unknown");
   return device;
 }
 

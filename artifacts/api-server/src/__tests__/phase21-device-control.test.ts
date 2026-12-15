@@ -315,6 +315,25 @@ describe("Phase 21 scoped desktop control foundation", () => {
     });
     expect(correctPair.status).toBe(201);
 
+    const suspendedPairing = await request(app).post("/api/devices/control/pairing-codes").set(await as(ownerId)).send({ deviceId: device.body.device.deviceId });
+    expect(suspendedPairing.status).toBe(201);
+    await db.update(usersTable).set({ active: false }).where(eq(usersTable.id, ownerId));
+    const suspendedPair = await request(app).post("/api/devices/control/agent/pair").send({
+      code: suspendedPairing.body.pairingCode.code,
+      deviceId: device.body.device.deviceId,
+      name: "Suspended account agent",
+    });
+    expect(suspendedPair.status).toBe(403);
+    const suspendedPoll = await request(app).post("/api/devices/control/agent/poll").set({ Authorization: `Bearer ${correctPair.body.agent.token}` }).send({});
+    expect(suspendedPoll.status).toBe(403);
+    await db.update(usersTable).set({ active: true }).where(eq(usersTable.id, ownerId));
+    const pairAfterReactivate = await request(app).post("/api/devices/control/agent/pair").send({
+      code: suspendedPairing.body.pairingCode.code,
+      deviceId: device.body.device.deviceId,
+      name: "Reactivated account agent",
+    });
+    expect(pairAfterReactivate.status).toBe(201);
+
     const tenantPairing = await request(app).post("/api/devices/control/pairing-codes").set(await as(otherId)).send({ deviceId: device.body.device.deviceId });
     expect(tenantPairing.status).toBe(404);
     const tenantJob = await request(app).post("/api/devices/control/jobs").set(await as(otherId)).send({

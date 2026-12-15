@@ -259,6 +259,11 @@ describe("Phase 21 scoped desktop control foundation", () => {
     expect(expiredPoll.status).toBe(200);
     expect(expiredPoll.body.job.jobId).toBe(expiring.body.job.jobId);
     await db.update(deviceControlJobs).set({ leaseExpiresAt: new Date(0) }).where(eq(deviceControlJobs.jobId, expiring.body.job.jobId));
+    const lateCompletion = await request(app).post(`/api/devices/control/agent/jobs/${expiring.body.job.jobId}/result`).set(auth).send({
+      status: "succeeded",
+      result: { os: { platform: "late" } },
+    });
+    expect(lateCompletion.status).toBe(409);
     const expiredDetail = await request(app).get(`/api/devices/control/jobs/${expiring.body.job.jobId}`).set(await as(ownerId));
     expect(expiredDetail.status).toBe(200);
     expect(expiredDetail.body.job.status).toBe("failed");

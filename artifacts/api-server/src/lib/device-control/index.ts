@@ -691,6 +691,7 @@ export async function completeDeviceControlJob(agent: any, jobId: string, input:
 }) {
   return capture(async () => db.transaction(async (tx) => {
     await validateAgentForControlTx(tx, agent);
+    await expireStaleJobsTx(tx, agent.userId, { deviceDbId: agent.deviceDbId });
     const rows = await tx.select().from(deviceControlJobs).where(and(
       eq(deviceControlJobs.jobId, jobId),
       eq(deviceControlJobs.userId, agent.userId),

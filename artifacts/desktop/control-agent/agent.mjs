@@ -92,9 +92,9 @@ async function api(apiBase, pathName, { token, body } = {}) {
   return data;
 }
 
-function spawnChecked(command, argv, timeoutMs = 10000) {
+function spawnChecked(command, argv, timeoutMs = 10000, extraEnv = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, argv, { stdio: ["ignore", "pipe", "pipe"], shell: false });
+    const child = spawn(command, argv, { stdio: ["ignore", "pipe", "pipe"], shell: false, env: { ...process.env, ...extraEnv } });
     let stderr = "";
     const timer = setTimeout(() => {
       child.kill();
@@ -111,10 +111,6 @@ function spawnChecked(command, argv, timeoutMs = 10000) {
       else reject(new Error(stderr.trim() || `${command} exited with ${code}`));
     });
   });
-}
-
-function escapePs(value) {
-  return String(value).replace(/'/g, "''");
 }
 
 async function openUrl(url) {
@@ -143,11 +139,14 @@ async function showNotification(payload) {
       "$n = New-Object System.Windows.Forms.NotifyIcon",
       "$n.Icon = [System.Drawing.SystemIcons]::Information",
       "$n.Visible = $true",
-      `$n.ShowBalloonTip(3000, '${escapePs(title)}', '${escapePs(body)}', [System.Windows.Forms.ToolTipIcon]::Info)`,
+      "$n.ShowBalloonTip(3000, $env:STARKS_NOTIFY_TITLE, $env:STARKS_NOTIFY_BODY, [System.Windows.Forms.ToolTipIcon]::Info)",
       "Start-Sleep -Seconds 2",
       "$n.Dispose()",
     ].join("; ");
-    await spawnChecked("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], 12000);
+    await spawnChecked("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], 12000, {
+      STARKS_NOTIFY_TITLE: title,
+      STARKS_NOTIFY_BODY: body,
+    });
   } else {
     throw new Error(`notifications are unsupported on ${process.platform}`);
   }

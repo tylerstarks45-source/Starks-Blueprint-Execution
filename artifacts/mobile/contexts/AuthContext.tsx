@@ -27,13 +27,13 @@ async function registerPushTokenSilently() {
   if (Platform.OS === "web") return;
   try {
     const Notifications = await import("expo-notifications");
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== "granted") {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
+    const allowsNotifications = (settings: Awaited<ReturnType<typeof Notifications.getPermissionsAsync>>) =>
+      settings.granted || settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
+    let permission = await Notifications.getPermissionsAsync();
+    if (!allowsNotifications(permission)) {
+      permission = await Notifications.requestPermissionsAsync();
     }
-    if (finalStatus !== "granted") return;
+    if (!allowsNotifications(permission)) return;
 
     const tokenData = await Notifications.getExpoPushTokenAsync();
     const expoPushToken = tokenData.data;

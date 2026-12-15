@@ -3,9 +3,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const DEFAULT_STORE = path.join(os.homedir(), ".starks-control-agent.json");
+const KEYCHAIN_SERVICE = "starks-control-agent";
 const POLL_MS = 3000;
 
 function usage() {
@@ -20,6 +22,9 @@ Run:
 Options:
   --once       Run one heartbeat/poll cycle and exit (useful for smoke tests)
   --poll-ms N  Poll interval in milliseconds (default 3000)
+
+Diagnostic:
+  node agent.mjs secure-storage-self-test
 
 Security boundary: this reference agent executes only system_info, open_url,
 and show_notification. It does not implement shell commands, file access,
@@ -113,6 +118,31 @@ function spawnChecked(command, argv, timeoutMs = 10000, extraEnv = {}) {
   });
 }
 
+function spawnCapture(command, argv, { timeoutMs = 10000, extraEnv = {}, input } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, argv, { stdio: ["pipe", "pipe", "pipe"], shell: false, env: { ...process.env, ...extraEnv } });
+    let stdout = "";
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`${command} timed out`));
+    }, timeoutMs);
+    child.stdout.on("data", (chunk) => { stdout = `${stdout}${chunk}`.slice(-16000); });
+    child.stderr.on("data", (chunk) => { stderr = `${stderr}${chunk}`.slice(-8000); });
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("exit", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(stdout.trimEnd());
+      else reject(new Error(stderr.trim() || `${command} exited with ${code}`));
+    });
+    if (input !== undefined) child.stdin.end(input);
+    else child.stdin.end();
+  });
+}
+
 function spawnLaunchAccepted(command, argv, startupMs = 1500) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, argv, { stdio: ["ignore", "ignore", "pipe"], shell: false, detached: true });
@@ -150,6 +180,105 @@ function spawnLaunchAccepted(command, argv, startupMs = 1500) {
       else fail(new Error(stderr.trim() || `${command} exited with ${code}`));
     });
   });
+}
+
+function windowsProtectScript() {
+  return [
+    "try { Add-Type -AssemblyName System.Security | Out-Null } catch {}",
+    "$plain=$env:STARKS_CONTROL_SECRET",
+    "if ([string]::IsNullOrEmpty($plain)) { exit 2 }",
+    "$bytes=[System.Text.Encoding]::UTF8.GetBytes($plain)",
+    "$protectedBytes=[System.Security.Cryptography.ProtectedData]::Protect($bytes,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)",
+    "[Console]::Out.Write([Convert]::ToBase64String($protectedBytes))",
+  ].join("; ");
+}
+
+function windowsRevealScript() {
+  return [
+    "try { Add-Type -AssemblyName System.Security | Out-Null } catch {}",
+    "$protectedBytes=[Convert]::FromBase64String($env:STARKS_CONTROL_PROTECTED)",
+    "$bytes=[System.Security.Cryptography.ProtectedData]::Unprotect($protectedBytes,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)",
+    "[Console]::Out.Write([System.Text.Encoding]::UTF8.GetString($bytes))",
+  ].join("; ");
+}
+
+async function protectToken(secret, account) {
+  if (process.platform === "win32") {
+    try {
+      const tokenProtected = await spawnCapture("powershell", ["-NoProfile", "-NonInteractive", "-Command", windowsProtectScript()], {
+        extraEnv: { STARKS_CONTROL_SECRET: secret },
+      });
+      if (tokenProtected) return { tokenStorage: "windows-dpapi", tokenProtected };
+    } catch { /* fall through to explicit file-permission fallback */ }
+  } else if (process.platform === "darwin") {
+    try {
+      const keychainAccount = account;
+      await spawnCapture("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", keychainAccount]).catch(() => "");
+      await spawnCapture("security", ["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", keychainAccount, "-w"], { input: `${secret}\n` });
+      return { tokenStorage: "macos-keychain", keychainAccount };
+    } catch { /* fall through to explicit file-permission fallback */ }
+  } else if (process.platform === "linux") {
+    try {
+      const keychainAccount = account;
+      await spawnCapture("secret-tool", ["store", "--label", "Starks Control Agent", "service", KEYCHAIN_SERVICE, "account", keychainAccount], { input: secret });
+      return { tokenStorage: "linux-secret-service", keychainAccount };
+    } catch { /* fall through to explicit file-permission fallback */ }
+  }
+  return { tokenStorage: "file-permissions-fallback", token: secret };
+}
+
+async function revealToken(config) {
+  if (config.token) return String(config.token);
+  if (config.tokenStorage === "windows-dpapi" && config.tokenProtected) {
+    return spawnCapture("powershell", ["-NoProfile", "-NonInteractive", "-Command", windowsRevealScript()], {
+      extraEnv: { STARKS_CONTROL_PROTECTED: String(config.tokenProtected) },
+    });
+  }
+  if (config.tokenStorage === "macos-keychain" && config.keychainAccount) {
+    return spawnCapture("security", ["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", String(config.keychainAccount), "-w"]);
+  }
+  if (config.tokenStorage === "linux-secret-service" && config.keychainAccount) {
+    return spawnCapture("secret-tool", ["lookup", "service", KEYCHAIN_SERVICE, "account", String(config.keychainAccount)]);
+  }
+  throw new Error("No usable control-agent credential is stored");
+}
+
+async function deleteProtectedToken(config) {
+  if (config.tokenStorage === "macos-keychain" && config.keychainAccount) {
+    await spawnCapture("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", String(config.keychainAccount)]).catch(() => "");
+  } else if (config.tokenStorage === "linux-secret-service" && config.keychainAccount) {
+    await spawnCapture("secret-tool", ["clear", "service", KEYCHAIN_SERVICE, "account", String(config.keychainAccount)]).catch(() => "");
+  }
+}
+
+async function migrateLegacyToken(file, config) {
+  if (!config.token || config.tokenStorage) return config;
+  const account = String(config.agentId || config.deviceId || "legacy-agent");
+  const protectedRecord = await protectToken(String(config.token), account);
+  if (protectedRecord.tokenStorage === "file-permissions-fallback") return { ...config, tokenStorage: "file-permissions-fallback" };
+  const next = { ...config, ...protectedRecord };
+  delete next.token;
+  try {
+    writeStore(file, next);
+  } catch (error) {
+    await deleteProtectedToken(protectedRecord);
+    throw error;
+  }
+  console.log(`Control-agent credential migrated to ${protectedRecord.tokenStorage}`);
+  return next;
+}
+
+async function secureStorageSelfTest() {
+  const account = `self-test-${process.pid}-${Date.now()}`;
+  const canary = randomBytes(24).toString("hex");
+  const protectedRecord = await protectToken(canary, account);
+  try {
+    const recovered = await revealToken({ ...protectedRecord, agentId: account });
+    if (recovered !== canary) throw new Error("secure-storage self-test recovered a different value");
+    console.log(JSON.stringify({ status: "passed", tokenStorage: protectedRecord.tokenStorage }));
+  } finally {
+    await deleteProtectedToken(protectedRecord);
+  }
 }
 
 async function openUrl(url) {
@@ -241,14 +370,23 @@ async function pair(cli) {
   const agent = response.agent;
   if (!agent?.token) throw new Error("Pairing response did not include an agent token");
   const file = storePath(cli);
-  writeStore(file, {
-    apiBase,
-    deviceId: agent.deviceId || deviceId,
-    agentId: agent.agentId,
-    token: agent.token,
-    pairedAt: new Date().toISOString(),
-  });
-  console.log(`Paired control agent ${agent.agentId}. Credentials stored in ${file}`);
+  const protectedRecord = await protectToken(String(agent.token), String(agent.agentId));
+  try {
+    writeStore(file, {
+      apiBase,
+      deviceId: agent.deviceId || deviceId,
+      agentId: agent.agentId,
+      ...protectedRecord,
+      pairedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    await deleteProtectedToken(protectedRecord);
+    throw error;
+  }
+  const storageNote = protectedRecord.tokenStorage === "file-permissions-fallback"
+    ? "using user-only file permissions because no OS credential store was available"
+    : `using ${protectedRecord.tokenStorage}`;
+  console.log(`Paired control agent ${agent.agentId}. Credentials stored in ${file} ${storageNote}`);
 }
 
 async function complete(apiBase, token, job, status, result, error) {
@@ -352,10 +490,16 @@ async function cycle(config, once = false) {
 async function run(cli) {
   const file = storePath(cli);
   const stored = readStore(file);
+  const migrated = await migrateLegacyToken(file, stored);
+  const token = await revealToken(migrated);
   const config = {
-    ...stored,
-    apiBase: normalizeApiBase(cli["api-base"] || stored.apiBase),
+    ...migrated,
+    token,
+    apiBase: normalizeApiBase(cli["api-base"] || migrated.apiBase),
   };
+  if (migrated.tokenStorage === "file-permissions-fallback") {
+    console.error("Warning: no OS credential store was available; the agent token is protected only by user-only file permissions");
+  }
   const pollMs = Math.max(1000, Number(cli["poll-ms"] || POLL_MS));
   if (cli.once) {
     const result = await cycle(config, true);
@@ -383,6 +527,7 @@ try {
   if (!command || cli.help) usage();
   else if (command === "pair") await pair(cli);
   else if (command === "run") await run(cli);
+  else if (command === "secure-storage-self-test") await secureStorageSelfTest();
   else {
     usage();
     process.exitCode = 1;

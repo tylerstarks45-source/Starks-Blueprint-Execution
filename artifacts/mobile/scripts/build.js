@@ -1,3 +1,6 @@
+// artifacts/mobile is intentionally outside the root pnpm workspace. Install
+// its reproducible dependency set with:
+//   corepack pnpm install --ignore-workspace --frozen-lockfile
 const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
@@ -147,10 +150,9 @@ async function startMetro(expoPublicDomain, expoPublicReplId) {
   }
 
   metroProcess = spawn(
-    "pnpm",
+    process.execPath,
     [
-      "exec",
-      "expo",
+      path.join(projectRoot, "node_modules", "expo", "bin", "cli"),
       "start",
       "--no-dev",
       "--minify",
@@ -229,7 +231,7 @@ async function downloadFile(url, outputPath) {
 
 async function downloadBundle(platform, timestamp) {
   const entryPath = path.resolve(projectRoot, "node_modules", "expo-router", "entry");
-  const bundlePath = path.relative(workspaceRoot, entryPath);
+  const bundlePath = path.relative(projectRoot, entryPath).split(path.sep).join("/");
   const url = new URL(`http://localhost:8081/${bundlePath}.bundle`);
   url.searchParams.set("platform", platform);
   url.searchParams.set("dev", "false");

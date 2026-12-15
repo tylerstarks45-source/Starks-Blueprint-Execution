@@ -525,6 +525,8 @@ export default function BuildScreen() {
           }
         : {};
 
+      // Streaming does not persist durable continuity yet. Prefer the REST
+      // chat path whenever a server-owned continuity session is active.
       if (Platform.OS === "web" && !continuity?.session?.sessionId) {
         const result = await sendStreaming(text, loadingId, currentHistory, continuityBody);
         content = result.content;

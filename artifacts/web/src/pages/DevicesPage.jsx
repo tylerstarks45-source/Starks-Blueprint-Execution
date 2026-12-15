@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { MonitorSmartphone } from 'lucide-react';
 import { Card, btn } from '@/components/empire/ui.jsx';
 import { controlAgentFileName, downloadControlAgent } from '@/lib/controlAgentDownload.js';
@@ -24,6 +24,10 @@ export default function DevicesPage() {
   const conversationsState = useApi('/api/devices/conversations', []);
   const [selectedConversationId, setSelectedConversationId] = useState('');
   const [lastSession, setLastSession] = useState(null);
+  const [selectedControlDeviceId, setSelectedControlDeviceId] = useState('');
+  const [quickDesktopBusy, setQuickDesktopBusy] = useState(false);
+  const [quickDesktopError, setQuickDesktopError] = useState('');
+  const quickDesktopKeyRef = useRef(null);
   const devices = asArray(devicesState.data, 'devices');
   const conversations = asArray(conversationsState.data, 'conversations');
   const selectedConversation = conversations.find((row) => row.conversationId === selectedConversationId) ?? conversations[0];
@@ -37,6 +41,37 @@ export default function DevicesPage() {
   const controlDevices = devices.filter((device) => device.surface === 'desktop' && device.status === 'active' && asArray(device, 'scopes').includes('desktop.control'));
   const apiOrigin = typeof window === 'undefined' ? 'https://your-app.example' : window.location.origin;
   const reload = () => { devicesState.reload(); conversationsState.reload(); replayState.reload(); controlState.reload(); };
+  const prepareDesktopControlDevice = async () => {
+    if (quickDesktopBusy) return;
+    quickDesktopKeyRef.current ??= key('desktop-control-device');
+    setQuickDesktopBusy(true);
+    setQuickDesktopError('');
+    try {
+      const latestDevices = await apiFetch('/api/devices');
+      const existing = asArray(latestDevices, 'devices').find((device) => device.surface === 'desktop' && device.status === 'active' && asArray(device, 'scopes').includes('desktop.control'));
+      if (existing) {
+        setSelectedControlDeviceId(existing.deviceId);
+      } else {
+        const result = await apiFetch('/api/devices/register', {
+          method: 'POST',
+          body: {
+            name: 'Desktop control device',
+            surface: 'desktop',
+            scopes: ['conversation.read', 'conversation.write', 'ash.live', 'desktop.control'],
+            metadata: { createdBy: 'devices-quickstart', client: 'reference-control-agent' },
+            idempotencyKey: quickDesktopKeyRef.current,
+          },
+        });
+        if (result?.device?.deviceId) setSelectedControlDeviceId(result.device.deviceId);
+      }
+      quickDesktopKeyRef.current = null;
+      reload();
+    } catch (error) {
+      setQuickDesktopError(error.message);
+    } finally {
+      setQuickDesktopBusy(false);
+    }
+  };
 
   return (
     <LifecycleShell title="Devices" icon={MonitorSmartphone} subtitle="Registered devices, shared server-owned conversations, ASH Live session state, scoped voice/control capabilities and Unreal adapter status. Browser access alone does not prove desktop/mobile control or a real Unreal connection.">
@@ -71,13 +106,19 @@ export default function DevicesPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
           title="Pair scoped desktop control agent"
-          description="Creates a single-use 10-minute pairing code for an active desktop device with desktop.control scope. The reference agent only supports system_info, open_url and show_notification; it does not provide hidden or unrestricted control."
-          initialValues={{}}
+          description="Creates a single-use 10-minute pairing code for an active desktop device with desktop.control scope. Use Prepare desktop device for the guided setup; manual registration is only needed for custom integrations. The reference agent only supports system_info, open_url and show_notification; it does not provide hidden or unrestricted control."
+          initialValues={{ deviceId: selectedControlDeviceId }}
           fields={[
-            { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })), hint: 'Register a desktop device with the desktop.control scope first.' },
+            { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })), hint: 'Use Prepare desktop device to create/select one automatically, or register a custom desktop device with the desktop.control scope first.' },
           ]}
           submitLabel="Create pairing code"
-          footer={<button type="button" className={btn} onClick={downloadControlAgent}>Download reference agent</button>}
+          footer={<div className="flex flex-col gap-1">
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={btn} disabled={quickDesktopBusy} onClick={prepareDesktopControlDevice}>{quickDesktopBusy ? 'Preparing…' : 'Prepare desktop device'}</button>
+              <button type="button" className={btn} onClick={downloadControlAgent}>Download reference agent</button>
+            </div>
+            {quickDesktopError && <p className="max-w-xs text-xs text-red-300">{quickDesktopError}</p>}
+          </div>}
           onSubmit={async (payload) => { const result = await apiFetch('/api/devices/control/pairing-codes', { method: 'POST', body: payload }); controlState.reload(); return result; }}
           renderResult={(result) => result?.pairingCode ? (
             <div className="mt-3 space-y-2 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-xs text-amber-100">
@@ -92,7 +133,7 @@ export default function DevicesPage() {
         <ActionForm
           title="Create scoped desktop control job"
           description="Creates a user-visible low-risk job for a paired local agent. Shell commands, files, credentials, screen capture, mouse control and keyboard control are not supported."
-          initialValues={{ idempotencyKey: key('control-job'), actionType: 'system_info', payload: '{"sections":["os","runtime","agent"]}' }}
+          initialValues={{ idempotencyKey: key('control-job'), deviceId: selectedControlDeviceId, actionType: 'system_info', payload: '{"sections":["os","runtime","agent"]}' }}
           fields={[
             { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })) },
             { name: 'actionType', label: 'Action', type: 'select', required: true, options: ['system_info', 'open_url', 'show_notification'] },

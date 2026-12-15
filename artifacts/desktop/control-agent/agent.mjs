@@ -119,7 +119,7 @@ function spawnLaunchAccepted(command, argv, startupMs = 1500) {
     let stderr = "";
     let settled = false;
     const detach = () => {
-      child.stderr.destroy();
+      if (typeof child.stderr.unref === "function") child.stderr.unref();
       child.unref();
     };
     const timer = setTimeout(() => {
@@ -141,7 +141,9 @@ function spawnLaunchAccepted(command, argv, startupMs = 1500) {
       clearTimeout(timer);
       reject(error);
     };
-    child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    child.stderr.on("data", (chunk) => {
+      if (!settled) stderr = `${stderr}${chunk}`.slice(-4000);
+    });
     child.once("error", fail);
     child.once("exit", (code) => {
       if (code === 0) succeed();

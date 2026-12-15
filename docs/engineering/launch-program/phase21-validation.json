@@ -5,7 +5,7 @@
   "implementation_branch": "devin/phase21-client-continuity",
   "validated_code_revision": "9702c7e6879f8d6d3dfbea3810db890e1e455503",
   "main_merge_commit": "71acded30855bcf9a25a26232334d2ac8d34d718",
-  "result": "PARTIAL - mobile ASH continuity is implemented and merged; complete Phase 21 acceptance remains blocked on native client release validation, scoped desktop-control implementation, owner-required signing/release artifacts, physical/mobile validation, and owner-verified dashboard-only Unreal asset decisions",
+  "result": "PARTIAL - mobile ASH continuity and the scoped desktop-control foundation are implemented and merged; complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, Replit synchronization, and owner-verified dashboard-only Unreal asset decisions",
   "externalProviderAcceptance": "independent/not claimed",
   "acceptance_evidence": {
     "mobile_server_owned_continuity": "PASS - the mobile ASH Build screen registers a least-capability mobile device, connects to the shared server-owned ASH conversation, restores server messages, and keeps the conversation when switching CHAT/PLAN/BUILD modes.",
@@ -16,7 +16,11 @@
     "setup_race_handling": "PASS - mobile input, voice capture and sending remain disabled until continuity setup either succeeds or explicitly fails, preventing prefilled blueprint prompts from silently remaining local-only.",
     "signout_cleanup": "PASS - mobile sign-out attempts a server disconnect before local credential removal while still allowing sign-out if the continuity service is unavailable.",
     "api_regression": "PASS - the API regression covers mobile registration, shared conversation creation, session connection, durable chat persistence, long assistant replies and exact retry behavior.",
-    "review_remediation": "PASS - all three initial Devin Review findings were fixed and triaged; the final review round reported no open findings."
+    "review_remediation": "PASS - all three initial Devin Review findings were fixed and triaged; the final review round reported no open findings.",
+    "scoped_desktop_control_foundation": "PASS - pull request 74 merged a consent-gated desktop-control foundation with single-use expiring pairing codes, hashed agent credentials, explicit active desktop device/scope requirements, bounded job queues, exact-retry job creation/cancellation, cancellation signals, lease expiry, revocation, emergency stop/resume and audit visibility.",
+    "desktop_control_security_boundaries": "PASS - only system_info, open_url and show_notification are accepted; shell, file, credential, screen, mouse and keyboard control are rejected/not implemented; remote agent API access requires HTTPS except localhost development; no hidden or unrestricted computer control is claimed.",
+    "desktop_control_regressions": "PASS - focused device-control/auth-route regressions passed 10/10, full API regression passed 535 tests with 5 skipped, API/web production builds passed, and a real local reference-agent end-to-end run completed a system_info job with created/claimed/succeeded audit evidence.",
+    "desktop_control_review": "PASS - Devin Review on pull request 74 completed with zero findings at db4b190fa5e1c602ee318beba44c8d28c52fff2a; CI passed at the same revision."
   },
   "gates": {
     "rootTypecheck": "PASS",
@@ -28,7 +32,7 @@
     "replitSynchronization": "BLOCKED - Replit browser authentication must be restored",
     "nativeMobileDeviceValidation": "BLOCKED - physical/mobile validation target required",
     "signedDesktopInstallers": "BLOCKED - signing credentials and release hosting required",
-    "desktopLocalControlExecutor": "INCOMPLETE - explicit consent-gated scoped executor remains a separate security implementation",
+    "desktopLocalControlExecutor": "FOUNDATION MERGED - consent-gated pairing, three scoped actions, audit, cancellation/emergency-stop and revocation are implemented; signed production-grade executor hardening remains incomplete",
     "dashboardOnlyUnrealVerification": "BLOCKED - owner decision/asset verification required",
     "noProductionDeployment": "PASS",
     "noLiveProviderVerification": "PASS",
@@ -56,15 +60,27 @@
     {
       "command": "Devin Review on pull request 72",
       "result": "PASS after remediation; initial findings for long replies, duplicate exact-retry model calls and pre-setup sends were fixed"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 74",
+      "result": "PASS at db4b190fa5e1c602ee318beba44c8d28c52fff2a with zero review findings"
+    },
+    {
+      "command": "GitHub CI on main merge commit e88e691df4b3be54dc105a65e74184bb879864d7",
+      "result": "PASS"
+    },
+    {
+      "command": "Local Phase 21 device-control validation",
+      "result": "PASS - focused control/auth tests 10/10, full API regression 535 passed and 5 skipped, API/web production builds passed, and the reference agent completed a real local system_info job against disposable Postgres"
     }
   ],
   "known_critical_defects": [],
   "remaining_external_boundaries": [
-    "Replit synchronization/publish of merge commit 71acded30855bcf9a25a26232334d2ac8d34d718 is pending because the VM browser returned signed out of Replit after a browser crash.",
+    "Replit synchronization/publish of merge commit e88e691df4b3be54dc105a65e74184bb879864d7 is pending because the VM browser returned signed out of Replit after a browser crash.",
     "Physical or emulator mobile validation has not been performed; mobile dependencies are intentionally separate from the root workspace install.",
     "Signed Windows/macOS/Linux installers require owner-provided signing credentials, a release-hosting decision and installer acceptance evidence.",
     "The Tauri desktop artifact remains a thin webview shell; no production local-control executor, hidden control, or unrestricted shell access is claimed.",
-    "Scoped desktop control still requires a separate security implementation covering device identity, pairing, explicit consent, action policy, audit results, emergency stop and revocation.",
+    "The merged desktop-control implementation is a development foundation only; production use still requires signed installers, OS keychain credential storage, additional policy review, owner-visible consent hardening and acceptance evidence.",
     "Unreal scope is dashboard-only per owner instruction; no real owner-verified Unreal asset connection is claimed.",
     "Provider verification rollout, production hardening and final owner launch approval remain Phases 22-24."
   ],

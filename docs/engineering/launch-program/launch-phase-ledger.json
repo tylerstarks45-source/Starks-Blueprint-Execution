@@ -305,8 +305,8 @@
     "phase": 21,
     "task_id": "CLIENT_COMPLETION",
     "original_requirement": "Launch completion plan Phase 21: real signed desktop/mobile clients, scoped local-control executor, mobile validation and owner-verified Unreal integration, with Unreal later narrowed by the owner to dashboard-only scope",
-    "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/device-control/index.ts; artifacts/api-server/src/routes/device-control.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/pages/DevicesPage.jsx; artifacts/web/src/components/dashboard/user",
-    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, guided desktop-control device preparation without manual JSON, synchronization of the merged work into the current Replit workspace, and owner-authorized republish of the existing default deployment with validated production database migration. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
+    "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/device-control/index.ts; artifacts/api-server/src/routes/device-control.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/pages/DevicesPage.jsx; artifacts/web/src/components/dashboard/user; artifacts/desktop/control-agent/agent.mjs; artifacts/mobile/scripts/build.js; artifacts/mobile/package.json; artifacts/mobile/pnpm-lock.yaml",
+    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, guided desktop-control device preparation without manual JSON, reproducible isolated mobile dependency installation/static Expo Go production bundles, reference-agent OS-backed credential protection with verified Windows DPAPI migration/atomic/symlink handling, synchronization of the merged work into the current Replit workspace, and owner-authorized republish of the existing default deployment with validated production database migration. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
     "acceptance_criteria": "Complete acceptance requires real signed clients, validated mobile behavior on supported targets, explicit consent-gated scoped desktop control with audit/emergency-stop/revocation evidence, owner-verified dashboard-only Unreal asset integration or an explicit owner decision to keep the current preview, Replit synchronization, CI/review evidence and no false claims of physical control or external verification",
     "implementation_status": "PARTIAL",
     "dependencies": [
@@ -339,7 +339,15 @@
       "production endpoint and web-chunk validation",
       "Replit exact-current-main publish build 43a69ba3-cdcb-443e-87bc-016b20e37f84 at 8a728ec1db1bd48592c171fa9a60725031bf95f9",
       "post-exact-republish production no-upgrade-left-behind audit across 14 static routes, representative lifecycle/device APIs, catalog counts and 146 web chunks",
-      "managed Replit API workflow restart and health/device-control validation"
+      "managed Replit API workflow restart and health/device-control validation",
+      "node --check artifacts/desktop/control-agent/agent.mjs",
+      "node artifacts/desktop/control-agent/agent.mjs secure-storage-self-test with windows-dpapi",
+      "legacy plaintext and symlink credential-store migration smokes",
+      "corepack pnpm install --ignore-workspace --frozen-lockfile in artifacts/mobile",
+      "mobile typecheck and static Expo Go production build 1797342567069-7620",
+      "GitHub CI and Devin Review on pull request 83",
+      "root typecheck and web production build at final merged main 1ea80eec2ebb587ca27d7c9863acbb93a35be24f",
+      "GitHub CI on main merge commit 1ea80eec2ebb587ca27d7c9863acbb93a35be24f"
     ],
     "results": [
       "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
@@ -357,6 +365,8 @@
       "PASS - existing default deployment republished live from exact current main 8a728ec1db1bd48592c171fa9a60725031bf95f9 using build 43a69ba3-cdcb-443e-87bc-016b20e37f84",
       "PASS - post-republish production audit found zero missing transferred-upgrade markers: 14 static routes 200, representative lifecycle/device APIs correct, catalog counts 43 tools/45 skills/8 blueprints, and 146 production chunks scanned",
       "PASS - Replit development API is again managed by the artifacts/api-server workflow rather than a temporary manual process; health 200 and device-control unauthenticated 401 verified",
+      "PASS - pull request 83 merged reference-agent credential hardening and reproducible mobile build fixes into main at 1ea80eec2ebb587ca27d7c9863acbb93a35be24f; Windows DPAPI self-test/migration, atomic writes, symlink migration, frozen isolated mobile install/typecheck/static Expo Go production build, root typecheck, web production build, PR CI/review and post-merge main CI passed",
+      "PARTIAL - PR 83 is merged in GitHub but not yet claimed as transferred to Replit because the current Replit workspace contains active uncommitted owner/Replit-Agent dashboard work that must be preserved before synchronization",
       "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete"
     ],
     "evidence": [
@@ -368,16 +378,19 @@
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/78",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79",
       "launch-program/phase21-replit-publish-validation.json",
-      "launch-program/phase21-no-upgrade-left-behind-audit.json"
+      "launch-program/phase21-no-upgrade-left-behind-audit.json",
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/83"
     ],
     "known_defects": [],
     "external_blockers": [
+      "PR 83 Replit synchronization/republish is pending reconciliation with active uncommitted owner/Replit-Agent dashboard work in the current workspace; that work must not be overwritten.",
       "Migration into the separate new Replit account remains a later owner-directed migration task; domain work was intentionally skipped in this phase.",
       "Owner-provided signing credentials, release hosting and installer acceptance evidence are required for production signed desktop installers.",
       "A physical/mobile validation target or owner-approved emulator/cloud path is required for mobile acceptance.",
+      "macOS Keychain and Linux Secret Service credential-store implementations still require validation on real macOS/Linux hosts.",
       "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
       "Provider verification, production hardening and final owner launch approval remain independent later gates."
     ],
-    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, Replit synchronization, exact-current-main existing-deployment republish and no-upgrade-left-behind transfer audit are complete, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
+    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, reproducible mobile Expo Go static builds and Windows-verified reference-agent credential hardening are merged in GitHub; earlier Replit synchronization/republish and no-upgrade-left-behind transfer audit are complete through prior main, but PR 83 is not yet claimed as transferred because active uncommitted owner/Replit-Agent dashboard work must be preserved. Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
   }
 ]

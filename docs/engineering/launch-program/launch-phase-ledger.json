@@ -306,7 +306,7 @@
     "task_id": "CLIENT_COMPLETION",
     "original_requirement": "Launch completion plan Phase 21: real signed desktop/mobile clients, scoped local-control executor, mobile validation and owner-verified Unreal integration, with Unreal later narrowed by the owner to dashboard-only scope",
     "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/device-control/index.ts; artifacts/api-server/src/routes/device-control.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/pages/DevicesPage.jsx; artifacts/web/src/components/dashboard/user",
-    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, and guided desktop-control device preparation without manual JSON. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
+    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, guided desktop-control device preparation without manual JSON, synchronization of the merged work into the current Replit workspace, and owner-authorized republish of the existing default deployment with validated production database migration. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
     "acceptance_criteria": "Complete acceptance requires real signed clients, validated mobile behavior on supported targets, explicit consent-gated scoped desktop control with audit/emergency-stop/revocation evidence, owner-verified dashboard-only Unreal asset integration or an explicit owner decision to keep the current preview, Replit synchronization, CI/review evidence and no false claims of physical control or external verification",
     "implementation_status": "PARTIAL",
     "dependencies": [
@@ -333,7 +333,10 @@
       "GitHub CI on main merge commit 1ed1fdf2589ee6c665886bdd45e4a80f8df9f086",
       "web typecheck and production build for guided desktop-control setup",
       "GitHub CI and Devin Review on pull request 79",
-      "GitHub CI on main merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059"
+      "GitHub CI on main merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
+      "Replit workspace sync/typecheck/migration validation at e320b7255c315c3ea1bbb025f9496a363ac2bfda",
+      "Replit publish build 80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13",
+      "production endpoint and web-chunk validation"
     ],
     "results": [
       "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
@@ -346,7 +349,8 @@
       "PASS - pull request 76 merged Devices-page distribution of the exact reference agent into main at 7dd0714191db6bc280fcbc2f5c8f8c19c90a4460; CI and Devin Review passed at validated head 17eb3e2e780612e21463bf9ad16dd5b0ec6830c3 with zero findings after remediating download-folder command guidance, and post-merge main CI passed",
       "PASS - pull request 78 merged public Install-page reference-agent download distribution and same-origin protected-route returns into main at 1ed1fdf2589ee6c665886bdd45e4a80f8df9f086; CI and Devin Review passed at validated head b8cbfc2795bc44a45d56a4fadd0e144461f5852f with no open findings, and post-merge main CI passed",
       "PASS - pull request 79 merged guided desktop-control device preparation into main at 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059; CI and Devin Review passed at validated head 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open findings after remediating cross-computer identity reuse and job-draft reset behavior, and post-merge main CI passed",
-      "BLOCKED - Replit synchronization/publish is waiting for Replit authentication restoration in the session browser",
+      "PASS - current Replit workspace synchronized exactly to e320b7255c315c3ea1bbb025f9496a363ac2bfda; root typecheck, API/web builds and migration apply/check passed, and the existing default deployment was republished live with validated production database migration",
+      "PASS - production health returned 200, upgraded device-control route/pairing paths responded correctly, ten key app routes returned 200, catalog counts were 43 tools/45 skills/8 blueprints, and production web chunks contained the downloadable/guided desktop-control experience",
       "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete"
     ],
     "evidence": [
@@ -356,16 +360,17 @@
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/74",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/76",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/78",
-      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79"
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79",
+      "launch-program/phase21-replit-publish-validation.json"
     ],
     "known_defects": [],
     "external_blockers": [
-      "Replit authentication must be restored in the Devin session browser before synchronization/publish can be verified.",
+      "Migration into the separate new Replit account remains a later owner-directed migration task; domain work was intentionally skipped in this phase.",
       "Owner-provided signing credentials, release hosting and installer acceptance evidence are required for production signed desktop installers.",
       "A physical/mobile validation target or owner-approved emulator/cloud path is required for mobile acceptance.",
       "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
       "Provider verification, production hardening and final owner launch approval remain independent later gates."
     ],
-    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution and guided desktop-control setup increments are merged, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, Replit synchronization and dashboard-only Unreal owner verification are complete"
+    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, Replit synchronization and existing-deployment republish are complete, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
   }
 ]

@@ -1,0 +1,79 @@
+{
+  "phase": 21,
+  "validation_type": "replit_sync_publish",
+  "status": "PASS - Replit synchronization and owner-authorized upgrade republish completed; Phase 21 remains partial because native/mobile/signing/Unreal acceptance boundaries remain",
+  "validated_at": "2026-12-15T11:52:00Z",
+  "workspace": {
+    "project_url": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+    "git_commit": "e320b7255c315c3ea1bbb025f9496a363ac2bfda",
+    "sync_result": "PASS - workspace reset cleanly to origin/main after preserving the empty pre-sync publish commit on branch replit-pre-sync-20261215",
+    "root_typecheck": "PASS",
+    "database_migration": "PASS - migration applied in development and migration check verified 34 records",
+    "api_build": "PASS - rebuilt dist contains device-control implementation",
+    "web_production_build": "PASS - production build and prerender completed 113 route files",
+    "api_health": "PASS - rebuilt API returned HTTP 200 at /api/healthz",
+    "device_control_route_presence": "PASS - /api/devices/control/status returned HTTP 401 unauthenticated instead of the pre-restart HTTP 404"
+  },
+  "backup": {
+    "path": "scripts/backups/sbep-pre-control-sync-20261215T113816Z.dump",
+    "size": "3.5M",
+    "scope": "development database before applying migration 0034",
+    "committed_to_git": false
+  },
+  "publish": {
+    "deployment_id": "5bc6ccab-e776-46a9-b80e-5ac6ccc05006",
+    "build_id": "80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13",
+    "git_commit": "e320b7255c315c3ea1bbb025f9496a363ac2bfda",
+    "database_migration": "PASS - Replit detected development database changes, generated production migrations, validated them successfully, and applied them after approval during publish",
+    "status": "LIVE",
+    "url": "https://starks-blueprint-execution--ronaldbrandon25.replit.app",
+    "domain_work": "SKIPPED_BY_OWNER_REQUEST - no Cloudflare/domain setup was performed"
+  },
+  "production_checks": [
+    {
+      "check": "GET /api/healthz",
+      "result": "PASS - HTTP 200 {\"status\":\"ok\"}"
+    },
+    {
+      "check": "GET /api/devices/control/status without credentials",
+      "result": "PASS - HTTP 401, confirming the upgraded device-control route is deployed"
+    },
+    {
+      "check": "POST /api/devices/control/agent/pair with a syntactically valid nonexistent pairing code",
+      "result": "PASS - HTTP 401 pairing-code rejection rather than a missing-table/server error, confirming the production control schema path is queryable"
+    },
+    {
+      "check": "GET /download /devices /workspace /ash-live /factory /commerce /acquisition /operations /learning /economy",
+      "result": "PASS - all returned HTTP 200"
+    },
+    {
+      "check": "GET /api/tools",
+      "result": "PASS - HTTP 200 with 43 tools"
+    },
+    {
+      "check": "GET /api/skills",
+      "result": "PASS - HTTP 200 with 45 skills"
+    },
+    {
+      "check": "GET /api/blueprints",
+      "result": "PASS - HTTP 200 with 8 blueprints"
+    },
+    {
+      "check": "production web chunks",
+      "result": "PASS - DownloadPage and DevicesPage chunks contain Download reference agent and Prepare desktop device; shared controlAgentDownload chunk contains the embedded reference agent"
+    }
+  ],
+  "safety_boundaries": {
+    "domain_connection": "NOT PERFORMED - explicitly skipped by owner request",
+    "additional_live_providers": "NOT CONFIGURED OR VERIFIED",
+    "live_payment_operation": "NOT PERFORMED",
+    "live_financial_custody": "NOT ENABLED",
+    "final_public_launch_acceptance": "NOT CLAIMED - this was an owner-authorized upgrade republish of the existing default deployment, not final launch acceptance"
+  },
+  "remaining_phase21_blockers": [
+    "physical or owner-approved emulator/mobile validation",
+    "production-grade signed desktop installer/local-control executor hardening and release hosting",
+    "owner-provided signing credentials and installer acceptance evidence",
+    "owner-verified dashboard-only Unreal asset decision"
+  ]
+}

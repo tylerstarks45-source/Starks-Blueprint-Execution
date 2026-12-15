@@ -268,9 +268,7 @@ export async function createDeviceControlJob(userId: number, input: {
 }) {
   return capture(async () => db.transaction(async (tx) => {
     const device = await getDeviceTx(tx, userId, input.deviceId);
-    requireControlDevice(device);
-    const state = await getStateTx(tx, userId);
-    if (state?.halted) fail(409, "Desktop control is stopped; resume control before creating jobs");
+    if (!device) fail(404, "Device not found");
     const payload = normalizeActionPayload(input.actionType, input.payload);
     const existingRows = await tx.select().from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
@@ -282,6 +280,9 @@ export async function createDeviceControlJob(userId: number, input: {
       if (jobFingerprint(existing) !== expectedFingerprint) fail(409, "Control job idempotency key was already used with different parameters");
       return { duplicate: true, job: existing };
     }
+    requireControlDevice(device);
+    const state = await getStateTx(tx, userId);
+    if (state?.halted) fail(409, "Desktop control is stopped; resume control before creating jobs");
     const activeCounts = await tx.select({ count: sql<number>`count(*)::int` }).from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
       inArray(deviceControlJobs.status, ["queued", ...RUNNING_JOB_STATUSES]),

@@ -204,6 +204,15 @@ describe("Phase 21 scoped desktop control foundation", () => {
       idempotencyKey: "blocked-while-stopped",
     });
     expect(blockedCreate.status).toBe(409);
+    const exactStoppedRetry = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId,
+      actionType: "open_url",
+      payload: { url: "https://example.com/check" },
+      idempotencyKey: "queued-before-stop",
+    });
+    expect(exactStoppedRetry.status).toBe(200);
+    expect(exactStoppedRetry.body.duplicate).toBe(true);
+    expect(exactStoppedRetry.body.job.status).toBe("cancelled");
 
     const resumed = await request(app).post("/api/devices/control/resume").set(await as(ownerId)).send({});
     expect(resumed.status).toBe(200);

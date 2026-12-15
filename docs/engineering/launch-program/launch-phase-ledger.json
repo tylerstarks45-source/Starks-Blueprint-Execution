@@ -305,8 +305,8 @@
     "phase": 21,
     "task_id": "CLIENT_COMPLETION",
     "original_requirement": "Launch completion plan Phase 21: real signed desktop/mobile clients, scoped local-control executor, mobile validation and owner-verified Unreal integration, with Unreal later narrowed by the owner to dashboard-only scope",
-    "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/components/dashboard/user",
-    "deliverables": "Implemented increment: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention and sign-out disconnect. Not yet delivered: production signed native installers, physical/mobile validation, production scoped desktop-control executor or owner-verified dashboard-only Unreal asset integration.",
+    "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/device-control/index.ts; artifacts/api-server/src/routes/device-control.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/pages/DevicesPage.jsx; artifacts/web/src/components/dashboard/user",
+    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, and a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
     "acceptance_criteria": "Complete acceptance requires real signed clients, validated mobile behavior on supported targets, explicit consent-gated scoped desktop control with audit/emergency-stop/revocation evidence, owner-verified dashboard-only Unreal asset integration or an explicit owner decision to keep the current preview, Replit synchronization, CI/review evidence and no false claims of physical control or external verification",
     "implementation_status": "PARTIAL",
     "dependencies": [
@@ -322,7 +322,11 @@
       "corepack pnpm run typecheck in artifacts/mobile after separate Expo dependency install",
       "GitHub CI on pull request 72",
       "GitHub CI on main merge commit 71acded30855bcf9a25a26232334d2ac8d34d718",
-      "Devin Review on pull request 72"
+      "Devin Review on pull request 72",
+      "GitHub CI and Devin Review on pull request 74",
+      "focused phase21-device-control and route-auth-sweep regressions",
+      "full API regression 535 passed / 5 skipped / 540 total",
+      "real local reference-agent end-to-end completion of a system_info job"
     ],
     "results": [
       "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
@@ -330,13 +334,16 @@
       "PASS - mobile typecheck passed after separate Expo dependency installation",
       "PASS - PR CI and post-merge main CI passed",
       "PASS - initial Devin Review findings for long replies, duplicate exact-retry model calls and pre-setup sends were fixed; final review had no open findings",
+      "PASS - pull request 74 scoped desktop-control foundation merged into main at e88e691df4b3be54dc105a65e74184bb879864d7; CI and Devin Review passed at validated head db4b190fa5e1c602ee318beba44c8d28c52fff2a with zero findings, and post-merge main CI passed",
+      "PASS - focused desktop-control/auth regression passed 10/10, full API regression passed 535 tests with 5 skipped, production builds passed, and the reference agent completed a real local system_info job with audit evidence",
       "BLOCKED - Replit synchronization/publish is waiting for Replit authentication restoration in the session browser",
-      "BLOCKED - signed installers, physical/mobile validation, production scoped desktop control and owner-verified dashboard-only Unreal asset integration remain incomplete"
+      "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete"
     ],
     "evidence": [
       "launch-program/phase21-validation.json",
       "launch-program/launch-phase-ledger.json",
-      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/72"
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/72",
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/74"
     ],
     "known_defects": [],
     "external_blockers": [
@@ -346,6 +353,6 @@
       "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
       "Provider verification, production hardening and final owner launch approval remain independent later gates."
     ],
-    "final_status": "BLOCKED - validated mobile continuity increment merged, but Phase 21 is not accepted until native release validation, scoped desktop control, Replit synchronization and dashboard-only Unreal owner verification are complete"
+    "final_status": "BLOCKED - validated mobile continuity and scoped desktop-control foundation increments are merged, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, Replit synchronization and dashboard-only Unreal owner verification are complete"
   }
 ]

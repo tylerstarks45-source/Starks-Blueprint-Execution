@@ -612,7 +612,7 @@ async function validateAgentForControlTx(tx: any, agent: any): Promise<any> {
   requireControlDevice(device);
   if (device.userId !== agent.userId) fail(403, "Control agent/device ownership mismatch");
   await requireActiveUserTx(tx, agent.userId);
-  const agentRows = await tx.select().from(deviceControlAgents).where(eq(deviceControlAgents.id, agent.id)).for("update");
+  const agentRows = await tx.select().from(deviceControlAgents).where(eq(deviceControlAgents.id, agent.id)).for("no key update");
   const currentAgent = agentRows[0];
   if (!currentAgent || currentAgent.status !== "active") fail(401, "Control agent is revoked or unknown");
   return device;

@@ -405,11 +405,20 @@ export async function emergencyStopDeviceControl(userId: number, input: { reason
       error: input.reason ?? "Emergency stop",
       completedAt: now,
       updatedAt: now,
-    }).where(and(eq(deviceControlJobs.userId, userId), eq(deviceControlJobs.status, "queued"))).returning({ id: deviceControlJobs.id });
+    }).where(and(eq(deviceControlJobs.userId, userId), eq(deviceControlJobs.status, "queued"))).returning({ id: deviceControlJobs.id, jobId: deviceControlJobs.jobId, agentDbId: deviceControlJobs.agentDbId });
     const running = await tx.update(deviceControlJobs).set({
       cancelRequested: true,
       updatedAt: now,
-    }).where(and(eq(deviceControlJobs.userId, userId), inArray(deviceControlJobs.status, RUNNING_JOB_STATUSES))).returning({ id: deviceControlJobs.id });
+    }).where(and(eq(deviceControlJobs.userId, userId), inArray(deviceControlJobs.status, RUNNING_JOB_STATUSES))).returning({ id: deviceControlJobs.id, jobId: deviceControlJobs.jobId, agentDbId: deviceControlJobs.agentDbId });
+    for (const job of [...queued, ...running]) {
+      await auditTx(tx, {
+        userId,
+        jobDbId: job.id,
+        agentDbId: job.agentDbId,
+        eventType: "job.emergency_stop",
+        payload: { jobId: job.jobId, reason: input.reason ?? "Emergency stop", immediate: queued.some((queuedJob: any) => queuedJob.id === job.id) },
+      });
+    }
     await auditTx(tx, {
       userId,
       eventType: "control.emergency_stop",
@@ -490,7 +499,16 @@ export async function revokeDeviceControlAgent(userId: number, agentId: string, 
       eq(deviceControlJobs.userId, userId),
       eq(deviceControlJobs.agentDbId, agent.id),
       inArray(deviceControlJobs.status, RUNNING_JOB_STATUSES),
-    )).returning({ id: deviceControlJobs.id });
+    )).returning({ id: deviceControlJobs.id, jobId: deviceControlJobs.jobId, agentDbId: deviceControlJobs.agentDbId });
+    for (const job of interrupted) {
+      await auditTx(tx, {
+        userId,
+        jobDbId: job.id,
+        agentDbId: agent.id,
+        eventType: "job.agent_revoked",
+        payload: { jobId: job.jobId, agentId: agent.agentId, reason: input.reason ?? null },
+      });
+    }
     await auditTx(tx, {
       userId,
       agentDbId: agent.id,
@@ -523,7 +541,24 @@ export async function revokeControlArtifactsForDeviceTx(tx: any, userId: number,
     eq(deviceControlJobs.userId, userId),
     eq(deviceControlJobs.deviceDbId, deviceDbId),
     inArray(deviceControlJobs.status, ["queued", ...RUNNING_JOB_STATUSES]),
-  )).returning({ id: deviceControlJobs.id, jobId: deviceControlJobs.jobId });
+  )).returning({ id: deviceControlJobs.id, jobId: deviceControlJobs.jobId, agentDbId: deviceControlJobs.agentDbId });
+  for (const job of jobs) {
+    await auditTx(tx, {
+      userId,
+      jobDbId: job.id,
+      agentDbId: job.agentDbId,
+      eventType: "job.device_revoked",
+      payload: { jobId: job.jobId, reason: reason ?? null },
+    });
+  }
+  for (const agent of agents) {
+    await auditTx(tx, {
+      userId,
+      agentDbId: agent.id,
+      eventType: "agent.device_revoked",
+      payload: { agentId: agent.agentId, reason: reason ?? null },
+    });
+  }
   await auditTx(tx, {
     userId,
     eventType: "control.device_revoked",

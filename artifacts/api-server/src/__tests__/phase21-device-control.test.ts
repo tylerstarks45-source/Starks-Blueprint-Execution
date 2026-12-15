@@ -190,6 +190,7 @@ describe("Phase 21 scoped desktop control foundation", () => {
 
     const detail = await request(app).get(`/api/devices/control/jobs/${queued.body.job.jobId}`).set(await as(ownerId));
     expect(detail.body.job.status).toBe("cancelled");
+    expect(detail.body.audit.map((event: any) => event.eventType)).toContain("job.emergency_stop");
 
     const haltedPoll = await request(app).post("/api/devices/control/agent/poll").set(auth).send({});
     expect(haltedPoll.status).toBe(200);
@@ -350,6 +351,7 @@ describe("Phase 21 scoped desktop control foundation", () => {
     expect(revokedJobDetail.status).toBe(200);
     expect(revokedJobDetail.body.job.status).toBe("cancelled");
     expect(revokedJobDetail.body.job.error).toContain("Device revoked");
+    expect(revokedJobDetail.body.audit.map((event: any) => event.eventType)).toContain("job.device_revoked");
 
     const queueDevice = await registerDesktop(ownerId, "control-device-queue-bound");
     expect(queueDevice.status).toBe(201);

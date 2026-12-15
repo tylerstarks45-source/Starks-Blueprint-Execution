@@ -185,7 +185,7 @@ function spawnLaunchAccepted(command, argv, startupMs = 1500) {
 function windowsProtectScript() {
   return [
     "try { Add-Type -AssemblyName System.Security | Out-Null } catch {}",
-    "$plain=$env:STARKS_CONTROL_SECRET",
+    "$plain=[Console]::In.ReadToEnd()",
     "if ([string]::IsNullOrEmpty($plain)) { exit 2 }",
     "$bytes=[System.Text.Encoding]::UTF8.GetBytes($plain)",
     "$protectedBytes=[System.Security.Cryptography.ProtectedData]::Protect($bytes,$null,[System.Security.Cryptography.DataProtectionScope]::CurrentUser)",
@@ -206,7 +206,7 @@ async function protectToken(secret, account) {
   if (process.platform === "win32") {
     try {
       const tokenProtected = await spawnCapture("powershell", ["-NoProfile", "-NonInteractive", "-Command", windowsProtectScript()], {
-        extraEnv: { STARKS_CONTROL_SECRET: secret },
+        input: secret,
       });
       if (tokenProtected) return { tokenStorage: "windows-dpapi", tokenProtected };
     } catch { /* fall through to explicit file-permission fallback */ }

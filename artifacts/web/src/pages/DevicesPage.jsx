@@ -94,9 +94,9 @@ export default function DevicesPage() {
             <div className="mt-3 space-y-2 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-xs text-amber-100">
               <p>Copy this one-time code now. It expires at {fmtDate(result.pairingCode.expiresAt)} and is not shown again.</p>
               <code className="block break-all rounded bg-black/30 p-2 text-amber-50">{result.pairingCode.code}</code>
-              <p>Download the reference agent first. Node.js 18 or newer is required.</p>
-              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node starks-control-agent.mjs pair --api-base {apiOrigin} --device-id {result.pairingCode.deviceId} --code {result.pairingCode.code} --name "My desktop"</code>
-              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node starks-control-agent.mjs run</code>
+              <p>Download the reference agent first, then open a terminal in the folder where your browser saved it (usually Downloads). Node.js 18 or newer is required.</p>
+              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./starks-control-agent.mjs pair --api-base {apiOrigin} --device-id {result.pairingCode.deviceId} --code {result.pairingCode.code} --name "My desktop"</code>
+              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./starks-control-agent.mjs run</code>
             </div>
           ) : <JsonBlock value={result} />}
         />

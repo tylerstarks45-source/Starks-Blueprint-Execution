@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Platform } from "react-native";
 import { apiFetch, deleteToken, getToken, setToken } from "@/lib/api";
+import { disconnectMobileAshContinuity } from "@/lib/ashContinuity";
 
 export interface AuthUser {
   id: number;
@@ -93,6 +94,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function logout() {
+    if (user?.id) {
+      try {
+        await disconnectMobileAshContinuity(user.id, "User signed out of the mobile app");
+      } catch {
+        // Sign-out must still complete if the continuity service is unavailable.
+      }
+    }
     await deleteToken();
     setUser(null);
   }

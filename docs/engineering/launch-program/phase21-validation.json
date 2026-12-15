@@ -5,7 +5,7 @@
   "implementation_branch": "devin/phase21-client-continuity",
   "validated_code_revision": "430f83e7d41e7fa998228d7ce82910ddab9426e1",
   "main_merge_commit": "260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
-  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation, downloadable reference-agent distribution and guided desktop-control device setup are implemented and merged; complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, Replit synchronization, and owner-verified dashboard-only Unreal asset decisions",
+  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation, downloadable reference-agent distribution and guided desktop-control device setup are implemented, merged, synchronized to the current Replit workspace and republished to the existing default deployment; complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, and owner-verified dashboard-only Unreal asset decisions",
   "externalProviderAcceptance": "independent/not claimed",
   "acceptance_evidence": {
     "mobile_server_owned_continuity": "PASS - the mobile ASH Build screen registers a least-capability mobile device, connects to the shared server-owned ASH conversation, restores server messages, and keeps the conversation when switching CHAT/PLAN/BUILD modes.",
@@ -26,7 +26,9 @@
     "protected_route_return": "PASS - pull request 78 fixed protected-route return behavior so admins who open Devices while signed out return to Devices after authentication instead of being sent only to the admin dashboard; direct logins still use role dashboards and return paths are constrained to same-origin absolute paths.",
     "guided_desktop_control_setup": "PASS - pull request 79 merged guided desktop-control setup on the Devices page. Users no longer hand-write registration JSON: preparation refreshes server state, uses a stable browser-local setup instance on the computer being configured, reuses only the matching guided device or creates a distinct least-privilege desktop-control device, and preselects it for pairing-code creation.",
     "guided_desktop_setup_safety": "PASS - review remediation prevents silent reuse of the first computer identity on a second computer and keeps control-job action/payload drafts intact by requiring explicit job-target selection.",
-    "guided_desktop_setup_review": "PASS - GitHub CI and Devin Review passed pull request 79 at 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open findings after the desktop-identity and job-draft remediations."
+    "guided_desktop_setup_review": "PASS - GitHub CI and Devin Review passed pull request 79 at 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open findings after the desktop-identity and job-draft remediations.",
+    "replit_synchronization": "PASS - the current Replit workspace was synchronized exactly to GitHub main commit e320b7255c315c3ea1bbb025f9496a363ac2bfda after preserving the empty pre-sync publish commit; root typecheck, API build, web production build/prerender and database migration apply/check passed with 34 migration records.",
+    "replit_publish_validation": "PASS - Replit build 80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13 for deployment 5bc6ccab-e776-46a9-b80e-5ac6ccc05006 published commit e320b7255c315c3ea1bbb025f9496a363ac2bfda. Replit generated, validated and applied production database migrations; production health, device-control route presence, public pairing rejection path, lifecycle route status, catalog counts and downloadable/guided-control web chunks were verified. Domain work was skipped by owner request."
   },
   "gates": {
     "rootTypecheck": "PASS",
@@ -35,16 +37,17 @@
     "pullRequestCi": "PASS",
     "postMergeMainCi": "PASS",
     "devinReview": "PASS",
-    "replitSynchronization": "BLOCKED - Replit browser authentication must be restored",
+    "replitSynchronization": "PASS - current Replit workspace synchronized exactly to e320b7255c315c3ea1bbb025f9496a363ac2bfda and validated",
     "nativeMobileDeviceValidation": "BLOCKED - physical/mobile validation target required",
     "signedDesktopInstallers": "BLOCKED - signing credentials and release hosting required",
     "desktopLocalControlExecutor": "FOUNDATION MERGED - consent-gated pairing, three scoped actions, audit, cancellation/emergency-stop and revocation are implemented; signed production-grade executor hardening remains incomplete",
     "dashboardOnlyUnrealVerification": "BLOCKED - owner decision/asset verification required",
-    "noProductionDeployment": "PASS",
     "noLiveProviderVerification": "PASS",
     "noLivePaymentOperation": "PASS",
     "noLiveFinancialCustody": "PASS",
-    "noPublicLaunch": "PASS"
+    "noPublicLaunch": "PASS - no final authorized public launch, launch announcement or domain cutover; the pre-existing default Replit deployment remains publicly accessible as before",
+    "replitProductionRepublish": "PASS - existing default deployment is live from e320b7255c315c3ea1bbb025f9496a363ac2bfda with production database migration validation/application completed",
+    "productionDeploymentScope": "PASS - limited to the owner-authorized upgrade republish of the existing default Replit deployment; no domain connection or final launch acceptance claimed"
   },
   "commands": [
     {
@@ -114,11 +117,27 @@
     {
       "command": "GitHub CI on main merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
       "result": "PASS"
+    },
+    {
+      "command": "Replit workspace sync/typecheck/migration validation",
+      "result": "PASS - exact commit e320b7255c315c3ea1bbb025f9496a363ac2bfda; root typecheck passed; backup scripts/backups/sbep-pre-control-sync-20261215T113816Z.dump created; migration applied and 34 records verified"
+    },
+    {
+      "command": "Replit API/web production validation",
+      "result": "PASS - API build contained device-control implementation; rebuilt API health returned 200; device-control route returned 401 unauthenticated; web production build/prerender completed 113 route files"
+    },
+    {
+      "command": "Replit publish build 80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13",
+      "result": "PASS - publish used git commit e320b7255c315c3ea1bbb025f9496a363ac2bfda; production database migrations were generated, validated and applied; deployment became live"
+    },
+    {
+      "command": "Production endpoint/chunk validation",
+      "result": "PASS - health 200; device-control unauthenticated 401; invalid public pairing probe rejected 401 without schema error; ten key routes 200; catalog counts 43 tools/45 skills/8 blueprints; download/guided-control chunks present"
     }
   ],
   "known_critical_defects": [],
   "remaining_external_boundaries": [
-    "Replit synchronization/publish of merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059 is pending because the VM browser returned signed out of Replit after a browser crash.",
+    "Replit synchronization/publish is complete for commit e320b7255c315c3ea1bbb025f9496a363ac2bfda in the current account; migration into the separate new Replit account remains a later owner-directed migration task.",
     "Physical or emulator mobile validation has not been performed; mobile dependencies are intentionally separate from the root workspace install.",
     "Signed Windows/macOS/Linux installers require owner-provided signing credentials, a release-hosting decision and installer acceptance evidence.",
     "The Tauri desktop artifact remains a thin webview shell; no production local-control executor, hidden control, or unrestricted shell access is claimed.",
@@ -127,7 +146,7 @@
     "Provider verification rollout, production hardening and final owner launch approval remain Phases 22-24."
   ],
   "owner_actions_required": [
-    "Sign in to Replit again inside this Devin session Computer tab so the validated merge can be synchronized and republished in the current Replit workspace.",
+    "When ready, use the completed current-account Replit state as the source for migration into the separate new Replit account that already has domain/payment setup; no domain work was performed in this phase.",
     "Provide or choose signing credentials and release hosting for native desktop installers when native release work begins.",
     "Provide at least one physical/mobile validation target or authorize a cloud/emulator validation path for Android and iOS.",
     "Confirm whether the dashboard-only Unreal work should integrate a specific owner-supplied Unreal asset or continue using the current dashboard character preview until that asset is supplied."

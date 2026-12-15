@@ -142,7 +142,7 @@ export default function DevicesPage() {
         />
         <ActionForm
           title="Create scoped desktop control job"
-          description="Creates a user-visible low-risk job for a paired local agent. Shell commands, files, credentials, screen capture, mouse control and keyboard control are not supported."
+          description="Creates a user-visible low-risk job for a paired local agent. Queued jobs expire after 24 hours if no agent picks them up. open_url allows https URLs and loopback http only. Shell commands, files, credentials, screen capture, mouse control and keyboard control are not supported."
           initialValues={{ idempotencyKey: key('control-job'), actionType: 'system_info', payload: '{"sections":["os","runtime","agent"]}' }}
           fields={[
             { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })) },

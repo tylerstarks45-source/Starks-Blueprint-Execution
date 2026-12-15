@@ -3,6 +3,16 @@ import { Platform } from "react-native";
 
 const AUTH_KEY = "sbep_auth_token";
 
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 function getBaseUrl(): string {
   const domain = process.env["EXPO_PUBLIC_DOMAIN"];
   if (domain) return `https://${domain}`;
@@ -51,7 +61,10 @@ export async function apiFetch<T>(
 
   if (!response.ok) {
     const err = await response.json().catch(() => ({ message: "Request failed" }));
-    throw new Error((err as { message?: string }).message ?? `HTTP ${response.status}`);
+    const message = (err as { message?: string; error?: string }).message
+      ?? (err as { message?: string; error?: string }).error
+      ?? `HTTP ${response.status}`;
+    throw new ApiError(message, response.status);
   }
 
   if (response.status === 204) return undefined as T;

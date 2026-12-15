@@ -150,7 +150,9 @@ export async function ensureMobileAshContinuity(ownerId: number, page = "/build"
     try {
       result = await connectOnce(reconnectBody(storedSessionId));
       await setItem(reconnectKey, String(reconnectCount + 1));
-    } catch {
+    } catch (error) {
+      const status = Number((error as { status?: unknown } | null)?.status ?? 0);
+      if (![401, 404, 409].includes(status)) throw error;
       await deleteItem(sessionKey);
       const nextEpoch = randomId();
       await setItem(epochKey, nextEpoch);

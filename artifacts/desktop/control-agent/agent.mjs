@@ -278,7 +278,15 @@ async function cycle(config, once = false) {
   if (isJobCancellationRequested(response, job.jobId)) {
     return reportCancelled(config, job, "Cancellation was already requested before execution");
   }
-  const beforeExecution = await cancellationState(config).catch(() => null);
+  let beforeExecution;
+  try {
+    beforeExecution = await cancellationState(config);
+  } catch (controlError) {
+    const status = Number(controlError?.status || 0);
+    const outcome = [401, 403].includes(status) ? "authorization_revoked" : "control_state_unknown";
+    console.error(`Skipping ${job.actionType} job ${job.jobId}: control state could not be confirmed before execution (${controlError?.message || controlError})`);
+    return { job: job.jobId, status: outcome };
+  }
   if (isJobCancellationRequested(beforeExecution, job.jobId)) {
     return reportCancelled(config, job, beforeExecution?.halted ? "Emergency stop before execution" : "Cancellation requested before execution");
   }

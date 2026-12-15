@@ -124,7 +124,7 @@
     },
     {
       "command": "Replit API/web production validation",
-      "result": "PASS - API build contained device-control implementation; rebuilt API health returned 200; device-control route returned 401 unauthenticated; web production build/prerender completed 113 route files"
+      "result": "PASS - API build contained device-control implementation; rebuilt API health returned 200; device-control route returned 401 unauthenticated; web production build/prerender completed 19 route files"
     },
     {
       "command": "Replit publish build 80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13",

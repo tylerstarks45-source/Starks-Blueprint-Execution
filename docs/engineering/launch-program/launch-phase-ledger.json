@@ -336,7 +336,10 @@
       "GitHub CI on main merge commit 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059",
       "Replit workspace sync/typecheck/migration validation at e320b7255c315c3ea1bbb025f9496a363ac2bfda",
       "Replit publish build 80cbd9a2-12bf-4deb-96b1-ac3ca56f1e13",
-      "production endpoint and web-chunk validation"
+      "production endpoint and web-chunk validation",
+      "Replit exact-current-main publish build 43a69ba3-cdcb-443e-87bc-016b20e37f84 at 8a728ec1db1bd48592c171fa9a60725031bf95f9",
+      "post-exact-republish production no-upgrade-left-behind audit across 14 static routes, representative lifecycle/device APIs, catalog counts and 146 web chunks",
+      "managed Replit API workflow restart and health/device-control validation"
     ],
     "results": [
       "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
@@ -351,6 +354,9 @@
       "PASS - pull request 79 merged guided desktop-control device preparation into main at 260d8b7b7cc0f0fcb66dc47066728a3fa3a5a059; CI and Devin Review passed at validated head 430f83e7d41e7fa998228d7ce82910ddab9426e1 with no open findings after remediating cross-computer identity reuse and job-draft reset behavior, and post-merge main CI passed",
       "PASS - current Replit workspace synchronized exactly to e320b7255c315c3ea1bbb025f9496a363ac2bfda; root typecheck, API/web builds and migration apply/check passed, and the existing default deployment was republished live with validated production database migration",
       "PASS - production health returned 200, upgraded device-control route/pairing paths responded correctly, ten key app routes returned 200, catalog counts were 43 tools/45 skills/8 blueprints, and production web chunks contained the downloadable/guided desktop-control experience",
+      "PASS - existing default deployment republished live from exact current main 8a728ec1db1bd48592c171fa9a60725031bf95f9 using build 43a69ba3-cdcb-443e-87bc-016b20e37f84",
+      "PASS - post-republish production audit found zero missing transferred-upgrade markers: 14 static routes 200, representative lifecycle/device APIs correct, catalog counts 43 tools/45 skills/8 blueprints, and 146 production chunks scanned",
+      "PASS - Replit development API is again managed by the artifacts/api-server workflow rather than a temporary manual process; health 200 and device-control unauthenticated 401 verified",
       "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete"
     ],
     "evidence": [
@@ -361,7 +367,8 @@
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/76",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/78",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79",
-      "launch-program/phase21-replit-publish-validation.json"
+      "launch-program/phase21-replit-publish-validation.json",
+      "launch-program/phase21-no-upgrade-left-behind-audit.json"
     ],
     "known_defects": [],
     "external_blockers": [
@@ -371,6 +378,6 @@
       "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
       "Provider verification, production hardening and final owner launch approval remain independent later gates."
     ],
-    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, Replit synchronization and existing-deployment republish are complete, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
+    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, Replit synchronization, exact-current-main existing-deployment republish and no-upgrade-left-behind transfer audit are complete, but Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
   }
 ]

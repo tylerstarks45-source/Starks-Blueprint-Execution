@@ -381,6 +381,7 @@ export default function BuildScreen() {
   const [voiceResponseEnabled, setVoiceResponseEnabled] = useState(false);
   const [continuity, setContinuity] = useState<MobileAshContinuity | null>(null);
   const [continuityReady, setContinuityReady] = useState(false);
+  const continuityPending = Boolean(user?.id && !continuityReady);
   const flatRef = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -405,12 +406,12 @@ export default function BuildScreen() {
           .filter((row: any) => (row?.role === "user" || row?.role === "assistant") && typeof row?.content === "string" && row.content.trim())
           .map((row: any) => ({ role: row.role as "user" | "assistant", content: String(row.content), sequence: Number(row.sequence ?? 0) }));
         if (serverMessages.length > 0) {
-          setMessages(serverMessages.slice().reverse().map((row) => ({
+          setMessages(serverMessages.slice().reverse().map((row: { role: "user" | "assistant"; content: string; sequence: number }) => ({
             id: `server-${row.sequence}-${row.role}`,
             role: row.role,
             content: row.content,
           })));
-          setHistory(serverMessages.slice(-20).map((row) => ({ role: row.role, content: row.content })));
+          setHistory(serverMessages.slice(-20).map((row: { role: "user" | "assistant"; content: string }) => ({ role: row.role, content: row.content })));
         }
       } catch {
         if (!cancelled) setContinuity(null);
@@ -500,7 +501,7 @@ export default function BuildScreen() {
 
   const send = useCallback(async (overrideText?: string) => {
     const text = (overrideText ?? input).trim();
-    if (!text || sending) return;
+    if (!text || sending || continuityPending) return;
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setInput("");
@@ -517,7 +518,7 @@ export default function BuildScreen() {
       let content: string;
       let action: string | undefined;
 
-      const continuityBody = continuity?.session?.sessionId
+      const continuityBody: Record<string, string> = continuity?.session?.sessionId
         ? {
             deviceSessionId: continuity.session.sessionId,
             continuityIdempotencyKey: `ash-mobile-chat-${continuity.session.sessionId}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
@@ -578,7 +579,7 @@ export default function BuildScreen() {
     } finally {
       setSending(false);
     }
-  }, [input, sending, history, ashMode, voiceResponseEnabled, sendStreaming, continuity]);
+  }, [input, sending, history, ashMode, voiceResponseEnabled, sendStreaming, continuity, continuityPending]);
 
   const TAB_BAR_HEIGHT = Platform.OS === "web" ? 84 : Platform.OS === "android" ? 56 : 49;
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
@@ -652,24 +653,25 @@ export default function BuildScreen() {
             // so it reads the fresh value, not stale state.
             setTimeout(() => { send(t); }, 1000);
           }}
-          disabled={sending}
+          disabled={sending || continuityPending}
         />
         <TextInput
           style={[styles.textInput, { color: colors.foreground, backgroundColor: colors.muted, borderColor: ashMode === "chat" ? colors.border : modeColor + "50" }]}
           value={input}
           onChangeText={setInput}
-          placeholder={MODE_CONFIG[ashMode].placeholder}
+          placeholder={continuityPending ? "Connecting ASH…" : MODE_CONFIG[ashMode].placeholder}
           placeholderTextColor={colors.mutedForeground}
           multiline
           maxLength={1000}
           returnKeyType="send"
           onSubmitEditing={() => send()}
           blurOnSubmit={false}
+          editable={!continuityPending}
         />
         <TouchableOpacity
           style={[styles.sendBtn, { backgroundColor: input.trim() ? modeColor : colors.muted, borderColor: input.trim() ? modeColor : colors.border }]}
           onPress={() => send()}
-          disabled={!input.trim() || sending}
+          disabled={!input.trim() || sending || continuityPending}
           activeOpacity={0.8}
         >
           {sending ? (

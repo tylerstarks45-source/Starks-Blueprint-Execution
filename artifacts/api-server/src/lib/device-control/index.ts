@@ -300,7 +300,7 @@ export async function createDeviceControlJob(userId: number, input: {
     requireControlDevice(device);
     const state = await getStateTx(tx, userId);
     if (state?.halted) fail(409, "Desktop control is stopped; resume control before creating jobs");
-    await expireStaleJobsTx(tx, userId, { deviceDbId: device.id });
+    await expireStaleJobsTx(tx, userId, {});
     const activeCounts = await tx.select({ count: sql<number>`count(*)::int` }).from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
       inArray(deviceControlJobs.status, ["queued", ...RUNNING_JOB_STATUSES]),

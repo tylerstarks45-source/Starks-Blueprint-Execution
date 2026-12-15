@@ -451,10 +451,12 @@ describe("Phase 21 scoped desktop control foundation", () => {
     expect(detail.body.job.error).toContain("expired before an agent picked it up");
     expect(detail.body.audit.map((event: any) => event.eventType)).toContain("job.queued_expired");
 
+    const otherDevice = await registerDesktop(ownerId, "control-device-queued-expiry-other");
+    expect(otherDevice.status).toBe(201);
     await db.insert(deviceControlJobs).values({
       jobId: "dcj-queued-expiry-create-path",
       userId: ownerId,
-      deviceDbId: device.body.device.id,
+      deviceDbId: otherDevice.body.device.id,
       actionType: "system_info",
       payload: {},
       status: "queued",

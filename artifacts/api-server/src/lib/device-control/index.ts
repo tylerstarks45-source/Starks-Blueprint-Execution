@@ -94,8 +94,13 @@ const TERMINAL_JOB_STATUSES = new Set(["succeeded", "failed", "cancelled"]);
 const RUNNING_JOB_STATUSES = ["claimed", "running"];
 const LEASE_MS = 2 * 60 * 1000;
 const PAIRING_CODE_TTL_MS = 10 * 60 * 1000;
+const QUEUED_JOB_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_ACTIVE_JOBS_PER_USER = 100;
 const MAX_STORED_OBJECT_BYTES = 16_000;
+
+function loopbackHostname(hostname: string): boolean {
+  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname.toLowerCase());
+}
 
 function normalizeActionPayload(actionType: string, value: unknown): Record<string, unknown> {
   const payload = objectValue(value);
@@ -108,7 +113,7 @@ function normalizeActionPayload(actionType: string, value: unknown): Record<stri
   }
   if (actionType === "open_url") {
     const raw = typeof payload.url === "string" ? payload.url.trim() : "";
-    if (!raw || raw.length > 2048) fail(400, "open_url requires a URL up to 2048 characters");
+    if (!raw) fail(400, "open_url requires a URL up to 2048 characters");
     let url: URL;
     try {
       url = new URL(raw);
@@ -118,7 +123,12 @@ function normalizeActionPayload(actionType: string, value: unknown): Record<stri
     if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
       fail(400, "open_url permits only credential-free http/https URLs");
     }
-    return { url: url.toString() };
+    if (url.protocol === "http:" && !loopbackHostname(url.hostname)) {
+      fail(400, "open_url permits plaintext http only for loopback URLs; use https for remote URLs");
+    }
+    const normalized = url.toString();
+    if (normalized.length > 2048) fail(400, "open_url requires a URL up to 2048 characters after normalization");
+    return { url: normalized };
   }
   if (actionType === "show_notification") {
     const title = typeof payload.title === "string" ? payload.title.trim() : "";
@@ -292,6 +302,7 @@ export async function createDeviceControlJob(userId: number, input: {
     requireControlDevice(device);
     const state = await getStateTx(tx, userId);
     if (state?.halted) fail(409, "Desktop control is stopped; resume control before creating jobs");
+    await expireStaleJobsTx(tx, userId, {});
     const activeCounts = await tx.select({ count: sql<number>`count(*)::int` }).from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
       inArray(deviceControlJobs.status, ["queued", ...RUNNING_JOB_STATUSES]),
@@ -601,6 +612,29 @@ async function expireStaleJobsTx(tx: any, userId: number, input: { deviceDbId?: 
       agentDbId: stale.agentDbId,
       eventType: "job.lease_expired",
       payload: { jobId: stale.jobId },
+    });
+  }
+  const queuedPredicates = [
+    eq(deviceControlJobs.userId, userId),
+    eq(deviceControlJobs.status, "queued"),
+    lt(deviceControlJobs.createdAt, new Date(now.getTime() - QUEUED_JOB_TTL_MS)),
+  ];
+  if (input.deviceDbId) queuedPredicates.push(eq(deviceControlJobs.deviceDbId, input.deviceDbId));
+  const expiredQueued = await tx.update(deviceControlJobs).set({
+    status: "cancelled",
+    error: "Queued control job expired before an agent picked it up",
+    cancelRequested: false,
+    leaseExpiresAt: null,
+    completedAt: now,
+    updatedAt: now,
+  }).where(and(...queuedPredicates)).returning();
+  for (const stale of expiredQueued) {
+    await auditTx(tx, {
+      userId,
+      jobDbId: stale.id,
+      agentDbId: stale.agentDbId,
+      eventType: "job.queued_expired",
+      payload: { jobId: stale.jobId, queuedTtlMs: QUEUED_JOB_TTL_MS },
     });
   }
   return expired;

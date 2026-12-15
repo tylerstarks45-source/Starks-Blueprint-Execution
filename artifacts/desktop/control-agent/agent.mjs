@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const DEFAULT_STORE = path.join(os.homedir(), ".starks-control-agent.json");
 const KEYCHAIN_SERVICE = "starks-control-agent";
 const POLL_MS = 3000;
@@ -27,8 +27,9 @@ Diagnostic:
   node agent.mjs secure-storage-self-test
 
 Security boundary: this reference agent executes only system_info, open_url,
-and show_notification. It does not implement shell commands, file access,
-credential access, screen capture, mouse control, or keyboard control.
+and show_notification. open_url accepts https URLs and loopback http only.
+It does not implement shell commands, file access, credential access, screen
+capture, mouse control, or keyboard control.
 `);
 }
 
@@ -59,6 +60,45 @@ function normalizeApiBase(value) {
   const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname);
   if (url.protocol === "http:" && !localHost) throw new Error("remote api base must use https; plaintext http is allowed only for localhost development");
   return url.origin;
+}
+
+function loopbackHostname(hostname) {
+  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(String(hostname).toLowerCase());
+}
+
+function normalizeOpenUrl(value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) throw new Error("open_url requires a URL up to 2048 characters");
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("open_url requires a valid URL");
+  }
+  if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) {
+    throw new Error("open_url permits only credential-free http/https URLs");
+  }
+  if (url.protocol === "http:" && !loopbackHostname(url.hostname)) {
+    throw new Error("open_url permits plaintext http only for loopback URLs; use https for remote URLs");
+  }
+  const normalized = url.toString();
+  if (normalized.length > 2048) throw new Error("open_url requires a URL up to 2048 characters after normalization");
+  return normalized;
+}
+
+function normalizeSystemInfoSections(value) {
+  const sections = Array.isArray(value) ? value.map((row) => String(row)) : ["os", "runtime", "agent"];
+  const invalid = sections.filter((section) => !["os", "runtime", "agent"].includes(section));
+  if (invalid.length) throw new Error(`Unsupported system_info section: ${invalid[0]}`);
+  return sections.length ? [...new Set(sections)] : ["os", "runtime", "agent"];
+}
+
+function normalizeNotificationPayload(payload) {
+  const title = typeof payload.title === "string" ? payload.title.trim() : "";
+  const body = typeof payload.body === "string" ? payload.body.trim() : "";
+  if (!title || title.length > 120) throw new Error("show_notification requires a title between 1 and 120 characters");
+  if (!body || body.length > 500) throw new Error("show_notification requires a body between 1 and 500 characters");
+  return { title, body };
 }
 
 function storePath(cli) {
@@ -361,7 +401,7 @@ async function showNotification(payload) {
 async function executeJob(job) {
   const payload = job.payload || {};
   if (job.actionType === "system_info") {
-    const sections = Array.isArray(payload.sections) ? payload.sections : ["os", "runtime", "agent"];
+    const sections = normalizeSystemInfoSections(payload.sections);
     const result = {};
     if (sections.includes("os")) {
       result.os = {
@@ -381,8 +421,8 @@ async function executeJob(job) {
     }
     return result;
   }
-  if (job.actionType === "open_url") return openUrl(String(payload.url));
-  if (job.actionType === "show_notification") return showNotification(payload);
+  if (job.actionType === "open_url") return openUrl(normalizeOpenUrl(payload.url));
+  if (job.actionType === "show_notification") return showNotification(normalizeNotificationPayload(payload));
   throw new Error(`Unsupported action ${job.actionType}`);
 }
 

@@ -380,8 +380,7 @@ export default function BuildScreen() {
   const [sending, setSending] = useState(false);
   const [voiceResponseEnabled, setVoiceResponseEnabled] = useState(false);
   const [continuity, setContinuity] = useState<MobileAshContinuity | null>(null);
-  const [continuityReady, setContinuityReady] = useState(false);
-  const continuityPending = Boolean(user?.id && !continuityReady);
+  const continuityPending = Boolean(user?.id && !continuity?.session?.sessionId);
   const flatRef = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -394,12 +393,14 @@ export default function BuildScreen() {
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
-    setContinuityReady(false);
-    void (async () => {
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryAttempt = 0;
+    const connect = async () => {
       try {
         const nextContinuity = await ensureMobileAshContinuity(user.id, "/build");
         const detail = await getMobileAshConversation(nextContinuity.device.deviceId, nextContinuity.conversation.conversationId);
         if (cancelled) return;
+        retryAttempt = 0;
         setContinuity(nextContinuity);
         const rows = Array.isArray(detail.conversation?.stateJson?.messages) ? detail.conversation.stateJson.messages : [];
         const serverMessages = rows
@@ -414,12 +415,19 @@ export default function BuildScreen() {
           setHistory(serverMessages.slice(-20).map((row: { role: "user" | "assistant"; content: string }) => ({ role: row.role, content: row.content })));
         }
       } catch {
-        if (!cancelled) setContinuity(null);
-      } finally {
-        if (!cancelled) setContinuityReady(true);
+        if (!cancelled) {
+          setContinuity(null);
+          const retryDelay = Math.min(30_000, 5_000 * (2 ** retryAttempt));
+          retryAttempt += 1;
+          retryTimer = setTimeout(() => { void connect(); }, retryDelay);
+        }
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    void connect();
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [user?.id]);
 
   function switchMode(m: ASHMode) {
@@ -602,7 +610,7 @@ export default function BuildScreen() {
           </View>
           <View>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>ASH</Text>
-            <Text style={[styles.headerSub, { color: colors.success }]}>{continuity ? "● Online · synced" : continuityReady ? "● Online · local only" : "● Syncing"}</Text>
+            <Text style={[styles.headerSub, { color: colors.success }]}>{continuity ? "● Online · synced" : "● Syncing"}</Text>
           </View>
         </View>
 

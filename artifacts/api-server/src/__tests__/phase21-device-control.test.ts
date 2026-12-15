@@ -373,6 +373,22 @@ describe("Phase 21 scoped desktop control foundation", () => {
     });
     expect(credentialUrl.status).toBe(400);
 
+    const remotePlainHttp = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.body.device.deviceId,
+      actionType: "open_url",
+      payload: { url: "http://example.com/insecure" },
+      idempotencyKey: "remote-plain-http-url",
+    });
+    expect(remotePlainHttp.status).toBe(400);
+
+    const encodedLongUrl = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.body.device.deviceId,
+      actionType: "open_url",
+      payload: { url: `https://example.com/${"☃".repeat(300)}` },
+      idempotencyKey: "encoded-long-url",
+    });
+    expect(encodedLongUrl.status).toBe(400);
+
     const revokeJob = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
       deviceId: device.body.device.deviceId,
       actionType: "system_info",
@@ -414,5 +430,58 @@ describe("Phase 21 scoped desktop control foundation", () => {
       idempotencyKey: "queue-limited",
     });
     expect(queueLimited.status).toBe(429);
+    await db.update(deviceControlJobs).set({ status: "cancelled", completedAt: new Date(), updatedAt: new Date() }).where(eq(deviceControlJobs.createdBy, "test"));
+  });
+
+  it("expires stale queued jobs before they can execute much later", async () => {
+    const device = await registerDesktop(ownerId, "control-device-queued-expiry");
+    expect(device.status).toBe(201);
+    const staleCreatedAt = new Date(Date.now() - 25 * 60 * 60 * 1000);
+    await db.insert(deviceControlJobs).values({
+      jobId: "dcj-queued-expiry",
+      userId: ownerId,
+      deviceDbId: device.body.device.id,
+      actionType: "system_info",
+      payload: {},
+      status: "queued",
+      createdBy: "test",
+      riskLevel: "low",
+      idempotencyKey: "queued-expiry",
+      createdAt: staleCreatedAt,
+      updatedAt: staleCreatedAt,
+    });
+
+    const status = await request(app).get("/api/devices/control/status").set(await as(ownerId));
+    expect(status.status).toBe(200);
+    const detail = await request(app).get("/api/devices/control/jobs/dcj-queued-expiry").set(await as(ownerId));
+    expect(detail.status).toBe(200);
+    expect(detail.body.job.status).toBe("cancelled");
+    expect(detail.body.job.error).toContain("expired before an agent picked it up");
+    expect(detail.body.audit.map((event: any) => event.eventType)).toContain("job.queued_expired");
+
+    const otherDevice = await registerDesktop(ownerId, "control-device-queued-expiry-other");
+    expect(otherDevice.status).toBe(201);
+    await db.insert(deviceControlJobs).values({
+      jobId: "dcj-queued-expiry-create-path",
+      userId: ownerId,
+      deviceDbId: otherDevice.body.device.id,
+      actionType: "system_info",
+      payload: {},
+      status: "queued",
+      createdBy: "test",
+      riskLevel: "low",
+      idempotencyKey: "queued-expiry-create-path",
+      createdAt: staleCreatedAt,
+      updatedAt: staleCreatedAt,
+    });
+    const replacement = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.body.device.deviceId,
+      actionType: "system_info",
+      payload: {},
+      idempotencyKey: "post-expiry-create",
+    });
+    expect(replacement.status).toBe(201);
+    const createPathDetail = await request(app).get("/api/devices/control/jobs/dcj-queued-expiry-create-path").set(await as(ownerId));
+    expect(createPathDetail.body.job.status).toBe("cancelled");
   });
 });

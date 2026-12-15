@@ -160,12 +160,12 @@ async function auditTx(tx: any, input: {
 }
 
 async function getDeviceTx(tx: any, userId: number, deviceId: string): Promise<any> {
-  const rows = await tx.select().from(deviceIdentities).where(and(eq(deviceIdentities.deviceId, deviceId), eq(deviceIdentities.userId, userId)));
+  const rows = await tx.select().from(deviceIdentities).where(and(eq(deviceIdentities.deviceId, deviceId), eq(deviceIdentities.userId, userId))).for("update");
   return rows[0] ?? null;
 }
 
 async function getAgentDeviceTx(tx: any, agent: any): Promise<any> {
-  const rows = await tx.select().from(deviceIdentities).where(eq(deviceIdentities.id, agent.deviceDbId));
+  const rows = await tx.select().from(deviceIdentities).where(eq(deviceIdentities.id, agent.deviceDbId)).for("update");
   return rows[0] ?? null;
 }
 
@@ -217,7 +217,7 @@ export async function pairDeviceControlAgent(input: {
     const rows = await tx.select().from(deviceControlPairingCodes).where(eq(deviceControlPairingCodes.codeHash, codeHash));
     const pairing = rows[0];
     if (!pairing || pairing.usedAt || pairing.expiresAt.getTime() <= Date.now()) fail(401, "Pairing code is invalid, expired or already used");
-    const deviceRows = await tx.select().from(deviceIdentities).where(eq(deviceIdentities.id, pairing.deviceDbId));
+    const deviceRows = await tx.select().from(deviceIdentities).where(eq(deviceIdentities.id, pairing.deviceDbId)).for("update");
     const device = deviceRows[0];
     if (!device || device.deviceId !== input.deviceId) fail(401, "Pairing code does not match this device");
     requireControlDevice(device);

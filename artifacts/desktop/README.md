@@ -62,9 +62,10 @@ service. Production local control requires signed installers, OS keychain
 credential storage, user-visible consent, additional action policy review, and
 platform acceptance evidence.
 
-Pairing is initiated by a signed-in user through the backend. The Devices page
-can download the same reference agent source as `starks-control-agent.mjs`, so
-end users do not need a repository checkout. The reference agent requires
+Pairing is initiated by a signed-in user through the backend. The Install and
+Devices pages can download the same reference agent source as
+`starks-control-agent.mjs`, so end users do not need a repository checkout. The
+reference agent requires
 Node.js 18 or newer. The pairing code is single-use and expires after 10
 minutes. The agent credential is shown once
 and stored locally by the reference agent with user-only file permissions where

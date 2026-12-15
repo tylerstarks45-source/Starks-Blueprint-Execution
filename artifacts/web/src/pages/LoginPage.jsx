@@ -18,7 +18,8 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const from = location.state?.from || null;
+  const requestedFrom = location.state?.from;
+  const from = typeof requestedFrom === 'string' && requestedFrom.startsWith('/') && !requestedFrom.startsWith('//') ? requestedFrom : null;
 
   useEffect(() => {
     if (authLoading) return;
@@ -26,10 +27,7 @@ const LoginPage = () => {
     // (i.e. from is set). If they navigated to /login directly they may want
     // to switch accounts, so show the form rather than kicking them away.
     if (from && isAuthenticated && currentUser) {
-      const role = currentUser.role || 'USER';
-      const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'admin', 'FOUNDER_ADMIN'];
-      if (ADMIN_ROLES.includes(role)) navigate('/admin-dashboard', { replace: true });
-      else navigate(from, { replace: true });
+      navigate(from, { replace: true });
     }
   }, [isAuthenticated, authLoading, currentUser, navigate, from]);
 
@@ -63,9 +61,7 @@ const LoginPage = () => {
         // the freshly-written localStorage values (set synchronously by
         // authStore.save) rather than racing against React's async state batching,
         // which caused ProtectedAdminRoute to see a stale role and redirect away.
-        const dest = from
-          ? (ADMIN_ROLES.includes(role) ? '/admin-dashboard' : from)
-          : (ADMIN_ROLES.includes(role) ? '/admin-dashboard' : '/user-dashboard');
+        const dest = from || (ADMIN_ROLES.includes(role) ? '/admin-dashboard' : '/user-dashboard');
         window.location.replace(dest);
       } else {
         toast.error(result?.error || "Invalid credentials. Access denied.");

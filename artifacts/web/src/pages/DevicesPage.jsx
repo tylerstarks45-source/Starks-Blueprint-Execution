@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MonitorSmartphone } from 'lucide-react';
-import controlAgentSource from '../../../desktop/control-agent/agent.mjs?raw';
 import { Card, btn } from '@/components/empire/ui.jsx';
+import { controlAgentFileName, downloadControlAgent } from '@/lib/controlAgentDownload.js';
 import {
   ActionForm,
   DataStatus,
@@ -18,17 +18,6 @@ import {
 const key = (prefix) => `${prefix}-${crypto.randomUUID()}`;
 const scopeOptions = ['conversation.read', 'conversation.write', 'ash.live', 'voice.input', 'voice.output', 'desktop.control', 'mobile.control', 'unreal.animation'];
 
-function downloadControlAgent() {
-  const blob = new Blob([controlAgentSource], { type: 'text/javascript' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'starks-control-agent.mjs';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export default function DevicesPage() {
   const devicesState = useApi('/api/devices', []);
@@ -95,8 +84,8 @@ export default function DevicesPage() {
               <p>Copy this one-time code now. It expires at {fmtDate(result.pairingCode.expiresAt)} and is not shown again.</p>
               <code className="block break-all rounded bg-black/30 p-2 text-amber-50">{result.pairingCode.code}</code>
               <p>Download the reference agent first, then open a terminal in the folder where your browser saved it (usually Downloads). Node.js 18 or newer is required.</p>
-              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./starks-control-agent.mjs pair --api-base {apiOrigin} --device-id {result.pairingCode.deviceId} --code {result.pairingCode.code} --name "My desktop"</code>
-              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./starks-control-agent.mjs run</code>
+              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./{controlAgentFileName} pair --api-base {apiOrigin} --device-id {result.pairingCode.deviceId} --code {result.pairingCode.code} --name "My desktop"</code>
+              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node ./{controlAgentFileName} run</code>
             </div>
           ) : <JsonBlock value={result} />}
         />

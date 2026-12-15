@@ -85,5 +85,8 @@ connections must use HTTPS; plaintext HTTP is accepted only for localhost
 development and smoke tests.
 
 Use Ctrl+C to stop the agent. The web/API emergency-stop control prevents new
-jobs from being issued and cancels queued work; already-running work receives a
-cancellation signal through the control protocol.
+jobs from being issued and cancels queued work. The reference agent checks the
+cancellation signal before execution and before reporting completion; because
+the currently allowed OS actions are short-lived and may not be reversible, a
+late cancellation is recorded with an explicit warning that the local side
+effect may already have occurred.

@@ -258,6 +258,14 @@ describe("Phase 21 scoped desktop control foundation", () => {
     const expiredPoll = await request(app).post("/api/devices/control/agent/poll").set(auth).send({});
     expect(expiredPoll.status).toBe(200);
     expect(expiredPoll.body.job.jobId).toBe(expiring.body.job.jobId);
+    const runningCancel = await request(app).post(`/api/devices/control/jobs/${expiring.body.job.jobId}/cancel`).set(await as(ownerId)).send({
+      reason: "cancel running lease job",
+      idempotencyKey: "cancel-running-lease-job",
+    });
+    expect(runningCancel.status).toBe(200);
+    const heartbeat = await request(app).post("/api/devices/control/agent/heartbeat").set(auth).send({});
+    expect(heartbeat.status).toBe(200);
+    expect(heartbeat.body.cancellations).toContain(expiring.body.job.jobId);
     await db.update(deviceControlJobs).set({ leaseExpiresAt: new Date(0) }).where(eq(deviceControlJobs.jobId, expiring.body.job.jobId));
     const lateCompletion = await request(app).post(`/api/devices/control/agent/jobs/${expiring.body.job.jobId}/result`).set(auth).send({
       status: "succeeded",

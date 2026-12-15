@@ -622,7 +622,13 @@ export async function heartbeatDeviceControlAgent(agent: any) {
     const now = new Date();
     await tx.update(deviceControlAgents).set({ lastSeenAt: now, updatedAt: now }).where(eq(deviceControlAgents.id, agent.id));
     const state = await getStateTx(tx, agent.userId);
-    return { ok: true, halted: Boolean(state?.halted), at: now };
+    const cancellationRows = await tx.select({ jobId: deviceControlJobs.jobId }).from(deviceControlJobs).where(and(
+      eq(deviceControlJobs.userId, agent.userId),
+      eq(deviceControlJobs.deviceDbId, agent.deviceDbId),
+      eq(deviceControlJobs.cancelRequested, true),
+      inArray(deviceControlJobs.status, RUNNING_JOB_STATUSES),
+    ));
+    return { ok: true, halted: Boolean(state?.halted), at: now, cancellations: cancellationRows.map((job: any) => job.jobId) };
   }));
 }
 

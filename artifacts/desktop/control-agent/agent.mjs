@@ -249,6 +249,24 @@ async function reportCompletion(config, job, status, result, error) {
   return { ok: false, error: lastError };
 }
 
+async function cancellationState(config) {
+  return api(config.apiBase, "/devices/control/agent/heartbeat", { token: config.token, body: {} });
+}
+
+function isJobCancellationRequested(state, jobId) {
+  return Boolean(state?.halted) || (Array.isArray(state?.cancellations) && state.cancellations.includes(jobId));
+}
+
+async function reportCancelled(config, job, reason) {
+  const report = await reportCompletion(config, job, "cancelled", null, reason);
+  if (!report.ok) {
+    console.error(`Cancellation report for job ${job.jobId} was uncertain: ${report.error?.message || report.error}`);
+    return { job: job.jobId, status: "report_uncertain" };
+  }
+  console.log(`Cancelled ${job.actionType} job ${job.jobId}: ${reason}`);
+  return { job: job.jobId, status: "cancelled" };
+}
+
 async function cycle(config, once = false) {
   const response = await api(config.apiBase, "/devices/control/agent/poll", { token: config.token });
   if (response.halted) {
@@ -257,6 +275,13 @@ async function cycle(config, once = false) {
   }
   const job = response.job;
   if (!job) return { job: null };
+  if (isJobCancellationRequested(response, job.jobId)) {
+    return reportCancelled(config, job, "Cancellation was already requested before execution");
+  }
+  const beforeExecution = await cancellationState(config).catch(() => null);
+  if (isJobCancellationRequested(beforeExecution, job.jobId)) {
+    return reportCancelled(config, job, beforeExecution?.halted ? "Emergency stop before execution" : "Cancellation requested before execution");
+  }
 
   let result;
   try {
@@ -269,6 +294,13 @@ async function cycle(config, once = false) {
     }
     console.error(`Failed ${job.actionType} job ${job.jobId}: ${executionError?.message || executionError}`);
     return { job: job.jobId, status: "failed" };
+  }
+
+  const afterExecution = await cancellationState(config).catch(() => null);
+  if (isJobCancellationRequested(afterExecution, job.jobId)) {
+    return reportCancelled(config, job, afterExecution?.halted
+      ? "Emergency stop arrived while the action was being attempted; the local side effect may already have occurred"
+      : "Cancellation arrived while the action was being attempted; the local side effect may already have occurred");
   }
 
   const report = await reportCompletion(config, job, "succeeded", result);

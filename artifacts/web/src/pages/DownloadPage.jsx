@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { MonitorDown } from 'lucide-react';
 import { usePwaInstall } from '@/contexts/PwaInstallContext.jsx';
 import { btn, btnPrimary } from '@/components/empire/ui.jsx';
+import { downloadControlAgent } from '@/lib/controlAgentDownload.js';
 
 const nativeDownloads = [
   ['Windows', import.meta.env.VITE_DESKTOP_WINDOWS_DOWNLOAD_URL],
@@ -34,6 +35,15 @@ export default function DownloadPage() {
           ) : (
             <p className="text-sm text-white/65">In Chrome or Edge, use the browser menu to install this site as an app. In Safari on Mac, choose File → Add to Dock.</p>
           )}
+        </section>
+        <section className="space-y-3 rounded-xl border border-white/15 bg-white/5 p-5">
+          <h2 className="text-xl font-medium">Scoped desktop control agent</h2>
+          <p className="text-sm text-white/75">Development foundation for explicitly paired devices. It supports only system information, opening a credential-free URL, and showing a notification; it does not provide hidden or unrestricted access to shell, files, credentials, screen, mouse, or keyboard.</p>
+          <p className="text-sm text-white/65">Node.js 18 or newer is required. After downloading, sign in and open Devices to create a single-use pairing code.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btn} onClick={downloadControlAgent}>Download reference agent</button>
+            <Link to="/devices" className={btn}>Open Devices</Link>
+          </div>
         </section>
         <section className="space-y-2 rounded-xl border border-white/15 bg-white/5 p-5">
           <h2 className="text-xl font-medium">Native desktop app</h2>

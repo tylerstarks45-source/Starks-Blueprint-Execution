@@ -333,8 +333,9 @@ export default function HelixLaboratoryScene({ onOpenAsh, ...sceneProps }) {
         <LabScene {...sceneProps} onOpenAsh={onOpenAsh} onNavigate={navigate} />
       </SceneErrorBoundary>
       {contextLost && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#080c10]/90 px-5 text-center text-sm text-white/75" role="status">
-          The 3D view paused after a graphics reset. It will resume if the browser restores the graphics context.
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#080c10]/90 px-5 text-center text-sm text-white/75" role="status">
+          <p>The 3D view paused after a graphics reset. It will resume if the browser restores the graphics context.</p>
+          {onOpenAsh && <button type="button" className="helix-button lg:hidden" onClick={onOpenAsh}>Open ASH</button>}
         </div>
       )}
     </div>

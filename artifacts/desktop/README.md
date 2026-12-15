@@ -58,9 +58,9 @@ unrestricted computer control. The only implemented actions are:
 
 It does not implement shell commands, file access, credential access, screen
 capture, mouse control, keyboard control, or persistence as an operating-system
-service. Production local control requires signed installers, OS keychain
-credential storage, user-visible consent, additional action policy review, and
-platform acceptance evidence.
+service. Production local control still requires signed installers,
+user-visible consent, OS service/update hardening, additional action policy
+review, and platform acceptance evidence.
 
 Pairing is initiated by a signed-in user through the backend. The Install and
 Devices pages can download the same reference agent source as
@@ -68,7 +68,9 @@ Devices pages can download the same reference agent source as
 reference agent requires
 Node.js 18 or newer. The pairing code is single-use and expires after 10
 minutes. The agent credential is shown once
-and stored locally by the reference agent with user-only file permissions where
+and stored locally by the reference agent. New pairings use Windows DPAPI,
+macOS Keychain, or Linux Secret Service when available; if none is available,
+the agent explicitly warns and falls back to user-only file permissions where
 the OS supports them:
 
 ```bash
@@ -86,6 +88,14 @@ node artifacts/desktop/control-agent/agent.mjs run
 secret manager or shell environment is safer than shell history. Remote API
 connections must use HTTPS; plaintext HTTP is accepted only for localhost
 development and smoke tests.
+
+Existing plaintext reference-agent stores are migrated automatically the next
+time the agent runs when an OS credential store is available. The storage
+backend can be checked without printing the credential:
+
+```bash
+node artifacts/desktop/control-agent/agent.mjs secure-storage-self-test
+```
 
 Use Ctrl+C to stop the agent. The web/API emergency-stop control prevents new
 jobs from being issued and cancels queued work. The reference agent checks the

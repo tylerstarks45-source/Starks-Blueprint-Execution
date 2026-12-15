@@ -300,5 +300,52 @@
       "No live provider verification, live payment operation, financial custody, production deployment or public launch was performed."
     ],
     "final_status": "ACCEPTED - Phase 20 web ASH continuity/live interaction completion only; native clients, provider verification, production hardening and public launch remain independent later gates"
+  },
+  {
+    "phase": 21,
+    "task_id": "CLIENT_COMPLETION",
+    "original_requirement": "Launch completion plan Phase 21: real signed desktop/mobile clients, scoped local-control executor, mobile validation and owner-verified Unreal integration, with Unreal later narrowed by the owner to dashboard-only scope",
+    "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/components/dashboard/user",
+    "deliverables": "Implemented increment: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention and sign-out disconnect. Not yet delivered: production signed native installers, physical/mobile validation, production scoped desktop-control executor or owner-verified dashboard-only Unreal asset integration.",
+    "acceptance_criteria": "Complete acceptance requires real signed clients, validated mobile behavior on supported targets, explicit consent-gated scoped desktop control with audit/emergency-stop/revocation evidence, owner-verified dashboard-only Unreal asset integration or an explicit owner decision to keep the current preview, Replit synchronization, CI/review evidence and no false claims of physical control or external verification",
+    "implementation_status": "PARTIAL",
+    "dependencies": [
+      "Phase 20 accepted",
+      "Device lifecycle backend from Phase 13",
+      "Owner access to Replit",
+      "Owner signing/release artifacts for native installers",
+      "Physical/mobile validation target or approved emulator path",
+      "Owner dashboard-only Unreal asset decision"
+    ],
+    "tests": [
+      "corepack pnpm run typecheck",
+      "corepack pnpm run typecheck in artifacts/mobile after separate Expo dependency install",
+      "GitHub CI on pull request 72",
+      "GitHub CI on main merge commit 71acded30855bcf9a25a26232334d2ac8d34d718",
+      "Devin Review on pull request 72"
+    ],
+    "results": [
+      "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
+      "PASS - root typecheck passed after clean dependency reinstall",
+      "PASS - mobile typecheck passed after separate Expo dependency installation",
+      "PASS - PR CI and post-merge main CI passed",
+      "PASS - initial Devin Review findings for long replies, duplicate exact-retry model calls and pre-setup sends were fixed; final review had no open findings",
+      "BLOCKED - Replit synchronization/publish is waiting for Replit authentication restoration in the session browser",
+      "BLOCKED - signed installers, physical/mobile validation, production scoped desktop control and owner-verified dashboard-only Unreal asset integration remain incomplete"
+    ],
+    "evidence": [
+      "launch-program/phase21-validation.json",
+      "launch-program/launch-phase-ledger.json",
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/72"
+    ],
+    "known_defects": [],
+    "external_blockers": [
+      "Replit authentication must be restored in the Devin session browser before synchronization/publish can be verified.",
+      "Owner-provided signing credentials, release hosting and installer acceptance evidence are required for production signed desktop installers.",
+      "A physical/mobile validation target or owner-approved emulator/cloud path is required for mobile acceptance.",
+      "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
+      "Provider verification, production hardening and final owner launch approval remain independent later gates."
+    ],
+    "final_status": "BLOCKED - validated mobile continuity increment merged, but Phase 21 is not accepted until native release validation, scoped desktop control, Replit synchronization and dashboard-only Unreal owner verification are complete"
   }
 ]

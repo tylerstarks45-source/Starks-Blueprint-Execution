@@ -788,7 +788,8 @@ describe("POST /api/ai-orchestrator/chat", () => {
       });
     expect(session.status, JSON.stringify(session.body)).toBe(201);
 
-    mockComplete.mockResolvedValue(fakeCompletion("This answer is durably synced."));
+    const longAssistantReply = `This answer is durably synced. ${"x".repeat(9000)}`;
+    mockComplete.mockResolvedValue(fakeCompletion(longAssistantReply));
     const continuityIdempotencyKey = `ash-pipeline-chat-${stamp}`;
     const payload = {
       message: "Remember this mobile continuity regression.",
@@ -799,9 +800,12 @@ describe("POST /api/ai-orchestrator/chat", () => {
     const first = await request(app).post("/api/ai-orchestrator/chat").set(auth()).send(payload);
     expect(first.status, JSON.stringify(first.body)).toBe(200);
     expect(first.body.continuityPersisted).toBe(true);
+    const completionCallsAfterFirst = mockComplete.mock.calls.length;
 
     const retry = await request(app).post("/api/ai-orchestrator/chat").set(auth()).send(payload);
     expect(retry.status, JSON.stringify(retry.body)).toBe(200);
+    expect(retry.body.duplicate).toBe(true);
+    expect(mockComplete.mock.calls.length).toBe(completionCallsAfterFirst);
 
     const detail = await request(app)
       .get(`/api/devices/conversations/${conversation.body.conversation.conversationId}?deviceId=${encodeURIComponent(device.body.device.deviceId)}`)
@@ -809,7 +813,7 @@ describe("POST /api/ai-orchestrator/chat", () => {
     expect(detail.status, JSON.stringify(detail.body)).toBe(200);
     const messages = detail.body.conversation.stateJson.messages as Array<{ role: string; content: string }>;
     expect(messages.filter((row) => row.role === "user" && row.content === payload.message)).toHaveLength(1);
-    expect(messages.filter((row) => row.role === "assistant" && row.content === "This answer is durably synced.")).toHaveLength(1);
+    expect(messages.filter((row) => row.role === "assistant" && row.content === longAssistantReply)).toHaveLength(1);
   });
 });
 

@@ -214,6 +214,18 @@ export async function validateDeviceSessionWriteAccess(userId: number, sessionId
   });
 }
 
+export async function getDeviceSessionEventByIdempotencyKey(userId: number, sessionId: string, idempotencyKey: string) {
+  return capture(async () => {
+    const session = await getSession(userId, sessionId);
+    if (!session) fail(404, "Device session not found");
+    const rows = await db.select().from(deviceEvents).where(and(
+      eq(deviceEvents.conversationDbId, session.conversationDbId),
+      eq(deviceEvents.idempotencyKey, idempotencyKey),
+    ));
+    return { session, event: rows[0] ?? null };
+  });
+}
+
 function eventFingerprint(eventType: string, actorRole: string, payload: unknown, turnId: string | null | undefined): string {
   return fingerprint({ eventType, actorRole, payload: objectValue(payload), turnId: turnId ?? null });
 }

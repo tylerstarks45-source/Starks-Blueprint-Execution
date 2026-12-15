@@ -48,7 +48,7 @@ import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
 import { z } from "zod";
 import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
-import { appendDeviceSessionEvent, validateDeviceSessionWriteAccess } from "../lib/device-lifecycle";
+import { appendDeviceSessionEvent, getDeviceSessionEventByIdempotencyKey, validateDeviceSessionWriteAccess } from "../lib/device-lifecycle";
 
 const router: IRouter = Router();
 
@@ -755,6 +755,40 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
       return;
     }
 
+    if (parsed.data.deviceSessionId && parsed.data.continuityIdempotencyKey) {
+      const baseKey = parsed.data.continuityIdempotencyKey;
+      const [existingUser, existingAssistant] = await Promise.all([
+        getDeviceSessionEventByIdempotencyKey(userId, parsed.data.deviceSessionId, `${baseKey}:user`),
+        getDeviceSessionEventByIdempotencyKey(userId, parsed.data.deviceSessionId, `${baseKey}:assistant`),
+      ]);
+      if ((existingUser && "error" in existingUser) || (existingAssistant && "error" in existingAssistant)) {
+        const failure = (existingUser && "error" in existingUser) ? existingUser : existingAssistant;
+        res.status((failure as { status: number }).status).json({ error: (failure as { error: string }).error });
+        return;
+      }
+      const existingUserPayload = existingUser.event?.payload as Record<string, unknown> | undefined;
+      if (existingUser.event && existingUserPayload?.text !== parsed.data.message) {
+        res.status(409).json({ error: "continuityIdempotencyKey was already used with a different message" });
+        return;
+      }
+      const existingAssistantPayload = existingAssistant.event?.payload as Record<string, unknown> | undefined;
+      if (existingUser.event && existingAssistant.event && typeof existingAssistantPayload?.text === "string") {
+        const action = typeof existingAssistantPayload.action === "string" ? existingAssistantPayload.action : null;
+        res.json({
+          content: existingAssistantPayload.text,
+          structuredData: existingAssistantPayload.structuredData ?? null,
+          action,
+          action_type: action,
+          plan: existingAssistantPayload.plan ?? null,
+          tokens: existingAssistantPayload.tokens ?? null,
+          activatedSkills: Array.isArray(existingAssistantPayload.activatedSkills) ? existingAssistantPayload.activatedSkills : [],
+          continuityPersisted: true,
+          duplicate: true,
+        });
+        return;
+      }
+    }
+
     const [{ blueprintKB, toolKB }, storedCreds, activatedSkills, callerRows] = await Promise.all([
       buildPlatformKnowledge(),
       db.select({ credentialKey: userCredentialsTable.credentialKey, status: userCredentialsTable.status })
@@ -947,7 +981,15 @@ PACING:
       });
       const assistantEvent = "error" in userEvent ? userEvent : await appendDeviceSessionEvent(userId, parsed.data.deviceSessionId, {
         eventType: "assistant.text",
-        payload: { text: displayContent, source: "mobile-chat" },
+        payload: {
+          text: displayContent,
+          source: "mobile-chat",
+          structuredData,
+          action: topAction,
+          plan: topPlan,
+          tokens: result.totalTokens,
+          activatedSkills,
+        },
         idempotencyKey: `${baseKey}:assistant`,
       });
       continuityPersisted = !("error" in userEvent) && !("error" in assistantEvent);

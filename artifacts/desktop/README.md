@@ -80,7 +80,9 @@ node artifacts/desktop/control-agent/agent.mjs run
 
 `STARKS_CONTROL_API_BASE`, `STARKS_CONTROL_DEVICE_ID` and
 `STARKS_CONTROL_PAIRING_CODE` may be used instead of command-line flags when a
-secret manager or shell environment is safer than shell history.
+secret manager or shell environment is safer than shell history. Remote API
+connections must use HTTPS; plaintext HTTP is accepted only for localhost
+development and smoke tests.
 
 Use Ctrl+C to stop the agent. The web/API emergency-stop control prevents new
 jobs from being issued and cancels queued work; already-running work receives a

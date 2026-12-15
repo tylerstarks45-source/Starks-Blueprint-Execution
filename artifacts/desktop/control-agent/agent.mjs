@@ -50,6 +50,9 @@ function required(value, name) {
 function normalizeApiBase(value) {
   const url = new URL(required(value, "--api-base"));
   if (!["https:", "http:"].includes(url.protocol)) throw new Error("api base must be http or https");
+  const hostname = url.hostname.toLowerCase();
+  const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname);
+  if (url.protocol === "http:" && !localHost) throw new Error("remote api base must use https; plaintext http is allowed only for localhost development");
   return url.origin;
 }
 

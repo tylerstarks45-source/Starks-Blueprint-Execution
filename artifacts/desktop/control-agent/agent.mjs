@@ -68,7 +68,7 @@ function loopbackHostname(hostname) {
 
 function normalizeOpenUrl(value) {
   const raw = typeof value === "string" ? value.trim() : "";
-  if (!raw || raw.length > 2048) throw new Error("open_url requires a URL up to 2048 characters");
+  if (!raw) throw new Error("open_url requires a URL up to 2048 characters");
   let url;
   try {
     url = new URL(raw);
@@ -81,7 +81,9 @@ function normalizeOpenUrl(value) {
   if (url.protocol === "http:" && !loopbackHostname(url.hostname)) {
     throw new Error("open_url permits plaintext http only for loopback URLs; use https for remote URLs");
   }
-  return url.toString();
+  const normalized = url.toString();
+  if (normalized.length > 2048) throw new Error("open_url requires a URL up to 2048 characters after normalization");
+  return normalized;
 }
 
 function normalizeSystemInfoSections(value) {

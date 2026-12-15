@@ -381,6 +381,14 @@ describe("Phase 21 scoped desktop control foundation", () => {
     });
     expect(remotePlainHttp.status).toBe(400);
 
+    const encodedLongUrl = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.body.device.deviceId,
+      actionType: "open_url",
+      payload: { url: `https://example.com/${"☃".repeat(300)}` },
+      idempotencyKey: "encoded-long-url",
+    });
+    expect(encodedLongUrl.status).toBe(400);
+
     const revokeJob = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
       deviceId: device.body.device.deviceId,
       actionType: "system_info",

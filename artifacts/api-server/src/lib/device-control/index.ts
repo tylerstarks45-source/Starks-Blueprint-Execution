@@ -113,7 +113,7 @@ function normalizeActionPayload(actionType: string, value: unknown): Record<stri
   }
   if (actionType === "open_url") {
     const raw = typeof payload.url === "string" ? payload.url.trim() : "";
-    if (!raw || raw.length > 2048) fail(400, "open_url requires a URL up to 2048 characters");
+    if (!raw) fail(400, "open_url requires a URL up to 2048 characters");
     let url: URL;
     try {
       url = new URL(raw);
@@ -126,7 +126,9 @@ function normalizeActionPayload(actionType: string, value: unknown): Record<stri
     if (url.protocol === "http:" && !loopbackHostname(url.hostname)) {
       fail(400, "open_url permits plaintext http only for loopback URLs; use https for remote URLs");
     }
-    return { url: url.toString() };
+    const normalized = url.toString();
+    if (normalized.length > 2048) fail(400, "open_url requires a URL up to 2048 characters after normalization");
+    return { url: normalized };
   }
   if (actionType === "show_notification") {
     const title = typeof payload.title === "string" ? payload.title.trim() : "";

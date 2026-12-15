@@ -71,8 +71,16 @@ function readStore(file) {
 
 function writeStore(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
-  try { fs.chmodSync(file, 0o600); } catch { /* best effort on non-POSIX filesystems */ }
+  const directory = path.dirname(file);
+  const temporary = path.join(directory, `.${path.basename(file)}.${process.pid}.${randomBytes(6).toString("hex")}.tmp`);
+  try {
+    fs.writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+    try { fs.chmodSync(temporary, 0o600); } catch { /* best effort on non-POSIX filesystems */ }
+    fs.renameSync(temporary, file);
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }); } catch { /* best effort cleanup */ }
+    throw error;
+  }
 }
 
 async function api(apiBase, pathName, { token, body } = {}) {

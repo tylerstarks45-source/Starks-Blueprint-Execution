@@ -137,10 +137,12 @@ function normalizeSequence(value: unknown): number {
 
 function normalizeEventPayload(eventType: string, payload: unknown): Record<string, unknown> {
   const row = objectValue(payload);
-  if (JSON.stringify(row).length > 128_000) fail(400, "Device event payload is too large");
+  const payloadLimit = eventType === "assistant.text" ? 1_000_000 : 16_000;
+  if (JSON.stringify(row).length > payloadLimit) fail(400, "Device event payload is too large");
   if (eventType === "user.text" || eventType === "assistant.text") {
     const text = typeof row.text === "string" ? row.text.trim() : "";
-    if (!text || text.length > 64_000) fail(400, `${eventType} requires text between 1 and 64000 characters`);
+    const textLimit = eventType === "assistant.text" ? 500_000 : 8_000;
+    if (!text || text.length > textLimit) fail(400, `${eventType} requires text between 1 and ${textLimit} characters`);
     return { ...row, text };
   }
   if (eventType === "user.audio") {

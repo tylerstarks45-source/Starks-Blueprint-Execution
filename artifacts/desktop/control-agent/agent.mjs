@@ -62,7 +62,12 @@ function normalizeApiBase(value) {
 }
 
 function storePath(cli) {
-  return path.resolve(String(cli.store || DEFAULT_STORE));
+  const configured = path.resolve(String(cli.store || DEFAULT_STORE));
+  try {
+    return fs.realpathSync(configured);
+  } catch {
+    return configured;
+  }
 }
 
 function readStore(file) {

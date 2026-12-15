@@ -86,7 +86,9 @@ development and smoke tests.
 
 Use Ctrl+C to stop the agent. The web/API emergency-stop control prevents new
 jobs from being issued and cancels queued work. The reference agent checks the
-cancellation signal before execution and before reporting completion; because
-the currently allowed OS actions are short-lived and may not be reversible, a
-late cancellation is recorded with an explicit warning that the local side
-effect may already have occurred.
+cancellation signal before execution and before reporting completion; it skips
+execution when authorization or control state cannot be confirmed. Because the
+currently allowed OS actions are short-lived and may not be reversible, a late
+cancellation is recorded with an explicit warning that the local side effect
+may already have occurred. Linux URL-open results record launcher acceptance,
+not independent proof that a browser window became visible.

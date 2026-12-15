@@ -288,6 +288,8 @@ import economyLifecycleRouter from "./economy-lifecycle";
 router.use(economyLifecycleRouter);
 import deviceLifecycleRouter from "./device-lifecycle";
 router.use(deviceLifecycleRouter);
+import deviceControlRouter from "./device-control";
+router.use(deviceControlRouter);
 import urcmpRouter from "./unified-revenue-commerce";
 router.use("/commerce", urcmpRouter);
 import ueciosRouter from "./unified-external-capability";

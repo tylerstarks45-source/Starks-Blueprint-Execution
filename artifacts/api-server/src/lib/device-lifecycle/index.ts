@@ -8,6 +8,7 @@ import {
   deviceSessions,
 } from "@workspace/db";
 import { AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, ASH_LIVE_PROTOCOL, DEFAULT_VOICE } from "../ash-live/protocol";
+import { revokeControlArtifactsForDeviceTx } from "../device-control";
 
 class ServiceException extends Error {
   status: number;
@@ -737,6 +738,7 @@ export async function revokeDevice(userId: number, deviceId: string, input: { re
       metadata: { ...objectValue(device.metadata), actions },
       updatedAt: new Date(),
     }).where(eq(deviceIdentities.id, device.id)).returning();
+    await revokeControlArtifactsForDeviceTx(tx, userId, device.id, input.reason);
     await tx.update(deviceSessions).set({ status: "revoked", disconnectedAt: new Date(), updatedAt: new Date() })
       .where(and(eq(deviceSessions.deviceDbId, device.id), eq(deviceSessions.status, "active")));
     return { duplicate: false, device: updated[0] ?? device };

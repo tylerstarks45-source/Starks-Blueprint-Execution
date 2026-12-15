@@ -149,3 +149,4 @@ export * from "./learning_lifecycle";
 export * from "./economy_lifecycle";
 
 export * from "./device_lifecycle";
+export * from "./device_control";

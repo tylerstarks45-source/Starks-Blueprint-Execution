@@ -380,8 +380,7 @@ export default function BuildScreen() {
   const [sending, setSending] = useState(false);
   const [voiceResponseEnabled, setVoiceResponseEnabled] = useState(false);
   const [continuity, setContinuity] = useState<MobileAshContinuity | null>(null);
-  const [continuityReady, setContinuityReady] = useState(false);
-  const continuityPending = Boolean(user?.id && !continuityReady);
+  const continuityPending = Boolean(user?.id && !continuity?.session?.sessionId);
   const flatRef = useRef<FlatList>(null);
 
   useEffect(() => {
@@ -396,7 +395,6 @@ export default function BuildScreen() {
     let cancelled = false;
     let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
-    setContinuityReady(false);
     const connect = async () => {
       try {
         const nextContinuity = await ensureMobileAshContinuity(user.id, "/build");
@@ -423,8 +421,6 @@ export default function BuildScreen() {
           retryAttempt += 1;
           retryTimer = setTimeout(() => { void connect(); }, retryDelay);
         }
-      } finally {
-        if (!cancelled) setContinuityReady(true);
       }
     };
     void connect();
@@ -614,7 +610,7 @@ export default function BuildScreen() {
           </View>
           <View>
             <Text style={[styles.headerTitle, { color: colors.foreground }]}>ASH</Text>
-            <Text style={[styles.headerSub, { color: colors.success }]}>{continuity ? "● Online · synced" : continuityReady ? "● Online · local only" : "● Syncing"}</Text>
+            <Text style={[styles.headerSub, { color: colors.success }]}>{continuity ? "● Online · synced" : "● Syncing"}</Text>
           </View>
         </View>
 

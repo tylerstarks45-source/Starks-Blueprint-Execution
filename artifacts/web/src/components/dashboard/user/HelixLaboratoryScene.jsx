@@ -260,30 +260,83 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
   );
 }
 
-export default function HelixLaboratoryScene(props) {
+class SceneErrorBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function SceneFallback({ onOpenAsh }) {
+  return (
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#080c10] px-5 text-center text-sm text-white/70" role="status" data-testid="state-webgl-fallback">
+      <p>The 3D laboratory is unavailable in this browser. Your dashboard data is still available below.</p>
+      {onOpenAsh && <button type="button" className="helix-button" onClick={onOpenAsh}>Open ASH</button>}
+    </div>
+  );
+}
+
+export default function HelixLaboratoryScene({ onOpenAsh, ...sceneProps }) {
   const host = useRef(null);
-  const failed = useRef(false);
   const navigate = useNavigate();
-  const { setFailed } = props;
+  const [rendererAvailable, setRendererAvailable] = React.useState(null);
+  const [contextLost, setContextLost] = React.useState(false);
+
   useEffect(() => {
+    let context = null;
     try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl2');
-      if (!gl) setFailed(true);
-    } catch { setFailed(true); }
-  }, [setFailed]);
+      context = document.createElement('canvas').getContext('webgl2');
+    } catch {
+      // The fallback below keeps the rest of the dashboard available.
+    }
+    setRendererAvailable(Boolean(context));
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+  }, []);
+
   useEffect(() => {
+    if (!rendererAvailable) return undefined;
     const canvas = host.current?.querySelector('canvas');
     if (!canvas) return undefined;
-    const onLost = (event) => { event.preventDefault(); failed.current = true; setFailed(true); };
-    const onRestored = () => { failed.current = false; setFailed(false); };
+    const onLost = (event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => setContextLost(false);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
-    return () => { canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored); };
-  }, [setFailed]);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+    };
+  }, [rendererAvailable]);
+
+  if (rendererAvailable === null) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center text-xs text-white/55" role="status" data-testid="state-scene-loading">
+        Preparing the 3D display…
+      </div>
+    );
+  }
+
+  if (!rendererAvailable) return <SceneFallback onOpenAsh={onOpenAsh} />;
+
   return (
     <div ref={host} className="absolute inset-0">
-      <LabScene {...props} onNavigate={navigate} />
+      <SceneErrorBoundary
+        fallback={<SceneFallback onOpenAsh={onOpenAsh} />}
+      >
+        <LabScene {...sceneProps} onOpenAsh={onOpenAsh} onNavigate={navigate} />
+      </SceneErrorBoundary>
+      {contextLost && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#080c10]/90 px-5 text-center text-sm text-white/75" role="status">
+          The 3D view paused after a graphics reset. It will resume if the browser restores the graphics context.
+        </div>
+      )}
     </div>
   );
 }

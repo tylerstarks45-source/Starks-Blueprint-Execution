@@ -113,13 +113,24 @@ function spawnChecked(command, argv, timeoutMs = 10000, extraEnv = {}) {
   });
 }
 
+function spawnDetached(command, argv) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, argv, { stdio: "ignore", shell: false, detached: true });
+    child.once("error", reject);
+    child.once("spawn", () => {
+      child.unref();
+      resolve();
+    });
+  });
+}
+
 async function openUrl(url) {
   if (process.platform === "win32") {
     await spawnChecked("rundll32", ["url.dll,FileProtocolHandler", url]);
   } else if (process.platform === "darwin") {
     await spawnChecked("open", [url]);
   } else {
-    await spawnChecked("xdg-open", [url]);
+    await spawnDetached("xdg-open", [url]);
   }
   return { opened: true };
 }

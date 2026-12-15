@@ -17,6 +17,15 @@ import {
 
 const key = (prefix) => `${prefix}-${crypto.randomUUID()}`;
 const scopeOptions = ['conversation.read', 'conversation.write', 'ash.live', 'voice.input', 'voice.output', 'desktop.control', 'mobile.control', 'unreal.animation'];
+const desktopSetupStorageKey = 'sbep_desktop_control_setup_instance';
+
+function desktopSetupInstanceId() {
+  const existing = window.localStorage.getItem(desktopSetupStorageKey);
+  if (existing) return existing;
+  const created = crypto.randomUUID();
+  window.localStorage.setItem(desktopSetupStorageKey, created);
+  return created;
+}
 
 
 export default function DevicesPage() {
@@ -47,18 +56,19 @@ export default function DevicesPage() {
     setQuickDesktopBusy(true);
     setQuickDesktopError('');
     try {
+      const setupInstanceId = desktopSetupInstanceId();
       const latestDevices = await apiFetch('/api/devices');
-      const existing = asArray(latestDevices, 'devices').find((device) => device.surface === 'desktop' && device.status === 'active' && asArray(device, 'scopes').includes('desktop.control'));
+      const existing = asArray(latestDevices, 'devices').find((device) => device.surface === 'desktop' && device.status === 'active' && asArray(device, 'scopes').includes('desktop.control') && device.metadata?.setupInstanceId === setupInstanceId);
       if (existing) {
         setSelectedControlDeviceId(existing.deviceId);
       } else {
         const result = await apiFetch('/api/devices/register', {
           method: 'POST',
           body: {
-            name: 'Desktop control device',
+            name: `Desktop control device ${setupInstanceId.slice(0, 8)}`,
             surface: 'desktop',
             scopes: ['conversation.read', 'conversation.write', 'ash.live', 'desktop.control'],
-            metadata: { createdBy: 'devices-quickstart', client: 'reference-control-agent' },
+            metadata: { createdBy: 'devices-quickstart', client: 'reference-control-agent', setupInstanceId },
             idempotencyKey: quickDesktopKeyRef.current,
           },
         });
@@ -106,7 +116,7 @@ export default function DevicesPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
           title="Pair scoped desktop control agent"
-          description="Creates a single-use 10-minute pairing code for an active desktop device with desktop.control scope. Use Prepare desktop device for the guided setup; manual registration is only needed for custom integrations. The reference agent only supports system_info, open_url and show_notification; it does not provide hidden or unrestricted control."
+          description="Creates a single-use 10-minute pairing code for an active desktop device with desktop.control scope. Run this guided setup in a browser on the computer you want ASH to control; manual registration is only needed for custom integrations. The reference agent only supports system_info, open_url and show_notification; it does not provide hidden or unrestricted control."
           initialValues={{ deviceId: selectedControlDeviceId }}
           fields={[
             { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })), hint: 'Use Prepare desktop device to create/select one automatically, or register a custom desktop device with the desktop.control scope first.' },

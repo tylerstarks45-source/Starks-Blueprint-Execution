@@ -133,7 +133,7 @@ function spawnCapture(command, argv, { timeoutMs = 10000, extraEnv = {}, input }
       clearTimeout(timer);
       reject(error);
     });
-    child.on("exit", (code) => {
+    child.on("close", (code) => {
       clearTimeout(timer);
       if (code === 0) resolve(stdout.trimEnd());
       else reject(new Error(stderr.trim() || `${command} exited with ${code}`));

@@ -394,12 +394,15 @@ export default function BuildScreen() {
   useEffect(() => {
     if (!user?.id) return;
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    let retryAttempt = 0;
     setContinuityReady(false);
-    void (async () => {
+    const connect = async () => {
       try {
         const nextContinuity = await ensureMobileAshContinuity(user.id, "/build");
         const detail = await getMobileAshConversation(nextContinuity.device.deviceId, nextContinuity.conversation.conversationId);
         if (cancelled) return;
+        retryAttempt = 0;
         setContinuity(nextContinuity);
         const rows = Array.isArray(detail.conversation?.stateJson?.messages) ? detail.conversation.stateJson.messages : [];
         const serverMessages = rows
@@ -414,12 +417,21 @@ export default function BuildScreen() {
           setHistory(serverMessages.slice(-20).map((row: { role: "user" | "assistant"; content: string }) => ({ role: row.role, content: row.content })));
         }
       } catch {
-        if (!cancelled) setContinuity(null);
+        if (!cancelled) {
+          setContinuity(null);
+          const retryDelay = Math.min(30_000, 5_000 * (2 ** retryAttempt));
+          retryAttempt += 1;
+          retryTimer = setTimeout(() => { void connect(); }, retryDelay);
+        }
       } finally {
         if (!cancelled) setContinuityReady(true);
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    void connect();
+    return () => {
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [user?.id]);
 
   function switchMode(m: ASHMode) {

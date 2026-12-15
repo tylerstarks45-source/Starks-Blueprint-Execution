@@ -229,6 +229,26 @@ async function complete(apiBase, token, job, status, result, error) {
   });
 }
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function reportCompletion(config, job, status, result, error) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      await complete(config.apiBase, config.token, job, status, result, error);
+      return { ok: true };
+    } catch (completionError) {
+      lastError = completionError;
+      const httpStatus = Number(completionError?.status || 0);
+      if (httpStatus >= 400 && httpStatus < 500 && ![408, 429].includes(httpStatus)) break;
+      if (attempt === 0) await sleep(500);
+    }
+  }
+  return { ok: false, error: lastError };
+}
+
 async function cycle(config, once = false) {
   const response = await api(config.apiBase, "/devices/control/agent/poll", { token: config.token });
   if (response.halted) {
@@ -237,16 +257,27 @@ async function cycle(config, once = false) {
   }
   const job = response.job;
   if (!job) return { job: null };
+
+  let result;
   try {
-    const result = await executeJob(job);
-    await complete(config.apiBase, config.token, job, "succeeded", result);
-    console.log(`Completed ${job.actionType} job ${job.jobId}`);
-    return { job: job.jobId, status: "succeeded" };
-  } catch (error) {
-    await complete(config.apiBase, config.token, job, "failed", null, error?.message || error);
-    console.error(`Failed ${job.actionType} job ${job.jobId}: ${error?.message || error}`);
+    result = await executeJob(job);
+  } catch (executionError) {
+    const report = await reportCompletion(config, job, "failed", null, executionError?.message || executionError);
+    if (!report.ok) {
+      console.error(`Failed ${job.actionType} job ${job.jobId}, and the failure report was uncertain: ${report.error?.message || report.error}`);
+      return { job: job.jobId, status: "report_uncertain" };
+    }
+    console.error(`Failed ${job.actionType} job ${job.jobId}: ${executionError?.message || executionError}`);
     return { job: job.jobId, status: "failed" };
   }
+
+  const report = await reportCompletion(config, job, "succeeded", result);
+  if (!report.ok) {
+    console.error(`Executed ${job.actionType} job ${job.jobId}, but the success report was uncertain: ${report.error?.message || report.error}`);
+    return { job: job.jobId, status: "report_uncertain" };
+  }
+  console.log(`Completed ${job.actionType} job ${job.jobId}`);
+  return { job: job.jobId, status: "succeeded" };
 }
 
 async function run(cli) {

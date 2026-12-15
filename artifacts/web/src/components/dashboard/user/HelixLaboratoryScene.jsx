@@ -276,7 +276,7 @@ function SceneFallback({ onOpenAsh }) {
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#080c10] px-5 text-center text-sm text-white/70" role="status" data-testid="state-webgl-fallback">
       <p>The 3D laboratory is unavailable in this browser. Your dashboard data is still available below.</p>
-      {onOpenAsh && <button type="button" className="helix-button" onClick={onOpenAsh}>Open ASH</button>}
+      {onOpenAsh && <button type="button" className="helix-button lg:hidden" onClick={onOpenAsh}>Open ASH</button>}
     </div>
   );
 }

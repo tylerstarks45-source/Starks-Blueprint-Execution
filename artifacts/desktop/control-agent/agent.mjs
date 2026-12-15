@@ -210,26 +210,49 @@ function windowsRevealScript() {
   ].join("; ");
 }
 
+function securityQuote(value) {
+  return `"${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+async function verifyProtectedToken(record, secret) {
+  try {
+    const recovered = await revealToken(record);
+    if (recovered !== secret) throw new Error("protected credential round-trip verification failed");
+  } catch (error) {
+    await deleteProtectedToken(record).catch(() => "");
+    throw error;
+  }
+}
+
 async function protectToken(secret, account) {
   if (process.platform === "win32") {
     try {
       const tokenProtected = await spawnCapture("powershell", ["-NoProfile", "-NonInteractive", "-Command", windowsProtectScript()], {
         input: secret,
       });
-      if (tokenProtected) return { tokenStorage: "windows-dpapi", tokenProtected };
+      if (tokenProtected) {
+        const record = { tokenStorage: "windows-dpapi", tokenProtected };
+        await verifyProtectedToken(record, secret);
+        return record;
+      }
     } catch { /* fall through to explicit file-permission fallback */ }
   } else if (process.platform === "darwin") {
     try {
+      if (/[\r\n\0]/.test(secret)) throw new Error("macOS Keychain batch storage does not support newline or NUL secrets");
       const keychainAccount = account;
-      await spawnCapture("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", keychainAccount]).catch(() => "");
-      await spawnCapture("security", ["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", keychainAccount, "-w"], { input: `${secret}\n` });
-      return { tokenStorage: "macos-keychain", keychainAccount };
+      const command = `add-generic-password -U -s ${securityQuote(KEYCHAIN_SERVICE)} -a ${securityQuote(keychainAccount)} -w ${securityQuote(secret)}\n`;
+      await spawnCapture("security", ["-q", "-i"], { input: command });
+      const record = { tokenStorage: "macos-keychain", keychainAccount };
+      await verifyProtectedToken(record, secret);
+      return record;
     } catch { /* fall through to explicit file-permission fallback */ }
   } else if (process.platform === "linux") {
     try {
       const keychainAccount = account;
       await spawnCapture("secret-tool", ["store", "--label", "Starks Control Agent", "service", KEYCHAIN_SERVICE, "account", keychainAccount], { input: secret });
-      return { tokenStorage: "linux-secret-service", keychainAccount };
+      const record = { tokenStorage: "linux-secret-service", keychainAccount };
+      await verifyProtectedToken(record, secret);
+      return record;
     } catch { /* fall through to explicit file-permission fallback */ }
   }
   return { tokenStorage: "file-permissions-fallback", token: secret };

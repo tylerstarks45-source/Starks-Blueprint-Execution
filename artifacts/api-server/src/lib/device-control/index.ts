@@ -171,7 +171,9 @@ async function getAgentDeviceTx(tx: any, agent: any): Promise<any> {
 }
 
 async function requireActiveUserTx(tx: any, userId: number): Promise<void> {
-  const rows = await tx.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId)).for("update");
+  // NO KEY UPDATE serializes with account suspension without blocking the
+  // key-share check PostgreSQL performs when audit rows reference users.
+  const rows = await tx.select({ active: usersTable.active }).from(usersTable).where(eq(usersTable.id, userId)).for("no key update");
   if (!rows[0] || rows[0].active === false) fail(403, "Account suspended");
 }
 

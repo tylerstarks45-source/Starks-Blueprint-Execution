@@ -30,6 +30,7 @@ const PUBLIC_ROUTES = new Set([
   "POST /api/landing-pages/:id/submit",
   "POST /api/pages/:id/submit",
   "POST /api/webhooks/:token", // per-webhook secret token
+  "POST /api/devices/control/agent/pair", // single-use expiring pairing code
   "POST /api/webhooks/sendgrid", // SendGrid signature
   "POST /api/email/webhooks/sendgrid",
   "POST /api/public/ab-tests/:token/convert",

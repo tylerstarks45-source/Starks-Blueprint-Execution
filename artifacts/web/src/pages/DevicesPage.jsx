@@ -26,8 +26,15 @@ export default function DevicesPage() {
   const conversations = asArray(conversationsState.data, 'conversations');
   const selectedConversation = conversations.find((row) => row.conversationId === selectedConversationId) ?? conversations[0];
   const replayState = useApi(selectedConversation?.conversationId ? `/api/devices/conversations/${encodeURIComponent(selectedConversation.conversationId)}/events` : null, [selectedConversation?.conversationId]);
+  const controlState = useApi('/api/devices/control/status', []);
   const replayEvents = asArray(replayState.data, 'events');
-  const reload = () => { devicesState.reload(); conversationsState.reload(); replayState.reload(); };
+  const controlAgents = asArray(controlState.data, 'agents');
+  const controlJobs = asArray(controlState.data, 'jobs');
+  const controlAudit = asArray(controlState.data, 'audit');
+  const controlHalted = Boolean(controlState.data?.state?.halted);
+  const controlDevices = devices.filter((device) => device.surface === 'desktop' && device.status === 'active' && asArray(device, 'scopes').includes('desktop.control'));
+  const apiOrigin = typeof window === 'undefined' ? 'https://your-app.example' : window.location.origin;
+  const reload = () => { devicesState.reload(); conversationsState.reload(); replayState.reload(); controlState.reload(); };
 
   return (
     <LifecycleShell title="Devices" icon={MonitorSmartphone} subtitle="Registered devices, shared server-owned conversations, ASH Live session state, scoped voice/control capabilities and Unreal adapter status. Browser access alone does not prove desktop/mobile control or a real Unreal connection.">
@@ -58,6 +65,100 @@ export default function DevicesPage() {
           onSubmit={async (payload) => { const result = await apiFetch('/api/devices/conversations', { method: 'POST', body: payload }); reload(); const id = result?.conversation?.conversationId; if (id) setSelectedConversationId(id); return result; }}
         />
       </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ActionForm
+          title="Pair scoped desktop control agent"
+          description="Creates a single-use 10-minute pairing code for an active desktop device with desktop.control scope. The reference agent only supports system_info, open_url and show_notification; it does not provide hidden or unrestricted control."
+          initialValues={{}}
+          fields={[
+            { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })), hint: 'Register a desktop device with the desktop.control scope first.' },
+          ]}
+          submitLabel="Create pairing code"
+          onSubmit={async (payload) => { const result = await apiFetch('/api/devices/control/pairing-codes', { method: 'POST', body: payload }); controlState.reload(); return result; }}
+          renderResult={(result) => result?.pairingCode ? (
+            <div className="mt-3 space-y-2 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-xs text-amber-100">
+              <p>Copy this one-time code now. It expires at {fmtDate(result.pairingCode.expiresAt)} and is not shown again.</p>
+              <code className="block break-all rounded bg-black/30 p-2 text-amber-50">{result.pairingCode.code}</code>
+              <code className="block break-all rounded bg-black/30 p-2 text-white/70">node artifacts/desktop/control-agent/agent.mjs pair --api-base {apiOrigin} --device-id {result.pairingCode.deviceId} --code {result.pairingCode.code} --name "My desktop"</code>
+            </div>
+          ) : <JsonBlock value={result} />}
+        />
+        <ActionForm
+          title="Create scoped desktop control job"
+          description="Creates a user-visible low-risk job for a paired local agent. Shell commands, files, credentials, screen capture, mouse control and keyboard control are not supported."
+          initialValues={{ idempotencyKey: key('control-job'), actionType: 'system_info', payload: '{"sections":["os","runtime","agent"]}' }}
+          fields={[
+            { name: 'deviceId', label: 'Desktop control device', type: 'select', required: true, options: controlDevices.map((device) => ({ value: device.deviceId, label: device.name })) },
+            { name: 'actionType', label: 'Action', type: 'select', required: true, options: ['system_info', 'open_url', 'show_notification'] },
+            { name: 'payload', label: 'Payload JSON', type: 'json', required: true, hint: 'system_info: {"sections":["os"]}; open_url: {"url":"https://..."}; show_notification: {"title":"...","body":"..."}' },
+            { name: 'idempotencyKey', label: 'Idempotency key', required: true },
+          ]}
+          submitLabel="Queue control job"
+          confirm="Queue this scoped desktop control job?"
+          onSubmit={async (payload) => { const result = await apiFetch('/api/devices/control/jobs', { method: 'POST', body: payload }); controlState.reload(); return result; }}
+        />
+      </div>
+
+      <Card
+        title="Scoped desktop control safety"
+        action={controlHalted ? (
+          <button type="button" className={btn} onClick={async () => { await apiFetch('/api/devices/control/resume', { method: 'POST', body: {} }); controlState.reload(); }}>Resume control</button>
+        ) : (
+          <button type="button" className={btn} onClick={async () => {
+            if (!window.confirm('Emergency-stop desktop control? Queued jobs will be cancelled and running jobs will receive cancellation signals.')) return;
+            await apiFetch('/api/devices/control/emergency-stop', { method: 'POST', body: { reason: 'Owner emergency stop from devices page' } });
+            controlState.reload();
+          }}>Emergency stop</button>
+        )}
+      >
+        <DataStatus state={controlState} empty="No scoped desktop control state yet.">
+          <div className="space-y-4">
+            <div className="grid gap-3 md:grid-cols-3">
+              <KeyValue label="Control state" value={<StateBadge>{controlHalted ? 'emergency stopped' : 'active'}</StateBadge>} />
+              <KeyValue label="Paired agents" value={controlAgents.length} />
+              <KeyValue label="Recent jobs" value={controlJobs.length} />
+            </div>
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-white">Paired agents</h3>
+              {controlAgents.length ? <div className="space-y-2">{controlAgents.map((agent) => (
+                <div key={agent.agentId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                  <span>{agent.name} · {agent.agentId} · {agent.status} · last seen {agent.lastSeenAt ? fmtDate(agent.lastSeenAt) : 'never'}</span>
+                  {agent.status === 'active' && <button type="button" className={btn} onClick={async () => {
+                    if (!window.confirm(`Revoke control agent ${agent.name}?`)) return;
+                    await apiFetch(`/api/devices/control/agents/${encodeURIComponent(agent.agentId)}/revoke`, { method: 'POST', body: { reason: 'Owner revoked from devices page' } });
+                    controlState.reload();
+                  }}>Revoke</button>}
+                </div>
+              ))}</div> : <p className="text-xs text-white/40">No agents paired. Pairing requires a one-time code and does not happen silently.</p>}
+            </div>
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-white">Recent control jobs</h3>
+              {controlJobs.length ? <div className="space-y-2">{controlJobs.slice(0, 10).map((job) => (
+                <div key={job.jobId} className="rounded-lg border border-white/10 p-2 text-xs text-white/55">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>{job.actionType} · {job.jobId}</span>
+                    <span className="flex items-center gap-2"><StateBadge>{job.status}</StateBadge>{['queued', 'claimed', 'running'].includes(job.status) && <button type="button" className={btn} onClick={async () => {
+                      await apiFetch(`/api/devices/control/jobs/${encodeURIComponent(job.jobId)}/cancel`, { method: 'POST', body: { reason: 'Owner cancelled from devices page', idempotencyKey: `cancel-control-${job.jobId}` } });
+                      controlState.reload();
+                    }}>Cancel</button>}</span>
+                  </div>
+                  <div className="mt-1">{fmtDate(job.createdAt)}{job.error ? ` · ${job.error}` : ''}</div>
+                </div>
+              ))}</div> : <p className="text-xs text-white/40">No control jobs yet.</p>}
+            </div>
+            <div>
+              <h3 className="mb-2 text-sm font-semibold text-white">Control audit trail</h3>
+              {controlAudit.length ? <div className="space-y-1">{controlAudit.slice(0, 8).map((event) => (
+                <div key={event.id} className="flex flex-wrap justify-between gap-2 rounded-lg border border-white/10 px-2 py-1 text-xs text-white/45">
+                  <span>{event.eventType}</span>
+                  <span>{fmtDate(event.createdAt)}</span>
+                </div>
+              ))}</div> : <p className="text-xs text-white/40">No control audit events yet.</p>}
+            </div>
+          </div>
+        </DataStatus>
+      </Card>
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Card title="Registered devices">

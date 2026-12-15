@@ -45,3 +45,43 @@ Configure a URL after the installer has passed acceptance on its target OS.
   Xcode on macOS, WiX on Windows) which may not all be present in every
   environment; `cargo check` is a fast way to verify the Rust code compiles
   without producing a full bundle.
+
+## Scoped control agent (development foundation)
+
+`control-agent/agent.mjs` is a dependency-free Node.js reference agent for the
+server's scoped desktop-control protocol. It is intentionally **not** hidden or
+unrestricted computer control. The only implemented actions are:
+
+- `system_info` — basic OS/runtime/agent metadata;
+- `open_url` — open a credential-free HTTP/HTTPS URL in the default browser;
+- `show_notification` — best-effort native notification.
+
+It does not implement shell commands, file access, credential access, screen
+capture, mouse control, keyboard control, or persistence as an operating-system
+service. Production local control requires signed installers, OS keychain
+credential storage, user-visible consent, additional action policy review, and
+platform acceptance evidence.
+
+Pairing is initiated by a signed-in user through the backend. The reference
+agent requires Node.js 18 or newer. The pairing code is single-use and expires
+after 10 minutes. The agent credential is shown once
+and stored locally by the reference agent with user-only file permissions where
+the OS supports them:
+
+```bash
+node artifacts/desktop/control-agent/agent.mjs pair \
+  --api-base https://your-replit-app.example \
+  --device-id dev-... \
+  --code dcp_... \
+  --name "My desktop"
+
+node artifacts/desktop/control-agent/agent.mjs run
+```
+
+`STARKS_CONTROL_API_BASE`, `STARKS_CONTROL_DEVICE_ID` and
+`STARKS_CONTROL_PAIRING_CODE` may be used instead of command-line flags when a
+secret manager or shell environment is safer than shell history.
+
+Use Ctrl+C to stop the agent. The web/API emergency-stop control prevents new
+jobs from being issued and cancels queued work; already-running work receives a
+cancellation signal through the control protocol.

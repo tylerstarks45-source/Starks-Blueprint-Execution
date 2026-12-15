@@ -1,0 +1,280 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const VERSION = "0.1.0";
+const DEFAULT_STORE = path.join(os.homedir(), ".starks-control-agent.json");
+const POLL_MS = 3000;
+
+function usage() {
+  console.log(`Starks scoped desktop control agent ${VERSION}
+
+Pair once:
+  node agent.mjs pair --api-base https://your-app.example --device-id dev-... --code dcp_... --name "My desktop" [--store path]
+
+Run:
+  node agent.mjs run [--store path] [--api-base https://your-app.example]
+
+Options:
+  --once       Run one heartbeat/poll cycle and exit (useful for smoke tests)
+  --poll-ms N  Poll interval in milliseconds (default 3000)
+
+Security boundary: this reference agent executes only system_info, open_url,
+and show_notification. It does not implement shell commands, file access,
+credential access, screen capture, mouse control, or keyboard control.
+`);
+}
+
+function args() {
+  const out = { _: [] };
+  const argv = process.argv.slice(2);
+  for (let i = 0; i < argv.length; i += 1) {
+    const item = argv[i];
+    if (!item.startsWith("--")) out._.push(item);
+    else {
+      const key = item.slice(2);
+      if (argv[i + 1] && !argv[i + 1].startsWith("--")) out[key] = argv[++i];
+      else out[key] = true;
+    }
+  }
+  return out;
+}
+
+function required(value, name) {
+  if (!value || typeof value !== "string") throw new Error(`Missing required ${name}`);
+  return value;
+}
+
+function normalizeApiBase(value) {
+  const url = new URL(required(value, "--api-base"));
+  if (!["https:", "http:"].includes(url.protocol)) throw new Error("api base must be http or https");
+  return url.origin;
+}
+
+function storePath(cli) {
+  return path.resolve(String(cli.store || DEFAULT_STORE));
+}
+
+function readStore(file) {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+function writeStore(file, value) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
+  try { fs.chmodSync(file, 0o600); } catch { /* best effort on non-POSIX filesystems */ }
+}
+
+async function api(apiBase, pathName, { token, body } = {}) {
+  const response = await fetch(`${apiBase}/api${pathName}`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body ?? {}),
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await response.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch { data = { error: text.slice(0, 300) }; }
+  if (!response.ok) {
+    const error = new Error(data.error || `HTTP ${response.status}`);
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+function spawnChecked(command, argv, timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, argv, { stdio: ["ignore", "pipe", "pipe"], shell: false });
+    let stderr = "";
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error(`${command} timed out`));
+    }, timeoutMs);
+    child.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
+    child.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    child.on("exit", (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || `${command} exited with ${code}`));
+    });
+  });
+}
+
+function escapePs(value) {
+  return String(value).replace(/'/g, "''");
+}
+
+async function openUrl(url) {
+  if (process.platform === "win32") {
+    await spawnChecked("rundll32", ["url.dll,FileProtocolHandler", url]);
+  } else if (process.platform === "darwin") {
+    await spawnChecked("open", [url]);
+  } else {
+    await spawnChecked("xdg-open", [url]);
+  }
+  return { opened: true };
+}
+
+async function showNotification(payload) {
+  const title = String(payload.title || "Starks");
+  const body = String(payload.body || "");
+  if (process.platform === "linux") {
+    await spawnChecked("notify-send", [title, body]);
+  } else if (process.platform === "darwin") {
+    const script = `display notification ${JSON.stringify(body)} with title ${JSON.stringify(title)}`;
+    await spawnChecked("osascript", ["-e", script]);
+  } else if (process.platform === "win32") {
+    const script = [
+      "Add-Type -AssemblyName System.Windows.Forms",
+      "Add-Type -AssemblyName System.Drawing",
+      "$n = New-Object System.Windows.Forms.NotifyIcon",
+      "$n.Icon = [System.Drawing.SystemIcons]::Information",
+      "$n.Visible = $true",
+      `$n.ShowBalloonTip(3000, '${escapePs(title)}', '${escapePs(body)}', [System.Windows.Forms.ToolTipIcon]::Info)`,
+      "Start-Sleep -Seconds 2",
+      "$n.Dispose()",
+    ].join("; ");
+    await spawnChecked("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], 12000);
+  } else {
+    throw new Error(`notifications are unsupported on ${process.platform}`);
+  }
+  return { notified: true };
+}
+
+async function executeJob(job) {
+  const payload = job.payload || {};
+  if (job.actionType === "system_info") {
+    const sections = Array.isArray(payload.sections) ? payload.sections : ["os", "runtime", "agent"];
+    const result = {};
+    if (sections.includes("os")) {
+      result.os = {
+        platform: process.platform,
+        type: os.type(),
+        release: os.release(),
+        arch: os.arch(),
+        hostname: os.hostname(),
+        uptimeSeconds: Math.floor(os.uptime()),
+      };
+    }
+    if (sections.includes("runtime")) {
+      result.runtime = { node: process.version, pid: process.pid, execPath: process.execPath };
+    }
+    if (sections.includes("agent")) {
+      result.agent = { name: "starks-control-agent", version: VERSION, boundary: "system_info/open_url/show_notification only" };
+    }
+    return result;
+  }
+  if (job.actionType === "open_url") return openUrl(String(payload.url));
+  if (job.actionType === "show_notification") return showNotification(payload);
+  throw new Error(`Unsupported action ${job.actionType}`);
+}
+
+async function pair(cli) {
+  const apiBase = normalizeApiBase(cli["api-base"] || process.env.STARKS_CONTROL_API_BASE);
+  const pairingCode = cli.code || process.env.STARKS_CONTROL_PAIRING_CODE;
+  const deviceId = cli["device-id"] || process.env.STARKS_CONTROL_DEVICE_ID;
+  const response = await api(apiBase, "/devices/control/agent/pair", {
+    body: {
+      code: required(pairingCode, "--code or STARKS_CONTROL_PAIRING_CODE"),
+      deviceId: required(deviceId, "--device-id or STARKS_CONTROL_DEVICE_ID"),
+      name: String(cli.name || os.hostname() || "Desktop"),
+      metadata: {
+        agentVersion: VERSION,
+        platform: process.platform,
+        arch: os.arch(),
+        node: process.version,
+      },
+    },
+  });
+  const agent = response.agent;
+  if (!agent?.token) throw new Error("Pairing response did not include an agent token");
+  const file = storePath(cli);
+  writeStore(file, {
+    apiBase,
+    deviceId: agent.deviceId || deviceId,
+    agentId: agent.agentId,
+    token: agent.token,
+    pairedAt: new Date().toISOString(),
+  });
+  console.log(`Paired control agent ${agent.agentId}. Credentials stored in ${file}`);
+}
+
+async function complete(apiBase, token, job, status, result, error) {
+  await api(apiBase, `/devices/control/agent/jobs/${encodeURIComponent(job.jobId)}/result`, {
+    token,
+    body: { status, ...(result ? { result } : {}), ...(error ? { error: String(error).slice(0, 900) } : {}) },
+  });
+}
+
+async function cycle(config, once = false) {
+  const response = await api(config.apiBase, "/devices/control/agent/poll", { token: config.token });
+  if (response.halted) {
+    if (!once) console.log("Desktop control is emergency-stopped; polling continues without executing jobs");
+    return { halted: true };
+  }
+  const job = response.job;
+  if (!job) return { job: null };
+  try {
+    const result = await executeJob(job);
+    await complete(config.apiBase, config.token, job, "succeeded", result);
+    console.log(`Completed ${job.actionType} job ${job.jobId}`);
+    return { job: job.jobId, status: "succeeded" };
+  } catch (error) {
+    await complete(config.apiBase, config.token, job, "failed", null, error?.message || error);
+    console.error(`Failed ${job.actionType} job ${job.jobId}: ${error?.message || error}`);
+    return { job: job.jobId, status: "failed" };
+  }
+}
+
+async function run(cli) {
+  const file = storePath(cli);
+  const stored = readStore(file);
+  const config = {
+    ...stored,
+    apiBase: normalizeApiBase(cli["api-base"] || stored.apiBase),
+  };
+  const pollMs = Math.max(1000, Number(cli["poll-ms"] || POLL_MS));
+  if (cli.once) {
+    const result = await cycle(config, true);
+    console.log(JSON.stringify(result));
+    return;
+  }
+  console.log(`Starks scoped desktop control agent ${VERSION} running for ${config.agentId}`);
+  console.log("Allowed actions only: system_info, open_url, show_notification. Ctrl+C stops the agent.");
+  let stopped = false;
+  process.on("SIGINT", () => { stopped = true; });
+  process.on("SIGTERM", () => { stopped = true; });
+  while (!stopped) {
+    try {
+      await cycle(config);
+    } catch (error) {
+      console.error(`Control agent cycle failed: ${error?.message || error}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, pollMs));
+  }
+}
+
+const cli = args();
+try {
+  const command = cli._[0];
+  if (!command || cli.help) usage();
+  else if (command === "pair") await pair(cli);
+  else if (command === "run") await run(cli);
+  else {
+    usage();
+    process.exitCode = 1;
+  }
+} catch (error) {
+  console.error(error?.message || error);
+  process.exitCode = 1;
+}

@@ -74,6 +74,7 @@ export class OpenRouterConnector extends BaseConnector {
             requestId: result.requestId,
             costSource: result.costSource,
             actualCost: result.actualCost,
+            ...(result.toolCalls?.length ? { toolCalls: result.toolCalls } : {}),
           },
         };
       } catch (err: unknown) {

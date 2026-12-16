@@ -42,7 +42,7 @@ const CONNECTOR_TO_OAUTH_PLATFORM: Partial<Record<string, SocialPlatform>> = {
 };
 
 const STUCK_JOB_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes "active" with no progress
-const NON_IDEMPOTENT_EXTERNAL_JOB_TYPES = new Set(["send_email", "media_gen_audio", "media_gen_video"]);
+const NON_IDEMPOTENT_EXTERNAL_JOB_TYPES = new Set(["ash_task", "send_email", "media_gen_audio", "media_gen_video"]);
 const RESTART_WORKER_COOLDOWN_MS = 30 * 60 * 1000; // don't restart the same worker more than once per 30 minutes
 
 // Minimum research confidence required to auto-re-apply a whitelisted fix

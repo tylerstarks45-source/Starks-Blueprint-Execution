@@ -300,9 +300,9 @@ function mapRow(row: Record<string, unknown>): RuntimeJob {
 // Claim the next available job atomically. Dependencies must be complete and
 // the job type must be below its global active concurrency cap. Candidate
 // selection keeps the first eligible job for every type so a saturated type
-// cannot hide unrelated work behind it. The type-scoped advisory transaction
-// lock closes the read-modify-write race in the active-count check; it is held
-// only for this short claim transaction.
+// cannot hide unrelated work behind it. After taking the type-scoped advisory
+// transaction lock, the claim re-selects that type's current best job so stale
+// candidates cannot bypass backoff or hide same-type higher-priority work.
 export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob | null> {
   const leaseMs = Math.max(5_000, Math.min(MAX_LEASE_MS, options.leaseMs ?? DEFAULT_LEASE_MS));
   const maxActivePerType = Math.max(1, Math.min(32, options.maxActivePerType ?? 4));
@@ -355,15 +355,32 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
             attempt = rj.attempt + 1,
             progress = 0,
             updated_at = NOW()
-        WHERE rj.id = $5
+        WHERE rj.id = (
+          SELECT best.id
+          FROM runtime_jobs AS best
+          WHERE best.job_type = $6
+            AND best.status IN ('queued', 'retrying')
+            AND best.run_after <= NOW()
+            AND NOT EXISTS (
+              SELECT 1
+              FROM runtime_job_dependencies AS dependency
+              JOIN runtime_jobs AS dependency_job ON dependency_job.id = dependency.depends_on_job_db_id
+              WHERE dependency.job_db_id = best.id
+                AND dependency_job.status <> 'completed'
+            )
+            AND ($5::text[] IS NULL OR best.job_id = ANY($5::text[]))
+          ORDER BY best.priority ASC, best.queued_at ASC, best.id ASC
+          LIMIT 1
+        )
           AND rj.status IN ('queued', 'retrying')
+          AND rj.run_after <= NOW()
           AND (
             SELECT count(*) FROM runtime_jobs AS active_jobs
             WHERE active_jobs.job_type = $6
               AND active_jobs.status = 'active'
           ) < $4
         RETURNING rj.*
-      `, [options.workerId, claimToken, leaseMs, maxActivePerType, candidate.id, candidate.job_type]);
+      `, [options.workerId, claimToken, leaseMs, maxActivePerType, options.jobIds?.length ? options.jobIds : null, candidate.job_type]);
       raw = result.rows[0];
       await client.query("COMMIT");
       if (raw) break;

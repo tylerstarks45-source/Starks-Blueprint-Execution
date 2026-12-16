@@ -158,6 +158,27 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(await completeJob(saturatedQueuedJobId, { ok: true }, { workerId: workerA.workerId, claimToken: waiting!.claimToken!, workerDbId: workerA.id })).toBe(true);
   });
 
+  it("reselects same-type higher-priority work during competing claims", async () => {
+    const firstHighId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "race high one" }, { userId: ownerId, priority: 1 });
+    const secondHighId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "race high two" }, { userId: ownerId, priority: 1 });
+    const lowerId = await enqueue("system_shutdown", { userId: ownerId, instruction: "lower priority" }, { userId: ownerId, priority: 9 });
+    const options = { jobIds: [firstHighId, secondHighId, lowerId], leaseMs: 15_000, maxActivePerType: 2 };
+    const [claimA, claimB] = await Promise.all([
+      claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, ...options }),
+      claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, ...options }),
+    ]);
+    const claimedIds = [claimA?.jobId, claimB?.jobId].filter(Boolean).sort();
+    expect(claimedIds).toEqual([firstHighId, secondHighId].sort());
+
+    for (const [worker, job] of [[workerA, claimA], [workerB, claimB]] as const) {
+      expect(job).toBeTruthy();
+      expect(await completeJob(job!.jobId, { ok: true }, { workerId: worker.workerId, claimToken: job!.claimToken!, workerDbId: worker.id })).toBe(true);
+    }
+    const lower = await claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, jobIds: [lowerId], leaseMs: 15_000, maxActivePerType: 2 });
+    expect(lower?.jobId).toBe(lowerId);
+    expect(await completeJob(lowerId, { ok: true }, { workerId: workerA.workerId, claimToken: lower!.claimToken!, workerDbId: workerA.id })).toBe(true);
+  });
+
   it("blocks dependencies and prevents claim-token theft", async () => {
     const parentId = await enqueue("ash_task", { userId: ownerId, instruction: "parent fixture" }, { userId: ownerId });
     const childId = await enqueue("ash_task", { userId: ownerId, instruction: "child fixture" }, { userId: ownerId, dependsOn: [parentId] });

@@ -140,6 +140,24 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(await completeJob(remaining!.jobId, { ok: true }, { workerId: workerB.workerId, claimToken: remaining!.claimToken!, workerDbId: workerB.id })).toBe(true);
   });
 
+  it("skips a saturated job type and claims unrelated eligible work", async () => {
+    const runningTypeJobId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "saturated type running" }, { userId: ownerId });
+    const saturatedQueuedJobId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "saturated type waiting" }, { userId: ownerId });
+    const independentJobId = await enqueue("system_shutdown", { userId: ownerId, instruction: "independent work" }, { userId: ownerId });
+    const options = { jobIds: [runningTypeJobId, saturatedQueuedJobId, independentJobId], leaseMs: 15_000, maxActivePerType: 1 };
+
+    const running = await claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, ...options });
+    expect(running?.jobId).toBe(runningTypeJobId);
+    const independent = await claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, jobIds: [saturatedQueuedJobId, independentJobId], leaseMs: 15_000, maxActivePerType: 1 });
+    expect(independent?.jobId).toBe(independentJobId);
+
+    expect(await completeJob(runningTypeJobId, { ok: true }, { workerId: workerA.workerId, claimToken: running!.claimToken!, workerDbId: workerA.id })).toBe(true);
+    expect(await completeJob(independentJobId, { ok: true }, { workerId: workerB.workerId, claimToken: independent!.claimToken!, workerDbId: workerB.id })).toBe(true);
+    const waiting = await claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, jobIds: [saturatedQueuedJobId], leaseMs: 15_000, maxActivePerType: 1 });
+    expect(waiting?.jobId).toBe(saturatedQueuedJobId);
+    expect(await completeJob(saturatedQueuedJobId, { ok: true }, { workerId: workerA.workerId, claimToken: waiting!.claimToken!, workerDbId: workerA.id })).toBe(true);
+  });
+
   it("blocks dependencies and prevents claim-token theft", async () => {
     const parentId = await enqueue("ash_task", { userId: ownerId, instruction: "parent fixture" }, { userId: ownerId });
     const childId = await enqueue("ash_task", { userId: ownerId, instruction: "child fixture" }, { userId: ownerId, dependsOn: [parentId] });

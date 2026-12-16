@@ -206,6 +206,9 @@ function retryAfterMs(response: Response, attempt: number): number {
 async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request: CompletionRequest): Promise<{ response: Response; release: () => void }> {
   const release = await acquireInferenceSlot(inferencePriority(request.priority), request.userId, request.signal);
   try {
+    // Credit state can change while a request waits in the concurrency queue;
+    // re-check immediately before provider spend rather than relying only on the pre-queue check.
+    await assertInferenceSpendAllowed(request);
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
     let response: Response | null = null;
@@ -520,7 +523,6 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
   } finally {
     if (!streamFinished) await reader.cancel().catch(() => undefined);
     try { reader.releaseLock(); } catch { /* ignore */ }
-    releaseStreamSlot();
 
     const latencyMs = Date.now() - started;
     const totalTokens = finalUsage?.total_tokens ?? Math.ceil(fullContent.length / 3);
@@ -530,6 +532,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
     if (request.userId != null && fullContent.length > 0) {
       await deductChatCredits(request, totalTokens, billedModel);
     }
+    releaseStreamSlot();
 
     try {
       await recordUsage(request, requestId, route, {
@@ -572,12 +575,14 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
   let errorMessage: string | null = null;
   let result: CompletionResult | null = null;
   let cancelled = false;
+  let releaseCompletionSlot: (() => void) | undefined;
 
   try {
-    const { response, release: releaseCompletionSlot } = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, false), request);
+    const fetched = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, false), request);
+    const { response } = fetched;
+    releaseCompletionSlot = fetched.release;
 
     if (!response.ok) {
-      releaseCompletionSlot();
       const errBody = sanitizeProviderErrorText(await response.text());
       throw new Error(`OpenRouter API error ${response.status}: ${errBody}`);
     }
@@ -588,11 +593,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
       model: string;
       usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number; cost?: number };
     };
-    try {
-      data = await response.json() as typeof data;
-    } finally {
-      releaseCompletionSlot();
-    }
+    data = await response.json() as typeof data;
     const content = data.choices[0]?.message?.content ?? "";
     const toolCalls = data.choices[0]?.message?.tool_calls;
     const usage = data.usage ?? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
@@ -636,6 +637,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
     logger.error({ err: sanitizeProviderErrorText(errorMessage), requestId }, "OpenRouter completion failed");
     throw err;
   } finally {
+    releaseCompletionSlot?.();
     try {
       await recordUsage(request, requestId, route, {
         model: result?.model ?? route.model,

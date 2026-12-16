@@ -263,6 +263,40 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.costSource).toBe("unavailable");
   });
 
+  it("rechecks spending limits when queued inference reaches the front of the queue", async () => {
+    process.env.OPENROUTER_MAX_CONCURRENCY = "1";
+    const [limitedUser] = await db.insert(usersTable).values({
+      email: `openrouter_limited_${stamp}@test.internal`,
+      role: "USER",
+      membershipStatus: "active",
+      membershipTier: "starter",
+      creditsBalance: 1,
+    }).returning({ id: usersTable.id });
+    const limitedUserId = limitedUser!.id;
+    const resolvers: Array<(response: Response) => void> = [];
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>((resolve) => resolvers.push(resolve)));
+    try {
+      const first = complete({ prompt: "first", model: "test/model", userId: limitedUserId });
+      await vi.waitFor(() => expect(resolvers).toHaveLength(1));
+      const rejectedRequestId = `infra-spend-recheck-${stamp}`;
+      const second = complete({ prompt: "second", model: "test/model", userId: limitedUserId, requestId: rejectedRequestId });
+      await new Promise((resolve) => setImmediate(resolve));
+
+      resolvers[0]!(jsonResponse(completionPayload("first")));
+      await first;
+      await expect(second).rejects.toMatchObject({ code: "out_of_credits" });
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      const row = await db.select().from(openrouterUsageTable).where(eq(openrouterUsageTable.requestId, rejectedRequestId));
+      expect(row).toHaveLength(1);
+      expect(row[0]!.success).toBe("false");
+      expect(row[0]!.errorMessage).toContain("out of AI credits");
+    } finally {
+      await db.delete(creditTransactionsTable).where(eq(creditTransactionsTable.userId, limitedUserId));
+      await db.delete(openrouterUsageTable).where(eq(openrouterUsageTable.userId, limitedUserId));
+      await db.delete(usersTable).where(eq(usersTable.id, limitedUserId));
+    }
+  });
+
   it("enforces per-user queued inference limits without dropping evidence", async () => {
     process.env.OPENROUTER_MAX_CONCURRENCY = "1";
     process.env.OPENROUTER_MAX_USER_QUEUED_REQUESTS = "1";

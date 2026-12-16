@@ -1,7 +1,7 @@
 {
   "phase": "Project TITAN Phase 25",
-  "generatedAt": "2026-12-16T06:40:51.355653+00:00",
-  "status": "PASS \u2014 isolated backend validation complete; production deployment and live-provider execution not performed",
+  "generatedAt": "2026-12-16T07:04:42.342988Z",
+  "status": "PASS — isolated backend validation complete; production deployment and live-provider execution not performed",
   "productionMutations": 0,
   "scope": {
     "implemented": [
@@ -34,13 +34,13 @@
     "canonicalMigrationRecordsAfterApply": 35,
     "freshDatabase": {
       "database": "sbep_phase25_validation",
-      "apply": "PASS \u2014 Migrations applied.",
-      "check": "PASS \u2014 Verified 35 migration records for this checkout."
+      "apply": "PASS — Migrations applied.",
+      "check": "PASS — Verified 35 migration records for this checkout."
     },
     "upgradeRehearsal": {
       "database": "sbep_phase25_upgrade",
       "path": "34 canonical migrations, seeded pre-upgrade runtime fixture, then migration 0034",
-      "result": "PASS \u2014 UPGRADE_VALIDATED",
+      "result": "PASS — UPGRADE_VALIDATED",
       "backfill": {
         "user_id": 1,
         "business_id": 1,
@@ -60,13 +60,13 @@
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run src/__tests__/runtime-durable-execution.test.ts src/__tests__/runtime-job-retry.test.ts",
     "result": "PASS",
     "testFiles": "2 passed (2)",
-    "tests": "15 passed (15)",
+    "tests": "17 passed (17)",
     "covered": [
       "worker registration and heartbeat",
       "scoped idempotency duplicate prevention",
       "business ownership mismatch rejection and valid ownership backfill",
       "competing multi-worker single claim",
-      "per-type global concurrency cap across workers",
+      "simultaneous per-type global concurrency cap across workers",
       "dependency blocking and release",
       "wrong-token completion and checkpoint rejection",
       "expired lease reclaim and healthy-worker non-theft",
@@ -76,13 +76,16 @@
       "cancellation intent across lease expiry",
       "dead-letter capture and events",
       "owner-scoped pause/resume/cancel/events routes",
+      "manual replay preserving original retry policy",
+      "unsupported active provider-video cancellation rejection",
       "admin-only operations monitoring",
       "existing runtime retry regression isolation"
     ],
     "hungJobRecoveryScript": {
       "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/scripts run verify-hung-job-recovery",
-      "result": "PASS \u2014 execution timeout interrupted a hung handler, the loop continued, and expired lease watchdog rows settled to retrying/failed as expected"
-    }
+      "result": "PASS — execution timeout interrupted a hung handler, the loop continued, and expired lease watchdog rows settled to retrying/failed as expected"
+    },
+    "durationSeconds": 14.38
   },
   "persistentWorkerSmoke": {
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_upgrade SESSION_SECRET=<test-only> CREDENTIAL_ENCRYPTION_KEY=<test-only> OPENROUTER_API_KEY=<test-only> node artifacts/api-server/dist/worker-index.mjs",
@@ -148,7 +151,7 @@
     },
     "phase23ArchitectureVerifier": {
       "command": "python scripts/audit/verify_phase23_architecture.py",
-      "result": "PASS \u2014 phase23 architecture verification passed"
+      "result": "PASS — phase23 architecture verification passed"
     }
   },
   "regression": {
@@ -156,8 +159,8 @@
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_regression node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run",
     "result": "PASS",
     "testFiles": "96 passed | 2 skipped (98)",
-    "tests": "554 passed | 5 skipped (559)",
-    "durationSeconds": 63.45
+    "tests": "556 passed | 5 skipped (561)",
+    "durationSeconds": 61.21
   },
   "externalSideEffectBoundary": {
     "exactOnceExternalEffectsClaimed": false,
@@ -165,10 +168,12 @@
     "mediaGenVideoAutomaticReclaimExcluded": true,
     "mediaGenAudioMaxAttempts": 1,
     "webhookEmailMaxAttempts": 1,
-    "webhookEmailIdempotency": "uses webhook payload id/eventId/deliveryId when present",
+    "webhookEmailIdempotency": "prefers webhook payload deliveryId/eventId over shared record id when present",
     "webhookAshTaskMaxAttempts": 1,
-    "webhookAshTaskIdempotency": "uses webhook payload id/eventId/deliveryId when present",
-    "selfHealingNonIdempotentRetry": "automatic self-healing skips send_email, media_gen_audio and media_gen_video dead letters; owner/manual reconciliation is required"
+    "webhookAshTaskIdempotency": "prefers webhook payload deliveryId/eventId over shared record id when present",
+    "selfHealingNonIdempotentRetry": "automatic self-healing skips ash_task, send_email, media_gen_audio and media_gen_video dead letters; owner/manual reconciliation is required",
+    "manualReplayRetryPolicy": "manual replay preserves the original maxAttempts policy instead of re-enabling automatic retries for single-attempt external effects",
+    "mediaGenVideoActiveCancellation": "active provider video generation cancellation returns 409 because provider cancellation is not implemented"
   },
   "limitations": [
     "Production multi-replica infrastructure was evaluated and implemented as a topology but not deployed.",

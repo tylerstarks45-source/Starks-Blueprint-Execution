@@ -1,0 +1,242 @@
+{
+  "phase": 22,
+  "program": "PROJECT_TITAN",
+  "task_id": "REPOSITORY_RECONCILIATION_AND_BASELINE",
+  "validated_at": "2026-12-16T03:29:48Z",
+  "validated_code_revision": "46d58859f399813d6b0715c3906e652aaa03b8dd",
+  "implementation_branch": "devin/phase22-repository-baseline",
+  "status": "PASS - repository baseline, machine-readable inventories, branch reconciliation and isolated validation environment established; no product runtime behavior was intentionally changed",
+  "acceptance_classification": "VERIFIED COMPLETE for Phase 22 repository reconciliation/baseline scope only; all dependent Project TITAN phases remain incomplete or unstarted",
+  "repository_baseline": {
+    "github_main": "46d58859f399813d6b0715c3906e652aaa03b8dd",
+    "local_starting_head": "46d58859f399813d6b0715c3906e652aaa03b8dd",
+    "local_starting_status": "clean before Phase 22 files were generated",
+    "local_clone_shallow": true,
+    "tracked_files": 3647,
+    "remote_heads_total": 88,
+    "remote_devin_heads": 83,
+    "github_branch_compare": {
+      "evidence": "docs/engineering/titan/phase22-branch-compare.json",
+      "branches_compared_excluding_main": 87,
+      "errors": 0,
+      "behind_or_already_merged": 83,
+      "diverged": 4
+    }
+  },
+  "replit_workspace_observation": {
+    "observed_at": "2026-12-16T03:24:00Z",
+    "workspace": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+    "head": "21c1ba5d3172d1baa6fdc83f300d2d2a1942c793",
+    "origin_main": "46d58859f399813d6b0715c3906e652aaa03b8dd",
+    "branch_status": "main...origin/main [ahead 1]",
+    "diffstat_against_origin_main": "empty",
+    "source_file_differences_from_github_main": 0,
+    "publish_commit_subject": "Published your App",
+    "publish_commit_explanation": "tree-identical Replit publish metadata commit; do not reset without preserving/verifying it",
+    "development_database_direct_query": {
+      "migration_journal_count": 34,
+      "public_base_table_count": 639
+    },
+    "production_database_direct_query": "UNABLE TO VERIFY in this pass; prior visible Replit Agent audit reported 33 journal rows and 639 tables, but that remains a Phase 24 discrepancy to investigate"
+  },
+  "pending_branch_review": {
+    "devin/1797130226-income-plan-retry": {
+      "head": "a6fbb3652161972dd4b6affb275253b89835eab6",
+      "compare_status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 160,
+      "changed_files": [
+        "artifacts/web/src/components/empire/IncomeMission.jsx",
+        "artifacts/web/src/pages/BuilderPage.jsx",
+        "artifacts/web/src/pages/MissionsPage.jsx"
+      ],
+      "assessment": "small UI-only candidate; adds retry affordance for stale approving income plans and removes one Builder example prompt; not merged automatically"
+    },
+    "devin/1796171000-unified-backend-program": {
+      "head": "9c9da87b4530fb1e07710a5c8aca83a4c62f79e0",
+      "compare_status": "diverged",
+      "ahead_by": 2,
+      "behind_by": 298,
+      "changed_files": [
+        "artifacts/web/src/components/empire/IncomeMission.jsx",
+        "artifacts/web/src/pages/BuilderPage.jsx"
+      ],
+      "assessment": "subset/overlapping variant of the income-plan retry UI change; not merged automatically"
+    },
+    "backup/pre-phase18-integration-head-2026-12-14": {
+      "compare_status": "diverged",
+      "ahead_by": 4,
+      "behind_by": 725,
+      "assessment": "intentional historical backup branch; preserve"
+    },
+    "backup/pre-phase18-main-2026-12-14": {
+      "compare_status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 725,
+      "assessment": "intentional historical backup branch; preserve"
+    }
+  },
+  "machine_readable_inventories": {
+    "primary_inventory": "docs/engineering/titan/phase22-inventory.json",
+    "branch_compare": "docs/engineering/titan/phase22-branch-compare.json",
+    "generator": "scripts/audit/phase22_inventory.py",
+    "generator_check": "PASS",
+    "summary": {
+      "api_typescript_files": 1022,
+      "backend_route_files": 131,
+      "backend_lib_subsystem_directories": 87,
+      "backend_lib_top_level_modules": 40,
+      "api_route_literals": 1088,
+      "schema_files": 149,
+      "declared_table_definitions": 641,
+      "unique_declared_table_names": 639,
+      "canonical_migration_files": 34,
+      "manual_migration_files": 1,
+      "ash_native_tools": 42,
+      "connector_adapters": 25,
+      "credential_catalog_keys_mapped_to_connectors": 25,
+      "web_source_files": 440,
+      "web_page_files": 85,
+      "web_component_files": 311,
+      "mobile_source_files_excluding_generated_bundles": 38,
+      "desktop_source_files": 3,
+      "api_test_files": 96,
+      "static_api_test_case_tokens": 510,
+      "openapi_path_entries": 129,
+      "openapi_operations": 172,
+      "declared_react_routes": 90,
+      "frontend_api_path_literals": 163,
+      "environment_variable_names_inventoried": 70
+    },
+    "counting_limitations": [
+      "API route literals are static router-path tokens, not mounted public endpoint counts.",
+      "Static test-case tokens undercount dynamic/data-driven tests; Vitest execution count is authoritative.",
+      "Mobile source count includes scripts/server/config source files and excludes generated static-build bundles.",
+      "Model invocation scan is static and cannot by itself prove OpenRouter compliance."
+    ]
+  },
+  "isolated_validation_environment": {
+    "type": "local Docker PostgreSQL disposable database",
+    "container": "sbep-test-postgres",
+    "postgres_image": "postgres:16",
+    "database": "sbep_phase22_baseline",
+    "database_url_shape": "postgres://postgres:postgres@localhost:5432/sbep_phase22_baseline",
+    "shared_or_production_data_modified": false
+  },
+  "validation_results": {
+    "inventory_generator_check": {
+      "command": "python scripts/audit/phase22_inventory.py --output docs/engineering/titan/phase22-inventory.json --check",
+      "status": "PASS"
+    },
+    "inventory_generator_syntax": {
+      "command": "python -m py_compile scripts/audit/phase22_inventory.py",
+      "status": "PASS"
+    },
+    "phase22_structural_verifier": {
+      "command": "python scripts/audit/verify_phase22.py",
+      "status": "PASS",
+      "result": "phase22 evidence verification passed"
+    },
+    "migration_apply": {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase22_baseline corepack pnpm --filter @workspace/scripts run db:migrate",
+      "status": "PASS",
+      "result": "Migrations applied."
+    },
+    "migration_check": {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase22_baseline corepack pnpm --filter @workspace/scripts run db:migrate:check",
+      "status": "PASS",
+      "result": "Verified 34 migration records for this checkout."
+    },
+    "isolated_database_counts": {
+      "migration_journal_count": 34,
+      "public_base_table_count": 639,
+      "status": "PASS"
+    },
+    "root_typecheck": {
+      "command": "corepack pnpm run typecheck",
+      "status": "PASS"
+    },
+    "api_production_build": {
+      "command": "corepack pnpm --filter @workspace/api-server run build",
+      "status": "PASS"
+    },
+    "web_production_build": {
+      "command": "corepack pnpm --filter @workspace/web run build",
+      "status": "PASS",
+      "result": "19 prerendered route files; existing CSS/caniuse/chunk-size warnings did not fail the build"
+    },
+    "mobile_typecheck": {
+      "command": "corepack pnpm --ignore-workspace run typecheck from artifacts/mobile",
+      "status": "PASS"
+    },
+    "desktop_agent_syntax": {
+      "command": "node --check artifacts/desktop/control-agent/agent.mjs",
+      "status": "PASS"
+    },
+    "full_api_regression": {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase22_baseline corepack pnpm --filter @workspace/api-server test",
+      "status": "PASS",
+      "test_files": "94 passed | 2 skipped (96)",
+      "tests": "536 passed | 5 skipped (541)",
+      "duration_seconds": 55.73,
+      "note": "Tests are isolated/mocked regression evidence, not live-provider verification; non-fatal missing OPENROUTER_API_KEY warnings appeared in paths designed to tolerate missing optional model access."
+    }
+  },
+  "discrepancies_reconciled_or_open": [
+    {
+      "item": "GitHub versus Replit source difference",
+      "status": "EXPLAINED",
+      "detail": "Replit is exactly one tree-identical publish metadata commit ahead; diffstat against origin/main is empty."
+    },
+    {
+      "item": "Production versus development migration journal",
+      "status": "OPEN",
+      "detail": "Development direct query verifies 34 journal rows and 639 tables; production count remains unable to verify directly in this pass and prior reports say 33 rows."
+    },
+    {
+      "item": "Duplicate declared schema table names",
+      "status": "OPEN",
+      "detail": "simulation_snapshots and simulation_registry are declared in both execution_simulation.ts and future_simulation.ts; unique table count remains 639. Do not change schema in Phase 22."
+    },
+    {
+      "item": "OpenAPI coverage",
+      "status": "OPEN",
+      "detail": "129 OpenAPI path entries versus 131 route files is not a one-to-one coverage measurement; complete mounted-route contract mapping remains Phase 43."
+    },
+    {
+      "item": "Unmerged income-plan UI branches",
+      "status": "EXPLAINED/OPEN DECISION",
+      "detail": "Both are small divergent UI-only branches; neither is merged automatically. Product decision and focused review remain required."
+    },
+    {
+      "item": "Local clone depth",
+      "status": "EXPLAINED",
+      "detail": "Local clone is shallow; current source and branch comparisons were validated through remote refs/GitHub compare API rather than local full-history archaeology."
+    }
+  ],
+  "release_checkpoint": {
+    "checkpoint_commit": "46d58859f399813d6b0715c3906e652aaa03b8dd",
+    "checkpoint_description": "GitHub main after PR #87; Replit source tree identical through empty publish commit 21c1ba5d3172d1baa6fdc83f300d2d2a1942c793",
+    "rollback_plan": [
+      "Phase 22 adds inventory/evidence tooling and documentation only; no schema, runtime API, production deployment, financial or provider mutation is included.",
+      "If the Phase 22 branch must be abandoned, delete only the unmerged branch after confirming no later work depends on it; no database rollback is required.",
+      "If merged and rollback is later required, revert the additive documentation/tooling commit(s); do not rewrite or delete historical launch evidence.",
+      "Never reset the Replit workspace publish commit without first preserving it on a verified backup branch and confirming the exact deployment state."
+    ]
+  },
+  "known_limitations": [
+    "No production deployment was performed or authorized.",
+    "No live financial, provider, payment, custody, domain or external-account operation was performed.",
+    "Authenticated production browser regression remains incomplete.",
+    "Lazy production chunk verification remains incomplete.",
+    "Fresh SAST/dependency security scanning was not completed in this phase.",
+    "Static inventory is not proof of runtime behavior.",
+    "Separate launch Replit account/domain/payment infrastructure remains outside this authorization."
+  ],
+  "next_dependency_order": [
+    "Phase 23 professional enterprise architecture, using this inventory as the baseline and avoiding cosmetic rewrites.",
+    "Phase 24 database integrity and migration reconciliation, beginning with the production journal discrepancy and duplicate schema declaration review.",
+    "Phase 25 durable distributed execution after database/runtime ownership boundaries are documented.",
+    "Phase 26 centralized OpenRouter infrastructure after invocation inventory is upgraded from static scan to import-graph/runtime evidence."
+  ]
+}

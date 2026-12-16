@@ -1,0 +1,794 @@
+{
+  "branches": [
+    "backup/pre-phase18-integration-head-2026-12-14",
+    "backup/pre-phase18-main-2026-12-14",
+    "devin/catalog-startup-seed",
+    "devin/final-integration-candidate",
+    "devin/no-upgrade-left-behind-evidence",
+    "devin/phase19-frontend-lifecycle",
+    "devin/phase20-ash-continuity",
+    "devin/phase21-client-continuity",
+    "devin/phase21-client-hardening",
+    "devin/phase21-control-agent-download",
+    "devin/phase21-control-reliability-hardening",
+    "devin/phase21-desktop-control-evidence",
+    "devin/phase21-desktop-control-foundation",
+    "devin/phase21-desktop-device-quickstart",
+    "devin/phase21-download-evidence",
+    "devin/phase21-download-page-agent",
+    "devin/phase21-guided-setup-evidence",
+    "devin/phase21-hardening-evidence",
+    "devin/phase21-replit-publish-evidence",
+    "devin/phase21-transfer-evidence",
+    "devin/phase21-validation-evidence",
+    "devin/1794374007-security-hardening",
+    "devin/1794374407-reliability-fixes",
+    "devin/1794374653-ci-migrations-seed",
+    "devin/1794375427-engineering-record",
+    "devin/1794375471-single-runner-lock",
+    "devin/1794407893-route-auth-sweep",
+    "devin/1794407966-db-backup-restore",
+    "devin/1794408082-engine-tenant-isolation",
+    "devin/1794408425-orval-reproducible",
+    "devin/1794408696-launch-hardening-admin-await",
+    "devin/1794408844-openrouter-media",
+    "devin/1794409241-ash-native-tools",
+    "devin/1794409634-command-center",
+    "devin/1794410285-media-store",
+    "devin/1794410578-scheduled-research",
+    "devin/1794411906-openrouter-model-ids",
+    "devin/1794414824-recommendation-outcomes",
+    "devin/1794414994-wealth-research",
+    "devin/1794415206-outcome-calibration",
+    "devin/1794415607-ash-specialists",
+    "devin/1794442025-ash-everywhere",
+    "devin/1794442266-directive-audit",
+    "devin/1794446205-numeric-user-id",
+    "devin/1794449179-launch-readiness",
+    "devin/1794449433-stripe-webhook-retry",
+    "devin/1794449474-ash-guide",
+    "devin/1794450384-launch-checklist",
+    "devin/1794452594-ai-billing-attribution",
+    "devin/1794456332-integration",
+    "devin/1794458630-empire-structure",
+    "devin/1794498105-ash-control",
+    "devin/1794551824-launch-final",
+    "devin/1794590556-review-followups",
+    "devin/1794990984-income-missions",
+    "devin/1794993260-capability-discovery",
+    "devin/1794994352-custom-integrations",
+    "devin/1794995500-venture-factory",
+    "devin/1794996425-launch-tools",
+    "devin/1795520040-strategy-reviews",
+    "devin/1795539168-ash-realtime",
+    "devin/1795554907-ash-shared-conversation",
+    "devin/1795679997-ash-release-roadmap",
+    "devin/1795894000-ash-completion",
+    "devin/1796056615-stripe-ledger-reconciliation",
+    "devin/1796100531-project-infinity-goals",
+    "devin/1796106828-genesis-capability-missions",
+    "devin/1796171000-unified-backend-program",
+    "devin/1796580000-phase2-executive-brain",
+    "devin/1796749784-phase3-knowledge-memory",
+    "devin/1796760000-phase4-provider-contracts",
+    "devin/1796762400-phase5-extension-system",
+    "devin/1796762844-phase6-workspace",
+    "devin/1796765878-phase7-factory",
+    "devin/1796770675-phase8-commerce",
+    "devin/1796777802-phase9-acquire",
+    "devin/1796783427-phase11-learn",
+    "devin/1796785300-phase12-economy",
+    "devin/1796786400-phase13-devices",
+    "devin/1796786600-phase14-regress",
+    "devin/1796789400-phase15-handoff",
+    "devin/1796801000-phase10-operate",
+    "devin/1797091035-phase16-launch-hardening",
+    "devin/1797094273-phase17-integration-candidate",
+    "devin/1797130226-income-plan-retry",
+    "integration/github-latest-2026-12-15",
+    "main",
+    "replit-phase18-integration"
+  ],
+  "comparisons": [
+    {
+      "branch": "backup/pre-phase18-integration-head-2026-12-14",
+      "status": "diverged",
+      "ahead_by": 4,
+      "behind_by": 725,
+      "total_commits": 4,
+      "merge_base_sha": "b4f5816667a701a211d4cfd388a007bf6b3b1306"
+    },
+    {
+      "branch": "backup/pre-phase18-main-2026-12-14",
+      "status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 725,
+      "total_commits": 3,
+      "merge_base_sha": "b4f5816667a701a211d4cfd388a007bf6b3b1306"
+    },
+    {
+      "branch": "devin/catalog-startup-seed",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 69,
+      "total_commits": 0,
+      "merge_base_sha": "f459b8a1d9cc1c2b7fe79665a06841beb470c235"
+    },
+    {
+      "branch": "devin/final-integration-candidate",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 164,
+      "total_commits": 0,
+      "merge_base_sha": "3a92a173856a493962e963fcf6318008c3289473"
+    },
+    {
+      "branch": "devin/no-upgrade-left-behind-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 22,
+      "total_commits": 0,
+      "merge_base_sha": "60bd587eb8cc379bbd34a753c1b1182fa939e251"
+    },
+    {
+      "branch": "devin/phase19-frontend-lifecycle",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 114,
+      "total_commits": 0,
+      "merge_base_sha": "d034bf81e390843d19b70d3d018f636cdf0b2d4d"
+    },
+    {
+      "branch": "devin/phase20-ash-continuity",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 76,
+      "total_commits": 0,
+      "merge_base_sha": "4a1204f36a35ff1bea69820293f4d32613e62e36"
+    },
+    {
+      "branch": "devin/phase21-client-continuity",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 63,
+      "total_commits": 0,
+      "merge_base_sha": "9702c7e6879f8d6d3dfbea3810db890e1e455503"
+    },
+    {
+      "branch": "devin/phase21-client-hardening",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 15,
+      "total_commits": 0,
+      "merge_base_sha": "38109f77d496a38d32da1702a1178e403a466a88"
+    },
+    {
+      "branch": "devin/phase21-control-agent-download",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 37,
+      "total_commits": 0,
+      "merge_base_sha": "17eb3e2e780612e21463bf9ad16dd5b0ec6830c3"
+    },
+    {
+      "branch": "devin/phase21-control-reliability-hardening",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 1,
+      "total_commits": 0,
+      "merge_base_sha": "1e073307d92b9fb1aa80ccdaa093edc8cccd96ef"
+    },
+    {
+      "branch": "devin/phase21-desktop-control-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 40,
+      "total_commits": 0,
+      "merge_base_sha": "a34bdc9faf95381fa62e8138c7aadef090efa8b9"
+    },
+    {
+      "branch": "devin/phase21-desktop-control-foundation",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 42,
+      "total_commits": 0,
+      "merge_base_sha": "db4b190fa5e1c602ee318beba44c8d28c52fff2a"
+    },
+    {
+      "branch": "devin/phase21-desktop-device-quickstart",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 28,
+      "total_commits": 0,
+      "merge_base_sha": "430f83e7d41e7fa998228d7ce82910ddab9426e1"
+    },
+    {
+      "branch": "devin/phase21-download-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 35,
+      "total_commits": 0,
+      "merge_base_sha": "f2820d9830edf0d560cec15332618e063dcc1945"
+    },
+    {
+      "branch": "devin/phase21-download-page-agent",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 32,
+      "total_commits": 0,
+      "merge_base_sha": "b8cbfc2795bc44a45d56a4fadd0e144461f5852f"
+    },
+    {
+      "branch": "devin/phase21-guided-setup-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 26,
+      "total_commits": 0,
+      "merge_base_sha": "9974783e76e83596c0271a3152c8900b5acb476d"
+    },
+    {
+      "branch": "devin/phase21-hardening-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 13,
+      "total_commits": 0,
+      "merge_base_sha": "bf347a97451f3aef68018ba32a95d52125a465a6"
+    },
+    {
+      "branch": "devin/phase21-replit-publish-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 24,
+      "total_commits": 0,
+      "merge_base_sha": "eed49252b115bfff58f50cfe50ca639e442ca5cd"
+    },
+    {
+      "branch": "devin/phase21-transfer-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 7,
+      "total_commits": 0,
+      "merge_base_sha": "0395b6a68ca5c9ae3d10eeda39a0199aa42b631f"
+    },
+    {
+      "branch": "devin/phase21-validation-evidence",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 61,
+      "total_commits": 0,
+      "merge_base_sha": "dcfa7a24ee56c14bed191877663da0bc0ae26137"
+    },
+    {
+      "branch": "devin/1794374007-security-hardening",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 713,
+      "total_commits": 0,
+      "merge_base_sha": "8f5418d33bdc93b2dc8a6573d95ee14f24d0e23c"
+    },
+    {
+      "branch": "devin/1794374407-reliability-fixes",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 723,
+      "total_commits": 0,
+      "merge_base_sha": "9bf5a8768cf17fee54c6c796eb34452c03fa394d"
+    },
+    {
+      "branch": "devin/1794374653-ci-migrations-seed",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 722,
+      "total_commits": 0,
+      "merge_base_sha": "abe5c4bd3b0ec9dbccab23338b6aa5e66ba4587f"
+    },
+    {
+      "branch": "devin/1794375427-engineering-record",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 724,
+      "total_commits": 0,
+      "merge_base_sha": "ed595170339f9b1e9714c8b1ef2c0bad58a92337"
+    },
+    {
+      "branch": "devin/1794375471-single-runner-lock",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 716,
+      "total_commits": 0,
+      "merge_base_sha": "e70c25d220a8824d002b9a632586e5d8c203fed6"
+    },
+    {
+      "branch": "devin/1794407893-route-auth-sweep",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 714,
+      "total_commits": 0,
+      "merge_base_sha": "3ad05a88ad33e7c6007b5a509adf0656fb3a33b5"
+    },
+    {
+      "branch": "devin/1794407966-db-backup-restore",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 712,
+      "total_commits": 0,
+      "merge_base_sha": "18eb1345d6e5e54c2657a38ad02eba5193def050"
+    },
+    {
+      "branch": "devin/1794408082-engine-tenant-isolation",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 713,
+      "total_commits": 0,
+      "merge_base_sha": "fe9b844bdcd6725cb8508788bb4d89cdd0d8d396"
+    },
+    {
+      "branch": "devin/1794408425-orval-reproducible",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 716,
+      "total_commits": 0,
+      "merge_base_sha": "af811f5ee35fa4c26aeaf40b76bf644d4b4baaa5"
+    },
+    {
+      "branch": "devin/1794408696-launch-hardening-admin-await",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 718,
+      "total_commits": 0,
+      "merge_base_sha": "bfe9dba5f1b34ba14a30ad06e89cedeecdbeac45"
+    },
+    {
+      "branch": "devin/1794408844-openrouter-media",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 711,
+      "total_commits": 0,
+      "merge_base_sha": "606f4b002111e712ec44dd89c5d48ac7749b2ffe"
+    },
+    {
+      "branch": "devin/1794409241-ash-native-tools",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 712,
+      "total_commits": 0,
+      "merge_base_sha": "de7e1cde86ce8478c3374cca8d1907fcb5442158"
+    },
+    {
+      "branch": "devin/1794409634-command-center",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 695,
+      "total_commits": 0,
+      "merge_base_sha": "a5acfbc60143b276912fe8f5823e3c8761311fd0"
+    },
+    {
+      "branch": "devin/1794410285-media-store",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 705,
+      "total_commits": 0,
+      "merge_base_sha": "f15f7fa9215f7e452e1cacc985c46d8986261271"
+    },
+    {
+      "branch": "devin/1794410578-scheduled-research",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 714,
+      "total_commits": 0,
+      "merge_base_sha": "3b5f5853bd167dd53fa05c021ec16a6d8b4bb9cd"
+    },
+    {
+      "branch": "devin/1794411906-openrouter-model-ids",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 715,
+      "total_commits": 0,
+      "merge_base_sha": "7f5befa0252f14e84e406dd537e12cc219422060"
+    },
+    {
+      "branch": "devin/1794414824-recommendation-outcomes",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 716,
+      "total_commits": 0,
+      "merge_base_sha": "80ee5dd8c6664b3ef2eab5ee97e2d5ca413dd8ff"
+    },
+    {
+      "branch": "devin/1794414994-wealth-research",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 711,
+      "total_commits": 0,
+      "merge_base_sha": "f6de4c6b83335ac95dc40965c38da84385ca4185"
+    },
+    {
+      "branch": "devin/1794415206-outcome-calibration",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 715,
+      "total_commits": 0,
+      "merge_base_sha": "b8a58ff4fae4d3ad46c721c4933a12e7728c0408"
+    },
+    {
+      "branch": "devin/1794415607-ash-specialists",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 711,
+      "total_commits": 0,
+      "merge_base_sha": "12e214ccd3ca53100620051046baba0695137ea4"
+    },
+    {
+      "branch": "devin/1794442025-ash-everywhere",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 705,
+      "total_commits": 0,
+      "merge_base_sha": "9fcbad07557cded176d526d4d5a8490ab515525c"
+    },
+    {
+      "branch": "devin/1794442266-directive-audit",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 708,
+      "total_commits": 0,
+      "merge_base_sha": "a2ea610f3122f0ecec48eb421c130a44bc1ea564"
+    },
+    {
+      "branch": "devin/1794446205-numeric-user-id",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 718,
+      "total_commits": 0,
+      "merge_base_sha": "fb1411548816dcd14f3e0536c1ef34fb271fb431"
+    },
+    {
+      "branch": "devin/1794449179-launch-readiness",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 714,
+      "total_commits": 0,
+      "merge_base_sha": "a2aad0574f26500d9f81c0146eba636c044adc65"
+    },
+    {
+      "branch": "devin/1794449433-stripe-webhook-retry",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 715,
+      "total_commits": 0,
+      "merge_base_sha": "6fc5089f6a8088120c47ba9c9d32af9736b041b9"
+    },
+    {
+      "branch": "devin/1794449474-ash-guide",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 703,
+      "total_commits": 0,
+      "merge_base_sha": "d0281b4869a9d5612f4acb309433b2fd5af6f2fe"
+    },
+    {
+      "branch": "devin/1794450384-launch-checklist",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 718,
+      "total_commits": 0,
+      "merge_base_sha": "70cd11ee30c4991795ef23a19c649a966aabad7e"
+    },
+    {
+      "branch": "devin/1794452594-ai-billing-attribution",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 717,
+      "total_commits": 0,
+      "merge_base_sha": "c6e63576c777e719e8aee5d7841b34e594fbe8ae"
+    },
+    {
+      "branch": "devin/1794456332-integration",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 589,
+      "total_commits": 0,
+      "merge_base_sha": "3840c2ecaefc3720475e38ed654eb977f01fbf95"
+    },
+    {
+      "branch": "devin/1794458630-empire-structure",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 578,
+      "total_commits": 0,
+      "merge_base_sha": "f1a03390ac4201c883b7991af2340f9293fff888"
+    },
+    {
+      "branch": "devin/1794498105-ash-control",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 561,
+      "total_commits": 0,
+      "merge_base_sha": "de4f871a236958b2b2bd452b6fb974a5a3b5a14d"
+    },
+    {
+      "branch": "devin/1794551824-launch-final",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 551,
+      "total_commits": 0,
+      "merge_base_sha": "3c48bbf006c2e6dacd48953c8d3fa6025977d4d9"
+    },
+    {
+      "branch": "devin/1794590556-review-followups",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 529,
+      "total_commits": 0,
+      "merge_base_sha": "2058c95749337dfa1a54604cff241d62ccc8adea"
+    },
+    {
+      "branch": "devin/1794990984-income-missions",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 519,
+      "total_commits": 0,
+      "merge_base_sha": "7136c6c3a60b6dbc307105dc190e2b78514e8ba2"
+    },
+    {
+      "branch": "devin/1794993260-capability-discovery",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 511,
+      "total_commits": 0,
+      "merge_base_sha": "9854bf888c183ad3a657c6341556b5ba48a0effc"
+    },
+    {
+      "branch": "devin/1794994352-custom-integrations",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 496,
+      "total_commits": 0,
+      "merge_base_sha": "2a34fd7b8df1ad8a476d0b30cb0ea5f6abe4d16b"
+    },
+    {
+      "branch": "devin/1794995500-venture-factory",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 491,
+      "total_commits": 0,
+      "merge_base_sha": "dbc768bd969d2962cdd9282d864f0e7a71f26a79"
+    },
+    {
+      "branch": "devin/1794996425-launch-tools",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 485,
+      "total_commits": 0,
+      "merge_base_sha": "b6c922a8fb310533219ed2046673b5121df8b13b"
+    },
+    {
+      "branch": "devin/1795520040-strategy-reviews",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 473,
+      "total_commits": 0,
+      "merge_base_sha": "664fcb3f07303e12425e2d51b12ea5ff93131afe"
+    },
+    {
+      "branch": "devin/1795539168-ash-realtime",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 456,
+      "total_commits": 0,
+      "merge_base_sha": "97f3b544b6f68fd5c2d3b26f407d2bac648fc978"
+    },
+    {
+      "branch": "devin/1795554907-ash-shared-conversation",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 448,
+      "total_commits": 0,
+      "merge_base_sha": "2e54520a7baf0fb1c340710d4ac1e3f324ba27c5"
+    },
+    {
+      "branch": "devin/1795679997-ash-release-roadmap",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 414,
+      "total_commits": 0,
+      "merge_base_sha": "0890215f35d9d73660304bc3636855e4f8a5f32b"
+    },
+    {
+      "branch": "devin/1795894000-ash-completion",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 397,
+      "total_commits": 0,
+      "merge_base_sha": "526a7ee9f999cbc808a7042c3d0777fc53483d92"
+    },
+    {
+      "branch": "devin/1796056615-stripe-ledger-reconciliation",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 393,
+      "total_commits": 0,
+      "merge_base_sha": "63c2f0702de3090c98d30c88b59ac947ffc50ad6"
+    },
+    {
+      "branch": "devin/1796100531-project-infinity-goals",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 371,
+      "total_commits": 0,
+      "merge_base_sha": "e4b7a0e9236de1a15d88e84592b6bbe7b20c8395"
+    },
+    {
+      "branch": "devin/1796106828-genesis-capability-missions",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 353,
+      "total_commits": 0,
+      "merge_base_sha": "4872910b3c4ef9397a769448dfb35bd78a2cb6de"
+    },
+    {
+      "branch": "devin/1796171000-unified-backend-program",
+      "status": "diverged",
+      "ahead_by": 2,
+      "behind_by": 298,
+      "total_commits": 2,
+      "merge_base_sha": "b596cf5163b5de9410ab48f758a888d83c036a4b"
+    },
+    {
+      "branch": "devin/1796580000-phase2-executive-brain",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 284,
+      "total_commits": 0,
+      "merge_base_sha": "afaef6d7d600130f26ed3d625aecf06cedf35ce4"
+    },
+    {
+      "branch": "devin/1796749784-phase3-knowledge-memory",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 262,
+      "total_commits": 0,
+      "merge_base_sha": "7ccc5d338122a5c7120f933eb59eac24916b0e8b"
+    },
+    {
+      "branch": "devin/1796760000-phase4-provider-contracts",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 241,
+      "total_commits": 0,
+      "merge_base_sha": "ebe7a51ac7ea149c5f3eb830288c273cccf48e23"
+    },
+    {
+      "branch": "devin/1796762400-phase5-extension-system",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 223,
+      "total_commits": 0,
+      "merge_base_sha": "f895167c2670e4e4aa6bd2558e88323ae77f0f0f"
+    },
+    {
+      "branch": "devin/1796762844-phase6-workspace",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 208,
+      "total_commits": 0,
+      "merge_base_sha": "55a802b58fa510dd6b98d084bdb24834232a822f"
+    },
+    {
+      "branch": "devin/1796765878-phase7-factory",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 205,
+      "total_commits": 0,
+      "merge_base_sha": "a8ce4a9a3ade3d1c09225dbaaed085ee3a3bea6a"
+    },
+    {
+      "branch": "devin/1796770675-phase8-commerce",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 199,
+      "total_commits": 0,
+      "merge_base_sha": "af56541ffeb2c4a24e77d454682c3fbdc3c9e5e7"
+    },
+    {
+      "branch": "devin/1796777802-phase9-acquire",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 195,
+      "total_commits": 0,
+      "merge_base_sha": "a55f912ed7efa4e06bb8baf22ddb8c097f0ac2e2"
+    },
+    {
+      "branch": "devin/1796783427-phase11-learn",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 183,
+      "total_commits": 0,
+      "merge_base_sha": "c16d5d821d2e5ed74e35384f16cf3158ec9076f6"
+    },
+    {
+      "branch": "devin/1796785300-phase12-economy",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 179,
+      "total_commits": 0,
+      "merge_base_sha": "115d53344d503d1075fa585f0c224e8ca936d3a2"
+    },
+    {
+      "branch": "devin/1796786400-phase13-devices",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 174,
+      "total_commits": 0,
+      "merge_base_sha": "2dfc70f0defa3a622fddf9660cb4da4251cc0600"
+    },
+    {
+      "branch": "devin/1796786600-phase14-regress",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 172,
+      "total_commits": 0,
+      "merge_base_sha": "e54394a53a0cf5c399562440259964aae36aea4b"
+    },
+    {
+      "branch": "devin/1796789400-phase15-handoff",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 167,
+      "total_commits": 0,
+      "merge_base_sha": "992d5636d38700f0457bbdfcd4eae48d903d0287"
+    },
+    {
+      "branch": "devin/1796801000-phase10-operate",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 187,
+      "total_commits": 0,
+      "merge_base_sha": "f81c2cc3ee59beda7315399ec65e0555eb74fe2b"
+    },
+    {
+      "branch": "devin/1797091035-phase16-launch-hardening",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 164,
+      "total_commits": 0,
+      "merge_base_sha": "3a92a173856a493962e963fcf6318008c3289473"
+    },
+    {
+      "branch": "devin/1797094273-phase17-integration-candidate",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 162,
+      "total_commits": 0,
+      "merge_base_sha": "ff3aaa7c2672fd492ca9b4af557ebabda3227a7e"
+    },
+    {
+      "branch": "devin/1797130226-income-plan-retry",
+      "status": "diverged",
+      "ahead_by": 3,
+      "behind_by": 160,
+      "total_commits": 3,
+      "merge_base_sha": "6625cba515d735c823d0a5b733f21edd0f36dd82"
+    },
+    {
+      "branch": "integration/github-latest-2026-12-15",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 18,
+      "total_commits": 0,
+      "merge_base_sha": "500b41c146f24a73224121e502bcb0cf54494969"
+    },
+    {
+      "branch": "replit-phase18-integration",
+      "status": "behind",
+      "ahead_by": 0,
+      "behind_by": 147,
+      "total_commits": 0,
+      "merge_base_sha": "56b81a19f02417c41fb89978579c250fb28f8d1b"
+    }
+  ],
+  "summary": {
+    "diverged": 4,
+    "behind": 83
+  }
+}

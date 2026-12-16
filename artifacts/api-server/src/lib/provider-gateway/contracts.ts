@@ -75,6 +75,7 @@ function fieldForKey(key: string): ContractField {
   if (key === "currency") return currency;
   if (/^(published|sendNow|reactivate|purgeEverything|archived)$/.test(key)) return bool;
   if (/^(userId|systemInstanceId|businessId|maxTokens|maxContextMessages|maxContextChars)$/.test(key)) return int;
+  if (key === "temperature") return num;
   if (/^(amount|amountCents|price|limit|count|maxResults|position)$/.test(key)) return key === "amount" || key === "price" ? num : int;
   if (key === "value" || key === "payload") return { type: "json" };
   if (/^(fields|contentJson|recurring|headers|queryParams|reasoning|responseFormat)$/.test(key)) return obj;

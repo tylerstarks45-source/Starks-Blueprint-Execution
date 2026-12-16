@@ -85,6 +85,7 @@ describe("provider contract directory", () => {
   it("accepts supported defaults, alternative field names, and full launch-sized content", () => {
     const openrouterContract = getProviderOperationContract("openrouter", "generateText")!;
     expect(validateOperationInput(openrouterContract, { messages: [{ role: "user", content: "hello" }] })).toMatchObject({ ok: true });
+    expect(validateOperationInput(openrouterContract, { prompt: "hello", temperature: 0.7 })).toMatchObject({ ok: true });
     expect(validateOperationInput(openrouterContract, {}).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });

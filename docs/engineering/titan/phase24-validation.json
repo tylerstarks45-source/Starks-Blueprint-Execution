@@ -73,5 +73,13 @@
   "remediationDocumentation": [
     "docs/engineering/titan/phase24-database-reconciliation.md",
     "docs/engineering/titan/phase24-data-inventory.json"
-  ]
+  ],
+  "postReviewValidation": {
+    "migrationCheckIgnoresApplyOverride": "PASS: with MIGRATIONS_FOLDER pointed at the trimmed 33-migration rehearsal directory and a 33-row journal, db:migrate:check still evaluated the canonical checkout and failed with 33 recorded, 34 expected",
+    "rowHashColumnOrder": "PASS: synthetic tables containing the same logical row in different physical column order produced identical row hashes",
+    "duplicateJournalDetection": "PASS: one duplicate canonical journal row in the disposable validation database produced duplicateRows=1, unexpectedRows=1, journalCount=35; the duplicate test row was removed afterward",
+    "duplicateComparisonPropagation": "PASS: compare_db_audits propagated leftDuplicateRows=1 and rightDuplicateRows=1",
+    "scriptsTypecheck": "PASS",
+    "compareScriptPyCompile": "PASS"
+  }
 }

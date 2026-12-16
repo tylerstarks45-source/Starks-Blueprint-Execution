@@ -11,11 +11,15 @@ import app from "../app";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+const originalAppUrl = process.env["APP_URL"];
+const originalReplitDomains = process.env["REPLIT_DOMAINS"];
 let userId: number;
 let token: string;
 
 beforeAll(async () => {
   process.env["OPENROUTER_API_KEY"] = "test-key";
+  delete process.env["APP_URL"];
+  delete process.env["REPLIT_DOMAINS"];
   const [u] = await db
     .insert(usersTable)
     .values({ email: `media_${Date.now()}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 100 })
@@ -30,6 +34,8 @@ afterAll(async () => {
   await db.delete(creditTransactionsTable).where(eq(creditTransactionsTable.userId, userId));
   await db.delete(openrouterUsageTable).where(eq(openrouterUsageTable.userId, userId));
   await db.delete(usersTable).where(eq(usersTable.id, userId));
+  if (originalAppUrl === undefined) delete process.env["APP_URL"]; else process.env["APP_URL"] = originalAppUrl;
+  if (originalReplitDomains === undefined) delete process.env["REPLIT_DOMAINS"]; else process.env["REPLIT_DOMAINS"] = originalReplitDomains;
 });
 
 describe("generated media storage", () => {

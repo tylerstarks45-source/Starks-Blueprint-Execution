@@ -117,7 +117,7 @@ describe("provider contract directory", () => {
       authState: "revoked",
     });
     const legacyProviderId = `external-slug-${userId}`;
-    await db.insert(capabilityProviders).values({ providerId: legacyProviderId, name: "Legacy Slack registration", slug: "slack" });
+    await db.insert(capabilityProviders).values({ providerId: legacyProviderId, name: "Legacy Slack registration", slug: legacyProviderId });
     resetProviderDirectorySyncForTests();
     let response;
     try {

@@ -96,19 +96,28 @@ def unique_sorted(values: Iterable[str]) -> list[str]:
 
 def scan_routes() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
-    pattern = re.compile(r"\brouter\.(get|post|put|patch|delete|all|use)\s*\(\s*[\"'`]([^\"'`]+)[\"'`]")
     for path in sorted(ROUTES.glob("*.ts")):
         text = read(path)
+        router_names = {"router"}
+        router_names.update(re.findall(r"\b(?:const|let|var)\s+(\w*Router)\s*=", text))
+        router_names.update(re.findall(r"\b(?:const|let|var)\s+(\w+)\s*=\s*(?:Router\s*\(|express\.Router\s*\()", text))
+        if not router_names:
+            continue
+        router_pattern = re.compile(
+            r"\b(?P<receiver>" + "|".join(re.escape(name) for name in sorted(router_names, key=len, reverse=True)) +
+            r")\.(?P<method>get|post|put|patch|delete|all|use)\s*\(\s*[\"'`](?P<path>[^\"'`]+)[\"'`]"
+        )
         file_auth = {
             "requireAuthActive": "requireAuthActive" in text,
             "requireAuth": bool(re.search(r"\brequireAuth\b", text)),
             "adminGuard": "requireAdmin" in text or "requireAdminActive" in text or "admin" in path.name,
             "rateLimit": "rateLimit" in text,
         }
-        for match in pattern.finditer(text):
+        for match in router_pattern.finditer(text):
             rows.append({
-                "method": match.group(1).upper(),
-                "path": match.group(2),
+                "method": match.group("method").upper(),
+                "path": match.group("path"),
+                "receiver": match.group("receiver"),
                 "file": rel(path),
                 "line": line_number(text, match.start()),
                 "fileAuthMarkers": file_auth,
@@ -367,12 +376,12 @@ def scan_frontend_contracts() -> dict[str, Any]:
     app_path = WEB_SRC / "App.jsx"
     app_text = read(app_path)
     routes = unique_sorted(re.findall(r"<Route\s+[^>]*path=[\"']([^\"']+)[\"']", app_text))
-    endpoint_pattern = re.compile(r"[\"'](/api/[A-Za-z0-9_./${}:-]+)[\"']")
+    endpoint_pattern = re.compile(r"([\"'`])(/api/[^\s\"'`]+)\1")
     endpoint_rows: dict[str, set[str]] = defaultdict(set)
     for path in source_files(WEB_SRC):
         text = read(path)
         for match in endpoint_pattern.finditer(text):
-            endpoint_rows[match.group(1)].add(rel(path))
+            endpoint_rows[match.group(2)].add(rel(path))
     endpoints = [
         {"path": endpoint, "referencedBy": sorted(files)}
         for endpoint, files in sorted(endpoint_rows.items())
@@ -563,7 +572,7 @@ def build_inventory() -> dict[str, Any]:
         "classification": "IMPLEMENTED BUT UNVERIFIED static baseline inventory; runtime verification recorded separately",
         "repository": repository_state(),
         "countingMethod": {
-            "routes": "literal router.(get|post|put|patch|delete|all|use)(path) matches in artifacts/api-server/src/routes/*.ts; not a public endpoint count",
+            "routes": "literal method matches on variables initialized as Express routers in artifacts/api-server/src/routes/*.ts; not a public endpoint count",
             "tables": "pgTable(\"name\") declarations in lib/db/src/schema/*.ts; duplicate declarations are reported separately",
             "frontendApiPaths": "literal strings beginning /api/ in web source",
             "modelInvocations": "call-like tokens and provider indicators; requires import-graph/runtime validation before use as a compliance proof",
@@ -575,6 +584,7 @@ def build_inventory() -> dict[str, Any]:
             "backendLibSubsystemDirectories": len([row for row in domain_inventory() if row["kind"] == "directory"]),
             "backendLibTopLevelModules": len([row for row in domain_inventory() if row["kind"] == "module"]),
             "apiRouteLiterals": len(routes),
+            "apiRouteReceiverCounts": dict(sorted(Counter(r["receiver"] for r in routes).items())),
             "uniqueApiMethodPathFileLiterals": len({(r["method"], r["path"], r["file"]) for r in routes}),
             "schemaFiles": len(schemas),
             "declaredTableDefinitions": len(table_names),
@@ -594,6 +604,8 @@ def build_inventory() -> dict[str, Any]:
             "apiTestFiles": tests["counts"]["files"],
             "apiTestCases": tests["counts"]["testCases"],
             "openApiPathEntries": scan_openapi_contract().get("pathEntryCount", 0),
+            "declaredReactRoutes": len(frontend["declaredReactRoutes"]),
+            "frontendApiPathLiterals": len(frontend["apiPathLiterals"]),
         },
         "backendDomains": domain_inventory(),
         "apiRoutes": routes,

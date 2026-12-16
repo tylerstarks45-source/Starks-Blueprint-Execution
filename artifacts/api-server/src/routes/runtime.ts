@@ -233,6 +233,7 @@ router.post("/runtime/jobs/:jobId/retry", async (req, res): Promise<void> => {
       userId: job.userId ?? undefined,
       businessId: job.businessId ?? undefined,
       priority: job.priority,
+      maxAttempts: job.maxAttempts,
       timeoutMs: job.timeoutMs ?? undefined,
     },
   );

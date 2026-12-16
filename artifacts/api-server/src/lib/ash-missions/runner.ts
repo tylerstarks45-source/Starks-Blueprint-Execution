@@ -106,6 +106,11 @@ async function planMission(m: AshMission): Promise<Partial<AshMission>> {
     models: chainFor("reasoning"),
     systemPrompt: `You are ASH planning a mission for a business owner. Break the goal into 3-${MAX_PLAN_STEPS} concrete steps you can carry out with these tools: ${MISSION_TOOL_NAMES.join(", ")}. Use launch to put pages, products, newsletters and posts live on the owner's connected sites (check list_launch_options first). Use read_connected_service to look up recent Shopify orders, sample products or YouTube channel details (check list_capabilities for connection readiness). Steps that need things you can't do (payments, logins, unconnected services) should be phrased as preparing the work and asking the owner. Reply with JSON only: {"steps": ["..."]}`,
     prompt: `Goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}`,
+    businessId: m.businessId ?? undefined,
+    missionId: m.id,
+    ashSubsystem: "ash_missions",
+    agentId: "mission_planner",
+    priority: "normal",
   });
   const titles = parsePlan(result.content);
   if (!titles.length) throw new Error("Planner returned no steps");
@@ -163,6 +168,10 @@ async function runStep(m: AshMission): Promise<Partial<AshMission>> {
     maxSteps: 6,
     toolNames: MISSION_TOOL_NAMES,
     control: { interactive: false, missionId: m.id, businessId: m.businessId, stepIndex: idx },
+    businessId: m.businessId,
+    missionId: m.id,
+    ashSubsystem: "ash_missions",
+    agentId: "mission_runner",
   });
   const toolLog = result.steps.filter((s) => s.tool !== "request_owner_action")
     .map((s) => logEntry("tool", `${s.tool}${s.approvalId ? " → queued for approval" : s.ok ? "" : " failed"}`));

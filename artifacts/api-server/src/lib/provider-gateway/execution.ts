@@ -216,7 +216,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function scopedExecutionParams(scope: ConnectorScope, connectorId: string, params: Record<string, unknown>): Record<string, unknown> {
   if (connectorId !== "openrouter") return params;
-  return { ...params, userId: scope.userId, ...(scope.systemInstanceId != null ? { systemInstanceId: scope.systemInstanceId } : {}) };
+  return { ...params, userId: scope.userId, ...(scope.systemInstanceId != null ? { systemInstanceId: scope.systemInstanceId } : {}), ...(scope.businessId != null ? { businessId: scope.businessId } : {}) };
 }
 
 export async function executeConnectorContract(

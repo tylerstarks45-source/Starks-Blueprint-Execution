@@ -113,7 +113,7 @@ router.post("/media-gen/image", async (req, res): Promise<void> => {
 
     let image: { b64: string; revisedPrompt?: string };
     try {
-      image = await generateImage({ prompt: enhancedPrompt, aspectRatio: ASPECT_FOR_SIZE[size], userId });
+      image = await generateImage({ prompt: enhancedPrompt, aspectRatio: ASPECT_FOR_SIZE[size], userId, attribution: { ashSubsystem: "media_generation", agentId: "image_generation" } });
     } catch (err) {
       if (err instanceof DailyAiLimitError) {
         res.status(429).json({ error: err.message, code: "daily_ai_limit" });
@@ -648,11 +648,11 @@ router.post("/media-gen/tts", async (req, res): Promise<void> => {
   const elevenLabsKey = await getUserCredential(userId, "ELEVENLABS_API_KEY");
 
   if (!elevenLabsKey) {
-    // Fallback to the platform-level OpenAI TTS integration so voice generation
+    // Fallback to the platform-level OpenRouter speech integration so voice generation
     // works out-of-the-box without requiring users to bring their own ElevenLabs key.
     try {
       const openAiVoice = mapVoiceStyleToOpenAi(voice);
-      const audioBuffer = await synthesizeSpeech({ text, voice: openAiVoice, userId });
+      const audioBuffer = await synthesizeSpeech({ text, voice: openAiVoice, userId, attribution: { ashSubsystem: "media_generation", agentId: "speech_generation" } });
       const base64Audio = audioBuffer.toString("base64");
       const dataUri = `data:audio/mpeg;base64,${base64Audio}`;
 

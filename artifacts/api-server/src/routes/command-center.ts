@@ -62,7 +62,7 @@ router.post("/command-center/turn", async (req, res): Promise<void> => {
     const spoken = toSpokenText(result.content);
     if (speak && spoken) {
       try {
-        const audio = await synthesizeSpeech({ text: spoken, voice, userId });
+        const audio = await synthesizeSpeech({ text: spoken, voice, userId, attribution: { ashSubsystem: "command_center", agentId: "voice_output", priority: "high" } });
         speech = { audioBase64: audio.toString("base64"), mimeType: "audio/mpeg", voice };
       } catch (err) {
         // The text answer is still useful; the client shows it as a caption.

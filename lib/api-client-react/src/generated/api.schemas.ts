@@ -523,13 +523,33 @@ export interface UserCredentialInput {
   encryptedValue: string;
 }
 
+export type OpenrouterRequestPriority = typeof OpenrouterRequestPriority[keyof typeof OpenrouterRequestPriority];
+
+
+export const OpenrouterRequestPriority = {
+  high: 'high',
+  normal: 'normal',
+  low: 'low',
+} as const;
+
+export type OpenrouterRequestReasoning = { [key: string]: unknown };
+
+export type OpenrouterRequestResponseFormat = { [key: string]: unknown };
+
 export interface OpenrouterRequest {
   model?: string;
   /** @minLength 1 */
   prompt: string;
   systemPrompt?: string;
-  userId?: number;
   systemInstanceId?: number;
+  capability?: string;
+  priority?: OpenrouterRequestPriority;
+  reasoning?: OpenrouterRequestReasoning;
+  responseFormat?: OpenrouterRequestResponseFormat;
+  maxTokens?: number;
+  temperature?: number;
+  maxContextMessages?: number;
+  maxContextChars?: number;
 }
 
 export interface OpenrouterResponse {
@@ -540,6 +560,15 @@ export interface OpenrouterResponse {
   totalTokens: number;
   /** @nullable */
   estimatedCost?: string | null;
+  /** @nullable */
+  actualCost?: string | null;
+  costSource?: string;
+  requestId?: string;
+  routingMode?: string;
+  /** @nullable */
+  capability?: string | null;
+  priority?: string;
+  latencyMs?: number;
 }
 
 export interface OpenrouterUsageRecord {
@@ -554,6 +583,38 @@ export interface OpenrouterUsageRecord {
   totalTokens: number;
   /** @nullable */
   estimatedCost?: string | null;
+  /** @nullable */
+  actualCost?: string | null;
+  costSource: string;
+  /** @nullable */
+  businessId?: number | null;
+  /** @nullable */
+  projectId?: string | null;
+  /** @nullable */
+  missionId?: string | null;
+  /** @nullable */
+  ashSubsystem?: string | null;
+  /** @nullable */
+  agentId?: string | null;
+  /** @nullable */
+  omegaDepartment?: string | null;
+  /** @nullable */
+  requestId?: string | null;
+  /** @nullable */
+  parentRequestId?: string | null;
+  /** @nullable */
+  capability?: string | null;
+  /** @nullable */
+  routingMode?: string | null;
+  /** @nullable */
+  priority?: string | null;
+  /** @nullable */
+  requestedModel?: string | null;
+  /** @nullable */
+  fallbackModel?: string | null;
+  /** @nullable */
+  latencyMs?: number | null;
+  cancelled: boolean;
   success: string;
   /** @nullable */
   errorMessage?: string | null;
@@ -566,6 +627,7 @@ export interface OpenrouterUsageSummary {
   successfulRequests: number;
   failedRequests: number;
   totalEstimatedCost: string;
+  totalActualCost: string;
 }
 
 export interface CreditBalance {

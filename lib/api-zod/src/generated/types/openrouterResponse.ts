@@ -14,4 +14,13 @@ export interface OpenrouterResponse {
   totalTokens: number;
   /** @nullable */
   estimatedCost?: string | null;
+  /** @nullable */
+  actualCost?: string | null;
+  costSource?: string;
+  requestId?: string;
+  routingMode?: string;
+  /** @nullable */
+  capability?: string | null;
+  priority?: string;
+  latencyMs?: number;
 }

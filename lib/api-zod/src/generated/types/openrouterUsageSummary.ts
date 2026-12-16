@@ -12,4 +12,5 @@ export interface OpenrouterUsageSummary {
   successfulRequests: number;
   failedRequests: number;
   totalEstimatedCost: string;
+  totalActualCost: string;
 }

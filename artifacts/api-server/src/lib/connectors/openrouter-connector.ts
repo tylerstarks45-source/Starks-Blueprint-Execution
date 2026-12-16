@@ -1,5 +1,5 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
-import { complete } from "../openrouter";
+import { complete, type ChatMessage, type ToolDefinition } from "../openrouter";
 import { CHAINS, MODELS } from "../models";
 
 export class OpenRouterConnector extends BaseConnector {
@@ -37,14 +37,44 @@ export class OpenRouterConnector extends BaseConnector {
       try {
         const prompt = (params["prompt"] as string) ?? "";
         const systemPrompt = (params["systemPrompt"] as string) ?? undefined;
-        const model = (params["model"] as string) ?? "openai/gpt-4o-mini";
+        const model = params["model"] as string | undefined;
         const userId = (params["userId"] as number) ?? undefined;
         const systemInstanceId = (params["systemInstanceId"] as number) ?? undefined;
+        const priority = params["priority"] === "high" || params["priority"] === "low" ? params["priority"] : "normal";
 
-        const result = await complete({ prompt, model, systemPrompt, userId, systemInstanceId });
+        const result = await complete({
+          prompt,
+          model,
+          systemPrompt,
+          userId,
+          systemInstanceId,
+          messages: Array.isArray(params["messages"]) ? params["messages"] as ChatMessage[] : undefined,
+          tools: Array.isArray(params["tools"]) ? params["tools"] as ToolDefinition[] : undefined,
+          businessId: typeof params["businessId"] === "number" ? params["businessId"] : undefined,
+          projectId: params["projectId"] as string | number | undefined,
+          missionId: params["missionId"] as string | number | undefined,
+          ashSubsystem: (params["ashSubsystem"] as string) ?? "provider_gateway",
+          agentId: params["agentId"] as string | number | undefined,
+          omegaDepartment: params["omegaDepartment"] as string | undefined,
+          priority,
+          capability: params["capability"] as string | undefined,
+          reasoning: typeof params["reasoning"] === "object" && params["reasoning"] !== null ? params["reasoning"] as Record<string, unknown> : undefined,
+          responseFormat: typeof params["responseFormat"] === "object" && params["responseFormat"] !== null ? params["responseFormat"] as Record<string, unknown> : undefined,
+          maxTokens: typeof params["maxTokens"] === "number" ? params["maxTokens"] : undefined,
+          temperature: typeof params["temperature"] === "number" ? params["temperature"] : undefined,
+          maxContextMessages: typeof params["maxContextMessages"] === "number" ? params["maxContextMessages"] : undefined,
+          maxContextChars: typeof params["maxContextChars"] === "number" ? params["maxContextChars"] : undefined,
+        });
         return {
           ok: true,
-          data: { text: result.content, tokens: result.totalTokens, model: result.model },
+          data: {
+            text: result.content,
+            tokens: result.totalTokens,
+            model: result.model,
+            requestId: result.requestId,
+            costSource: result.costSource,
+            actualCost: result.actualCost,
+          },
         };
       } catch (err: unknown) {
         return { ok: false, error: String(err) };

@@ -257,7 +257,7 @@ class LiveSession {
         await this.recordDeviceEvent("user.audio", { mimeType: input.mimeType ?? "audio/webm", source: "ash_live" }, turnId, `live-user-audio:${this.deviceSessionId}:${turnId}`);
       }
       if (input.audio) {
-        text = (await transcribeAudio({ audio: input.audio, format: audioFormatFor(input.mimeType, input.audio), userId, signal: providerSignal })).trim();
+        text = (await transcribeAudio({ audio: input.audio, format: audioFormatFor(input.mimeType, input.audio), userId, signal: providerSignal, attribution: { ashSubsystem: "ash_live", agentId: "voice_input", priority: "high" } })).trim();
         if (turn.controller.signal.aborted) return;
         if (!text) { this.finish(turn, { code: "no_speech", message: "I didn't catch that." }); return; }
       }
@@ -293,7 +293,7 @@ class LiveSession {
 
   async speak(turn: Turn, spokenText: string, voice: string, signal: AbortSignal): Promise<void> {
     try {
-      const audio = await synthesizeSpeech({ text: spokenText, voice, userId: this.userId, signal });
+      const audio = await synthesizeSpeech({ text: spokenText, voice, userId: this.userId, signal, attribution: { ashSubsystem: "ash_live", agentId: "voice_output", priority: "high" } });
       if (turn.controller.signal.aborted) return;
       this.state("speaking");
       this.send("ash.speech", { turnId: turn.id, seq: 0, last: true, text: spokenText, mimeType: "audio/mpeg", audioBase64: audio.toString("base64") });

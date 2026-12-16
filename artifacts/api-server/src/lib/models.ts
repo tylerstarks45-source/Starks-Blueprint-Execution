@@ -49,6 +49,40 @@ export const CHAINS = {
 
 export type Situation = keyof typeof CHAINS;
 
+// Capability-aware centralized routing. Callers that know what kind of inference
+// they need use these chains instead of hardcoding a model. The chains still use
+// OpenRouter's native ordered fallback behavior.
+export type ModelCapability =
+  | "conversation"
+  | "deep_reasoning"
+  | "code_generation"
+  | "business_reasoning"
+  | "structured_extraction"
+  | "research"
+  | "vision"
+  | "classification"
+  | "long_context";
+
+const CAPABILITY_CHAINS = {
+  conversation: CHAINS.reasoning,
+  deep_reasoning: CHAINS.flagship,
+  code_generation: CHAINS.flagship,
+  business_reasoning: CHAINS.reasoning,
+  structured_extraction: CHAINS.utility,
+  research: CHAINS.research,
+  vision: CHAINS.swift,
+  classification: CHAINS.utility,
+  long_context: CHAINS.reasoning,
+} as const satisfies Record<ModelCapability, ModelChain>;
+
+export function chainForCapability(capability: string | undefined | null): ModelChain {
+  return [...(CAPABILITY_CHAINS[(capability ?? "") as ModelCapability] ?? CHAINS.reasoning)];
+}
+
+export function isModelCapability(capability: string | undefined | null): capability is ModelCapability {
+  return capability != null && capability in CAPABILITY_CHAINS;
+}
+
 // Returns a fresh copy of a situation's fallback chain (safe to mutate).
 export function chainFor(situation: Situation): ModelChain {
   return [...CHAINS[situation]];

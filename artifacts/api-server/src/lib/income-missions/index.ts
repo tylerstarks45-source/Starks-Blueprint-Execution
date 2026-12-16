@@ -111,6 +111,9 @@ export async function draftIncomePlan(userId: number, goal: string, preferences:
   };
   const result = await complete({
     userId,
+    ashSubsystem: "income_missions",
+    agentId: "income_planner",
+    capability: "business_reasoning",
     models: chainFor("reasoning"),
     systemPrompt: [
       "You are ASH, an AI that builds and runs online businesses for the owner. Research current, real opportunities for the owner's income goal and compare them honestly.",
@@ -140,6 +143,9 @@ export async function draftIncomePlan(userId: number, goal: string, preferences:
     logger.warn({ err: attempt.err }, "income plan: reformatting planner reply");
     const fixed = await complete({
       userId,
+      ashSubsystem: "income_missions",
+      agentId: "income_plan_formatter",
+      capability: "structured_extraction",
       models: chainFor("utility"),
       systemPrompt: `Rewrite the plan below as valid JSON only, in exactly this shape: ${PLAN_SHAPE}. Keep every value; drop citation markers like [1]. Costs are US cents.`,
       prompt: (result.content ?? "").slice(0, 16000),

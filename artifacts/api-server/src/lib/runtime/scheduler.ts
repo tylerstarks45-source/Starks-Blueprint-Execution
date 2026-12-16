@@ -9,7 +9,7 @@ import { decide } from "../ash-control/policy";
 import { complete } from "../openrouter";
 import { sendWeeklyDigestEmail } from "../email";
 import { sendPushNotification } from "../push";
-import { computeNextRunAt as _computeNextRunAt } from "../../routes/scheduled-tasks";
+import { computeNextRunAt as _computeNextRunAt, type ScheduleType } from "./schedule-time";
 import { publish, PUBLISHING_CHANNELS } from "../publishing";
 import { sendEmailViaCredentials, getBaseUrl as getSocialBaseUrl } from "../sendgrid";
 import { recomputeAllActiveSystemsHealth, recomputeAllActiveBusinessesHealth } from "../health-monitor";
@@ -87,8 +87,6 @@ async function setState(key: string, ts: number): Promise<void> {
     logger.warn({ err, key }, "Failed to persist scheduler state to DB");
   }
 }
-
-type ScheduleType = "every_n_minutes" | "every_n_hours" | "daily" | "weekly";
 
 function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<string, unknown>): Date {
   return _computeNextRunAt(scheduleType, scheduleConfig, new Date());

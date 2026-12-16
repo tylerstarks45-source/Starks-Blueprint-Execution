@@ -4,60 +4,8 @@ import { eq, and, desc, sql } from "drizzle-orm";
 import { db, scheduledTasksTable, systemInstancesTable } from "@workspace/db";
 import { z } from "zod/v4";
 import { getActiveCallerPayload, requireAuthActive, isAdminRole } from "../lib/auth";
+import { SCHEDULE_TYPES, computeNextRunAt, type ScheduleType } from "../lib/runtime/schedule-time";
 const router: IRouter = Router();
-
-// ─── Schedule type helpers ────────────────────────────────────────────────────
-
-const SCHEDULE_TYPES = ["every_n_minutes", "every_n_hours", "daily", "weekly"] as const;
-type ScheduleType = (typeof SCHEDULE_TYPES)[number];
-
-// Compute next run time from a schedule config.
-// Returns the nearest future occurrence — could be today/this-week if the
-// target time hasn't passed yet, or the next period otherwise.
-export function computeNextRunAt(scheduleType: ScheduleType, scheduleConfig: Record<string, unknown>, from: Date = new Date()): Date {
-  switch (scheduleType) {
-    case "every_n_minutes": {
-      const n = Math.max(1, Number(scheduleConfig["intervalMinutes"] ?? 15));
-      const next = new Date(from);
-      next.setMinutes(next.getMinutes() + n, 0, 0);
-      return next;
-    }
-    case "every_n_hours": {
-      const n = Math.max(1, Number(scheduleConfig["intervalHours"] ?? 1));
-      const next = new Date(from);
-      next.setHours(next.getHours() + n, 0, 0, 0);
-      return next;
-    }
-    case "daily": {
-      // scheduleConfig: { hour: 9, minute: 0 }  (UTC)
-      const hour = Number(scheduleConfig["hour"] ?? 9);
-      const minute = Number(scheduleConfig["minute"] ?? 0);
-      // Try today's occurrence first — use it if it's still in the future
-      const candidate = new Date(from);
-      candidate.setHours(hour, minute, 0, 0);
-      if (candidate > from) return candidate;
-      // Already past today → schedule for tomorrow
-      candidate.setDate(candidate.getDate() + 1);
-      return candidate;
-    }
-    case "weekly": {
-      // scheduleConfig: { dayOfWeek: 1 (Mon=1..Sun=7), hour: 9, minute: 0 }
-      const targetDay = Number(scheduleConfig["dayOfWeek"] ?? 1);
-      const hour = Number(scheduleConfig["hour"] ?? 9);
-      const minute = Number(scheduleConfig["minute"] ?? 0);
-      const curDay = from.getDay() === 0 ? 7 : from.getDay();
-      // Try this-week's occurrence (daysUntil may be 0 = today, or positive = later this week)
-      const daysUntilThisWeek = targetDay - curDay;
-      const candidate = new Date(from);
-      candidate.setDate(candidate.getDate() + daysUntilThisWeek);
-      candidate.setHours(hour, minute, 0, 0);
-      if (candidate > from) return candidate;
-      // This-week occurrence already passed → advance to next week
-      candidate.setDate(candidate.getDate() + 7);
-      return candidate;
-    }
-  }
-}
 
 // ─── Zod schemas ─────────────────────────────────────────────────────────────
 

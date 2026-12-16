@@ -38,7 +38,7 @@ import {
   usersTable,
 } from "@workspace/db";
 import { publishForOwnedSystem, PUBLISHING_CHANNELS } from "../lib/publishing";
-import { computeNextRunAt as _computeNextRunAt } from "./scheduled-tasks";
+import { computeNextRunAt as _computeNextRunAt } from "../lib/runtime/schedule-time";
 import { complete, streamCompletion } from "../lib/openrouter";
 import { MODELS, chainFor, chainForAgentMode, depthNoteForAgentMode, resolveAgentMode } from "../lib/models";
 import { buildLearnedPatternsNote, getBrainOverview, distillAshBrain } from "../lib/ash-brain";

@@ -568,7 +568,7 @@ router.get("/dashboard/ai-activity", async (req, res): Promise<void> => {
       .select({
         totalCalls: sql<number>`count(*)::int`,
         totalTokens: sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
-        totalCost: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}::numeric), 0)`,
+        totalCost: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)`,
         successRate: sql<number>`round(100.0 * sum(case when ${openrouterUsageTable.success} = 'true' then 1 else 0 end) / nullif(count(*),0), 1)`,
       })
       .from(openrouterUsageTable)

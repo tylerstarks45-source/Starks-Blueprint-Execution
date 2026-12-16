@@ -103,6 +103,13 @@ if branches is not None:
         fail("branch compare does not record 88 remote branches")
     if len(comparisons) != 87:
         fail("branch compare does not cover 87 non-main branches")
+    expected_branch_names = sorted(name for name in branches.get("branches", []) if name != "main")
+    compared_branch_names = sorted(row.get("branch") for row in comparisons)
+    if compared_branch_names != expected_branch_names:
+        missing = sorted(set(expected_branch_names) - set(compared_branch_names))
+        unexpected = sorted(set(compared_branch_names) - set(expected_branch_names))
+        duplicated = sorted({name for name in compared_branch_names if compared_branch_names.count(name) > 1})
+        fail(f"branch compare coverage mismatch: missing={missing} unexpected={unexpected} duplicated={duplicated}")
     if any("error" in row for row in comparisons):
         fail("branch compare contains compare errors")
     summary = branches.get("summary", {})

@@ -71,7 +71,7 @@ async function tableDataStats(tableName: string) {
   }
   const result = await pool.query<{ row_count: string; aggregate_hash: string | null; row_hash_counts: Record<string, number> | null }>(`
     WITH rows AS (
-      SELECT md5(row_to_json(t)::text) AS row_hash FROM ${quoted} AS t
+      SELECT md5(row_to_json(t)::jsonb::text) AS row_hash FROM ${quoted} AS t
     ), counts AS (
       SELECT row_hash, count(*)::int AS row_count FROM rows GROUP BY row_hash
     )

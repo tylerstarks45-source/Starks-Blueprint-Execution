@@ -7,7 +7,7 @@ import { initializeBusinessDna, publishBusinessEvent } from "../business-intelli
 /** Non-blocking follow-up work for a newly created business (health pass, DNA, timeline). */
 export function afterBusinessCreated(row: Pick<Business, "id" | "name">, userId: number): void {
   ensureVenture(userId, row.id).catch((err) => logger.warn({ err, businessId: row.id }, "Venture setup failed (non-fatal)"));
-  enqueue("business_health_analysis", { businessId: row.id, userId }, { priority: 5 }).catch((err) => {
+  enqueue("business_health_analysis", { businessId: row.id, userId }, { priority: 5, businessId: row.id, idempotencyKey: `business-created-health:${row.id}` }).catch((err) => {
     logger.warn({ err, businessId: row.id }, "Failed to enqueue initial business health analysis (non-fatal)");
   });
   initializeBusinessDna(row.id).catch((err) => logger.warn({ err, businessId: row.id }, "Business Intelligence: DNA initialization failed (non-fatal)"));

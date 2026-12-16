@@ -19,6 +19,10 @@
 9. Check desktop control-agent syntax when affected.
 10. Record exact pass/fail/skip counts and limitations in phase validation evidence.
 
+## Runtime worker topology
+
+The single-service development/default topology starts embedded runtime, scheduler, mission and revenue loops inside the API process. For multi-replica or autoscale production infrastructure, request-serving replicas should set `RUNTIME_EMBEDDED_WORKERS=false`, and one or more persistent replicas should run `pnpm --filter @workspace/api-server run start:worker`. Persistent workers use the same database-backed leases, advisory-lock leadership, heartbeats and recovery logic; they do not require an active browser or frontend session. Worker rows in `runtime_workers` and `/api/runtime/operations` are the operational evidence that the expected fleet is alive.
+
 ## Migration procedure
 
 Never falsify migration history. Apply canonical migrations in order to an isolated database before considering production reconciliation. Production discrepancies belong to Phase 24 and require direct evidence, backup/rollback planning and explicit authorization before mutation.

@@ -20,6 +20,7 @@ import { createPendingApproval } from "./approvals";
 import { hasOperationsModeAccess } from "./operations-gate";
 import { runRootCauseResearch } from "./research-loop";
 import { restartSystem, DeploymentError } from "./runtime/deployment";
+import { reclaimExpiredJobLeases } from "./runtime/jobs";
 import {
   SOCIAL_OAUTH_CONFIGS,
   isOAuthConfigured,
@@ -41,6 +42,7 @@ const CONNECTOR_TO_OAUTH_PLATFORM: Partial<Record<string, SocialPlatform>> = {
 };
 
 const STUCK_JOB_THRESHOLD_MS = 10 * 60 * 1000; // 10 minutes "active" with no progress
+const NON_IDEMPOTENT_EXTERNAL_JOB_TYPES = new Set(["send_email", "media_gen_audio", "media_gen_video"]);
 const RESTART_WORKER_COOLDOWN_MS = 30 * 60 * 1000; // don't restart the same worker more than once per 30 minutes
 
 // Minimum research confidence required to auto-re-apply a whitelisted fix
@@ -265,26 +267,29 @@ async function retryFailedJob(jobId: string): Promise<SelfHealResult> {
 }
 
 // ─── Fix #3: clear a stuck queue entry ─────────────────────────────────────
-// Precondition: job status = 'active' with startedAt older than the stuck
-// threshold (the worker process that claimed it likely crashed/restarted).
-// Postcondition: job moved back to 'queued' so the next worker tick claims
-// it again — same recovery `resetOrphanedJobs()` does at startup, applied
-// live during monitoring.
+// Precondition: job status = 'active' and its execution lease has expired
+// (or it is a legacy pre-lease active row old enough to be unambiguously
+// orphaned). A healthy worker with a live lease is never reset by self-healing.
+// Postcondition: lease-aware reclaim moves the job to retrying, cancelled, or
+// terminal dead-letter review using the same settlement logic as worker recovery.
 async function clearStuckJob(jobId: string): Promise<SelfHealResult> {
   const [job] = await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, jobId)).limit(1);
   if (!job || job.status !== "active" || !job.startedAt) {
     return { action: "clear_stuck", attempted: false, fixed: false, detail: `Job ${jobId} not stuck` };
   }
-  if (Date.now() - job.startedAt.getTime() < STUCK_JOB_THRESHOLD_MS) {
-    return { action: "clear_stuck", attempted: false, fixed: false, detail: `Job ${jobId} not old enough yet` };
+
+  const leaseExpired = !!job.leaseExpiresAt && job.leaseExpiresAt.getTime() < Date.now();
+  const legacyOrphaned = !job.leaseExpiresAt && Date.now() - job.startedAt.getTime() >= STUCK_JOB_THRESHOLD_MS;
+  if (!leaseExpired && !legacyOrphaned) {
+    return { action: "clear_stuck", attempted: false, fixed: false, detail: `Job ${jobId} still has a healthy execution lease` };
   }
 
-  await db
-    .update(runtimeJobsTable)
-    .set({ status: "queued", startedAt: null })
-    .where(eq(runtimeJobsTable.jobId, jobId));
-
-  return { action: "clear_stuck", attempted: true, fixed: true, detail: `Cleared stuck job ${jobId}` };
+  const reclaimed = await reclaimExpiredJobLeases(jobId);
+  const changed = reclaimed.reclaimed + reclaimed.finalFailed + reclaimed.cancelled;
+  if (!changed) {
+    return { action: "clear_stuck", attempted: false, fixed: false, detail: `Job ${jobId} lease was renewed before recovery` };
+  }
+  return { action: "clear_stuck", attempted: true, fixed: true, detail: `Reclaimed expired lease for job ${jobId}` };
 }
 
 // ─── Fix #4: restart a crashed worker ──────────────────────────────────────
@@ -447,6 +452,19 @@ export async function attemptSelfHeal(
     .where(and(eq(runtimeJobsTable.systemInstanceId, systemInstanceId), eq(runtimeJobsTable.status, "failed")));
 
   for (const job of failedJobs) {
+    if (NON_IDEMPOTENT_EXTERNAL_JOB_TYPES.has(job.jobType)) {
+      await logMonitoringEvent({
+        systemInstanceId,
+        businessId,
+        eventType: "health_check",
+        action: "retry_job",
+        status: "skipped",
+        message: `Job ${job.jobId} (${job.jobType}) failed after a non-idempotent external side effect; manual dead-letter reconciliation is required`,
+        metadata: { jobId: job.jobId, jobType: job.jobType },
+      });
+      continue;
+    }
+
     if (!canAutoFix) {
       await logMonitoringEvent({
         systemInstanceId,
@@ -556,7 +574,7 @@ export async function attemptSelfHeal(
       and(
         eq(runtimeJobsTable.systemInstanceId, systemInstanceId),
         eq(runtimeJobsTable.status, "active"),
-        lt(runtimeJobsTable.startedAt, stuckThreshold),
+        sql`(${runtimeJobsTable.leaseExpiresAt} < NOW() OR (${runtimeJobsTable.leaseExpiresAt} IS NULL AND ${runtimeJobsTable.startedAt} < ${stuckThreshold}))`,
       ),
     );
 

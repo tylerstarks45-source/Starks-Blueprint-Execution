@@ -96,14 +96,21 @@ async function start() {
 
     logger.info({ port }, "Server listening");
 
-    // Start the runtime job worker loop (polls DB every 5s, no Redis required)
-    startWorker();
-    // Start the scheduler loop (polls DB every 60s for due scheduled tasks)
-    startScheduler();
-    // ASH missions: long-running goals worked on in the background
-    startMissionRunner();
-    // Start the revenue sync worker (polls enabled providers hourly)
-    startRevenueSync();
+    // Embedded workers remain the single-service default. Production fleets can
+    // set RUNTIME_EMBEDDED_WORKERS=false on request-serving replicas and run
+    // `pnpm run start:worker` as persistent worker infrastructure instead.
+    if (process.env["RUNTIME_EMBEDDED_WORKERS"] !== "false") {
+      // Start the runtime job worker loop (polls DB every 5s, no Redis required)
+      startWorker();
+      // Start the scheduler loop (polls DB every 60s for due scheduled tasks)
+      startScheduler();
+      // ASH missions: long-running goals worked on in the background
+      startMissionRunner();
+      // Start the revenue sync worker (polls enabled providers hourly)
+      startRevenueSync();
+    } else {
+      logger.info("Embedded runtime workers disabled; expecting persistent worker service");
+    }
     // Ensure every existing ASH-built system shows up in the Business Portfolio.
     // M-07 fix: log startup failures instead of silently swallowing them
 backfillBuiltBusinesses().catch((err: unknown) => logger.error({ err }, "backfillBuiltBusinesses failed at startup — some imported businesses may be missing health scores"));

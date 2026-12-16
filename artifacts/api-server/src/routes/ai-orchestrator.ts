@@ -52,6 +52,13 @@ import { appendDeviceSessionEvent, getDeviceSessionEventByIdempotencyKey, valida
 
 const router: IRouter = Router();
 
+async function ownsSystemInstance(userId: number, systemInstanceId: number): Promise<boolean> {
+  const [owned] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+    .where(and(eq(systemInstancesTable.id, systemInstanceId), eq(systemInstancesTable.userId, userId)))
+    .limit(1);
+  return owned != null;
+}
+
 // ─── Integration name map (credential key → human-readable name) ──────────────
 // Used to build human-friendly connected-tools notes in ASH system prompts.
 const INTEGRATION_NAMES: Record<string, string> = {
@@ -747,6 +754,10 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
   }
 
   try {
+    if (parsed.data.systemInstanceId != null && !(await ownsSystemInstance(userId, parsed.data.systemInstanceId))) {
+      res.status(403).json({ error: "System instance is not owned by the authenticated user" });
+      return;
+    }
     if (parsed.data.deviceSessionId && !parsed.data.continuityIdempotencyKey) {
       res.status(400).json({ error: "continuityIdempotencyKey is required when deviceSessionId is provided" });
       return;
@@ -1168,6 +1179,11 @@ router.post("/ai-orchestrator/stream", async (req, res): Promise<void> => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  if (parsed.data.systemInstanceId != null && !(await ownsSystemInstance(userId, parsed.data.systemInstanceId))) {
+    res.status(403).json({ error: "System instance is not owned by the authenticated user" });
     return;
   }
 

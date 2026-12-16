@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import app from "../app";
 import { db, usersTable, systemInstancesTable, runtimeJobsTable } from "@workspace/db";
 
@@ -27,14 +27,16 @@ afterAll(async () => {
 describe("runtime job retry isolation", () => {
   it("rejects another tenant and preserves the owner's retry behavior", async () => {
     const [system] = await db.insert(systemInstancesTable).values({ userId: victimId, name: "Retry fixture" }).returning({ id: systemInstancesTable.id });
-    const jobId = `retry_fixture_${Date.now()}`;
+    const stamp = Date.now();
+    const jobId = `retry_fixture_${stamp}`;
+    const ownerEmail = `owner-${stamp}@example.com`;
     await db.insert(runtimeJobsTable).values({
       jobId,
       systemInstanceId: system!.id,
       jobType: "send_email",
       status: "failed",
       priority: 7,
-      payload: { to: "owner@example.com" },
+      payload: { to: ownerEmail },
       attempt: 2,
       maxAttempts: 2,
       error: "fixture failure",
@@ -42,7 +44,7 @@ describe("runtime job retry isolation", () => {
 
     const stolen = await request(app).post(`/api/runtime/jobs/${jobId}/retry`).set(auth(attackerId));
     expect(stolen.status).toBe(403);
-    expect(await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobType, "send_email"))).toHaveLength(1);
+    expect(await db.select().from(runtimeJobsTable).where(sql`${runtimeJobsTable.payload}->>'to' = ${ownerEmail}`)).toHaveLength(1);
 
     const owned = await request(app).post(`/api/runtime/jobs/${jobId}/retry`).set(auth(victimId));
     expect(owned.status).toBe(200);

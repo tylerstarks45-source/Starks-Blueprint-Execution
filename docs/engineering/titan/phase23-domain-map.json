@@ -257,21 +257,21 @@
     {
       "id": "web-server-isolation",
       "scope": "artifacts/web/src/**",
-      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server"],
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server", "lib/db"],
       "forbiddenImportExact": ["pg"],
       "rationale": "The web frontend consumes public API contracts only."
     },
     {
       "id": "mobile-server-isolation",
       "scope": "artifacts/mobile/**",
-      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server"],
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server", "lib/db"],
       "forbiddenImportExact": ["pg"],
       "rationale": "The mobile client consumes public API contracts only."
     },
     {
       "id": "desktop-server-isolation",
       "scope": "artifacts/desktop/**",
-      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server/src"],
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server/src", "lib/db"],
       "forbiddenImportExact": ["pg"],
       "rationale": "The desktop shell/control agent uses explicit control contracts only."
     },

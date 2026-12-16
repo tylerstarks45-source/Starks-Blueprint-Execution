@@ -5,7 +5,6 @@ import {
   runtimeJobsTable,
   runtimeJobDependenciesTable,
   runtimeJobEventsTable,
-  runtimeJobDeadLettersTable,
   systemConnectorsTable,
   systemInstancesTable,
   businessesTable,
@@ -466,25 +465,37 @@ function sanitizeDeadLetterPayload(payload: unknown): Record<string, unknown> | 
   return sanitizeDeadLetterValue(payload) as Record<string, unknown>;
 }
 
-async function insertDeadLetter(row: Record<string, unknown>): Promise<void> {
-  await db.insert(runtimeJobDeadLettersTable).values({
-    jobDbId: row["id"] as number,
-    jobId: row["job_id"] as string,
-    jobType: row["job_type"] as string,
-    userId: row["user_id"] as number | null,
-    businessId: row["business_id"] as number | null,
-    payload: sanitizeDeadLetterPayload(row["payload"]),
-    error: row["error"] as string | null,
-    attempt: row["attempt"] as number,
-    maxAttempts: row["max_attempts"] as number,
-    metadata: {
-      source: "runtime_jobs",
-      externalReconciliationRequired:
-        ["send_email", "media_gen_audio", "media_gen_video"].includes(String(row["job_type"] ?? ""))
-        || /timed out|uncertain|connection reset|network/i.test(String(row["error"] ?? "")),
+function deadLetterMetadata(row: Record<string, unknown>): Record<string, unknown> {
+  return {
+    source: "runtime_jobs",
+    externalReconciliationRequired:
+      ["send_email", "media_gen_audio", "media_gen_video"].includes(String(row["job_type"] ?? ""))
+      || /timed out|uncertain|connection reset|network/i.test(String(row["error"] ?? "")),
+  };
+}
 
-    },
-  }).onConflictDoNothing();
+type DeadLetterQueryClient = { query: (text: string, values?: unknown[]) => Promise<unknown> };
+
+async function insertDeadLetterWithClient(client: DeadLetterQueryClient, row: Record<string, unknown>): Promise<void> {
+  const payload = sanitizeDeadLetterPayload(row["payload"]);
+  await client.query(
+    `INSERT INTO runtime_job_dead_letters
+       (job_db_id, job_id, job_type, user_id, business_id, payload, error, attempt, max_attempts, metadata)
+     VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::jsonb)
+     ON CONFLICT (job_db_id) DO NOTHING`,
+    [
+      row["id"] as number,
+      row["job_id"] as string,
+      row["job_type"] as string,
+      row["user_id"] as number | null,
+      row["business_id"] as number | null,
+      payload == null ? null : JSON.stringify(payload),
+      row["error"] as string | null,
+      row["attempt"] as number,
+      row["max_attempts"] as number,
+      JSON.stringify(deadLetterMetadata(row)),
+    ],
+  );
 }
 
 export async function failJob(
@@ -497,27 +508,41 @@ export async function failJob(
   const finalFailure = attempt >= maxAttempts;
   const backoffMs = 30_000 * Math.pow(2, Math.max(0, attempt - 1));
   const ownership = claim ? `AND owner_worker_id = $5 AND claim_token = $6 AND status = 'active'` : "";
-  const result = await pool.query<Record<string, unknown>>(
-    `UPDATE runtime_jobs
-     SET status = CASE WHEN cancellation_requested THEN 'cancelled' ELSE $4 END,
-         error = $2,
-         completed_at = CASE WHEN cancellation_requested OR $4 = 'failed' THEN NOW() ELSE NULL END,
-         dead_lettered_at = CASE WHEN NOT cancellation_requested AND $4 = 'failed' THEN NOW() ELSE dead_lettered_at END,
-         lease_expires_at = NULL,
-         heartbeat_at = NOW(),
-         run_after = CASE WHEN NOT cancellation_requested AND $4 = 'retrying' THEN NOW() + $3 * INTERVAL '1 millisecond' ELSE run_after END,
-         updated_at = NOW()
-     WHERE job_id = $1 ${ownership}
-     RETURNING *`,
-    claim
-      ? [jobId, error, backoffMs, finalFailure ? "failed" : "retrying", claim.workerId, claim.claimToken]
-      : [jobId, error, backoffMs, finalFailure ? "failed" : "retrying"],
-  );
-  const row = result.rows[0];
+  const client = await pool.connect();
+  let row: Record<string, unknown> | undefined;
+  try {
+    await client.query("BEGIN");
+    const result = await client.query<Record<string, unknown>>(
+      `UPDATE runtime_jobs
+       SET status = CASE WHEN cancellation_requested THEN 'cancelled' ELSE $4 END,
+           error = $2,
+           completed_at = CASE WHEN cancellation_requested OR $4 = 'failed' THEN NOW() ELSE NULL END,
+           dead_lettered_at = CASE WHEN NOT cancellation_requested AND $4 = 'failed' THEN NOW() ELSE dead_lettered_at END,
+           lease_expires_at = NULL,
+           heartbeat_at = NOW(),
+           run_after = CASE WHEN NOT cancellation_requested AND $4 = 'retrying' THEN NOW() + $3 * INTERVAL '1 millisecond' ELSE run_after END,
+           updated_at = NOW()
+       WHERE job_id = $1 ${ownership}
+       RETURNING *`,
+      claim
+        ? [jobId, error, backoffMs, finalFailure ? "failed" : "retrying", claim.workerId, claim.claimToken]
+        : [jobId, error, backoffMs, finalFailure ? "failed" : "retrying"],
+    );
+    row = result.rows[0];
+    if (row && finalFailure && row["status"] === "failed") {
+      await insertDeadLetterWithClient(client, row);
+    }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+
   if (!row) return false;
 
   if (finalFailure && row["status"] === "failed") {
-    await insertDeadLetter(row);
     await recordJobEvent({
       jobDbId: row["id"] as number,
       workerDbId: claim?.workerDbId ?? null,
@@ -647,45 +672,58 @@ export interface ReclaimResult {
 // predate leasing and are old enough to be unambiguously orphaned). Healthy
 // workers' active jobs are never stolen by another replica's startup.
 export async function reclaimExpiredJobLeases(jobId?: string): Promise<ReclaimResult> {
-  const result = await pool.query<Record<string, unknown>>(`
-    UPDATE runtime_jobs
-    SET
-      status       = CASE
-                       WHEN cancellation_requested THEN 'cancelled'
-                       WHEN attempt >= max_attempts THEN 'failed'
-                       ELSE 'retrying'
-                     END,
-      error        = CASE
-                       WHEN cancellation_requested THEN 'Cancellation request settled after execution lease expiry'
-                       ELSE 'Execution lease expired; job was reclaimed for retry or dead-letter review'
-                     END,
-      completed_at = CASE WHEN cancellation_requested OR attempt >= max_attempts THEN NOW() ELSE NULL END,
-      dead_lettered_at = CASE WHEN NOT cancellation_requested AND attempt >= max_attempts THEN NOW() ELSE dead_lettered_at END,
-      claim_token  = NULL,
-      lease_expires_at = NULL,
-      heartbeat_at = NULL,
-      started_at   = NULL,
-      run_after    = CASE
-                       WHEN attempt >= max_attempts THEN run_after
-                       ELSE NOW() + make_interval(secs => 30.0 * POWER(2.0, GREATEST(attempt - 1, 0)))
-                     END,
-      updated_at   = NOW()
-    WHERE status = 'active'
-      AND job_type <> 'media_gen_video'
-      AND (
-        lease_expires_at < NOW()
-        OR (lease_expires_at IS NULL AND started_at IS NOT NULL AND started_at < NOW() - INTERVAL '10 minutes')
-      )
-      AND ($1::text IS NULL OR job_id = $1)
-    RETURNING *
-  `, [jobId ?? null]);
+  const client = await pool.connect();
+  let rows: Array<Record<string, unknown>> = [];
+  try {
+    await client.query("BEGIN");
+    const result = await client.query<Record<string, unknown>>(`
+      UPDATE runtime_jobs
+      SET
+        status       = CASE
+                         WHEN cancellation_requested THEN 'cancelled'
+                         WHEN attempt >= max_attempts THEN 'failed'
+                         ELSE 'retrying'
+                       END,
+        error        = CASE
+                         WHEN cancellation_requested THEN 'Cancellation request settled after execution lease expiry'
+                         ELSE 'Execution lease expired; job was reclaimed for retry or dead-letter review'
+                       END,
+        completed_at = CASE WHEN cancellation_requested OR attempt >= max_attempts THEN NOW() ELSE NULL END,
+        dead_lettered_at = CASE WHEN NOT cancellation_requested AND attempt >= max_attempts THEN NOW() ELSE dead_lettered_at END,
+        claim_token  = NULL,
+        lease_expires_at = NULL,
+        heartbeat_at = NULL,
+        started_at   = NULL,
+        run_after    = CASE
+                         WHEN attempt >= max_attempts THEN run_after
+                         ELSE NOW() + make_interval(secs => 30.0 * POWER(2.0, GREATEST(attempt - 1, 0)))
+                       END,
+        updated_at   = NOW()
+      WHERE status = 'active'
+        AND job_type <> 'media_gen_video'
+        AND (
+          lease_expires_at < NOW()
+          OR (lease_expires_at IS NULL AND started_at IS NOT NULL AND started_at < NOW() - INTERVAL '10 minutes')
+        )
+        AND ($1::text IS NULL OR job_id = $1)
+      RETURNING *
+    `, [jobId ?? null]);
+    rows = result.rows;
+    for (const row of rows) {
+      if (row["status"] === "failed") await insertDeadLetterWithClient(client, row);
+    }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 
-  const rows = result.rows;
   const finalFailed = rows.filter((r) => r["status"] === "failed").length;
   const cancelled = rows.filter((r) => r["status"] === "cancelled").length;
   const reclaimed = rows.length - finalFailed - cancelled;
   for (const row of rows) {
-    if (row["status"] === "failed") await insertDeadLetter(row);
     const eventType = row["status"] === "failed" ? "dead_lettered" : row["status"] === "cancelled" ? "cancelled" : "lease_reclaimed";
     const message = row["status"] === "failed"
       ? "Expired lease moved job to dead-letter review"

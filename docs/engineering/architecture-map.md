@@ -1,4 +1,6 @@
-# Architecture map (as built)
+# Architecture map (historical snapshot)
+
+> **Superseded for Project TITAN Phase 23+.** Use `docs/engineering/titan/phase23-architecture.md` and `docs/engineering/titan/phase23-domain-map.json` as the current architecture baseline. This file is retained as historical evidence of the earlier pre-TITAN audit; several statements below are stale.
 
 Verified against `main` at `b4f5816`, plus open PRs #1–#3. Counts were produced with `grep`/`wc` over the tree, so treat them as approximate.
 

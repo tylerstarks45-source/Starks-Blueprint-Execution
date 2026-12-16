@@ -892,9 +892,8 @@ async function notifyFinalFailure(job: RuntimeJob, error: string): Promise<void>
   })();
 }
 
-async function processClaimedJob(job: RuntimeJob): Promise<void> {
-  const registration = workerRegistration;
-  if (!registration || !job.claimToken) return;
+async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): Promise<void> {
+  if (!job.claimToken) return;
   const claim = { workerId: registration.workerId, claimToken: job.claimToken, workerDbId: registration.id };
   const context = createJobContext(job, registration);
   let ownershipLost = false;
@@ -957,8 +956,8 @@ async function processClaimedJob(job: RuntimeJob): Promise<void> {
   }
 }
 
-function trackClaimedJob(job: RuntimeJob): void {
-  const execution = processClaimedJob(job).catch((err) => {
+function trackClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): void {
+  const execution = processClaimedJob(job, registration).catch((err) => {
     logger.error({ err, jobId: job.jobId }, "Unexpected claimed-job processing error");
   });
   activeJobs.add(execution);
@@ -978,7 +977,8 @@ export function startWorker(): void {
 
   async function loop(): Promise<void> {
     // A poll already scheduled when stopWorker() ran must not claim a new job.
-    if (!running || !workerRegistration) return;
+    const registration = workerRegistration;
+    if (!running || !registration) return;
     let done!: () => void;
     inFlight = new Promise<void>((r) => (done = r));
     try {
@@ -988,13 +988,13 @@ export function startWorker(): void {
       }
       while (running && activeJobs.size < WORKER_CAPACITY) {
         const job = await claimNextJob({
-          workerId: workerRegistration.workerId,
-          workerDbId: workerRegistration.id,
+          workerId: registration.workerId,
+          workerDbId: registration.id,
           leaseMs: JOB_LEASE_MS,
           maxActivePerType: JOB_TYPE_CONCURRENCY,
         });
         if (!job) break;
-        trackClaimedJob(job);
+        trackClaimedJob(job, registration);
       }
     } catch (err) {
       logger.error({ err }, "Worker loop error");

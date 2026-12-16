@@ -300,23 +300,19 @@ function mapRow(row: Record<string, unknown>): RuntimeJob {
 
 // Claim the next available job atomically using SKIP LOCKED. Dependencies must
 // be complete and the job type must be below its global active concurrency cap.
+// The type-scoped advisory transaction lock closes the read-modify-write race
+// in the active-count check; it is held only for this short claim transaction.
 export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob | null> {
   const leaseMs = Math.max(5_000, Math.min(MAX_LEASE_MS, options.leaseMs ?? DEFAULT_LEASE_MS));
   const maxActivePerType = Math.max(1, Math.min(32, options.maxActivePerType ?? 4));
   const claimToken = randomUUID();
-  const result = await pool.query(`
-    UPDATE runtime_jobs AS rj
-    SET status = 'active',
-        started_at = NOW(),
-        heartbeat_at = NOW(),
-        lease_expires_at = NOW() + $3 * INTERVAL '1 millisecond',
-        owner_worker_id = $1,
-        claim_token = $2,
-        attempt = rj.attempt + 1,
-        progress = 0,
-        updated_at = NOW()
-    WHERE rj.id = (
-      SELECT candidate.id FROM runtime_jobs AS candidate
+  const client = await pool.connect();
+  let raw: Record<string, unknown> | undefined;
+  try {
+    await client.query("BEGIN");
+    const candidateResult = await client.query<{ id: number; job_type: string }>(`
+      SELECT candidate.id, candidate.job_type
+      FROM runtime_jobs AS candidate
       WHERE candidate.status IN ('queued', 'retrying')
         AND candidate.run_after <= NOW()
         AND NOT EXISTS (
@@ -326,24 +322,49 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
           WHERE dependency.job_db_id = candidate.id
             AND dependency_job.status <> 'completed'
         )
-        AND ($5::text[] IS NULL OR candidate.job_id = ANY($5::text[]))
+        AND ($2::text[] IS NULL OR candidate.job_id = ANY($2::text[]))
         AND EXISTS (
           SELECT 1 FROM runtime_workers AS claiming_worker
           WHERE claiming_worker.worker_id = $1
             AND claiming_worker.status = 'active'
         )
-        AND (
-          SELECT count(*) FROM runtime_jobs AS active_jobs
-          WHERE active_jobs.job_type = candidate.job_type
-            AND active_jobs.status = 'active'
-        ) < $4
       ORDER BY candidate.priority ASC, candidate.queued_at ASC
       LIMIT 1
       FOR UPDATE SKIP LOCKED
-    )
-    RETURNING rj.*
-  `, [options.workerId, claimToken, leaseMs, maxActivePerType, options.jobIds?.length ? options.jobIds : null]);
-  const raw = result.rows[0];
+    `, [options.workerId, options.jobIds?.length ? options.jobIds : null]);
+    const candidate = candidateResult.rows[0];
+    if (candidate) {
+      await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [candidate.job_type]);
+      const result = await client.query<Record<string, unknown>>(`
+        UPDATE runtime_jobs AS rj
+        SET status = 'active',
+            started_at = NOW(),
+            heartbeat_at = NOW(),
+            lease_expires_at = NOW() + $3 * INTERVAL '1 millisecond',
+            owner_worker_id = $1,
+            claim_token = $2,
+            attempt = rj.attempt + 1,
+            progress = 0,
+            updated_at = NOW()
+        WHERE rj.id = $5
+          AND rj.status IN ('queued', 'retrying')
+          AND (
+            SELECT count(*) FROM runtime_jobs AS active_jobs
+            WHERE active_jobs.job_type = $6
+              AND active_jobs.status = 'active'
+          ) < $4
+        RETURNING rj.*
+      `, [options.workerId, claimToken, leaseMs, maxActivePerType, candidate.id, candidate.job_type]);
+      raw = result.rows[0];
+    }
+    await client.query("COMMIT");
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+
   if (!raw) return null;
   const job = mapRow(raw);
   await recordJobEvent({

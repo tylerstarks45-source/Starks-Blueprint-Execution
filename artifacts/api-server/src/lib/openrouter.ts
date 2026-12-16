@@ -541,10 +541,13 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
     const billedModel = servedModel ?? route.model;
     const cancelled = !streamFinished || (errorMessage != null && /abort/i.test(errorMessage));
 
-    if (request.userId != null && fullContent.length > 0) {
-      await deductChatCredits(request, totalTokens, billedModel);
+    try {
+      if (request.userId != null && fullContent.length > 0) {
+        await deductChatCredits(request, totalTokens, billedModel);
+      }
+    } finally {
+      releaseStreamSlot();
     }
-    releaseStreamSlot();
 
     try {
       await recordUsage(request, requestId, route, {

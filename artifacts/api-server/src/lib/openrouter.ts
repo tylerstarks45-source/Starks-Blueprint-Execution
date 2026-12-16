@@ -285,13 +285,25 @@ function prepareMessages(request: CompletionRequest): { messages: Array<Record<s
     totalChars -= contentSize(removed?.["content"]);
     omittedMessages += 1;
   }
-  if (totalChars > maxChars) {
-    const last = messages[messages.length - 1];
-    if (last && typeof last["content"] === "string" && last["content"].length > maxChars) {
-      truncatedChars = last["content"].length - maxChars;
-      const marker = `\n[context-management: truncated ${truncatedChars} characters]`;
-      last["content"] = `${last["content"].slice(0, Math.max(0, maxChars - marker.length))}${marker}`;
+  const contextTruncationMarker = "\n[context truncated]";
+  for (let index = messages.length - 1; index >= 0 && totalChars > maxChars; index -= 1) {
+    const message = messages[index];
+    const content = message?.["content"];
+    if (!message || typeof content !== "string" || content.length === 0) continue;
+    const otherChars = totalChars - content.length;
+    const budget = maxChars - otherChars;
+    if (budget >= content.length) continue;
+    if (budget <= 0) {
+      truncatedChars += content.length;
+      message["content"] = "";
+      totalChars = otherChars;
+      continue;
     }
+    const canMark = budget > contextTruncationMarker.length;
+    const keptChars = canMark ? budget - contextTruncationMarker.length : budget;
+    message["content"] = `${content.slice(0, keptChars)}${canMark ? contextTruncationMarker : ""}`;
+    truncatedChars += content.length - keptChars;
+    totalChars = otherChars + String(message["content"]).length;
   }
   return { messages, omittedMessages, truncatedChars };
 }

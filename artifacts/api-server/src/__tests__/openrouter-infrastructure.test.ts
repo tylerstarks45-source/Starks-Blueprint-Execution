@@ -263,6 +263,26 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.costSource).toBe("unavailable");
   });
 
+  it("enforces combined system and user prompt context character budgets", async () => {
+    let bodyText = "";
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      bodyText = String(init?.body ?? "");
+      return jsonResponse(completionPayload("bounded"));
+    });
+    await complete({
+      prompt: "u".repeat(800),
+      systemPrompt: "s".repeat(900),
+      model: "test/model",
+      maxContextChars: 1_000,
+    });
+    const body = JSON.parse(bodyText) as { messages: Array<{ role: string; content: string }> };
+    const totalChars = body.messages.reduce((sum, message) => sum + message.content.length, 0);
+    const userMessage = body.messages.find((message) => message.role === "user")!;
+    expect(totalChars).toBeLessThanOrEqual(1_000);
+    expect(userMessage.content.length).toBe(100);
+    expect(userMessage.content).toContain("[context truncated]");
+  });
+
   it("rechecks spending limits when queued inference reaches the front of the queue", async () => {
     process.env.OPENROUTER_MAX_CONCURRENCY = "1";
     const [limitedUser] = await db.insert(usersTable).values({

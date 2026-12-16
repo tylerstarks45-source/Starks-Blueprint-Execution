@@ -144,6 +144,9 @@ def verify_domain_map(domain_map: dict[str, Any], inventory: dict[str, Any]) -> 
         fail("domain ids contain duplicates")
 
     backend_entries = inventory.get("backendDomains", [])
+    if not isinstance(backend_entries, list) or not backend_entries:
+        fail("Phase 22 inventory does not include backend domain entries")
+        return
     unassigned_backend: list[str] = []
     ambiguous_backend: list[str] = []
     for entry in backend_entries:
@@ -220,7 +223,7 @@ def verify_documents() -> None:
     validation_path = ROOT / "docs" / "engineering" / "titan" / "phase23-validation.json"
     if validation_path.exists():
         validation = load_json(validation_path)
-        if validation:
+        if validation is not None:
             if validation.get("phase") != 23:
                 fail("phase23-validation.json does not record phase 23")
             if validation.get("acceptance_classification") != "VERIFIED COMPLETE for Phase 23 architecture scope only":
@@ -230,9 +233,9 @@ def verify_documents() -> None:
 def main() -> int:
     domain_map = load_json(MAP_PATH)
     inventory = load_json(INVENTORY_PATH)
-    if domain_map and inventory:
+    if domain_map is not None and inventory is not None:
         verify_domain_map(domain_map, inventory)
-    if domain_map:
+    if domain_map is not None:
         verify_dependency_rules(domain_map)
     verify_documents()
 

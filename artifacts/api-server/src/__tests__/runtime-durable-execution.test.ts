@@ -240,6 +240,37 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(cancelled.body.status).toBe("cancelled");
   });
 
+
+  it("preserves single-attempt policy on manual replay", async () => {
+    const jobId = await enqueue("send_email", { userId: ownerId, to: "owner@example.test", subject: "fixture", body: "fixture" }, { userId: ownerId, maxAttempts: 1 });
+    const claimed = await claim([jobId], workerA);
+    expect(claimed?.jobId).toBe(jobId);
+    expect(await failJob(jobId, "provider outcome uncertain", claimed!.attempt, claimed!.maxAttempts, { workerId: workerA.workerId, claimToken: claimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
+
+    const replay = await request(app).post(`/api/runtime/jobs/${jobId}/retry`).set(auth(ownerId));
+    expect(replay.status).toBe(200);
+    const replayed = await getJobById(replay.body.newJobId);
+    expect(replayed).toMatchObject({ jobType: "send_email", maxAttempts: 1, status: "queued" });
+  });
+
+  it("rejects cancellation for active provider video reconciliation", async () => {
+    const videoJobId = `video-cancel-${Date.now()}`;
+    await db.insert(runtimeJobsTable).values({
+      jobId: videoJobId,
+      userId: ownerId,
+      jobType: "media_gen_video",
+      status: "active",
+      payload: { userId: ownerId, provider: "fixture", providerJobId: "fixture-provider-job" },
+      attempt: 1,
+      maxAttempts: 1,
+      startedAt: new Date(),
+    });
+
+    const response = await request(app).post(`/api/runtime/jobs/${videoJobId}/cancel`).set(auth(ownerId));
+    expect(response.status).toBe(409);
+    expect(response.body.error).toMatch(/cannot be cancelled/);
+  });
+
   it("exposes operational worker and dead-letter monitoring to admins only", async () => {
     expect((await request(app).get("/api/runtime/operations").set(auth(ownerId))).status).toBe(403);
     const response = await request(app).get("/api/runtime/operations").set(auth(adminId));

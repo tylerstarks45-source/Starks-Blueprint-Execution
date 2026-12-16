@@ -1,0 +1,77 @@
+{
+  "phase": "Project TITAN Phase 24",
+  "generatedAt": "2026-12-16T05:25:06.542704+00:00",
+  "productionMutations": 0,
+  "migrationReconciliation": {
+    "canonicalMigrations": 34,
+    "developmentJournalRows": 34,
+    "productionJournalRows": 33,
+    "productionMissingCanonical": [
+      {
+        "tag": "0033_plain_beyonder",
+        "sha256": "de55938e96bc548a7d98a76cf7e51194189986441eefc31412b7ae1e9c99de5c",
+        "folderMillis": 1797324631107
+      }
+    ],
+    "productionUnexpectedRows": [],
+    "explanation": "Only the 0033 journal identity is absent in production; all five 0033 device_control tables and matching constraints/indexes are present. Earlier apparent hash drift was a Windows CRLF versus canonical LF hashing artifact. The exact actor that created the objects is not recorded; evidence supports schema application/copy outside the migration runner or transfer without the final journal row."
+  },
+  "schemaComparison": {
+    "tables": 639,
+    "columns": 8461,
+    "constraints": 1337,
+    "indexes": 1706,
+    "matchingFingerprints": [
+      "tables",
+      "constraints",
+      "indexes",
+      "rlsTables",
+      "policies",
+      "sequences",
+      "triggers",
+      "views",
+      "extensions"
+    ],
+    "differences": [
+      "17 column ordinal_position values in provider_audits, simulation_registry, and simulation_snapshots"
+    ],
+    "semanticallyDifferentColumns": 0,
+    "rlsEnabledTables": 0,
+    "rlsPolicies": 0
+  },
+  "dataCopyReview": {
+    "artifact": "docs/engineering/titan/phase24-data-inventory.json",
+    "identicalNonemptyTables": 90,
+    "divergentTables": 36,
+    "countOnlyBothNonemptyTables": 14,
+    "developmentNonemptyProductionEmptyTables": 27,
+    "emptyBothTables": 472,
+    "productionNonemptyDevelopmentEmptyTables": 0,
+    "productionSubsetEvidenceTables": 17,
+    "contentExported": false
+  },
+  "isolatedValidation": {
+    "freshDatabase": "sbep_phase24_validation",
+    "freshMigrationApply": "PASS",
+    "freshMigrationCheck": "PASS: Verified 34 migration records for this checkout.",
+    "upgradeDatabase": "sbep_phase24_upgrade",
+    "upgradePath": "33 journal rows from trimmed 0000-0032 directory, then canonical directory applied 0033 and check passed at 34 rows",
+    "backupRestoreDrill": "PASS: 640 tables, 134 rows restored identically in 19s",
+    "drillDatabase": "sbep_phase24_validation with 100 scheduler_state sentinel rows",
+    "lfSqlFilesWithCrlf": 0
+  },
+  "testFixtures": {
+    "mediaStore": "PASS: deterministic APP_URL/REPLIT_DOMAINS control, focused run passed with REPLIT_DOMAINS=phase24.replit.app",
+    "providerGateway": "PASS: deterministic unique legacy provider slug, focused run passed with a pre-existing slack slug row",
+    "focusedTests": "2 files passed, 24 tests passed"
+  },
+  "regression": {
+    "rootTypecheck": "PASS",
+    "apiTestSuite": "PASS: 95 files passed, 2 skipped; 540 tests passed, 5 skipped",
+    "apiTestDatabase": "sbep_phase24_regression"
+  },
+  "remediationDocumentation": [
+    "docs/engineering/titan/phase24-database-reconciliation.md",
+    "docs/engineering/titan/phase24-data-inventory.json"
+  ]
+}

@@ -39,7 +39,7 @@ baseline_text = (TITAN / "phase22-baseline.md").read_text(encoding="utf-8") if (
 if len(baseline_text) < 5000:
     fail("phase22-baseline.md is missing or too small")
 
-if inventory:
+if inventory is not None:
     summary = inventory.get("summary", {})
     expected = {
         "apiTypeScriptFiles": 1022,
@@ -72,7 +72,7 @@ if inventory:
     if len(inventory.get("externalIntegrations", {}).get("connectorAdapters", [])) != 25:
         fail("inventory connectorAdapters does not contain exactly 25 entries")
 
-if validation:
+if validation is not None:
     if validation.get("phase") != 22:
         fail("validation does not record phase 22")
     if validation.get("validated_code_revision") != "46d58859f399813d6b0715c3906e652aaa03b8dd":
@@ -97,7 +97,7 @@ if validation:
     if replit.get("development_database_direct_query", {}).get("migration_journal_count") != 34:
         fail("validation does not record direct Replit development migration count 34")
 
-if branches:
+if branches is not None:
     comparisons = branches.get("comparisons", [])
     if len(branches.get("branches", [])) != 88:
         fail("branch compare does not record 88 remote branches")

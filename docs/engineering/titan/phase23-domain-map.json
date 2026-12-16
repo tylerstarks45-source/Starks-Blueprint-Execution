@@ -1,0 +1,307 @@
+{
+  "schemaVersion": 1,
+  "phase": 23,
+  "generatedFromBaseline": "docs/engineering/titan/phase22-inventory.json",
+  "baselineCommit": "231607c4fb8306d57badec601ee611df5a2db935",
+  "classification": "PROPOSED ARCHITECTURE BOUNDARY - implemented as documentation and enforceable static guards without destructive code reorganization",
+  "layerContract": {
+    "transport": "artifacts/api-server/src/routes/*.ts owns HTTP parsing, validation, authn/authz entry checks, serialization and status codes.",
+    "domainLogic": "artifacts/api-server/src/lib/<domain> owns reusable business rules and orchestration independent of Express request/response objects.",
+    "persistence": "lib/db and @workspace/db own schema, migrations and database access primitives; domain code owns tenant/business predicates.",
+    "externalAdapters": "artifacts/api-server/src/lib/connectors, provider-gateway and narrowly scoped provider modules own third-party protocol details.",
+    "frontend": "artifacts/web, artifacts/mobile and artifacts/desktop consume public API contracts only and must not import server internals or persistence packages."
+  },
+  "domains": [
+    {
+      "id": "identity-access",
+      "name": "Identity and access",
+      "mission": "Authenticate callers, maintain account state, authorize user/admin access, verify tenant and business ownership, and protect credentials.",
+      "owns": ["authentication", "token revocation", "roles", "active-account checks", "ownership/tenant predicates", "credential protection policy"],
+      "doesNotOwn": ["business logic", "provider implementation details", "approval workflow execution"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/auth.ts", "artifacts/api-server/src/lib/crypto.ts", "artifacts/api-server/src/lib/tenant-access.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/auth.ts", "artifacts/api-server/src/routes/users.ts", "artifacts/api-server/src/routes/user-credentials.ts", "artifacts/api-server/src/routes/admin*.ts"],
+      "persistence": ["users", "credentials", "account/session/tokenVersion tables"],
+      "externalAdapters": ["credential vault/provider metadata only; no inference provider ownership"],
+      "boundaryNotes": "Routes call auth helpers, but no client-supplied userId/businessId is trusted without server-side verification."
+    },
+    {
+      "id": "ash-intelligence",
+      "name": "ASH intelligence",
+      "mission": "Own ASH conversation, tool orchestration, planning, governance, missions, specialist reasoning and Executive Brain coordination.",
+      "owns": ["native ASH tools", "agent execution", "Executive Brain", "planning/governance/judgment/strategy", "capability reasoning", "missions"],
+      "doesNotOwn": ["raw model transport", "browser/device protocol implementation", "persistence schema ownership"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/ash-*", "artifacts/api-server/src/lib/executive-*", "artifacts/api-server/src/lib/cognitive-foundation", "artifacts/api-server/src/lib/capabilit*", "artifacts/api-server/src/lib/authority-resolution", "artifacts/api-server/src/lib/decision-intelligence", "artifacts/api-server/src/lib/planning-engine", "artifacts/api-server/src/lib/strategic-planning", "artifacts/api-server/src/lib/priority-intelligence", "artifacts/api-server/src/lib/strategy-reviews"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/ai-orchestrator.ts", "artifacts/api-server/src/routes/ash-*.ts", "artifacts/api-server/src/routes/executive-*.ts", "artifacts/api-server/src/routes/capabilit*.ts", "artifacts/api-server/src/routes/authority-resolution.ts", "artifacts/api-server/src/routes/decision-intelligence.ts", "artifacts/api-server/src/routes/strategic-planning.ts", "artifacts/api-server/src/routes/priority-intelligence.ts", "artifacts/api-server/src/routes/chat-sessions.ts", "artifacts/api-server/src/routes/skills.ts"],
+      "persistence": ["conversations", "missions", "plans", "tasks", "agent state"],
+      "externalAdapters": ["uses OpenRouter domain for inference; uses governed tools for execution"],
+      "boundaryNotes": "Executive Brain remains a distinct subsystem inside the ASH intelligence boundary; it is not replaced or duplicated."
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "mission": "Centralize approved model inference, media model access, model selection, usage accounting, credits and provider-cost visibility.",
+      "owns": ["OpenRouter transport", "model chains", "routing policy", "streaming", "tool calling", "AI usage/credit metering"],
+      "doesNotOwn": ["ASH business decisions", "non-AI provider connectors", "financial settlement"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/openrouter.ts", "artifacts/api-server/src/lib/openrouter-media.ts", "artifacts/api-server/src/lib/models.ts", "artifacts/api-server/src/lib/credits.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/openrouter.ts", "artifacts/api-server/src/routes/media-gen.ts", "artifacts/api-server/src/routes/credits.ts"],
+      "persistence": ["model usage", "credit events", "spending limits"],
+      "externalAdapters": ["OpenRouter API", "documented media exceptions"],
+      "boundaryNotes": "OpenRouter is the exclusive approved inference gateway; documented media exceptions must remain explicit and non-secretive."
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "mission": "Discover, retrieve, evaluate and cite external knowledge and market opportunities using governed research workflows.",
+      "owns": ["research runs", "opportunity discovery", "search-provider abstraction", "research evidence"],
+      "doesNotOwn": ["long-term memory storage", "learning outcome scoring", "browser action execution"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/research-engine", "artifacts/api-server/src/lib/research-loop.ts", "artifacts/api-server/src/lib/opportunity-discovery", "artifacts/api-server/src/lib/search-providers"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/research.ts", "artifacts/api-server/src/routes/opportunity-discovery.ts"],
+      "persistence": ["research runs/results", "opportunity records"],
+      "externalAdapters": ["search/research providers through governed abstractions"],
+      "boundaryNotes": "Research results become knowledge only after memory/knowledge domain persistence and verification."
+    },
+    {
+      "id": "memory-knowledge",
+      "name": "Memory and knowledge",
+      "mission": "Persist, retrieve, scope, forget and govern user, business, project and platform memory plus knowledge graph relationships.",
+      "owns": ["memory reads/writes", "memory scoping", "knowledge graph", "retention/forgetting semantics"],
+      "doesNotOwn": ["learning evaluation", "general-purpose logging", "secret storage"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/memory-engine", "artifacts/api-server/src/lib/knowledge-graph"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/user-memory.ts", "artifacts/api-server/src/routes/knowledge-graph.ts"],
+      "persistence": ["user/business/project memory", "knowledge nodes/edges"],
+      "externalAdapters": ["none directly"],
+      "boundaryNotes": "Memory is scoped by user/business/project and must not become a competing credential or audit store."
+    },
+    {
+      "id": "learning",
+      "name": "Learning",
+      "mission": "Measure outcomes, extract validated lessons, improve future recommendations and track learning evidence without fabricating results.",
+      "owns": ["learning lifecycle", "outcome measurement", "recommendation feedback", "validated lessons"],
+      "doesNotOwn": ["raw memory storage", "model inference transport", "financial settlement"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/learning-lifecycle", "artifacts/api-server/src/lib/executive-learning", "artifacts/api-server/src/lib/recommendation-outcomes.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/learning-lifecycle.ts", "artifacts/api-server/src/routes/executive-learning.ts", "artifacts/api-server/src/routes/business-recommendations.ts", "artifacts/api-server/src/routes/ash-insights.ts"],
+      "persistence": ["lessons", "outcomes", "measured recommendation results"],
+      "externalAdapters": ["uses research/OpenRouter through owning domains"],
+      "boundaryNotes": "Learning must be evidence-driven; generated or unverified outcomes remain labeled as such."
+    },
+    {
+      "id": "empire-os",
+      "name": "Empire OS",
+      "mission": "Own account portfolio, business selection/context, business workspaces, assets, teams, business intelligence and multi-business isolation.",
+      "owns": ["account-to-business hierarchy", "business workspace context", "venture workspace/team", "assets", "business profile/intelligence", "portfolio aggregation"],
+      "doesNotOwn": ["arbitrary integration protocol details", "financial settlement", "desktop protocol execution"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/empire", "artifacts/api-server/src/lib/ventures", "artifacts/api-server/src/lib/unified-workspace", "artifacts/api-server/src/lib/unified-business-process", "artifacts/api-server/src/lib/unified-platform", "artifacts/api-server/src/lib/unified-application-framework", "artifacts/api-server/src/lib/unified-asset", "artifacts/api-server/src/lib/business-*", "artifacts/api-server/src/lib/portfolio-intelligence", "artifacts/api-server/src/lib/workspace-aggregation.ts", "artifacts/api-server/src/lib/built-businesses.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/empire.ts", "artifacts/api-server/src/routes/business*.ts", "artifacts/api-server/src/routes/ventures.ts", "artifacts/api-server/src/routes/unified-workspace.ts", "artifacts/api-server/src/routes/unified-business-process.ts", "artifacts/api-server/src/routes/unified-platform.ts", "artifacts/api-server/src/routes/unified-application-framework.ts", "artifacts/api-server/src/routes/unified-asset.ts", "artifacts/api-server/src/routes/portfolio-intelligence.ts", "artifacts/api-server/src/routes/dashboard.ts"],
+      "persistence": ["businesses", "workspaces", "assets", "business memory references", "venture teams"],
+      "externalAdapters": ["none directly"],
+      "boundaryNotes": "Business context is canonical server-side state; client businessId is input to verify, never authority."
+    },
+    {
+      "id": "software-engineering",
+      "name": "Software engineering",
+      "mission": "Build, inspect, test, publish and maintain software/web products through the Software Factory and controlled engineering workflows.",
+      "owns": ["software factory", "build sessions/outputs", "generated artifacts", "publishing workflows", "engineering evidence"],
+      "doesNotOwn": ["ASH reasoning policy", "uncontrolled host shell access", "production deployment authorization"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/software-factory", "artifacts/api-server/src/lib/generated-html.ts", "artifacts/api-server/src/lib/publishing", "artifacts/api-server/src/lib/platform-infrastructure"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/software-factory.ts", "artifacts/api-server/src/routes/build-*.ts", "artifacts/api-server/src/routes/publishing.ts", "artifacts/api-server/src/routes/platform-infrastructure.ts", "artifacts/api-server/src/routes/landing-pages.ts", "artifacts/api-server/src/routes/domains.ts", "artifacts/api-server/src/routes/system-instances.ts", "artifacts/api-server/src/routes/developer.ts"],
+      "persistence": ["projects", "builds", "artifacts", "deployments", "system instances"],
+      "externalAdapters": ["hosting/domain/build providers through adapters"],
+      "boundaryNotes": "Engineering execution must be isolated, scoped, auditable and never implicitly production-authorized."
+    },
+    {
+      "id": "builder",
+      "name": "Builder",
+      "mission": "Provide visual/business experience construction, canvas state, page/theme/template composition and builder runtime orchestration.",
+      "owns": ["builder runtime", "business experience builder", "canvas engine", "visual component framework"],
+      "doesNotOwn": ["general software deployment", "model transport", "financial operations"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/business-experience-builder", "artifacts/api-server/src/lib/unified-builder-runtime", "artifacts/api-server/src/lib/universal-canvas-engine", "artifacts/api-server/src/lib/unified-visual-component-framework"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/business-experience-builder.ts", "artifacts/api-server/src/routes/unified-builder-runtime.ts", "artifacts/api-server/src/routes/universal-canvas-engine.ts", "artifacts/api-server/src/routes/unified-visual-component-framework.ts"],
+      "persistence": ["builder projects/pages/themes/snapshots", "canvas state", "component registrations"],
+      "externalAdapters": ["rendering/publishing integrations through software-engineering or integration domains"],
+      "boundaryNotes": "Builder composes experiences; Software Factory owns broader repository/software execution."
+    },
+    {
+      "id": "universal-integrations",
+      "name": "Universal integrations",
+      "mission": "Define, generate, test, approve, execute, version, rollback and govern external provider connectors and custom integrations.",
+      "owns": ["connector registry", "connector catalog", "custom integrations", "provider operation contracts", "OAuth/social/provider adapters", "integration lifecycle"],
+      "doesNotOwn": ["business-specific orchestration", "ASH native reasoning", "financial settlement decisions"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/adapter-framework", "artifacts/api-server/src/lib/catalog-seed*", "artifacts/api-server/src/lib/connections-hub", "artifacts/api-server/src/lib/connector-actions.ts", "artifacts/api-server/src/lib/connectors", "artifacts/api-server/src/lib/custom-integrations", "artifacts/api-server/src/lib/provider-gateway", "artifacts/api-server/src/lib/platform-registry", "artifacts/api-server/src/lib/unified-external-capability", "artifacts/api-server/src/lib/social-oauth.ts", "artifacts/api-server/src/lib/namecheap.ts", "artifacts/api-server/src/lib/sendgrid.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/adapter-framework.ts", "artifacts/api-server/src/routes/connections-hub.ts", "artifacts/api-server/src/routes/connectors.ts", "artifacts/api-server/src/routes/custom-integrations.ts", "artifacts/api-server/src/routes/unified-external-capability.ts", "artifacts/api-server/src/routes/social-oauth.ts", "artifacts/api-server/src/routes/social.ts", "artifacts/api-server/src/routes/tools.ts", "artifacts/api-server/src/routes/tool-categories.ts", "artifacts/api-server/src/routes/user-tool-selections.ts", "artifacts/api-server/src/routes/webhooks.ts"],
+      "persistence": ["connector metadata", "credentials references", "integration versions", "provider operation records"],
+      "externalAdapters": ["all third-party non-inference connectors"],
+      "boundaryNotes": "Catalog entries are not executable connectors; readiness must be evidence-classified."
+    },
+    {
+      "id": "browser-execution",
+      "name": "Browser execution",
+      "mission": "Execute scoped browser automation steps with explicit action limits, authority checks, evidence and user visibility.",
+      "owns": ["browser agent planning/execution", "browser action parsing", "browser evidence"],
+      "doesNotOwn": ["desktop control", "unrestricted web crawling", "credential harvesting"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/browser"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/browser-agent.ts"],
+      "persistence": ["browser jobs/runs/action evidence"],
+      "externalAdapters": ["browser automation runtime"],
+      "boundaryNotes": "Browser control is scoped and must not bypass provider restrictions, CAPTCHA, MFA or authorization."
+    },
+    {
+      "id": "computer-execution",
+      "name": "Computer execution",
+      "mission": "Execute explicitly authorized, scoped desktop/computer actions through enrolled control agents.",
+      "owns": ["desktop-control action contract", "control-agent execution boundary", "scoped action validation"],
+      "doesNotOwn": ["device enrollment lifecycle", "mobile control", "unrestricted shell/file/screen access"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-control"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-control.ts"],
+      "persistence": ["control jobs/results", "agent action audit"],
+      "externalAdapters": ["desktop control agent"],
+      "boundaryNotes": "Currently supported scoped actions are system_info, open_url and show_notification; broader control requires future explicit implementation and consent."
+    },
+    {
+      "id": "commerce",
+      "name": "Commerce",
+      "mission": "Operate products, inventory, checkout records, licenses, suppliers, returns and commerce lifecycle state with server-verified records.",
+      "owns": ["commerce lifecycle", "inventory/product/order records", "checkout/access/delivery state"],
+      "doesNotOwn": ["payment settlement authority", "marketing acquisition attribution models", "generic revenue analytics"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/commerce-lifecycle", "artifacts/api-server/src/lib/unified-revenue-commerce"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/commerce-lifecycle.ts", "artifacts/api-server/src/routes/unified-revenue-commerce.ts"],
+      "persistence": ["commerce entities and lifecycle events"],
+      "externalAdapters": ["payment/commerce providers through universal-integrations"],
+      "boundaryNotes": "Test/sandbox commerce records must never be labeled live settlement."
+    },
+    {
+      "id": "acquisition",
+      "name": "Acquisition",
+      "mission": "Operate customer acquisition, marketing, leads, campaigns, customer intelligence and conversion lifecycle workflows.",
+      "owns": ["acquisition lifecycle", "marketing campaigns", "lead/customer intelligence", "outreach coordination"],
+      "doesNotOwn": ["payment settlement", "generic memory", "provider credential implementation"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/acquisition-lifecycle", "artifacts/api-server/src/lib/unified-customer-intelligence"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/acquisition-lifecycle.ts", "artifacts/api-server/src/routes/unified-customer-intelligence.ts", "artifacts/api-server/src/routes/email-marketing.ts", "artifacts/api-server/src/routes/clients.ts", "artifacts/api-server/src/routes/ab-tests.ts"],
+      "persistence": ["leads", "campaigns", "customer profiles", "acquisition events"],
+      "externalAdapters": ["email/social/marketing connectors through universal-integrations"],
+      "boundaryNotes": "Authorized campaign execution only; no spam, scraping or provider-policy bypass."
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "mission": "Coordinate business operations, execution plans, workflows, simulations, launch readiness and operational risk.",
+      "owns": ["operations lifecycle", "operational planning", "workflow execution", "execution orchestration/risk/simulation", "launch/hardening"],
+      "doesNotOwn": ["low-level runtime queue implementation", "ASH reasoning policy", "business portfolio ownership"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/operational-planning", "artifacts/api-server/src/lib/operations-lifecycle", "artifacts/api-server/src/lib/operations-gate.ts", "artifacts/api-server/src/lib/execution-*", "artifacts/api-server/src/lib/future-simulation", "artifacts/api-server/src/lib/workflow-execution", "artifacts/api-server/src/lib/universal-execution", "artifacts/api-server/src/lib/unified-orchestration", "artifacts/api-server/src/lib/launch", "artifacts/api-server/src/lib/launch-hardening", "artifacts/api-server/src/lib/digital-operating-layer", "artifacts/api-server/src/lib/certification", "artifacts/api-server/src/lib/global-technology", "artifacts/api-server/src/lib/technology-*", "artifacts/api-server/src/lib/systems-dynamics", "artifacts/api-server/src/lib/tradeoff-intelligence"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/operational-planning.ts", "artifacts/api-server/src/routes/operations-lifecycle.ts", "artifacts/api-server/src/routes/execution-*.ts", "artifacts/api-server/src/routes/future-simulation.ts", "artifacts/api-server/src/routes/workflow-execution.ts", "artifacts/api-server/src/routes/universal-execution.ts", "artifacts/api-server/src/routes/unified-orchestration.ts", "artifacts/api-server/src/routes/launch*.ts", "artifacts/api-server/src/routes/digital-operating-layer.ts", "artifacts/api-server/src/routes/certification.ts", "artifacts/api-server/src/routes/global-technology.ts", "artifacts/api-server/src/routes/technology-*.ts", "artifacts/api-server/src/routes/systems-dynamics.ts", "artifacts/api-server/src/routes/tradeoff-intelligence.ts", "artifacts/api-server/src/routes/scheduled-tasks.ts"],
+      "persistence": ["operations plans", "workflow states", "simulations", "launch evidence"],
+      "externalAdapters": ["operational providers through integrations"],
+      "boundaryNotes": "Operations consumes runtime queueing but does not own low-level worker leadership or distributed locking."
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "mission": "Track revenue, expenses, budgets, income missions, economic lifecycle state, payouts and financial planning with truthful evidence classification.",
+      "owns": ["income missions", "revenue records/sync", "expenses/budgets", "economy lifecycle", "financial analysis", "creator payouts"],
+      "doesNotOwn": ["AI credit metering", "payment-provider protocol ownership", "guaranteed financial outcomes"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/income-missions", "artifacts/api-server/src/lib/revenue", "artifacts/api-server/src/lib/revenue-summary.ts", "artifacts/api-server/src/lib/creator-payouts.ts", "artifacts/api-server/src/lib/stripe.ts", "artifacts/api-server/src/lib/economy-lifecycle"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/income-missions.ts", "artifacts/api-server/src/routes/revenue-providers.ts", "artifacts/api-server/src/routes/creator-payouts.ts", "artifacts/api-server/src/routes/economy-lifecycle.ts", "artifacts/api-server/src/routes/subscriptions.ts", "artifacts/api-server/src/routes/analytics.ts"],
+      "persistence": ["revenue", "expenses", "budgets", "missions", "financial plans", "payout records"],
+      "externalAdapters": ["Stripe/payment/revenue providers through integration adapters"],
+      "boundaryNotes": "Financial results are never guaranteed or fabricated; real-money activation requires explicit owner authorization."
+    },
+    {
+      "id": "devices",
+      "name": "Devices",
+      "mission": "Enroll, authenticate, scope, pause, resume, revoke and manage desktop/mobile/live/unreal device surfaces and notification channels.",
+      "owns": ["device enrollment", "device sessions/scopes", "device lifecycle", "device assignment", "push/device notification registration"],
+      "doesNotOwn": ["scoped action execution details", "browser automation", "unrestricted OS control"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-lifecycle", "artifacts/api-server/src/lib/push.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-lifecycle.ts", "artifacts/api-server/src/routes/notifications.ts"],
+      "persistence": ["devices", "enrollments", "scopes", "device sessions"],
+      "externalAdapters": ["desktop/mobile/Unreal clients", "push providers"],
+      "boundaryNotes": "Device scopes are visible and revocable; enrollment does not imply unrestricted control."
+    },
+    {
+      "id": "marketplace",
+      "name": "Marketplace",
+      "mission": "Operate blueprint/tool/asset marketplaces, listings, reviews, purchases, referrals, affiliate surfaces and white-label distribution.",
+      "owns": ["marketplace listings", "blueprint purchase/review lifecycle", "affiliate/referral surfaces", "white-label distribution"],
+      "doesNotOwn": ["payment settlement internals", "business workspace operations", "integration catalog execution"],
+      "currentBackendPatterns": [],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/blueprints.ts", "artifacts/api-server/src/routes/blueprint-categories.ts", "artifacts/api-server/src/routes/affiliate-links.ts", "artifacts/api-server/src/routes/user-affiliate-links.ts", "artifacts/api-server/src/routes/referrals.ts", "artifacts/api-server/src/routes/white-label.ts", "artifacts/api-server/src/routes/leaderboard.ts", "artifacts/api-server/src/routes/public-pages.ts"],
+      "persistence": ["blueprints", "reviews", "purchases", "referrals", "affiliate records"],
+      "externalAdapters": ["payment/credit effects through finance/integrations"],
+      "boundaryNotes": "Marketplace is currently route-centric without a cohesive backend lib domain; Phase 23 documents this as a boundary gap rather than cosmetically moving code."
+    },
+    {
+      "id": "workforce-communication",
+      "name": "Workforce communication",
+      "mission": "Coordinate user-facing notifications, contact flows, operational messages and future human/agent workforce communication.",
+      "owns": ["notification composition/delivery policy", "contact inbound flow", "operational communication surfaces"],
+      "doesNotOwn": ["device enrollment", "marketing campaign strategy", "ASH conversation cognition"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/notify.ts", "artifacts/api-server/src/lib/email.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/contact.ts", "artifacts/api-server/src/routes/command-center.ts"],
+      "persistence": ["notifications", "contact messages", "communication delivery records"],
+      "externalAdapters": ["email/push providers through integration adapters"],
+      "boundaryNotes": "This is an emerging boundary; current implementation is distributed across notifications, email and command-center surfaces."
+    },
+    {
+      "id": "shared-runtime-infrastructure",
+      "name": "Shared runtime infrastructure",
+      "mission": "Provide cross-cutting runtime queueing, scheduling, database access, logging, serialization, rate limiting, feature rollout, approvals, health and operational evidence primitives.",
+      "owns": ["runtime jobs/workers/scheduler", "database client primitives", "logging", "serialization", "rate limiting", "configuration checks", "approval substrate", "monitoring/health", "media storage primitives"],
+      "doesNotOwn": ["domain business rules", "provider-specific business logic", "frontend rendering"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/runtime", "artifacts/api-server/src/lib/db", "artifacts/api-server/src/lib/logger.ts", "artifacts/api-server/src/lib/log-event.ts", "artifacts/api-server/src/lib/serialize.ts", "artifacts/api-server/src/lib/simple-rate-limit.ts", "artifacts/api-server/src/lib/env-check.ts", "artifacts/api-server/src/lib/media-store.ts", "artifacts/api-server/src/lib/milestones.ts", "artifacts/api-server/src/lib/admin-alerts.ts", "artifacts/api-server/src/lib/approvals.ts", "artifacts/api-server/src/lib/approval-executor.ts", "artifacts/api-server/src/lib/route-ownership.ts", "artifacts/api-server/src/lib/rollout.ts", "artifacts/api-server/src/lib/health-monitor.ts", "artifacts/api-server/src/lib/self-healing.ts", "artifacts/api-server/src/lib/governance"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/runtime.ts", "artifacts/api-server/src/routes/health.ts", "artifacts/api-server/src/routes/monitoring.ts", "artifacts/api-server/src/routes/logs.ts", "artifacts/api-server/src/routes/media-blobs.ts", "artifacts/api-server/src/routes/approvals.ts", "artifacts/api-server/src/routes/index.ts"],
+      "persistence": ["runtime jobs", "scheduler state", "logs", "approvals", "platform settings", "shared media blobs"],
+      "externalAdapters": ["database and infrastructure services"],
+      "boundaryNotes": "Shared infrastructure may be used by all domains but must not accrete domain-specific business rules."
+    }
+  ],
+  "dependencyRules": [
+    {
+      "id": "web-server-isolation",
+      "scope": "artifacts/web/src/**",
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server", "lib/db"],
+      "forbiddenImportExact": ["pg"],
+      "rationale": "The web frontend consumes public API contracts only."
+    },
+    {
+      "id": "mobile-server-isolation",
+      "scope": "artifacts/mobile/**",
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server", "lib/db"],
+      "forbiddenImportExact": ["pg"],
+      "rationale": "The mobile client consumes public API contracts only."
+    },
+    {
+      "id": "desktop-server-isolation",
+      "scope": "artifacts/desktop/**",
+      "forbiddenImportSubstrings": ["@workspace/db", "drizzle-orm", "artifacts/api-server/src", "lib/db"],
+      "forbiddenImportExact": ["pg"],
+      "rationale": "The desktop shell/control agent uses explicit control contracts only."
+    },
+    {
+      "id": "db-application-independence",
+      "scope": "lib/db/src/**",
+      "forbiddenImportSubstrings": ["artifacts/api-server", "@workspace/api-server"],
+      "forbiddenImportExact": ["express"],
+      "rationale": "Persistence schema/client primitives must not depend on transport or inference domains."
+    },
+    {
+      "id": "shared-runtime-no-transport",
+      "scope": "artifacts/api-server/src/lib/runtime/**",
+      "forbiddenImportSubstrings": ["../routes", "artifacts/api-server/src/routes"],
+      "forbiddenImportExact": ["express"],
+      "rationale": "Runtime workers and queue primitives are reusable below HTTP transport."
+    },
+    {
+      "id": "openrouter-no-transport",
+      "scope": "artifacts/api-server/src/lib/openrouter*.ts",
+      "forbiddenImportSubstrings": ["../routes", "artifacts/api-server/src/routes"],
+      "forbiddenImportExact": ["express"],
+      "rationale": "The model gateway must remain callable from domain services and workers, not only route handlers."
+    }
+  ],
+  "knownBoundaryGaps": [
+    "Most Express routes still contain direct persistence and business orchestration; Phase 23 defines the target boundary and enforceable guards but does not perform a destructive rewrite.",
+    "ai-orchestrator.ts, executive-brain route/index, admin.ts and several lifecycle index files are oversized and require incremental extraction in later phases when behavior can remain regression-covered.",
+    "Marketplace and workforce communication are route-centric/emerging boundaries without cohesive lib owners.",
+    "Runtime worker coordination is not yet distributed-safe; Phase 25 owns that implementation.",
+    "OpenRouter exceptions and invocation proof require import-graph/runtime evidence in Phase 26."
+  ]
+}

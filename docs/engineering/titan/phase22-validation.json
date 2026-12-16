@@ -105,7 +105,7 @@
       "openapi_path_entries": 129,
       "openapi_operations": 172,
       "declared_react_routes": 90,
-      "frontend_api_path_literals": 373,
+      "frontend_api_path_literals": 371,
       "environment_variable_names_inventoried": 70
     },
     "counting_limitations": [

@@ -56,7 +56,7 @@ if inventory is not None:
         "apiTestFiles": 96,
         "openApiPathEntries": 129,
         "apiRouteLiterals": 1328,
-        "frontendApiPathLiterals": 373,
+        "frontendApiPathLiterals": 371,
         "declaredReactRoutes": 90,
     }
     for key, value in expected.items():
@@ -83,6 +83,11 @@ if inventory is not None:
     frontend_paths = {row.get("path") for row in inventory.get("frontendContracts", {}).get("apiPathLiterals", [])}
     if "/api/commerce/inventory?businessId=${selectedBusinessId}" not in frontend_paths:
         fail("inventory does not contain the Commerce inventory template-literal API path")
+    if "/api/system-instances/12/logs" in frontend_paths or "/api/businesses/4/logs" in frontend_paths:
+        fail("inventory incorrectly includes LogsPanel comment examples as frontend API dependencies")
+    admin_logs = [row for row in inventory.get("frontendContracts", {}).get("apiPathLiterals", []) if row.get("path") == "/api/admin/logs"]
+    if admin_logs and "artifacts/web/src/components/logs/LogsPanel.jsx" in admin_logs[0].get("referencedBy", []):
+        fail("inventory incorrectly attributes /api/admin/logs to LogsPanel comment examples")
 
 if validation is not None:
     if validation.get("phase") != 22:

@@ -138,7 +138,7 @@ They appear to add a retry affordance for stale `approving` income plans and rem
 | OpenAPI path entries | 129 |
 | OpenAPI operations | 172 |
 | Declared React routes | 90 |
-| Frontend `/api/` path literals | 373 |
+| Frontend `/api/` path literals | 371 |
 | Environment variable names inventoried | 70 |
 
 Counting caveats are recorded in the JSON inventory. In particular, route literals are not public endpoint counts, static test tokens are not execution counts, and provider-key references are not proof of direct model-provider inference.

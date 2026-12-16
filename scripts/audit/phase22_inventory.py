@@ -65,6 +65,42 @@ def line_number(text: str, index: int) -> int:
     return text.count("\n", 0, index) + 1
 
 
+def comment_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    quote: str | None = None
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if quote:
+            if char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                quote = None
+            index += 1
+            continue
+        if text.startswith("//", index):
+            end = text.find("\n", index + 2)
+            end = len(text) if end == -1 else end
+            spans.append((index, end))
+            index = end
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            end = len(text) if end == -1 else end + 2
+            spans.append((index, end))
+            index = end
+            continue
+        if char in {"'", '"', "`"}:
+            quote = char
+        index += 1
+    return spans
+
+
+def in_spans(position: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start <= position < end for start, end in spans)
+
+
 def git(args: list[str], timeout: int = 10) -> str:
     try:
         proc = subprocess.run(
@@ -380,8 +416,10 @@ def scan_frontend_contracts() -> dict[str, Any]:
     endpoint_rows: dict[str, set[str]] = defaultdict(set)
     for path in source_files(WEB_SRC):
         text = read(path)
+        comments = comment_spans(text)
         for match in endpoint_pattern.finditer(text):
-            endpoint_rows[match.group(2)].add(rel(path))
+            if not in_spans(match.start(), comments):
+                endpoint_rows[match.group(2)].add(rel(path))
     endpoints = [
         {"path": endpoint, "referencedBy": sorted(files)}
         for endpoint, files in sorted(endpoint_rows.items())

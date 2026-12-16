@@ -26982,8 +26982,7 @@
       {
         "path": "/api/admin/logs",
         "referencedBy": [
-          "artifacts/web/src/components/dashboard/admin/AdminLogsPanel.jsx",
-          "artifacts/web/src/components/logs/LogsPanel.jsx"
+          "artifacts/web/src/components/dashboard/admin/AdminLogsPanel.jsx"
         ]
       },
       {
@@ -27527,12 +27526,6 @@
         "path": "/api/businesses/${id}/logs",
         "referencedBy": [
           "artifacts/web/src/pages/BusinessLogsPage.jsx"
-        ]
-      },
-      {
-        "path": "/api/businesses/4/logs",
-        "referencedBy": [
-          "artifacts/web/src/components/logs/LogsPanel.jsx"
         ]
       },
       {
@@ -28739,7 +28732,6 @@
           "artifacts/web/src/components/dashboard/user/UserDashboardHeader.jsx",
           "artifacts/web/src/components/dashboard/user/UserEarningsTrackingCard.jsx",
           "artifacts/web/src/components/dashboard/user/UserMySystemsPanel.jsx",
-          "artifacts/web/src/lib/apiHeaders.js",
           "artifacts/web/src/lib/pocketbaseClient.js",
           "artifacts/web/src/pages/BlueprintDetailPage.jsx",
           "artifacts/web/src/pages/BuilderPage.jsx",
@@ -28912,12 +28904,6 @@
         "path": "/api/system-instances/${systemInstanceId}/revenue-providers/${linkRes.id}/sync",
         "referencedBy": [
           "artifacts/web/src/components/RevenueSetupModal.jsx"
-        ]
-      },
-      {
-        "path": "/api/system-instances/12/logs",
-        "referencedBy": [
-          "artifacts/web/src/components/logs/LogsPanel.jsx"
         ]
       },
       {
@@ -29695,7 +29681,7 @@
       "artifacts/web/src/pages/WorkspacePage.jsx"
     ]
   },
-  "generatedAtUtc": "2026-12-16T03:40:49.878741Z",
+  "generatedAtUtc": "2026-12-16T03:46:22.612581Z",
   "generatedBy": "scripts/audit/phase22_inventory.py",
   "knownStaticInventoryLimitations": [
     "This generator does not contact Replit, production, live providers, external databases, or GitHub APIs.",
@@ -30802,7 +30788,7 @@
   },
   "repository": {
     "branch": "devin/phase22-repository-baseline",
-    "head": "e403b386a0591852acb959bb02887199be0c24b6",
+    "head": "f56731fd5f1dd8b12c463da00e22bd3007e1f744",
     "note": "remote heads are read-only git ls-remote results; inaccessible remotes produce an empty map rather than a guessed count",
     "originMain": "46d58859f399813d6b0715c3906e652aaa03b8dd",
     "remoteDevinHeadsCount": 84,
@@ -30892,7 +30878,7 @@
       "devin/phase21-replit-publish-evidence": "eed49252b115bfff58f50cfe50ca639e442ca5cd",
       "devin/phase21-transfer-evidence": "0395b6a68ca5c9ae3d10eeda39a0199aa42b631f",
       "devin/phase21-validation-evidence": "dcfa7a24ee56c14bed191877663da0bc0ae26137",
-      "devin/phase22-repository-baseline": "e403b386a0591852acb959bb02887199be0c24b6",
+      "devin/phase22-repository-baseline": "f56731fd5f1dd8b12c463da00e22bd3007e1f744",
       "integration/github-latest-2026-12-15": "500b41c146f24a73224121e502bcb0cf54494969",
       "main": "46d58859f399813d6b0715c3906e652aaa03b8dd",
       "replit-phase18-integration": "56b81a19f02417c41fb89978579c250fb28f8d1b"
@@ -30901,9 +30887,7 @@
     "shallow": "true",
     "statusShort": [
       "## devin/phase22-repository-baseline",
-      " M docs/engineering/titan/phase22-inventory.json",
       " M scripts/audit/phase22_inventory.py",
-      "?? \"C\\357\\200\\272UsersAdministratorphase22-regen.json\"",
       "?? scripts/audit/__pycache__/"
     ],
     "trackedFiles": 3653
@@ -30950,7 +30934,7 @@
     "declaredTableDefinitions": 641,
     "desktopSourceFiles": 3,
     "duplicateDeclaredTableNames": 2,
-    "frontendApiPathLiterals": 373,
+    "frontendApiPathLiterals": 371,
     "manualMigrationFiles": 1,
     "mobileGeneratedBundleFilesExcluded": 2,
     "mobileSourceFiles": 38,

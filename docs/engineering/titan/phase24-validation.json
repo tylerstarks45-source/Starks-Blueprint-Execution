@@ -80,6 +80,7 @@
     "duplicateJournalDetection": "PASS: one duplicate canonical journal row in the disposable validation database produced duplicateRows=1, unexpectedRows=1, journalCount=35; the duplicate test row was removed afterward",
     "duplicateComparisonPropagation": "PASS: compare_db_audits propagated leftDuplicateRows=1 and rightDuplicateRows=1",
     "scriptsTypecheck": "PASS",
-    "compareScriptPyCompile": "PASS"
+    "compareScriptPyCompile": "PASS",
+    "mixedHashAlgorithmDetection": "PASS: comparing a legacy md5-row-to-json audit with a md5-jsonb-text-v1 audit returned comparable=false instead of false data drift"
   }
 }

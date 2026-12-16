@@ -51,6 +51,15 @@ def histogram_intersection(left: dict[str, int] | None, right: dict[str, int] | 
 def compare_data(left_audit: dict[str, Any], right_audit: dict[str, Any]) -> dict[str, Any] | None:
     if not left_audit.get("data") or not right_audit.get("data"):
         return None
+    left_algorithm = left_audit["data"].get("rowHashAlgorithm", "md5-row-to-json-text-v1")
+    right_algorithm = right_audit["data"].get("rowHashAlgorithm", "md5-row-to-json-text-v1")
+    if left_algorithm != right_algorithm:
+        return {
+            "orientation": "left is the first audit file",
+            "comparable": False,
+            "reason": "row hash algorithms differ; regenerate both audits with the same db-schema-audit version before comparing data",
+            "hashAlgorithms": {"left": left_algorithm, "right": right_algorithm},
+        }
     left_rows = {row["tableName"]: row for row in left_audit["data"]["tables"]}
     right_rows = {row["tableName"]: row for row in right_audit["data"]["tables"]}
     tables: list[dict[str, Any]] = []
@@ -95,7 +104,7 @@ def compare_data(left_audit: dict[str, Any], right_audit: dict[str, Any]) -> dic
         summary[status] += 1
         if status != "emptyBoth":
             tables.append(item)
-    return {"orientation": "left is the first audit file; subset means every hashed left row is present at least as many times in right", "summary": summary, "tables": tables}
+    return {"orientation": "left is the first audit file; subset means every hashed left row is present at least as many times in right", "comparable": True, "hashAlgorithms": {"left": left_algorithm, "right": right_algorithm}, "summary": summary, "tables": tables}
 
 
 def main() -> int:

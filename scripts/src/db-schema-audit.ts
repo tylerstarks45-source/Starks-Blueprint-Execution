@@ -223,7 +223,8 @@ async function collectAudit() {
       ...schemaRows,
     },
     data: dataStats ? {
-      method: "per-table row counts; non-sensitive-name tables use md5(row_to_json(row)) histograms for rows and aggregate comparison; sensitive-name tables are count-only",
+      method: "per-table row counts; non-sensitive-name tables use normalized row-hash histograms for rows and aggregate comparison; sensitive-name tables are count-only",
+      rowHashAlgorithm: "md5-jsonb-text-v1",
       tables: dataStats,
     } : null,
   };

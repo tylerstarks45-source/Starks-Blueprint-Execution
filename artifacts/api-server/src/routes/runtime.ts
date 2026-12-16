@@ -275,6 +275,10 @@ router.post("/runtime/jobs/:jobId/resume", async (req, res): Promise<void> => {
 router.post("/runtime/jobs/:jobId/cancel", async (req, res): Promise<void> => {
   const job = await requireJobOwner(req, res, req.params["jobId"]!);
   if (!job) return;
+  if (job.jobType === "media_gen_video" && job.status === "active") {
+    res.status(409).json({ error: "Provider video generation cannot be cancelled after it has started" });
+    return;
+  }
   const reason = typeof req.body?.reason === "string" && req.body.reason.trim() ? req.body.reason.trim().slice(0, 300) : "Cancellation requested by owner";
   const outcome = await requestJobCancellation(job.jobId, reason);
   if (outcome === "cancelled" || outcome === "requested") {

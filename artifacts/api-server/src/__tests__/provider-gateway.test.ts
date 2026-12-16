@@ -87,6 +87,7 @@ describe("provider contract directory", () => {
     expect(validateOperationInput(openrouterContract, { messages: [{ role: "user", content: "hello" }] })).toMatchObject({ ok: true });
     expect(validateOperationInput(openrouterContract, { prompt: "hello", temperature: 0.7 })).toMatchObject({ ok: true });
     expect(validateOperationInput(openrouterContract, {}).ok).toBe(false);
+    expect(validateOperationInput(openrouterContract, { messages: [] }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { spreadsheetId: undefined, values: [["qualified lead"]] })).toMatchObject({ ok: true });

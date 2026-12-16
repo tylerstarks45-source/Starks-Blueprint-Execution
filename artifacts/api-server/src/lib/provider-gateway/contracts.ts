@@ -357,7 +357,11 @@ export function validateOperationInput(contract: ProviderOperationContract, para
     if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") errors.push(`${key} is required`);
   }
   for (const group of contract.input.requiredOneOf) {
-    if (!group.some((key) => Object.hasOwn(params, key) && params[key] != null && params[key] !== "")) {
+    const present = (key: string) => {
+      if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") return false;
+      return !(Array.isArray(params[key]) && params[key].length === 0);
+    };
+    if (!group.some(present)) {
       errors.push(`one of ${group.join(" or ")} is required`);
     }
   }

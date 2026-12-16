@@ -117,17 +117,27 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(settled).toBe(true);
   });
 
-  it("enforces per-type global concurrency caps across workers", async () => {
+  it("enforces per-type global concurrency caps across simultaneous worker claims", async () => {
     const firstId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "concurrency first" }, { userId: ownerId });
     const secondId = await enqueue("business_improvement_pass", { userId: ownerId, instruction: "concurrency second" }, { userId: ownerId });
-    const first = await claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, jobIds: [firstId, secondId], leaseMs: 15_000, maxActivePerType: 1 });
-    expect(first?.jobId).toBe(firstId);
-    const blocked = await claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, jobIds: [firstId, secondId], leaseMs: 15_000, maxActivePerType: 1 });
-    expect(blocked).toBeNull();
-    expect(await completeJob(firstId, { ok: true }, { workerId: workerA.workerId, claimToken: first!.claimToken!, workerDbId: workerA.id })).toBe(true);
-    const second = await claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, jobIds: [firstId, secondId], leaseMs: 15_000, maxActivePerType: 1 });
-    expect(second?.jobId).toBe(secondId);
-    expect(await completeJob(secondId, { ok: true }, { workerId: workerB.workerId, claimToken: second!.claimToken!, workerDbId: workerB.id })).toBe(true);
+    const options = { jobIds: [firstId, secondId], leaseMs: 15_000, maxActivePerType: 1 };
+    const [claimA, claimB] = await Promise.all([
+      claimNextJob({ workerId: workerA.workerId, workerDbId: workerA.id, ...options }),
+      claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, ...options }),
+    ]);
+    const initialClaims = [
+      { worker: workerA, job: claimA },
+      { worker: workerB, job: claimB },
+    ].filter((entry) => entry.job);
+    expect(initialClaims).toHaveLength(1);
+
+    const winner = initialClaims[0]!;
+    expect(await completeJob(winner.job!.jobId, { ok: true }, { workerId: winner.worker.workerId, claimToken: winner.job!.claimToken!, workerDbId: winner.worker.id })).toBe(true);
+    const remaining = await claimNextJob({ workerId: workerB.workerId, workerDbId: workerB.id, ...options });
+    expect(remaining).toBeTruthy();
+    expect([firstId, secondId]).toContain(remaining!.jobId);
+    expect(remaining!.jobId).not.toBe(winner.job!.jobId);
+    expect(await completeJob(remaining!.jobId, { ok: true }, { workerId: workerB.workerId, claimToken: remaining!.claimToken!, workerDbId: workerB.id })).toBe(true);
   });
 
   it("blocks dependencies and prevents claim-token theft", async () => {

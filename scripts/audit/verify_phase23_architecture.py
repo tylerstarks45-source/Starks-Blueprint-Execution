@@ -16,6 +16,8 @@ from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from phase22_inventory import comment_spans, in_spans
+
 ROOT = Path(__file__).resolve().parents[2]
 MAP_PATH = ROOT / "docs" / "engineering" / "titan" / "phase23-domain-map.json"
 INVENTORY_PATH = ROOT / "docs" / "engineering" / "titan" / "phase22-inventory.json"
@@ -103,6 +105,7 @@ def classify(path: str, domains: list[dict[str, Any]], key: str) -> list[str]:
 
 def import_specifiers(text: str) -> list[str]:
     specs: list[str] = []
+    comments = comment_spans(text)
     patterns = [
         re.compile(r"\bimport\s+(?:type\s+)?(?:[^;\"']*?\s+from\s+)?[\"']([^\"']+)[\"']", re.S),
         re.compile(r"\bexport\s+(?:type\s+)?[^;\"']*?\s+from\s+[\"']([^\"']+)[\"']", re.S),
@@ -110,7 +113,12 @@ def import_specifiers(text: str) -> list[str]:
         re.compile(r"\bimport\s*\(\s*[\"']([^\"']+)[\"']\s*\)"),
     ]
     for pattern in patterns:
-        specs.extend(pattern.findall(text))
+        for match in pattern.finditer(text):
+            if in_spans(match.start(), comments):
+                continue
+            spec = match.group(1)
+            if spec not in specs:
+                specs.append(spec)
     return specs
 
 

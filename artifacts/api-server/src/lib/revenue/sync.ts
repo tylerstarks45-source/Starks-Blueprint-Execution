@@ -8,10 +8,13 @@ import { runIfLockAcquired, REVENUE_SYNC_LOCK_KEY } from "../runtime/single-runn
 import { checkMilestones } from "../milestones";
 import { sendPushNotification } from "../push";
 import type { RevenueProvider } from "./types";
+import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type RuntimeWorkerRegistration } from "../runtime/workers";
 
 const POLL_INTERVAL_MS = 60 * 60 * 1000; // 1 hour
 let running = false;
 let inFlight: Promise<void> = Promise.resolve();
+let revenueWorker: RuntimeWorkerRegistration | null = null;
+let stopRevenueWorkerHeartbeat: (() => void) | null = null;
 
 // Parse stored credentialKey column — either JSON map (new) or plain key name (legacy).
 // Returns { providerKeyName → stored credential key }.
@@ -235,6 +238,16 @@ async function runSyncCycle(): Promise<void> {
 export function startRevenueSync(): void {
   if (running) return;
   running = true;
+  registerRuntimeWorker({ workerKind: "revenue", capacity: 1, metadata: { pollIntervalMs: POLL_INTERVAL_MS } })
+    .then((registration) => {
+      if (!running) {
+        void stopRuntimeWorker(registration.workerId).catch(() => {});
+        return;
+      }
+      revenueWorker = registration;
+      stopRevenueWorkerHeartbeat = startWorkerHeartbeat(registration.workerId);
+    })
+    .catch((err) => logger.warn({ err }, "Revenue worker registration unavailable"));
 
   async function loop(): Promise<void> {
     let done!: () => void;
@@ -255,8 +268,13 @@ export function startRevenueSync(): void {
 }
 
 // Resolves once the tick in progress (if any) has finished.
-export function stopRevenueSync(): Promise<void> {
+export async function stopRevenueSync(): Promise<void> {
   running = false;
+  stopRevenueWorkerHeartbeat?.();
+  stopRevenueWorkerHeartbeat = null;
+  const worker = revenueWorker;
+  revenueWorker = null;
+  if (worker) await stopRuntimeWorker(worker.workerId).catch((err) => logger.warn({ err }, "Failed to mark revenue worker stopped"));
   logger.info("Revenue sync worker stopped");
   return inFlight;
 }

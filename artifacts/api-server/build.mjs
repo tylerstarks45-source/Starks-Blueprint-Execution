@@ -16,7 +16,7 @@ async function buildAll() {
   await rm(distDir, { recursive: true, force: true });
 
   await esbuild({
-    entryPoints: [path.resolve(artifactDir, "src/index.ts")],
+    entryPoints: [path.resolve(artifactDir, "src/index.ts"), path.resolve(artifactDir, "src/worker-index.ts")],
     platform: "node",
     bundle: true,
     define: { __RELEASE_SHA__: JSON.stringify(getReleaseSha()) },

@@ -12,6 +12,7 @@ import { actionKey } from "./action-journal";
 import { MISSION_TOOL_NAMES } from "../ash-agent/tools";
 import { getEffectiveControl, toolActionKind } from "../ash-control/policy";
 import { logEntry, withLog, onApprovalResolved } from "./index";
+import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type RuntimeWorkerRegistration } from "../runtime/workers";
 
 const POLL_MS = 20_000;
 const BATCH = 3;
@@ -21,6 +22,8 @@ const MAX_PLAN_STEPS = 8;
 
 let running = false;
 let timer: NodeJS.Timeout | null = null;
+let missionWorker: RuntimeWorkerRegistration | null = null;
+let stopMissionWorkerHeartbeat: (() => void) | null = null;
 const active = new Set<Promise<void>>();
 
 export async function claimDueMissions(limit = BATCH): Promise<AshMission[]> {
@@ -299,6 +302,16 @@ async function poll(): Promise<void> {
 export function startMissionRunner(): void {
   if (running) return;
   running = true;
+  registerRuntimeWorker({ workerKind: "mission", capacity: BATCH, metadata: { pollMs: POLL_MS, batch: BATCH } })
+    .then((registration) => {
+      if (!running) {
+        void stopRuntimeWorker(registration.workerId).catch(() => {});
+        return;
+      }
+      missionWorker = registration;
+      stopMissionWorkerHeartbeat = startWorkerHeartbeat(registration.workerId);
+    })
+    .catch((err) => logger.warn({ err }, "Mission worker registration unavailable"));
   timer = setTimeout(poll, POLL_MS);
   logger.info({ pollMs: POLL_MS }, "ASH mission runner started");
 }
@@ -307,5 +320,10 @@ export function startMissionRunner(): void {
 export async function stopMissionRunner(): Promise<void> {
   running = false;
   if (timer) clearTimeout(timer);
+  stopMissionWorkerHeartbeat?.();
+  stopMissionWorkerHeartbeat = null;
+  const worker = missionWorker;
+  missionWorker = null;
+  if (worker) await stopRuntimeWorker(worker.workerId).catch((err) => logger.warn({ err }, "Failed to mark mission worker stopped"));
   await Promise.allSettled([...active]);
 }

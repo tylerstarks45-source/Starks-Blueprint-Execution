@@ -32,10 +32,13 @@ import { runMemoryMaintenance } from "../memory-engine";
 import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents } from "../business-intelligence";
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
+import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type RuntimeWorkerRegistration } from "./workers";
 
 const POLL_INTERVAL_MS = 60_000;
 let running = false;
 let inFlight: Promise<void> = Promise.resolve();
+let schedulerWorker: RuntimeWorkerRegistration | null = null;
+let stopSchedulerHeartbeat: (() => void) | null = null;
 
 // ─── Persistent scheduler state ───────────────────────────────────────────────
 // Each sub-task's "last ran at" timestamp is stored in a small DB table so it
@@ -1000,11 +1003,10 @@ async function processBusinessEventOutbox(): Promise<void> {
 }
 
 // ─── Hung-job watchdog tick ───────────────────────────────────────────────────
-// Runs every 5 minutes. Finds jobs that have been stuck in 'active' status
-// longer than their per-type timeout (e.g. a handler awaiting a call that
-// never resolves) and resets them to 'retrying' with exponential backoff, or
-// permanently fails them if all attempts are exhausted. This closes the gap
-// where startup-only orphan recovery misses jobs that hang mid-run.
+// Runs every 5 minutes. Finds active jobs whose execution leases have expired
+// (or legacy pre-lease rows old enough to be orphaned) and settles them through
+// lease-aware retry, cancellation, or dead-letter recovery. Healthy workers'
+// active jobs are not reset merely because they are long-running.
 
 const HUNG_JOB_WATCHDOG_INTERVAL_MS = 5 * 60 * 1000;
 
@@ -1014,9 +1016,9 @@ async function processHungJobWatchdog(): Promise<void> {
   await setState("hung_job_watchdog", now);
 
   try {
-    const { reclaimed, finalFailed } = await reclaimHungJobs();
-    if (reclaimed > 0 || finalFailed > 0) {
-      logger.warn({ reclaimed, finalFailed }, "Hung job watchdog: reclaimed stuck active jobs");
+    const { reclaimed, finalFailed, cancelled } = await reclaimHungJobs();
+    if (reclaimed > 0 || finalFailed > 0 || cancelled > 0) {
+      logger.warn({ reclaimed, finalFailed, cancelled }, "Hung job watchdog: reclaimed expired execution leases");
     } else {
       logger.debug("Hung job watchdog: no stuck jobs found");
     }
@@ -1044,9 +1046,10 @@ async function processImprovementPasses(): Promise<void> {
       .from(businessesTable)
       .where(eq(businessesTable.status, "active"));
 
+    const scheduleDate = new Date(now).toISOString().slice(0, 10);
     for (const { id } of activeBusinesses) {
       try {
-        await enqueue("business_improvement_pass", { businessId: id }, { priority: 8 });
+        await enqueue("business_improvement_pass", { businessId: id }, { priority: 8, businessId: id, idempotencyKey: `improvement-pass:${id}:${scheduleDate}` });
       } catch (err) {
         logger.warn({ err, businessId: id }, "Failed to enqueue improvement pass");
       }
@@ -1243,6 +1246,17 @@ export function startScheduler(): void {
   if (running) return;
   running = true;
 
+  registerRuntimeWorker({ workerKind: "scheduler", capacity: 1, metadata: { pollIntervalMs: POLL_INTERVAL_MS } })
+    .then((registration) => {
+      if (!running) {
+        void stopRuntimeWorker(registration.workerId).catch(() => {});
+        return;
+      }
+      schedulerWorker = registration;
+      stopSchedulerHeartbeat = startWorkerHeartbeat(registration.workerId);
+    })
+    .catch((err) => logger.warn({ err }, "Scheduler worker registration unavailable"));
+
   async function tick(): Promise<void> {
     // Another replica may have run tasks since our last tick; refresh the cache
     // so a task it already ran is not run again here.
@@ -1298,8 +1312,13 @@ export function startScheduler(): void {
 }
 
 // Resolves once the tick in progress (if any) has finished.
-export function stopScheduler(): Promise<void> {
+export async function stopScheduler(): Promise<void> {
   running = false;
+  stopSchedulerHeartbeat?.();
+  stopSchedulerHeartbeat = null;
+  const worker = schedulerWorker;
+  schedulerWorker = null;
+  if (worker) await stopRuntimeWorker(worker.workerId).catch((err) => logger.warn({ err }, "Failed to mark scheduler worker stopped"));
   logger.info("Scheduler stopped");
   return inFlight;
 }

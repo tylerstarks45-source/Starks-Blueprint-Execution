@@ -8,6 +8,7 @@ import { connectorScope, loadConnectorCredentials } from "../lib/connector-actio
 import { randomUUID } from "crypto";
 import { generateImage, synthesizeSpeech } from "../lib/openrouter-media";
 import { storeMedia } from "../lib/media-store";
+import { enqueue } from "../lib/runtime/jobs";
 
 const OPENAI_TTS_VOICES = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"] as const;
 type OpenAiTtsVoice = (typeof OPENAI_TTS_VOICES)[number];
@@ -33,23 +34,31 @@ async function getUserCredential(userId: number, key: string): Promise<string | 
 //   running externally and is resumed via provider polling, not the worker.
 // - media_gen_audio: status "queued" — a real worker job (see handleMediaGenAudio
 //   in runtime/worker.ts) so ElevenLabs generation survives a restart. It is
-//   given maxAttempts=2 for a single automatic retry on transient failure.
+//   given maxAttempts=1 because provider generation is a non-idempotent external side effect.
 async function insertMediaJob(
   jobType: "media_gen_video" | "media_gen_audio",
   payload: Record<string, unknown>,
 ): Promise<string> {
+  const userId = typeof payload["userId"] === "number" ? payload["userId"] : null;
+  if (jobType === "media_gen_audio") {
+    return enqueue("media_gen_audio", payload, { priority: 5, maxAttempts: 1, userId });
+  }
+
+  // Video generation is already active at the external provider when this row
+  // is created; it is reconciled by provider polling rather than worker claims.
   const jobId = randomUUID();
-  const isWorkerJob = jobType === "media_gen_audio";
   await db.insert(runtimeJobsTable).values({
     jobId,
     systemInstanceId: null,
+    userId,
     jobType,
-    status: isWorkerJob ? "queued" : "active",
+    status: "active",
     priority: 5,
     payload,
-    attempt: isWorkerJob ? 0 : 1,
-    maxAttempts: isWorkerJob ? 2 : 1,
+    attempt: 1,
+    maxAttempts: 1,
     runAfter: new Date(),
+    startedAt: new Date(),
   });
   return jobId;
 }

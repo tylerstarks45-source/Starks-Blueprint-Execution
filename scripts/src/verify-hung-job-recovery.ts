@@ -5,9 +5,9 @@
  *   1. Worker-level execution timeout (withJobTimeout): a never-resolving handler
  *      is interrupted by a setTimeout race, the job is failed/retried via failJob,
  *      and the worker loop immediately processes the next job — no restart needed.
- *   2. DB-level watchdog (reclaimHungJobs): any job left 'active' beyond its
- *      per-type threshold (e.g. if Node.js itself stalls) is reclaimed to
- *      'retrying'/'failed' by the scheduler's 5-minute periodic tick.
+ *   2. DB-level watchdog (reclaimHungJobs): any active job whose execution lease
+ *      expires (e.g. if Node.js itself stalls) is reclaimed to 'retrying',
+ *      'cancelled' or 'failed' by the scheduler's periodic tick.
  *
  * Run: pnpm --filter @workspace/scripts run verify-hung-job-recovery
  */
@@ -94,7 +94,7 @@ async function testLoopContinuesAfterTimeout(): Promise<void> {
   console.log("  ✓ Loop continued and job-3 was processed despite job-2 hanging");
 }
 
-// ─── Test 3: DB-level reclaimHungJobs reclaims a stuck 'active' row ─────────
+// ─── Test 3: DB-level reclaimHungJobs reclaims an expired-lease active row ─────────
 
 async function testDbWatchdog(): Promise<void> {
   console.log("\n── Test 3: DB watchdog reclaims a stuck active job ──────────────────────");
@@ -114,27 +114,36 @@ async function testDbWatchdog(): Promise<void> {
         NOW() - INTERVAL '20 minutes', NOW() - INTERVAL '6 minutes', NOW() - INTERVAL '20 minutes')
   `);
 
-  // Run the watchdog query (matches reclaimHungJobs() in jobs.ts exactly)
+  // Expire the fixture leases, then run the watchdog query (mirrors reclaimHungJobs()).
+  await pool.query("UPDATE runtime_jobs SET lease_expires_at = NOW() - INTERVAL '1 second' WHERE job_id IN ($1, $2)", jobIds);
   const result = await pool.query<{ job_id: string; status: string; error: string | null; started_at: Date | null }>(`
     UPDATE runtime_jobs
     SET
-      status       = CASE WHEN attempt >= max_attempts THEN 'failed'   ELSE 'retrying' END,
-      error        = 'Watchdog: job exceeded its per-type timeout and was automatically reclaimed',
-      completed_at = CASE WHEN attempt >= max_attempts THEN NOW()      ELSE NULL END,
+      status       = CASE
+                       WHEN cancellation_requested THEN 'cancelled'
+                       WHEN attempt >= max_attempts THEN 'failed'
+                       ELSE 'retrying'
+                     END,
+      error        = CASE
+                       WHEN cancellation_requested THEN 'Cancellation request settled after execution lease expiry'
+                       ELSE 'Execution lease expired; job was reclaimed for retry or dead-letter review'
+                     END,
+      completed_at = CASE WHEN cancellation_requested OR attempt >= max_attempts THEN NOW() ELSE NULL END,
+      dead_lettered_at = CASE WHEN NOT cancellation_requested AND attempt >= max_attempts THEN NOW() ELSE dead_lettered_at END,
+      claim_token  = NULL,
+      lease_expires_at = NULL,
+      heartbeat_at = NULL,
       started_at   = NULL,
       run_after    = CASE
                        WHEN attempt >= max_attempts THEN run_after
                        ELSE NOW() + make_interval(secs => 30.0 * POWER(2.0, GREATEST(attempt - 1, 0)))
-                     END
+                     END,
+      updated_at   = NOW()
     WHERE status = 'active'
-      AND started_at IS NOT NULL
+      AND job_type <> 'media_gen_video'
       AND (
-        (job_type IN ('connector_test', 'system_startup', 'send_email')
-          AND started_at < NOW() - INTERVAL '2 minutes')
-        OR (job_type IN ('health_check', 'ash_task')
-          AND started_at < NOW() - INTERVAL '5 minutes')
-        OR (job_type IN ('scheduled_task', 'business_health_analysis', 'business_improvement_pass')
-          AND started_at < NOW() - INTERVAL '10 minutes')
+        lease_expires_at < NOW()
+        OR (lease_expires_at IS NULL AND started_at IS NOT NULL AND started_at < NOW() - INTERVAL '10 minutes')
       )
     RETURNING job_id, status, error, started_at
   `);
@@ -153,7 +162,7 @@ async function testDbWatchdog(): Promise<void> {
   if (exhausted?.status   !== "failed")   throw new Error("Expected 'failed' for exhausted job");
   if (retriesLeft?.started_at !== null)   throw new Error("Expected started_at to be cleared on reclaim");
 
-  console.log("  ✓ Retries-left job moved to 'retrying' with backoff");
+  console.log("  ✓ Retries-left job moved to 'retrying' with backoff after lease expiry");
   console.log("  ✓ Exhausted job moved to 'failed'");
 
   await cleanup(...jobIds);

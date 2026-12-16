@@ -84,7 +84,7 @@ No route path, schema table, public API contract, ASH tool, frontend page, migra
 
 1. Many route handlers still combine validation, persistence and orchestration.
 2. Marketplace and workforce communication lack cohesive domain-service modules.
-3. Runtime scheduling is not yet distributed-safe; Phase 25 owns worker leadership, leases and recovery.
+3. Runtime scheduling distributed-safety gaps were owned by Phase 25; the implemented worker leadership, lease and recovery model is documented in `phase25-durable-execution.md`.
 4. OpenRouter usage is inventoried but not yet proven through complete import-graph/runtime attribution; Phase 26 owns that proof.
 5. Database production discrepancies and tenant-defense-in-depth belong to Phase 24.
 6. Mounted-route/OpenAPI parity belongs to Phase 43.

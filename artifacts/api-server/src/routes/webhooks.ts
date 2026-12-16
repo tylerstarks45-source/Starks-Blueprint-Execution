@@ -56,6 +56,10 @@ async function dispatchWebhookAction(
   interactive = false,
 ): Promise<{ status: number; message: string }> {
   const { actionType, actionConfig, systemInstanceId } = endpoint;
+  const rawExternalEventId = payload["deliveryId"] ?? payload["eventId"] ?? payload["id"];
+  const externalEventId = typeof rawExternalEventId === "string" || typeof rawExternalEventId === "number"
+    ? String(rawExternalEventId).slice(0, 200)
+    : null;
 
   // Always record that the webhook fired — visible in activity feed immediately.
   await db.insert(systemActivityEventsTable).values({
@@ -91,7 +95,11 @@ async function dispatchWebhookAction(
         prompt,
         webhookPayload: payload,
         endpointId: endpoint.id,
-      }, { systemInstanceId });
+      }, {
+        systemInstanceId,
+        maxAttempts: 1,
+        idempotencyKey: externalEventId == null ? null : `webhook-ash-task:${endpoint.id}:${externalEventId}`,
+      });
       return { status: 202, message: `ASH task enqueued (job ${jobId})` };
     }
 
@@ -111,7 +119,11 @@ async function dispatchWebhookAction(
         body,
         webhookPayload: payload,
         endpointId: endpoint.id,
-      }, { systemInstanceId });
+      }, {
+        systemInstanceId,
+        maxAttempts: 1,
+        idempotencyKey: externalEventId == null ? null : `webhook-email:${endpoint.id}:${externalEventId}`,
+      });
       return { status: 202, message: `Email to "${to}" enqueued (job ${jobId})` };
     }
 

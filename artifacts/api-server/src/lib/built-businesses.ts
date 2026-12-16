@@ -9,7 +9,7 @@ import { initializeBusinessDna, publishBusinessEvent } from "./business-intellig
 // business. Never blocks or fails the caller — this is fire-and-forget.
 async function triggerHealthAnalysis(businessId: number, userId: number): Promise<void> {
   try {
-    await enqueue("business_health_analysis", { businessId, userId }, { priority: 5 });
+    await enqueue("business_health_analysis", { businessId, userId }, { priority: 5, businessId, idempotencyKey: `business-created-health:${businessId}` });
   } catch (err) {
     logger.warn({ err, businessId }, "Failed to enqueue initial business health analysis (non-fatal)");
   }

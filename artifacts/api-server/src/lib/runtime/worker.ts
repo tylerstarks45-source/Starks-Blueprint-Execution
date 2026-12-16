@@ -1,4 +1,17 @@
-import { claimNextJob, completeJob, failJob, upsertConnectorStatus, resetOrphanedJobs } from "./jobs";
+import {
+  claimNextJob,
+  completeJob,
+  failJob,
+  upsertConnectorStatus,
+  resetOrphanedJobs,
+  reclaimExpiredJobLeases,
+  heartbeatJob,
+  updateJobCheckpoint,
+  isJobCancellationRequested,
+  cancelClaimedJob,
+  type RuntimeJob,
+} from "./jobs";
+import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type RuntimeWorkerRegistration } from "./workers";
 import { getConnector } from "../connectors/registry";
 import { executeConnectorContract, recordConnectionTestHealth } from "../provider-gateway/execution";
 import {
@@ -71,8 +84,39 @@ export async function notifyOutOfCredits(userId: number, whatPaused: string): Pr
 }
 
 const POLL_INTERVAL_MS = 5_000;
+function envBoundedInteger(name: string, fallback: number, min: number, max: number): number {
+  const raw = process.env[name];
+  const n = raw == null ? fallback : Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+const JOB_LEASE_MS = envBoundedInteger("RUNTIME_JOB_LEASE_MS", 60_000, 15_000, 5 * 60_000);
+const JOB_HEARTBEAT_INTERVAL_MS = Math.max(5_000, Math.floor(JOB_LEASE_MS / 3));
+const WORKER_CAPACITY = envBoundedInteger("RUNTIME_WORKER_CONCURRENCY", 1, 1, 8);
+const JOB_TYPE_CONCURRENCY = envBoundedInteger("RUNTIME_JOB_TYPE_CONCURRENCY", 4, 1, 32);
 let running = false;
 let inFlight: Promise<void> = Promise.resolve();
+let workerRegistration: RuntimeWorkerRegistration | null = null;
+let stopRegistrationHeartbeat: (() => void) | null = null;
+const activeJobs = new Set<Promise<void>>();
+let lastLeaseReclaimAt = 0;
+
+class JobCancelledError extends Error {
+  constructor() { super("Job cancellation requested"); }
+}
+
+class JobOwnershipLostError extends Error {
+  constructor() { super("Job ownership was lost before completion"); }
+}
+
+export interface JobExecutionContext {
+  jobId: string;
+  workerId: string;
+  claimToken: string;
+  workerDbId?: number | null;
+  checkpoint(stage: string, progress: number, data?: Record<string, unknown>): Promise<void>;
+  checkCancellation(): Promise<void>;
+}
 
 // ─── Per-job execution timeout ────────────────────────────────────────────────
 // Each handler runs inside Promise.race with a deadline. The timeout fires
@@ -96,8 +140,8 @@ const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
 
 const DEFAULT_EXEC_TIMEOUT_MS = 5 * 60_000;
 
-function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string): Promise<T> {
-  const ms = JOB_EXEC_TIMEOUT_MS[jobType] ?? DEFAULT_EXEC_TIMEOUT_MS;
+function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string, timeoutMs?: number | null): Promise<T> {
+  const ms = timeoutMs ?? JOB_EXEC_TIMEOUT_MS[jobType] ?? DEFAULT_EXEC_TIMEOUT_MS;
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error(`Job execution timed out after ${ms / 1000}s (type: ${jobType})`)),
@@ -111,7 +155,7 @@ function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string):
 }
 
 // Dispatch to the correct handler without awaiting — used by withJobTimeout.
-function invokeHandler(jobType: string, payload: Record<string, unknown>): Promise<unknown> {
+function invokeHandler(jobType: string, payload: Record<string, unknown>, context?: JobExecutionContext): Promise<unknown> {
   switch (jobType) {
     case "connector_test":          return handleConnectorTest(payload);
     case "system_startup":          return handleSystemStartup(payload);
@@ -120,7 +164,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>): Promi
     case "send_email":              return handleSendEmail(payload);
     case "business_health_analysis":return handleBusinessHealthAnalysis(payload);
     case "business_improvement_pass":return handleBusinessImprovementPass(payload);
-    case "media_gen_audio":         return handleMediaGenAudio(payload);
+    case "media_gen_audio":         return handleMediaGenAudio(payload, context);
     default: return Promise.reject(new Error(`Unknown job type: ${jobType}`));
   }
 }
@@ -692,10 +736,11 @@ Produce 3-6 concrete, categorized improvement recommendations. Respond with ONLY
 }
 
 // ─── media_gen_audio handler (Task #283) ──────────────────────────────────────
-// ElevenLabs music/sound generation, run as a proper queued worker job so it
-// survives a server restart: if the process dies mid-generation the job is
-// reset to 'queued' by resetOrphanedJobs() and re-run here, instead of being
-// abandoned. The result stores the saved generated_files id for the client poll.
+// ElevenLabs music/sound generation, run as a proper queued worker job with
+// checkpoints and cancellation. Provider generation is non-idempotent, so an
+// expired lease moves the single-attempt job to dead-letter review rather than
+// blindly repeating a possibly completed external generation. The result stores
+// the saved generated_files id for the client poll.
 
 interface MediaGenAudioPayload {
   userId: number;
@@ -706,21 +751,27 @@ interface MediaGenAudioPayload {
   mood?: string | null;
 }
 
-async function handleMediaGenAudio(payload: Record<string, unknown>): Promise<unknown> {
+async function handleMediaGenAudio(payload: Record<string, unknown>, context?: JobExecutionContext): Promise<unknown> {
   const p = payload as unknown as MediaGenAudioPayload;
   const userId = Number(p.userId);
   if (!Number.isInteger(userId)) throw new Error("media_gen_audio job missing userId");
 
+  if (context) await context.checkCancellation();
   const { ELEVENLABS_API_KEY: elevenLabsKey } = await loadConnectorCredentials(
     (await connectorScope(userId, null))!, ["ELEVENLABS_API_KEY"],
   );
   if (!elevenLabsKey) throw new Error("ElevenLabs API key is not connected");
+  if (context) await context.checkpoint("credentials_ready", 15, { provider: "elevenlabs" });
 
   const text =
     p.fullPrompt ??
     [p.prompt, p.style ? `${p.style} style` : "", p.mood ? `${p.mood} mood` : ""].filter(Boolean).join(", ");
   const cappedDuration = Math.min(Number(p.durationSeconds) || 30, 300);
 
+  if (context) {
+    await context.checkCancellation();
+    await context.checkpoint("provider_generation_started", 30, { durationSeconds: cappedDuration });
+  }
   const soundRes = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
     method: "POST",
     headers: {
@@ -737,6 +788,10 @@ async function handleMediaGenAudio(payload: Record<string, unknown>): Promise<un
   }
 
   const audioBuffer = await soundRes.arrayBuffer();
+  if (context) {
+    await context.checkpoint("provider_generation_received", 70, { bytes: audioBuffer.byteLength });
+    await context.checkCancellation();
+  }
   const base64Audio = Buffer.from(audioBuffer).toString("base64");
   const dataUri = `data:audio/mpeg;base64,${base64Audio}`;
 
@@ -751,103 +806,168 @@ async function handleMediaGenAudio(payload: Record<string, unknown>): Promise<un
     })
     .returning({ id: generatedFilesTable.id });
 
+  if (context) await context.checkpoint("artifact_stored", 90, { fileId: file!.id });
   logger.info({ userId, fileId: file!.id }, "media_gen_audio job completed");
   return { fileId: file!.id, mimeType: "audio/mpeg" };
 }
 
 // ─── Main Worker Loop ─────────────────────────────────────────────────────────
 
-async function processJob(): Promise<void> {
-  const job = await claimNextJob();
-  if (!job) return;
+function createJobContext(job: RuntimeJob, registration: RuntimeWorkerRegistration): JobExecutionContext {
+  const base = {
+    jobId: job.jobId,
+    workerId: registration.workerId,
+    claimToken: job.claimToken!,
+    workerDbId: registration.id,
+  };
+  return {
+    ...base,
+    async checkpoint(stage, progress, data) {
+      const ok = await updateJobCheckpoint({
+        ...base,
+        stage,
+        progress,
+        data,
+      });
+      if (!ok) throw new JobOwnershipLostError();
+    },
+    async checkCancellation() {
+      if (await isJobCancellationRequested(job.jobId, job.claimToken!)) throw new JobCancelledError();
+    },
+  };
+}
 
-  logger.info({ jobId: job.jobId, jobType: job.jobType, attempt: job.attempt }, "Worker claimed job");
+async function notifyFinalFailure(job: RuntimeJob, error: string): Promise<void> {
+  void notifyAdmins({
+    title: `Background job failed: ${job.jobType}`,
+    message: `Job #${job.jobId} (${job.jobType}) failed permanently after ${job.maxAttempts} attempt${job.maxAttempts === 1 ? "" : "s"}. Error: ${error.slice(0, 200)}`,
+    dedupeKey: `admin_job_fail_${job.jobType}`,
+    metadata: { jobId: job.jobId, jobType: job.jobType, systemInstanceId: job.systemInstanceId ?? null, error: error.slice(0, 500) },
+  });
+
+  if (!job.systemInstanceId) return;
+  (async () => {
+    try {
+      const [instance] = await db
+        .select({ userId: systemInstancesTable.userId, name: systemInstancesTable.name })
+        .from(systemInstancesTable)
+        .where(eq(systemInstancesTable.id, job.systemInstanceId!))
+        .limit(1);
+      if (!instance) return;
+
+      // In-app notification — deduped to exactly once per job failure
+      await notifyUser({
+        userId: instance.userId,
+        notificationType: "error",
+        title: `System error: ${instance.name ?? "Your system"}`,
+        message: `A background job (${job.jobType}) failed permanently after ${job.maxAttempts} attempt${job.maxAttempts === 1 ? "" : "s"}. Error: ${error.slice(0, 200)}`,
+        linkUrl: `/systems/${job.systemInstanceId}`,
+        dedupeKey: `job_perm_fail_${job.jobId}`,
+      });
+
+      const [user] = await db
+        .select({ expoPushToken: usersTable.expoPushToken, notifyBuild: usersTable.notifyBuild })
+        .from(usersTable)
+        .where(eq(usersTable.id, instance.userId))
+        .limit(1);
+      if (user?.notifyBuild && user.expoPushToken) {
+        await sendPushNotification(
+          user.expoPushToken,
+          "⚠️ System Error",
+          `${instance.name ?? "Your system"} encountered an error: ${error.slice(0, 100)}`,
+          { type: "system_error", systemInstanceId: job.systemInstanceId, jobType: job.jobType },
+        );
+      }
+    } catch { /* non-fatal */ }
+  })();
+
+  // Event-triggered recompute + self-heal on final failure (Task #246).
+  (async () => {
+    try {
+      await computeSystemHealth(job.systemInstanceId!);
+      await attemptSelfHeal(job.systemInstanceId!, loadCredentials);
+    } catch (healErr) {
+      logger.warn({ healErr, systemInstanceId: job.systemInstanceId }, "Event-triggered health recompute failed");
+    }
+  })();
+}
+
+async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): Promise<void> {
+  if (!job.claimToken) return;
+  const claim = { workerId: registration.workerId, claimToken: job.claimToken, workerDbId: registration.id };
+  const context = createJobContext(job, registration);
+  let ownershipLost = false;
+
+  const heartbeatTimer = setInterval(() => {
+    heartbeatJob(job.jobId, registration.workerId, job.claimToken!, JOB_LEASE_MS)
+      .then((ok) => {
+        if (!ok) {
+          ownershipLost = true;
+          logger.warn({ jobId: job.jobId }, "Job heartbeat lost ownership");
+        }
+      })
+      .catch((err) => logger.warn({ err, jobId: job.jobId }, "Job heartbeat failed"));
+  }, JOB_HEARTBEAT_INTERVAL_MS);
+  heartbeatTimer.unref();
+
+  logger.info({ jobId: job.jobId, jobType: job.jobType, attempt: job.attempt, workerId: registration.workerId }, "Worker claimed job");
 
   try {
     const payload = (job.payload ?? {}) as Record<string, unknown>;
+    await context.checkpoint("execution_started", 5, { jobType: job.jobType, attempt: job.attempt });
 
-    // Run the handler inside a timeout so a hung external call (e.g. a
-    // never-resolving API request or DB deadlock) cannot block the worker
-    // loop indefinitely. The timeout fires before the DB-level watchdog so
-    // the error is handled here via failJob, and the loop moves on immediately.
+    // Run the handler inside a timeout so a hung external call cannot block
+    // the worker indefinitely. Per-job timeoutMs overrides the type default.
     const result = await withJobTimeout(
-      invokeHandler(job.jobType, payload),
+      invokeHandler(job.jobType, payload, context),
       job.jobType,
       job.jobId,
+      job.timeoutMs,
     );
 
-    await completeJob(job.jobId, result);
+    await context.checkCancellation();
+    const completed = await completeJob(job.jobId, result, claim);
+    if (!completed) throw new JobOwnershipLostError();
     logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job completed");
   } catch (err: unknown) {
+    if (err instanceof JobOwnershipLostError || ownershipLost) {
+      logger.warn({ jobId: job.jobId, jobType: job.jobType }, "Job settlement skipped because ownership was lost");
+      return;
+    }
+
+    if (err instanceof JobCancelledError) {
+      const cancelled = await cancelClaimedJob(job.jobId, claim);
+      if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled");
+      return;
+    }
+
     const error = err instanceof Error ? err.message : String(err);
-    await failJob(job.jobId, error, job.attempt, job.maxAttempts);
+    const settled = await failJob(job.jobId, error, job.attempt, job.maxAttempts, claim);
+    if (!settled) {
+      logger.warn({ jobId: job.jobId, jobType: job.jobType }, "Job failure settlement skipped because ownership was lost");
+      return;
+    }
     logger.warn({ jobId: job.jobId, error, attempt: job.attempt }, "Job failed");
 
-    // Push + in-app notification when all retries are exhausted and job has a system owner
     const finalFailure = job.attempt >= job.maxAttempts;
-    if (finalFailure) {
-      void notifyAdmins({
-        title: `Background job failed: ${job.jobType}`,
-        message: `Job #${job.jobId} (${job.jobType}) failed permanently after ${job.maxAttempts} attempt${job.maxAttempts === 1 ? "" : "s"}. Error: ${error.slice(0, 200)}`,
-        dedupeKey: `admin_job_fail_${job.jobType}`,
-        metadata: { jobId: job.jobId, jobType: job.jobType, systemInstanceId: job.systemInstanceId ?? null, error: error.slice(0, 500) },
-      });
-    }
-    if (finalFailure && job.systemInstanceId) {
-      (async () => {
-        try {
-          const [instance] = await db
-            .select({ userId: systemInstancesTable.userId, name: systemInstancesTable.name })
-            .from(systemInstancesTable)
-            .where(eq(systemInstancesTable.id, job.systemInstanceId!))
-            .limit(1);
-          if (!instance) return;
-
-          // In-app notification — deduped to exactly once per job failure
-          await notifyUser({
-            userId: instance.userId,
-            notificationType: "error",
-            title: `System error: ${instance.name ?? "Your system"}`,
-            message: `A background job (${job.jobType}) failed permanently after ${job.maxAttempts} attempt${job.maxAttempts === 1 ? "" : "s"}. Error: ${error.slice(0, 200)}`,
-            linkUrl: `/systems/${job.systemInstanceId}`,
-            dedupeKey: `job_perm_fail_${job.jobId}`,
-          });
-
-          const [user] = await db
-            .select({ expoPushToken: usersTable.expoPushToken, notifyBuild: usersTable.notifyBuild })
-            .from(usersTable)
-            .where(eq(usersTable.id, instance.userId))
-            .limit(1);
-          if (user?.notifyBuild && user.expoPushToken) {
-            await sendPushNotification(
-              user.expoPushToken,
-              "⚠️ System Error",
-              `${instance.name ?? "Your system"} encountered an error: ${error.slice(0, 100)}`,
-              { type: "system_error", systemInstanceId: job.systemInstanceId, jobType: job.jobType },
-            );
-          }
-        } catch { /* non-fatal */ }
-      })();
-    }
-
-    // Event-triggered recompute + self-heal on final failure (Task #246).
-    if (finalFailure && job.systemInstanceId) {
-      (async () => {
-        try {
-          await computeSystemHealth(job.systemInstanceId!);
-          await attemptSelfHeal(job.systemInstanceId!, loadCredentials);
-        } catch (healErr) {
-          logger.warn({ healErr, systemInstanceId: job.systemInstanceId }, "Event-triggered health recompute failed");
-        }
-      })();
-    }
+    if (finalFailure) await notifyFinalFailure(job, error);
+  } finally {
+    clearInterval(heartbeatTimer);
   }
+}
+
+function trackClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): void {
+  const execution = processClaimedJob(job, registration).catch((err) => {
+    logger.error({ err, jobId: job.jobId }, "Unexpected claimed-job processing error");
+  });
+  activeJobs.add(execution);
+  void execution.finally(() => activeJobs.delete(execution));
 }
 
 async function recoverOrphanedJobs(): Promise<void> {
   const count = await resetOrphanedJobs();
   if (count > 0) {
-    logger.warn({ count }, "Reset orphaned active jobs to queued on startup");
+    logger.warn({ count }, "Reclaimed expired execution leases on startup");
   }
 }
 
@@ -857,11 +977,25 @@ export function startWorker(): void {
 
   async function loop(): Promise<void> {
     // A poll already scheduled when stopWorker() ran must not claim a new job.
-    if (!running) return;
+    const registration = workerRegistration;
+    if (!running || !registration) return;
     let done!: () => void;
     inFlight = new Promise<void>((r) => (done = r));
     try {
-      await processJob();
+      if (Date.now() - lastLeaseReclaimAt >= 60_000) {
+        lastLeaseReclaimAt = Date.now();
+        await reclaimExpiredJobLeases();
+      }
+      while (running && activeJobs.size < WORKER_CAPACITY) {
+        const job = await claimNextJob({
+          workerId: registration.workerId,
+          workerDbId: registration.id,
+          leaseMs: JOB_LEASE_MS,
+          maxActivePerType: JOB_TYPE_CONCURRENCY,
+        });
+        if (!job) break;
+        trackClaimedJob(job, registration);
+      }
     } catch (err) {
       logger.error({ err }, "Worker loop error");
     } finally {
@@ -870,20 +1004,53 @@ export function startWorker(): void {
     }
   }
 
-  // Recover before polling
-  recoverOrphanedJobs()
-    .then(() => loop())
+  registerRuntimeWorker({
+    workerKind: "runtime",
+    capacity: WORKER_CAPACITY,
+    metadata: {
+      pollIntervalMs: POLL_INTERVAL_MS,
+      jobLeaseMs: JOB_LEASE_MS,
+      perTypeConcurrency: JOB_TYPE_CONCURRENCY,
+    },
+  })
+    .then(async (registration) => {
+      if (!running) {
+        await stopRuntimeWorker(registration.workerId).catch(() => {});
+        return;
+      }
+      workerRegistration = registration;
+      stopRegistrationHeartbeat = startWorkerHeartbeat(registration.workerId);
+      logger.info({ pollIntervalMs: POLL_INTERVAL_MS, workerId: registration.workerId, capacity: WORKER_CAPACITY }, "Runtime worker started");
+      try {
+        await recoverOrphanedJobs();
+      } catch (err) {
+        logger.error({ err }, "Worker startup recovery failed");
+      }
+      void loop();
+    })
     .catch((err) => {
-      logger.error({ err }, "Worker startup recovery failed");
-      loop();
+      logger.error({ err }, "Runtime worker registration failed; retrying");
+      if (running) {
+        setTimeout(() => {
+          if (!running) return;
+          running = false;
+          startWorker();
+        }, 5_000);
+      }
     });
-
-  logger.info({ pollIntervalMs: POLL_INTERVAL_MS }, "Runtime worker started");
 }
 
-// Resolves once the tick in progress (if any) has finished.
-export function stopWorker(): Promise<void> {
+// Resolves once the poll in progress and all claimed jobs have finished.
+export async function stopWorker(): Promise<void> {
   running = false;
+  stopRegistrationHeartbeat?.();
+  stopRegistrationHeartbeat = null;
+  const registration = workerRegistration;
+  workerRegistration = null;
+  if (registration) {
+    await stopRuntimeWorker(registration.workerId).catch((err) => logger.warn({ err }, "Failed to mark runtime worker stopped"));
+  }
+  await inFlight;
+  await Promise.allSettled([...activeJobs]);
   logger.info("Runtime worker stopped");
-  return inFlight;
 }

@@ -1,0 +1,186 @@
+{
+  "phase": "Project TITAN Phase 25",
+  "generatedAt": "2026-12-16T07:23:08.361886Z",
+  "status": "PASS — isolated backend validation complete; production deployment and live-provider execution not performed",
+  "productionMutations": 0,
+  "scope": {
+    "implemented": [
+      "durable Postgres-backed runtime queue hardening",
+      "worker registration and heartbeats",
+      "job ownership and scoped authorization",
+      "task leasing and claim tokens",
+      "distributed scheduler/revenue/mission leadership using existing advisory locks",
+      "idempotency keys and duplicate enqueue prevention",
+      "retry policy, exponential backoff, dead-letter capture and replay linkage",
+      "task priorities, resource limits, concurrency controls, pause/resume and cancellation",
+      "checkpoints, dependencies, progress events and restart recovery",
+      "lease-aware recovery that avoids stealing healthy worker jobs",
+      "external side-effect reconciliation boundaries",
+      "admin operational monitoring",
+      "persistent worker entrypoint separate from request-serving infrastructure"
+    ],
+    "notPerformed": [
+      "production deployment",
+      "production database mutation",
+      "real-money activation",
+      "public launch",
+      "live paid provider execution",
+      "production multi-replica infrastructure provisioning"
+    ]
+  },
+  "migration": {
+    "newMigration": "lib/db/drizzle/0034_durable_distributed_execution.sql",
+    "sha256": "a37fad700228eb9c0c6bd4b962cf1c4bb67d92ef84321a323c459887436bfc1f",
+    "canonicalMigrationRecordsAfterApply": 35,
+    "freshDatabase": {
+      "database": "sbep_phase25_validation",
+      "apply": "PASS — Migrations applied.",
+      "check": "PASS — Verified 35 migration records for this checkout."
+    },
+    "upgradeRehearsal": {
+      "database": "sbep_phase25_upgrade",
+      "path": "34 canonical migrations, seeded pre-upgrade runtime fixture, then migration 0034",
+      "result": "PASS — UPGRADE_VALIDATED",
+      "backfill": {
+        "user_id": 1,
+        "business_id": 1,
+        "system_instance_id": 1,
+        "checkpoint": {},
+        "progress": 0,
+        "cancellation_requested": false
+      },
+      "invalidReferenceBackfill": {
+        "user_id": null,
+        "business_id": null
+      },
+      "migrationJournalCount": 35
+    }
+  },
+  "focusedValidation": {
+    "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run src/__tests__/runtime-durable-execution.test.ts src/__tests__/runtime-job-retry.test.ts",
+    "result": "PASS",
+    "testFiles": "2 passed (2)",
+    "tests": "19 passed (19)",
+    "covered": [
+      "worker registration and heartbeat",
+      "scoped idempotency duplicate prevention",
+      "business ownership mismatch rejection and valid ownership backfill",
+      "competing multi-worker single claim",
+      "simultaneous per-type global concurrency cap across workers",
+      "saturated job type does not block unrelated eligible work",
+      "same-type higher-priority reselection during competing claims",
+      "dependency blocking and release",
+      "wrong-token completion and checkpoint rejection",
+      "expired lease reclaim and healthy-worker non-theft",
+      "checkpoint/progress events",
+      "pause/resume/cancel queued work",
+      "cooperative active cancellation",
+      "cancellation intent across lease expiry",
+      "dead-letter capture and events",
+      "owner-scoped pause/resume/cancel/events routes",
+      "manual replay preserving original retry policy",
+      "unsupported active provider-video cancellation rejection",
+      "admin-only operations monitoring",
+      "existing runtime retry regression isolation"
+    ],
+    "hungJobRecoveryScript": {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/scripts run verify-hung-job-recovery",
+      "result": "PASS — execution timeout interrupted a hung handler, the loop continued, and expired lease watchdog rows settled to retrying/failed as expected"
+    },
+    "durationSeconds": 12.52
+  },
+  "persistentWorkerSmoke": {
+    "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_upgrade SESSION_SECRET=<test-only> CREDENTIAL_ENCRYPTION_KEY=<test-only> OPENROUTER_API_KEY=<test-only> node artifacts/api-server/dist/worker-index.mjs",
+    "result": "PASS",
+    "startupEvidence": [
+      "Scheduler started",
+      "ASH mission runner started",
+      "Revenue sync worker started",
+      "Persistent runtime worker service started",
+      "Runtime worker started"
+    ],
+    "registeredWorkers": [
+      {
+        "worker_kind": "mission",
+        "status": "active",
+        "capacity": 3,
+        "has_process": true,
+        "has_hostname": true
+      },
+      {
+        "worker_kind": "revenue",
+        "status": "active",
+        "capacity": 1,
+        "has_process": true,
+        "has_hostname": true
+      },
+      {
+        "worker_kind": "runtime",
+        "status": "active",
+        "capacity": 1,
+        "has_process": true,
+        "has_hostname": true
+      },
+      {
+        "worker_kind": "scheduler",
+        "status": "active",
+        "capacity": 1,
+        "has_process": true,
+        "has_hostname": true
+      }
+    ],
+    "note": "Test-only placeholder secrets were used for isolated startup; no real secret values were written to evidence."
+  },
+  "staticValidation": {
+    "rootTypecheck": {
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "result": "PASS",
+      "projects": [
+        "@workspace/db build declarations",
+        "artifacts/api-server",
+        "artifacts/web",
+        "artifacts/mockup-sandbox",
+        "scripts"
+      ]
+    },
+    "apiBuild": {
+      "command": "node scripts/pnpm-shim.cjs --filter @workspace/api-server run build",
+      "result": "PASS",
+      "outputs": [
+        "dist/index.mjs",
+        "dist/worker-index.mjs"
+      ]
+    },
+    "phase23ArchitectureVerifier": {
+      "command": "python scripts/audit/verify_phase23_architecture.py",
+      "result": "PASS — phase23 architecture verification passed"
+    }
+  },
+  "regression": {
+    "database": "sbep_phase25_regression",
+    "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_regression node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run",
+    "result": "PASS",
+    "testFiles": "96 passed | 2 skipped (98)",
+    "tests": "558 passed | 5 skipped (563)",
+    "durationSeconds": 60.95
+  },
+  "externalSideEffectBoundary": {
+    "exactOnceExternalEffectsClaimed": false,
+    "policy": "Mission action journaling, transactional outbox dedupe, provider reconciliation, scoped queue idempotency, single-attempt non-idempotent runtime effects, dead-letter capture, and conservative reclaim boundaries are used instead of claiming impossible exact-once external execution.",
+    "mediaGenVideoAutomaticReclaimExcluded": true,
+    "mediaGenAudioMaxAttempts": 1,
+    "webhookEmailMaxAttempts": 1,
+    "webhookEmailIdempotency": "prefers webhook payload deliveryId/eventId over shared record id when present",
+    "webhookAshTaskMaxAttempts": 1,
+    "webhookAshTaskIdempotency": "prefers webhook payload deliveryId/eventId over shared record id when present",
+    "selfHealingNonIdempotentRetry": "automatic self-healing skips ash_task, send_email, media_gen_audio and media_gen_video dead letters; owner/manual reconciliation is required",
+    "manualReplayRetryPolicy": "manual replay preserves the original maxAttempts policy instead of re-enabling automatic retries for single-attempt external effects",
+    "mediaGenVideoActiveCancellation": "active provider video generation cancellation returns 409 because provider cancellation is not implemented"
+  },
+  "limitations": [
+    "Production multi-replica infrastructure was evaluated and implemented as a topology but not deployed.",
+    "Persistent worker startup was locally smoke-tested from the production build; no production service was created.",
+    "External providers remained mocked or isolated; no live paid provider calls were made.",
+    "Windows process termination did not provide meaningful graceful-shutdown evidence; registration and active heartbeat evidence were verified instead."
+  ]
+}

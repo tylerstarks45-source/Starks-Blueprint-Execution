@@ -176,9 +176,12 @@ async function collectAudit() {
   };
   const fingerprints = Object.fromEntries(Object.entries(schemaRows).map(([key, rows]) => [key, fingerprintRows(rows as Row[])]));
 
-  const dataStats = includeData
-    ? await Promise.all(tables.rows.map((row) => tableDataStats(row.table_name)))
-    : null;
+  const dataStats = includeData ? [] as Awaited<ReturnType<typeof tableDataStats>>[] : null;
+  if (dataStats) {
+    for (let index = 0; index < tables.rows.length; index += 4) {
+      dataStats.push(...await Promise.all(tables.rows.slice(index, index + 4).map((row) => tableDataStats(row.table_name))));
+    }
+  }
 
   return {
     auditVersion: 1,

@@ -56,7 +56,7 @@ async function dispatchWebhookAction(
   interactive = false,
 ): Promise<{ status: number; message: string }> {
   const { actionType, actionConfig, systemInstanceId } = endpoint;
-  const rawExternalEventId = payload["id"] ?? payload["eventId"] ?? payload["deliveryId"];
+  const rawExternalEventId = payload["deliveryId"] ?? payload["eventId"] ?? payload["id"];
   const externalEventId = typeof rawExternalEventId === "string" || typeof rawExternalEventId === "number"
     ? String(rawExternalEventId).slice(0, 200)
     : null;

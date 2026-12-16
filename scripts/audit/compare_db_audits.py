@@ -125,6 +125,8 @@ def main() -> int:
         "rightMissingCanonical": right["migrations"]["missingCanonical"],
         "leftUnexpectedRows": left["migrations"]["unexpectedRows"],
         "rightUnexpectedRows": right["migrations"]["unexpectedRows"],
+        "leftDuplicateRows": left["migrations"].get("duplicateRows", []),
+        "rightDuplicateRows": right["migrations"].get("duplicateRows", []),
     }
     fingerprintDifferences = {
         key: {"left": left["schema"]["fingerprints"].get(key), "right": right["schema"]["fingerprints"].get(key)}

@@ -101,9 +101,22 @@ async function collectAudit() {
     "SELECT id, hash, created_at::text FROM drizzle.__drizzle_migrations ORDER BY created_at, id",
   );
   const migrationKeys = new Set(migrationRows.map((row) => `${row.hash}:${row.created_at}`));
-  const canonicalKeys = new Set(canonicalMigrations.map((row) => `${row.sha256}:${row.folderMillis}`));
+  const canonicalCounts = new Map<string, number>();
+  for (const row of canonicalMigrations) {
+    const key = `${row.sha256}:${row.folderMillis}`;
+    canonicalCounts.set(key, (canonicalCounts.get(key) ?? 0) + 1);
+  }
   const missingCanonical = canonicalMigrations.filter((row) => !migrationKeys.has(`${row.sha256}:${row.folderMillis}`));
-  const unexpectedRows = migrationRows.filter((row) => !canonicalKeys.has(`${row.hash}:${row.created_at}`));
+  const seenMigrationCounts = new Map<string, number>();
+  const unexpectedRows: typeof migrationRows = [];
+  const duplicateRows: typeof migrationRows = [];
+  for (const row of migrationRows) {
+    const key = `${row.hash}:${row.created_at}`;
+    const occurrence = seenMigrationCounts.get(key) ?? 0;
+    seenMigrationCounts.set(key, occurrence + 1);
+    if (occurrence >= (canonicalCounts.get(key) ?? 0)) unexpectedRows.push(row);
+    if (occurrence > 0) duplicateRows.push(row);
+  }
 
   const tables = await pool.query<{ table_name: string }>(
     "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name",
@@ -198,6 +211,7 @@ async function collectAudit() {
       journalRows: migrationRows,
       missingCanonical,
       unexpectedRows,
+      duplicateRows,
       checkoutHasCrlfMigrations: canonicalMigrations.some((row) => row.checkoutCrlfLines > 0),
     },
     schema: {

@@ -1,6 +1,6 @@
 {
   "phase": "Project TITAN Phase 25",
-  "generatedAt": "2026-12-16T07:14:41.910390Z",
+  "generatedAt": "2026-12-16T07:23:08.361886Z",
   "status": "PASS — isolated backend validation complete; production deployment and live-provider execution not performed",
   "productionMutations": 0,
   "scope": {
@@ -60,7 +60,7 @@
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run src/__tests__/runtime-durable-execution.test.ts src/__tests__/runtime-job-retry.test.ts",
     "result": "PASS",
     "testFiles": "2 passed (2)",
-    "tests": "18 passed (18)",
+    "tests": "19 passed (19)",
     "covered": [
       "worker registration and heartbeat",
       "scoped idempotency duplicate prevention",
@@ -68,6 +68,7 @@
       "competing multi-worker single claim",
       "simultaneous per-type global concurrency cap across workers",
       "saturated job type does not block unrelated eligible work",
+      "same-type higher-priority reselection during competing claims",
       "dependency blocking and release",
       "wrong-token completion and checkpoint rejection",
       "expired lease reclaim and healthy-worker non-theft",
@@ -86,7 +87,7 @@
       "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_validation node scripts/pnpm-shim.cjs --filter @workspace/scripts run verify-hung-job-recovery",
       "result": "PASS — execution timeout interrupted a hung handler, the loop continued, and expired lease watchdog rows settled to retrying/failed as expected"
     },
-    "durationSeconds": 11.97
+    "durationSeconds": 12.52
   },
   "persistentWorkerSmoke": {
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_upgrade SESSION_SECRET=<test-only> CREDENTIAL_ENCRYPTION_KEY=<test-only> OPENROUTER_API_KEY=<test-only> node artifacts/api-server/dist/worker-index.mjs",
@@ -160,8 +161,8 @@
     "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase25_regression node scripts/pnpm-shim.cjs --filter @workspace/api-server exec vitest run",
     "result": "PASS",
     "testFiles": "96 passed | 2 skipped (98)",
-    "tests": "557 passed | 5 skipped (562)",
-    "durationSeconds": 57.96
+    "tests": "558 passed | 5 skipped (563)",
+    "durationSeconds": 60.95
   },
   "externalSideEffectBoundary": {
     "exactOnceExternalEffectsClaimed": false,

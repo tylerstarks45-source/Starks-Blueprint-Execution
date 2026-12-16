@@ -27,7 +27,7 @@ The implementation uses upgrade-only evolution of the existing Postgres-backed r
 3. `runtime_job_events` records lifecycle, checkpoint, cancellation, pause/resume, retry, completion, failure, reclaim, and dead-letter evidence.
 4. `runtime_job_dependencies` blocks a job until every dependency reaches `completed`.
 5. `runtime_job_dead_letters` captures terminal failure payloads, attempt evidence, sanitized secret-bearing payload keys, and replay linkage. Dead-letter rows are inserted in the same transaction as terminal failure settlement so process failure cannot persist one without the other. Existing user-facing terminal status remains `failed` for compatibility.
-6. Job claiming is atomic with `FOR UPDATE SKIP LOCKED`, active-worker validation, dependency filtering, worker identity, a fresh claim token, and a lease. Optional per-type global concurrency limits are enforced inside the claim transaction with a short per-type advisory transaction lock so simultaneous workers cannot both consume the final slot. Candidate selection keeps the first eligible job for every type available to the claim loop, so a saturated type cannot hide unrelated queued work. Only the exact current worker plus claim token may checkpoint, complete, fail, or settle cancellation.
+6. Job claiming is atomic with `FOR UPDATE SKIP LOCKED`, active-worker validation, dependency filtering, worker identity, a fresh claim token, and a lease. Optional per-type global concurrency limits are enforced inside the claim transaction with a short per-type advisory transaction lock so simultaneous workers cannot both consume the final slot. Candidate selection keeps the first eligible job for every type available to the claim loop, so a saturated type cannot hide unrelated queued work. Once the type lock is held, the update re-selects that type's current best due job and rechecks its retry time, so stale candidates cannot skip backoff or hide higher-priority same-type work. Only the exact current worker plus claim token may checkpoint, complete, fail, or settle cancellation.
 7. Worker and job heartbeats are independent. Expired leases are reclaimed without resetting active jobs owned by healthy workers. The old global startup reset is now a compatibility wrapper around lease-aware reclaim.
 8. Cancellation is immediate for queued/retrying/paused jobs and cooperative for active jobs. Cancellation intent survives lease expiry; reclaimed cancelled jobs settle as cancelled rather than rerunning. Active provider video generation cancellation returns conflict because provider cancellation is not implemented, avoiding accepted-but-ignored cancellation requests.
 9. Pause/resume is queue-safe: queued or retrying jobs become paused and resume to their prior waiting state. Active jobs return conflict rather than falsely claiming they are suspended.
@@ -82,12 +82,12 @@ Canonical machine evidence is recorded in `docs/engineering/titan/phase25-valida
 
 - fresh canonical migration apply and verification of exactly 35 migration records;
 - 34-to-35 upgrade rehearsal with existing runtime job data, valid ownership backfill, invalid-reference protection, and exactly 35 migration records;
-- focused runtime durable-execution/retry tests: 18 passed, 0 failed;
+- focused runtime durable-execution/retry tests: 19 passed, 0 failed;
 - manual hung-job recovery verification passed for execution timeout, loop continuation, and expired-lease retry/failure settlement;
 - persistent worker smoke evidence showing active registered mission, revenue, runtime, and scheduler workers;
 - root typecheck passed;
 - API production build passed and emitted both `dist/index.mjs` and `dist/worker-index.mjs`;
-- full isolated API regression: 557 passed, 5 skipped, 0 failed across 96 passed and 2 skipped test files;
+- full isolated API regression: 558 passed, 5 skipped, 0 failed across 96 passed and 2 skipped test files;
 - Phase 23 architecture verifier still passed after documentation cross-reference updates.
 
 ## Remaining boundaries

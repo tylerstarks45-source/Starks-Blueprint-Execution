@@ -16,7 +16,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from phase22_inventory import comment_spans, in_spans
+from phase22_inventory import comment_spans
 
 ROOT = Path(__file__).resolve().parents[2]
 MAP_PATH = ROOT / "docs" / "engineering" / "titan" / "phase23-domain-map.json"
@@ -103,9 +103,18 @@ def classify(path: str, domains: list[dict[str, Any]], key: str) -> list[str]:
     return sorted(set(winners))
 
 
+def mask_comments(text: str) -> str:
+    chars = list(text)
+    for start, end in comment_spans(text):
+        for index in range(start, end):
+            if chars[index] not in {"\n", "\r"}:
+                chars[index] = " "
+    return "".join(chars)
+
+
 def import_specifiers(text: str) -> list[str]:
     specs: list[str] = []
-    comments = comment_spans(text)
+    scan_text = mask_comments(text)
     patterns = [
         re.compile(r"\bimport\s+(?:type\s+)?(?:[^;\"']*?\s+from\s+)?[\"']([^\"']+)[\"']", re.S),
         re.compile(r"\bexport\s+(?:type\s+)?[^;\"']*?\s+from\s+[\"']([^\"']+)[\"']", re.S),
@@ -113,9 +122,7 @@ def import_specifiers(text: str) -> list[str]:
         re.compile(r"\bimport\s*\(\s*[\"']([^\"']+)[\"']\s*\)"),
     ]
     for pattern in patterns:
-        for match in pattern.finditer(text):
-            if in_spans(match.start(), comments):
-                continue
+        for match in pattern.finditer(scan_text):
             spec = match.group(1)
             if spec not in specs:
                 specs.append(spec)

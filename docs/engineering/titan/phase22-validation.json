@@ -86,7 +86,7 @@
       "backend_route_files": 131,
       "backend_lib_subsystem_directories": 87,
       "backend_lib_top_level_modules": 40,
-      "api_route_literals": 1088,
+      "api_route_literals": 1328,
       "schema_files": 149,
       "declared_table_definitions": 641,
       "unique_declared_table_names": 639,
@@ -105,7 +105,7 @@
       "openapi_path_entries": 129,
       "openapi_operations": 172,
       "declared_react_routes": 90,
-      "frontend_api_path_literals": 163,
+      "frontend_api_path_literals": 373,
       "environment_variable_names_inventoried": 70
     },
     "counting_limitations": [

@@ -55,6 +55,9 @@ if inventory is not None:
         "webComponentFiles": 311,
         "apiTestFiles": 96,
         "openApiPathEntries": 129,
+        "apiRouteLiterals": 1328,
+        "frontendApiPathLiterals": 373,
+        "declaredReactRoutes": 90,
     }
     for key, value in expected.items():
         if summary.get(key) != value:
@@ -71,6 +74,15 @@ if inventory is not None:
         fail("inventory ashTools does not contain exactly 42 entries")
     if len(inventory.get("externalIntegrations", {}).get("connectorAdapters", [])) != 25:
         fail("inventory connectorAdapters does not contain exactly 25 entries")
+    framework_routes = [
+        row for row in inventory.get("apiRoutes", [])
+        if row.get("file") == "artifacts/api-server/src/routes/unified-application-framework.ts"
+    ]
+    if len(framework_routes) != 14:
+        fail(f"inventory does not contain the 14 named-router unified application framework routes: {len(framework_routes)}")
+    frontend_paths = {row.get("path") for row in inventory.get("frontendContracts", {}).get("apiPathLiterals", [])}
+    if "/api/commerce/inventory?businessId=${selectedBusinessId}" not in frontend_paths:
+        fail("inventory does not contain the Commerce inventory template-literal API path")
 
 if validation is not None:
     if validation.get("phase") != 22:

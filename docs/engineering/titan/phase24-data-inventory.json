@@ -1,0 +1,1676 @@
+{
+  "phase": "Project TITAN Phase 24",
+  "generatedAt": "2026-12-16T05:04:50.841Z",
+  "comparisonOrientation": "development is left; production is right",
+  "migration": {
+    "left": {
+      "canonicalCount": 34,
+      "journalCount": 34,
+      "latestCanonicalTag": "0033_plain_beyonder",
+      "latestJournalCreatedAt": "1797324631107"
+    },
+    "right": {
+      "canonicalCount": 34,
+      "journalCount": 33,
+      "latestCanonicalTag": "0033_plain_beyonder",
+      "latestJournalCreatedAt": "1796787473964"
+    },
+    "leftMissingCanonical": [],
+    "rightMissingCanonical": [
+      {
+        "idx": 33,
+        "tag": "0033_plain_beyonder",
+        "folderMillis": 1797324631107,
+        "sha256": "de55938e96bc548a7d98a76cf7e51194189986441eefc31412b7ae1e9c99de5c",
+        "checkoutCrlfLines": 0
+      }
+    ],
+    "leftUnexpectedRows": [],
+    "rightUnexpectedRows": []
+  },
+  "schema": {
+    "summary": "Only column ordinal positions differ; tables, constraints, indexes, sequences, triggers, views, extensions and RLS state match.",
+    "fingerprintDifferences": {
+      "columns": {
+        "left": "09d5a13d8d301a3b80567988f3bd61f9e0689e84dd24e5505a0f6c7fc4f16bc4",
+        "right": "e713bc8a71950b5c1f2912aedd01975a8e40ff4acedd1f26564d7efd018fd549"
+      }
+    },
+    "columnOrdinalDifferences": [
+      {
+        "table": "provider_audits",
+        "column": "after",
+        "differences": {
+          "ordinal_position": {
+            "development": 16,
+            "production": 14
+          }
+        }
+      },
+      {
+        "table": "provider_audits",
+        "column": "before",
+        "differences": {
+          "ordinal_position": {
+            "development": 15,
+            "production": 13
+          }
+        }
+      },
+      {
+        "table": "provider_audits",
+        "column": "created_at",
+        "differences": {
+          "ordinal_position": {
+            "development": 14,
+            "production": 12
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "created_at",
+        "differences": {
+          "ordinal_position": {
+            "development": 11,
+            "production": 4
+          }
+        }
+      },
+      {
+        "table": "simulation_snapshots",
+        "column": "created_at",
+        "differences": {
+          "ordinal_position": {
+            "development": 10,
+            "production": 4
+          }
+        }
+      },
+      {
+        "table": "provider_audits",
+        "column": "ip_address",
+        "differences": {
+          "ordinal_position": {
+            "development": 11,
+            "production": 9
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "is_simulation_complete",
+        "differences": {
+          "ordinal_position": {
+            "development": 16,
+            "production": 9
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "last_simulation_at",
+        "differences": {
+          "ordinal_position": {
+            "development": 17,
+            "production": 10
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "latest_report_id",
+        "differences": {
+          "ordinal_position": {
+            "development": 6,
+            "production": 3
+          }
+        }
+      },
+      {
+        "table": "provider_audits",
+        "column": "metadata",
+        "differences": {
+          "ordinal_position": {
+            "development": 13,
+            "production": 11
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "overall_confidence",
+        "differences": {
+          "ordinal_position": {
+            "development": 14,
+            "production": 7
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "rollback_confidence",
+        "differences": {
+          "ordinal_position": {
+            "development": 15,
+            "production": 8
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "simulation_count",
+        "differences": {
+          "ordinal_position": {
+            "development": 13,
+            "production": 6
+          }
+        }
+      },
+      {
+        "table": "simulation_snapshots",
+        "column": "snapshot_data",
+        "differences": {
+          "ordinal_position": {
+            "development": 12,
+            "production": 6
+          }
+        }
+      },
+      {
+        "table": "simulation_registry",
+        "column": "updated_at",
+        "differences": {
+          "ordinal_position": {
+            "development": 12,
+            "production": 5
+          }
+        }
+      },
+      {
+        "table": "provider_audits",
+        "column": "user_agent",
+        "differences": {
+          "ordinal_position": {
+            "development": 12,
+            "production": 10
+          }
+        }
+      },
+      {
+        "table": "simulation_snapshots",
+        "column": "user_id",
+        "differences": {
+          "ordinal_position": {
+            "development": 11,
+            "production": 5
+          }
+        }
+      }
+    ],
+    "counts": {
+      "tables": 639,
+      "columns": 8461,
+      "constraints": 1337,
+      "indexes": 1706,
+      "primaryKeys": 639,
+      "foreignKeys": 622,
+      "uniqueConstraints": 76,
+      "checkConstraints": 0,
+      "rlsEnabledTables": 0,
+      "rlsPolicies": 0,
+      "foreignKeysWithLeadingIndexCoverageEstimate": 317,
+      "foreignKeysWithoutLeadingIndexCoverageEstimate": 305,
+      "financialishColumns": 282,
+      "financialishTables": 134,
+      "tenantColumnCounts": {
+        "business_id": 244,
+        "customer_id": 24,
+        "owner_id": 6,
+        "system_instance_id": 26,
+        "user_id": 310,
+        "workspace_id": 10
+      }
+    }
+  },
+  "dataCopyReview": {
+    "method": "Non-content row-hash comparison for non-sensitive-name tables; sensitive-name tables count-only. No row values or credentials exported.",
+    "summary": {
+      "identicalNonempty": 90,
+      "leftRowsSubsetOfRight": 0,
+      "divergent": 36,
+      "countOnlyBothNonempty": 14,
+      "emptyBoth": 472,
+      "leftEmptyRightNonempty": 0,
+      "leftNonemptyRightEmpty": 27
+    },
+    "tables": [
+      {
+        "table": "acquisition_budget_authorizations",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "acquisition_campaigns",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "acquisition_creatives",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "acquisition_events",
+        "leftRowCount": 16,
+        "rightRowCount": 16,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "acquisition_media_jobs",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "acquisition_receipts",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "affiliate_links",
+        "leftRowCount": 43,
+        "rightRowCount": 43,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 43,
+        "rightOnlyRows": 43,
+        "status": "divergent"
+      },
+      {
+        "table": "application_capabilities",
+        "leftRowCount": 37,
+        "rightRowCount": 37,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "application_registry",
+        "leftRowCount": 14,
+        "rightRowCount": 14,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "application_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "ash_knowledge_entries",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "ash_missions",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "asset_classes",
+        "leftRowCount": 30,
+        "rightRowCount": 30,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "asset_lifecycle",
+        "leftRowCount": 14,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 7,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "asset_manifests",
+        "leftRowCount": 15,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 8,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "asset_registry",
+        "leftRowCount": 14,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 7,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "asset_relationships",
+        "leftRowCount": 3,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "asset_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "asset_versions",
+        "leftRowCount": 78,
+        "rightRowCount": 35,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 35,
+        "leftOnlyRows": 43,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "audit_trail_entries",
+        "leftRowCount": 28523,
+        "rightRowCount": 29303,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "blueprint_categories",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 6,
+        "rightOnlyRows": 6,
+        "status": "divergent"
+      },
+      {
+        "table": "blueprints",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 8,
+        "rightOnlyRows": 8,
+        "status": "divergent"
+      },
+      {
+        "table": "business_dna_claims",
+        "leftRowCount": 209,
+        "rightRowCount": 209,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 205,
+        "leftOnlyRows": 4,
+        "rightOnlyRows": 4,
+        "status": "divergent"
+      },
+      {
+        "table": "business_dna_versions",
+        "leftRowCount": 215,
+        "rightRowCount": 215,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 211,
+        "leftOnlyRows": 4,
+        "rightOnlyRows": 4,
+        "status": "divergent"
+      },
+      {
+        "table": "business_domain_events",
+        "leftRowCount": 9377,
+        "rightRowCount": 9627,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "business_experiences",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "business_health_metrics",
+        "leftRowCount": 9092,
+        "rightRowCount": 9372,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "business_health_scores",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "business_memory",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "business_processes",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "business_projects",
+        "leftRowCount": 19,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 12,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "business_recommendations",
+        "leftRowCount": 399,
+        "rightRowCount": 399,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 346,
+        "leftOnlyRows": 53,
+        "rightOnlyRows": 53,
+        "status": "divergent"
+      },
+      {
+        "table": "business_review_queue",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "business_team",
+        "leftRowCount": 35,
+        "rightRowCount": 35,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "business_timeline_events",
+        "leftRowCount": 9377,
+        "rightRowCount": 9627,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "business_workspaces",
+        "leftRowCount": 62,
+        "rightRowCount": 14,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 14,
+        "leftOnlyRows": 48,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "businesses",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "canonical_assets",
+        "leftRowCount": 33,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 26,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "canvas_registry",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "canvas_renderers",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "canvas_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "capability_providers",
+        "leftRowCount": 67,
+        "rightRowCount": 42,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 42,
+        "leftOnlyRows": 25,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "chat_sessions",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "cognitive_artifacts",
+        "leftRowCount": 32,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "commerce_catalogs",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "commerce_checkout_sessions",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "commerce_fulfillments",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_inventory_items",
+        "leftRowCount": 5,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_inventory_movements",
+        "leftRowCount": 13,
+        "rightRowCount": 13,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_ledger_entries",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_lifecycle_events",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_order_items",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_orders",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_products",
+        "leftRowCount": 15,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 5,
+        "leftOnlyRows": 10,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "commerce_settlements",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_supplier_stock_items",
+        "leftRowCount": 5,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_suppliers",
+        "leftRowCount": 5,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "commerce_variants",
+        "leftRowCount": 6,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 5,
+        "leftOnlyRows": 1,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "component_families",
+        "leftRowCount": 13,
+        "rightRowCount": 13,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "component_registry",
+        "leftRowCount": 31,
+        "rightRowCount": 31,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "component_snapshots",
+        "leftRowCount": 2,
+        "rightRowCount": 2,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "component_usage",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "component_variants",
+        "leftRowCount": 5,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "context_snapshots",
+        "leftRowCount": 16,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "credit_transactions",
+        "leftRowCount": 165,
+        "rightRowCount": 160,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "credit_usage_events",
+        "leftRowCount": 144,
+        "rightRowCount": 139,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 129,
+        "leftOnlyRows": 15,
+        "rightOnlyRows": 10,
+        "status": "divergent"
+      },
+      {
+        "table": "customer_lifecycle",
+        "leftRowCount": 10,
+        "rightRowCount": 5,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "customer_profiles",
+        "leftRowCount": 10,
+        "rightRowCount": 5,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "customer_quality",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "customer_registry",
+        "leftRowCount": 10,
+        "rightRowCount": 5,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "customer_relationships",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "customer_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "design_tokens",
+        "leftRowCount": 53,
+        "rightRowCount": 53,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "device_conversations",
+        "leftRowCount": 13,
+        "rightRowCount": 12,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 12,
+        "leftOnlyRows": 1,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "device_events",
+        "leftRowCount": 104,
+        "rightRowCount": 97,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 97,
+        "leftOnlyRows": 7,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "device_identities",
+        "leftRowCount": 21,
+        "rightRowCount": 20,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 20,
+        "leftOnlyRows": 1,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "device_sessions",
+        "leftRowCount": 21,
+        "rightRowCount": 20,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "digital_workspaces",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "dol_execution_sessions",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "economy_events",
+        "leftRowCount": 37,
+        "rightRowCount": 37,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "economy_ledger_entries",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "economy_measure_events",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "economy_reconciliations",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "economy_reservations",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "economy_wallets",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "execution_channels",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "executive_policies",
+        "leftRowCount": 13,
+        "rightRowCount": 13,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "experience_registry",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "experience_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "experience_templates",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "experience_themes",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "factory_artifacts",
+        "leftRowCount": 28,
+        "rightRowCount": 28,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "factory_builds",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "factory_deployments",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "factory_events",
+        "leftRowCount": 35,
+        "rightRowCount": 35,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "factory_source_files",
+        "leftRowCount": 49,
+        "rightRowCount": 49,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_findings",
+        "leftRowCount": 39,
+        "rightRowCount": 39,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_hardening_registry",
+        "leftRowCount": 39,
+        "rightRowCount": 39,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_regression",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_remediation",
+        "leftRowCount": 22,
+        "rightRowCount": 22,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_snapshots",
+        "leftRowCount": 2,
+        "rightRowCount": 2,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "launch_verification",
+        "leftRowCount": 22,
+        "rightRowCount": 22,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_evaluations",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_events",
+        "leftRowCount": 18,
+        "rightRowCount": 18,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_package_versions",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_packages",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_research_cycles",
+        "leftRowCount": 3,
+        "rightRowCount": 3,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "learning_research_runs",
+        "leftRowCount": 3,
+        "rightRowCount": 3,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "monitoring_log_events",
+        "leftRowCount": 9092,
+        "rightRowCount": 9372,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "openrouter_usage",
+        "leftRowCount": 167,
+        "rightRowCount": 159,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 149,
+        "leftOnlyRows": 18,
+        "rightOnlyRows": 10,
+        "status": "divergent"
+      },
+      {
+        "table": "operations_consent_events",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_contracts",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_customers",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "operations_deals",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_events",
+        "leftRowCount": 78,
+        "rightRowCount": 78,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_invoices",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "operations_service_plans",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_service_runs",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_side_effects",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_support_tickets",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_tasks",
+        "leftRowCount": 3,
+        "rightRowCount": 3,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_workflow_steps",
+        "leftRowCount": 20,
+        "rightRowCount": 20,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "operations_workflows",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "organization_profiles",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "platform_app_manifests",
+        "leftRowCount": 14,
+        "rightRowCount": 14,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "platform_applications",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "platform_commands",
+        "leftRowCount": 12,
+        "rightRowCount": 12,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "platform_pages",
+        "leftRowCount": 13,
+        "rightRowCount": 13,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "platform_registry",
+        "leftRowCount": 4,
+        "rightRowCount": 4,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "platform_settings",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "platform_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "process_registry",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "process_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "process_templates",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "project_activity",
+        "leftRowCount": 65,
+        "rightRowCount": 28,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 28,
+        "leftOnlyRows": 37,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "project_assets",
+        "leftRowCount": 30,
+        "rightRowCount": 14,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 14,
+        "leftOnlyRows": 16,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "project_health",
+        "leftRowCount": 7,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "project_registry",
+        "leftRowCount": 16,
+        "rightRowCount": 7,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 7,
+        "leftOnlyRows": 9,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "project_templates",
+        "leftRowCount": 5,
+        "rightRowCount": 5,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "provider_audits",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_connections",
+        "leftRowCount": 2,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_diagnostics",
+        "leftRowCount": 1,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_events",
+        "leftRowCount": 19,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_health",
+        "leftRowCount": 20,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_lifecycle",
+        "leftRowCount": 2,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_manifests",
+        "leftRowCount": 25,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "provider_recommendations",
+        "leftRowCount": 3,
+        "rightRowCount": 3,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "provider_registry",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "provider_versions",
+        "leftRowCount": 25,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "referral_codes",
+        "leftRowCount": 21,
+        "rightRowCount": 21,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "revenue_streams",
+        "leftRowCount": 13,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "runtime_jobs",
+        "leftRowCount": 119,
+        "rightRowCount": 89,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 81,
+        "leftOnlyRows": 38,
+        "rightOnlyRows": 8,
+        "status": "divergent"
+      },
+      {
+        "table": "runtime_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "scheduler_state",
+        "leftRowCount": 17,
+        "rightRowCount": 17,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 1,
+        "leftOnlyRows": 16,
+        "rightOnlyRows": 16,
+        "status": "divergent"
+      },
+      {
+        "table": "skill_activations",
+        "leftRowCount": 4,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "skills",
+        "leftRowCount": 45,
+        "rightRowCount": 45,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 45,
+        "rightOnlyRows": 45,
+        "status": "divergent"
+      },
+      {
+        "table": "subscription_contracts",
+        "leftRowCount": 3,
+        "rightRowCount": 0,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "leftNonemptyRightEmpty"
+      },
+      {
+        "table": "system_logs",
+        "leftRowCount": 9252,
+        "rightRowCount": 9532,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "divergent"
+      },
+      {
+        "table": "tool_categories",
+        "leftRowCount": 6,
+        "rightRowCount": 6,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 6,
+        "rightOnlyRows": 6,
+        "status": "divergent"
+      },
+      {
+        "table": "tools",
+        "leftRowCount": 43,
+        "rightRowCount": 43,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 0,
+        "leftOnlyRows": 43,
+        "rightOnlyRows": 43,
+        "status": "divergent"
+      },
+      {
+        "table": "uecios_capabilities",
+        "leftRowCount": 138,
+        "rightRowCount": 23,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "sharedRows": 23,
+        "leftOnlyRows": 115,
+        "rightOnlyRows": 0,
+        "status": "divergent"
+      },
+      {
+        "table": "uecios_domains",
+        "leftRowCount": 42,
+        "rightRowCount": 42,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "user_memory",
+        "leftRowCount": 8,
+        "rightRowCount": 8,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "users",
+        "leftRowCount": 21,
+        "rightRowCount": 21,
+        "leftClassification": "count-only-sensitive-name",
+        "rightClassification": "count-only-sensitive-name",
+        "status": "countOnlyBothNonempty"
+      },
+      {
+        "table": "visual_components",
+        "leftRowCount": 31,
+        "rightRowCount": 31,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      },
+      {
+        "table": "workspace_snapshots",
+        "leftRowCount": 1,
+        "rightRowCount": 1,
+        "leftClassification": "non-sensitive-name-row-hashes",
+        "rightClassification": "non-sensitive-name-row-hashes",
+        "status": "identicalNonempty"
+      }
+    ]
+  }
+}

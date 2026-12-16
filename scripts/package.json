@@ -7,6 +7,7 @@
     "hello": "tsx ./src/hello.ts",
     "db:migrate": "tsx ./src/db-migrate.ts",
     "db:migrate:check": "tsx ./src/db-migrate.ts --check",
+    "db:audit": "tsx ./src/db-schema-audit.ts",
     "release:smoke": "node ./release-smoke.mjs",
     "db:baseline": "tsx ./src/db-baseline.ts",
     "db:backup": "bash ./db/backup.sh",

@@ -7,13 +7,14 @@ import { db, pool } from "@workspace/db";
 // Applies versioned migrations from lib/db/drizzle. Refuses to run against a
 // database that was provisioned with `drizzle-kit push` and never baselined,
 // since the baseline migration would try to re-create every existing table.
+const checkoutMigrationsFolder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../lib/db/drizzle");
 const migrationsFolder = process.env["MIGRATIONS_FOLDER"]
   ? path.resolve(process.env["MIGRATIONS_FOLDER"])
-  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../lib/db/drizzle");
+  : checkoutMigrationsFolder;
 
 async function checkMigrations(hasJournal: boolean) {
   if (!hasJournal) throw new Error("No migration journal. Apply db:migrate before deploying.");
-  const expected = readMigrationFiles({ migrationsFolder });
+  const expected = readMigrationFiles({ migrationsFolder: checkoutMigrationsFolder });
   const { rows } = await pool.query<{ hash: string; created_at: string | null }>(
     "SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at, id",
   );

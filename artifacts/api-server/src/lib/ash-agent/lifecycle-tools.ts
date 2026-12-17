@@ -170,9 +170,9 @@ async function executeOperation(userId: number, args: Record<string, unknown>, d
   const operation = String(args.operation ?? "");
   const input = args.input && typeof args.input === "object" && !Array.isArray(args.input) ? { ...(args.input as Record<string, unknown>) } : {};
   const contextBusinessId = Number.isInteger(args.businessId) ? Number(args.businessId) : null;
-  const reject = async (message: string): Promise<{ error: string }> => {
+  const reject = async (message: string): Promise<{ error: string; actionAttempted: false }> => {
     await logEvent({ userId, businessId: contextBusinessId, category: "automation", severity: "warning", component: "ash-capability", action: operation || "missing_operation", message, metadata: { status: "rejected", keyFingerprint: fingerprint({ userId, operation, input }).slice(0, 12) } });
-    return { error: message };
+    return { error: message, actionAttempted: false };
   };
   const def = defs[operation];
   if (!def) return reject(`Unsupported operation ${operation || "(missing)"}`);
@@ -686,7 +686,7 @@ async function runBrowserTask(userId: number, args: Record<string, unknown>): Pr
   const parsed = z.object({ task: z.string().trim().min(1).max(500), startUrl: z.string().url(), businessId: biz.optional() }).safeParse(args);
   if (!parsed.success) {
     await logEvent({ userId, category: "browser", severity: "warning", component: "ash-capability", action: "browser_task", message: `Browser task rejected: ${zerror(parsed.error)}`, metadata: { status: "rejected" } });
-    return { error: zerror(parsed.error) };
+    return { error: zerror(parsed.error), actionAttempted: false };
   }
   if (parsed.data.businessId != null && !(await owned(userId, parsed.data.businessId))) {
     await logEvent({ userId, businessId: parsed.data.businessId, category: "browser", severity: "warning", component: "ash-capability", action: "browser_task", message: "Browser task rejected for an unauthorized business", metadata: { status: "rejected" } });

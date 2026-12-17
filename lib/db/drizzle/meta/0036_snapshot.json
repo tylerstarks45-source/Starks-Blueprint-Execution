@@ -3272,7 +3272,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'\u00e2\u0161\u00a1'"
+          "default": "'⚡'"
         },
         "active_status": {
           "name": "active_status",

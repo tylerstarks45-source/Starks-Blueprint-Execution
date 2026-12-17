@@ -241,6 +241,7 @@ describe("ASH Live sessions", () => {
     const device = await request(app).post("/api/devices/register").set(auth).send({
       name: "Live browser device",
       surface: "web",
+      scopes: ["conversation.read", "conversation.write", "ash.live", "voice.output"],
       idempotencyKey: `live-device-${Date.now()}`,
     });
     expect(device.status).toBe(201);
@@ -300,8 +301,15 @@ describe("ASH Live sessions", () => {
         { role: "user", content: "remember the durable answer" },
         { role: "assistant", content: "The durable answer is blue." },
       ]));
+      second.send({ type: "session.start", speak: true });
+      const speechEnabled = await second.next((m) => m.type === "session.updated" && (m.settings as { speak?: boolean } | undefined)?.speak === true);
+      expect((speechEnabled.settings as { speak?: boolean }).speak).toBe(true);
       second.send({ type: "session.start", page: "/factory" });
-      await second.next((m) => m.type === "session.updated" && (m.settings as { page?: string } | undefined)?.page === "/factory");
+      const factoryUpdate = await second.next((m) => m.type === "session.updated" && (m.settings as { page?: string } | undefined)?.page === "/factory");
+      expect((factoryUpdate.settings as { speak?: boolean }).speak).toBe(true);
+      second.send({ type: "session.start", speak: false });
+      const speechDisabled = await second.next((m) => m.type === "session.updated" && (m.settings as { page?: string; speak?: boolean } | undefined)?.page === "/factory" && (m.settings as { speak?: boolean } | undefined)?.speak === false);
+      expect((speechDisabled.settings as { page?: string }).page).toBe("/factory");
       turn.mockResolvedValueOnce(reply("It was blue."));
       second.send({ type: "user.text", text: "what was the answer?", turnId: "durable-live-2" });
       await second.next((m) => m.type === "ash.turn.end" && m.turnId === "durable-live-2");

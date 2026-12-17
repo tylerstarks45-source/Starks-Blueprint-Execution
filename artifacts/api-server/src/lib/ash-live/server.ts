@@ -154,9 +154,9 @@ class LiveSession {
           const currentMetadata = current.conversation.metadata && typeof current.conversation.metadata === "object" ? current.conversation.metadata as Record<string, unknown> : {};
           linkedSettings = {
             surface: current.session.surface,
-            page: current.session.page,
-            speak: current.session.speak,
-            voice: current.session.voice,
+            page: this.settings.page,
+            speak: this.settings.speak,
+            voice: this.settings.voice,
             businessId: storedBusinessId(currentMetadata["businessContext"]),
           };
         }

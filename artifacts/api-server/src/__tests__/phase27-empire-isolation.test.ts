@@ -22,6 +22,8 @@ import {
   notificationsTable,
 } from "@workspace/db";
 import { enqueue } from "../lib/runtime/jobs";
+import { bindAshConversationBusiness } from "../lib/ash-agent/conversation";
+import { freezeBusinessContext, resolveBusinessContext } from "../lib/business-context";
 
 const fetchSpy = vi.spyOn(globalThis, "fetch");
 let ownerId: number;
@@ -250,6 +252,17 @@ describe("Phase 27 empire business isolation", () => {
   it("binds ASH conversations to verified business context and rejects foreign or conflicting businesses", async () => {
     const businessId = businessIds[0]!;
     const otherBusinessId = businessIds[1]!;
+    const firstContext = await resolveBusinessContext({ userId: ownerId, businessId });
+    const secondContext = await resolveBusinessContext({ userId: ownerId, businessId: otherBusinessId });
+    expect(firstContext).toBeTruthy();
+    expect(secondContext).toBeTruthy();
+    const [raceSession] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "Race Session" }).returning({ id: chatSessionsTable.id });
+    const raceResults = await Promise.all([
+      bindAshConversationBusiness(ownerId, raceSession!.id, freezeBusinessContext(firstContext!)),
+      bindAshConversationBusiness(ownerId, raceSession!.id, freezeBusinessContext(secondContext!)),
+    ]);
+    expect(raceResults.sort()).toEqual(["bound", "conflict"]);
+
     const [session] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "New Session" }).returning({ id: chatSessionsTable.id });
 
     fetchSpy.mockImplementationOnce(async () => reply({ content: "First business answer." }));

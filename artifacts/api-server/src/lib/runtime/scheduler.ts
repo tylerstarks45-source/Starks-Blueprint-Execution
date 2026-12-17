@@ -25,6 +25,7 @@ import { createPendingApproval } from "../approvals";
 import { hasOperationsModeAccess } from "../operations-gate";
 import { distillAshBrain } from "../ash-brain";
 import { runScheduledResearch } from "../research-engine/scheduled";
+import { runDueContinuousResearchMissions } from "../continuous-intelligence";
 import { measureRecommendationOutcomes } from "../recommendation-outcomes";
 import { runOpportunityScan } from "../research-engine/opportunity-scan";
 import { runDueStrategyReviews, applyHeldReviews } from "../strategy-reviews";
@@ -1111,6 +1112,20 @@ async function processScheduledResearch(): Promise<void> {
   }
 }
 
+const CONTINUOUS_RESEARCH_TICK_MS = 60 * 60 * 1000;
+
+async function processContinuousResearch(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("continuous_research") < CONTINUOUS_RESEARCH_TICK_MS) return;
+  await setState("continuous_research", now);
+  try {
+    const result = await runDueContinuousResearchMissions({ now: new Date(now), limit: 10 });
+    logger.info({ scanned: result.scanned, completed: result.completed, failed: result.failed }, "Continuous research tick complete");
+  } catch (err) {
+    logger.warn({ err }, "Continuous research tick failed");
+  }
+}
+
 const STRATEGY_REVIEW_CHECK_MS = 6 * 60 * 60 * 1000;
 const HELD_REVIEW_CHECK_MS = 10 * 60 * 1000;
 
@@ -1272,6 +1287,7 @@ export function startScheduler(): void {
     await processImprovementPasses();
     await processBrainDistillation();
     await processScheduledResearch();
+    await processContinuousResearch();
     await processOpportunityScan();
     await processStrategyReviews();
     await processRecommendationOutcomes();

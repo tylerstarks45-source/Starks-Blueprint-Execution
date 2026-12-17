@@ -5,6 +5,8 @@ export interface SearchResultItem {
   title?: string;
   url?: string;
   snippet?: string;
+  publishedAt?: string;
+  sourceType?: string;
 }
 
 export interface SearchProviderResponse {
@@ -19,6 +21,9 @@ export interface SearchProviderResponse {
 export interface SearchProvider {
   id: string;
   displayName: string;
+  accessMethod?: "official_api" | "permitted_public_api" | "openrouter_grounded_inference";
+  capabilityNote?: string;
+  requiredConfiguration?: string[];
   /** True when the provider is configured and usable right now (e.g. its API key is set). */
   isAvailable(): boolean;
   search(query: string, opts?: { userId?: number }): Promise<SearchProviderResponse>;

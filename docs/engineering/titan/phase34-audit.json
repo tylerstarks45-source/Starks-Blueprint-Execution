@@ -1,0 +1,28 @@
+{
+  "phase": 34,
+  "name": "CONTINUOUS RESEARCH, SEARCH ENGINE ACCESS AND SELF-IMPROVEMENT",
+  "generatedAtUtc": "2026-12-17T17:20:31Z",
+  "auditBasis": "Static backend inspection after Phase 33 merge 04883b843e462e866d4b45ce7082e956b4fbb6c8",
+  "preservedSystems": {
+    "researchEngine": "Existing research engine already formulates plans, gathers through a provider abstraction, deduplicates, scores reliability, summarizes with citations and writes governed Knowledge Memory.",
+    "searchProviders": "Existing provider abstraction supports Tavily, Serper and Perplexity-via-OpenRouter with fallback, but only selects one provider per query.",
+    "browserExecution": "Existing bounded browser_task/browser crawler can open public pages under SSRF controls; new continuous research must not use stealth or bypass CAPTCHA/authentication/paywalls/provider restrictions.",
+    "scheduledResearch": "Existing weekly Operations Mode market research is already scheduled through the durable scheduler and uses owner credits/resource gates.",
+    "learningLifecycle": "Existing learning packages already implement compile/evaluate/activate/execute/version/rollback evidence, privacy leakage checks, recurring learning cycles, measured failure analysis and citations.",
+    "memoryGovernance": "Knowledge Memory writes are governed and business-scoped; OpenRouter remains the exclusive inference gateway."
+  },
+  "gapsBeforeImplementation": [
+    "No provider catalog covering official Google/Bing/Brave/DuckDuckGo/Yahoo/specialized academic/government/news/market/private-source capabilities and their availability limits.",
+    "No multi-provider simultaneous search/comparison path; the existing abstraction chooses one provider plus fallback.",
+    "No continuous mission model covering the required emerging-business, revenue, market, competitor, AI, engineering, technology, tool, integration, automation, marketing, operations, security, maintenance and growth topics.",
+    "No event-driven research mission trigger or cross-user due scheduler for continuous intelligence missions.",
+    "No immutable per-evidence provenance/freshness retrieval records or explicit contradiction records/resolution workflow for research knowledge.",
+    "No measurable comparison between a mission and a subsequent comparable mission proving learning improvement.",
+    "No explicit backend metadata binding continuous self-improvement to the no-model-weight-training, no-security-policy-rewrite and reviewed-production-code constraints."
+  ],
+  "designDecision": {
+    "approach": "Add a continuous-intelligence composition layer that reuses research planning/summarization, provider abstraction, Knowledge Memory, learning lifecycle evidence, scheduler infrastructure, browser_task authorization boundary and OpenRouter; extend the provider catalog and add mission/run/evidence/contradiction tables rather than replacing existing systems.",
+    "contractVersion": "continuous-intelligence/v1",
+    "safetyBoundary": "Only official APIs or permitted public endpoints are used. Browser search access remains an authorized browser_task handoff, never an automatic bypass of CAPTCHA, authentication, paywalls or provider restrictions. No autonomous security-policy rewrite, permission expansion, model-weight training claim or unreviewed production self-modification."
+  }
+}

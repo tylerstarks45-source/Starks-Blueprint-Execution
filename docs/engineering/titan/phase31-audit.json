@@ -1,0 +1,54 @@
+{
+  "phase": 31,
+  "name": "UNIVERSAL CONNECTIONS AND EXTERNAL TOOL INTELLIGENCE",
+  "auditedAtUtc": "2026-12-17T11:55:00Z",
+  "dependencyCheckpoint": {
+    "phase": 30,
+    "mergeSha": "6b0dd3e823c5555e205da2db3d94dbeeb9e6350a",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/96"
+  },
+  "preservedExistingCapabilities": [
+    "25 registered connector adapters with typed operation contracts, scoped credential loading, rate guardrails, output validation, execution events and health evidence",
+    "UECIOS provider/catalog schema for providers, manifests, capabilities, versions, connections, credential references, OAuth state, permissions, scopes, webhooks, sync history, health, quotas, rate limits, diagnostics, recommendations, lifecycle, contracts, policies and audits",
+    "Build 044 Connections Hub provider metadata, capability registry, health, compatibility and lifecycle profiles",
+    "encrypted user credential vault with account/workspace/system scoping and no credential values in hub metadata",
+    "documentation-grounded custom integration generation, constrained declarative adapters, read-only sandbox tests, owner approval, immutable versions, rollback and revocation",
+    "ASH tools for list/define/generate/test/run/version/rollback/revoke custom integrations and governed connector execution",
+    "business-scoped connector credential resolution through businessConnectorScope"
+  ],
+  "confirmedGapsBeforePhase31": [
+    "No dedicated Universal Connections Hub backend contract grouping every connected tool by account, individual business, explicit sharing, unassigned, manual, ASH-assisted, ASH-generated, catalog-only and custom-provider categories.",
+    "No user-level lifecycle API covering connection testing, reconnection, business assignment, authorized sharing, permission modification, credential rotation, disconnection, revocation, repair and unified history.",
+    "Connection creation did not consistently validate provider existence, project/business scope ownership, permission requirements, credential references, capability registration evidence or scope type semantics.",
+    "No deterministic ASH-assisted connection orchestration contract covering service identification, business identification, method discovery, permission preparation, connection preparation, testing, capability registration, assignment and verified status reporting.",
+    "Custom integration generation/version/rollback existed, but there was no Universal Connections composition exposing unfamiliar-provider discovery, adapter sandbox execution, repair and history alongside connector connections.",
+    "Connector execution monitoring existed, but there was no universal connection monitor that reconciles missing/expired credentials into health, diagnostics, lifecycle and status evidence without exposing credential values.",
+    "Explicit account-level, single-business, shared, project-specific and device-specific scope semantics were not enforced as one universal ownership contract."
+  ],
+  "designDecision": "Implement Phase 31 as a composition/control layer over the existing connector registry, provider gateway, UECIOS tables, credential vault and custom integration engine. Do not create a competing connector system, do not hardcode fake connectors, do not expose credential values, and do not bypass provider authentication or ASH Control.",
+  "implementationOutcome": {
+    "status": "implemented_and_locally_validated",
+    "validationEvidence": "docs/engineering/titan/phase31-validation.json",
+    "capabilityMatrix": "docs/engineering/titan/phase31-capability-matrix.json",
+    "focusedAcceptanceTests": "4 passed / 0 failed",
+    "fullBackendRegression": "616 passed / 5 skipped / 0 failed across 102 passed test files and 2 skipped files",
+    "migrationRecords": 39,
+    "staticChecks": [
+      "root typecheck passed",
+      "API production build passed",
+      "migration check passed",
+      "phase23 architecture verifier passed",
+      "Orval generation passed"
+    ],
+    "implementedControls": [
+      "manual verified-catalog connection creation with provider-supported auth methods and ownership scopes",
+      "ten-step ASH-assisted connection orchestration plus governed assist_connection tool",
+      "discovery, bounded documentation research, comparison and catalog-backed evaluation intelligence",
+      "unfamiliar-provider documentation-grounded adapter generation without fake connectors",
+      "sandbox testing, owner approval, execution, immutable versioning, rollback, repair, revocation and history for custom adapters",
+      "account, business, shared, project, device and unassigned ownership semantics",
+      "health monitoring, scoped credential failure detection, diagnostics, rotation, repair, disconnection, revocation and unified history",
+      "grouped Universal Connections Hub search/filter contract without credential exposure"
+    ]
+  }
+}

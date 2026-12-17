@@ -80,7 +80,7 @@ export async function archiveProject(projectId: number, userId: number): Promise
   await db
     .update(projectRegistry as any)
     .set({ status: "archived", updatedAt: new Date() } as any)
-    .where(sql`project_id = ${projectId}`);
+    .where(sql`project_id = ${projectId} AND user_id = ${userId}`);
 }
 
 // ── Templates ─────────────────────────────────────────────────────────────────

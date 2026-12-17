@@ -361,6 +361,9 @@ export async function runAshAgent(opts: {
           }
           if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
         }
+        if (spec.name === "launch" && args.businessId == null && control.businessId != null) {
+          args = { ...args, businessId: control.businessId };
+        }
         // Preserve the saved action's arguments for replay and retry matching.
         const actionArgs = spec.name === "run_integration_action" && control.businessId != null
           ? { ...args, businessId: control.businessId } : args;

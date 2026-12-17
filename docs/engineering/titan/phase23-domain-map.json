@@ -138,8 +138,8 @@
       "mission": "Execute scoped browser automation steps with explicit action limits, authority checks, evidence and user visibility.",
       "owns": ["browser agent planning/execution", "browser action parsing", "browser evidence"],
       "doesNotOwn": ["desktop control", "unrestricted web crawling", "credential harvesting"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/browser"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/browser-agent.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/browser", "artifacts/api-server/src/lib/browser-intelligence"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/browser-agent.ts", "artifacts/api-server/src/routes/browser-intelligence.ts"],
       "persistence": ["browser jobs/runs/action evidence"],
       "externalAdapters": ["browser automation runtime"],
       "boundaryNotes": "Browser control is scoped and must not bypass provider restrictions, CAPTCHA, MFA or authorization."

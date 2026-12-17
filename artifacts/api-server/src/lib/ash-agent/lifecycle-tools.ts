@@ -670,7 +670,7 @@ function classify(args: Record<string, unknown>): ToolActionKind {
 function groupSpec(name: string, description: string, operations: Record<string, OperationDef>): LifecycleToolSpec {
   return {
     name,
-    description: `${description} Operations: ${Object.keys(operations).join(", ")}. Mutating operations use stable derived idempotency keys when omitted. Results are real domain results or explicit errors, never assumed success.`,
+    description: `${description} Operations: ${Object.keys(operations).join(", ")}. Mutating operations use derived idempotency keys when omitted: stable keys for singleton mutations and unique logical-operation keys for accumulative financial/event records. Results are real domain results or explicit errors, never assumed success.`,
     parameters: obj({
       operation: { type: "string", enum: Object.keys(operations), description: "Named operation to execute" },
       input: { type: "object", additionalProperties: true, description: "Operation-specific input fields" },

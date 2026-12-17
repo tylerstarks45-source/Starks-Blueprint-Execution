@@ -269,11 +269,11 @@ const softwareFactoryOperations: Record<string, OperationDef> = {
   list_projects: { schema: z.object({ businessId: biz.optional() }), run: (userId, input) => listProjects(userId, input.businessId) },
   advance_project_phase: {
     schema: z.object({ projectId: z.number().int().positive(), phase: z.enum(["planning", "building", "testing", "launched"]) }),
-    run: async (userId, input) => (await advanceProjectPhase(input.projectId, userId, input.phase)) ?? { error: "Project not found" },
+    run: async (userId, input) => (await advanceProjectPhase(input.projectId, userId, input.phase)) ? { updated: true, projectId: input.projectId, phase: input.phase } : { error: "Project not found" },
   },
   archive_project: {
     schema: z.object({ projectId: z.number().int().positive() }),
-    run: async (userId, input) => (await archiveProject(input.projectId, userId)) ?? { error: "Project not found" },
+    run: async (userId, input) => (await archiveProject(input.projectId, userId)) ? { archived: true, projectId: input.projectId } : { error: "Project not found" },
   },
   list_builds: { schema: z.object({ projectId: z.number().int().positive().optional(), businessId: biz.optional() }), run: (userId, input) => listFactoryBuilds(userId, input) },
   get_build: { schema: z.object({ buildId: z.number().int().positive() }), run: async (userId, input) => (await getFactoryBuildDetail(userId, input.buildId)) ?? { error: "Build not found" } },

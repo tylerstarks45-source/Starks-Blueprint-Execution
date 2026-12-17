@@ -37,10 +37,11 @@ export async function runOpportunityScan(opts: {
   now: number;
   lastRun: (key: string) => number;
   markRun: (key: string, ts: number) => Promise<void>;
+  founderId?: number;
 }): Promise<{ ran: boolean; topic?: string; reason?: string }> {
   const previous = opts.lastRun(OPPORTUNITY_SCAN_STATE_KEY);
   if (opts.now - previous < OPPORTUNITY_SCAN_INTERVAL_MS) return { ran: false, reason: "not_due" };
-  const userId = await founderUserId();
+  const userId = opts.founderId ?? await founderUserId();
   if (!userId) return { ran: false, reason: "no_founder_account" };
 
   const topicIndex = opts.lastRun(OPPORTUNITY_TOPIC_STATE_KEY);
@@ -71,18 +72,18 @@ export async function runOpportunityScan(opts: {
 const MONEY_INTENT = /\b(money|income|revenue|earn|earning|profit|wealth|rich|side hustle|monetiz\w*|opportunit\w*|business ideas?|passive)\b/i;
 
 /** Prompt section with the newest opportunity research, only for money-related requests. */
-export async function buildOpportunityResearchNote(goalText: string | null | undefined, limit = 3): Promise<string> {
+export async function buildOpportunityResearchNote(goalText: string | null | undefined, limit = 3, founderId?: number): Promise<string> {
   if (!goalText || !MONEY_INTENT.test(goalText)) return "";
   try {
-    return await opportunityNote(limit);
+    return await opportunityNote(limit, founderId);
   } catch (err) {
     logger.warn({ err: err instanceof Error ? err.message : String(err) }, "Opportunity research note unavailable");
     return "";
   }
 }
 
-async function opportunityNote(limit: number): Promise<string> {
-  const userId = await founderUserId();
+async function opportunityNote(limit: number, explicitFounderId?: number): Promise<string> {
+  const userId = explicitFounderId ?? await founderUserId();
   if (!userId) return "";
   const rows = await db
     .select({ title: ashKnowledgeEntriesTable.title, content: ashKnowledgeEntriesTable.content, keyFindings: ashKnowledgeEntriesTable.keyFindings, updatedAt: ashKnowledgeEntriesTable.updatedAt })

@@ -48,7 +48,7 @@ describe("runOpportunityScan", () => {
   it("researches today's topic as fresh tagged trend research, at most once a day", async () => {
     const h = harness();
     const now = Date.now();
-    const res = await runOpportunityScan({ now, ...h });
+    const res = await runOpportunityScan({ now, founderId: founder, ...h });
     expect(res).toMatchObject({ ran: true, topic: topicAt(0).key });
     expect(vi.mocked(runResearchEngine).mock.calls[0]![0]).toMatchObject({
       userId: founder, researchType: "trend", projectId: null, forceFresh: true, knowledgeTag: opportunityTag(topicAt(0).key),
@@ -91,7 +91,7 @@ describe("buildOpportunityResearchNote", () => {
       title: "Test: AI agencies selling automations", content: "Small AI automation agencies charge $2k-5k per build.",
       keyFindings: ["Retainers of $500/mo are common"], tags: ["trend", opportunityTag("ai_services")],
     });
-    const note = await buildOpportunityResearchNote("How can I make money online this month?");
+    const note = await buildOpportunityResearchNote("How can I make money online this month?", 3, founder);
     expect(note).toContain("CURRENT ONLINE INCOME RESEARCH");
     expect(note).toContain("Test: AI agencies selling automations");
     expect(note).toContain("Retainers of $500/mo are common");

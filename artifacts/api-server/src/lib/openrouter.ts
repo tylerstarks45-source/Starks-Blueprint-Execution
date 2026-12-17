@@ -286,7 +286,9 @@ function prepareMessages(request: CompletionRequest): { messages: Array<Record<s
     omittedMessages += 1;
   }
   const contextTruncationMarker = "\n[context truncated]";
-  for (let index = messages.length - 1; index >= 0 && totalChars > maxChars; index -= 1) {
+  // Trim earlier/system context before the latest user request: the user prompt is
+  // required for a meaningful completion and must be the last thing sacrificed.
+  for (let index = 0; index < messages.length && totalChars > maxChars; index += 1) {
     const message = messages[index];
     const content = message?.["content"];
     if (!message || typeof content !== "string" || content.length === 0) continue;

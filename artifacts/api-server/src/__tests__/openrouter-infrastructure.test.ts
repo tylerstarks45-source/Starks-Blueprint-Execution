@@ -278,9 +278,21 @@ describe("centralized OpenRouter infrastructure", () => {
     const body = JSON.parse(bodyText) as { messages: Array<{ role: string; content: string }> };
     const totalChars = body.messages.reduce((sum, message) => sum + message.content.length, 0);
     const userMessage = body.messages.find((message) => message.role === "user")!;
+    const systemMessage = body.messages.find((message) => message.role === "system")!;
     expect(totalChars).toBeLessThanOrEqual(1_000);
-    expect(userMessage.content.length).toBe(100);
-    expect(userMessage.content).toContain("[context truncated]");
+    expect(userMessage.content).toBe("u".repeat(800));
+    expect(systemMessage.content.length).toBe(200);
+    expect(systemMessage.content).toContain("[context truncated]");
+
+    await complete({
+      prompt: "u".repeat(100),
+      systemPrompt: "s".repeat(1_200),
+      model: "test/model",
+      maxContextChars: 1_000,
+    });
+    const fullSystemBody = JSON.parse(bodyText) as { messages: Array<{ role: string; content: string }> };
+    expect(fullSystemBody.messages.find((message) => message.role === "user")!.content).toBe("u".repeat(100));
+    expect(fullSystemBody.messages.find((message) => message.role === "system")!.content.length).toBe(900);
   });
 
   it("rechecks spending limits when queued inference reaches the front of the queue", async () => {

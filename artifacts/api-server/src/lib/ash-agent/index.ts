@@ -175,6 +175,13 @@ export async function runAshAgent(opts: {
   toolNames?: readonly string[];
   control?: AgentControl;
   signal?: AbortSignal;
+  businessId?: number | null;
+  projectId?: string | number | null;
+  missionId?: string | number | null;
+  ashSubsystem?: string;
+  agentId?: string | number;
+  omegaDepartment?: string;
+  priority?: "high" | "normal" | "low";
 }): Promise<AgentResult> {
   const maxSteps = opts.maxSteps ?? 6;
   const control: AgentControl = opts.control ?? { interactive: true };
@@ -189,7 +196,22 @@ export async function runAshAgent(opts: {
     opts.signal?.throwIfAborted();
     // Last round: no tools, so the model must answer with what it has.
     const tools = round < maxSteps && toolset.length ? toolset : undefined;
-    const result = await complete({ systemPrompt: opts.systemPrompt, messages, tools, models: opts.models, userId: opts.userId, signal: opts.signal });
+    const result = await complete({
+      systemPrompt: opts.systemPrompt,
+      messages,
+      tools,
+      models: opts.models,
+      userId: opts.userId,
+      signal: opts.signal,
+      businessId: opts.businessId ?? undefined,
+      projectId: opts.projectId ?? undefined,
+      missionId: opts.missionId ?? undefined,
+      ashSubsystem: opts.ashSubsystem ?? "ash_agent",
+      agentId: opts.agentId,
+      omegaDepartment: opts.omegaDepartment,
+      priority: opts.priority,
+      capability: "deep_reasoning",
+    });
     opts.signal?.throwIfAborted();
     const calls = result.toolCalls ?? [];
     if (calls.length === 0) {
@@ -300,6 +322,13 @@ export async function runAshAgent(opts: {
             toolNames: specialist.tools,
             control,
             signal: opts.signal,
+            businessId: opts.businessId ?? control.businessId,
+            projectId: opts.projectId,
+            missionId: opts.missionId ?? control.missionId,
+            ashSubsystem: opts.ashSubsystem ?? "ash_agent",
+            agentId: `${opts.agentId ?? "ash_agent"}:specialist:${key}`,
+            omegaDepartment: opts.omegaDepartment,
+            priority: opts.priority,
           });
           const ok = !report.toolLimitReached;
           const reportContent = toResult({ specialist: specialist.title, report: report.content, ...(ok ? {} : { error: "Specialist reached the tool limit with research remaining" }) });
@@ -470,6 +499,8 @@ export async function runAshTurn(opts: {
     messages: [...opts.history, { role: "user", content: opts.message }],
     models: chainForAgentMode(mode),
     signal: opts.signal,
+    ashSubsystem: "ash_unified_agent",
+    projectId: brain?.projectId ?? null,
     ...(opts.toolNames ? { toolNames: opts.toolNames } : {}),
   });
   return { ...result, steps: result.steps.map(({ args: _args, ...step }) => step), ...(brain ? { brain } : {}) };

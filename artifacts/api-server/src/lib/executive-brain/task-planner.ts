@@ -124,6 +124,9 @@ async function decomposeIntoTasks(message: string, userId?: number): Promise<Pla
         `Keep it to 2-6 tasks. "dependsOnIndexes" holds 0-based indexes of earlier tasks in this same array that must finish first.`,
       prompt: message.slice(0, 1500),
       model: MODELS.utility,
+      ashSubsystem: "executive_brain",
+      agentId: "task_planner",
+      capability: "structured_extraction",
     });
     const match = result.content.match(/\[[\s\S]*\]/);
     if (!match) throw new Error("no JSON array in task decomposition response");

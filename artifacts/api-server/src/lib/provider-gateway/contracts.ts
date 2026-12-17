@@ -74,11 +74,12 @@ function fieldForKey(key: string): ContractField {
   if (/Url$/.test(key) || key === "link") return url;
   if (key === "currency") return currency;
   if (/^(published|sendNow|reactivate|purgeEverything|archived)$/.test(key)) return bool;
-  if (/^(userId|systemInstanceId)$/.test(key)) return int;
+  if (/^(userId|systemInstanceId|businessId|maxTokens|maxContextMessages|maxContextChars)$/.test(key)) return int;
+  if (key === "temperature") return num;
   if (/^(amount|amountCents|price|limit|count|maxResults|position)$/.test(key)) return key === "amount" || key === "price" ? num : int;
   if (key === "value" || key === "payload") return { type: "json" };
-  if (/^(fields|contentJson|recurring|headers|queryParams)$/.test(key)) return obj;
-  if (/^(images|tags|categories|listIds|values|blocks|files)$/.test(key)) return arr(key === "values" || key === "blocks" ? "object" : "string");
+  if (/^(fields|contentJson|recurring|headers|queryParams|reasoning|responseFormat)$/.test(key)) return obj;
+  if (/^(images|tags|categories|listIds|values|blocks|files|tools|messages)$/.test(key)) return arr(/^(values|blocks|tools|messages)$/.test(key) ? "object" : "string");
   if (/^(customFields)$/.test(key)) return obj;
   if (/^(content|body|html|script)$/.test(key)) return str(100_000);
   if (key === "text" || key === "message" || key === "description") return str(20_000);
@@ -100,7 +101,7 @@ const CONNECTOR_INPUT_KEYS: Record<string, string[]> = {
   mailchimp: ["count", "email", "firstName", "fromEmail", "fromName", "html", "language", "lastName", "listId", "name", "replyTo", "sendNow", "subject", "text"],
   meta: ["caption", "igAccountId", "imageUrl", "link", "message", "metric", "period", "text"],
   notion: ["archived", "databaseId", "pageId", "parentId", "text", "title"],
-  openrouter: ["model", "prompt", "systemPrompt"],
+  openrouter: ["model", "prompt", "messages", "systemPrompt", "tools", "projectId", "missionId", "ashSubsystem", "agentId", "omegaDepartment", "priority", "capability", "reasoning", "responseFormat", "maxTokens", "temperature", "maxContextMessages", "maxContextChars"],
   sendgrid: ["body", "email", "firstName", "from", "fromName", "html", "lastName", "listIds", "subject", "text", "to"],
   shopify: ["description", "price", "productId", "published", "sku", "status", "title", "type", "vendor"],
   slack: ["blocks", "channel", "iconEmoji", "text", "username"],
@@ -127,6 +128,7 @@ const REQUIRED_ONE_OF: Record<string, string[][]> = {
   "linkedin:shareContent": [["text", "content"]],
   "meta:publishPost": [["message", "text", "link"]],
   "notion:createPage": [["parentId", "databaseId"]],
+  "openrouter:generateText": [["prompt", "messages"]],
   "sendgrid:sendEmail": [["body", "html", "text"]],
   "stripe:createPrice": [["productId", "productName"]],
   "tiktok:createPost": [["videoUrl", "mediaUrl"]],
@@ -174,7 +176,7 @@ const REQUIRED_INPUTS: Record<string, string[]> = {
   "notion:queryDatabase": ["databaseId"],
   "notion:createDatabase": ["parentId", "title"],
   "notion:updatePage": ["pageId"],
-  "openrouter:generateText": ["prompt"],
+  "openrouter:generateText": [],
   "sendgrid:sendEmail": ["to", "subject"],
   "sendgrid:addContact": ["email"],
   "shopify:createProduct": [],
@@ -355,7 +357,11 @@ export function validateOperationInput(contract: ProviderOperationContract, para
     if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") errors.push(`${key} is required`);
   }
   for (const group of contract.input.requiredOneOf) {
-    if (!group.some((key) => Object.hasOwn(params, key) && params[key] != null && params[key] !== "")) {
+    const present = (key: string) => {
+      if (!Object.hasOwn(params, key) || params[key] == null || params[key] === "") return false;
+      return !(Array.isArray(params[key]) && params[key].length === 0);
+    };
+    if (!group.some(present)) {
       errors.push(`one of ${group.join(" or ")} is required`);
     }
   }

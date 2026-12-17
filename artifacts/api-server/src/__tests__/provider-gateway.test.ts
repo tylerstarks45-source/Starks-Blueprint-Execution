@@ -74,7 +74,7 @@ describe("provider contract directory", () => {
       const file = path.resolve(__dirname, `../lib/connectors/${connector.id.replace(/_/g, "-")}-connector.ts`);
       const source = readFileSync(file, "utf8");
       const used = new Set([...source.matchAll(/params\["([^"]+)"\]/g)].map((match) => match[1]));
-      for (const serverInjected of connector.id === "openrouter" ? ["userId", "systemInstanceId"] : []) used.delete(serverInjected);
+      for (const serverInjected of connector.id === "openrouter" ? ["userId", "systemInstanceId", "businessId"] : []) used.delete(serverInjected);
       const contractKeys = new Set((listProviderOperationContracts().find((operation) => operation.connectorId === connector.id)?.input.properties && Object.keys(listProviderOperationContracts().find((operation) => operation.connectorId === connector.id)!.input.properties)) ?? []);
       for (const payloadKey of ["webhook", "zapier"].includes(connector.id) ? ["payload"] : []) contractKeys.delete(payloadKey);
       expect([...used].filter((key) => !contractKeys.has(key)), `${connector.id} uses undeclared keys`).toEqual([]);
@@ -83,6 +83,11 @@ describe("provider contract directory", () => {
   });
 
   it("accepts supported defaults, alternative field names, and full launch-sized content", () => {
+    const openrouterContract = getProviderOperationContract("openrouter", "generateText")!;
+    expect(validateOperationInput(openrouterContract, { messages: [{ role: "user", content: "hello" }] })).toMatchObject({ ok: true });
+    expect(validateOperationInput(openrouterContract, { prompt: "hello", temperature: 0.7 })).toMatchObject({ ok: true });
+    expect(validateOperationInput(openrouterContract, {}).ok).toBe(false);
+    expect(validateOperationInput(openrouterContract, { messages: [] }).ok).toBe(false);
     expect(validateOperationInput(getProviderOperationContract("notion", "createPage")!, { databaseId: "db_1" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("linkedin", "createPost")!, { content: "launch update" })).toMatchObject({ ok: true });
     expect(validateOperationInput(getProviderOperationContract("google_sheets", "appendRow")!, { spreadsheetId: undefined, values: [["qualified lead"]] })).toMatchObject({ ok: true });

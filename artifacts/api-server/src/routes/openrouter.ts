@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
-import { desc, eq, sql } from "drizzle-orm";
-import { db, openrouterUsageTable } from "@workspace/db";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { db, openrouterUsageTable, systemInstancesTable } from "@workspace/db";
 import { complete } from "../lib/openrouter";
 import { requireAuthActive } from "../lib/auth";
 import {
@@ -23,8 +23,17 @@ router.post("/openrouter/complete", async (req, res): Promise<void> => {
   }
 
   try {
+    if (parsed.data.systemInstanceId != null) {
+      const [systemInstance] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+        .where(and(eq(systemInstancesTable.id, parsed.data.systemInstanceId), eq(systemInstancesTable.userId, userId)))
+        .limit(1);
+      if (!systemInstance) {
+        res.status(403).json({ error: "System instance is not owned by the authenticated user" });
+        return;
+      }
+    }
     // Authoritative user id from the JWT — never trust a client-supplied userId for billing.
-    const result = await complete({ ...parsed.data, userId });
+    const result = await complete({ ...parsed.data, userId, ashSubsystem: "openrouter_api", agentId: "user_completion" });
     res.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "OpenRouter request failed";
@@ -65,6 +74,7 @@ router.get("/openrouter/usage/summary", async (req, res): Promise<void> => {
       successfulRequests: sql<number>`count(*) filter (where ${openrouterUsageTable.success} = 'true')::int`,
       failedRequests: sql<number>`count(*) filter (where ${openrouterUsageTable.success} = 'false')::int`,
       totalEstimatedCost: sql<string>`coalesce(sum(${openrouterUsageTable.estimatedCost}::numeric), 0)::text`,
+      totalActualCost: sql<string>`coalesce(sum(${openrouterUsageTable.actualCost}::numeric), 0)::text`,
     })
     .from(openrouterUsageTable)
     .where(eq(openrouterUsageTable.userId, userId));

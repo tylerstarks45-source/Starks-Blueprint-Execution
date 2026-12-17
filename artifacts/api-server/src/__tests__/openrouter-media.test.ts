@@ -50,6 +50,9 @@ describe("openrouter media", () => {
     expect(before - (await balance(userId))).toBe(5); // $0.10 x 50 credits/$
     const logged = await db.select().from(openrouterUsageTable).where(and(eq(openrouterUsageTable.userId, userId), eq(openrouterUsageTable.model, MEDIA_MODELS.transcription)));
     expect(logged.length).toBe(1);
+    expect(logged[0]!.actualCost).toBe("0.10000000");
+    expect(logged[0]!.estimatedCost).toBeNull();
+    expect(logged[0]!.costSource).toBe("actual");
   });
 
   it("synthesizes speech via /audio/speech as mp3", async () => {
@@ -59,6 +62,10 @@ describe("openrouter media", () => {
     const [url, init] = fetchSpy.mock.calls[0]!;
     expect(url).toBe("https://openrouter.ai/api/v1/audio/speech");
     expect(JSON.parse(String(init!.body))).toMatchObject({ model: MEDIA_MODELS.speech, input: "hi", voice: "aura-2-thalia-en", response_format: "mp3" });
+    const logged = await db.select().from(openrouterUsageTable).where(and(eq(openrouterUsageTable.userId, userId), eq(openrouterUsageTable.model, MEDIA_MODELS.speech)));
+    expect(logged.at(-1)?.costSource).toBe("estimated");
+    expect(logged.at(-1)?.actualCost).toBeNull();
+    expect(logged.at(-1)?.estimatedCost).not.toBeNull();
   });
 
   it("bills speech by input length", async () => {

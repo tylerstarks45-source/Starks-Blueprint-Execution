@@ -18,6 +18,38 @@ export interface OpenrouterUsageRecord {
   totalTokens: number;
   /** @nullable */
   estimatedCost?: string | null;
+  /** @nullable */
+  actualCost?: string | null;
+  costSource: string;
+  /** @nullable */
+  businessId?: number | null;
+  /** @nullable */
+  projectId?: string | null;
+  /** @nullable */
+  missionId?: string | null;
+  /** @nullable */
+  ashSubsystem?: string | null;
+  /** @nullable */
+  agentId?: string | null;
+  /** @nullable */
+  omegaDepartment?: string | null;
+  /** @nullable */
+  requestId?: string | null;
+  /** @nullable */
+  parentRequestId?: string | null;
+  /** @nullable */
+  capability?: string | null;
+  /** @nullable */
+  routingMode?: string | null;
+  /** @nullable */
+  priority?: string | null;
+  /** @nullable */
+  requestedModel?: string | null;
+  /** @nullable */
+  fallbackModel?: string | null;
+  /** @nullable */
+  latencyMs?: number | null;
+  cancelled: boolean;
   success: string;
   /** @nullable */
   errorMessage?: string | null;

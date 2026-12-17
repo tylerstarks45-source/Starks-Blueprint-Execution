@@ -52,6 +52,13 @@ import { appendDeviceSessionEvent, getDeviceSessionEventByIdempotencyKey, valida
 
 const router: IRouter = Router();
 
+async function ownsSystemInstance(userId: number, systemInstanceId: number): Promise<boolean> {
+  const [owned] = await db.select({ id: systemInstancesTable.id }).from(systemInstancesTable)
+    .where(and(eq(systemInstancesTable.id, systemInstanceId), eq(systemInstancesTable.userId, userId)))
+    .limit(1);
+  return owned != null;
+}
+
 // ─── Integration name map (credential key → human-readable name) ──────────────
 // Used to build human-friendly connected-tools notes in ASH system prompts.
 const INTEGRATION_NAMES: Record<string, string> = {
@@ -110,6 +117,10 @@ async function recoverSbepData(planText: string, userId: number): Promise<Record
       // Trivial internal JSON extraction — lightweight model is appropriate here.
       model: MODELS.utility,
       userId,
+      ashSubsystem: "ai_orchestrator",
+      agentId: "sbep_data_recovery",
+      capability: "structured_extraction",
+      priority: "low",
     });
     const raw = followUp.content.trim();
     const dataTagMatch = raw.match(/<SBEP_DATA>([\s\S]*?)<\/SBEP_DATA>/);
@@ -743,6 +754,10 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
   }
 
   try {
+    if (parsed.data.systemInstanceId != null && !(await ownsSystemInstance(userId, parsed.data.systemInstanceId))) {
+      res.status(403).json({ error: "System instance is not owned by the authenticated user" });
+      return;
+    }
     if (parsed.data.deviceSessionId && !parsed.data.continuityIdempotencyKey) {
       res.status(400).json({ error: "continuityIdempotencyKey is required when deviceSessionId is provided" });
       return;
@@ -914,6 +929,9 @@ PACING:
       prompt: `${historyCtx}\n\nUser: ${parsed.data.message}`,
       userId,
       systemInstanceId: parsed.data.systemInstanceId,
+      ashSubsystem: "ai_orchestrator",
+      agentId: `mode:${parsed.data.agentMode ?? "fast"}`,
+      priority: "high" as const,
     };
 
     let result;
@@ -1164,6 +1182,11 @@ router.post("/ai-orchestrator/stream", async (req, res): Promise<void> => {
     return;
   }
 
+  if (parsed.data.systemInstanceId != null && !(await ownsSystemInstance(userId, parsed.data.systemInstanceId))) {
+    res.status(403).json({ error: "System instance is not owned by the authenticated user" });
+    return;
+  }
+
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -1344,14 +1367,14 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
 
     const aiTask = (async () => {
       try {
-        for await (const token of streamCompletion({ systemPrompt, prompt, models: modelChain, userId })) {
+        for await (const token of streamCompletion({ systemPrompt, prompt, models: modelChain, userId, systemInstanceId: parsed.data.systemInstanceId, ashSubsystem: "ai_orchestrator", agentId: `mode:${parsed.data.agentMode ?? "fast"}`, priority: "high" })) {
           tokenBuffer.push(token);
         }
       } catch (err) {
         // Last-resort safety net: the whole frontier chain failed to stream —
         // fall back to a non-streaming utility completion rather than erroring out.
         try {
-          const fallback = await complete({ systemPrompt, prompt, model: MODELS.utility, userId });
+          const fallback = await complete({ systemPrompt, prompt, model: MODELS.utility, userId, systemInstanceId: parsed.data.systemInstanceId, ashSubsystem: "ai_orchestrator", agentId: `mode:${parsed.data.agentMode ?? "fast"}`, priority: "high" });
           for (const char of fallback.content) tokenBuffer.push(char);
         } catch (fallbackErr) {
           aiError = fallbackErr instanceof Error ? fallbackErr : new Error(String(fallbackErr));
@@ -2520,7 +2543,7 @@ router.post("/ai-orchestrator/transcribe", async (req, res) => {
 
     let text: string;
     try {
-      text = await transcribeAudio({ audio: file.buffer, format: audioFormatFor(file.mimetype, file.buffer), userId });
+      text = await transcribeAudio({ audio: file.buffer, format: audioFormatFor(file.mimetype, file.buffer), userId, attribution: { ashSubsystem: "ai_orchestrator", agentId: "voice_input", priority: "high" } });
     } catch (err) {
       if (err instanceof DailyAiLimitError) {
         res.status(429).json({ error: err.message, code: "daily_ai_limit" });

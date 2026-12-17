@@ -316,6 +316,10 @@ async function handleAshTask(payload: Record<string, unknown>): Promise<unknown>
       "Process the request concisely and report what you did or recommend.",
     model: "openai/gpt-4o-mini",
     userId,
+    systemInstanceId,
+    ashSubsystem: "runtime_worker",
+    agentId: "ash_task",
+    capability: "classification",
   });
 
   const response = result.content?.slice(0, 1000) ?? "(no response)";
@@ -469,6 +473,10 @@ Respond with ONLY a single JSON object (no markdown, no prose) with this exact s
         "score low when evidence is thin or the site is unreachable. Always respond with strictly valid JSON matching the requested shape.",
       models: chainFor("reasoning"),
       userId,
+      businessId: business.id,
+      ashSubsystem: "runtime_worker",
+      agentId: "business_health_analysis",
+      capability: "business_reasoning",
     });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {
@@ -641,6 +649,10 @@ Produce 3-6 concrete, categorized improvement recommendations. Respond with ONLY
         "in the Marketplace fits. Always respond with strictly valid JSON matching the requested shape.",
       models: chainFor("reasoning"),
       userId: business.ownerId,
+      businessId: business.id,
+      ashSubsystem: "runtime_worker",
+      agentId: "growth_improvement_pass",
+      capability: "business_reasoning",
     });
   } catch (err) {
     if (err instanceof OutOfCreditsError) {

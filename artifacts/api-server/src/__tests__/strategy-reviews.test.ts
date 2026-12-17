@@ -103,8 +103,14 @@ describe("strategy reviews", () => {
   });
 
   it("records only the steps that fit under the mission's step cap", async () => {
-    const full = await incomeMission(ownerId, "running");
-    await db.update(ashMissionsTable).set({ steps: Array.from({ length: 39 }, (_, i) => ({ title: `Step ${i}`, status: "done" as const })) }).where(eq(ashMissionsTable.id, full));
+    const full = await incomeMission(ownerId, "completed");
+    await db.update(ashMissionsTable).set({
+      status: "running",
+      completedAt: null,
+      leaseUntil: null,
+      steps: Array.from({ length: 39 }, (_, i) => ({ title: `Step ${i}`, status: "done" as const })),
+      nextRunAt: new Date(Date.now() + 600_000),
+    }).where(eq(ashMissionsTable.id, full));
     await db.update(ashControlSettingsTable).set({ level: "copilot" }).where(eq(ashControlSettingsTable.userId, ownerId));
     reply.mockResolvedValueOnce(llm({ verdict: "behind", summary: "Behind.", adjustments: ["One", "Two"] }));
     const r = await request(app).post(`/api/missions/${full}/strategy-reviews`).set(as(ownerId));

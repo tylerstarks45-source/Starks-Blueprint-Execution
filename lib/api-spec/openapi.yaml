@@ -4954,9 +4954,24 @@ components:
           minLength: 1
         systemPrompt:
           type: string
-        userId:
-          type: integer
         systemInstanceId:
+          type: integer
+        capability:
+          type: string
+        priority:
+          type: string
+          enum: [high, normal, low]
+        reasoning:
+          type: object
+        responseFormat:
+          type: object
+        maxTokens:
+          type: integer
+        temperature:
+          type: number
+        maxContextMessages:
+          type: integer
+        maxContextChars:
           type: integer
       required: [prompt]
 
@@ -4975,6 +4990,20 @@ components:
           type: integer
         estimatedCost:
           type: ["string", "null"]
+        actualCost:
+          type: ["string", "null"]
+        costSource:
+          type: string
+        requestId:
+          type: string
+        routingMode:
+          type: string
+        capability:
+          type: ["string", "null"]
+        priority:
+          type: string
+        latencyMs:
+          type: number
       required: [content, model, promptTokens, completionTokens, totalTokens]
 
     OpenrouterUsageRecord:
@@ -4996,13 +5025,47 @@ components:
           type: integer
         estimatedCost:
           type: ["string", "null"]
+        actualCost:
+          type: ["string", "null"]
+        costSource:
+          type: string
+        businessId:
+          type: ["integer", "null"]
+        projectId:
+          type: ["string", "null"]
+        missionId:
+          type: ["string", "null"]
+        ashSubsystem:
+          type: ["string", "null"]
+        agentId:
+          type: ["string", "null"]
+        omegaDepartment:
+          type: ["string", "null"]
+        requestId:
+          type: ["string", "null"]
+        parentRequestId:
+          type: ["string", "null"]
+        capability:
+          type: ["string", "null"]
+        routingMode:
+          type: ["string", "null"]
+        priority:
+          type: ["string", "null"]
+        requestedModel:
+          type: ["string", "null"]
+        fallbackModel:
+          type: ["string", "null"]
+        latencyMs:
+          type: ["integer", "null"]
+        cancelled:
+          type: boolean
         success:
           type: string
         errorMessage:
           type: ["string", "null"]
         createdAt:
           type: string
-      required: [id, model, promptTokens, completionTokens, totalTokens, success, createdAt]
+      required: [id, model, promptTokens, completionTokens, totalTokens, costSource, cancelled, success, createdAt]
 
     OpenrouterUsageSummary:
       type: object
@@ -5017,7 +5080,9 @@ components:
           type: integer
         totalEstimatedCost:
           type: string
-      required: [totalRequests, totalTokens, successfulRequests, failedRequests, totalEstimatedCost]
+        totalActualCost:
+          type: string
+      required: [totalRequests, totalTokens, successfulRequests, failedRequests, totalEstimatedCost, totalActualCost]
 
     # ── Credits ─────────────────────────────────────────────────────────────
     CreditBalance:

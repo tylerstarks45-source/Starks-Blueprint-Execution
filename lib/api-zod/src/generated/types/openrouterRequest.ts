@@ -5,12 +5,22 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { OpenrouterRequestPriority } from './openrouterRequestPriority';
+import type { OpenrouterRequestReasoning } from './openrouterRequestReasoning';
+import type { OpenrouterRequestResponseFormat } from './openrouterRequestResponseFormat';
 
 export interface OpenrouterRequest {
   model?: string;
   /** @minLength 1 */
   prompt: string;
   systemPrompt?: string;
-  userId?: number;
   systemInstanceId?: number;
+  capability?: string;
+  priority?: OpenrouterRequestPriority;
+  reasoning?: OpenrouterRequestReasoning;
+  responseFormat?: OpenrouterRequestResponseFormat;
+  maxTokens?: number;
+  temperature?: number;
+  maxContextMessages?: number;
+  maxContextChars?: number;
 }

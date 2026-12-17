@@ -67,6 +67,9 @@ async function deriveGoal(message: string, userId?: number): Promise<DerivedGoal
         '{"goalText": string, "priority": "low"|"medium"|"high"|"critical", "estimatedCompletion": string|null, "completionCriteria": string|null}',
       prompt: message.slice(0, 1000),
       model: MODELS.utility,
+      ashSubsystem: "executive_brain",
+      agentId: "goal_manager",
+      capability: "structured_extraction",
     });
     const match = result.content.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("no JSON in goal extraction response");

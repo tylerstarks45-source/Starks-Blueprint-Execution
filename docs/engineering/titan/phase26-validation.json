@@ -1,0 +1,194 @@
+{
+  "phase": 26,
+  "name": "centralized_openrouter_infrastructure",
+  "validated_at": "2026-12-17T03:10:28Z",
+  "acceptance_classification": "VERIFIED COMPLETE for Phase 26 backend scope only",
+  "branch": "devin/phase26-openrouter-infrastructure",
+  "base_commit": "b3285d9ed5822ddb5b1288c4f9bb4ff6d705235d",
+  "scope": {
+    "included": [
+      "centralized OpenRouter chat completion and streaming control plane",
+      "manual, automatic, and capability-aware model routing",
+      "OpenRouter-native ordered fallback chains",
+      "native tool calling passthrough",
+      "reasoning control passthrough",
+      "structured output requests with schema validation helper",
+      "bounded context management",
+      "request tracing and attribution persistence",
+      "actual, estimated, and unavailable cost-source accounting",
+      "token accounting",
+      "owner credit and daily usage spending gates",
+      "process-local priority and concurrency governance",
+      "rate-limit and transient provider failure recovery",
+      "cancellation propagation and cancellation accounting",
+      "credential redaction in persisted provider errors",
+      "centralized OpenRouter media cost evidence and attribution",
+      "provider-gateway OpenRouter service-interface reuse"
+    ],
+    "excluded": [
+      "production deployment",
+      "production database mutation",
+      "live paid provider calls",
+      "real-money activation",
+      "public launch",
+      "frontend redesign",
+      "domain migration"
+    ]
+  },
+  "migration_validation": {
+    "fresh_database": {
+      "database": "sbep_phase26_validation",
+      "canonical_migrations_verified": 36,
+      "command_result": "db:migrate:check passed"
+    },
+    "upgrade_rehearsal": {
+      "database": "sbep_phase26_upgrade",
+      "source": "disposable clone of the Phase 25 35-migration upgrade database",
+      "canonical_migrations_after_upgrade": 36,
+      "command_result": "db:migrate passed, then db:migrate:check passed",
+      "required_openrouter_usage_columns_present": [
+        "business_id",
+        "project_id",
+        "mission_id",
+        "ash_subsystem",
+        "agent_id",
+        "omega_department",
+        "request_id",
+        "parent_request_id",
+        "capability",
+        "routing_mode",
+        "priority",
+        "requested_model",
+        "fallback_model",
+        "actual_cost",
+        "cost_source",
+        "latency_ms",
+        "cancelled"
+      ],
+      "missing_columns": []
+    }
+  },
+  "focused_validation": {
+    "command": "vitest run src/__tests__/openrouter-infrastructure.test.ts src/__tests__/openrouter-media.test.ts src/__tests__/openrouter-served-model.test.ts src/__tests__/provider-gateway.test.ts src/__tests__/model-ids.test.ts",
+    "test_files_passed": 5,
+    "test_files_failed": 0,
+    "tests_passed": 46,
+    "tests_failed": 0,
+    "covered_behaviors": [
+      "provider-reported actual cost persistence",
+      "request and parent request tracing",
+      "user, business, project, mission, ASH subsystem, agent, and OMEGA department attribution fields",
+      "manual ordered fallback routing metadata",
+      "capability routing metadata",
+      "reasoning, response-format, token, temperature, and tool passthrough",
+      "429 retry and backoff recovery",
+      "transient 503 recovery",
+      "OpenRouter-native structured output body generation and Zod validation",
+      "streaming context management and cancellation accounting",
+      "global concurrency limit enforcement",
+      "high-priority queue ordering",
+      "per-user queued request cap evidence",
+      "queued cancellation",
+      "aborted non-streaming cancellation without fabricated cost",
+      "credential redaction",
+      "media actual-versus-estimated cost evidence",
+      "served-model fallback accounting",
+      "provider-gateway server-scoped ownership",
+      "combined system-and-user prompt context budget enforcement",
+      "queued inference spending-limit recheck before provider execution",
+      "conversation-only provider contract acceptance and empty-conversation rejection",
+      "numeric provider temperature validation",
+      "latest-user-prompt preservation when system context fills the budget"
+    ]
+  },
+  "full_backend_regression": {
+    "command": "vitest run",
+    "database": "sbep_phase26_validation",
+    "test_files_passed": 97,
+    "test_files_skipped": 2,
+    "test_files_failed": 0,
+    "tests_passed": 570,
+    "tests_skipped": 5,
+    "tests_failed": 0,
+    "duration_seconds": 54.98,
+    "note": "A pre-existing asynchronous mission-runner race in strategy-reviews.test.ts was made deterministic by preventing worker claim before the test enters its intended running state."
+  },
+  "static_validation": {
+    "root_typecheck": "passed",
+    "api_build": "passed",
+    "build_outputs": [
+      "artifacts/api-server/dist/index.mjs",
+      "artifacts/api-server/dist/worker-index.mjs"
+    ],
+    "phase23_architecture_verifier": "passed",
+    "api_codegen": "orval regeneration completed from lib/api-spec/openapi.yaml",
+    "git_diff_check": "passed"
+  },
+  "openrouter_centralization_evidence": {
+    "central_chat_gateway": "artifacts/api-server/src/lib/openrouter.ts",
+    "central_media_gateway": "artifacts/api-server/src/lib/openrouter-media.ts",
+    "central_model_registry": "artifacts/api-server/src/lib/models.ts",
+    "provider_gateway_interface": "artifacts/api-server/src/lib/connectors/openrouter-connector.ts",
+    "documented_non_inference_openrouter_exceptions": [
+      {
+        "path": "artifacts/api-server/src/routes/admin.ts",
+        "endpoint": "GET https://openrouter.ai/api/v1/models",
+        "reason": "administrative reachability and model-count health metadata only"
+      },
+      {
+        "path": "artifacts/api-server/src/routes/user-credentials.ts",
+        "endpoint": "GET https://openrouter.ai/api/v1/models",
+        "reason": "owner-supplied OpenRouter credential validation only"
+      }
+    ],
+    "documented_media_provider_exceptions": [
+      {
+        "path": "artifacts/api-server/src/lib/runtime/worker.ts",
+        "provider": "ElevenLabs",
+        "reason": "owner-connected sound-generation jobs"
+      },
+      {
+        "path": "artifacts/api-server/src/routes/media-gen.ts",
+        "provider": "ElevenLabs",
+        "reason": "owner-connected voice and sound generation when explicitly configured"
+      }
+    ],
+    "direct_openai_inference_found_in_backend_source": false,
+    "omega_operational_implementation_found": false,
+    "omega_boundary": "No operational OMEGA inference implementation exists yet; omega_department attribution and the approved provider-gateway service interface are present for the future implementation."
+  },
+  "security_evidence": {
+    "credential_storage": "OPENROUTER_API_KEY remains server-side environment configuration and is not committed",
+    "public_completion_user_id": "removed from the public request contract; authenticated JWT userId is authoritative",
+    "system_instance_attribution": "public completion requests validate optional systemInstanceId ownership before inference",
+    "provider_gateway_ownership": "userId, systemInstanceId, and businessId are server-injected from authenticated connector scope",
+    "error_redaction": "focused test verifies bearer and api_key-shaped material is redacted before persistence"
+  },
+  "known_boundaries": [
+    "Inference concurrency governance is process-local; distributed worker/job concurrency remains governed by the Phase 25 database-backed runtime controls.",
+    "Ambiguous network failures are not blindly retried because a retry cannot prove whether the provider consumed the first request.",
+    "When OpenRouter does not return usage.cost, costSource is unavailable or estimated rather than fabricating actual provider cost.",
+    "ElevenLabs owner-credentialed media paths remain documented exceptions and require a future approved migration plan before retirement."
+  ],
+  "production_mutations": false,
+  "live_provider_calls": false,
+  "real_money_activation": false,
+  "public_launch": false,
+  "review_remediation": {
+    "devin_review_findings_fixed": 8,
+    "devin_review_findings_open": 0,
+    "fix_commits": [
+      "f95271ed Validate AI orchestrator system attribution ownership",
+      "0e309855 Recheck queued inference spending before provider calls",
+      "dc7983bc Include actual media costs in spend totals",
+      "b9de7d0a Return OpenRouter tool calls through provider connector",
+      "860a7d81 Accept conversation-only OpenRouter provider requests",
+      "0f9256b8 Type OpenRouter connector temperature as numeric",
+      "2ba4a2d8 Enforce combined prompt context budgets",
+      "11307f34 Protect streaming inference slots during billing",
+      "fc756f01 Reject empty OpenRouter conversation inputs",
+      "fcae9bda Preserve user prompts during context trimming"
+    ],
+    "post_remediation_validation": "46/46 focused tests passed; 570 passed, 5 skipped, 0 failed full-backend tests; root typecheck, API build, and architecture verifier passed"
+  }
+}

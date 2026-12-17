@@ -323,7 +323,7 @@ router.get("/admin/analytics", async (req, res): Promise<void> => {
         totalRequests: sql<number>`count(*)::int`,
         successfulRequests: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} = 'true' then 1 else 0 end), 0)::int`,
         failedRequests: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} <> 'true' then 1 else 0 end), 0)::int`,
-        totalCostUsd: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+        totalCostUsd: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       })
       .from(openrouterUsageTable),
     db
@@ -351,7 +351,7 @@ router.get("/admin/analytics", async (req, res): Promise<void> => {
         tokens: sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
         promptTokens: sql<number>`coalesce(sum(${openrouterUsageTable.promptTokens}), 0)::int`,
         completionTokens: sql<number>`coalesce(sum(${openrouterUsageTable.completionTokens}), 0)::int`,
-        costUsd: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+        costUsd: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
         successCount: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} = 'true' then 1 else 0 end), 0)::int`,
         failureCount: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} <> 'true' then 1 else 0 end), 0)::int`,
         creditsConsumed: sql<number>`coalesce((select -sum(ct.amount) from credit_transactions ct where ct.model = ${openrouterUsageTable.model} and ct.amount < 0), 0)::int`,
@@ -495,7 +495,7 @@ router.get("/admin/usage/by-user", async (req, res): Promise<void> => {
       name: usersTable.name,
       requests: sql<number>`coalesce(count(${openrouterUsageTable.id}), 0)::int`,
       tokens: sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
-      costUsd: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      costUsd: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       creditsBalance: usersTable.creditsBalance,
     })
     .from(usersTable)
@@ -1470,7 +1470,7 @@ router.get("/admin/platform-users/:id", async (req, res): Promise<void> => {
       .select({
         requests: sql<number>`count(*)::int`,
         tokens: sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
-        costUsd: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}::numeric), 0)::float`,
+        costUsd: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       })
       .from(openrouterUsageTable)
       .where(eq(openrouterUsageTable.userId, userId)),
@@ -1662,20 +1662,20 @@ router.get("/admin/ai-analytics", async (req, res): Promise<void> => {
     db.select({
       totalRequests:     sql<number>`count(*)::int`,
       totalTokens:       sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
-      totalCostUsd:      sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      totalCostUsd:      sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       successfulRequests: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} = 'true' then 1 else 0 end), 0)::int`,
       failedRequests:    sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} <> 'true' then 1 else 0 end), 0)::int`,
     }).from(openrouterUsageTable),
     // This month
     db.select({
-      costUsd: sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      costUsd: sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       requests: sql<number>`count(*)::int`,
       tokens:   sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
     }).from(openrouterUsageTable)
       .where(gte(openrouterUsageTable.createdAt, sql`date_trunc('month', now())`)),
     // Today
     db.select({
-      costUsd:  sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      costUsd:  sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       requests: sql<number>`count(*)::int`,
       tokens:   sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
     }).from(openrouterUsageTable)
@@ -1687,22 +1687,22 @@ router.get("/admin/ai-analytics", async (req, res): Promise<void> => {
       tokens:       sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
       promptTokens: sql<number>`coalesce(sum(${openrouterUsageTable.promptTokens}), 0)::int`,
       completionTokens: sql<number>`coalesce(sum(${openrouterUsageTable.completionTokens}), 0)::int`,
-      costUsd:      sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      costUsd:      sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
       successCount: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} = 'true' then 1 else 0 end), 0)::int`,
       failureCount: sql<number>`coalesce(sum(case when ${openrouterUsageTable.success} <> 'true' then 1 else 0 end), 0)::int`,
     }).from(openrouterUsageTable)
       .groupBy(openrouterUsageTable.model)
-      .orderBy(desc(sql`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)`)),
+      .orderBy(desc(sql`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)`)),
     // AI usage broken down by user membership tier
     db.select({
       tier:    usersTable.membershipTier,
       requests: sql<number>`count(${openrouterUsageTable.id})::int`,
       tokens:   sql<number>`coalesce(sum(${openrouterUsageTable.totalTokens}), 0)::int`,
-      costUsd:  sql<number>`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)::float`,
+      costUsd:  sql<number>`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)::float`,
     }).from(openrouterUsageTable)
       .innerJoin(usersTable, eq(openrouterUsageTable.userId, usersTable.id))
       .groupBy(usersTable.membershipTier)
-      .orderBy(desc(sql`coalesce(sum(${openrouterUsageTable.estimatedCost}), 0)`)),
+      .orderBy(desc(sql`coalesce(sum(coalesce(${openrouterUsageTable.actualCost}::numeric, ${openrouterUsageTable.estimatedCost}::numeric)), 0)`)),
   ]);
 
   res.json({

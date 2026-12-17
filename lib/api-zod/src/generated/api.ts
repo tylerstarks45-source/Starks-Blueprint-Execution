@@ -1722,8 +1722,19 @@ export const OpenrouterCompleteBody = zod.object({
   "model": zod.string().optional(),
   "prompt": zod.string().min(1),
   "systemPrompt": zod.string().optional(),
-  "userId": zod.number().optional(),
-  "systemInstanceId": zod.number().optional()
+  "systemInstanceId": zod.number().optional(),
+  "capability": zod.string().optional(),
+  "priority": zod.enum(['high', 'normal', 'low']).optional(),
+  "reasoning": zod.object({
+
+}).passthrough().optional(),
+  "responseFormat": zod.object({
+
+}).passthrough().optional(),
+  "maxTokens": zod.number().optional(),
+  "temperature": zod.number().optional(),
+  "maxContextMessages": zod.number().optional(),
+  "maxContextChars": zod.number().optional()
 })
 
 export const OpenrouterCompleteResponse = zod.object({
@@ -1732,7 +1743,14 @@ export const OpenrouterCompleteResponse = zod.object({
   "promptTokens": zod.number(),
   "completionTokens": zod.number(),
   "totalTokens": zod.number(),
-  "estimatedCost": zod.string().nullish()
+  "estimatedCost": zod.string().nullish(),
+  "actualCost": zod.string().nullish(),
+  "costSource": zod.string().optional(),
+  "requestId": zod.string().optional(),
+  "routingMode": zod.string().optional(),
+  "capability": zod.string().nullish(),
+  "priority": zod.string().optional(),
+  "latencyMs": zod.number().optional()
 })
 
 
@@ -1753,6 +1771,23 @@ export const ListOpenrouterUsageResponseItem = zod.object({
   "completionTokens": zod.number(),
   "totalTokens": zod.number(),
   "estimatedCost": zod.string().nullish(),
+  "actualCost": zod.string().nullish(),
+  "costSource": zod.string(),
+  "businessId": zod.number().nullish(),
+  "projectId": zod.string().nullish(),
+  "missionId": zod.string().nullish(),
+  "ashSubsystem": zod.string().nullish(),
+  "agentId": zod.string().nullish(),
+  "omegaDepartment": zod.string().nullish(),
+  "requestId": zod.string().nullish(),
+  "parentRequestId": zod.string().nullish(),
+  "capability": zod.string().nullish(),
+  "routingMode": zod.string().nullish(),
+  "priority": zod.string().nullish(),
+  "requestedModel": zod.string().nullish(),
+  "fallbackModel": zod.string().nullish(),
+  "latencyMs": zod.number().nullish(),
+  "cancelled": zod.boolean(),
   "success": zod.string(),
   "errorMessage": zod.string().nullish(),
   "createdAt": zod.string()
@@ -1768,7 +1803,8 @@ export const GetOpenrouterUsageSummaryResponse = zod.object({
   "totalTokens": zod.number(),
   "successfulRequests": zod.number(),
   "failedRequests": zod.number(),
-  "totalEstimatedCost": zod.string()
+  "totalEstimatedCost": zod.string(),
+  "totalActualCost": zod.string()
 })
 
 

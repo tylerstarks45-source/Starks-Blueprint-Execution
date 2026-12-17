@@ -103,6 +103,9 @@ async function deriveProjectName(message: string, userId: number): Promise<strin
         "You name business/software projects. Reply with ONLY a short project name (2-6 words), no quotes, no punctuation at the end.",
       prompt: `Name a project for this request:\n\n${message.slice(0, 500)}`,
       model: MODELS.utility,
+      ashSubsystem: "executive_brain",
+      agentId: "project_manager",
+      capability: "classification",
     });
     const name = result.content.trim().replace(/^["']|["']$/g, "").slice(0, 80);
     return name.length > 0 ? name : message.slice(0, 60);

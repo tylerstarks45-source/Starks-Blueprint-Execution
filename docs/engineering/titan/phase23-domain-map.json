@@ -52,10 +52,10 @@
       "id": "research",
       "name": "Research",
       "mission": "Discover, retrieve, evaluate and cite external knowledge and market opportunities using governed research workflows.",
-      "owns": ["research runs", "opportunity discovery", "search-provider abstraction", "research evidence"],
+      "owns": ["research runs", "opportunity discovery", "search-provider abstraction", "continuous research missions", "research evidence"],
       "doesNotOwn": ["long-term memory storage", "learning outcome scoring", "browser action execution"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/research-engine", "artifacts/api-server/src/lib/research-loop.ts", "artifacts/api-server/src/lib/opportunity-discovery", "artifacts/api-server/src/lib/search-providers"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/research.ts", "artifacts/api-server/src/routes/opportunity-discovery.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/research-engine", "artifacts/api-server/src/lib/research-loop.ts", "artifacts/api-server/src/lib/opportunity-discovery", "artifacts/api-server/src/lib/search-providers", "artifacts/api-server/src/lib/continuous-intelligence"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/research.ts", "artifacts/api-server/src/routes/opportunity-discovery.ts", "artifacts/api-server/src/routes/continuous-intelligence.ts"],
       "persistence": ["research runs/results", "opportunity records"],
       "externalAdapters": ["search/research providers through governed abstractions"],
       "boundaryNotes": "Research results become knowledge only after memory/knowledge domain persistence and verification."

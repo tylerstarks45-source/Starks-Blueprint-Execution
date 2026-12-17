@@ -34,6 +34,16 @@ import {
   verifyBusinessImportOwnership,
 } from "../business-import";
 import { apexMetadata, authorizeApexCycle, getApexCycleDetail, listApexCycles, resumeApexCycle, startApexCycle } from "../apex";
+import {
+  continuousIntelligenceMetadata,
+  createContinuousResearchMission,
+  getContinuousResearchMissionDetail,
+  getContinuousResearchRunDetail,
+  listContinuousResearchMissions,
+  runContinuousResearchMission,
+  setContinuousResearchMissionStatus,
+  triggerContinuousResearchEvent,
+} from "../continuous-intelligence";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -709,6 +719,56 @@ const SPECS: ToolSpec[] = [
         case "authorization": return typeof ref === "string" || typeof ref === "number" ? authorizeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
         case "resume": return typeof ref === "string" || typeof ref === "number" ? resumeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
         default: return { error: "Unsupported apex_intelligence operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "continuous_intelligence",
+    description: "Create and run owner-scoped continuous research missions. ASH compares multiple authorized search sources, retains cited evidence, resolves contradictions, reuses privacy-isolated knowledge and measures whether later comparable research improves. It never bypasses CAPTCHA, authentication, paywalls or provider restrictions.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "providers", "create_mission", "list_missions", "mission_status", "run_mission", "run_status", "set_status", "trigger_event"] },
+      missionRef: str("Continuous research mission id or numeric row id"),
+      runRef: str("Continuous research run id or numeric row id"),
+      topicKey: str("Research topic key such as emerging_online_business_models or security_developments"),
+      topic: str("Human-readable research topic"),
+      objective: str("Specific continuous research objective"),
+      businessId: int("Optional owned business id for business-private research"),
+      cadence: { type: "string", enum: ["hourly", "daily", "weekly", "manual"] },
+      priority: { type: "string", enum: ["low", "normal", "high"] },
+      triggerEvents: { type: "array", items: { type: "string" }, description: "Event names that should trigger the mission" },
+      eventType: str("Event name for trigger_event"),
+      status: { type: "string", enum: ["active", "paused"], description: "Mission lifecycle status for set_status" },
+      idempotencyKey: str("Stable key for safe mission creation retries"),
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "providers", "list_missions", "mission_status", "run_status"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const missionRef = typeof a["missionRef"] === "string" && a["missionRef"].trim() ? a["missionRef"].trim() : a["missionRef"];
+      const runRef = typeof a["runRef"] === "string" && a["runRef"].trim() ? a["runRef"].trim() : a["runRef"];
+      switch (operation) {
+        case "metadata": return continuousIntelligenceMetadata();
+        case "providers": return { providers: continuousIntelligenceMetadata().providerCapabilities };
+        case "create_mission": return typeof a["topicKey"] === "string" ? createContinuousResearchMission(userId, {
+          topicKey: a["topicKey"],
+          topic: typeof a["topic"] === "string" ? a["topic"] : undefined,
+          objective: typeof a["objective"] === "string" ? a["objective"] : undefined,
+          businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+          cadence: typeof a["cadence"] === "string" ? a["cadence"] : undefined,
+          priority: typeof a["priority"] === "string" ? a["priority"] : undefined,
+          triggerEvents: Array.isArray(a["triggerEvents"]) ? a["triggerEvents"].filter((event): event is string => typeof event === "string") : undefined,
+          idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : undefined,
+        }) : { error: "topicKey is required", status: 400 };
+        case "list_missions": return { missions: await listContinuousResearchMissions(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined) };
+        case "mission_status": return typeof missionRef === "string" || typeof missionRef === "number" ? getContinuousResearchMissionDetail(userId, String(missionRef)) : { error: "missionRef is required", status: 400 };
+        case "run_mission": return typeof missionRef === "string" || typeof missionRef === "number" ? runContinuousResearchMission(userId, String(missionRef), { triggerType: "manual" }) : { error: "missionRef is required", status: 400 };
+        case "run_status": return typeof runRef === "string" || typeof runRef === "number" ? getContinuousResearchRunDetail(userId, String(runRef)) : { error: "runRef is required", status: 400 };
+        case "set_status": return (typeof missionRef === "string" || typeof missionRef === "number") && typeof a["status"] === "string" ? setContinuousResearchMissionStatus(userId, String(missionRef), a["status"]) : { error: "missionRef and status are required", status: 400 };
+        case "trigger_event": return typeof a["eventType"] === "string" ? triggerContinuousResearchEvent(userId, {
+          eventType: a["eventType"],
+          businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+        }) : { error: "eventType is required", status: 400 };
+        default: return { error: "Unsupported continuous_intelligence operation", status: 400 };
       }
     },
   },

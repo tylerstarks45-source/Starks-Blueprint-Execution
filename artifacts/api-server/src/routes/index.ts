@@ -303,8 +303,10 @@ router.use("/builder", builderBackendRouter);
 import universalConnectionsRouter from "./universal-connections";
 import businessImportRouter from "./business-import";
 import apexRouter from "./apex";
+import continuousIntelligenceRouter from "./continuous-intelligence";
 router.use(universalConnectionsRouter);
 router.use(businessImportRouter);
 router.use(apexRouter);
+router.use(continuousIntelligenceRouter);
 
 export default router;

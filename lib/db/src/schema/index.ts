@@ -56,6 +56,7 @@ export * from "./scheduled_posts";
 export * from "./businesses";
 export * from "./business_imports";
 export * from "./apex_intelligence";
+export * from "./continuous_intelligence";
 export * from "./business_connections";
 export * from "./business_health_scores";
 export * from "./business_operations_settings";

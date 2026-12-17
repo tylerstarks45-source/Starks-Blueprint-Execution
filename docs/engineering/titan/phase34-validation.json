@@ -1,0 +1,49 @@
+{
+  "phase": 34,
+  "name": "CONTINUOUS RESEARCH, SEARCH ENGINE ACCESS AND SELF-IMPROVEMENT",
+  "contractVersion": "continuous-intelligence/v1",
+  "generatedAtUtc": "2026-12-17T18:19:40Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 33,
+    "mergeSha": "04883b843e462e866d4b45ce7082e956b4fbb6c8",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/99"
+  },
+  "validationDatabase": "postgres://postgres:postgres@localhost:5432/sbep_phase28_validation",
+  "acceptanceEvidence": {
+    "multiSourceResearch": "The focused acceptance executed a continuous mission through three independent providers in parallel (DuckDuckGo Instant Answer, Crossref and Semantic Scholar fixtures), retained provider-specific successes/failures and compared corroborating results instead of relying on one provider. The provider catalog now also covers official/permitted Google, Bing, Brave, NewsAPI, GitHub technology, Data.gov and SEC EDGAR access where configured, documents Yahoo as browser-only when permitted, and exposes market/industry/private-source capability boundaries without fake connectors.",
+    "evidenceRetention": "Every research run stores immutable evidence rows with provider, query, title, sanitized URL, normalized URL, snippet, opened-page excerpt, publication timestamp where supplied, retrieval timestamp, credibility score, freshness score, provenance hash, corroboration providers and privacy scope. Top relevant public pages are opened through bounded SSRF-guarded publicFetch, and one relevant link can be followed under the same public-content restrictions.",
+    "scheduledAndEventExecution": "The durable scheduler now runs due continuous missions hourly with priority ordering and per-mission daily caps. The focused acceptance also triggered the same mission through a configured event and verified triggerType evidence for both event and scheduled execution. Owners can pause and resume missions; paused missions reject execution with 409.",
+    "contradictionHandling": "The first mission run preserved a material market-growth contradiction as an explicit open contradiction row with both claims and source references. The subsequent comparable run supplied newer corroborating evidence, produced an evidence-based resolution, marked the prior contradiction resolved with resolvedByRunId, and avoided duplicate accumulation for the same open contradiction topic.",
+    "privacyIsolation": "Cross-user mission creation/detail access returns 404. A second business owned by the same user did not reuse business-private knowledge from the first business. Knowledge reuse is limited to the same owner and either global knowledge or the exact business scope. Public/private evidence copied forward is redacted for emails and common secret/token patterns, and sensitive URL query parameters are removed before persistence. The focused acceptance verified the raw test email was absent and [redacted-email] was retained instead.",
+    "measurableImprovement": "The second comparable run reused the first run's validated Knowledge Memory, increased confidence, reduced the contradiction count from 1 to 0, and recorded immutable improvement metrics: confidenceDelta, contradictionReduction, corroborationDelta and privateReuseDelta. measurableImprovement=true was based on those measured deltas, not a guaranteed financial outcome.",
+    "budgetsAndResourceLimits": "Mission cadence, priority, maxQueriesPerRun, maxProvidersPerQuery, maxResultsPerProvider and maxRunsPerDay are persisted budget controls. A short per-mission database advisory transaction serializes run starts, enforces the daily cap before insertion, prevents simultaneous active runs, marks stale interrupted runs failed, and the focused acceptance verified a 429 once the daily cap was reached.",
+    "verifiedLearningBoundary": "Validated findings are written through governed Knowledge Memory with provenance/freshness/contradiction metadata. Existing learning lifecycle compile/evaluate/activate/version/rollback infrastructure is composed rather than duplicated. Metadata explicitly states that memory/procedural learning is not model-weight training and that ASH cannot autonomously rewrite security policy, expand permissions or activate unreviewed production self-modification."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase34-continuous-intelligence.test.ts --pool=forks (6 passed)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks (626 passed, 5 skipped, 0 failed; 105 passed files, 2 skipped)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed)",
+    "migrationUpgrade": "validation database migration journal verified 42/42 records",
+    "migrationFresh": "fresh sbep_phase34_fresh database applied and verified 42/42 migrations",
+    "migrationDrift": "drizzle-kit generate after migration reported no schema changes",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged)"
+  },
+  "securityAndBoundaryNotes": [
+    "Only official APIs or documented/permitted public endpoints are implemented. Yahoo and other restricted search surfaces are browser-only capability metadata, not automated scraping or bypass claims.",
+    "Continuous research never bypasses CAPTCHA, authentication, paywalls or provider restrictions; authorized browser execution remains the existing governed browser_task boundary.",
+    "External page reads are bounded public HTTPS requests with SSRF protections, response-size limits and timeouts. No stealth browser path is used by the continuous-intelligence layer.",
+    "OpenRouter remains the exclusive inference gateway for planning, summarization and contradiction analysis. Search provider access is non-inference external data retrieval unless the existing Perplexity fallback is explicitly selected.",
+    "No production deployment, purchase, real-money activation, provider activation or public launch occurred.",
+    "Financial outcomes are not guaranteed or fabricated; improvement evidence is operational research quality/efficiency only.",
+    "Signed-in frontend redesign/visualization remains deferred to Replit under Project TITAN."
+  ],
+  "knownDeferredWork": [
+    "Real provider activation requires owner-configured provider credentials such as Google/Bing/Brave/NewsAPI or SEC_USER_AGENT where applicable.",
+    "pgvector/embedding retrieval was evaluated but not activated; current governed topic retrieval remains in use until an approved embedding pipeline, privacy evaluation and resource budget exist.",
+    "The static OpenAPI spec remains a pre-existing incomplete baseline artifact; Orval generation was verified unchanged.",
+    "Signed-in frontend visualization/redesign remains deferred to Replit under Project TITAN."
+  ]
+}

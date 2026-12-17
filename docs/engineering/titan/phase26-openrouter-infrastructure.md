@@ -18,7 +18,7 @@ The pre-existing gateway already covered centralized chat completion, ordered fa
 - OpenRouter-native function/tool definitions and returned tool calls;
 - structured outputs through `response_format` and the validated `completeStructured` helper;
 - streaming and non-streaming completions using the same routing, accounting, context, retry, and attribution path;
-- context management with bounded message count and bounded combined serialized context size;
+- context management with bounded message count and bounded combined serialized context size, trimming earlier/system context before the latest user request;
 - bounded output through caller-supplied `max_tokens`, plus existing balance and daily-credit spending limits;
 - process-local inference concurrency governance with global, per-owner active, global queued, and per-owner queued caps, plus a second credit/daily-limit check when a queued request reaches execution;
 - high/normal/low request priorities for queued inference;

@@ -204,6 +204,18 @@ describe("Phase 28 lifecycle group execution", () => {
     expect(await db.select().from(commerceProducts).where(eq(commerceProducts.title, `ASH idempotent ${stamp}`))).toHaveLength(1);
   });
 
+  it("does not expose device pairing credential issuance through ASH", async () => {
+    const result = await runTool("device_control", { operation: "create_pairing_code", input: { deviceId: "device-x" } });
+    expect(result.error).toContain("Unsupported operation create_pairing_code");
+    expect(result.actionAttempted).toBe(false);
+  });
+
+  it("does not let ASH submit owner mission confirmation fields", async () => {
+    const result = await runTool("mission_control", { operation: "resume_mission", input: { missionId: 1, confirmRequestedAt: new Date().toISOString(), completesStep: true } });
+    expect(result.error).toContain("unknown field");
+    expect(result.actionAttempted).toBe(false);
+  });
+
   it("does not collapse separate identical ledger receipts into one entry", async () => {
     const stamp = Date.now();
     const wallet = await runTool("business_economy", { operation: "create_wallet", input: { businessId: ownBiz, name: `Receipt wallet ${stamp}`, currency: "USD" } });

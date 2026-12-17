@@ -204,6 +204,18 @@ describe("Phase 28 lifecycle group execution", () => {
     expect(await db.select().from(commerceProducts).where(eq(commerceProducts.title, `ASH idempotent ${stamp}`))).toHaveLength(1);
   });
 
+  it("does not collapse separate identical ledger receipts into one entry", async () => {
+    const stamp = Date.now();
+    const wallet = await runTool("business_economy", { operation: "create_wallet", input: { businessId: ownBiz, name: `Receipt wallet ${stamp}`, currency: "USD" } });
+    const input = { businessId: ownBiz, walletId: wallet.wallet.walletId, category: "receipt", amountCents: 250, cashImpactCents: 250, currency: "USD" };
+    const first = await runTool("business_economy", { operation: "record_ledger_entry", input });
+    const second = await runTool("business_economy", { operation: "record_ledger_entry", input });
+    expect(first.error).toBeUndefined();
+    expect(second.error).toBeUndefined();
+    expect(second.duplicate).not.toBe(true);
+    expect(second.entry.id).not.toBe(first.entry.id);
+  });
+
   it("rejects malformed input before invoking a lifecycle domain and audits the rejection", async () => {
     const result = await runTool("business_economy", { operation: "create_wallet", input: { businessId: ownBiz, name: "x", currency: "USD" } });
     expect(result.error).toContain("Invalid create_wallet input");

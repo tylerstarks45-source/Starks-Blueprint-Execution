@@ -154,7 +154,7 @@ function fingerprint(value: unknown): string {
   return createHash("sha256").update(stable(value)).digest("hex");
 }
 
-type OperationDef = { schema: z.ZodTypeAny; run: (userId: number, input: any) => Promise<unknown>; keyFields?: string[]; timeoutMs?: number };
+type OperationDef = { schema: z.ZodTypeAny; run: (userId: number, input: any) => Promise<unknown>; keyFields?: string[]; randomKeyFields?: string[]; timeoutMs?: number };
 
 async function withTimeout<T>(work: Promise<T>, timeoutMs: number, operation: string): Promise<T | { error: string; status: string }> {
   let timer: NodeJS.Timeout | null = null;
@@ -183,6 +183,7 @@ async function executeOperation(userId: number, args: Record<string, unknown>, d
   }
   const seed = fingerprint({ userId, operation, input }).slice(0, 12);
   for (const field of def.keyFields ?? []) if (!input[field]) input[field] = `ash-${operation}-${seed}`.slice(0, 200);
+  for (const field of def.randomKeyFields ?? []) if (!input[field]) input[field] = `ash-${operation}-${randomUUID()}`;
   const shape = operationShape;
   if (shape) {
     const unknownKeys = Object.keys(input).filter((field) => !(field in shape));
@@ -340,7 +341,7 @@ const commerceOperations: Record<string, OperationDef> = {
   cancel_checkout: { schema: z.object({ checkoutId: id }), run: (userId, input) => cancelCommerceCheckout(userId, input.checkoutId) },
   record_usage: {
     schema: z.object({ businessId: biz, customerId: id, subscriptionContractId: id.optional(), entitlementId: id.optional(), idempotencyKey: key, metric: z.string().trim().min(1).max(120), quantity: z.number().int().positive().max(1000000000), unitAmountCents: z.number().int().min(0).max(1000000000), currency, occurredAt: date.optional() }),
-    keyFields: ["idempotencyKey"], run: (userId, input) => recordCommerceUsage(userId, input),
+    randomKeyFields: ["idempotencyKey"], run: (userId, input) => recordCommerceUsage(userId, input),
   },
   create_return: {
     schema: z.object({ businessId: biz, orderId: id, lineId: z.string().trim().min(1).max(80), idempotencyKey: key, quantity: z.number().int().positive().max(10000), amountCents: z.number().int().min(0).max(1000000000).optional(), restock: z.boolean().optional(), revokeAccess: z.boolean().optional(), occurredAt: date.optional() }),
@@ -356,7 +357,7 @@ const commerceOperations: Record<string, OperationDef> = {
   },
   ingest_event: {
     schema: z.object({ businessId: biz, eventKey: key, eventType: z.enum(COMMERCE_EVENT_TYPES), occurredAt: date.optional(), orderId: id.optional(), subscriptionContractId: id.optional(), amountCents: z.number().int().min(0).max(1000000000).optional(), feeCents: z.number().int().min(0).max(1000000000).optional(), currency: currency.optional(), outcome: z.enum(["won", "lost"]).optional(), fulfillmentId: id.optional(), fulfillmentStatus: z.enum(COMMERCE_FULFILLMENT_STATUSES).optional(), trackingReference: z.string().trim().max(240).optional(), returnId: id.optional(), reason: z.string().trim().max(500).optional(), revokeAccess: z.boolean().optional() }),
-    keyFields: ["eventKey"], run: (userId, input) => ingestCommerceEvent(userId, input),
+    randomKeyFields: ["eventKey"], run: (userId, input) => ingestCommerceEvent(userId, input),
   },
   activate_license: {
     schema: z.object({ licenseKey: z.string().trim().min(4).max(240), activationKey: key, deviceFingerprint: z.string().trim().min(2).max(500) }),
@@ -516,11 +517,11 @@ const economyOperations: Record<string, OperationDef> = {
   },
   record_ledger_entry: {
     schema: z.object({ businessId: biz, walletId: id.optional(), category: z.string().trim().min(2).max(80), amountCents: cents, cashImpactCents: z.number().int(), liabilityImpactCents: z.number().int().optional(), currency, attribution: json.optional(), occurredAt: date.optional(), metadata: json.optional(), idempotencyKey: key }),
-    keyFields: ["idempotencyKey"], run: (userId, input) => recordEconomyLedgerEntry(userId, input),
+    randomKeyFields: ["idempotencyKey"], run: (userId, input) => recordEconomyLedgerEntry(userId, input),
   },
   record_measure_event: {
     schema: z.object({ businessId: biz, eventType: z.enum(["click", "conversion", "customer_acquired", "customer_retained"]), quantity: z.number().int().positive(), currency, attribution: json.optional(), occurredAt: date.optional(), metadata: json.optional(), idempotencyKey: key }),
-    keyFields: ["idempotencyKey"], run: (userId, input) => recordEconomyMeasureEvent(userId, input),
+    randomKeyFields: ["idempotencyKey"], run: (userId, input) => recordEconomyMeasureEvent(userId, input),
   },
   create_reservation: {
     schema: z.object({ walletId: id, amountCents: cents, purpose: z.string().trim().min(2).max(240), metadata: json.optional(), idempotencyKey: key }),
@@ -540,7 +541,7 @@ const economyOperations: Record<string, OperationDef> = {
   },
   reconcile: {
     schema: z.object({ businessId: biz, currency: currency.optional(), idempotencyKey: key }),
-    keyFields: ["idempotencyKey"], run: (userId, input) => reconcileEconomy(userId, input),
+    randomKeyFields: ["idempotencyKey"], run: (userId, input) => reconcileEconomy(userId, input),
   },
   get_overview: { schema: z.object({ businessId: biz, currency: currency.optional() }), run: (userId, input) => getEconomyOverview(userId, input.businessId, input.currency) },
   get_profitability: { schema: z.object({ businessId: biz, currency: currency.optional() }), run: (userId, input) => getEconomyProfitability(userId, input.businessId, input.currency) },

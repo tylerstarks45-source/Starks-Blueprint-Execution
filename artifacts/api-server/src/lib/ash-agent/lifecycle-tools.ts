@@ -640,7 +640,7 @@ const accountSettingsOperations: Record<string, OperationDef> = {
 const missionControlOperations: Record<string, OperationDef> = {
   get_mission: { schema: z.object({ missionId: z.number().int().positive() }), run: async (userId, input) => (await getMission(userId, input.missionId)) ?? { error: "Mission not found" } },
   pause_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "pause", input.note) },
-  resume_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional(), confirmRequestedAt: z.string().trim().max(120).optional(), completesStep: z.boolean().optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "resume", input.note, input.confirmRequestedAt, input.completesStep === true) },
+  resume_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "resume", input.note) },
   cancel_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "cancel", input.note) },
 };
 

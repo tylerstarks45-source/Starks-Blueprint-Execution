@@ -361,6 +361,9 @@ export async function runAshAgent(opts: {
           }
           if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
         }
+        if (spec.name === "launch" && args.businessId == null && control.businessId != null) {
+          args = { ...args, businessId: control.businessId };
+        }
         // Preserve the saved action's arguments for replay and retry matching.
         const actionArgs = spec.name === "run_integration_action" && control.businessId != null
           ? { ...args, businessId: control.businessId } : args;
@@ -455,6 +458,7 @@ export async function runAshTurn(opts: {
   history: Array<{ role: "user" | "assistant"; content: string }>;
   mode?: string;
   systemPrompt?: string;
+  businessId?: number | null;
   toolNames?: readonly string[];
   signal?: AbortSignal;
   onBrain?: (brain: NonNullable<AgentResult["brain"]>) => void;
@@ -480,6 +484,7 @@ export async function runAshTurn(opts: {
         history: opts.history,
         planningMode: "deterministic",
         includeCognitiveCycle: false,
+        businessId: opts.businessId ?? null,
       });
       brain = {
         projectId: brainResult.project.id,
@@ -499,6 +504,8 @@ export async function runAshTurn(opts: {
     messages: [...opts.history, { role: "user", content: opts.message }],
     models: chainForAgentMode(mode),
     signal: opts.signal,
+    businessId: opts.businessId ?? null,
+    control: { interactive: true, businessId: opts.businessId ?? null },
     ashSubsystem: "ash_unified_agent",
     projectId: brain?.projectId ?? null,
     ...(opts.toolNames ? { toolNames: opts.toolNames } : {}),

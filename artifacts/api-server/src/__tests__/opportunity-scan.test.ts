@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import { db, usersTable, ashKnowledgeEntriesTable } from "@workspace/db";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 vi.mock("../lib/research-engine/index", () => ({ runResearchEngine: vi.fn(async () => ({ sessionId: 1, knowledgeAction: "created" })) }));
 import { runResearchEngine } from "../lib/research-engine/index";
@@ -24,12 +24,8 @@ let createdFounder: number | null = null;
 let founder = 0;
 
 beforeAll(async () => {
-  const [existing] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "FOUNDER_ADMIN")).orderBy(asc(usersTable.id)).limit(1);
-  if (existing) founder = existing.id;
-  else {
-    const [u] = await db.insert(usersTable).values({ email: `opp_founder_${Date.now()}@test.internal`, role: "FOUNDER_ADMIN", membershipStatus: "active", membershipTier: "empire" }).returning({ id: usersTable.id });
-    founder = createdFounder = u.id;
-  }
+  const [u] = await db.insert(usersTable).values({ email: `opp_founder_${Date.now()}_${Math.random().toString(36).slice(2)}@test.internal`, role: "FOUNDER_ADMIN", membershipStatus: "active", membershipTier: "empire" }).returning({ id: usersTable.id });
+  founder = createdFounder = u.id;
 });
 afterAll(async () => {
   await db.delete(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.title, "Test: AI agencies selling automations"));
@@ -52,7 +48,7 @@ describe("runOpportunityScan", () => {
   it("researches today's topic as fresh tagged trend research, at most once a day", async () => {
     const h = harness();
     const now = Date.now();
-    const res = await runOpportunityScan({ now, ...h });
+    const res = await runOpportunityScan({ now, founderId: founder, ...h });
     expect(res).toMatchObject({ ran: true, topic: topicAt(0).key });
     expect(vi.mocked(runResearchEngine).mock.calls[0]![0]).toMatchObject({
       userId: founder, researchType: "trend", projectId: null, forceFresh: true, knowledgeTag: opportunityTag(topicAt(0).key),
@@ -95,7 +91,7 @@ describe("buildOpportunityResearchNote", () => {
       title: "Test: AI agencies selling automations", content: "Small AI automation agencies charge $2k-5k per build.",
       keyFindings: ["Retainers of $500/mo are common"], tags: ["trend", opportunityTag("ai_services")],
     });
-    const note = await buildOpportunityResearchNote("How can I make money online this month?");
+    const note = await buildOpportunityResearchNote("How can I make money online this month?", 3, founder);
     expect(note).toContain("CURRENT ONLINE INCOME RESEARCH");
     expect(note).toContain("Test: AI agencies selling automations");
     expect(note).toContain("Retainers of $500/mo are common");

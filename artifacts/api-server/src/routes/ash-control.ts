@@ -7,7 +7,7 @@ import { serialize } from "../lib/serialize";
 import { DEFAULT_CONTROL, spendSummary, isLevel, isActionKind } from "../lib/ash-control/policy";
 import { createMission, listMissions, getMission, ownerMissionAction, saveMissionCredentials, verifyMissionConnection, missionView, MAX_GOAL_CHARS } from "../lib/ash-missions";
 import { resolveMissionAction } from "../lib/ash-missions/action-journal";
-import { ownedBusinessIds } from "../lib/empire/assets";
+import { resolveBusinessContext } from "../lib/business-context";
 
 const router: IRouter = Router();
 
@@ -109,7 +109,7 @@ router.get("/missions", async (req, res): Promise<void> => {
   const rawBusinessId = req.query["businessId"];
   const businessId = rawBusinessId == null ? undefined : Number(rawBusinessId);
   if (rawBusinessId != null && (!Number.isInteger(businessId) || businessId! <= 0)) return bad(res, "businessId must be a positive integer");
-  if (businessId != null && !(await ownedBusinessIds(caller.id, [businessId])).has(businessId)) return bad(res, "Business not found", 404);
+  if (businessId != null && !(await resolveBusinessContext({ userId: caller.id, businessId }))) return bad(res, "Business not found", 404);
   res.json(serialize((await listMissions(caller.id, 50, businessId)).map(missionView)));
 });
 

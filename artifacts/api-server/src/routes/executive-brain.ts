@@ -6,6 +6,7 @@ import { requireAuthActive } from "../lib/auth";
 import { logger } from "../lib/logger";
 import { internalForwardHeaders } from "../middlewares/security";
 import { runExecutiveBrain } from "../lib/executive-brain";
+import { resolveBusinessContext } from "../lib/business-context";
 import { listProjects, getProject } from "../lib/executive-brain/project-manager";
 import { listGoals } from "../lib/executive-brain/goal-manager";
 import { listTasks } from "../lib/executive-brain/task-planner";
@@ -90,6 +91,7 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
       content: z.string(),
     })).optional().default([]),
     systemInstanceId: z.number().int().optional(),
+    businessId: z.number().int().positive().optional(),
     agentMode: z.string().optional().default("fast"),
     businessType: z.string().nullish(),
     revenueGoal: z.string().nullish(),
@@ -105,6 +107,14 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const businessContext = parsed.data.businessId == null
+    ? null
+    : await resolveBusinessContext({ userId, businessId: parsed.data.businessId });
+  if (parsed.data.businessId != null && !businessContext) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -124,6 +134,7 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
       message: parsed.data.message,
       history: parsed.data.history,
       systemInstanceId: parsed.data.systemInstanceId,
+      businessId: businessContext?.businessId ?? null,
       businessType: parsed.data.businessType,
       revenueGoal: parsed.data.revenueGoal,
     });

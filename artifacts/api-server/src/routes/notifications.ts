@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 import { db, notificationsTable } from "@workspace/db";
 import { requireAuthActive, requireAdmin } from "../lib/auth";
+import { resolveBusinessContext } from "../lib/business-context";
 import {
   ListNotificationsResponse,
   MarkNotificationReadResponse,
@@ -18,6 +19,19 @@ router.get("/notifications", async (req, res): Promise<void> => {
 
   const conditions = [eq(notificationsTable.userId, userId)];
   if (req.query.unreadOnly === "true") conditions.push(eq(notificationsTable.read, false));
+  const rawBusinessId = req.query["businessId"];
+  if (rawBusinessId != null) {
+    const businessId = Number(rawBusinessId);
+    if (!Number.isInteger(businessId) || businessId <= 0) {
+      res.status(400).json({ error: "businessId must be a positive integer" });
+      return;
+    }
+    if (!(await resolveBusinessContext({ userId, businessId }))) {
+      res.status(404).json({ error: "Business not found" });
+      return;
+    }
+    conditions.push(sql`${notificationsTable.metadata}->>'businessId' = ${String(businessId)}`);
+  }
 
   const rows = await db
     .select()

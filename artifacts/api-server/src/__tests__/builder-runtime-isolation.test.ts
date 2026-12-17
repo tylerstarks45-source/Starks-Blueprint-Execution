@@ -6,13 +6,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import app from "../app";
 import {
   db, usersTable, businessesTable, builderSessions, builderDrafts, builderValidation,
-  builderEvents, runtimeRegistry,
+  builderEvents, runtimeRegistry, businessProjects,
 } from "@workspace/db";
 
 let victimId: number;
 let attackerId: number;
 let adminId: number;
 let victimBusinessId: number;
+let secondVictimBusinessId: number;
 const sessionIds: number[] = [];
 const auth = (id: number) => ({ Authorization: `Bearer ${jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` });
 
@@ -26,8 +27,12 @@ beforeAll(async () => {
   victimId = users[0]!.id;
   attackerId = users[1]!.id;
   adminId = users[2]!.id;
-  const [business] = await db.insert(businessesTable).values({ ownerId: victimId, name: "Victim Co", businessType: "saas" }).returning({ id: businessesTable.id });
+  const [business, secondBusiness] = await db.insert(businessesTable).values([
+    { ownerId: victimId, name: "Victim Co", businessType: "saas" },
+    { ownerId: victimId, name: "Victim Co Two", businessType: "saas" },
+  ]).returning({ id: businessesTable.id });
   victimBusinessId = business!.id;
+  secondVictimBusinessId = secondBusiness!.id;
 }, 120_000);
 
 afterAll(async () => {
@@ -38,7 +43,8 @@ afterAll(async () => {
     await db.delete(runtimeRegistry).where(inArray(runtimeRegistry.sessionId, sessionIds));
     await db.delete(builderSessions).where(inArray(builderSessions.id, sessionIds));
   }
-  await db.delete(businessesTable).where(eq(businessesTable.id, victimBusinessId));
+  await db.delete(businessProjects).where(eq(businessProjects.userId, victimId));
+  await db.delete(businessesTable).where(inArray(businessesTable.id, [victimBusinessId, secondVictimBusinessId]));
   await db.delete(usersTable).where(inArray(usersTable.id, [victimId, attackerId, adminId]));
 });
 
@@ -90,6 +96,26 @@ describe("unified builder runtime isolation", () => {
     expect(owned.status).toBe(201);
     const [session] = await db.select().from(builderSessions).where(and(eq(builderSessions.id, owned.body.sessionId), eq(builderSessions.userId, victimId)));
     expect(session).toMatchObject({ businessId: victimBusinessId });
+  });
+
+  it("derives builder business context from projects and rejects cross-business project binding", async () => {
+    const [project] = await db.insert(businessProjects).values({
+      userId: victimId,
+      businessId: victimBusinessId,
+      projectName: "Victim scoped project",
+      projectType: "website",
+    }).returning({ id: businessProjects.id });
+
+    const mismatch = await startSession(victimId, { businessId: secondVictimBusinessId, projectId: project!.id });
+    expect(mismatch.status).toBe(404);
+    expect(mismatch.body.error).toBe("Project is outside the selected business context");
+
+    const derived = await startSession(victimId, { projectId: project!.id });
+    expect(derived.status).toBe(201);
+    const [session] = await db.select().from(builderSessions).where(eq(builderSessions.id, derived.body.sessionId));
+    expect(session).toMatchObject({ businessId: victimBusinessId, projectId: project!.id });
+    expect((session!.metadata as { businessContext?: { businessId?: number; contractVersion?: string } }).businessContext)
+      .toMatchObject({ businessId: victimBusinessId, contractVersion: "business-context/v1" });
   });
 
   it("keeps runtime operational telemetry behind admin authorization", async () => {

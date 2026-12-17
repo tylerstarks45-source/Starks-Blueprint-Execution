@@ -19,6 +19,7 @@ import { registerAsset, updateAsset } from "../unified-workspace/asset-registry-
 import { initializeUBAF, registerCanonicalAsset } from "../unified-asset/ubaf-orchestrator";
 import { produceManifest } from "../unified-asset/asset-manifest-engine";
 import { FACTORY_PRODUCT_TYPES, renderFactorySource, type FactoryProductType, type FactorySourceFile } from "./templates";
+import { freezeBusinessContext, resolveBusinessContext } from "../business-context";
 
 export { FACTORY_PRODUCT_TYPES };
 export type { FactoryProductType };
@@ -230,6 +231,9 @@ export async function createFactoryBuild(input: {
 }) {
   const project = await getOwnedProjectScope(input.userId, input.projectId);
   if (!project) return { error: "Project not found", status: 404 } as const;
+  const businessContext = project.businessId == null ? null : await resolveBusinessContext({ userId: input.userId, businessId: project.businessId });
+  if (project.businessId != null && !businessContext) return { error: "Business not found", status: 404 } as const;
+  const frozenBusinessContext = businessContext ? freezeBusinessContext(businessContext) : null;
   const files = renderFactorySource({
     productType: input.productType,
     name: input.name,
@@ -275,7 +279,7 @@ export async function createFactoryBuild(input: {
       status: "scaffolded",
       currentVersion: "1.0.0",
       sourceDigest: digest,
-      metadata: {},
+      metadata: frozenBusinessContext ? { businessContext: frozenBusinessContext } : {},
     }).returning();
     await tx.insert(factorySourceFiles).values(files.map((file) => ({
       buildId: row.id,
@@ -292,7 +296,7 @@ export async function createFactoryBuild(input: {
       userId: input.userId,
       eventType: "source_scaffolded",
       summary: `Generated ${files.length} immutable source files for ${input.productType}`,
-      details: { version: "1.0.0", sourceDigest: digest, fileCount: files.length },
+      details: { version: "1.0.0", sourceDigest: digest, fileCount: files.length, ...(frozenBusinessContext ? { businessContext: frozenBusinessContext } : {}) },
     });
     return row;
   });

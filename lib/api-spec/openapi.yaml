@@ -2416,6 +2416,11 @@ paths:
           in: query
           schema:
             type: boolean
+        - name: businessId
+          in: query
+          description: Return notifications tagged to this server-verified business context
+          schema:
+            type: integer
       responses:
         "200":
           description: List of notifications

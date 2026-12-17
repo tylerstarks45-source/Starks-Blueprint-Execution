@@ -1,10 +1,7 @@
-import { and, eq } from "drizzle-orm";
-import { db, businessesTable } from "@workspace/db";
+import { resolveBusinessContext } from "./business-context";
 
 export async function userOwnsBusiness(userId: number, businessId: number): Promise<boolean> {
-  const [row] = await db.select({ id: businessesTable.id }).from(businessesTable)
-    .where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId))).limit(1);
-  return !!row;
+  return (await resolveBusinessContext({ userId, businessId })) !== null;
 }
 
 /** Rows created before user ownership was added fall back to the owning business tenant. */

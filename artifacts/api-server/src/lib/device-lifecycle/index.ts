@@ -9,6 +9,7 @@ import {
 } from "@workspace/db";
 import { AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, ASH_LIVE_PROTOCOL, DEFAULT_VOICE } from "../ash-live/protocol";
 import { revokeControlArtifactsForDeviceTx } from "../device-control";
+import { storedBusinessId, type FrozenBusinessContext } from "../business-context";
 
 class ServiceException extends Error {
   status: number;
@@ -780,6 +781,26 @@ export async function unrealAdapterHandshake(userId: number, input: {
       },
     };
   }));
+}
+
+
+/** Atomically binds an active live device session's shared conversation to a verified business context. */
+export async function bindLiveDeviceConversationBusiness(
+  userId: number,
+  sessionId: string,
+  businessContext: FrozenBusinessContext,
+): Promise<"bound" | "same" | "conflict" | "invalid"> {
+  return db.transaction(async (tx) => {
+    const { session, device, conversation } = await lockSessionGraph(tx, userId, sessionId);
+    if (session.status !== "active" || device.status !== "active" || conversation.status !== "active") return "invalid";
+    const metadata = objectValue(conversation.metadata);
+    const existing = storedBusinessId(metadata["businessContext"]);
+    if (existing != null) return existing === businessContext.businessId ? "same" : "conflict";
+    await tx.update(deviceConversations)
+      .set({ metadata: { ...metadata, businessContext }, updatedAt: new Date() })
+      .where(eq(deviceConversations.id, conversation.id));
+    return "bound";
+  });
 }
 
 export async function validateLiveDeviceSession(userId: number, sessionId: string): Promise<{

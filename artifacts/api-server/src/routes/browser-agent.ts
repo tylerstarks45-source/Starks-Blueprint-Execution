@@ -4,7 +4,7 @@ import { redactSecrets, runBrowserAgent } from "../lib/browser/agent";
 import { complete } from "../lib/openrouter";
 import { logEvent } from "../lib/log-event";
 import { decide } from "../lib/ash-control/policy";
-import { ownedBusinessIds } from "../lib/empire/assets";
+import { resolveBusinessContext } from "../lib/business-context";
 import { z } from "zod";
 
 const router: IRouter = Router();
@@ -26,7 +26,7 @@ router.post("/browser-agent/run", async (req, res): Promise<void> => {
   }
 
   const { task, startUrl, businessId } = parsed.data;
-  if (businessId !== undefined && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) {
+  if (businessId !== undefined && !(await resolveBusinessContext({ userId, businessId }))) {
     res.status(404).json({ error: "Business not found" });
     return;
   }
@@ -137,7 +137,7 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
   }
 
   const { toolName, credentialLabel, platformUrl, loginEmail, loginPassword, businessId } = parsed.data;
-  if (businessId !== undefined && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) {
+  if (businessId !== undefined && !(await resolveBusinessContext({ userId, businessId }))) {
     res.status(404).json({ error: "Business not found" });
     return;
   }

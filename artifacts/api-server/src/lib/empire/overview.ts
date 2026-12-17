@@ -4,6 +4,7 @@ import {
   systemRevenueProvidersTable,
 } from "@workspace/db";
 import { listBusinessTypes, typeNameFor } from "./business-types";
+import { VERIFIED_PORTFOLIO_CAPACITY } from "../business-context";
 
 // Empire Command Center data. Verified revenue comes only from the
 // system_activity_events revenue rows written by authenticated provider sync
@@ -100,6 +101,11 @@ export async function getEmpireOverview(userId: number) {
   const empireApprovals = Number(empireRow?.n ?? 0);
 
   return {
+    capacity: {
+      verifiedBusinesses: VERIFIED_PORTFOLIO_CAPACITY,
+      hardLimit: null,
+      isolationModel: "server_verified_business_context",
+    },
     totals: {
       businesses: rows.length,
       activeBusinesses: rows.filter((r) => r.status === "active").length,

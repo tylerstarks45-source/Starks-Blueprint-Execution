@@ -42,13 +42,12 @@ import { upsertProjectRegistry } from "../lib/unified-workspace/project-lifecycl
 import { addAssetRelationship, getProjectDependencyGraph } from "../lib/unified-workspace/asset-relationship-engine";
 import { getBusinessWorkspaceAggregate, getClientWorkspaceAggregate, getWorkspacePortfolio } from "../lib/workspace-aggregation";
 import { migrateLegacyProjectAssetScopes, rollbackLegacyProjectAssetScopeMigration } from "../lib/unified-workspace/workspace-migration";
+import { resolveBusinessContext } from "../lib/business-context";
 
 export const unifiedWorkspaceRouter = Router();
 
 async function ownsBusiness(userId: number, businessId: number): Promise<boolean> {
-  const [row] = await db.select({ id: businessesTable.id }).from(businessesTable)
-    .where(and(eq(businessesTable.id, businessId), eq(businessesTable.ownerId, userId))).limit(1);
-  return !!row;
+  return (await resolveBusinessContext({ userId, businessId })) != null;
 }
 
 async function ownsWorkspace(userId: number, workspaceId: number): Promise<boolean> {

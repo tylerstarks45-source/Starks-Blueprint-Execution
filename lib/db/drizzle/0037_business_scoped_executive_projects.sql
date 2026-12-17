@@ -1,0 +1,3 @@
+ALTER TABLE "ash_projects" ADD COLUMN "business_id" integer;--> statement-breakpoint
+ALTER TABLE "ash_projects" ADD CONSTRAINT "ash_projects_business_id_businesses_id_fk" FOREIGN KEY ("business_id") REFERENCES "public"."businesses"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "ash_projects_user_business_status_idx" ON "ash_projects" USING btree ("user_id","business_id","status");

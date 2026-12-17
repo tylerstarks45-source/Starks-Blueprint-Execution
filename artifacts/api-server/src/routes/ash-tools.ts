@@ -1,7 +1,8 @@
 import { runAshTurn } from "../lib/ash-agent";
 import { recordUserMessage } from "../lib/ash-agent/persona";
 import { buildAshSystemPrompt } from "../lib/ash-agent/context";
-import { appendAshConversation, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
+import { appendAshConversation, ashConversationBusinessId, AshConversationBusinessConflictError, bindAshConversationBusiness, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
+import { freezeBusinessContext, resolveBusinessContext } from "../lib/business-context";
 import { ASH_TOOLS, getTool } from "../lib/ash-agent/tools";
 
 // The global dock can only run navigation; workspace actions need the Builder.
@@ -659,10 +660,19 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     surface: z.enum(["dock"]).optional(),
     sessionId: z.number().int().positive().optional(),
+    businessId: z.number().int().positive().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  const requestedBusinessContext = parsed.data.businessId == null
+    ? null
+    : await resolveBusinessContext({ userId, businessId: parsed.data.businessId });
+  if (parsed.data.businessId != null && !requestedBusinessContext) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -673,6 +683,23 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       res.status(404).json({ error: "Conversation session not found" });
       return;
     }
+    const storedBusinessId = storedConversation ? ashConversationBusinessId(storedConversation.session) : null;
+    if (storedBusinessId != null && requestedBusinessContext != null && storedBusinessId !== requestedBusinessContext.businessId) {
+      res.status(409).json({ error: "Conversation is bound to a different business context" });
+      return;
+    }
+    if (sessionId != null && storedBusinessId == null && requestedBusinessContext) {
+      const binding = await bindAshConversationBusiness(userId, sessionId, freezeBusinessContext(requestedBusinessContext));
+      if (binding === "missing") {
+        res.status(404).json({ error: "Conversation session not found" });
+        return;
+      }
+      if (binding === "conflict") {
+        res.status(409).json({ error: "Conversation is bound to a different business context" });
+        return;
+      }
+    }
+    const effectiveBusinessId = storedBusinessId ?? requestedBusinessContext?.businessId ?? null;
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
     if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
     const result = await runAshTurn({
@@ -680,13 +707,33 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       message,
       history: effectiveHistory,
       mode,
-      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" }),
+      businessId: effectiveBusinessId,
+      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, businessId: effectiveBusinessId, extra: surface === "dock" ? DOCK_NOTE : "" }),
       ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
     });
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
+    let conversation = null;
+    let conversationBindingConflict = false;
+    if (sessionId != null) {
+      try {
+        conversation = await appendAshConversation({
+          userId,
+          sessionId,
+          userMessage: message,
+          assistantReply: result.content,
+          businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+          expectedBusinessId: effectiveBusinessId,
+        });
+      } catch (err) {
+        // An unscoped turn may race another device that binds the chat while
+        // inference is running. Do not write the out-of-scope turn into that
+        // newly bound history, but still return the paid reply to its caller.
+        if (!(err instanceof AshConversationBusinessConflictError && effectiveBusinessId == null)) throw err;
+        conversationBindingConflict = true;
+      }
+    }
     res.json({
       content: result.content,
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
@@ -694,9 +741,15 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       model: result.model,
       ...(result.brain ? { brain: result.brain } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(conversationBindingConflict ? { conversationBindingConflict: true } : {}),
+      ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
     });
   } catch (err) {
     if (parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
+    if (err instanceof AshConversationBusinessConflictError) {
+      res.status(409).json({ error: "Conversation business context changed while the turn was running" });
+      return;
+    }
     if (err instanceof DailyAiLimitError) {
       res.status(429).json({ error: err.message, code: "daily_ai_limit" });
       return;
@@ -726,10 +779,19 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     surface: z.enum(["dock"]).optional(),
     sessionId: z.number().int().positive().optional(),
+    businessId: z.number().int().positive().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  const requestedBusinessContext = parsed.data.businessId == null
+    ? null
+    : await resolveBusinessContext({ userId, businessId: parsed.data.businessId });
+  if (parsed.data.businessId != null && !requestedBusinessContext) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -756,16 +818,37 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
       res.end();
       return;
     }
+    const storedBusinessId = storedConversation ? ashConversationBusinessId(storedConversation.session) : null;
+    if (storedBusinessId != null && requestedBusinessContext != null && storedBusinessId !== requestedBusinessContext.businessId) {
+      send({ type: "error", status: 409, message: "Conversation is bound to a different business context" });
+      res.end();
+      return;
+    }
+    if (sessionId != null && storedBusinessId == null && requestedBusinessContext) {
+      const binding = await bindAshConversationBusiness(userId, sessionId, freezeBusinessContext(requestedBusinessContext));
+      if (binding === "missing") {
+        send({ type: "error", status: 404, message: "Conversation session not found" });
+        res.end();
+        return;
+      }
+      if (binding === "conflict") {
+        send({ type: "error", status: 409, message: "Conversation is bound to a different business context" });
+        res.end();
+        return;
+      }
+    }
+    const effectiveBusinessId = storedBusinessId ?? requestedBusinessContext?.businessId ?? null;
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
     if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
-    if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length });
-    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" });
+    if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length, ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}) });
+    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, businessId: effectiveBusinessId, extra: surface === "dock" ? DOCK_NOTE : "" });
     controller.signal.throwIfAborted();
     const result = await runAshTurn({
       userId,
       message,
       history: effectiveHistory,
       mode,
+      businessId: effectiveBusinessId,
       signal: controller.signal,
       onBrain: (brain) => send({ type: "brain", brain }),
       systemPrompt,
@@ -775,7 +858,24 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
+    let conversation = null;
+    let conversationBindingConflict = false;
+    if (sessionId != null) {
+      try {
+        conversation = await appendAshConversation({
+          userId,
+          sessionId,
+          userMessage: message,
+          assistantReply: result.content,
+          businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+          expectedBusinessId: effectiveBusinessId,
+        });
+      } catch (err) {
+        if (!(err instanceof AshConversationBusinessConflictError && effectiveBusinessId == null)) throw err;
+        conversationBindingConflict = true;
+      }
+    }
+    if (conversationBindingConflict) send({ type: "conversation_binding_conflict", sessionId });
     send({ type: "steps", steps: result.steps });
     const chunkSize = 120;
     for (let i = 0; i < result.content.length; i += chunkSize) {
@@ -785,17 +885,20 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     send({
       type: "done",
       content: result.content,
+      ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
       steps: result.steps,
       model: result.model,
       ...(result.brain ? { brain: result.brain } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(conversationBindingConflict ? { conversationBindingConflict: true } : {}),
     });
     res.end();
   } catch (err) {
     if (controller.signal.aborted) return;
     if (parsed.success && parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
-    if (err instanceof DailyAiLimitError) send({ type: "error", status: 429, message: err.message, code: "daily_ai_limit" });
+    if (err instanceof AshConversationBusinessConflictError) send({ type: "error", status: 409, message: "Conversation business context changed while the turn was running" });
+    else if (err instanceof DailyAiLimitError) send({ type: "error", status: 429, message: err.message, code: "daily_ai_limit" });
     else if (err instanceof OutOfCreditsError) send({ type: "error", status: 402, message: "Out of credits" });
     else {
       req.log.error({ err: err instanceof Error ? err.message : String(err) }, "ASH streaming agent failed");

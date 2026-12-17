@@ -3,6 +3,7 @@
 // the canonical cross-page history so navigation does not restart the turn.
 import { and, eq } from "drizzle-orm";
 import { db, chatSessionsTable, type ChatSession } from "@workspace/db";
+import { storedBusinessId, type FrozenBusinessContext } from "../business-context";
 
 export interface AshConversationMessage {
   role: "user" | "assistant";
@@ -49,6 +50,40 @@ export async function loadAshConversation(userId: number, sessionId: number):
 }
 
 
+export function ashConversationBusinessId(session: ChatSession): number | null {
+  return storedBusinessId(parseState(session.stateJson)["businessContext"]);
+}
+
+
+export class AshConversationBusinessConflictError extends Error {
+  constructor() {
+    super("Conversation business context changed while the turn was running");
+    this.name = "AshConversationBusinessConflictError";
+  }
+}
+
+/** Atomically binds an unbound server-owned conversation, serializing concurrent first turns. */
+export async function bindAshConversationBusiness(
+  userId: number,
+  sessionId: number,
+  businessContext: FrozenBusinessContext,
+): Promise<"bound" | "same" | "conflict" | "missing"> {
+  return db.transaction(async (tx) => {
+    const [session] = await tx.select().from(chatSessionsTable)
+      .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
+      .for("update")
+      .limit(1);
+    if (!session) return "missing";
+    const state = parseState(session.stateJson);
+    const existing = storedBusinessId(state["businessContext"]);
+    if (existing != null) return existing === businessContext.businessId ? "same" : "conflict";
+    await tx.update(chatSessionsTable)
+      .set({ stateJson: JSON.stringify({ ...state, businessContext }) })
+      .where(eq(chatSessionsTable.id, session.id));
+    return "bound";
+  });
+}
+
 export async function setAshConversationPhase(userId: number, sessionId: number, phase: "active" | "idle" | "error"): Promise<void> {
   await db.update(chatSessionsTable)
     .set({ phase })
@@ -60,6 +95,8 @@ export async function appendAshConversation(opts: {
   sessionId: number;
   userMessage: string;
   assistantReply: string;
+  businessContext?: FrozenBusinessContext | null;
+  expectedBusinessId?: number | null;
 }): Promise<{ sessionId: number; messageCount: number; phase: string } | null> {
   return db.transaction(async (tx) => {
     const [session] = await tx.select().from(chatSessionsTable)
@@ -68,6 +105,8 @@ export async function appendAshConversation(opts: {
       .limit(1);
     if (!session) return null;
     const state = parseState(session.stateJson);
+    const existingBusinessId = storedBusinessId(state["businessContext"]);
+    if (existingBusinessId !== (opts.expectedBusinessId ?? null)) throw new AshConversationBusinessConflictError();
     const messages = [
       ...messagesFromState(state),
       { role: "user" as const, content: opts.userMessage.slice(0, 8000) },
@@ -79,7 +118,11 @@ export async function appendAshConversation(opts: {
     const [updated] = await tx.update(chatSessionsTable)
       .set({
         title,
-        stateJson: JSON.stringify({ ...state, ashMessages: messages }),
+        stateJson: JSON.stringify({
+          ...state,
+          ashMessages: messages,
+          ...(state["businessContext"] == null && opts.businessContext ? { businessContext: opts.businessContext } : {}),
+        }),
         messageCount: messages.length,
         phase: "idle",
       })

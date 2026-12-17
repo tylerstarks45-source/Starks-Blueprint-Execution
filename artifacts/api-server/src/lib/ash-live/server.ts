@@ -378,13 +378,22 @@ class LiveSession {
       signal.throwIfAborted();
       const result = await runAshTurn({ userId, message: text, businessId: settings.businessId, history: this.history, systemPrompt, toolNames: LIVE_TOOLS, signal: providerSignal });
       if (turn.controller.signal.aborted) return;
-      let recordAssistant = true;
       if (this.deviceSessionId) {
         const finalSync = await this.syncDeviceBusiness();
-        recordAssistant = finalSync === "ok" && this.settings.businessId === businessAtStart;
-        if (recordAssistant) {
-          await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);
+        if (finalSync === "invalid") {
+          this.send("error", { code: "device_session_invalid", message: "Device session is no longer active", turnId });
+          this.close(4403, "Device session inactive");
+          return;
         }
+        if (finalSync === "mismatch" || finalSync === "not_found") {
+          this.finish(turn, { code: finalSync === "mismatch" ? "business_context_mismatch" : "business_not_found", message: finalSync === "mismatch" ? "This ASH Live conversation is bound to a different business context" : "Business not found" });
+          return;
+        }
+        if (this.settings.businessId !== businessAtStart) {
+          this.finish(turn, { code: "business_context_changed", message: "The conversation business context changed while the turn was running" });
+          return;
+        }
+        await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);
       }
       this.history = [...this.history, { role: "user" as const, content: text }, { role: "assistant" as const, content: result.content }].slice(-MAX_LIVE_HISTORY);
       recordUserMessage(userId, text).catch(() => {});

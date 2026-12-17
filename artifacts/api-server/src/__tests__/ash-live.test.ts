@@ -496,6 +496,94 @@ describe("ASH Live sessions", () => {
     await expect(c.closed).resolves.toMatchObject({ code: 4403 });
   });
 
+  it("withholds pending replies and socket history when device trust or business scope changes mid-turn", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Midturn trust device",
+      surface: "web",
+      idempotencyKey: `midturn-trust-device-${stamp}`,
+    });
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Midturn trust conversation",
+      idempotencyKey: `midturn-trust-conversation-${stamp}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `midturn-trust-connect-${stamp}`,
+    });
+    expect(session.status).toBe(201);
+
+    const revokedSocket = await signedIn();
+    revokedSocket.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+    await revokedSocket.next((m) => m.type === "session.updated");
+    let releaseRevoked!: () => void;
+    const beforeRevokedCall = turn.mock.calls.length;
+    turn.mockImplementationOnce(() => new Promise((resolve) => { releaseRevoked = () => resolve(reply("This reply must not reach a revoked device.")); }));
+    revokedSocket.send({ type: "user.text", text: "revoke during this turn", turnId: `midturn-revoked-${stamp}` });
+    for (let i = 0; i < 100 && turn.mock.calls.length === beforeRevokedCall; i += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(turn.mock.calls.length).toBeGreaterThan(beforeRevokedCall);
+    const revoked = await request(app).post(`/api/devices/${device.body.device.deviceId}/revoke`).set(auth).send({
+      reason: "mid-turn revocation test",
+      idempotencyKey: `midturn-revoke-action-${stamp}`,
+    });
+    expect(revoked.status).toBe(200);
+    releaseRevoked();
+    expect((await revokedSocket.next((m) => m.type === "error" && m.code === "device_session_invalid")).turnId).toBe(`midturn-revoked-${stamp}`);
+    await expect(revokedSocket.closed).resolves.toMatchObject({ code: 4403 });
+    expect(revokedSocket.got.some((m) => m.type === "ash.text" && m.turnId === `midturn-revoked-${stamp}`)).toBe(false);
+
+    const scopedDevice = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Midturn scope device",
+      surface: "web",
+      idempotencyKey: `midturn-scope-device-${stamp}`,
+    });
+    const scopedConversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Midturn scope conversation",
+      idempotencyKey: `midturn-scope-conversation-${stamp}`,
+    });
+    const scopedSession = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: scopedDevice.body.device.deviceId,
+      conversationId: scopedConversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `midturn-scope-connect-${stamp}`,
+    });
+    expect(scopedSession.status).toBe(201);
+
+    const unscopedSocket = await signedIn();
+    const binder = await signedIn();
+    try {
+      unscopedSocket.send({ type: "session.start", deviceSessionId: scopedSession.body.session.sessionId, speak: false });
+      await unscopedSocket.next((m) => m.type === "session.updated");
+      let releaseScoped!: () => void;
+      const beforeScopedCall = turn.mock.calls.length;
+      turn.mockImplementationOnce(() => new Promise((resolve) => { releaseScoped = () => resolve(reply("Unscoped live reply that must not become business context.")); }));
+      unscopedSocket.send({ type: "user.text", text: "bind during this turn", turnId: `midturn-scope-${stamp}` });
+      for (let i = 0; i < 100 && turn.mock.calls.length === beforeScopedCall; i += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(turn.mock.calls.length).toBeGreaterThan(beforeScopedCall);
+
+      binder.send({ type: "session.start", deviceSessionId: scopedSession.body.session.sessionId, businessId: liveBusinessId, speak: false });
+      await binder.next((m) => m.type === "session.updated");
+      releaseScoped();
+      expect((await unscopedSocket.next((m) => m.type === "error" && m.code === "business_context_changed" && m.turnId === `midturn-scope-${stamp}`)).code).toBe("business_context_changed");
+      expect(unscopedSocket.got.some((m) => m.type === "ash.text" && m.turnId === `midturn-scope-${stamp}`)).toBe(false);
+
+      turn.mockResolvedValueOnce(reply("Scoped follow-up."));
+      unscopedSocket.send({ type: "user.text", text: "continue in scope", turnId: `midturn-followup-${stamp}` });
+      await unscopedSocket.next((m) => m.type === "ash.turn.end" && m.turnId === `midturn-followup-${stamp}`);
+      const followupCall = turn.mock.calls.at(-1)![0] as { businessId?: number; history: Array<{ role: string; content: string }> };
+      expect(followupCall.businessId).toBe(liveBusinessId);
+      expect(followupCall.history).not.toEqual(expect.arrayContaining([
+        { role: "assistant", content: "Unscoped live reply that must not become business context." },
+      ]));
+    } finally {
+      unscopedSocket.ws.close();
+      binder.ws.close();
+    }
+  }, 20_000);
+
   (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {
     const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
     const device = await request(app).post("/api/devices/register").set(auth).send({

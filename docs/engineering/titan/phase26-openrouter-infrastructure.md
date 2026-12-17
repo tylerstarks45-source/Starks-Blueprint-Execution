@@ -18,9 +18,9 @@ The pre-existing gateway already covered centralized chat completion, ordered fa
 - OpenRouter-native function/tool definitions and returned tool calls;
 - structured outputs through `response_format` and the validated `completeStructured` helper;
 - streaming and non-streaming completions using the same routing, accounting, context, retry, and attribution path;
-- context management with bounded message count and bounded serialized context size;
+- context management with bounded message count and bounded combined serialized context size;
 - bounded output through caller-supplied `max_tokens`, plus existing balance and daily-credit spending limits;
-- process-local inference concurrency governance with global, per-owner active, global queued, and per-owner queued caps;
+- process-local inference concurrency governance with global, per-owner active, global queued, and per-owner queued caps, plus a second credit/daily-limit check when a queued request reaches execution;
 - high/normal/low request priorities for queued inference;
 - cancellation before execution, while queued, during backoff, during non-streaming fetch, and during streaming consumption;
 - request and parent request identifiers in logs and persisted usage rows;
@@ -58,13 +58,13 @@ No OMEGA workforce inference implementation exists in the current backend. The O
 
 `artifacts/api-server/src/lib/openrouter-media.ts` remains the centralized OpenRouter media gateway for transcription, speech, and images.
 
-Provider-returned media cost is stored as `actualCost` with `costSource = actual`. Platform fallback/computed media charges, such as character-based speech pricing when the provider returns no cost object, are stored as `estimatedCost` with `costSource = estimated`. Failed calls use `costSource = unavailable` and do not fabricate cost. Media rows also accept the same subsystem/agent/business/project/mission attribution fields.
+Provider-returned media cost is stored as `actualCost` with `costSource = actual`. Platform fallback/computed media charges, such as character-based speech pricing when the provider returns no cost object, are stored as `estimatedCost` with `costSource = estimated`. Failed calls use `costSource = unavailable` and do not fabricate cost. Dashboard and administrative spend totals use provider-reported actual cost when present and otherwise fall back to estimated cost. Media rows also accept the same subsystem/agent/business/project/mission attribution fields.
 
 ## API and contract changes
 
 The OpenRouter API contract now exposes priority, capability, reasoning, response-format, token, temperature, and context controls for authorized completion requests. Usage records expose actual cost, estimated cost, cost source, trace IDs, routing metadata, attribution dimensions, latency, and cancellation state. User usage summaries now distinguish aggregate estimated cost from aggregate provider-reported actual cost.
 
-The OpenRouter provider-gateway connector exposes the centralized controls through its typed service interface. Ownership attribution remains server-scoped.
+The OpenRouter provider-gateway connector exposes the centralized controls through its typed service interface, accepts either a prompt or a non-empty conversation, passes numeric temperature controls, and returns native tool calls. Ownership attribution remains server-scoped and authenticated AI orchestrator attribution rejects system instances not owned by the caller.
 
 ## Documented exceptions and boundaries
 
@@ -88,7 +88,7 @@ These are user-credentialed media-provider exceptions, not chat/model inference.
 - No credential is written to the repository, usage table, or logs by this phase.
 - Provider error text is redacted before persistence.
 - User ownership for billing is derived server-side; caller-supplied user identity is not trusted by authenticated routes or the provider gateway.
-- Existing credit balance and daily AI spending limits are enforced before provider execution.
+- Existing credit balance and daily AI spending limits are enforced before queueing and re-checked immediately before provider execution; inference slots remain held through credit deduction so a queued successor cannot pass its recheck before the predecessor is billed.
 - No production deployment, production mutation, live paid provider call, real-money activation, or public launch is part of this phase.
 
 ## Rollback procedure

@@ -1,7 +1,7 @@
 {
   "phase": 26,
   "name": "centralized_openrouter_infrastructure",
-  "validated_at": "2026-12-16T08:50:16+00:00",
+  "validated_at": "2026-12-17T02:53:29Z",
   "acceptance_classification": "VERIFIED COMPLETE for Phase 26 backend scope only",
   "branch": "devin/phase26-openrouter-infrastructure",
   "base_commit": "b3285d9ed5822ddb5b1288c4f9bb4ff6d705235d",
@@ -72,7 +72,7 @@
     "command": "vitest run src/__tests__/openrouter-infrastructure.test.ts src/__tests__/openrouter-media.test.ts src/__tests__/openrouter-served-model.test.ts src/__tests__/provider-gateway.test.ts src/__tests__/model-ids.test.ts",
     "test_files_passed": 5,
     "test_files_failed": 0,
-    "tests_passed": 44,
+    "tests_passed": 46,
     "tests_failed": 0,
     "covered_behaviors": [
       "provider-reported actual cost persistence",
@@ -93,7 +93,11 @@
       "credential redaction",
       "media actual-versus-estimated cost evidence",
       "served-model fallback accounting",
-      "provider-gateway server-scoped ownership"
+      "provider-gateway server-scoped ownership",
+      "combined system-and-user prompt context budget enforcement",
+      "queued inference spending-limit recheck before provider execution",
+      "conversation-only provider contract acceptance and empty-conversation rejection",
+      "numeric provider temperature validation"
     ]
   },
   "full_backend_regression": {
@@ -102,10 +106,10 @@
     "test_files_passed": 97,
     "test_files_skipped": 2,
     "test_files_failed": 0,
-    "tests_passed": 568,
+    "tests_passed": 570,
     "tests_skipped": 5,
     "tests_failed": 0,
-    "duration_seconds": 57.88,
+    "duration_seconds": 61.07,
     "note": "A pre-existing asynchronous mission-runner race in strategy-reviews.test.ts was made deterministic by preventing worker claim before the test enters its intended running state."
   },
   "static_validation": {
@@ -168,5 +172,21 @@
   "production_mutations": false,
   "live_provider_calls": false,
   "real_money_activation": false,
-  "public_launch": false
+  "public_launch": false,
+  "review_remediation": {
+    "devin_review_findings_fixed": 7,
+    "devin_review_findings_open": 0,
+    "fix_commits": [
+      "f95271ed Validate AI orchestrator system attribution ownership",
+      "0e309855 Recheck queued inference spending before provider calls",
+      "dc7983bc Include actual media costs in spend totals",
+      "b9de7d0a Return OpenRouter tool calls through provider connector",
+      "860a7d81 Accept conversation-only OpenRouter provider requests",
+      "0f9256b8 Type OpenRouter connector temperature as numeric",
+      "2ba4a2d8 Enforce combined prompt context budgets",
+      "11307f34 Protect streaming inference slots during billing",
+      "fc756f01 Reject empty OpenRouter conversation inputs"
+    ],
+    "post_remediation_validation": "46/46 focused tests passed; 570 passed, 5 skipped, 0 failed full-backend tests; root typecheck, API build, and architecture verifier passed"
+  }
 }

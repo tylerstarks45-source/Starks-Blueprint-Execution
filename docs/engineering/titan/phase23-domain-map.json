@@ -102,8 +102,8 @@
       "mission": "Build, inspect, test, publish and maintain software/web products through the Software Factory and controlled engineering workflows.",
       "owns": ["software factory", "build sessions/outputs", "generated artifacts", "publishing workflows", "engineering evidence"],
       "doesNotOwn": ["ASH reasoning policy", "uncontrolled host shell access", "production deployment authorization"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/software-factory", "artifacts/api-server/src/lib/generated-html.ts", "artifacts/api-server/src/lib/publishing", "artifacts/api-server/src/lib/platform-infrastructure"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/software-factory.ts", "artifacts/api-server/src/routes/build-*.ts", "artifacts/api-server/src/routes/publishing.ts", "artifacts/api-server/src/routes/platform-infrastructure.ts", "artifacts/api-server/src/routes/landing-pages.ts", "artifacts/api-server/src/routes/domains.ts", "artifacts/api-server/src/routes/system-instances.ts", "artifacts/api-server/src/routes/developer.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/software-factory", "artifacts/api-server/src/lib/software-engineering", "artifacts/api-server/src/lib/generated-html.ts", "artifacts/api-server/src/lib/publishing", "artifacts/api-server/src/lib/platform-infrastructure"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/software-factory.ts", "artifacts/api-server/src/routes/software-engineering.ts", "artifacts/api-server/src/routes/build-*.ts", "artifacts/api-server/src/routes/publishing.ts", "artifacts/api-server/src/routes/platform-infrastructure.ts", "artifacts/api-server/src/routes/landing-pages.ts", "artifacts/api-server/src/routes/domains.ts", "artifacts/api-server/src/routes/system-instances.ts", "artifacts/api-server/src/routes/developer.ts"],
       "persistence": ["projects", "builds", "artifacts", "deployments", "system instances"],
       "externalAdapters": ["hosting/domain/build providers through adapters"],
       "boundaryNotes": "Engineering execution must be isolated, scoped, auditable and never implicitly production-authorized."

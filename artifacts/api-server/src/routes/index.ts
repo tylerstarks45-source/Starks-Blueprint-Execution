@@ -296,5 +296,7 @@ import ueciosRouter from "./unified-external-capability";
 router.use("/capabilities", ueciosRouter);
 import softwareFactoryRouter from "./software-factory";
 router.use(softwareFactoryRouter);
+import softwareEngineeringRouter from "./software-engineering";
+router.use(softwareEngineeringRouter);
 
 export default router;

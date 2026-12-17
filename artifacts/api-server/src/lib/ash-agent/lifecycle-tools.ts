@@ -19,6 +19,13 @@ import {
   stopFactoryDeployment,
 } from "../software-factory";
 import { advanceProjectPhase, archiveProject, createProject, listProjects } from "../unified-workspace/project-lifecycle-engine";
+import {
+  createEngineeringWorkspace,
+  executeEngineeringOperation,
+  getEngineeringWorkspaceDetail,
+  listEngineeringWorkspaces,
+  type EngineeringOperationType,
+} from "../software-engineering";
 import { publishBusinessEvent } from "../business-intelligence";
 import { getMission, ownerMissionAction } from "../ash-missions";
 import {
@@ -637,6 +644,55 @@ const accountSettingsOperations: Record<string, OperationDef> = {
   },
 };
 
+const engineeringWorkspaceId = { workspaceId: z.number().int().positive(), businessId: biz.optional() };
+
+function engineeringExecute(type: EngineeringOperationType, schema: z.ZodTypeAny): OperationDef {
+  return {
+    schema,
+    run: async (userId, input) => {
+      const detail = await getEngineeringWorkspaceDetail(userId, input.workspaceId);
+      if (!detail) return { error: "Workspace not found" };
+      if (input.businessId != null && detail.workspace.businessId !== input.businessId) return { error: "Workspace does not belong to the verified business context" };
+      const result = await executeEngineeringOperation(userId, input.workspaceId, type, input, input.idempotencyKey);
+      if (result && typeof result === "object" && "error" in result) return result;
+      return result;
+    },
+  };
+}
+
+const softwareEngineeringOperations: Record<string, OperationDef> = {
+  create_workspace: {
+    schema: z.object({ name: z.string().trim().min(2).max(160), businessId: biz.optional(), projectId: z.number().int().positive().optional(), factoryBuildId: z.number().int().positive().optional(), repositoryUrl: z.string().trim().url().max(1000).optional(), branchName: z.string().trim().max(140).optional(), networkPolicy: z.enum(["isolated", "package-registry", "public-git"]).default("isolated") }),
+    run: (userId, input) => createEngineeringWorkspace({ userId, ...input }),
+  },
+  list_workspaces: { schema: z.object({ businessId: biz.optional() }), run: (userId, input) => listEngineeringWorkspaces(userId, input.businessId) },
+  get_workspace: {
+    schema: z.object({ workspaceId: z.number().int().positive() }),
+    run: async (userId, input) => (await getEngineeringWorkspaceDetail(userId, input.workspaceId)) ?? { error: "Workspace not found" },
+  },
+  inspect_workspace: engineeringExecute("inspect_workspace", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  analyze_dependencies: engineeringExecute("analyze_dependencies", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  plan_implementation: engineeringExecute("plan_implementation", z.object({ ...engineeringWorkspaceId, objective: z.string().trim().min(3).max(4000).optional(), idempotencyKey: key.optional() })),
+  apply_changes: engineeringExecute("apply_changes", z.object({ ...engineeringWorkspaceId, files: z.array(json).min(1).max(30), idempotencyKey: key.optional() })),
+  run_terminal: engineeringExecute("run_terminal", z.object({ ...engineeringWorkspaceId, command: z.string().trim().min(1).max(2000), timeoutMs: z.number().int().positive().max(120000).optional(), idempotencyKey: key.optional() })),
+  install_dependencies: engineeringExecute("install_dependencies", z.object({ ...engineeringWorkspaceId, dependencies: z.array(z.string().trim().min(1).max(240)).min(1).max(10), dev: z.boolean().optional(), idempotencyKey: key.optional() })),
+  run_tests: engineeringExecute("run_tests", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  start_preview: engineeringExecute("start_preview", z.object({ ...engineeringWorkspaceId, command: z.string().trim().min(1).max(2000).optional(), idempotencyKey: key.optional() })),
+  browser_test: engineeringExecute("browser_test", z.object({ ...engineeringWorkspaceId, url: z.string().trim().url().optional(), idempotencyKey: key.optional() })),
+  inspect_logs: engineeringExecute("inspect_logs", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  debug_failure: engineeringExecute("debug_failure", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  review_code: engineeringExecute("review_code", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  security_scan: engineeringExecute("security_scan", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  performance_review: engineeringExecute("performance_review", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  git_branch: engineeringExecute("git_branch", z.object({ ...engineeringWorkspaceId, branchName: z.string().trim().min(1).max(140), idempotencyKey: key.optional() })),
+  git_commit: engineeringExecute("git_commit", z.object({ ...engineeringWorkspaceId, message: z.string().trim().min(3).max(240), idempotencyKey: key.optional() })),
+  prepare_pull_request: engineeringExecute("prepare_pull_request", z.object({ ...engineeringWorkspaceId, title: z.string().trim().max(180).optional(), idempotencyKey: key.optional() })),
+  sync_factory_revision: engineeringExecute("sync_factory_revision", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  prepare_deployment: engineeringExecute("prepare_deployment", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  produce_documentation: engineeringExecute("produce_documentation", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+  stop_preview: engineeringExecute("stop_preview", z.object({ ...engineeringWorkspaceId, idempotencyKey: key.optional() })),
+};
+
 const missionControlOperations: Record<string, OperationDef> = {
   get_mission: { schema: z.object({ missionId: z.number().int().positive() }), run: async (userId, input) => (await getMission(userId, input.missionId)) ?? { error: "Mission not found" } },
   pause_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "pause", input.note) },
@@ -644,7 +700,7 @@ const missionControlOperations: Record<string, OperationDef> = {
   cancel_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "cancel", input.note) },
 };
 
-const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "list_projects", "get_business", "get_profile", "get_mission"]);
+const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "list_projects", "get_business", "get_profile", "get_mission", "list_workspaces", "get_workspace", "inspect_workspace", "analyze_dependencies", "inspect_logs", "review_code", "security_scan", "performance_review"]);
 const spendOps = new Set(["complete_checkout", "record_usage", "create_return", "ingest_event", "complete_media_job", "authorize_budget", "execute_test", "record_ledger_entry", "create_reservation", "settle_reservation", "allocate_growth_experiment"]);
 const publishOps = new Set(["schedule_post", "publish_post", "deploy_build"]);
 const deleteOps = new Set(["stop_deployment", "archive_project", "rollback_deployment", "cancel_checkout", "pause_campaign", "revoke_budget", "release_reservation", "reverse_reservation", "rollback_package", "cancel_job", "revoke_agent", "delete_business", "cancel_mission"]);
@@ -720,6 +776,7 @@ export const LIFECYCLE_TOOL_SPECS: LifecycleToolSpec[] = [
   groupSpec("business_maintenance", "Review, update or deliberately delete an owned business with exact-name confirmation.", businessMaintenanceOperations),
   groupSpec("mission_control", "Inspect, pause, resume or cancel owner-scoped ASH missions.", missionControlOperations),
   groupSpec("software_factory", "Create projects and build, revise, deploy, maintain, roll back or stop owner-scoped software products.", softwareFactoryOperations),
+  groupSpec("software_engineering", "Inspect authorized repositories, plan and apply multi-file changes, execute bounded terminal commands, test, preview, browser-validate, review, scan, document and prepare Git/factory revisions.", softwareEngineeringOperations),
   groupSpec("commerce_operations", "Create and operate products, services, variants, checkout sessions, access, inventory and orders.", commerceOperations),
   groupSpec("customer_acquisition", "Create, prepare, budget, test, measure, pause and reconcile customer-acquisition campaigns.", acquisitionOperations),
   groupSpec("business_operations", "Operate workflows, customers, deals, contracts, invoices, tasks and support tickets.", operationsOperations),
@@ -739,6 +796,7 @@ export const LIFECYCLE_OPERATION_COUNTS = Object.fromEntries([
   ["business_maintenance", Object.keys(businessMaintenanceOperations).length],
   ["mission_control", Object.keys(missionControlOperations).length],
   ["software_factory", Object.keys(softwareFactoryOperations).length],
+  ["software_engineering", Object.keys(softwareEngineeringOperations).length],
   ["commerce_operations", Object.keys(commerceOperations).length],
   ["customer_acquisition", Object.keys(acquisitionOperations).length],
   ["business_operations", Object.keys(operationsOperations).length],

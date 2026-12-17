@@ -64,23 +64,28 @@ export async function advanceProjectPhase(
   projectId: number,
   userId:    number,
   phase:     ProjectPhase,
-): Promise<void> {
-  await db
+): Promise<boolean> {
+  const updated = await db
     .update(businessProjects as any)
     .set({ phase, updatedAt: new Date() } as any)
-    .where(sql`id = ${projectId} AND user_id = ${userId}`);
+    .where(sql`id = ${projectId} AND user_id = ${userId}`)
+    .returning({ id: businessProjects.id }) as any[];
+  return updated.length > 0;
 }
 
 /** Archive a project */
-export async function archiveProject(projectId: number, userId: number): Promise<void> {
-  await db
+export async function archiveProject(projectId: number, userId: number): Promise<boolean> {
+  const updated = await db
     .update(businessProjects as any)
     .set({ status: "archived", updatedAt: new Date() } as any)
-    .where(sql`id = ${projectId} AND user_id = ${userId}`);
+    .where(sql`id = ${projectId} AND user_id = ${userId}`)
+    .returning({ id: businessProjects.id }) as any[];
+  if (!updated.length) return false;
   await db
     .update(projectRegistry as any)
     .set({ status: "archived", updatedAt: new Date() } as any)
-    .where(sql`project_id = ${projectId}`);
+    .where(sql`project_id = ${projectId} AND user_id = ${userId}`);
+  return true;
 }
 
 // ── Templates ─────────────────────────────────────────────────────────────────

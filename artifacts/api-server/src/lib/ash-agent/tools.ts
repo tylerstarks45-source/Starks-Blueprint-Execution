@@ -24,9 +24,10 @@ import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
 import { readConnectedService, SERVICE_READ_ACTIONS } from "../connector-actions";
-import { getEffectiveControl } from "../ash-control/policy";
+import { getEffectiveControl, type ToolActionKind } from "../ash-control/policy";
 import { getRelevantLongTermMemory, longTermMemoryKey, upsertLongTermMemory, withLongTermMemoryWriteLock } from "../memory-engine/long-term-memory";
 import { ASH_STYLE_KEY } from "./persona";
+import { LIFECYCLE_TOOL_SPECS } from "./lifecycle-tools";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -46,6 +47,7 @@ interface ToolSpec {
   parameters: JsonSchema;
   // "delegate" tools are run by the agent loop itself (a nested specialist agent).
   kind: "server" | "client" | "delegate";
+  actionKind?: (args: Args) => ToolActionKind;
   // Only offered to background missions (never in chat).
   missionOnly?: boolean;
   run?: (userId: number, args: Args) => Promise<unknown>;
@@ -573,6 +575,7 @@ const SPECS: ToolSpec[] = [
     parameters: obj({ connectorId: str("Connector id, e.g. slack"), action: str("Action name"), params: { type: "object", additionalProperties: true } }, ["connectorId", "action"]),
     kind: "client",
   },
+  ...(LIFECYCLE_TOOL_SPECS as ToolSpec[]),
   {
     name: "schedule_post",
     description: "Add a social post to the user's Content Calendar.",

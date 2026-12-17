@@ -1,0 +1,122 @@
+{
+  "phase": 31,
+  "name": "universal_connections_external_tool_intelligence",
+  "generatedAtUtc": "2026-12-17T12:40:00Z",
+  "contractVersion": "universal-connections/v1",
+  "compositionBoundaries": {
+    "existingConnectors": "all existing connector adapters remain authoritative for provider-specific execution; Universal Connections composes them rather than replacing them",
+    "credentialVault": "encrypted user credentials remain the only secret store; Universal Connections stores and returns vault reference keys and credential status only",
+    "customIntegrationEngine": "unfamiliar-provider adapters continue to use the existing documentation-grounded declarative integration engine with immutable versions, sandbox tests, owner approval, rollback and revocation",
+    "providerRegistry": "existing UECIOS capability provider, manifest, capability, connection, credential-reference, permission, health, lifecycle, event and audit tables are reused",
+    "ashIntelligence": "ASH-assisted connection is exposed through the governed assist_connection tool and composes the existing ASH agent policy loop",
+    "inference": "OpenRouter-only inference remains unchanged; provider documentation generation continues through the existing constrained generator"
+  },
+  "backendContracts": {
+    "hub": [
+      "GET /api/universal-connections/hub",
+      "GET /api/universal-connections/search",
+      "GET /api/universal-connections/metadata"
+    ],
+    "integrationIntelligence": [
+      "GET /api/universal-connections/discover",
+      "GET /api/universal-connections/research",
+      "POST /api/universal-connections/compare",
+      "GET /api/universal-connections/evaluate"
+    ],
+    "manualConnections": [
+      "POST /api/universal-connections/connections",
+      "GET /api/universal-connections/connections/:connectionId",
+      "POST /api/universal-connections/connections/:connectionId/test",
+      "POST /api/universal-connections/connections/:connectionId/reconnect",
+      "POST /api/universal-connections/connections/:connectionId/disconnect"
+    ],
+    "ownershipAndPermissions": [
+      "POST /api/universal-connections/connections/:connectionId/assign",
+      "POST /api/universal-connections/connections/:connectionId/share",
+      "POST /api/universal-connections/connections/:connectionId/permissions",
+      "POST /api/universal-connections/connections/:connectionId/credentials/rotate",
+      "POST /api/universal-connections/connections/:connectionId/revoke"
+    ],
+    "operationsAndMaintenance": [
+      "POST /api/universal-connections/connections/:connectionId/execute",
+      "POST /api/universal-connections/connections/:connectionId/monitor",
+      "POST /api/universal-connections/connections/:connectionId/repair",
+      "GET /api/universal-connections/connections/:connectionId/history"
+    ],
+    "ashAssistedConnection": [
+      "POST /api/universal-connections/ash/assist",
+      "ASH tool assist_connection"
+    ],
+    "autonomousIntegrationDevelopment": [
+      "GET /api/universal-connections/adapters",
+      "POST /api/universal-connections/adapters",
+      "POST /api/universal-connections/adapters/generate",
+      "POST /api/universal-connections/adapters/:id/test",
+      "POST /api/universal-connections/adapters/:id/approve",
+      "POST /api/universal-connections/adapters/:id/disable",
+      "POST /api/universal-connections/adapters/:id/execute",
+      "POST /api/universal-connections/adapters/:id/rollback",
+      "POST /api/universal-connections/adapters/:id/revoke",
+      "POST /api/universal-connections/adapters/:id/repair",
+      "GET /api/universal-connections/adapters/:id/history"
+    ]
+  },
+  "universalLifecycle": [
+    "discover",
+    "research",
+    "compare",
+    "evaluate",
+    "authorize",
+    "connect",
+    "develop",
+    "test",
+    "register",
+    "execute",
+    "monitor",
+    "maintain",
+    "repair",
+    "improve"
+  ],
+  "supportedTechnologies": [
+    "REST",
+    "GraphQL",
+    "WebSockets",
+    "Webhooks",
+    "OAuth",
+    "API keys",
+    "Access tokens",
+    "SDKs",
+    "MCP-compatible services",
+    "Databases",
+    "File services",
+    "Authorized browser workflows",
+    "Authorized desktop applications",
+    "Local device services"
+  ],
+  "scopeTypes": ["account", "business", "shared", "project", "device", "unassigned"],
+  "acceptanceEvidenceMap": {
+    "manualConnection": "manual webhook connection validates verified business ownership, creates a pending UECIOS provider connection, stores credential reference keys only, passes a live connector test and becomes connected",
+    "ashAssistedConnection": "the HTTP assist flow and governed assist_connection tool identify the provider/business, prepare ownership metadata, register capabilities and credential references, assign the business and report verified status",
+    "integrationIntelligence": "deterministic discovery, bounded documentation research, alternative comparison and catalog-backed evaluation expose capabilities, auth methods, restrictions, rate-limit evidence and versions without fabricating pricing or connector support",
+    "unfamiliarProviderDiscovery": "unknown service names return adapterGenerationRequired with fakeConnectorCreated=false rather than creating a nonfunctional connector",
+    "adapterGeneration": "official documentation is fetched through bounded public HTTPS, OpenRouter output is constrained, the base URL is grounded in source evidence and the adapter starts as a draft",
+    "sandboxTesting": "only read-only GET adapter actions can satisfy sandbox testing; success moves the adapter to tested and owner approval is still required",
+    "businessAssignment": "single-business, shared, project and device scopes are verified; shared execution requires an explicitly authorized business and wrong-business execution is rejected",
+    "execution": "connected webhook actions execute through the existing connector action boundary while approved custom adapters execute through the declarative integration engine",
+    "monitoring": "health, diagnostics, events, credential reference status, permissions, usage and operation evidence are composed in the hub without credential values",
+    "failureDetection": "expired or missing vault credentials are detected during monitoring, produce diagnostics/events and mark the connection or credential references expired/invalid",
+    "repair": "repair rechecks configuration, reconnects where valid, resolves diagnostics and records integration_repaired",
+    "rollback": "immutable adapter package versions can be restored as a new draft requiring fresh sandbox test and owner approval; history records versions and provider events",
+    "credentialRotation": "rotation updates only reference status after a usable vault credential exists; secret values are never accepted, stored or returned"
+  },
+  "securityBoundaryNotes": [
+    "no fake or nonfunctional connector is created for an unfamiliar provider",
+    "credential values are never exposed in connections, hub, history, events or test evidence",
+    "shared connections cannot execute without an explicitly authorized business id",
+    "project and device scoped connections reject mismatched execution scope",
+    "custom adapters remain declarative packages rather than arbitrary generated executable code",
+    "mutating custom adapter actions still follow existing owner approval, immutable digest, business ownership and ASH Control policy boundaries",
+    "browser, desktop and local-device technology support is represented as controlled capability metadata; this phase does not grant unrestricted device or shell access",
+    "production deployment, real-money activation and provider account activation remain outside this backend phase"
+  ]
+}

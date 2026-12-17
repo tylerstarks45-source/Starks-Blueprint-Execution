@@ -64,8 +64,9 @@ describe("Phase 28 ASH capability registry", () => {
       expect(getTool(added)?.kind).toBe("server");
     }
     expect(names).not.toContain("invoke_api");
-    expect(names.length).toBe(53);
-    expect(ALL_TOOL_DEFS.length).toBe(54);
+    expect(getTool("assist_connection")?.actionKind?.({})).toBe("connect_service");
+    expect(names.length).toBe(54);
+    expect(ALL_TOOL_DEFS.length).toBe(55);
   });
 });
 

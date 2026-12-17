@@ -20,6 +20,7 @@ import { draftIncomePlan } from "../income-missions";
 import { PlanningPreferences, assessIncomePlan } from "../income-missions/objectives";
 import { discoverCapabilities, listCapabilityRequests, requestMissingCapabilities } from "../capabilities";
 import { defineIntegration, generateIntegrationFromDocumentation, listIntegrations, listIntegrationVersions, rollbackIntegration, revokeIntegration, testIntegration, runIntegrationAction } from "../custom-integrations";
+import { assistUniversalConnection } from "../universal-connections";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -277,6 +278,34 @@ const SPECS: ToolSpec[] = [
       key: i.key, name: i.name, status: i.status, version: i.version, businessId: i.businessId, baseUrl: i.baseUrl, capabilities: i.capabilities, lastTest: i.lastTest,
       actions: i.actions.map((x) => ({ name: x.name, method: x.method, path: x.path, description: x.description, query: x.query })),
     })),
+  },
+  {
+    name: "assist_connection",
+    description: "Help the owner connect a supported external service: identify the verified provider and business, prepare ownership-scoped connection metadata, register credential references and permissions, assign the business, test when credentials are available, and report the verified status. Never asks for or stores credential values; credential keys refer to the owner's encrypted vault. If the service is unfamiliar, direct the flow to documentation-grounded adapter generation instead of inventing a connector.",
+    parameters: obj({
+      providerId: str("Verified provider id, if known"),
+      connectorId: str("Existing connector id, e.g. slack or webhook"),
+      serviceName: str("Service name the user asked to connect"),
+      businessId: int("Verified business to assign"),
+      sharedBusinessIds: { type: "array", items: { type: "number" }, description: "Additional explicitly authorized business ids for a shared connection" },
+      authMethod: { type: "string", enum: ["api_key", "oauth2", "access_token", "service_account", "webhook", "database", "basic", "certificate", "custom_provider", "none"] },
+      credentialKeys: { type: "array", items: { type: "string" }, description: "Vault reference keys only, never secret values" },
+      objective: str("Why the owner wants the connection"),
+      test: { type: "boolean", description: "Whether to verify immediately; defaults true" },
+    }, ["serviceName"]),
+    kind: "server",
+    actionKind: () => "connect_service",
+    run: async (userId, a) => assistUniversalConnection(userId, {
+      providerId: a["providerId"] == null ? undefined : String(a["providerId"]),
+      connectorId: a["connectorId"] == null ? undefined : String(a["connectorId"]),
+      serviceName: a["serviceName"] == null ? undefined : String(a["serviceName"]),
+      businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+      sharedBusinessIds: Array.isArray(a["sharedBusinessIds"]) ? a["sharedBusinessIds"].filter((x): x is number => typeof x === "number") : [],
+      authMethod: a["authMethod"] == null ? undefined : String(a["authMethod"]),
+      credentialKeys: Array.isArray(a["credentialKeys"]) ? a["credentialKeys"].filter((x): x is string => typeof x === "string") : [],
+      objective: a["objective"] == null ? undefined : String(a["objective"]),
+      test: typeof a["test"] === "boolean" ? a["test"] : true,
+    }),
   },
   {
     name: "define_integration",

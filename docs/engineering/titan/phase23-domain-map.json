@@ -28,13 +28,13 @@
       "id": "ash-intelligence",
       "name": "ASH intelligence",
       "mission": "Own ASH conversation, tool orchestration, planning, governance, missions, specialist reasoning and Executive Brain coordination.",
-      "owns": ["native ASH tools", "agent execution", "Executive Brain", "planning/governance/judgment/strategy", "capability reasoning", "missions"],
+      "owns": ["native ASH tools", "agent execution", "Executive Brain", "planning/governance/judgment/strategy", "capability reasoning", "missions", "adaptive unfamiliar-business orchestration evidence"],
       "doesNotOwn": ["raw model transport", "browser/device protocol implementation", "persistence schema ownership"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/ash-*", "artifacts/api-server/src/lib/executive-*", "artifacts/api-server/src/lib/cognitive-foundation", "artifacts/api-server/src/lib/capabilit*", "artifacts/api-server/src/lib/authority-resolution", "artifacts/api-server/src/lib/decision-intelligence", "artifacts/api-server/src/lib/planning-engine", "artifacts/api-server/src/lib/strategic-planning", "artifacts/api-server/src/lib/priority-intelligence", "artifacts/api-server/src/lib/strategy-reviews"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/ai-orchestrator.ts", "artifacts/api-server/src/routes/ash-*.ts", "artifacts/api-server/src/routes/executive-*.ts", "artifacts/api-server/src/routes/capabilit*.ts", "artifacts/api-server/src/routes/authority-resolution.ts", "artifacts/api-server/src/routes/decision-intelligence.ts", "artifacts/api-server/src/routes/strategic-planning.ts", "artifacts/api-server/src/routes/priority-intelligence.ts", "artifacts/api-server/src/routes/chat-sessions.ts", "artifacts/api-server/src/routes/skills.ts"],
-      "persistence": ["conversations", "missions", "plans", "tasks", "agent state"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/ash-*", "artifacts/api-server/src/lib/executive-*", "artifacts/api-server/src/lib/cognitive-foundation", "artifacts/api-server/src/lib/capabilit*", "artifacts/api-server/src/lib/authority-resolution", "artifacts/api-server/src/lib/decision-intelligence", "artifacts/api-server/src/lib/planning-engine", "artifacts/api-server/src/lib/strategic-planning", "artifacts/api-server/src/lib/priority-intelligence", "artifacts/api-server/src/lib/strategy-reviews", "artifacts/api-server/src/lib/apex"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/ai-orchestrator.ts", "artifacts/api-server/src/routes/ash-*.ts", "artifacts/api-server/src/routes/executive-*.ts", "artifacts/api-server/src/routes/capabilit*.ts", "artifacts/api-server/src/routes/authority-resolution.ts", "artifacts/api-server/src/routes/decision-intelligence.ts", "artifacts/api-server/src/routes/strategic-planning.ts", "artifacts/api-server/src/routes/priority-intelligence.ts", "artifacts/api-server/src/routes/chat-sessions.ts", "artifacts/api-server/src/routes/skills.ts", "artifacts/api-server/src/routes/apex.ts"],
+      "persistence": ["conversations", "missions", "plans", "tasks", "agent state", "apex cycle/step evidence"],
       "externalAdapters": ["uses OpenRouter domain for inference; uses governed tools for execution"],
-      "boundaryNotes": "Executive Brain remains a distinct subsystem inside the ASH intelligence boundary; it is not replaced or duplicated."
+      "boundaryNotes": "Executive Brain remains a distinct subsystem inside the ASH intelligence boundary; APEX is a composition/orchestration layer extending ASH rather than a competing intelligence."
     },
     {
       "id": "openrouter",

@@ -1,0 +1,39 @@
+{
+  "phase": 33,
+  "name": "PROJECT APEX \u2014 Adaptive Autonomous Economic and Business Intelligence",
+  "contractVersion": "apex-intelligence/v1",
+  "generatedAtUtc": "2026-12-17T15:30:00Z",
+  "auditBasis": "Static backend inspection after Phase 32 merge c21ea1be51ae1b0d7530d53713c584d5fb5953c9",
+  "preservedSystems": {
+    "executiveBrain": "Existing ASH/Executive Brain remains canonical; APEX must compose its research, memory, tools and approval policy rather than create a competing intelligence.",
+    "researchMemory": "runResearchEngine already performs knowledge-first lookup, planning, gathering, dedupe, reliability scoring, structured summarization and Knowledge Memory persistence through OpenRouter/search infrastructure.",
+    "capabilityRegistry": "discoverCapabilities/checkCapabilities already exposes ready/connect/manual/missing capability state and owner-only boundaries.",
+    "universalConnections": "discoverUniversalIntegrationTools, documentation-grounded adapter generation, sandbox adapter testing, approval, execution and Hub registration already exist.",
+    "softwareFactory": "createFactoryBuild, generated immutable tests, runFactoryBuild and sandbox/local deployments already construct and validate software.",
+    "businessAnalysisOpportunities": "Business Graph, deterministic analysis and Opportunity Discovery already measure performance, weaknesses and expansion opportunities.",
+    "economyLearning": "Economy lifecycle measures verified revenue/costs and simulation-only controlled reinvestment; learning research cycles retain recurring improvement loops.",
+    "approvals": "Central pending approvals and executor already govern sensitive actions."
+  },
+  "gapsBeforeImplementation": [
+    "No single durable unfamiliar-business adaptive lifecycle linked all 33 required steps with resumable evidence.",
+    "No composition layer translated an arbitrary user objective into dynamic business requirements outside marketplace blueprint assumptions.",
+    "No governed cycle orchestrated research, capability-gap resolution, adapter/software construction, sandbox launch authorization, performance monitoring, reinvestment proposal and repeat-cycle scheduling as one contract.",
+    "ASH did not expose one governed tool for starting/resuming/inspecting adaptive cycles."
+  ],
+  "designDecision": {
+    "approach": "Add an APEX composition layer and migration-backed cycle/step records that extend ASH through existing Executive Brain tools, research memory, capability registry, Universal Connections, Software Factory, business analysis, opportunity discovery, economy lifecycle, learning cycles, approvals and OpenRouter.",
+    "notCompetingIntelligence": true,
+    "sandboxBoundary": "Automatic progression stops at obtain_required_authorization. Only an owner-approved central approval may execute sandbox launch operations. No production deployment, external mutation, live reinvestment or financial guarantee is permitted.",
+    "contractVersion": "apex-intelligence/v1"
+  },
+  "lifecycleStepCount": 33,
+  "acceptanceTarget": "Demonstrate an unfamiliar business progressing through research, feasibility, capability discovery, integration development, software construction and authorized sandbox execution.",
+  "implementationSummary": {
+    "durableLifecycle": "apex_cycles and apex_cycle_steps persist exact 33-step evidence with atomic creation, idempotent replay, atomic step claims, failed-step retry and stale interrupted-cycle resume.",
+    "composition": "The implementation composes canonical business context, Knowledge Memory/research engine, capability registry, Universal Connections, Software Factory, Business Graph/Analysis, Opportunity Discovery, economy lifecycle, learning lifecycle, central approvals and OpenRouter-backed infrastructure.",
+    "unfamiliarBusinessAcceptance": "The focused acceptance objective is a usage-based autonomous-drone compliance audit API, outside the fixed marketplace blueprints. It reaches dynamic blueprint generation, adapter generation/testing, paid API software construction/testing, owner approval, sandbox deployment, measured analysis, verified-revenue boundary, simulated reinvestment, retained lessons and recurring learning.",
+    "authorizationBoundary": "Automatic execution stops at obtain_required_authorization. The central approval payload is bound to the exact business, cycle, tested immutable build/version/artifact, adapter id/package digest/action/params and sandbox deployment adapter. Execution is read-only for external adapters and stops sandbox deployments unless explicitly kept running.",
+    "safety": "No credential values are persisted in APEX metadata, unknown costs/revenue are not fabricated, OpenRouter cost evidence is business-attributed when present, no production deployment/external mutation/live reinvestment/real-money activation occurs, and foreign ownership checks return 404."
+  },
+  "implementedAtUtc": "2026-12-17T17:05:12Z"
+}

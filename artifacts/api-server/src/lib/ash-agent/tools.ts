@@ -33,6 +33,7 @@ import {
   synchronizeBusinessImport,
   verifyBusinessImportOwnership,
 } from "../business-import";
+import { apexMetadata, authorizeApexCycle, getApexCycleDetail, listApexCycles, resumeApexCycle, startApexCycle } from "../apex";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -672,6 +673,42 @@ const SPECS: ToolSpec[] = [
           sandboxInput: a["sandboxInput"] && typeof a["sandboxInput"] === "object" ? a["sandboxInput"] as Record<string, unknown> : undefined,
         }) : { error: "importRef is required", status: 400 };
         default: return { error: "Unsupported business_import operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "apex_intelligence",
+    description: "Run APEX, the adaptive autonomous economic and business intelligence layer that extends ASH for unfamiliar business models. It researches, evaluates feasibility, discovers or develops missing capabilities, builds sandbox software when needed, and stops for owner approval before sandbox launch operations.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "list", "start", "status", "authorization", "resume"] },
+      cycleRef: str("APEX cycle id returned by start, or its numeric row id"),
+      objective: str("Unfamiliar business objective to research, build and sandbox-operate"),
+      businessId: int("Existing owned business id to use instead of creating one"),
+      businessName: str("Business name when APEX creates the business representation"),
+      integrationDiscovery: { type: "object", description: "Official documentation/service details used only to generate and sandbox-test a missing integration" },
+      softwarePreference: { type: "string", enum: ["website", "authenticated_database_app", "paid_api", "native_app", "browser_extension"] },
+      idempotencyKey: str("Stable idempotency key for safely retrying the same APEX objective"),
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list", "status", "authorization"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const ref = typeof a["cycleRef"] === "string" && a["cycleRef"].trim() ? a["cycleRef"].trim() : a["cycleRef"];
+      switch (operation) {
+        case "metadata": return apexMetadata();
+        case "list": return { cycles: await listApexCycles(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined) };
+        case "start": return typeof a["objective"] === "string" ? startApexCycle(userId, {
+          objective: a["objective"],
+          businessId: typeof a["businessId"] === "number" ? a["businessId"] : undefined,
+          businessName: typeof a["businessName"] === "string" ? a["businessName"] : undefined,
+          integrationDiscovery: a["integrationDiscovery"] && typeof a["integrationDiscovery"] === "object" ? a["integrationDiscovery"] as never : undefined,
+          softwarePreference: typeof a["softwarePreference"] === "string" ? a["softwarePreference"] as never : undefined,
+          idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : undefined,
+        }) : { error: "objective is required", status: 400 };
+        case "status": return typeof ref === "string" || typeof ref === "number" ? getApexCycleDetail(userId, ref) : { error: "cycleRef is required", status: 400 };
+        case "authorization": return typeof ref === "string" || typeof ref === "number" ? authorizeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
+        case "resume": return typeof ref === "string" || typeof ref === "number" ? resumeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
+        default: return { error: "Unsupported apex_intelligence operation", status: 400 };
       }
     },
   },

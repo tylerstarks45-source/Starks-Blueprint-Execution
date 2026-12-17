@@ -1,0 +1,85 @@
+{
+  "phase": 30,
+  "name": "NEXT-GENERATION BUILDER BACKEND",
+  "contractVersion": "builder-backend/v1",
+  "generatedAtUtc": "2026-12-17T11:39:45Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 29,
+    "mergeSha": "4babccb12d6923b677f80ebcea01c12d1007aeb3",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/95"
+  },
+  "validationDatabase": "postgres://postgres:postgres@localhost:5432/sbep_phase28_validation",
+  "acceptanceEvidence": {
+    "unifiedAshIntelligence": "Builder chat composes the canonical memory-aware ASH system prompt, invokes the existing unified agent through runAshTurn, permits governed software_engineering/research tools only when session state allows, and returns persisted assistant/user messages plus executiveBrain project context.",
+    "verifiedBusinessContext": "Session creation resolves and freezes business-context/v1, project creation rejects foreign businesses, project/session business mismatches return 409, approval visibility/decisions are business-scoped, and a foreign session returns 404.",
+    "simultaneousConversationExecution": "A terminal operation remained active while a separate chat turn completed; state exposed activeWork run_terminal, chatSession activeConversation, queued pendingInstructions, conversation/run events, terminal output, ASH response content, voice cue, and attributed OpenRouter cost.",
+    "conversationSerialization": "Atomic JSONB claims reject concurrent active work or duplicate conversation turns with 409 instead of silently interleaving mutation; conflicting user modifications are queued in pendingInstructions (capped at 20).",
+    "realProgressEvents": "builder_events records session_started, conversation_turn, operation_started/completed/failed, research_started/completed, deployment_started/completed, deployment_rollback, approvals, task changes, control changes, and session_work_recovered with particle state/progress metadata.",
+    "recoverableSessions": "GET session/state reloads durable session, workspace, operations, approvals, events, integrations, connections, deployment and cost state; a simulated stale activeWork/activeConversation pair is atomically reconciled and session_work_recovered is emitted.",
+    "fileEditorAndSearch": "File write/read/search/editor contracts passed with path/content matching, sha256 and bounded reads; content search has a 2 MiB scan budget and reports truncation.",
+    "repositoryAndGit": "Read-only status/log/branch summary plus governed branch creation and commit checkpoint contracts passed.",
+    "engineeringValidation": "Plans, multi-file apply changes, passing/failing tests, debug failure, preview/browser validation, review, security scan, performance review, and checkpoints passed in the focused acceptance suite.",
+    "deploymentAndRollback": "Workspace source synchronized into immutable Software Factory revisions, local_process deployment succeeded for 1.0.1 and 1.0.2, and rollback restored 1.0.1; deployment mutations are blocked outside active sessions.",
+    "integrationManagement": "Custom integration define/versions/rollback/revoke lifecycle passed in a business-scoped Builder context; Universal Connections Hub metadata is exposed with credentialValuesExposed false.",
+    "modelReasoningCost": "PUT settings persists model/reasoning/selectedFile, model override is passed into runAshTurn, cost endpoint aggregates project-attributed OpenRouter usage, and reasoning metadata is exposed in state.",
+    "approvalsPauseResumeCancel": "Non-executable approval completion passed; pause blocks mutation but allows read-only inspect/state; resume restores mutation; cancel aborts active direct child terminal execution, synchronizes compatibility runtime state to ended, and blocks later writes.",
+    "voiceAndVisualization": "Visualization endpoint exposes all 14 particle states, ASH Live path/subprotocol, voice timing, animation channels, state mapping, and accessibility fallback; voice cue/spokenText are returned by chat without making visualization a runtime dependency."
+  },
+  "validationCommands": [
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase30-builder-backend.test.ts --pool=forks",
+      "result": "passed",
+      "evidence": "c:/tmp/p30-test-final7.log",
+      "tests": "8 passed / 0 failed"
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks",
+      "result": "passed",
+      "evidence": "c:/tmp/p30-fullreg-final2.log",
+      "tests": "612 passed / 5 skipped / 0 failed across 101 passed test files and 2 skipped files"
+    },
+    {
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "result": "passed",
+      "evidence": "c:/tmp/p30-typecheck.log"
+    },
+    {
+      "command": "cd artifacts/api-server && node build.mjs",
+      "result": "passed",
+      "evidence": "c:/tmp/p30-build.log",
+      "artifacts": ["dist/index.mjs 10.7mb", "dist/worker-index.mjs 4.6mb"]
+    },
+    {
+      "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "result": "passed",
+      "evidence": "Verified 39 migration records for this checkout"
+    },
+    {
+      "command": "python scripts/audit/verify_phase23_architecture.py",
+      "result": "passed",
+      "evidence": "c:/tmp/p30-archverify.log"
+    },
+    {
+      "command": "cd lib/api-spec && ./node_modules/.bin/orval --config ./orval.config.ts",
+      "result": "passed",
+      "evidence": "generated client/zod outputs unchanged"
+    }
+  ],
+  "securityAndBoundaryNotes": [
+    "OpenRouter remains the exclusive inference gateway; tests mock only outbound OpenRouter HTTP and no live provider activation occurred.",
+    "No production deployment, real-money activation, provider-authenticated pull request creation, destructive operation, or public launch occurred.",
+    "The implementation composes existing ASH/Executive Brain, ASH Live, Empire OS, Software Factory, research, memory, custom integrations and Universal Connections; it does not replace them.",
+    "Tool-step arguments are stripped before events/API responses; raw args remain only in-process for operation classification.",
+    "Universal Connections and integration responses do not expose credential values.",
+    "Pause blocks new mutation/execution while allowing read-only inspection; it does not freeze an already running child process.",
+    "Cancellation is cooperative and verified for direct child command execution; no kernel, network-namespace, or process-tree confinement claim is made.",
+    "Generic operation input is validated only after authentication so unauthenticated callers receive auth failures rather than input-validation responses.",
+    "The future particle visualization consumes metadata/events only and is not required by the engineering runtime."
+  ],
+  "knownDeferredWork": [
+    "Replit will implement the signed-in frontend redesign and particle visualization after backend acceptance.",
+    "Production deployment, live provider configuration, domain migration, and public launch require explicit owner authorization.",
+    "The static OpenAPI YAML remains an existing incomplete spec artifact; Orval generation passed and no Phase 30 OpenAPI rewrite was undertaken."
+  ]
+}

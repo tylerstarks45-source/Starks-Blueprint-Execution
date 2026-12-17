@@ -59,6 +59,7 @@ type OperationRow = typeof engineeringOperations.$inferSelect;
 
 const MAX_SCAN_FILES = 2_000;
 const MAX_SCAN_FILE_BYTES = 256 * 1024;
+const MAX_CONTENT_SEARCH_BYTES = 2 * 1024 * 1024;
 const MAX_SCAN_TOTAL_BYTES = 10 * 1024 * 1024;
 const MAX_WRITE_FILES = 30;
 const MAX_WRITE_BYTES = 512 * 1024;
@@ -72,7 +73,7 @@ const SKIP_DIRS = new Set([".git", "node_modules", ".sgg-engineering", "dist", "
 const COMMAND_ALLOWLIST = new Set(["node", "npm", "pnpm", "git"]);
 const STATIC_SERVER_PATH = path.join(".sgg-engineering", "preview-server.mjs");
 
-type CommandResult = { exitCode: number | null; stdout: string; stderr: string; durationMs: number; timedOut: boolean };
+type CommandResult = { exitCode: number | null; stdout: string; stderr: string; durationMs: number; timedOut: boolean; cancelled?: boolean };
 type WorkspaceFile = { path: string; size: number; sha256: string; content: string; extension: string };
 type RunningProcess = { child: ChildProcess; logs: string[]; targetRef: string; startedAt: Date };
 
@@ -281,20 +282,34 @@ function withNodePermissions(workspace: WorkspaceRow, argv: string[]): string[] 
   return [argv[0]!, ...flags, ...argv.slice(1)];
 }
 
-async function runCommand(command: string, args: string[], options: { cwd: string; timeoutMs?: number; env?: Record<string, string>; input?: string }): Promise<CommandResult> {
-  const timeoutMs = Math.max(1_000, Math.min(MAX_COMMAND_TIMEOUT_MS, options.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS));
+async function runCommand(command: string, args: string[], options: { cwd: string; timeoutMs?: number; env?: Record<string, string>; input?: string; signal?: AbortSignal }): Promise<CommandResult> {
+  const requestedTimeoutMs = Number(options.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS);
+  const timeoutMs = Number.isFinite(requestedTimeoutMs) ? Math.max(1_000, Math.min(MAX_COMMAND_TIMEOUT_MS, requestedTimeoutMs)) : DEFAULT_COMMAND_TIMEOUT_MS;
   const started = Date.now();
   return new Promise((resolve) => {
+    if (options.signal?.aborted) {
+      resolve({ exitCode: null, stdout: "", stderr: "Command cancelled before start", durationMs: 0, timedOut: false, cancelled: true });
+      return;
+    }
     const child = spawn(spawnExecutable(command), args, { cwd: options.cwd, env: scrubbedEnv(options.env), shell: false, stdio: ["pipe", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     let timedOut = false;
+    let cancelled = false;
     let settled = false;
+    const onAbort = () => {
+      cancelled = true;
+      stderr += "\nCommand cancelled by session control";
+      child.kill();
+      setTimeout(() => finish(child.exitCode), 100).unref();
+    };
+    options.signal?.addEventListener("abort", onAbort, { once: true });
     const finish = (exitCode: number | null) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolve({ exitCode, stdout: stdout.slice(-MAX_OUTPUT_CHARS), stderr: stderr.slice(-MAX_OUTPUT_CHARS), durationMs: Date.now() - started, timedOut });
+      options.signal?.removeEventListener("abort", onAbort);
+      resolve({ exitCode, stdout: stdout.slice(-MAX_OUTPUT_CHARS), stderr: stderr.slice(-MAX_OUTPUT_CHARS), durationMs: Date.now() - started, timedOut, cancelled });
     };
     const timer = setTimeout(() => {
       timedOut = true;
@@ -623,6 +638,65 @@ export async function getEngineeringWorkspaceDetail(userId: number, workspaceId:
   return { workspace, operations, artifacts, events };
 }
 
+export async function listEngineeringWorkspaceFiles(userId: number, workspaceId: number, query?: string) {
+  const workspace = await getEngineeringWorkspace(userId, workspaceId);
+  if (!workspace) return null;
+  const needle = query?.trim().toLowerCase() ?? "";
+  const listing = await listWorkspacePaths(workspace.rootPath);
+  let truncated = listing.truncated;
+  let contentSearchBytes = 0;
+  const files = [];
+  for (const rel of listing.paths) {
+    const full = path.join(workspace.rootPath, rel);
+    const info = await stat(full).catch(() => null);
+    if (!info?.isFile()) continue;
+    const extension = path.posix.extname(rel).toLowerCase();
+    let match: "path" | "content" = "path";
+    if (needle && !rel.toLowerCase().includes(needle)) {
+      if (info.size > MAX_SCAN_FILE_BYTES) continue;
+      if (contentSearchBytes + info.size > MAX_CONTENT_SEARCH_BYTES) {
+        truncated = true;
+        break;
+      }
+      contentSearchBytes += info.size;
+      const buffer = await readFile(full).catch(() => null);
+      if (!buffer || buffer.includes(0) || !buffer.toString("utf8").toLowerCase().includes(needle)) continue;
+      match = "content";
+    }
+    files.push({ path: rel, size: info.size, extension, match });
+  }
+  return { files, truncated, fileCount: files.length };
+}
+
+export async function readEngineeringWorkspaceFile(userId: number, workspaceId: number, relativePath: string) {
+  const workspace = await getEngineeringWorkspace(userId, workspaceId);
+  if (!workspace) return null;
+  const target = resolveWorkspaceFile(workspace, relativePath);
+  await ensureWithinRealRoot(workspace, target);
+  const info = await stat(target).catch(() => null);
+  if (!info?.isFile() || info.size > MAX_SCAN_FILE_BYTES) return { error: "File not found or exceeds the engineering read limit", status: 404 } as const;
+  const content = await readFile(target, "utf8");
+  return { path: relativePath.replace(/\\/g, "/"), size: info.size, sha256: sha256(content), content } as const;
+}
+
+export async function getEngineeringGitSummary(userId: number, workspaceId: number) {
+  const workspace = await getEngineeringWorkspace(userId, workspaceId);
+  if (!workspace) return null;
+  const [status, log, branch] = await Promise.all([
+    git(workspace, ["status", "--short", "--branch"]),
+    git(workspace, ["log", "--oneline", "--max-count", "20"]),
+    git(workspace, ["branch", "--show-current"]),
+  ]);
+  const branches = await git(workspace, ["branch", "--list", "--format=%(refname:short)"]);
+  return {
+    branchName: branch.stdout.trim() || workspace.branchName,
+    status: status.stdout.trim(),
+    clean: !status.stdout.split(/\r?\n/).some((line) => line.trim() && !line.startsWith("##")),
+    commits: log.stdout.trim().split(/\r?\n/).filter(Boolean),
+    branches: branches.stdout.trim().split(/\r?\n/).filter(Boolean),
+  } as const;
+}
+
 async function inspectWorkspace(workspace: WorkspaceRow): Promise<Record<string, unknown>> {
   const files = await collectFiles(workspace.rootPath);
   return {
@@ -796,7 +870,7 @@ async function browserTest(workspace: WorkspaceRow, input: Record<string, unknow
   }
 }
 
-async function runTests(workspace: WorkspaceRow): Promise<Record<string, unknown>> {
+async function runTests(workspace: WorkspaceRow, control: { signal?: AbortSignal } = {}): Promise<Record<string, unknown>> {
   const files = await collectFiles(workspace.rootPath);
   const pkg = parsePackageJson(files);
   const scripts = (pkg?.scripts as Record<string, unknown> | undefined) ?? {};
@@ -808,7 +882,8 @@ async function runTests(workspace: WorkspaceRow): Promise<Record<string, unknown
     argv = ["node", "--test", ...tests];
   }
   argv = withNodePermissions(workspace, normalizePackageManagerArgv(argv));
-  const result = await runCommand(argv[0]!, argv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS });
+  const result = await runCommand(argv[0]!, argv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, signal: control.signal });
+  if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
   return { command: argv.join(" "), ...result, passed: result.exitCode === 0 && !result.timedOut, treeDigest: treeDigest(files) };
 }
 
@@ -868,7 +943,7 @@ async function produceDocumentation(workspace: WorkspaceRow, input: Record<strin
   return { path: rel, sha256: sha256(text), bytes: Buffer.byteLength(text), inspection, generatedAt: new Date().toISOString() };
 }
 
-async function executeInner(workspace: WorkspaceRow, operationKey: string, type: EngineeringOperationType, input: Record<string, unknown>): Promise<{ output: Record<string, unknown>; artifactType?: string; artifactName?: string; phase?: string }> {
+async function executeInner(workspace: WorkspaceRow, operationKey: string, type: EngineeringOperationType, input: Record<string, unknown>, control: { signal?: AbortSignal } = {}): Promise<{ output: Record<string, unknown>; artifactType?: string; artifactName?: string; phase?: string }> {
   switch (type) {
     case "inspect_workspace": return { output: await inspectWorkspace(workspace), artifactType: "inspection_report", artifactName: "Workspace inspection", phase: "inspect" };
     case "analyze_dependencies": {
@@ -883,7 +958,8 @@ async function executeInner(workspace: WorkspaceRow, operationKey: string, type:
     case "run_terminal": {
       const argv = validateTerminalCommand(workspace, String(input.command ?? ""));
       const sandboxedArgv = withNodePermissions(workspace, argv);
-      const result = await runCommand(sandboxedArgv[0]!, sandboxedArgv.slice(1), { cwd: workspace.rootPath, timeoutMs: Number(input.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS) });
+      const result = await runCommand(sandboxedArgv[0]!, sandboxedArgv.slice(1), { cwd: workspace.rootPath, timeoutMs: Number(input.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS), signal: control.signal });
+      if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
       return { output: { command: argv.join(" "), ...result, succeeded: result.exitCode === 0 && !result.timedOut }, artifactType: "terminal_receipt", artifactName: "Terminal execution receipt", phase: "build" };
     }
     case "install_dependencies": {
@@ -894,10 +970,11 @@ async function executeInner(workspace: WorkspaceRow, operationKey: string, type:
       const npmArgv = withNodePermissions(workspace, normalizePackageManagerArgv(["npm", "install", "--ignore-scripts", ...(input.dev === true ? ["--save-dev"] : []), ...dependencies]));
       const cacheDir = path.join(workspace.rootPath, ".sgg-engineering", "npm-cache");
       await mkdir(cacheDir, { recursive: true });
-      const result = await runCommand(npmArgv[0]!, npmArgv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, env: { npm_config_cache: cacheDir, npm_config_update_notifier: "false", npm_config_fund: "false", npm_config_audit: "false" } });
+      const result = await runCommand(npmArgv[0]!, npmArgv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, env: { npm_config_cache: cacheDir, npm_config_update_notifier: "false", npm_config_fund: "false", npm_config_audit: "false" }, signal: control.signal });
+      if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
       return { output: { dependencies, ...result, installed: result.exitCode === 0 && !result.timedOut }, artifactType: "dependency_install_receipt", artifactName: "Dependency installation receipt", phase: "build" };
     }
-    case "run_tests": return { output: await runTests(workspace), artifactType: "test_report", artifactName: "Engineering regression tests", phase: "test" };
+    case "run_tests": return { output: await runTests(workspace, control), artifactType: "test_report", artifactName: "Engineering regression tests", phase: "test" };
     case "start_preview": return { output: await startPreview(workspace, operationKey, input), artifactType: "preview_receipt", artifactName: "Preview startup receipt", phase: "preview" };
     case "browser_test": return { output: await browserTest(workspace, input), artifactType: "browser_test_report", artifactName: "Browser validation", phase: "validate" };
     case "inspect_logs": {
@@ -939,7 +1016,10 @@ async function executeInner(workspace: WorkspaceRow, operationKey: string, type:
     case "prepare_pull_request": return { output: await preparePullRequest(workspace, input), artifactType: "pull_request_package", artifactName: "Pull request preparation", phase: "validate" };
     case "sync_factory_revision": return { output: await syncFactoryRevision(workspace), artifactType: "factory_revision_receipt", artifactName: "Factory revision synchronization", phase: "build" };
     case "prepare_deployment": {
-      const tests = await runTests(workspace).catch((error) => ({ passed: false, error: error instanceof Error ? error.message : "tests failed" }));
+      const tests = await runTests(workspace, control).catch((error) => {
+        if (error instanceof Error && error.message.includes("cancelled")) throw error;
+        return { passed: false, error: error instanceof Error ? error.message : "tests failed" };
+      });
       return { output: { deployable: Boolean((tests as Record<string, unknown>).passed), tests, sandboxAdapters: ["local_process", "sandbox_host"], preparedAt: new Date().toISOString() }, artifactType: "deployment_preparation", artifactName: "Deployment preparation", phase: "deploy" };
     }
     case "produce_documentation": return { output: await produceDocumentation(workspace, input), artifactType: "documentation", artifactName: "Engineering documentation", phase: "maintain" };
@@ -972,7 +1052,7 @@ async function withWorkspaceLock<T>(workspaceId: number, work: () => Promise<T>)
   }
 }
 
-export async function executeEngineeringOperation(userId: number, workspaceId: number, operationType: EngineeringOperationType, input: Record<string, unknown> = {}, idempotencyKey?: string) {
+export async function executeEngineeringOperation(userId: number, workspaceId: number, operationType: EngineeringOperationType, input: Record<string, unknown> = {}, idempotencyKey?: string, control: { signal?: AbortSignal } = {}) {
   return withWorkspaceLock(workspaceId, async () => {
     const workspace = await getEngineeringWorkspace(userId, workspaceId);
     if (!workspace) return { error: "Workspace not found", status: 404 } as const;
@@ -990,7 +1070,8 @@ export async function executeEngineeringOperation(userId: number, workspaceId: n
     const [created] = await db.insert(engineeringOperations).values({ operationKey, workspaceId: workspace.id, userId, operationType, input, inputDigest, idempotencyKey: idempotencyKey ?? null, timeoutMs: Number(input.timeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS) }).returning();
     const started = Date.now();
     try {
-      const result = await executeInner(workspace, operationKey, operationType, input);
+      if (control.signal?.aborted) throw new Error("Engineering operation cancelled by session control");
+      const result = await executeInner(workspace, operationKey, operationType, input, control);
       const outputDigest = digestJson(result.output);
       const [operation] = await db.update(engineeringOperations).set({ status: "succeeded", output: result.output, outputDigest, durationMs: Date.now() - started, completedAt: new Date() }).where(eq(engineeringOperations.id, created.id)).returning();
       if (result.artifactType) await writeEngineeringArtifact({ workspaceId: workspace.id, operationId: created.id, userId, artifactType: result.artifactType, name: result.artifactName ?? result.artifactType, content: result.output });

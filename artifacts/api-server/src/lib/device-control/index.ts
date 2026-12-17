@@ -287,11 +287,15 @@ export async function createDeviceControlJob(userId: number, input: {
   businessId?: number;
   idempotencyKey: string;
 }) {
-  return capture(async () => db.transaction(async (tx) => {
-    const device = await getDeviceTx(tx, userId, input.deviceId);
-    if (!device) fail(404, "Device not found");
+  return capture(async () => {
+    // Resolve outside the job transaction: the resolver uses the shared pool,
+    // so awaiting it while holding a transaction connection can starve the pool
+    // during a burst of scoped control jobs.
     const businessContext = input.businessId == null ? null : await resolveBusinessContext({ userId, businessId: input.businessId });
     if (input.businessId != null && !businessContext) fail(404, "Business not found");
+    return db.transaction(async (tx) => {
+    const device = await getDeviceTx(tx, userId, input.deviceId);
+    if (!device) fail(404, "Device not found");
     const payload = normalizeActionPayload(input.actionType, input.payload);
     const existingRows = await tx.select().from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
@@ -334,7 +338,8 @@ export async function createDeviceControlJob(userId: number, input: {
       payload: { jobId: job.jobId, actionType: job.actionType, deviceId: device.deviceId, ...(job.businessContext ? { businessContext: job.businessContext } : {}) },
     });
     return { duplicate: false, job };
-  }));
+    });
+  });
 }
 
 export async function listDeviceControlJobs(userId: number, input: { deviceId?: string; status?: string; businessId?: number; limit?: number }) {

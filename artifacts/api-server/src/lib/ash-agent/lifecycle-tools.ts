@@ -688,7 +688,7 @@ async function runBrowserTask(userId: number, args: Record<string, unknown>): Pr
   }
   if (parsed.data.businessId != null && !(await owned(userId, parsed.data.businessId))) {
     await logEvent({ userId, businessId: parsed.data.businessId, category: "browser", severity: "warning", component: "ash-capability", action: "browser_task", message: "Browser task rejected for an unauthorized business", metadata: { status: "rejected" } });
-    return { error: "Business not found" };
+    return { error: "Business not found", actionAttempted: false };
   }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 120_000);

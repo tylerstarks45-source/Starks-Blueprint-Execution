@@ -374,7 +374,7 @@ const commerceOperations: Record<string, OperationDef> = {
 
 const acquisitionOperations: Record<string, OperationDef> = {
   create_campaign: {
-    schema: z.object({ businessId: biz, name: z.string().trim().min(2).max(200), channelType: z.enum(["paid", "organic"]), objective: z.string().trim().min(2).max(500), idempotencyKey: key, currency: currency.optional(), budgetCapCents: cents.optional(), testBudgetCents: cents.optional(), attribution: json.default({}), metadata: json.default({}) }),
+    schema: z.object({ businessId: biz, name: z.string().trim().min(2).max(200), channelType: z.enum(["paid", "organic"]), objective: z.string().trim().min(2).max(500), idempotencyKey: key, currency: currency.optional(), budgetCapCents: cents.optional(), testBudgetCents: cents.optional(), abTestId: z.number().int().positive().optional(), attribution: json.default({}), metadata: json.default({}) }),
     keyFields: ["idempotencyKey"], run: (userId, input) => createAcquisitionCampaign(userId, input),
   },
   create_creative: {

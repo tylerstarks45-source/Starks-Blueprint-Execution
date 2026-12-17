@@ -1,0 +1,97 @@
+{
+  "phase": 32,
+  "contractVersion": "business-import/v1",
+  "generatedAtUtc": "2026-12-17T14:16:00Z",
+  "lifecycle": [
+    "connect",
+    "verify_ownership",
+    "discover",
+    "map",
+    "analyze",
+    "learn",
+    "strategize",
+    "authorize",
+    "operate",
+    "optimize",
+    "scale"
+  ],
+  "categories": [
+    "websites",
+    "applications",
+    "repositories",
+    "hosting",
+    "domains",
+    "databases",
+    "products",
+    "services",
+    "payment_providers",
+    "revenue_sources",
+    "expenses",
+    "advertising_accounts",
+    "analytics",
+    "crm_systems",
+    "email_systems",
+    "social_accounts",
+    "integrations",
+    "automations",
+    "workflows",
+    "technical_dependencies"
+  ],
+  "compositionBoundaries": {
+    "empire": "business representation, canonical asset registration and revenue stream reuse",
+    "businessGraph": "infrastructure nodes, dependency edges, KPI synchronization, health refresh",
+    "businessAnalysis": "immutable deterministic graph/KPI/health/bottleneck/constraint/leverage reports",
+    "universalConnections": "correct-business provider registration, credential references, Hub visibility and live testing",
+    "approvals": "owner approval required before sandbox operation; external provider mutation remains in existing approved connector/custom-integration paths",
+    "governedRecommendations": "strategy output is stored as auditable business recommendations"
+  },
+  "controls": {
+    "readOnlyDefault": true,
+    "ownershipMethods": [
+      "verification_file",
+      "html_meta",
+      "dns_txt"
+    ],
+    "ownershipRequiredBeforeOperation": true,
+    "credentialValuesPersisted": false,
+    "sensitiveMetadataStripped": true,
+    "crossTenantAccess": "server-side user/business predicates on every import, discovery, map, analysis, strategy and authorization route",
+    "sandboxOnlyExecution": [
+      "create_optimization_backlog_item",
+      "refresh_health_baseline"
+    ],
+    "customerDataModifiedBySandboxExecution": false,
+    "financialOutcomesGuaranteed": false
+  },
+  "acceptanceCoverage": [
+    {
+      "requirement": "Import an authorized test business",
+      "evidence": "phase32 test creates/connects an owned existing business in read_only mode"
+    },
+    {
+      "requirement": "Verify ownership",
+      "evidence": "failed then successful bounded verification challenge; approval blocked while unverified"
+    },
+    {
+      "requirement": "Discover authorized inventory",
+      "evidence": "20 explicit categories plus automatic asset-vault/revenue-stream/Universal Connections discovery coverage"
+    },
+    {
+      "requirement": "Map infrastructure",
+      "evidence": "coverage 20/20, graph nodes/edges, technical dependency edge and business-scoped Hub connection"
+    },
+    {
+      "requirement": "Synchronize test data",
+      "evidence": "repeated sync updates KPI without duplicating inventory and computes revenue/expense/net evidence"
+    },
+    {
+      "requirement": "Analyze, learn and strategize",
+      "evidence": "deterministic report id plus health, revenue, profitability, security, technical-debt, recommendations and non-guaranteed growth strategies"
+    },
+    {
+      "requirement": "Execute approved sandbox improvement",
+      "evidence": "central approval execution creates sandbox-only objective evidence; foreign owner denied; stale/unverified approval fails"
+    }
+  ],
+  "testFile": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts"
+}

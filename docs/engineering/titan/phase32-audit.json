@@ -1,0 +1,49 @@
+{
+  "phase": 32,
+  "name": "EXISTING BUSINESS IMPORT AND MANAGEMENT",
+  "auditedAtUtc": "2026-12-17T13:32:00Z",
+  "dependencyCheckpoint": {
+    "phase": 31,
+    "mergeSha": "eda1443a2c6448341ffbe076d09a0b4934ffe681",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/97"
+  },
+  "preservedExistingCapabilities": [
+    "Empire business registry, custom business types, income streams and canonical asset vault already represent imported businesses and owner-assigned assets.",
+    "Business Graph already persists nodes, edges, KPIs, dependencies, snapshots, registry entries and deterministic health/dependency analysis.",
+    "Business Analysis already produces immutable graph/KPI/health/bottleneck/constraint/leverage/finding reports without requiring model inference.",
+    "Business health and improvement workers already analyze websites, produce recommendations, measure outcomes and distill validated lessons.",
+    "Revenue providers already synchronize verified payment-provider data into system-scoped records.",
+    "Universal Connections now provides ownership-scoped external service registration, testing, monitoring and Hub grouping.",
+    "Pending approvals and approval-executor already bind approved connector/custom-integration actions to ownership, scope and credential fingerprints.",
+    "Operations lifecycle, execution orchestration and execution simulation already provide durable operating workflows and sandbox evidence."
+  ],
+  "confirmedGapsBeforePhase32": [
+    "No persistent lifecycle state for connecting an existing external business through CONNECT \u2192 VERIFY OWNERSHIP \u2192 DISCOVER \u2192 MAP \u2192 ANALYZE \u2192 LEARN \u2192 STRATEGIZE \u2192 AUTHORIZE \u2192 OPERATE \u2192 OPTIMIZE \u2192 SCALE.",
+    "No proof-of-control ownership verification challenge for a claimed website or domain; mere platform ownership of a business record did not prove external ownership.",
+    "No idempotent inventory of authorized external websites, applications, repositories, hosting, domains, databases, products, services, payment providers, revenue sources, expenses, advertising, analytics, CRM, email, social, integrations, automations, workflows or technical dependencies.",
+    "No composition layer registering discovered provider connections into Universal Connections Hub under the correct imported business.",
+    "No read-only import mode with an explicit ownership/authorization boundary before external modification authority is requested.",
+    "No import-specific synchronization evidence, infrastructure map, profitability assessment, security assessment, technical-debt assessment or sandbox-improvement approval execution contract.",
+    "No ASH governed tool exposing the import lifecycle."
+  ],
+  "designDecision": {
+    "approach": "Add a Business Import composition layer and migration-backed import/item/run records while preserving and reusing Empire, Business Graph, Business Analysis, Universal Connections, governed recommendations and the existing approval executor.",
+    "readOnlyDefault": true,
+    "ownershipVerification": [
+      "verification_file",
+      "html_meta",
+      "dns_txt"
+    ],
+    "sandboxBoundary": "Approved sandbox improvements execute only internal, reversible evidence-producing work; external provider modification still requires the existing connector/custom-integration approval path and verified ownership.",
+    "contractVersion": "business-import/v1"
+  },
+  "implementationOutcome": {
+    "status": "implemented_and_locally_validated",
+    "validationDocument": "docs/engineering/titan/phase32-validation.json",
+    "migration": "lib/db/drizzle/0039_phase32_business_imports.sql",
+    "service": "artifacts/api-server/src/lib/business-import/index.ts",
+    "routes": "artifacts/api-server/src/routes/business-import.ts",
+    "acceptanceTest": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+    "fullRegression": "619 passed, 5 skipped, 0 failed"
+  }
+}

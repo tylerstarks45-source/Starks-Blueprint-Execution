@@ -88,13 +88,13 @@
       "id": "empire-os",
       "name": "Empire OS",
       "mission": "Own account portfolio, business selection/context, business workspaces, assets, teams, business intelligence and multi-business isolation.",
-      "owns": ["account-to-business hierarchy", "business workspace context", "venture workspace/team", "assets", "business profile/intelligence", "portfolio aggregation"],
+      "owns": ["account-to-business hierarchy", "business workspace context", "venture workspace/team", "assets", "business profile/intelligence", "portfolio aggregation", "existing business import and management"],
       "doesNotOwn": ["arbitrary integration protocol details", "financial settlement", "desktop protocol execution"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/empire", "artifacts/api-server/src/lib/ventures", "artifacts/api-server/src/lib/unified-workspace", "artifacts/api-server/src/lib/unified-business-process", "artifacts/api-server/src/lib/unified-platform", "artifacts/api-server/src/lib/unified-application-framework", "artifacts/api-server/src/lib/unified-asset", "artifacts/api-server/src/lib/business-*", "artifacts/api-server/src/lib/portfolio-intelligence", "artifacts/api-server/src/lib/workspace-aggregation.ts", "artifacts/api-server/src/lib/built-businesses.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/empire", "artifacts/api-server/src/lib/ventures", "artifacts/api-server/src/lib/unified-workspace", "artifacts/api-server/src/lib/unified-business-process", "artifacts/api-server/src/lib/unified-platform", "artifacts/api-server/src/lib/unified-application-framework", "artifacts/api-server/src/lib/unified-asset", "artifacts/api-server/src/lib/business-*", "artifacts/api-server/src/lib/business-import", "artifacts/api-server/src/lib/portfolio-intelligence", "artifacts/api-server/src/lib/workspace-aggregation.ts", "artifacts/api-server/src/lib/built-businesses.ts"],
       "currentRoutePatterns": ["artifacts/api-server/src/routes/empire.ts", "artifacts/api-server/src/routes/business*.ts", "artifacts/api-server/src/routes/ventures.ts", "artifacts/api-server/src/routes/unified-workspace.ts", "artifacts/api-server/src/routes/unified-business-process.ts", "artifacts/api-server/src/routes/unified-platform.ts", "artifacts/api-server/src/routes/unified-application-framework.ts", "artifacts/api-server/src/routes/unified-asset.ts", "artifacts/api-server/src/routes/portfolio-intelligence.ts", "artifacts/api-server/src/routes/dashboard.ts"],
-      "persistence": ["businesses", "workspaces", "assets", "business memory references", "venture teams"],
+      "persistence": ["businesses", "workspaces", "assets", "business memory references", "venture teams", "business import lifecycle/items/runs"],
       "externalAdapters": ["none directly"],
-      "boundaryNotes": "Business context is canonical server-side state; client businessId is input to verify, never authority."
+      "boundaryNotes": "Business context is canonical server-side state; client businessId is input to verify, never authority. Business Import is the Empire OS composition boundary for existing external businesses; it reuses Universal Connections rather than owning provider protocols."
     },
     {
       "id": "software-engineering",

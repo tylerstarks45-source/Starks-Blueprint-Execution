@@ -1,0 +1,47 @@
+{
+  "phase": 32,
+  "name": "EXISTING BUSINESS IMPORT AND MANAGEMENT",
+  "contractVersion": "business-import/v1",
+  "generatedAtUtc": "2026-12-17T15:05:31Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 31,
+    "mergeSha": "eda1443a2c6448341ffbe076d09a0b4934ffe681",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/97"
+  },
+  "validationDatabase": "postgres://postgres:postgres@localhost:5432/sbep_phase28_validation",
+  "acceptanceEvidence": {
+    "authorizedImport": "The acceptance flow connected an owner-controlled existing business representation without rebuilding it. The import started in read_only mode, preserved the business, created immutable connect evidence and automatically began authorized discovery.",
+    "ownershipVerification": "The owner received a challenge token, verification first failed when the token was absent, then succeeded through bounded public HTML meta evidence. Authorization before verification returned 409, list output did not expose the token, and a second approval failed after ownership was manually made stale.",
+    "authorizedDiscovery": "Twenty explicit inventory categories were upserted idempotently. A second pre-existing business proved automatic discovery of a business website, canonical asset, revenue stream and Universal Connections Hub connection without inventory input. Existing assets/revenue streams are reused rather than duplicated.",
+    "universalConnections": "The webhook connection was registered through Phase 31 as ash_assisted under the exact imported business, with credential references only and no webhook URL exposure in Hub output.",
+    "infrastructureMap": "The map showed 20/20 populated categories, coverageRate 1, graph nodes/edges including category-qualified duplicate item keys and declared technical dependency edges, plus correct-business Universal Connections state. GET /map is read-only; POST /map records the lifecycle step.",
+    "synchronization": "A repeated sync updated Monthly revenue from 2400 to 3000 without duplicating inventory, recorded revenueEvents=300000 cents, expenses=100000 cents, net=200000 cents, customerCount=48 and activeSubscriptions=36.",
+    "analysisAndLearning": "Analysis produced a deterministic Business Analysis report id and infrastructure, health, revenue, profitability, security, technical-debt and operational-recommendation assessments. Learning evidence explicitly references synchronized inventory/metrics/analysis and does not fabricate outcomes.",
+    "strategy": "Strategies are sandbox-first and explicitly financialOutcomeGuaranteed=false; evidence-calibrated governed recommendations were inserted/updated.",
+    "approvedSandboxImprovement": "The central approvals flow rejected a foreign user, executed the owner-approved create_optimization_backlog_item action, recorded operate/optimize/scale evidence, and produced outcome metadata proving sandboxOnly=true, externalModification=false and customerDataModified=false. The import reached sandbox_authorized/scale lifecycle evidence."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase32-business-import.test.ts --pool=forks (3 passed, log c:/tmp/p32-test-final4.log)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks (619 passed, 5 skipped, 0 failed; 103 passed files, 2 skipped; log c:/tmp/p32-full-final4.log)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed, log c:/tmp/p32-root-type-final2.log)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed, log c:/tmp/p32-build-final1.log)",
+    "migrationUpgrade": "39-record validation database migrated to 40/40 and db:migrate:check passed (logs c:/tmp/p32-migrate-apply.log and c:/tmp/p32-migrate-final1.log)",
+    "migrationFresh": "fresh sbep_phase32_fresh database applied and verified 40/40 migrations (logs c:/tmp/p32-migrate-fresh.log and c:/tmp/p32-migrate-fresh-check.log)",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed, log c:/tmp/p32-arch-final1.log)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged; log c:/tmp/p32-orval1.log)"
+  },
+  "securityAndBoundaryNotes": [
+    "Imports start read_only; ownership must be verified before authorization, and approved execution is sandbox-only.",
+    "No external provider mutation, customer-data mutation, production deployment, purchase or real-money activation occurred.",
+    "Ownership verification uses bounded SSRF-guarded public HTTPS/file/meta evidence or DNS TXT evidence; HTML meta evidence must carry the exact token in the designated meta tag.",
+    "Credential values are never stored in import metadata; sensitive metadata keys are recursively stripped before persistence or run evidence.",
+    "Universal Connections remains the provider/credential/Hub authority; Business Import only composes correct-business registration.",
+    "Foreign business/import access returns 404 and approval execution revalidates import/business/ownership scope."
+  ],
+  "knownDeferredWork": [
+    "Provider-specific deep discovery still requires the owner to connect provider APIs or supply authorized inventory; the backend does not scan private infrastructure without credentials.",
+    "Signed-in frontend visualization/redesign remains deferred to Replit under Project TITAN.",
+    "External provider modification remains outside this phase and must use the existing approved connector/custom-integration execution path."
+  ]
+}

@@ -21,6 +21,18 @@ import { PlanningPreferences, assessIncomePlan } from "../income-missions/object
 import { discoverCapabilities, listCapabilityRequests, requestMissingCapabilities } from "../capabilities";
 import { defineIntegration, generateIntegrationFromDocumentation, listIntegrations, listIntegrationVersions, rollbackIntegration, revokeIntegration, testIntegration, runIntegrationAction } from "../custom-integrations";
 import { assistUniversalConnection } from "../universal-connections";
+import {
+  analyzeBusinessImport,
+  authorizeBusinessImportSandboxImprovement,
+  buildBusinessImportInfrastructureMap,
+  discoverBusinessImport,
+  getBusinessImportDetail,
+  importExistingBusiness,
+  listBusinessImports,
+  strategizeBusinessImport,
+  synchronizeBusinessImport,
+  verifyBusinessImportOwnership,
+} from "../business-import";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -603,6 +615,65 @@ const SPECS: ToolSpec[] = [
     description: "Run an action on one of the user's connected services (e.g. slack postMessage). Requires the user to have connected it.",
     parameters: obj({ connectorId: str("Connector id, e.g. slack"), action: str("Action name"), params: { type: "object", additionalProperties: true } }, ["connectorId", "action"]),
     kind: "client",
+  },
+  {
+    name: "business_import",
+    description: "Connect, verify, discover, map, analyze, strategize and sandbox-operate an existing external business without rebuilding it. Imports start read-only; external modification still needs verified ownership and explicit owner approval.",
+    parameters: obj({
+      operation: { type: "string", enum: ["list", "connect", "status", "verify", "discover", "sync", "map", "analyze", "strategize", "authorize_improvement"] },
+      importRef: str("Business import id returned by connect, or its numeric row id"),
+      businessId: int("Existing owned business id to connect instead of creating a new representation"),
+      name: str("Business name when creating its representation"),
+      typeKey: str("Empire business type key"),
+      websiteUrl: str("Public website URL for ownership verification"),
+      notes: str("Owner notes"),
+      method: { type: "string", enum: ["verification_file", "html_meta", "dns_txt"] },
+      inventory: { type: "array", description: "Authorized external inventory items" },
+      connections: { type: "array", description: "Provider connection descriptors to register in Universal Connections Hub" },
+      data: { type: "object", description: "Metrics and aggregate revenue/expense data; no customer PII" },
+      actionType: { type: "string", enum: ["create_optimization_backlog_item", "refresh_health_baseline"] },
+      title: str("Approval or improvement title"),
+      description: str("Approval or improvement description"),
+      recommendationId: int("Business recommendation id to improve"),
+      sandboxInput: { type: "object", description: "Sandbox-only improvement input" },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["list", "status"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const ref = typeof a["importRef"] === "string" && a["importRef"].trim() ? a["importRef"].trim() : a["importRef"];
+      const discoveryInput = {
+        inventory: Array.isArray(a["inventory"]) ? a["inventory"] as never : undefined,
+        connections: Array.isArray(a["connections"]) ? a["connections"] as never : undefined,
+        data: a["data"] && typeof a["data"] === "object" ? a["data"] as never : undefined,
+      };
+      switch (operation) {
+        case "list": return { imports: await listBusinessImports(userId) };
+        case "connect": return importExistingBusiness(userId, {
+          businessId: typeof a["businessId"] === "number" ? a["businessId"] : undefined,
+          name: typeof a["name"] === "string" ? a["name"] : undefined,
+          typeKey: typeof a["typeKey"] === "string" ? a["typeKey"] : undefined,
+          websiteUrl: typeof a["websiteUrl"] === "string" ? a["websiteUrl"] : undefined,
+          notes: typeof a["notes"] === "string" ? a["notes"] : undefined,
+          ...discoveryInput,
+        });
+        case "status": return typeof ref === "string" || typeof ref === "number" ? getBusinessImportDetail(userId, ref) : { error: "importRef is required", status: 400 };
+        case "verify": return typeof ref === "string" || typeof ref === "number" ? verifyBusinessImportOwnership(userId, ref, { method: typeof a["method"] === "string" ? a["method"] : undefined }) : { error: "importRef is required", status: 400 };
+        case "discover": return typeof ref === "string" || typeof ref === "number" ? discoverBusinessImport(userId, ref, discoveryInput) : { error: "importRef is required", status: 400 };
+        case "sync": return typeof ref === "string" || typeof ref === "number" ? synchronizeBusinessImport(userId, ref, discoveryInput) : { error: "importRef is required", status: 400 };
+        case "map": return typeof ref === "string" || typeof ref === "number" ? buildBusinessImportInfrastructureMap(userId, ref, { persistRun: true }) : { error: "importRef is required", status: 400 };
+        case "analyze": return typeof ref === "string" || typeof ref === "number" ? analyzeBusinessImport(userId, ref) : { error: "importRef is required", status: 400 };
+        case "strategize": return typeof ref === "string" || typeof ref === "number" ? strategizeBusinessImport(userId, ref) : { error: "importRef is required", status: 400 };
+        case "authorize_improvement": return typeof ref === "string" || typeof ref === "number" ? authorizeBusinessImportSandboxImprovement(userId, ref, {
+          actionType: typeof a["actionType"] === "string" ? a["actionType"] : undefined,
+          title: typeof a["title"] === "string" ? a["title"] : undefined,
+          description: typeof a["description"] === "string" ? a["description"] : undefined,
+          recommendationId: typeof a["recommendationId"] === "number" ? a["recommendationId"] : undefined,
+          sandboxInput: a["sandboxInput"] && typeof a["sandboxInput"] === "object" ? a["sandboxInput"] as Record<string, unknown> : undefined,
+        }) : { error: "importRef is required", status: 400 };
+        default: return { error: "Unsupported business_import operation", status: 400 };
+      }
+    },
   },
   ...(LIFECYCLE_TOOL_SPECS as ToolSpec[]),
   {

@@ -289,6 +289,19 @@ describe("Phase 27 empire business isolation", () => {
     expect(savedState.builderDraft).toBe(true);
     expect(savedState.businessContext?.businessId).toBe(businessId);
 
+    const [saveRaceSession] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "Save binding race" }).returning({ id: chatSessionsTable.id });
+    const saveRace = request(app).put(`/api/chat-sessions/${saveRaceSession!.id}`).set(as(ownerToken)).send({
+      stateJson: JSON.stringify({ builderRace: true }),
+    }).then((response) => response);
+    const bindRace = bindAshConversationBusiness(ownerId, saveRaceSession!.id, freezeBusinessContext(firstContext!));
+    const [saveRaceResponse, bindRaceResult] = await Promise.all([saveRace, bindRace]);
+    expect(saveRaceResponse.status).toBe(200);
+    expect(["bound", "same"]).toContain(bindRaceResult);
+    const [afterSaveRace] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, saveRaceSession!.id));
+    const saveRaceState = JSON.parse(afterSaveRace!.stateJson) as { builderRace?: boolean; businessContext?: { businessId?: number } };
+    expect(saveRaceState.builderRace).toBe(true);
+    expect(saveRaceState.businessContext?.businessId).toBe(businessId);
+
     fetchSpy.mockImplementationOnce(async () => reply({ content: "Still in the first business." }));
     const continued = await request(app).post("/api/ash/agent").set(as(ownerToken)).send({
       message: "Continue on another page",

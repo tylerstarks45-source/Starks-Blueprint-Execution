@@ -103,40 +103,45 @@ router.put("/chat-sessions/:id", async (req, res): Promise<void> => {
     phase?: string;
   };
 
-  let nextStateJson = stateJson;
-  if (stateJson !== undefined) {
-    const [existing] = await db
-      .select({ stateJson: chatSessionsTable.stateJson })
-      .from(chatSessionsTable)
-      .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
-      .limit(1);
-    if (!existing) { res.status(404).json({ error: "Session not found" }); return; }
-    const existingState = stateObject(existing.stateJson);
-    const incomingState = stateObject(stateJson);
-    const serverBusinessContext = existingState?.["businessContext"];
-    if (serverBusinessContext != null) {
-      if (!incomingState) { res.status(400).json({ error: "stateJson must be a JSON object" }); return; }
-      // Business bindings are server-owned. Builder/page saves often replace the
-      // whole client state and must neither erase nor rewrite this binding.
-      incomingState["businessContext"] = serverBusinessContext;
-      nextStateJson = JSON.stringify(incomingState);
-    } else if (incomingState && incomingState["businessContext"] != null) {
-      delete incomingState["businessContext"];
-      nextStateJson = JSON.stringify(incomingState);
+  const row = await db.transaction(async (tx) => {
+    let nextStateJson = stateJson;
+    if (stateJson !== undefined) {
+      const [existing] = await tx
+        .select({ stateJson: chatSessionsTable.stateJson })
+        .from(chatSessionsTable)
+        .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
+        .for("update")
+        .limit(1);
+      if (!existing) return null;
+      const existingState = stateObject(existing.stateJson);
+      const incomingState = stateObject(stateJson);
+      const serverBusinessContext = existingState?.["businessContext"];
+      if (serverBusinessContext != null) {
+        if (!incomingState) return { invalidState: true };
+        // Business bindings are server-owned and the row lock above serializes
+        // this save with ASH's atomic first-turn binding.
+        incomingState["businessContext"] = serverBusinessContext;
+        nextStateJson = JSON.stringify(incomingState);
+      } else if (incomingState && incomingState["businessContext"] != null) {
+        delete incomingState["businessContext"];
+        nextStateJson = JSON.stringify(incomingState);
+      }
     }
-  }
 
-  const [row] = await db
-    .update(chatSessionsTable)
-    .set({
-      ...(title !== undefined && { title: title.slice(0, 120) }),
-      ...(nextStateJson !== undefined && { stateJson: nextStateJson }),
-      ...(messageCount !== undefined && { messageCount }),
-      ...(phase !== undefined && { phase }),
-    })
-    .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
-    .returning();
+    const [updated] = await tx
+      .update(chatSessionsTable)
+      .set({
+        ...(title !== undefined && { title: title.slice(0, 120) }),
+        ...(nextStateJson !== undefined && { stateJson: nextStateJson }),
+        ...(messageCount !== undefined && { messageCount }),
+        ...(phase !== undefined && { phase }),
+      })
+      .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
+      .returning();
+    return updated ?? null;
+  });
 
+  if (row && typeof row === "object" && "invalidState" in row) { res.status(400).json({ error: "stateJson must be a JSON object" }); return; }
   if (!row) { res.status(404).json({ error: "Session not found" }); return; }
   res.json(serialize(row));
 });

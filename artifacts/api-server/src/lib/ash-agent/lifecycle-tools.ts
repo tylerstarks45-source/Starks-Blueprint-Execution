@@ -158,7 +158,7 @@ type OperationDef = { schema: z.ZodTypeAny; run: (userId: number, input: any) =>
 async function withTimeout<T>(work: Promise<T>, timeoutMs: number, operation: string): Promise<T | { error: string; status: string }> {
   let timer: NodeJS.Timeout | null = null;
   const timeout = new Promise<{ error: string; status: string }>((resolve) => {
-    timer = setTimeout(() => resolve({ status: "timeout_uncertain", error: `${operation} did not finish within ${Math.round(timeoutMs / 1000)} seconds; inspect the domain record before retrying with the same idempotency key.` }), timeoutMs);
+    timer = setTimeout(() => resolve({ status: "timeout_uncertain", error: `${operation} did not finish within ${Math.round(timeoutMs / 1000)} seconds; inspect the domain record before retrying; supply an explicit idempotency key for retriable operations.` }), timeoutMs);
   });
   const result = await Promise.race([work, timeout]);
   if (timer) clearTimeout(timer);
@@ -668,7 +668,7 @@ function classify(args: Record<string, unknown>): ToolActionKind {
 function groupSpec(name: string, description: string, operations: Record<string, OperationDef>): LifecycleToolSpec {
   return {
     name,
-    description: `${description} Operations: ${Object.keys(operations).join(", ")}. Mutating operations use derived idempotency keys when omitted: stable keys for singleton mutations and unique logical-operation keys for accumulative financial/event records. Results are real domain results or explicit errors, never assumed success.`,
+    description: `${description} Operations: ${Object.keys(operations).join(", ")}. Mutating operations use derived idempotency keys when omitted: stable keys for singleton mutations and unique keys for independent accumulative financial/event records; caller-supplied keys still dedupe true retries. Results are real domain results or explicit errors, never assumed success.`,
     parameters: obj({
       operation: { type: "string", enum: Object.keys(operations), description: "Named operation to execute" },
       input: { type: "object", additionalProperties: true, description: "Operation-specific input fields" },

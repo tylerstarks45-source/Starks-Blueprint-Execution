@@ -37,7 +37,7 @@
           "get_profile",
           "update_profile"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -64,7 +64,7 @@
         "directlyExercisedOperations": [
           "update_business"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -91,7 +91,7 @@
       "executionStatus": "implemented as typed governed capability group; representative end-to-end execution validated",
       "testEvidence": {
         "directlyExercisedOperations": [],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -129,7 +129,7 @@
         "directlyExercisedOperations": [
           "create_project"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -173,7 +173,7 @@
         "directlyExercisedOperations": [
           "create_product"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -212,7 +212,7 @@
         "directlyExercisedOperations": [
           "create_campaign"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -252,7 +252,7 @@
           "create_customer",
           "create_workflow"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -287,7 +287,7 @@
         "directlyExercisedOperations": [
           "create_research_cycle"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -329,7 +329,7 @@
           "get_overview",
           "record_ledger_entry"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -361,7 +361,7 @@
         "directlyExercisedOperations": [
           "get_status"
         ],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }
@@ -384,7 +384,7 @@
       "executionStatus": "implemented as typed governed capability group; representative end-to-end execution validated",
       "testEvidence": {
         "directlyExercisedOperations": [],
-        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
+        "commonExecutorEvidence": "strict operation enum, typed zod validation, unknown-field rejection, context conflict rejection, derived idempotency keys appropriate to singleton versus independent accumulative records, timeout uncertainty reporting, system audit log, service ownership enforcement",
         "focusedTest": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
         "existingDomainRegression": "Phase 8-12 lifecycle suites and Phase 21/27 device/context suites remain part of full regression"
       }

@@ -1,5 +1,5 @@
 import { db, ashProjectsTable, type AshProject } from "@workspace/db";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, isNull } from "drizzle-orm";
 import { complete } from "../openrouter";
 import { MODELS } from "../models";
 import { logger } from "../logger";
@@ -33,9 +33,10 @@ export async function resolveActiveProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  businessId?: number | null;
   deterministic?: boolean;
 }): Promise<{ project: AshProject; isNew: boolean }> {
-  const { userId, message, systemInstanceId } = params;
+  const { userId, message, systemInstanceId, businessId = null } = params;
 
   // 1. A systemInstanceId pins the request to whichever project already owns
   // that build, regardless of keywords — the user is clearly working inside it.
@@ -43,14 +44,22 @@ export async function resolveActiveProject(params: {
     const [linked] = await db
       .select()
       .from(ashProjectsTable)
-      .where(and(eq(ashProjectsTable.userId, userId), eq(ashProjectsTable.systemInstanceId, systemInstanceId)));
+      .where(and(
+        eq(ashProjectsTable.userId, userId),
+        eq(ashProjectsTable.systemInstanceId, systemInstanceId),
+        ...(businessId == null ? [] : [eq(ashProjectsTable.businessId, businessId)]),
+      ));
     if (linked) return { project: linked, isNew: false };
   }
 
   const activeProjects = await db
     .select()
     .from(ashProjectsTable)
-    .where(and(eq(ashProjectsTable.userId, userId), eq(ashProjectsTable.status, "active")))
+    .where(and(
+      eq(ashProjectsTable.userId, userId),
+      eq(ashProjectsTable.status, "active"),
+      businessId == null ? isNull(ashProjectsTable.businessId) : eq(ashProjectsTable.businessId, businessId),
+    ))
     .orderBy(desc(ashProjectsTable.updatedAt))
     .limit(10);
   const [mostRecentActive] = activeProjects;
@@ -64,7 +73,7 @@ export async function resolveActiveProject(params: {
     return { project: mostRecentActive, isNew: false };
   }
 
-  const project = await createProject({ userId, message, systemInstanceId, deterministic: params.deterministic });
+  const project = await createProject({ userId, message, systemInstanceId, businessId, deterministic: params.deterministic });
   return { project, isNew: true };
 }
 
@@ -72,9 +81,10 @@ async function createProject(params: {
   userId: number;
   message: string;
   systemInstanceId?: number;
+  businessId?: number | null;
   deterministic?: boolean;
 }): Promise<AshProject> {
-  const { userId, message, systemInstanceId } = params;
+  const { userId, message, systemInstanceId, businessId = null } = params;
   const name = params.deterministic ? message.slice(0, 60) : await deriveProjectName(message, params.userId);
 
   const [project] = await db
@@ -82,6 +92,7 @@ async function createProject(params: {
     .values({
       userId,
       systemInstanceId: systemInstanceId ?? null,
+      businessId,
       name,
       status: "active",
       objective: message.slice(0, 4000),

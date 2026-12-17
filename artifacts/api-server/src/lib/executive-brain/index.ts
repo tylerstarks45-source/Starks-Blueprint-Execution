@@ -228,7 +228,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
   // updateProjectRollup is non-fatal (continue) — it is a rollup optimisation.
   let projectScaffold!: Awaited<ReturnType<typeof resolveActiveProject>>;
   try {
-    projectScaffold = await resolveActiveProject({ userId, message, systemInstanceId, deterministic: req.planningMode === "deterministic" });
+    projectScaffold = await resolveActiveProject({ userId, message, systemInstanceId, businessId: req.businessId ?? null, deterministic: req.planningMode === "deterministic" });
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain: resolveActiveProject failed — re-throwing to route handler");
     throw err;

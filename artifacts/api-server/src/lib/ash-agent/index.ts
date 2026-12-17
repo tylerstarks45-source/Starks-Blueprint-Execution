@@ -484,6 +484,7 @@ export async function runAshTurn(opts: {
         history: opts.history,
         planningMode: "deterministic",
         includeCognitiveCycle: false,
+        businessId: opts.businessId ?? null,
       });
       brain = {
         projectId: brainResult.project.id,

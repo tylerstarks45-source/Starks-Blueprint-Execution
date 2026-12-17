@@ -3,6 +3,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
 import { systemInstancesTable } from "./system_instances";
+import { businessesTable } from "./businesses";
 
 // ─── ASH Brain v2.0 — Executive Brain Foundation (Phase 1.1) ───────────────
 // Additive layer that sits ABOVE the existing AI Orchestrator / OpenRouter
@@ -25,6 +26,9 @@ export const ashProjectsTable = pgTable(
     // Linked once a real buildable system exists for this project. Nullable
     // because a project can exist purely at the planning stage.
     systemInstanceId: integer("system_instance_id").references(() => systemInstancesTable.id, { onDelete: "set null" }),
+    // Nullable for legacy/account-level projects. New business-scoped planning
+    // keeps Executive Brain projects inside the verified business boundary.
+    businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     status: text("status").notNull().default("active"),
     objective: text("objective"),
@@ -45,6 +49,7 @@ export const ashProjectsTable = pgTable(
     index("ash_projects_user_id_idx").on(t.userId),
     index("ash_projects_user_id_status_idx").on(t.userId, t.status),
     index("ash_projects_system_instance_id_idx").on(t.systemInstanceId),
+    index("ash_projects_user_business_status_idx").on(t.userId, t.businessId, t.status),
   ],
 );
 

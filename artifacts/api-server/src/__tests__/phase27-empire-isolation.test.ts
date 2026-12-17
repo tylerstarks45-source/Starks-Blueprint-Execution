@@ -12,6 +12,7 @@ import {
   db,
   usersTable,
   chatSessionsTable,
+  ashProjectsTable,
   runtimeJobsTable,
   runtimeJobEventsTable,
   businessWorkspaces,
@@ -305,6 +306,29 @@ describe("Phase 27 empire business isolation", () => {
     });
     expect(conflict.status).toBe(409);
     expect(fetchSpy.mock.calls.length).toBe(callsBeforeConflict);
+
+    const [brainSessionA] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "First brain business" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockImplementationOnce(async () => reply({ content: "First business launch plan." }));
+    const brainTurnA = await request(app).post("/api/ash/agent").set(as(ownerToken)).send({
+      message: "Launch the first business storefront",
+      sessionId: brainSessionA!.id,
+      businessId,
+    });
+    expect(brainTurnA.status).toBe(200);
+    const [brainSessionB] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "Second brain business" }).returning({ id: chatSessionsTable.id });
+    fetchSpy.mockImplementationOnce(async () => reply({ content: "Second business launch plan." }));
+    const brainTurnB = await request(app).post("/api/ash/agent").set(as(ownerToken)).send({
+      message: "Launch the second business storefront",
+      sessionId: brainSessionB!.id,
+      businessId: otherBusinessId,
+    });
+    expect(brainTurnB.status).toBe(200);
+    expect(brainTurnA.body.brain?.projectId).toBeTruthy();
+    expect(brainTurnB.body.brain?.projectId).toBeTruthy();
+    expect(brainTurnB.body.brain.projectId).not.toBe(brainTurnA.body.brain.projectId);
+    const projectRows = await db.select().from(ashProjectsTable).where(eq(ashProjectsTable.userId, ownerId));
+    expect(projectRows.find((row) => row.id === brainTurnA.body.brain.projectId)?.businessId).toBe(businessId);
+    expect(projectRows.find((row) => row.id === brainTurnB.body.brain.projectId)?.businessId).toBe(otherBusinessId);
 
     const forged = await request(app).post("/api/chat-sessions").set(as(ownerToken)).send({
       title: "Forged context attempt",

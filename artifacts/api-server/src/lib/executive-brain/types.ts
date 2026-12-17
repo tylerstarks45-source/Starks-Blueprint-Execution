@@ -10,6 +10,7 @@ export interface ExecutiveBrainRequest {
   message: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
   systemInstanceId?: number;
+  businessId?: number | null;
   businessType?: string | null;
   revenueGoal?: string | null;
   planningMode?: "ai" | "deterministic";

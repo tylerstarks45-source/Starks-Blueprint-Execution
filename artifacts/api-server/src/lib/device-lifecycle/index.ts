@@ -784,18 +784,15 @@ export async function unrealAdapterHandshake(userId: number, input: {
 }
 
 
-/** Atomically binds a durable shared device conversation to a verified business context. */
-export async function bindDeviceConversationBusiness(
+/** Atomically binds an active live device session's shared conversation to a verified business context. */
+export async function bindLiveDeviceConversationBusiness(
   userId: number,
-  conversationDbId: number,
+  sessionId: string,
   businessContext: FrozenBusinessContext,
-): Promise<"bound" | "same" | "conflict" | "missing"> {
+): Promise<"bound" | "same" | "conflict" | "invalid"> {
   return db.transaction(async (tx) => {
-    const rows = await tx.select().from(deviceConversations)
-      .where(and(eq(deviceConversations.id, conversationDbId), eq(deviceConversations.userId, userId)))
-      .for("update");
-    const conversation = rows[0];
-    if (!conversation) return "missing";
+    const { session, device, conversation } = await lockSessionGraph(tx, userId, sessionId);
+    if (session.status !== "active" || device.status !== "active" || conversation.status !== "active") return "invalid";
     const metadata = objectValue(conversation.metadata);
     const existing = storedBusinessId(metadata["businessContext"]);
     if (existing != null) return existing === businessContext.businessId ? "same" : "conflict";

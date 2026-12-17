@@ -21,7 +21,7 @@ import { attachAshLive } from "../lib/ash-live/server";
 import { ClientMessage, MAX_LIVE_HISTORY, cueForReply, toSpokenText } from "../lib/ash-live/protocol";
 import { getTool } from "../lib/ash-agent/tools";
 import { toolActionKind } from "../lib/ash-control/policy";
-import { db, usersTable, userMemoryTable, ashMissionsTable, businessesTable } from "@workspace/db";
+import { db, usersTable, userMemoryTable, ashMissionsTable, businessesTable, deviceConversations } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 
 let server: http.Server;
@@ -423,6 +423,44 @@ describe("ASH Live sessions", () => {
       expect((restored.settings as { businessId?: number }).businessId).toBe(secondLiveBusinessId);
     } finally {
       restore.ws.close();
+    }
+  });
+
+  it("does not let a revoked device bind its cached shared conversation", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Revoked binding device",
+      surface: "web",
+      idempotencyKey: `revoked-binding-device-${stamp}`,
+    });
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Revoked binding conversation",
+      idempotencyKey: `revoked-binding-conversation-${stamp}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `revoked-binding-connect-${stamp}`,
+    });
+    expect(session.status).toBe(201);
+    const c = await signedIn();
+    try {
+      c.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      await c.next((m) => m.type === "session.updated");
+      const revoked = await request(app).post(`/api/devices/${device.body.device.deviceId}/revoke`).set(auth).send({
+        reason: "binding revocation test",
+        idempotencyKey: `revoked-binding-action-${stamp}`,
+      });
+      expect(revoked.status).toBe(200);
+
+      c.send({ type: "session.start", businessId: liveBusinessId, speak: false });
+      expect((await c.next((m) => m.type === "error" && m.code === "device_session_invalid")).code).toBe("device_session_invalid");
+      const [stored] = await db.select().from(deviceConversations).where(eq(deviceConversations.conversationId, conversation.body.conversation.conversationId));
+      expect((stored!.metadata as Record<string, unknown> | null)?.businessContext).toBeUndefined();
+    } finally {
+      c.ws.close();
     }
   });
 

@@ -16,7 +16,7 @@ import { synthesizeSpeech, transcribeAudio, audioFormatFor } from "../openrouter
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { verifyActiveToken } from "../auth";
 import { freezeBusinessContext, resolveBusinessContext, storedBusinessId } from "../business-context";
-import { bindDeviceConversationBusiness, recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
+import { bindLiveDeviceConversationBusiness, recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
@@ -142,6 +142,23 @@ class LiveSession {
             voice: linked.session.voice,
             businessId: storedBusinessId(conversationMetadata["businessContext"]),
           };
+        } else if (this.deviceSessionId) {
+          const current = await validateLiveDeviceSession(this.userId, this.deviceSessionId);
+          if (!current) {
+            this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
+            return;
+          }
+          candidateDeviceSurface = current.session.surface;
+          candidateDeviceScopes = Array.isArray(current.device.scopes) ? current.device.scopes.map(String) : [];
+          linkedConversationDbId = current.conversation.id;
+          const currentMetadata = current.conversation.metadata && typeof current.conversation.metadata === "object" ? current.conversation.metadata as Record<string, unknown> : {};
+          linkedSettings = {
+            surface: current.session.surface,
+            page: current.session.page,
+            speak: current.session.speak,
+            voice: current.session.voice,
+            businessId: storedBusinessId(currentMetadata["businessContext"]),
+          };
         }
         const nextSpeak = msg.speak ?? linkedSettings?.speak ?? this.settings.speak;
         if (candidateDeviceSessionId && nextSpeak && !candidateDeviceScopes.includes("voice.output")) {
@@ -177,12 +194,16 @@ class LiveSession {
             this.send("error", { code: "business_not_found", message: "Business not found" });
             return;
           }
-          const binding = await bindDeviceConversationBusiness(this.userId, linkedConversationDbId, freezeBusinessContext(businessContext));
+          if (!candidateDeviceSessionId) {
+            this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
+            return;
+          }
+          const binding = await bindLiveDeviceConversationBusiness(this.userId, candidateDeviceSessionId, freezeBusinessContext(businessContext));
           if (binding === "conflict") {
             this.send("error", { code: "business_context_mismatch", message: "This ASH Live conversation is bound to a different business context" });
             return;
           }
-          if (binding === "missing") {
+          if (binding === "invalid") {
             this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
             return;
           }
@@ -294,9 +315,9 @@ class LiveSession {
     if (socketBusinessId == null) return "ok";
     const businessContext = await resolveBusinessContext({ userId: this.userId, businessId: socketBusinessId });
     if (!businessContext) return "not_found";
-    const binding = await bindDeviceConversationBusiness(this.userId, linked.conversation.id, freezeBusinessContext(businessContext));
+    const binding = await bindLiveDeviceConversationBusiness(this.userId, this.deviceSessionId, freezeBusinessContext(businessContext));
     if (binding === "bound" || binding === "same") return "ok";
-    if (binding === "missing") return "invalid";
+    if (binding === "invalid") return "invalid";
     const refreshed = await validateLiveDeviceSession(this.userId, this.deviceSessionId);
     if (!refreshed) return "invalid";
     const refreshedMetadata = refreshed.conversation.metadata && typeof refreshed.conversation.metadata === "object" ? refreshed.conversation.metadata as Record<string, unknown> : {};

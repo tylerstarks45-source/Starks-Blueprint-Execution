@@ -302,7 +302,9 @@ import builderBackendRouter from "./builder-backend";
 router.use("/builder", builderBackendRouter);
 import universalConnectionsRouter from "./universal-connections";
 import businessImportRouter from "./business-import";
+import apexRouter from "./apex";
 router.use(universalConnectionsRouter);
 router.use(businessImportRouter);
+router.use(apexRouter);
 
 export default router;

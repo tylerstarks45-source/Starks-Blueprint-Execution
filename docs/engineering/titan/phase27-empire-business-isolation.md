@@ -42,11 +42,11 @@ When `sessionId` is present, the server-owned conversation can bind to a frozen 
 - supplying a different id returns 409 rather than mixing one conversation across businesses;
 - another user's business returns 404.
 
-The selected business is inserted into ASH's system prompt as the current authorized business context. The same id is propagated into memory retrieval, knowledge retrieval, OpenRouter attribution, ASH Control decisions, specialist consultation scope, and tool execution.
+The selected business is inserted into ASH's system prompt as the current authorized business context. The same id is propagated into memory retrieval, knowledge retrieval, OpenRouter attribution, ASH Control decisions, specialist consultation scope, Executive Brain project selection, and tool execution. Interactive launch calls inherit the verified business when the model omits it, so approval policy and connector scope cannot diverge. Executive Brain projects now carry nullable `business_id`; explicit business planning resolves or creates projects only inside that business.
 
 ### ASH Live
 
-`session.start` accepts optional `businessId`. ASH Live verifies ownership before binding it. A foreign id returns `business_not_found`; attempting to change an already-bound live conversation to another business returns `business_context_mismatch`. The bound id is included in `session.updated`, passed into the ASH system prompt, and passed into `runAshTurn` so tools and approvals inherit the same scope.
+`session.start` accepts optional `businessId`. ASH Live verifies ownership before binding it. A foreign id returns `business_not_found`; attempting to change an already-bound live conversation or link a differently bound socket/device conversation returns `business_context_mismatch`. The first verified binding is atomically persisted on the shared device conversation so desktop, web, mobile, and Unreal bodies continue in the same business scope. The bound id is included in `session.updated`, passed into the ASH system prompt, and passed into `runAshTurn` so tools and approvals inherit the same scope.
 
 ### Missions and ASH tools
 
@@ -114,7 +114,7 @@ Because ids are persisted at enqueue time, switching to another business later d
 
 ## Rollback procedure
 
-Rollback is a normal Git revert of the Phase 27 pull request plus restoration of the pre-Phase-27 database backup if the additive `0036_business_scoped_device_control` migration must be removed. The migration only adds nullable `device_control_jobs.business_id`, nullable frozen `business_context`, a foreign key, and an index; it requires no destructive data rollback. Server-owned conversation state, job events, Builder metadata, Factory metadata, and desktop-control evidence containing `business-context/v1` are additive evidence payloads; older code can ignore them where the older schema still contains the columns.
+Rollback is a normal Git revert of the Phase 27 pull request plus restoration of the pre-Phase-27 database backup if the additive migrations must be removed. `0036_business_scoped_device_control` adds nullable `device_control_jobs.business_id`, nullable frozen `business_context`, a foreign key, and an index. `0037_business_scoped_executive_projects` adds nullable `ash_projects.business_id`, a foreign key, and a user/business/status index. Neither requires destructive data rollback. Server-owned conversation state, device-conversation metadata, job events, Builder metadata, Factory metadata, and desktop-control evidence containing `business-context/v1` are additive evidence payloads; older code can ignore them where the older schema still contains the columns.
 
 ## Validation evidence
 

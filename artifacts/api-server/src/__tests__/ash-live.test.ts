@@ -319,6 +319,46 @@ describe("ASH Live sessions", () => {
     expect(finalEvents.body.events.find((event: any) => event.eventType === "page.change")?.payload).toMatchObject({ page: "/factory", source: "ash_live" });
   });
 
+  it("rejects linking a live socket to a durable device conversation bound to another business", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Business mismatch live device",
+      surface: "web",
+      idempotencyKey: `business-live-device-${stamp}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Business mismatch live conversation",
+      idempotencyKey: `business-live-conversation-${stamp}`,
+    });
+    expect(conversation.status).toBe(201);
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `business-live-connect-${stamp}`,
+    });
+    expect(session.status).toBe(201);
+
+    const first = await signedIn();
+    first.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, businessId: liveBusinessId, speak: false });
+    const firstUpdate = await first.next((m) => m.type === "session.updated");
+    expect((firstUpdate.settings as { businessId?: number }).businessId).toBe(liveBusinessId);
+    first.ws.close();
+    await first.closed;
+
+    const second = await signedIn();
+    try {
+      second.send({ type: "session.start", businessId: secondLiveBusinessId, speak: false });
+      await second.next((m) => m.type === "session.updated");
+      second.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      expect((await second.next((m) => m.type === "error" && m.code === "business_context_mismatch")).code).toBe("business_context_mismatch");
+    } finally {
+      second.ws.close();
+    }
+  });
+
   it("rejects ASH Live turns after the bound device is revoked", async () => {
     const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
     const stamp = Date.now();

@@ -15,8 +15,8 @@ import { listMissions } from "../ash-missions";
 import { synthesizeSpeech, transcribeAudio, audioFormatFor } from "../openrouter-media";
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { verifyActiveToken } from "../auth";
-import { resolveBusinessContext, storedBusinessId } from "../business-context";
-import { recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
+import { freezeBusinessContext, resolveBusinessContext, storedBusinessId } from "../business-context";
+import { bindDeviceConversationBusiness, recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
@@ -105,6 +105,7 @@ class LiveSession {
       case "session.start": {
         let linkedHistory: Array<{ role: "user" | "assistant"; content: string }> | null = null;
         let linkedSettings: Settings | null = null;
+        let linkedConversationDbId: number | null = null;
         const previousPage = this.deviceSessionId ? this.settings.page : null;
         if (this.deviceSessionId && msg.surface && msg.surface !== this.deviceSurface) {
           this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
@@ -125,6 +126,7 @@ class LiveSession {
             return;
           }
           this.deviceSessionId = msg.deviceSessionId;
+          linkedConversationDbId = linked.conversation.id;
           this.deviceSurface = linked.session.surface;
           this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedHistory = linked.messages;
@@ -135,7 +137,7 @@ class LiveSession {
             page: linked.session.page,
             speak: linked.session.speak,
             voice: linked.session.voice,
-            businessId: storedBusinessId(sessionMetadata["businessContext"]) ?? storedBusinessId(conversationMetadata["businessContext"]),
+            businessId: storedBusinessId(conversationMetadata["businessContext"]) ?? storedBusinessId(sessionMetadata["businessContext"]),
           };
         }
         if (!this.historyInitialized || linkedHistory) {
@@ -147,7 +149,13 @@ class LiveSession {
           this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
           return;
         }
-        let nextBusinessId = this.settings.businessId ?? linkedSettings?.businessId ?? null;
+        const socketBusinessId = this.settings.businessId;
+        const linkedBusinessId = linkedSettings?.businessId ?? null;
+        if (socketBusinessId != null && linkedBusinessId != null && socketBusinessId !== linkedBusinessId) {
+          this.send("error", { code: "business_context_mismatch", message: "This ASH Live conversation is bound to a different business context" });
+          return;
+        }
+        let nextBusinessId = socketBusinessId ?? linkedBusinessId ?? null;
         if (nextBusinessId != null && !(await resolveBusinessContext({ userId: this.userId, businessId: nextBusinessId }))) {
           this.send("error", { code: "business_not_found", message: "Business not found" });
           return;
@@ -163,6 +171,22 @@ class LiveSession {
             return;
           }
           nextBusinessId = businessContext.businessId;
+        }
+        if (linkedConversationDbId != null && linkedBusinessId == null && nextBusinessId != null) {
+          const businessContext = await resolveBusinessContext({ userId: this.userId, businessId: nextBusinessId });
+          if (!businessContext) {
+            this.send("error", { code: "business_not_found", message: "Business not found" });
+            return;
+          }
+          const binding = await bindDeviceConversationBusiness(this.userId, linkedConversationDbId, freezeBusinessContext(businessContext));
+          if (binding === "conflict") {
+            this.send("error", { code: "business_context_mismatch", message: "This ASH Live conversation is bound to a different business context" });
+            return;
+          }
+          if (binding === "missing") {
+            this.send("error", { code: "device_session_invalid", message: "Device session is missing, inactive or not permitted for ASH Live" });
+            return;
+          }
         }
         this.settings = {
           surface: this.deviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,

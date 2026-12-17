@@ -1,0 +1,49 @@
+{
+  "phase": 38,
+  "name": "PROJECT OMEGA: INDEPENDENT 150-AGENT WORKFORCE",
+  "contractVersion": "omega-workforce/v1",
+  "dependencyCheckpoint": {
+    "phase": 37,
+    "mergeSha": "7bbe30fdd52273d8f4274446ad0a6ea1d2564c54",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/103"
+  },
+  "exactRequirementSource": "User-supplied Project TITAN phase text, extracted outside repo at C:\\Users\\Administrator\\phase38.txt",
+  "preImplementationInventory": {
+    "existingExecutionInfrastructure": [
+      "Phase 25 durable runtime jobs provide persistent queued/retrying/active/completed/failed/cancelled job state, worker leases, heartbeats, checkpoints, cancellation, dead letters, idempotency, priorities and dependency edges.",
+      "The persistent worker uses controlled worker capacity and per-job-type concurrency rather than unrestricted parallel sessions.",
+      "The scheduler provides controlled scheduled execution; runtime jobs support event-driven enqueueing.",
+      "Runtime job events provide durable execution telemetry and recovery evidence."
+    ],
+    "existingIntelligenceInfrastructure": [
+      "OpenRouter is the exclusive approved inference gateway with central usage/cost accounting.",
+      "ASH, Executive Brain and APEX already exist and must not be replaced or duplicated.",
+      "APEX includes a delegate_work decision concept but does not implement a workforce.",
+      "Phase 36 treats OMEGA only as optional future delegation and preserves core lifecycle operation without it."
+    ],
+    "existingAgentRelatedSystems": [
+      "ASH missions, device-control pairing agents and universal execution/session infrastructure exist for other purposes.",
+      "Execution orchestration can classify owner types including ai_agent, but it is a planning/reporting layer rather than an executable workforce.",
+      "No persistent 150-role organizational catalog, per-agent identity/permissions/resource/cost/quality registry or OMEGA task-routing service exists."
+    ]
+  },
+  "preImplementationGaps": [
+    "No 15-department by 10-agent executable organizational catalog",
+    "No unique persistent agent identities with responsibilities, capability profiles, tool permissions, model policy, repository permissions, resource limits, cost attribution, quality evaluation or audit history",
+    "No capability-based workforce task routing or owner-scoped OMEGA task API",
+    "No linkage between workforce tasks and the existing durable runtime dependency/queue/retry/recovery substrate",
+    "No workforce budget enforcement, exact-cent cost rollup or controlled concurrency policy",
+    "No review-agent workflow or quality scoring for completed workforce tasks",
+    "No explicit OMEGA independence/disablement boundary proving core ASH/SGG operation continues",
+    "No acceptance evidence for representative tasks in every department"
+  ],
+  "upgradeOnlyConstraints": [
+    "Compose the existing Phase 25 durable runtime substrate rather than replacing it",
+    "Do not replace ASH, Executive Brain or APEX or create a competing inference authority",
+    "All optional model inference must use OpenRouter; deterministic role executors do not require model inference",
+    "Do not run 150 unrestricted model sessions continuously",
+    "Use controlled manual, scheduled and event-driven execution",
+    "Do not automatically merge protected changes, deploy production or perform real-money actions",
+    "Preserve existing tests, migrations, business data and subsystem behavior"
+  ]
+}

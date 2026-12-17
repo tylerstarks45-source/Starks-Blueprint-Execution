@@ -7,6 +7,7 @@ import { launchInput, runLaunchAction } from "./launch";
 import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-integrations";
 import { executeApprovedBusinessImportSandboxImprovement } from "./business-import";
 import { executeApprovedApexSandboxLaunch } from "./apex";
+import { executeApprovedFinancialGrowthSpending } from "./financial-growth";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -38,7 +39,7 @@ export function isExecutableApproval(approval: Pick<PendingApproval, "payload">)
   return typeof action === "string" && KNOWN_ACTIONS.has(action);
 }
 
-const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action", "business_import_sandbox_improvement", "apex_sandbox_launch"]);
+const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action", "business_import_sandbox_improvement", "apex_sandbox_launch", "financial_growth_mission_spending"]);
 
 // ─── Execute an approved action ───────────────────────────────────────────────
 
@@ -61,6 +62,8 @@ export async function executeApprovedAction(approval: PendingApproval): Promise<
       return runApprovedBusinessImportSandboxImprovement(approval, payload);
     case "apex_sandbox_launch":
       return runApprovedApexSandboxLaunch(approval, payload);
+    case "financial_growth_mission_spending":
+      return runApprovedFinancialGrowthMissionSpending(approval, payload);
     default:
       return { executed: false, reversible: false, detail: `Unknown action: ${action}` };
   }
@@ -146,6 +149,21 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const checkoutUrl = tool.name === "launch" && checked.args.connectorId === "stripe" &&
     result && typeof result === "object" && "url" in result && typeof result.url === "string" ? result.url : undefined;
   return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500), checkoutUrl };
+}
+
+async function runApprovedFinancialGrowthMissionSpending(approval: PendingApproval, payload: ActionPayload): Promise<ExecutionResult> {
+  if (approval.businessId == null || payload["businessId"] == null || approval.businessId !== Number(payload["businessId"])) {
+    return { executed: false, reversible: false, detail: "Approval business scope does not match the financial growth spending payload." };
+  }
+  const result = await executeApprovedFinancialGrowthSpending(approval.userId, payload);
+  if (result && typeof result === "object" && "error" in result) {
+    return { executed: false, reversible: false, detail: String(result.error) };
+  }
+  return {
+    executed: true,
+    reversible: false,
+    detail: `Financial growth simulated budget reservation completed for spending decision ${String(payload.decisionId ?? "unknown")}; no live money movement occurred.`,
+  };
 }
 
 // A sandbox-only APEX launch. The approval is re-bound to the exact cycle,

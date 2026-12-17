@@ -196,13 +196,13 @@
       "id": "finance",
       "name": "Finance",
       "mission": "Track revenue, expenses, budgets, income missions, economic lifecycle state, payouts and financial planning with truthful evidence classification.",
-      "owns": ["income missions", "revenue records/sync", "expenses/budgets", "economy lifecycle", "financial analysis", "creator payouts"],
+      "owns": ["income missions", "revenue records/sync", "expenses/budgets", "economy lifecycle", "financial analysis", "creator payouts", "financial growth missions", "mission-level spending enforcement", "controlled simulated reinvestment"],
       "doesNotOwn": ["AI credit metering", "payment-provider protocol ownership", "guaranteed financial outcomes"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/income-missions", "artifacts/api-server/src/lib/revenue", "artifacts/api-server/src/lib/revenue-summary.ts", "artifacts/api-server/src/lib/creator-payouts.ts", "artifacts/api-server/src/lib/stripe.ts", "artifacts/api-server/src/lib/economy-lifecycle"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/income-missions.ts", "artifacts/api-server/src/routes/revenue-providers.ts", "artifacts/api-server/src/routes/creator-payouts.ts", "artifacts/api-server/src/routes/economy-lifecycle.ts", "artifacts/api-server/src/routes/subscriptions.ts", "artifacts/api-server/src/routes/analytics.ts"],
-      "persistence": ["revenue", "expenses", "budgets", "missions", "financial plans", "payout records"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/income-missions", "artifacts/api-server/src/lib/revenue", "artifacts/api-server/src/lib/revenue-summary.ts", "artifacts/api-server/src/lib/creator-payouts.ts", "artifacts/api-server/src/lib/stripe.ts", "artifacts/api-server/src/lib/economy-lifecycle", "artifacts/api-server/src/lib/financial-growth"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/income-missions.ts", "artifacts/api-server/src/routes/revenue-providers.ts", "artifacts/api-server/src/routes/creator-payouts.ts", "artifacts/api-server/src/routes/economy-lifecycle.ts", "artifacts/api-server/src/routes/financial-growth.ts", "artifacts/api-server/src/routes/subscriptions.ts", "artifacts/api-server/src/routes/analytics.ts"],
+      "persistence": ["revenue", "expenses", "budgets", "missions", "financial plans", "payout records", "financial growth missions/spending decisions/reports/audit events"],
       "externalAdapters": ["Stripe/payment/revenue providers through integration adapters"],
-      "boundaryNotes": "Financial results are never guaranteed or fabricated; real-money activation requires explicit owner authorization."
+      "boundaryNotes": "Financial results are never guaranteed or fabricated; real-money activation requires explicit owner authorization. Phase 35 financial growth missions are simulation-only exact-cent compositions over the economy lifecycle; approval-threshold spending remains held until central owner approval, and verified records remain separate from projections."
     },
     {
       "id": "devices",

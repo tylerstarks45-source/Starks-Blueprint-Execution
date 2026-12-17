@@ -47,8 +47,8 @@ beforeAll(async () => {
   fetchSpy.mockResolvedValue(reply({ content: "" }));
   const stamp = Date.now();
   const [owner, other] = await db.insert(usersTable).values([
-    { email: `p27_owner_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 100 },
-    { email: `p27_other_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 100 },
+    { email: `p27_owner_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 1000 },
+    { email: `p27_other_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter", creditsBalance: 1000 },
   ]).returning({ id: usersTable.id });
   ownerId = owner!.id;
   otherId = other!.id;
@@ -342,5 +342,36 @@ describe("Phase 27 empire business isolation", () => {
       businessId,
     });
     expect(foreign.status).toBe(404);
+  }, 120_000);
+
+  it("returns an unscoped paid reply without writing it when another device binds the chat mid-turn", async () => {
+    const businessId = businessIds[0]!;
+    const context = await resolveBusinessContext({ userId: ownerId, businessId });
+    expect(context).toBeTruthy();
+    const [session] = await db.insert(chatSessionsTable).values({ userId: ownerId, title: "Mid-turn binding race" }).returning({ id: chatSessionsTable.id });
+
+    let release!: (value: Response) => void;
+    fetchSpy.mockImplementationOnce(() => new Promise<Response>((resolve) => { release = resolve; }));
+    const callsBefore = fetchSpy.mock.calls.length;
+    const pending = request(app).post("/api/ash/agent").set(as(ownerToken)).send({
+      message: "Remember this unscoped race message",
+      sessionId: session!.id,
+    }).then((response) => response);
+    for (let i = 0; i < 100 && fetchSpy.mock.calls.length === callsBefore; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(fetchSpy.mock.calls.length).toBeGreaterThan(callsBefore);
+    expect(await bindAshConversationBusiness(ownerId, session!.id, freezeBusinessContext(context!))).toBe("bound");
+    release(reply({ content: "Unscoped answer that must still be returned." }));
+    const raced = await pending;
+    expect(raced.status).toBe(200);
+    expect(raced.body.content).toBe("Unscoped answer that must still be returned.");
+    expect(raced.body.conversation).toBeUndefined();
+    expect(raced.body.conversationBindingConflict).toBe(true);
+
+    const [stored] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, session!.id));
+    const state = JSON.parse(stored!.stateJson) as { businessContext?: { businessId?: number }; ashMessages?: unknown[] };
+    expect(state.businessContext?.businessId).toBe(businessId);
+    expect(state.ashMessages ?? []).toHaveLength(0);
   }, 120_000);
 });

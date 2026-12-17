@@ -714,14 +714,26 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({
-      userId,
-      sessionId,
-      userMessage: message,
-      assistantReply: result.content,
-      businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
-      expectedBusinessId: effectiveBusinessId,
-    });
+    let conversation = null;
+    let conversationBindingConflict = false;
+    if (sessionId != null) {
+      try {
+        conversation = await appendAshConversation({
+          userId,
+          sessionId,
+          userMessage: message,
+          assistantReply: result.content,
+          businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+          expectedBusinessId: effectiveBusinessId,
+        });
+      } catch (err) {
+        // An unscoped turn may race another device that binds the chat while
+        // inference is running. Do not write the out-of-scope turn into that
+        // newly bound history, but still return the paid reply to its caller.
+        if (!(err instanceof AshConversationBusinessConflictError && effectiveBusinessId == null)) throw err;
+        conversationBindingConflict = true;
+      }
+    }
     res.json({
       content: result.content,
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
@@ -729,6 +741,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       model: result.model,
       ...(result.brain ? { brain: result.brain } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(conversationBindingConflict ? { conversationBindingConflict: true } : {}),
       ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
     });
   } catch (err) {
@@ -845,14 +858,24 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({
-      userId,
-      sessionId,
-      userMessage: message,
-      assistantReply: result.content,
-      businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
-      expectedBusinessId: effectiveBusinessId,
-    });
+    let conversation = null;
+    let conversationBindingConflict = false;
+    if (sessionId != null) {
+      try {
+        conversation = await appendAshConversation({
+          userId,
+          sessionId,
+          userMessage: message,
+          assistantReply: result.content,
+          businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+          expectedBusinessId: effectiveBusinessId,
+        });
+      } catch (err) {
+        if (!(err instanceof AshConversationBusinessConflictError && effectiveBusinessId == null)) throw err;
+        conversationBindingConflict = true;
+      }
+    }
+    if (conversationBindingConflict) send({ type: "conversation_binding_conflict", sessionId });
     send({ type: "steps", steps: result.steps });
     const chunkSize = 120;
     for (let i = 0; i < result.content.length; i += chunkSize) {
@@ -868,6 +891,7 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
       model: result.model,
       ...(result.brain ? { brain: result.brain } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(conversationBindingConflict ? { conversationBindingConflict: true } : {}),
     });
     res.end();
   } catch (err) {

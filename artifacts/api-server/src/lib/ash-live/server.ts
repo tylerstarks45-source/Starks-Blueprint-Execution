@@ -134,14 +134,13 @@ class LiveSession {
           candidateDeviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedConversationDbId = linked.conversation.id;
           linkedHistory = linked.messages;
-          const sessionMetadata = linked.session.metadata && typeof linked.session.metadata === "object" ? linked.session.metadata as Record<string, unknown> : {};
           const conversationMetadata = linked.conversation.metadata && typeof linked.conversation.metadata === "object" ? linked.conversation.metadata as Record<string, unknown> : {};
           linkedSettings = {
             surface: linked.session.surface,
             page: linked.session.page,
             speak: linked.session.speak,
             voice: linked.session.voice,
-            businessId: storedBusinessId(conversationMetadata["businessContext"]) ?? storedBusinessId(sessionMetadata["businessContext"]),
+            businessId: storedBusinessId(conversationMetadata["businessContext"]),
           };
         }
         const nextSpeak = msg.speak ?? linkedSettings?.speak ?? this.settings.speak;
@@ -284,9 +283,8 @@ class LiveSession {
     const linked = await validateLiveDeviceSession(this.userId, this.deviceSessionId);
     if (!linked) return "invalid";
     this.deviceConversationDbId = linked.conversation.id;
-    const sessionMetadata = linked.session.metadata && typeof linked.session.metadata === "object" ? linked.session.metadata as Record<string, unknown> : {};
     const conversationMetadata = linked.conversation.metadata && typeof linked.conversation.metadata === "object" ? linked.conversation.metadata as Record<string, unknown> : {};
-    const conversationBusinessId = storedBusinessId(conversationMetadata["businessContext"]) ?? storedBusinessId(sessionMetadata["businessContext"]);
+    const conversationBusinessId = storedBusinessId(conversationMetadata["businessContext"]);
     const socketBusinessId = this.settings.businessId;
     if (conversationBusinessId != null) {
       if (socketBusinessId != null && socketBusinessId !== conversationBusinessId) return "mismatch";

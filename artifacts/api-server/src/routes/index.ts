@@ -304,9 +304,11 @@ import universalConnectionsRouter from "./universal-connections";
 import businessImportRouter from "./business-import";
 import apexRouter from "./apex";
 import continuousIntelligenceRouter from "./continuous-intelligence";
+import financialGrowthRouter from "./financial-growth";
 router.use(universalConnectionsRouter);
 router.use(businessImportRouter);
 router.use(apexRouter);
 router.use(continuousIntelligenceRouter);
+router.use(financialGrowthRouter);
 
 export default router;

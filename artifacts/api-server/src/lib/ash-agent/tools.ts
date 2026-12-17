@@ -44,6 +44,17 @@ import {
   setContinuousResearchMissionStatus,
   triggerContinuousResearchEvent,
 } from "../continuous-intelligence";
+import {
+  createFinancialGrowthMission,
+  emergencyStopFinancialGrowthMission,
+  financialGrowthMetadata,
+  generateFinancialGrowthReport,
+  getFinancialGrowthMissionDetail,
+  listFinancialGrowthMissions,
+  proposeFinancialGrowthSpending,
+  setFinancialGrowthMissionStatus,
+  settleFinancialGrowthSpending,
+} from "../financial-growth";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -769,6 +780,39 @@ const SPECS: ToolSpec[] = [
           businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
         }) : { error: "eventType is required", status: 400 };
         default: return { error: "Unsupported continuous_intelligence operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "financial_growth",
+    description: "Create and operate simulation-only financial and business growth missions with exact-cent budgets, revenue/expense objectives, forecasts, risk evaluation, spending caps, loss limits, approval thresholds, budget reservations, reconciliation, verified-versus-projected reporting and emergency stop. It never activates live money movement or guarantees returns.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "create_mission", "list_missions", "mission_status", "propose_spending", "settle_spending", "generate_report", "emergency_stop", "set_status"] },
+      missionRef: str("Financial growth mission id or numeric row id"),
+      decisionRef: str("Financial growth spending decision id or numeric row id"),
+      businessId: int("Owned business id"),
+      input: { type: "object", description: "Mission, spending, report or emergency-stop fields. Money values are exact integer cents." },
+      status: { type: "string", enum: ["active", "paused", "completed"] },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list_missions", "mission_status"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["businessId"] === "number" && input["businessId"] == null) input["businessId"] = a["businessId"];
+      const missionRef = typeof a["missionRef"] === "string" && a["missionRef"].trim() ? a["missionRef"].trim() : a["missionRef"];
+      const decisionRef = typeof a["decisionRef"] === "string" && a["decisionRef"].trim() ? a["decisionRef"].trim() : a["decisionRef"];
+      switch (operation) {
+        case "metadata": return financialGrowthMetadata();
+        case "create_mission": return createFinancialGrowthMission(userId, input);
+        case "list_missions": return { missions: await listFinancialGrowthMissions(userId, typeof input["businessId"] === "number" ? input["businessId"] : typeof a["businessId"] === "number" ? a["businessId"] : undefined) };
+        case "mission_status": return typeof missionRef === "string" || typeof missionRef === "number" ? getFinancialGrowthMissionDetail(userId, String(missionRef)) : { error: "missionRef is required", status: 400 };
+        case "propose_spending": return typeof missionRef === "string" || typeof missionRef === "number" ? proposeFinancialGrowthSpending(userId, String(missionRef), input) : { error: "missionRef is required", status: 400 };
+        case "settle_spending": return typeof decisionRef === "string" || typeof decisionRef === "number" ? settleFinancialGrowthSpending(userId, String(decisionRef), input) : { error: "decisionRef is required", status: 400 };
+        case "generate_report": return typeof missionRef === "string" || typeof missionRef === "number" ? generateFinancialGrowthReport(userId, String(missionRef), input) : { error: "missionRef is required", status: 400 };
+        case "emergency_stop": return typeof missionRef === "string" || typeof missionRef === "number" ? emergencyStopFinancialGrowthMission(userId, String(missionRef), input) : { error: "missionRef is required", status: 400 };
+        case "set_status": return (typeof missionRef === "string" || typeof missionRef === "number") && typeof a["status"] === "string" ? setFinancialGrowthMissionStatus(userId, String(missionRef), a["status"]) : { error: "missionRef and status are required", status: 400 };
+        default: return { error: "Unsupported financial_growth operation", status: 400 };
       }
     },
   },

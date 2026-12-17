@@ -1,0 +1,26 @@
+{
+  "phase": 35,
+  "name": "AUTONOMOUS FINANCIAL AND BUSINESS GROWTH MISSIONS",
+  "contractVersion": "financial-growth/v1",
+  "dependency": "phase34 continuous intelligence merged at c0328105460cba20e248b7553b3b15961e733d7f",
+  "preservedSystems": {
+    "economyLifecycle": "Exact-cent simulated wallets, ledger entries, reservations, reconciliation, profitability/cash-flow/cost intelligence, verified evidence-attributed growth experiments and immutable economy events already exist in artifacts/api-server/src/lib/economy-lifecycle.",
+    "incomeMissions": "Owner-approved income plans already research and compare opportunities, parse budget/reserve/monthly targets, assess feasibility, create businesses/ASH missions and report provider-verified revenue versus projections without guarantees.",
+    "approvalInfrastructure": "Central pending approvals and approval-executor patterns exist for owner authorization before higher-risk actions.",
+    "apexReinvestment": "APEX Phase 33 already uses simulation-only controlled reinvestment experiments through the economy lifecycle.",
+    "spendingControls": "ASH Control, credit metering, treasury reservations and approval gates exist as separate controls."
+  },
+  "gapsBeforeImplementation": [
+    "No first-class financial growth mission object joins budget, revenue objective, expense objective, reserve, spending cap, loss limit, approval threshold and emergency-stop state.",
+    "No deterministic mission-level spending authorization/enforcement record exists; economy reservations are generic and not bound to mission caps/loss limits/approval thresholds.",
+    "No exact verified-versus-projected mission financial report object exists; income dashboards compute some values dynamically but do not retain comparable periodic reports.",
+    "No mission-scoped financial forecast/risk/opportunity comparison evidence object exists independent of one-shot income plan generation.",
+    "No unified financial audit trail API exists across mission decisions, reservations, approvals, reconciliation and emergency stops.",
+    "Economy lifecycle controls are not exposed as a single governed ASH financial-growth tool."
+  ],
+  "designDecision": {
+    "approach": "Add a financial-growth composition layer that reuses economy-lifecycle exact-cent wallets/ledger/reservations/reconciliation, income-mission planning evidence and central approvals. Add mission/spending/report/audit tables rather than duplicating financial primitives.",
+    "simulationBoundary": "All mission treasury operations are simulated ledger operations. Verified means recorded/provider-attributed financial evidence inside the platform, not guaranteed or live money movement. Real-money activation remains disabled and requires legal, compliance, provider, accounting, fraud-control and owner approval.",
+    "approvalBoundary": "Amounts above mission approvalThresholdCents create central owner approvals and are not reserved or settled until approved. Real-money transfer requests are rejected unconditionally in this phase."
+  }
+}

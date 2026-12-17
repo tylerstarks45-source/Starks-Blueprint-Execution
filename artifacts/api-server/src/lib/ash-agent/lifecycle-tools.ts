@@ -644,7 +644,7 @@ const missionControlOperations: Record<string, OperationDef> = {
   cancel_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "cancel", input.note) },
 };
 
-const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "evaluate_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "list_projects", "get_business", "get_profile", "get_mission"]);
+const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "list_projects", "get_business", "get_profile", "get_mission"]);
 const spendOps = new Set(["complete_checkout", "record_usage", "create_return", "ingest_event", "complete_media_job", "authorize_budget", "execute_test", "record_ledger_entry", "create_reservation", "settle_reservation", "allocate_growth_experiment"]);
 const publishOps = new Set(["schedule_post", "publish_post", "deploy_build"]);
 const deleteOps = new Set(["stop_deployment", "archive_project", "rollback_deployment", "cancel_checkout", "pause_campaign", "revoke_budget", "release_reservation", "reverse_reservation", "rollback_package", "cancel_job", "revoke_agent", "delete_business", "cancel_mission"]);

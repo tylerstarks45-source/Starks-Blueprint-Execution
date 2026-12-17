@@ -1,7 +1,7 @@
 {
   "phase": 27,
   "name": "empire_os_business_workspace_isolation",
-  "validated_at": "2026-12-17T04:46:01Z",
+  "validated_at": "2026-12-17T05:08:25Z",
   "acceptance_classification": "VERIFIED COMPLETE for Phase 27 backend scope only",
   "branch": "devin/phase27-empire-business-isolation",
   "base_commit": "fb934d878db4b0ee88121c75289d25c47f0834a2",
@@ -58,7 +58,7 @@
     "phase27_and_device_control_command": "vitest run src/__tests__/phase27-empire-isolation.test.ts src/__tests__/ash-live.test.ts src/__tests__/phase21-device-control.test.ts",
     "test_files_passed": 3,
     "test_files_failed": 0,
-    "tests_passed": 22,
+    "tests_passed": 24,
     "tests_failed": 0,
     "earlier_cross_subsystem_focused_command": "vitest run phase27, ash-agent, ash-live, phase6 workspace, empire structure, runtime durable execution, browser authority, builder runtime isolation",
     "earlier_cross_subsystem_tests_passed": 89,
@@ -86,15 +86,19 @@
       "concurrent first-turn ASH business binding serializes to one winner and one conflict",
       "Executive Brain creates distinct business-scoped projects for two businesses",
       "ASH Live rejects linking a socket to a durable device conversation bound to another business",
-      "desktop business context resolution occurs before transactional job insertion to avoid pool starvation"
+      "desktop business context resolution occurs before transactional job insertion to avoid pool starvation",
+      "Builder autosave and atomic first-turn binding serialize under the same chat row lock",
+      "unscoped ASH replies are still returned when another device binds mid-turn but are not persisted into the newly bound history",
+      "open ASH Live devices adopt durable bindings made by another device before inference",
+      "later ASH Live business selections persist to the shared device conversation even when deviceSessionId is omitted"
     ]
   },
   "full_backend_regression": {
     "database": "sbep_phase27_validation after clean migration apply",
     "test_files": "98 passed | 2 skipped (100)",
-    "tests": "575 passed | 5 skipped (580)",
+    "tests": "577 passed | 5 skipped (582)",
     "failed_tests": 0,
-    "duration_seconds": 56.88
+    "duration_seconds": 55.61
   },
   "static_validation": {
     "root_typecheck": "PASS",

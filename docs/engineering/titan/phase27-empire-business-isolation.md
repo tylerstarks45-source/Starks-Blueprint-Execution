@@ -35,7 +35,7 @@ Clients may propose `businessId`, but they cannot establish context by themselve
 
 `POST /api/ash/agent` and `POST /api/ash/agent/stream` accept optional positive integer `businessId`. The id is resolved server-side before model execution. A foreign or missing business returns 404 before SSE headers or provider inference.
 
-When `sessionId` is present, the server-owned conversation can bind to a frozen business context. Once bound:
+When `sessionId` is present, the server-owned conversation atomically binds to a frozen business context under a row lock before inference. Builder/client session saves use the same row lock and cannot erase or forge that server-owned binding. If an unscoped inference races a binding from another device, the caller still receives the paid reply but that out-of-scope turn is not written into the newly bound history. Once bound:
 
 - omitting `businessId` on later pages continues in the same business context;
 - supplying the same id is accepted;
@@ -46,7 +46,7 @@ The selected business is inserted into ASH's system prompt as the current author
 
 ### ASH Live
 
-`session.start` accepts optional `businessId`. ASH Live verifies ownership before binding it. A foreign id returns `business_not_found`; attempting to change an already-bound live conversation or link a differently bound socket/device conversation returns `business_context_mismatch`. The first verified binding is atomically persisted on the shared device conversation so desktop, web, mobile, and Unreal bodies continue in the same business scope. The bound id is included in `session.updated`, passed into the ASH system prompt, and passed into `runAshTurn` so tools and approvals inherit the same scope.
+`session.start` accepts optional `businessId`. ASH Live verifies ownership before binding it. A foreign id returns `business_not_found`; attempting to change an already-bound live conversation or link a differently bound socket/device conversation returns `business_context_mismatch`. The first verified binding is atomically persisted on the shared device conversation so desktop, web, mobile, and Unreal bodies continue in the same business scope. Open live sockets re-read that binding before each turn, adopt bindings made by other devices, and do not save assistant output when a mid-turn binding change makes it out-of-scope. The bound id is included in `session.updated`, passed into the ASH system prompt, and passed into `runAshTurn` so tools and approvals inherit the same scope.
 
 ### Missions and ASH tools
 

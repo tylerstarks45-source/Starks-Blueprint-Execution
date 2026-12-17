@@ -1,7 +1,7 @@
 {
   "phase": 27,
   "name": "empire_os_business_workspace_isolation",
-  "validated_at": "2026-12-17T05:21:54Z",
+  "validated_at": "2026-12-17T05:28:33Z",
   "acceptance_classification": "VERIFIED COMPLETE for Phase 27 backend scope only",
   "branch": "devin/phase27-empire-business-isolation",
   "base_commit": "fb934d878db4b0ee88121c75289d25c47f0834a2",
@@ -93,7 +93,8 @@
       "later ASH Live business selections persist to the shared device conversation even when deviceSessionId is omitted",
       "revoked ASH Live devices cannot bind cached shared conversations to a business",
       "pending ASH Live replies are withheld and sockets close when revocation happens mid-turn",
-      "ASH Live socket history does not retain out-of-scope replies after a mid-turn business binding"
+      "ASH Live socket history does not retain out-of-scope replies after a mid-turn business binding",
+      "partial ASH Live page updates preserve socket-selected speech, voice, page, and business state"
     ]
   },
   "full_backend_regression": {
@@ -101,7 +102,7 @@
     "test_files": "98 passed | 2 skipped (100)",
     "tests": "579 passed | 5 skipped (584)",
     "failed_tests": 0,
-    "duration_seconds": 56.14
+    "duration_seconds": 62.09
   },
   "static_validation": {
     "root_typecheck": "PASS",

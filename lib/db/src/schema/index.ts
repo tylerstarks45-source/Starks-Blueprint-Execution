@@ -58,6 +58,7 @@ export * from "./business_imports";
 export * from "./apex_intelligence";
 export * from "./continuous_intelligence";
 export * from "./financial_growth";
+export * from "./business_lifecycle";
 export * from "./business_connections";
 export * from "./business_health_scores";
 export * from "./business_operations_settings";

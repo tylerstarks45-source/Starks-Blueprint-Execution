@@ -1,0 +1,59 @@
+{
+  "phase": 36,
+  "name": "UNIFIED AUTONOMOUS BUSINESS LIFECYCLE",
+  "contractVersion": "business-lifecycle/v1",
+  "generatedAtUtc": "2026-12-17T20:41:00Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 35,
+    "mergeSha": "2ea21027b24ead2f4d78d403d680d163cdf81c26",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/101"
+  },
+  "validationDatabase": "postgres://postgres:postgres@localhost:5432/sbep_phase28_validation",
+  "implementationSummary": {
+    "composition": "Phase 36 adds a business-lifecycle composition layer that preserves the existing ASH/Executive Brain, APEX, Empire OS, Builder, Software Factory, Universal Connections, browser/computer execution controls, commerce, acquisition, operations, learning, economy, marketing, customer management and monitoring systems. It coordinates their artifacts and evidence through the exact master lifecycle rather than replacing them or creating a competing intelligence system.",
+    "persistence": "Four new versioned tables persist lifecycle runs, per-cycle stage executions, optional acquisition/valuation/listing/selling/merging/transferring branches and immutable lifecycle audit events. Rows are owner/business scoped and cascade with the owning user or business. Stage rows use a unique lifecycle/cycle/stage key and store durable evidence, artifact references, attempts and errors.",
+    "interfaces": "Owner-scoped /api/business-lifecycle routes and a governed ASH business_lifecycle tool expose metadata, creation, listing, detail/audit evidence, execution/resume, repeat-cycle creation and optional-branch configuration. No unrestricted API proxy, production activation, live publishing or real-money operation was added.",
+    "executionControl": "Lifecycle execution is serialized with a PostgreSQL advisory lock per lifecycle. Completed-stage artifact references are reloaded from durable stage rows when resuming, so interruption recovery does not depend on volatile memory. Retry execution reuses deterministic operating-process, Builder-project, factory-build and repair-objective artifacts, while subsystem idempotency keys protect acquisition, commerce, economy, operations and learning side effects. Repeat-cycle creation is separately advisory-locked and idempotent."
+  },
+  "acceptanceEvidence": {
+    "exactMasterLifecycle": "The focused acceptance verified that metadata and every run expose the exact 23-stage sequence UNDERSTAND, RESEARCH, DISCOVER, EVALUATE, PLAN, AUTHORIZE, CREATE, BUILD, CONNECT, TEST, LAUNCH, MARKET, GENERATE_REVENUE, OPERATE, MONITOR, MAINTAIN, REPAIR, LEARN, OPTIMIZE, SCALE, EXPAND, REINVEST and REPEAT. Stage indexes were exactly 1 through 23 and all stages completed in order.",
+    "representativeSandboxLifecycles": "Representative lifecycles were executed end to end for e-commerce, SaaS, affiliate marketing, digital products, professional services and an unfamiliar/custom business model. Each completed all 23 stages with sandbox-only evidence, non-zero simulated revenue evidence, passing measured optimization evidence and controlled simulated reinvestment evidence.",
+    "continuousRepeatCycle": "The e-commerce lifecycle created a second improvement cycle through the repeat endpoint, verified that a duplicate repeat request returned the same ready cycle instead of duplicating stage rows, and then executed cycle 2 through all 23 stages to completion.",
+    "understandResearchDiscoverEvaluatePlan": "UNDERSTAND provisioned or reused the venture workspace and canonical business-context/v1 snapshot without manual context transfer. RESEARCH configured a manual continuous-research mission and checked reusable knowledge. Governed browser and computer execution remain explicitly bound for authorized delegation but are not executed or bypassed in representative sandbox lifecycles. DISCOVER composed capability discovery. EVALUATE persisted deterministic business-analysis and opportunity-discovery reports and records explicit APEX contract coordination without creating a duplicate competing intelligence cycle. PLAN created a Unified Business Process playbook and measured economy growth experiment.",
+    "authorizeCreateBuildConnectTestLaunch": "AUTHORIZE records sandbox-only authority while explicitly denying production, external-publishing and real-money authorization. CREATE composes Builder projects; BUILD composes immutable Software Factory source and canonical assets; CONNECT composes the Universal Connections hub without credential exposure; TEST executes factory tests and stores report artifacts; LAUNCH is internal scaffold evidence only and not production deployment.",
+    "marketingMediaSocialEmailLandingPages": "MARKET composes organic acquisition campaigns, typed sandbox media generation, campaign creatives, non-publishable social-post draft evidence, unpublished landing-page drafts and unsent draft email campaigns. The acceptance verified that no paid media was activated, no external publishing occurred, no social post was published, no publishable scheduler row was created and no email was sent.",
+    "commerceProductsCustomersRevenueSynchronization": "GENERATE_REVENUE provisions deterministic sandbox product and synthetic customer fixtures, creates and completes a clearly labeled sandbox/no-real-money commerce checkout, verifies exact-cent order net revenue, and synchronizes matching exact-cent simulated receipt evidence into the economy ledger. The acceptance verified commerce product, customer, checkout and order references, exact-cent accounting, revenue synchronization matching order net cents, no external provider verification and no revenue guarantee.",
+    "operateMonitorMaintainRepairLearn": "OPERATE composes durable operations workflow evidence. MONITOR composes business-analysis and economy overview evidence. MAINTAIN records software/connection/operations review requirements without automatic production mutation. REPAIR creates a sandbox-first business-graph repair objective. LEARN creates a validated learning research cycle and explicitly does not claim model-weight training.",
+    "optimizeScaleExpandReinvestRepeat": "OPTIMIZE evaluates the measured growth experiment from attributed economy evidence and passed in the representative lifecycles. SCALE records evidence-based scaling controls without automatic production scaling. EXPAND marks acquisition, valuation, listing, selling, merging and transferring as optional branches while preserving Phase 40/41 execution boundaries and OMEGA as optional future delegation. REINVEST reserves only controlled simulated evidence-backed allocation and dispatches no live transfer. REPEAT confirms governed continuous operation without an automatic uncontrolled loop.",
+    "optionalBranches": "The focused acceptance verified all six optional branch rows exist, become available optional lifecycle branches during expansion, and can be configured as requested while execution remains deferred. No acquisition, sale, merger, ownership transfer, SGG Exchange marketplace execution or secure transfer was performed.",
+    "idempotencyAndConcurrencyControls": "Lifecycle creation returns duplicate detail for the same idempotency key. Cycle-scoped subsystem idempotency keys are hashed so long owner-supplied keys cannot truncate away the cycle discriminator. Sandbox social-post evidence is stored as a non-publishable acquisition draft rather than a scheduled_posts row that the runtime publisher could later execute. Repeat-cycle preparation is idempotent and serialized. Lifecycle execution is serialized with a per-lifecycle advisory lock.",
+    "accessControlAndAshIntegration": "Cross-user lifecycle detail access and foreign-business creation return 404. Production/live activation input is rejected by route validation or service boundaries. The ASH registry now exposes business_lifecycle as a governed server tool, includes it in mission business binding, classifies mutating operations as build actions and exposes no real-money operation."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase36-business-lifecycle.test.ts --pool=forks (7 passed)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks (638 passed, 5 skipped, 0 failed; 107 passed files, 2 skipped)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed)",
+    "migrationUpgrade": "43-migration pre-Phase-36 upgrade rehearsal database applied the Phase 36 migration and verified 44/44 records",
+    "migrationFresh": "fresh sbep_phase36_fresh database applied and verified 44/44 migrations",
+    "migrationDrift": "drizzle-kit generate after migration reported no schema changes",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged)"
+  },
+  "securityAndBoundaryNotes": [
+    "Phase 36 representative lifecycles are sandbox-only. Production deployment, external publishing, paid-media activation, provider activation, customer email sending, publishable social scheduler rows and real-money activation are explicitly disabled in lifecycle evidence.",
+    "Commerce payment/order evidence is internal sandbox evidence labeled no-real-money and simulation-only. It is not external provider verification, live revenue, a custody balance or a guaranteed financial result.",
+    "Reinvestment composes the existing controlled simulation-only economy reservation machinery and dispatches no live transfer.",
+    "Acquisition, valuation, listing, selling, merging and transferring are optional branches only; full SGG Exchange marketplace execution remains Phase 40 and secure transfer execution remains Phase 41.",
+    "OMEGA is represented only as optional future delegation and is not required for lifecycle operation; OMEGA workforce/communication implementation remains Phase 38/39 work.",
+    "OpenRouter remains the exclusive inference gateway. The lifecycle is deterministic composition evidence and does not create a competing intelligence system or train model weights.",
+    "Signed-in frontend redesign/visualization remains deferred to Replit under Project TITAN."
+  ],
+  "knownDeferredWork": [
+    "Deeper marketplace execution, valuation workflows, secure business transfer mechanics and OMEGA workforce integration remain dependency-ordered later phases.",
+    "The static OpenAPI spec remains a pre-existing incomplete baseline artifact; Orval generation was verified unchanged.",
+    "Representative browser research is configured through governed continuous-intelligence missions; unrestricted scraping, CAPTCHA bypass, authentication bypass, paywall bypass and provider-restriction bypass remain forbidden.",
+    "Signed-in frontend visualization/redesign remains deferred to Replit under Project TITAN."
+  ]
+}

@@ -62,6 +62,9 @@ export interface CommerceAttribution {
   channel?: string;
   campaign?: string;
   source?: string;
+  simulationOnly?: boolean;
+  notRealMoney?: boolean;
+  businessLifecycleId?: string;
 }
 
 interface ServiceError {

@@ -668,6 +668,7 @@ export async function scheduleAcquisitionPost(userId: number, input: {
   content?: string;
   scheduledAt: Date | string;
   linkUrl?: string | null;
+  draftOnly?: boolean;
 }) {
   try {
     const scheduledAt = occurredDate(input.scheduledAt);
@@ -685,25 +686,28 @@ export async function scheduleAcquisitionPost(userId: number, input: {
       }
       const content = input.content ?? creative?.content;
       if (!content) fail(400, "Post content or a creative is required");
-      const expectedFingerprint = fingerprint({ campaignId: campaign.campaignId, creativeId: input.creativeId ?? null, platform: input.platform, content, scheduledAt: scheduledAt.toISOString(), linkUrl: input.linkUrl ?? null });
+      const expectedFingerprint = fingerprint({ campaignId: campaign.campaignId, creativeId: input.creativeId ?? null, platform: input.platform, content, scheduledAt: scheduledAt.toISOString(), linkUrl: input.linkUrl ?? null, ...(input.draftOnly === true ? { draftOnly: true } : {}) });
       const [existing] = await tx.select().from(acquisitionPosts)
         .where(and(eq(acquisitionPosts.businessId, campaign.businessId), eq(acquisitionPosts.idempotencyKey, input.idempotencyKey)));
       if (existing) {
         if (!sameFingerprint(existing, expectedFingerprint)) fail(409, "Post idempotency key was already used with different parameters");
         return { duplicate: true, post: existing };
       }
-      const socialRows = await tx.insert(scheduledPostsTable).values({
-        userId,
-        systemInstanceId: null,
-        platform: input.platform,
-        content,
-        mediaUrls: creative?.assetUrl ? [creative.assetUrl] : [],
-        linkUrl: input.linkUrl ?? null,
-        scheduledAt,
-        ownerScheduled: false,
-        status: "scheduled",
-      }).returning();
-      const social = socialRows[0];
+      let social: any = null;
+      if (input.draftOnly !== true) {
+        const socialRows = await tx.insert(scheduledPostsTable).values({
+          userId,
+          systemInstanceId: null,
+          platform: input.platform,
+          content,
+          mediaUrls: creative?.assetUrl ? [creative.assetUrl] : [],
+          linkUrl: input.linkUrl ?? null,
+          scheduledAt,
+          ownerScheduled: false,
+          status: "scheduled",
+        }).returning();
+        social = socialRows[0] ?? null;
+      }
       const postRows = await tx.insert(acquisitionPosts).values({
         postId: publicId("acqpost"),
         userId,
@@ -714,8 +718,13 @@ export async function scheduleAcquisitionPost(userId: number, input: {
         idempotencyKey: input.idempotencyKey,
         platform: input.platform,
         content,
+        status: input.draftOnly === true ? "draft" : "scheduled",
         scheduledAt,
-        metadata: { requestFingerprint: expectedFingerprint },
+        metadata: {
+          requestFingerprint: expectedFingerprint,
+          draftOnly: input.draftOnly === true,
+          publishableSchedulerRowCreated: input.draftOnly !== true,
+        },
       }).returning();
       return { duplicate: false, post: postRows[0], scheduledPost: social };
     });

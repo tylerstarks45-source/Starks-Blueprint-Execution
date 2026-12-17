@@ -1,0 +1,61 @@
+{
+  "phase": 37,
+  "name": "UNIVERSAL BROWSER INTELLIGENCE, COMPUTER CONTROL AND DEVICE PERMISSIONS",
+  "contractVersion": "device-browser-control/v1",
+  "dependencyCheckpoint": {
+    "phase": 36,
+    "mergeSha": "9d21e058d57326b6bd40d0168c77fa5ae3352d45",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/102"
+  },
+  "exactRequirementSource": "User-supplied Project TITAN phase text, extracted outside repo at C:\\Users\\Administrator\\phase37.txt",
+  "preImplementationInventory": {
+    "existingBrowserCapabilities": [
+      "Playwright Chromium browser agent with public-address egress proxy and SSRF guards",
+      "Navigation, DOM/page extraction, link/form/input inventory, screenshots, clicking, typing, keyboard keys, scrolling, waiting and reading input values",
+      "SSE browser-agent execution endpoint and bounded ASH browser_task tool",
+      "Credential redaction and same-site protected credential fill checks",
+      "Existing tests cover public egress restrictions, redirect blocking, protected credential host checks and navigation failures"
+    ],
+    "existingDeviceLifecycleCapabilities": [
+      "Device registration for live/unreal/desktop/mobile/web surfaces with scoped conversation/voice/control scopes",
+      "Shared cross-device conversations with ordered replay, reconnect, interruption, revocation and tenant isolation",
+      "Mobile surface exists with scoped mobile.control events but no promise of unrestricted control",
+      "Unreal adapter handshake explicitly reports unavailable native release/assets"
+    ],
+    "existingDesktopControlCapabilities": [
+      "Owner-created pairing codes, one-time agent pairing and hashed bearer-agent authentication",
+      "Constrained queued jobs with idempotency, lease expiry, cancellation, emergency stop, resume, revocation and audit",
+      "Only system_info, open_url and show_notification action types are implemented",
+      "Business-scoped jobs freeze canonical business context",
+      "No unrestricted shell, file, credential or input control is granted"
+    ],
+    "existingSecurityAndGovernance": [
+      "Owner authentication uses active-account bearer validation",
+      "ASH device_control tool is governed through ASH Control and cannot pair devices",
+      "Public browser navigation is restricted by SSRF/egress controls",
+      "Provider restrictions, CAPTCHA, passwords and MFA are not bypassed by the existing implementation"
+    ]
+  },
+  "preImplementationGaps": [
+    "No granular Device Control and ASH Permissions Center backend contract or per-device permission profile",
+    "No explicit access levels 0-4 or time/session-limited granular grants",
+    "No per-application, per-folder, per-domain, per-business or per-project restriction model",
+    "No approval workflow for high-impact device actions",
+    "No control-session pause/resume/terminate/disconnect lifecycle or current-activity contract",
+    "No device capability manifest or operating-system/device-type support matrix",
+    "Desktop action vocabulary lacks observation, mouse, keyboard, application, file, terminal, installation, workflow and business-operation actions",
+    "No claim-time permission revalidation or automatic cancellation when permissions are narrowed/revoked",
+    "Browser intelligence lacks a deterministic durable observation-action-verification workflow API and explicit step verification evidence",
+    "Browser workflow support lacks tab control, deterministic form completion, select-option, file upload/download contracts, test-error review and interface-change fallback evidence",
+    "No unified execution-routing contract that prefers native services and official APIs over browser or desktop automation",
+    "No screen-preview authorization contract",
+    "Signed installers, signed updates, release verification and physical mobile/embedded-device control remain external blockers or unsupported capabilities and must not be overclaimed"
+  ],
+  "upgradeOnlyConstraints": [
+    "Do not replace ASH, APEX, Executive Brain, device lifecycle, browser agent or scoped desktop-control foundation",
+    "Preserve existing Phase 13/21 device and control behavior and all migrations",
+    "Use OpenRouter as the exclusive AI inference gateway where model interpretation is needed",
+    "No unauthorized surveillance, covert operation, credential exposure, provider bypass, unrestricted shell/file control or unlicensed custody",
+    "Physical devices, signing certificates and OS-level permissions that are unavailable in the isolated validation environment must be reported as blockers rather than marked complete"
+  ]
+}

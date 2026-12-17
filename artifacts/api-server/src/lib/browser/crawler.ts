@@ -3,6 +3,7 @@
  * Uses system Chromium via PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH env var —
  * no separate `npx playwright install` download needed.
  */
+import { existsSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { createPublicBrowserProxy } from "./public-proxy";
@@ -38,8 +39,20 @@ export interface PageData {
 
 let _browser: Browser | null = null;
 
-function getExecutablePath(): string | undefined {
-  return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined;
+export function getExecutablePath(): string | undefined {
+  if (process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH) return process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  const candidates = [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome",
+    "/usr/bin/microsoft-edge",
+  ];
+  const detected = candidates.find((candidate) => existsSync(candidate));
+  return detected ?? undefined;
 }
 
 async function getBrowser(): Promise<Browser> {

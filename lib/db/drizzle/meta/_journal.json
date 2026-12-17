@@ -309,6 +309,13 @@
       "when": 1797536965699,
       "tag": "0043_phase36_business_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797541141817,
+      "tag": "0044_phase37_device_browser_permissions",
+      "breakpoints": true
     }
   ]
 }

@@ -117,13 +117,20 @@ import {
   cancelDeviceControlJob,
   createDeviceControlJob,
   emergencyStopDeviceControl,
+  getDeviceControlCapabilities,
   getDeviceControlJob,
+  getDeviceControlMetadata,
+  getDeviceControlPermissions,
   getDeviceControlStatus,
+  listDeviceControlApprovals,
   listDeviceControlJobs,
+  listDeviceControlSessions,
   resumeDeviceControl,
   revokeDeviceControlAgent,
+  routeDeviceExecution,
 } from "../device-control";
 import { runBrowserAgent } from "../browser/agent";
+import { browserIntelligenceMetadata, runBrowserIntelligenceWorkflow } from "../browser-intelligence";
 import { logEvent } from "../log-event";
 import type { ToolActionKind } from "../ash-control/policy";
 
@@ -567,9 +574,30 @@ const economyOperations: Record<string, OperationDef> = {
   },
 };
 
+const browserIntelligenceOperations: Record<string, OperationDef> = {
+  get_browser_metadata: { schema: z.object({}), run: async () => browserIntelligenceMetadata() },
+  run_browser_workflow: {
+    timeoutMs: 75_000,
+    schema: z.object({
+      startUrl: z.string().url().max(2048),
+      businessId: biz.optional(),
+      steps: z.array(z.record(z.string(), z.unknown())).min(1).max(20),
+      maxDurationMs: z.number().int().min(1000).max(60000).optional(),
+    }),
+    run: async (userId, input) => {
+      if (input.businessId != null && !(await owned(userId, input.businessId))) return { error: "Business not found", actionAttempted: false };
+      try {
+        return await runBrowserIntelligenceWorkflow({ ...input, userId });
+      } catch (error) {
+        return { status: "failed", error: error instanceof Error ? error.message.slice(0, 500) : "Browser workflow failed" };
+      }
+    },
+  },
+};
+
 const deviceControlOperations: Record<string, OperationDef> = {
   create_job: {
-    schema: z.object({ deviceId: id, actionType: z.enum(DEVICE_CONTROL_ACTIONS), payload: json.optional(), businessId: biz.optional(), idempotencyKey: key }),
+    schema: z.object({ deviceId: id, actionType: z.enum(DEVICE_CONTROL_ACTIONS), payload: json.optional(), businessId: biz.optional(), projectId: z.union([z.string().trim().min(1).max(200), z.number().int().positive()]).optional(), sessionId: id.optional(), idempotencyKey: key }),
     keyFields: ["idempotencyKey"], run: (userId, input) => createDeviceControlJob(userId, input),
   },
   list_jobs: { schema: z.object({ deviceId: id.optional(), status: z.string().trim().max(80).optional(), businessId: biz.optional(), limit: z.number().int().positive().max(100).optional() }), run: (userId, input) => listDeviceControlJobs(userId, input) },
@@ -582,6 +610,15 @@ const deviceControlOperations: Record<string, OperationDef> = {
   resume: { schema: z.object({}), run: (userId) => resumeDeviceControl(userId) },
   get_status: { schema: z.object({}), run: (userId) => getDeviceControlStatus(userId) },
   revoke_agent: { schema: z.object({ agentId: id, reason: z.string().trim().max(500).optional() }), run: (userId, input) => revokeDeviceControlAgent(userId, input.agentId, input) },
+  get_metadata: { schema: z.object({}), run: () => getDeviceControlMetadata() },
+  get_capabilities: { schema: z.object({ deviceId: id }), run: (userId, input) => getDeviceControlCapabilities(userId, input.deviceId) },
+  get_permissions: { schema: z.object({ deviceId: id }), run: (userId, input) => getDeviceControlPermissions(userId, input.deviceId) },
+  list_sessions: { schema: z.object({ deviceId: id.optional(), status: z.string().trim().max(80).optional(), businessId: biz.optional(), limit: z.number().int().positive().max(100).optional() }), run: (userId, input) => listDeviceControlSessions(userId, input) },
+  list_approvals: { schema: z.object({ deviceId: id.optional(), status: z.string().trim().max(80).optional(), limit: z.number().int().positive().max(100).optional() }), run: (userId, input) => listDeviceControlApprovals(userId, input) },
+  route_execution: {
+    schema: z.object({ task: z.string().trim().min(1).max(1000), businessId: biz.optional(), nativeServiceAvailable: z.boolean().optional(), existingApiIntegrationAvailable: z.boolean().optional(), authorizedIntegrationAvailable: z.boolean().optional(), browserAuthorized: z.boolean().optional(), desktopAuthorized: z.boolean().optional(), specializedAgentAvailable: z.boolean().optional(), userActionRequired: z.boolean().optional() }),
+    run: (userId, input) => routeDeviceExecution(userId, input),
+  },
 };
 
 
@@ -700,9 +737,9 @@ const missionControlOperations: Record<string, OperationDef> = {
   cancel_mission: { schema: z.object({ missionId: z.number().int().positive(), note: z.string().trim().max(1000).optional() }), run: (userId, input) => ownerMissionAction(userId, input.missionId, "cancel", input.note) },
 };
 
-const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "list_projects", "get_business", "get_profile", "get_mission", "list_workspaces", "get_workspace", "inspect_workspace", "analyze_dependencies", "inspect_logs", "review_code", "security_scan", "performance_review"]);
+const readOps = new Set(["list_builds", "get_build", "list_products", "list_services", "get_order", "get_inventory", "get_customer_access", "get_campaign", "get_workflow", "get_package", "list_research_cycles", "get_overview", "get_profitability", "get_cost_sustainability", "get_portfolio", "list_jobs", "get_job", "get_status", "get_metadata", "get_capabilities", "get_permissions", "list_sessions", "list_approvals", "route_execution", "get_browser_metadata", "list_projects", "get_business", "get_profile", "get_mission", "list_workspaces", "get_workspace", "inspect_workspace", "analyze_dependencies", "inspect_logs", "review_code", "security_scan", "performance_review"]);
 const spendOps = new Set(["complete_checkout", "record_usage", "create_return", "ingest_event", "complete_media_job", "authorize_budget", "execute_test", "record_ledger_entry", "create_reservation", "settle_reservation", "allocate_growth_experiment"]);
-const publishOps = new Set(["schedule_post", "publish_post", "deploy_build"]);
+const publishOps = new Set(["schedule_post", "publish_post", "deploy_build", "run_browser_workflow"]);
 const deleteOps = new Set(["stop_deployment", "archive_project", "rollback_deployment", "cancel_checkout", "pause_campaign", "revoke_budget", "release_reservation", "reverse_reservation", "rollback_package", "cancel_job", "revoke_agent", "delete_business", "cancel_mission"]);
 const legalOps = new Set(["create_contract", "transition_contract", "update_consent"]);
 function classify(args: Record<string, unknown>): ToolActionKind {
@@ -782,7 +819,8 @@ export const LIFECYCLE_TOOL_SPECS: LifecycleToolSpec[] = [
   groupSpec("business_operations", "Operate workflows, customers, deals, contracts, invoices, tasks and support tickets.", operationsOperations),
   groupSpec("learning_operations", "Compile, evaluate, activate, execute and continuously improve learned operating packages and research cycles.", learningOperations),
   groupSpec("business_economy", "Measure revenue, costs, wallets, ledger entries, reservations, reconciliation, profitability and sustainability.", economyOperations),
-  groupSpec("device_control", "Inspect, schedule, cancel, stop, resume and revoke constrained desktop-control operations. Device pairing remains an owner-only credential flow outside model inference.", deviceControlOperations),
+  groupSpec("device_control", "Inspect, route, schedule, cancel, stop, resume and revoke constrained desktop-control operations within owner-configured device permissions. Device pairing, permission changes and approval decisions remain owner-only credential/control flows outside model inference.", deviceControlOperations),
+  groupSpec("browser_intelligence", "Run deterministic observe-understand-plan-authorize-act-verify-continue browser workflows with structured evidence, explicit outcome verification, file-root confinement and no credential/CAPTCHA/MFA/provider-restriction bypass.", browserIntelligenceOperations),
   {
     name: "browser_task",
     description: "Run one bounded browser task starting at a public URL and return the actual terminal result with recent evidence events. Do not use it to bypass logins, CAPTCHAs, paywalls or site terms.",
@@ -803,5 +841,6 @@ export const LIFECYCLE_OPERATION_COUNTS = Object.fromEntries([
   ["learning_operations", Object.keys(learningOperations).length],
   ["business_economy", Object.keys(economyOperations).length],
   ["device_control", Object.keys(deviceControlOperations).length],
+  ["browser_intelligence", Object.keys(browserIntelligenceOperations).length],
   ["browser_task", 1],
 ]);

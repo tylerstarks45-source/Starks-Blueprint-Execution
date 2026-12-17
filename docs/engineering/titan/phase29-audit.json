@@ -1,0 +1,38 @@
+{
+  "phase": 29,
+  "name": "professional_autonomous_software_engineering",
+  "auditedAtUtc": "2026-12-17T07:10:00Z",
+  "dependencyCheckpoint": {
+    "phase28MergedCommit": "bff4c32208eff6380ac2de2191dcf865601eb087",
+    "branch": "devin/phase29-professional-software-engineering"
+  },
+  "existingCapabilitiesPreserved": [
+    "Software Factory deterministic source generation for websites, authenticated database apps, paid APIs, native apps and browser extensions",
+    "generated-source digests, immutable source-file versions, test report artifacts, deployment receipts and rollback receipts",
+    "isolated generated-source test execution with a scrubbed child-process environment",
+    "loopback local-process deployment and least-privilege browser-extension sandbox deployment adapters",
+    "factory maintenance, health checks, restart, stop, superseding, rollback and append-only factory events",
+    "Phase 25 durable runtime jobs for existing automation workloads",
+    "Playwright browser infrastructure for public browser-agent tasks",
+    "ASH account-wide governed execution tools from Phase 28"
+  ],
+  "gapsAgainstPhase29": [
+    "no governed engineering workspace for authorized existing-repository inspection or modification",
+    "no scoped filesystem service for multi-file creation/editing inside an engineering workspace",
+    "no terminal-equivalent command execution service with command policy, timeout, output and process controls",
+    "no dependency-install approval/allowlist path",
+    "no Git branch/commit/pull-request preparation path for workspace changes",
+    "no development-server preview or loopback browser-test evidence path",
+    "no deterministic architecture/dependency/defect/review/security/performance/documentation artifact lifecycle",
+    "no controlled path to synchronize modified workspace files back into Software Factory revisions",
+    "no ASH tool group exposing professional engineering operations"
+  ],
+  "designConstraints": [
+    "upgrade-only extension of the existing Software Factory; no replacement of ASH or the Executive Brain",
+    "no arbitrary privileged shell tool and no inheritance of unrelated credentials",
+    "server-side ownership and business-context validation on every workspace and operation",
+    "scoped workspace roots, path traversal rejection, sensitive-file read/write denial and scrubbed child environments",
+    "typed operations, idempotency, timeout, audit artifacts, digest verification and explicit error results",
+    "public Git cloning only without embedded credentials; private provider authorization remains dependent on later connection phases"
+  ]
+}

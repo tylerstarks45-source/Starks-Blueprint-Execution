@@ -1,0 +1,117 @@
+{
+  "phase": 29,
+  "name": "professional_autonomous_software_engineering",
+  "validated_at": "2026-12-17T08:49:26Z",
+  "acceptance_classification": "VERIFIED COMPLETE for the Phase 29 backend acceptance scenarios in an isolated validation environment; sandbox boundaries are documented precisely rather than overstated",
+  "branch": "devin/phase29-professional-software-engineering",
+  "base_commit": "bff4c32208eff6380ac2de2191dcf865601eb087",
+  "scope": {
+    "included": [
+      "owner-scoped engineering workspaces attached to verified businesses/projects/Software Factory builds or credential-free public HTTPS repositories",
+      "durable workspace, operation, artifact and event persistence with migration 0038",
+      "21 typed engineering operations plus governed workspace create/list/get operations exposed through authenticated routes and the ASH software_engineering tool",
+      "architecture, language, dependency, defect, implementation-plan, review, security, performance, documentation and lifecycle evidence artifacts",
+      "coordinated multi-file create/edit/append/replacement operations with workspace path, symlink, sensitive-file, byte and file-count controls",
+      "bounded terminal-equivalent execution with no shell composition, a node/npm/pnpm/git allowlist, direct argv execution, timeout/output limits, scrubbed child environments and operation serialization",
+      "Node subprocess filesystem permission enforcement scoped to the workspace plus explicitly required package-manager/control files",
+      "in-process Node network policy guards: isolated workspaces allow loopback only, package-registry adds registry.npmjs.org, and public-git adds approved public Git/CDN hosts plus npm registry access",
+      "exact pinned dependency installation with lifecycle scripts disabled, a workspace-local npm cache, explicit network policy and successful is-number@7.0.0 installation evidence",
+      "loopback preview startup, process caps, readiness checks, bounded logs, preview stop and loopback-only Playwright browser validation",
+      "local Git branch/commit/status/diff/log/pull-request-preparation evidence with remote mutation and provider-authenticated PR creation excluded",
+      "synchronization of modified workspace source into immutable Software Factory revisions, verified factory retesting, deployment preparation, local sandbox deployment, monitoring/maintenance, rollback and stop",
+      "idempotency-key exact-retry deduplication and same-key different-input conflict rejection",
+      "active-account authenticated routes, cross-tenant workspace denial and mission/business context enforcement for ASH execution"
+    ],
+    "excluded": [
+      "production deployment",
+      "production database mutation",
+      "real-money activation",
+      "public launch",
+      "frontend redesign or Replit migration",
+      "private repository provider authentication",
+      "provider-authenticated external pull-request creation",
+      "unrestricted shell access or arbitrary executable access",
+      "unconfined Python/pip runtime execution",
+      "kernel/network-namespace confinement claims beyond the implemented Node permission and in-process network guard evidence"
+    ]
+  },
+  "capability_matrix": {
+    "artifact": "docs/engineering/titan/phase29-capability-matrix.json",
+    "service_operation_types": 21,
+    "governed_ash_operations_including_workspace_management": 24,
+    "lifecycle_phases": 16,
+    "structural_verification": "PASS"
+  },
+  "migration_validation": {
+    "schema_changes_added": 4,
+    "tables": [
+      "engineering_workspaces",
+      "engineering_operations",
+      "engineering_artifacts",
+      "engineering_events"
+    ],
+    "migration": "lib/db/drizzle/0038_tired_marten_broadcloak.sql",
+    "database": "sbep_phase28_validation",
+    "canonical_migrations_verified": 39,
+    "command_result": "db:migrate:check passed: Verified 39 migration records for this checkout."
+  },
+  "focused_validation": {
+    "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation vitest run src/__tests__/phase28-ash-capabilities.test.ts src/__tests__/phase29-software-engineering.test.ts --pool=forks",
+    "test_files_passed": 2,
+    "tests_passed": 25,
+    "tests_failed": 0,
+    "covered_behaviors": [
+      "owner-scoped workspace creation from an authorized factory build and cross-tenant workspace rejection",
+      "architecture, dependency, defect and implementation-plan artifact generation",
+      "coordinated multi-file source/test modification, bounded terminal execution and regression testing",
+      "intentional defect execution, failure diagnosis, repair and passing regression evidence",
+      "loopback preview startup, Playwright browser validation and bounded log inspection",
+      "code review, security scan, performance scan, local Git branch/commit and pull-request preparation evidence",
+      "factory revision synchronization, exact-version retest and sandbox deployment preparation",
+      "sandbox deployment, monitoring/maintenance, rollback, distinct rollback deployment and stop evidence",
+      "path traversal, sensitive credential file, shell-composition and isolated dependency-install denial",
+      "runtime proof that parent-directory filesystem reads and non-loopback network access are blocked inside Node subprocesses",
+      "same-key idempotent retry deduplication and same-key different-input conflict rejection",
+      "authenticated owner routes, foreign workspace 404 and direct operation route execution",
+      "ASH software_engineering governed execution and arbitrary curl/shell rejection",
+      "preview shutdown plus durable input/output digest evidence"
+    ]
+  },
+  "dependency_installation_validation": {
+    "command": "temporary focused vitest evidence using install_dependencies for is-number@7.0.0 in a package-registry workspace",
+    "test_files_passed": 1,
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "result": "exact pinned package installation succeeded with scripts disabled, workspace-local npm cache and package-registry network policy",
+    "evidence_log": "c:/tmp/p29-install-evidence.log"
+  },
+  "full_backend_regression": {
+    "database": "sbep_phase28_validation",
+    "test_files": "100 passed | 2 skipped (102)",
+    "tests": "604 passed | 5 skipped (609)",
+    "failed_tests": 0,
+    "duration_seconds": 58.96
+  },
+  "static_validation": {
+    "root_typecheck": "PASS",
+    "api_production_build": "PASS",
+    "phase23_architecture_verifier": "PASS",
+    "orval_generation": "PASS"
+  },
+  "security_boundary": {
+    "child_env": "scrubbed minimal runtime environment; no database, provider, session or deployment credentials are inherited",
+    "filesystem": "service file mutation is workspace/symlink/sensitive-path scoped and Node subprocesses run with workspace-only filesystem permissions",
+    "terminal": "non-interactive allowlisted direct argv execution; shell composition, inline eval, permission-flag override and package-script bypass are denied",
+    "network": "Node subprocesses use an in-process host guard covering TCP/TLS/HTTP/HTTPS/fetch/DNS/UDP/WebSocket and loopback-only server binding; this is accurately documented as process-level defense rather than kernel/network-namespace confinement",
+    "git": "only approved local subcommands are exposed through terminal execution, path redirection and remotes are denied, and hooks are disabled through command-scoped configuration",
+    "artifact_integrity": "input/output digests, file SHA-256 values, tree digests, immutable factory versions and deployment digest validation",
+    "test_runner_note": "node:test requires --allow-child-process for its own runner child process; test evidence passed with the remaining filesystem/network guards inherited, but no claim is made that this is equivalent to OS-user sandboxing"
+  },
+  "review_boundary": {
+    "backend_verified": true,
+    "frontend_redesign": "deferred to Replit after backend acceptance",
+    "production_authorized": false,
+    "real_money_authorized": false,
+    "public_launch_authorized": false
+  }
+}

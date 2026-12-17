@@ -283,8 +283,14 @@ const softwareFactoryOperations: Record<string, OperationDef> = {
   },
   run_build: { schema: z.object({ buildId: z.number().int().positive() }), timeoutMs: 50_000, run: async (userId, input) => (await runFactoryBuild(userId, input.buildId)) ?? { error: "Build not found" } },
   create_revision: {
-    schema: z.object({ buildId: z.number().int().positive(), objective: z.string().trim().min(10).max(4000).optional(), requirements: json.optional(), changeSummary: z.string().trim().max(500).optional() }),
-    run: async (userId, input) => { const { buildId, ...rest } = input; return (await createFactoryRevision({ userId, buildId, ...rest })) ?? { error: "Build not found" }; },
+    schema: z.object({ buildId: z.number().int().positive(), businessId: biz.optional(), objective: z.string().trim().min(10).max(4000).optional(), requirements: json.optional(), changeSummary: z.string().trim().max(500).optional() }),
+    run: async (userId, input) => {
+      const detail = await getFactoryBuildDetail(userId, input.buildId);
+      if (!detail) return { error: "Build not found" };
+      if (input.businessId != null && detail.build.businessId !== input.businessId) return { error: "Build does not belong to the verified business context" };
+      const { buildId, businessId: _businessId, ...rest } = input;
+      return (await createFactoryRevision({ userId, buildId, ...rest })) ?? { error: "Build not found" };
+    },
   },
   deploy_build: { schema: z.object({ buildId: z.number().int().positive(), adapter: z.enum(["local_process", "sandbox_host"]) }), timeoutMs: 50_000, run: async (userId, input) => (await deployFactoryBuild(userId, input.buildId, input.adapter)) ?? { error: "Build not found" } },
   maintain_build: { schema: z.object({ buildId: z.number().int().positive(), action: z.enum(["health_check", "restart"]) }), run: async (userId, input) => (await performFactoryMaintenance(userId, input.buildId, input.action)) ?? { error: "Build not found" } },

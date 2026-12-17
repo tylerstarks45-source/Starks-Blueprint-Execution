@@ -463,7 +463,11 @@ export async function runAshTurn(opts: {
   mode?: string;
   systemPrompt?: string;
   businessId?: number | null;
+  projectId?: number | null;
   toolNames?: readonly string[];
+  models?: string[];
+  maxSteps?: number;
+  preserveStepArgs?: boolean;
   signal?: AbortSignal;
   onBrain?: (brain: NonNullable<AgentResult["brain"]>) => void;
 }): Promise<AgentResult> {
@@ -506,13 +510,14 @@ export async function runAshTurn(opts: {
     userId: opts.userId,
     systemPrompt: (opts.systemPrompt ?? ASH_AGENT_PROMPT) + brainContextNote,
     messages: [...opts.history, { role: "user", content: opts.message }],
-    models: chainForAgentMode(mode),
+    models: opts.models ?? chainForAgentMode(mode),
+    maxSteps: opts.maxSteps,
     signal: opts.signal,
     businessId: opts.businessId ?? null,
     control: { interactive: true, businessId: opts.businessId ?? null },
     ashSubsystem: "ash_unified_agent",
-    projectId: brain?.projectId ?? null,
+    projectId: opts.projectId ?? brain?.projectId ?? null,
     ...(opts.toolNames ? { toolNames: opts.toolNames } : {}),
   });
-  return { ...result, steps: result.steps.map(({ args: _args, ...step }) => step), ...(brain ? { brain } : {}) };
+  return { ...result, steps: opts.preserveStepArgs ? result.steps : result.steps.map(({ args: _args, ...step }) => step), ...(brain ? { brain } : {}) };
 }

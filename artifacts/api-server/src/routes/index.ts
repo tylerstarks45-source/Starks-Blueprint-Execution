@@ -298,5 +298,7 @@ import softwareFactoryRouter from "./software-factory";
 router.use(softwareFactoryRouter);
 import softwareEngineeringRouter from "./software-engineering";
 router.use(softwareEngineeringRouter);
+import builderBackendRouter from "./builder-backend";
+router.use("/builder", builderBackendRouter);
 
 export default router;

@@ -114,8 +114,8 @@
       "mission": "Provide visual/business experience construction, canvas state, page/theme/template composition and builder runtime orchestration.",
       "owns": ["builder runtime", "business experience builder", "canvas engine", "visual component framework"],
       "doesNotOwn": ["general software deployment", "model transport", "financial operations"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/business-experience-builder", "artifacts/api-server/src/lib/unified-builder-runtime", "artifacts/api-server/src/lib/universal-canvas-engine", "artifacts/api-server/src/lib/unified-visual-component-framework"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/business-experience-builder.ts", "artifacts/api-server/src/routes/unified-builder-runtime.ts", "artifacts/api-server/src/routes/universal-canvas-engine.ts", "artifacts/api-server/src/routes/unified-visual-component-framework.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/builder-backend", "artifacts/api-server/src/lib/business-experience-builder", "artifacts/api-server/src/lib/unified-builder-runtime", "artifacts/api-server/src/lib/universal-canvas-engine", "artifacts/api-server/src/lib/unified-visual-component-framework"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/builder-backend.ts", "artifacts/api-server/src/routes/business-experience-builder.ts", "artifacts/api-server/src/routes/unified-builder-runtime.ts", "artifacts/api-server/src/routes/universal-canvas-engine.ts", "artifacts/api-server/src/routes/unified-visual-component-framework.ts"],
       "persistence": ["builder projects/pages/themes/snapshots", "canvas state", "component registrations"],
       "externalAdapters": ["rendering/publishing integrations through software-engineering or integration domains"],
       "boundaryNotes": "Builder composes experiences; Software Factory owns broader repository/software execution."

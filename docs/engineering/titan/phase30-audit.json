@@ -1,0 +1,44 @@
+{
+  "phase": 30,
+  "name": "next_generation_builder_backend",
+  "auditedAtUtc": "2026-12-17T09:11:30Z",
+  "dependencyCheckpoint": {
+    "phase29MergedCommit": "4babccb12d6923b677f80ebcea01c12d1007aeb3",
+    "branch": "devin/phase30-builder-backend"
+  },
+  "existingCapabilitiesPreserved": [
+    "Unified workspace projects/assets/activity and compatibility adapters",
+    "Unified Builder Runtime sessions, drafts, history, events, validation, locks, snapshots and recovery",
+    "chat_sessions durable conversation state",
+    "ASH agent, ASH Live, missions, approvals and OpenRouter cost accounting",
+    "Phase 29 engineering workspaces, file operations, terminal/test/preview/browser/Git/review/deployment evidence",
+    "Software Factory deployment, monitoring, maintenance and rollback machinery",
+    "custom integration definition/test/version/rollback/revoke lifecycle"
+  ],
+  "gapsAgainstPhase30": [
+    "no single next-generation Builder backend contract joining project selection, engineering workspaces, conversation, progress and controls",
+    "no session-scoped facade exposing file explorer/editing/search and code-editor state over Phase 29 workspaces",
+    "no unified agent activity/progress/event contract mapped to future particle visualization states",
+    "no builder-scoped model/reasoning/cost/settings contract",
+    "no unified checkpoint/version/rollback/approval/pause/resume/cancel/recovery facade",
+    "no verified simultaneous conversation-plus-engineering execution path or conflict-coordination evidence"
+  ],
+  "designConstraints": [
+    "upgrade-only composition over existing systems",
+    "preserve SBEP_DATA and existing runtime/session data",
+    "reuse Phase 29 isolated execution rather than creating a competing shell",
+    "server-side ownership and business context on every contract",
+    "visualization metadata is informational only and never a runtime dependency",
+    "no production deployment or real-money activation"
+  ],
+  "implementationOutcome": {
+    "status": "implemented_and_locally_validated",
+    "validatedAtUtc": "2026-12-17T11:39:45Z",
+    "validationEvidence": "docs/engineering/titan/phase30-validation.json",
+    "capabilityMatrix": "docs/engineering/titan/phase30-capability-matrix.json",
+    "focusedTests": "8 passed / 0 failed",
+    "fullBackendRegression": "612 passed / 5 skipped / 0 failed",
+    "migrationRecords": 39,
+    "notes": "Phase 30 uses composition/adapters over existing systems and preserves prior Builder, ASH, Empire OS, Software Factory, migration and runtime functionality."
+  }
+}

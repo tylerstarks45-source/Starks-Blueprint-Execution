@@ -55,6 +55,15 @@ import {
   setFinancialGrowthMissionStatus,
   settleFinancialGrowthSpending,
 } from "../financial-growth";
+import {
+  businessLifecycleMetadata,
+  configureBusinessLifecycleBranch,
+  createBusinessLifecycle,
+  getBusinessLifecycleDetail,
+  listBusinessLifecycles,
+  repeatBusinessLifecycle,
+  runBusinessLifecycle,
+} from "../business-lifecycle";
 import { getVenture } from "../ventures";
 import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
@@ -813,6 +822,36 @@ const SPECS: ToolSpec[] = [
         case "emergency_stop": return typeof missionRef === "string" || typeof missionRef === "number" ? emergencyStopFinancialGrowthMission(userId, String(missionRef), input) : { error: "missionRef is required", status: 400 };
         case "set_status": return (typeof missionRef === "string" || typeof missionRef === "number") && typeof a["status"] === "string" ? setFinancialGrowthMissionStatus(userId, String(missionRef), a["status"]) : { error: "missionRef and status are required", status: 400 };
         default: return { error: "Unsupported financial_growth operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "business_lifecycle",
+    description: "Create and operate sandbox-first unified autonomous business lifecycles across UNDERSTAND through REPEAT. It coordinates existing ASH, APEX, Empire OS, Builder, Software Factory, Universal Connections, commerce, operations, learning, economy, marketing and monitoring evidence without production deployment, external publishing, real-money activation or guaranteed outcomes.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "create_lifecycle", "list_lifecycles", "lifecycle_status", "run_lifecycle", "repeat_lifecycle", "configure_branch"] },
+      lifecycleRef: str("Business lifecycle id or numeric row id"),
+      branchType: { type: "string", enum: ["acquisition", "valuation", "listing", "selling", "merging", "transferring"] },
+      businessId: int("Owned business id"),
+      input: { type: "object", description: "Lifecycle creation, execution, repeat or optional-branch fields. Representative lifecycles are sandbox-only." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list_lifecycles", "lifecycle_status"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["businessId"] === "number" && input["businessId"] == null) input["businessId"] = a["businessId"];
+      const lifecycleRef = typeof a["lifecycleRef"] === "string" && a["lifecycleRef"].trim() ? a["lifecycleRef"].trim() : a["lifecycleRef"];
+      const hasLifecycleRef = typeof lifecycleRef === "string" || typeof lifecycleRef === "number";
+      switch (operation) {
+        case "metadata": return businessLifecycleMetadata();
+        case "create_lifecycle": return createBusinessLifecycle(userId, input);
+        case "list_lifecycles": return { lifecycles: await listBusinessLifecycles(userId, typeof input["businessId"] === "number" ? input["businessId"] : typeof a["businessId"] === "number" ? a["businessId"] : undefined) };
+        case "lifecycle_status": return hasLifecycleRef ? getBusinessLifecycleDetail(userId, String(lifecycleRef)) : { error: "lifecycleRef is required", status: 400 };
+        case "run_lifecycle": return hasLifecycleRef ? runBusinessLifecycle(userId, String(lifecycleRef), input) : { error: "lifecycleRef is required", status: 400 };
+        case "repeat_lifecycle": return hasLifecycleRef ? repeatBusinessLifecycle(userId, String(lifecycleRef), input) : { error: "lifecycleRef is required", status: 400 };
+        case "configure_branch": return hasLifecycleRef && typeof a["branchType"] === "string" ? configureBusinessLifecycleBranch(userId, String(lifecycleRef), a["branchType"], input) : { error: "lifecycleRef and branchType are required", status: 400 };
+        default: return { error: "Unsupported business_lifecycle operation", status: 400 };
       }
     },
   },

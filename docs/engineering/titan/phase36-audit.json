@@ -1,0 +1,37 @@
+{
+  "phase": 36,
+  "name": "UNIFIED AUTONOMOUS BUSINESS LIFECYCLE",
+  "contractVersion": "business-lifecycle/v1",
+  "dependencyCheckpoint": {
+    "phase": 35,
+    "mergeSha": "2ea21027b24ead2f4d78d403d680d163cdf81c26",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/101"
+  },
+  "preservedSystems": {
+    "ashAndExecutiveBrain": "ASH, the Executive Brain, governed tool registry and mission/business-context binding already coordinate user intent without a competing intelligence system.",
+    "apex": "APEX already records an adaptive unfamiliar-business lifecycle across research, capability development, sandbox launch, monitoring, improvement, reinvestment and learning.",
+    "empireAndVentures": "Empire OS business types, ownership isolation, workspaces, durable business memory, specialist team provisioning, expenses and mission summaries already exist.",
+    "builderAndSoftwareFactory": "Builder and Software Factory already create business-scoped projects, immutable source scaffolds, test evidence, sandbox deployment/rollback and engineering audit events.",
+    "universalConnections": "Universal Connections already discovers, generates, tests, versions, rolls back and executes governed integration adapters.",
+    "browserComputerDevice": "Browser intelligence, authorized browser execution, device lifecycle and scoped desktop control already exist as separate governed capabilities.",
+    "commerceOperationsAndCustomers": "Commerce lifecycle, operations lifecycle, customer/service workflows, products, orders, invoices, fulfillment and support evidence already exist.",
+    "economyFinancialGrowth": "Exact-cent economy lifecycle and Phase 35 financial growth missions already provide simulated treasury, revenue/cost evidence, reconciliation, reinvestment controls and audit trails.",
+    "marketingMediaSocialEmailLandingPages": "Acquisition lifecycle, media generation, social publishing, email marketing, landing pages and product systems already exist as separate capabilities.",
+    "analysisLearningMonitoring": "Business analysis, opportunity discovery, monitoring/health, continuous intelligence, learning lifecycle, optimization and strategy review systems already exist.",
+    "unifiedBusinessProcess": "Unified Business Process already models generic processes, stages, steps, approvals, dependencies and process metrics, but it is not the master business lifecycle and is not marketplace-only."
+  },
+  "gapsBeforeImplementation": [
+    "No first-class master lifecycle run exists for the exact UNDERSTAND through REPEAT sequence required by Phase 36.",
+    "No durable per-stage evidence object binds lifecycle stages to the existing systems that were coordinated, their artifact references and sandbox boundaries.",
+    "Representative lifecycles for e-commerce, SaaS, affiliate marketing, digital products, professional services and unfamiliar business models are not normalized through one contract.",
+    "Acquisition, valuation, listing, selling, merging and transferring are not represented as optional branches of the larger lifecycle; SGG Exchange itself is deferred to Phase 40.",
+    "No owner-scoped API or governed ASH tool exposes lifecycle creation, resume/repeat, detail, branch management or lifecycle audit evidence.",
+    "Existing marketing, commerce, operations, learning, economy, monitoring and Builder systems are not automatically coordinated without users manually transferring context."
+  ],
+  "designDecision": {
+    "approach": "Add a business-lifecycle composition layer that preserves existing systems and records exact master-stage orchestration evidence. The layer invokes safe sandbox/local compositions where available and stores references to deeper subsystem artifacts rather than copying their state or replacing their authority.",
+    "sandboxBoundary": "Representative acceptance lifecycles are sandbox/local compositions. They may create internal draft/scaffold/test evidence, but they do not publish external campaigns, send customer email, activate provider accounts, move real money or launch production services.",
+    "branchBoundary": "Acquisition, valuation, listing, selling, merging and transferring are optional branch states in the master lifecycle. Full SGG Exchange marketplace and secure transfer behavior remain dependency-ordered work for Phases 40 and 41.",
+    "omegaBoundary": "OMEGA coordination is represented as an optional future delegation binding when available; SGG/ASH continue functioning without it. OMEGA itself remains Phase 38/39 work."
+  }
+}

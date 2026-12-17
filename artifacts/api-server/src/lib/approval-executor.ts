@@ -5,6 +5,7 @@ import { connectorScope, runConnectorAction } from "./connector-actions";
 import { runMissionAction } from "./ash-missions/action-journal";
 import { launchInput, runLaunchAction } from "./launch";
 import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-integrations";
+import { executeApprovedBusinessImportSandboxImprovement } from "./business-import";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -36,7 +37,7 @@ export function isExecutableApproval(approval: Pick<PendingApproval, "payload">)
   return typeof action === "string" && KNOWN_ACTIONS.has(action);
 }
 
-const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action"]);
+const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action", "business_import_sandbox_improvement"]);
 
 // ─── Execute an approved action ───────────────────────────────────────────────
 
@@ -55,6 +56,8 @@ export async function executeApprovedAction(approval: PendingApproval): Promise<
       return runApprovedAshTool(approval, payload);
     case "run_connector_action":
       return runApprovedConnectorAction(approval, payload);
+    case "business_import_sandbox_improvement":
+      return runApprovedBusinessImportSandboxImprovement(approval, payload);
     default:
       return { executed: false, reversible: false, detail: `Unknown action: ${action}` };
   }
@@ -140,6 +143,19 @@ async function runApprovedAshTool(approval: PendingApproval, payload: ActionPayl
   const checkoutUrl = tool.name === "launch" && checked.args.connectorId === "stripe" &&
     result && typeof result === "object" && "url" in result && typeof result.url === "string" ? result.url : undefined;
   return { executed: true, reversible: false, detail: JSON.stringify(result ?? null).slice(0, 500), checkoutUrl };
+}
+
+// A sandbox-only imported-business improvement. The approval is re-bound to the
+// import/business scope at execution time; it never modifies external providers
+// or customer data.
+async function runApprovedBusinessImportSandboxImprovement(approval: PendingApproval, payload: ActionPayload): Promise<ExecutionResult> {
+  const result = await executeApprovedBusinessImportSandboxImprovement(approval.userId, payload);
+  if (!result.ok) return { executed: false, reversible: false, detail: result.error ?? "The imported-business sandbox improvement failed." };
+  return {
+    executed: true,
+    reversible: false,
+    detail: `Imported-business sandbox improvement completed (${String((result.outcome as Record<string, unknown> | undefined)?.actionType ?? "sandbox")}).`,
+  };
 }
 
 // A connector action ASH proposed in chat or the Builder. It runs with the owner's credentials as they are at approval time.

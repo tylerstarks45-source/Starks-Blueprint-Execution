@@ -356,7 +356,7 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
-        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research", "list_integrations", "define_integration", "generate_integration", "list_integration_versions", "rollback_integration", "revoke_integration", "test_integration", "account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name) && control.missionId != null && control.businessId != null) {
+        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research", "list_integrations", "define_integration", "generate_integration", "list_integration_versions", "rollback_integration", "revoke_integration", "test_integration", "account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "business_import", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name) && control.missionId != null && control.businessId != null) {
           if (args.businessId != null && args.businessId !== control.businessId) {
             messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Use the mission's business for this action." }) });
             steps.push({ tool: spec.name, ok: false });
@@ -364,7 +364,7 @@ export async function runAshAgent(opts: {
           }
           if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
         }
-        if ((spec.name === "launch" || ["account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name)) && args.businessId == null && control.businessId != null) {
+        if ((spec.name === "launch" || ["account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "business_import", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name)) && args.businessId == null && control.businessId != null) {
           args = { ...args, businessId: control.businessId };
         }
         // Preserve the saved action's arguments for replay and retry matching.

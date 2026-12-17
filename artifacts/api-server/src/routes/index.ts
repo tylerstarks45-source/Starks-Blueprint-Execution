@@ -301,6 +301,8 @@ router.use(softwareEngineeringRouter);
 import builderBackendRouter from "./builder-backend";
 router.use("/builder", builderBackendRouter);
 import universalConnectionsRouter from "./universal-connections";
+import businessImportRouter from "./business-import";
 router.use(universalConnectionsRouter);
+router.use(businessImportRouter);
 
 export default router;

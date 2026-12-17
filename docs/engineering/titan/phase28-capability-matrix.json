@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-17T06:53:46.016323Z",
-  "phase": "Project TITAN Phase 28 \u2014 ASH account-wide execution control",
+  "generatedAtUtc": "2026-12-17T07:02:41Z",
+  "phase": "Project TITAN Phase 28 — ASH account-wide execution control",
   "method": "Phase 22 static inventory of 1,328 route literals across 131 route files reconciled with the 42 pre-existing ASH tools and the Phase 28 typed governed capability groups. This matrix classifies route files rather than treating internal infrastructure endpoints as user operations.",
   "summary": {
     "routeLiteralsAudited": 1328,
@@ -11,7 +11,8 @@
     "newGovernedOperations": 106,
     "genericPrivilegedApiToolCreated": false,
     "productionDeploymentPerformed": false,
-    "realMoneyActivationPerformed": false
+    "realMoneyActivationPerformed": false,
+    "structuralVerification": "PASS: matrix operation lists exactly match lifecycle-tools.ts after owner-only device-pairing exclusion"
   },
   "lifecycleCoverage": [
     {

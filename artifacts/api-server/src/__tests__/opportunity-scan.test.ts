@@ -4,7 +4,7 @@
  */
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from "vitest";
 import { db, usersTable, ashKnowledgeEntriesTable } from "@workspace/db";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 vi.mock("../lib/research-engine/index", () => ({ runResearchEngine: vi.fn(async () => ({ sessionId: 1, knowledgeAction: "created" })) }));
 import { runResearchEngine } from "../lib/research-engine/index";
@@ -24,12 +24,8 @@ let createdFounder: number | null = null;
 let founder = 0;
 
 beforeAll(async () => {
-  const [existing] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.role, "FOUNDER_ADMIN")).orderBy(asc(usersTable.id)).limit(1);
-  if (existing) founder = existing.id;
-  else {
-    const [u] = await db.insert(usersTable).values({ email: `opp_founder_${Date.now()}@test.internal`, role: "FOUNDER_ADMIN", membershipStatus: "active", membershipTier: "empire" }).returning({ id: usersTable.id });
-    founder = createdFounder = u.id;
-  }
+  const [u] = await db.insert(usersTable).values({ email: `opp_founder_${Date.now()}_${Math.random().toString(36).slice(2)}@test.internal`, role: "FOUNDER_ADMIN", membershipStatus: "active", membershipTier: "empire" }).returning({ id: usersTable.id });
+  founder = createdFounder = u.id;
 });
 afterAll(async () => {
   await db.delete(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.title, "Test: AI agencies selling automations"));

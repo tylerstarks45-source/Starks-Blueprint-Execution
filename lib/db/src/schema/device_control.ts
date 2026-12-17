@@ -1,5 +1,6 @@
 import { pgTable, serial, integer, text, timestamp, jsonb, boolean, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
+import { businessesTable } from "./businesses";
 import { deviceIdentities } from "./device_lifecycle";
 
 // Phase 21 scoped local-control foundation. These tables model explicit
@@ -60,10 +61,12 @@ export const deviceControlJobs = pgTable("device_control_jobs", {
   id: serial("id").primaryKey(),
   jobId: text("job_id").notNull(),
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
   deviceDbId: integer("device_db_id").notNull().references(() => deviceIdentities.id, { onDelete: "cascade" }),
   agentDbId: integer("agent_db_id").references(() => deviceControlAgents.id, { onDelete: "set null" }),
   actionType: text("action_type").notNull(),
   payload: jsonb("payload").notNull().default({}),
+  businessContext: jsonb("business_context"),
   status: text("status").notNull().default("queued"),
   createdBy: text("created_by").notNull().default("user"),
   riskLevel: text("risk_level").notNull().default("low"),
@@ -77,6 +80,7 @@ export const deviceControlJobs = pgTable("device_control_jobs", {
   ...timestamps,
 }, (t) => [
   index("device_control_jobs_user_idx").on(t.userId),
+  index("device_control_jobs_business_idx").on(t.userId, t.businessId),
   index("device_control_jobs_device_status_idx").on(t.deviceDbId, t.status),
   index("device_control_jobs_agent_idx").on(t.agentDbId),
   uniqueIndex("device_control_jobs_id_uidx").on(t.jobId),

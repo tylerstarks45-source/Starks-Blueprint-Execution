@@ -2,7 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { z } from "zod";
 import { and, desc, eq, ilike, ne, or, sql } from "drizzle-orm";
 import {
-  db, businessesTable, revenueStreams, canonicalAssets, customBusinessTypesTable, assetBusinessSharesTable,
+  db, businessesTable, revenueStreams, canonicalAssets, customBusinessTypesTable, assetBusinessSharesTable, businessWorkspaces, businessProjects,
 } from "@workspace/db";
 import { getActiveCallerPayload, validateClientWorkspaceId } from "../lib/auth";
 import { serialize } from "../lib/serialize";
@@ -10,6 +10,7 @@ import { getEmpireOverview } from "../lib/empire/overview";
 import { listBusinessTypes, resolveBusinessType, slugifyKey, STREAM_TYPES, BUILTIN_BUSINESS_TYPES } from "../lib/empire/business-types";
 import { syncUserAssets, registerAsset, ownedBusinessIds, lockUser, ASSET_CLASS_LABELS, OWNER_EDITED_TAG } from "../lib/empire/assets";
 import { createEmpireBusiness, createIncomeStream } from "../lib/empire/actions";
+import { resolveBusinessContext } from "../lib/business-context";
 
 const router: IRouter = Router();
 
@@ -99,6 +100,36 @@ const CreateBody = z.object({
   websiteUrl: z.string().trim().url().max(500).optional(),
   notes: z.string().max(5000).optional(),
   createDefaultStreams: z.boolean().optional(),
+});
+
+router.get("/empire/businesses/:id/context", async (req, res): Promise<void> => {
+  const caller = await getActiveCallerPayload(req, res);
+  if (!caller) return;
+  const id = idParam(req);
+  if (!id) return bad(res, "id is required");
+  const context = await resolveBusinessContext({ userId: caller.id, businessId: id });
+  if (!context) return bad(res, "Not found", 404);
+  const [workspaces, projects] = await Promise.all([
+    db.select({
+      id: businessWorkspaces.id,
+      workspaceName: businessWorkspaces.workspaceName,
+      workspaceType: businessWorkspaces.workspaceType,
+      status: businessWorkspaces.status,
+    }).from(businessWorkspaces)
+      .where(and(eq(businessWorkspaces.userId, caller.id), eq(businessWorkspaces.businessId, id)))
+      .orderBy(desc(businessWorkspaces.createdAt)),
+    db.select({
+      id: businessProjects.id,
+      projectName: businessProjects.projectName,
+      projectType: businessProjects.projectType,
+      status: businessProjects.status,
+      workspaceId: businessProjects.workspaceId,
+    }).from(businessProjects)
+      .where(and(eq(businessProjects.userId, caller.id), eq(businessProjects.businessId, id)))
+      .orderBy(desc(businessProjects.createdAt))
+      .limit(100),
+  ]);
+  res.json(serialize({ context, workspaces, projects }));
 });
 
 router.post("/empire/businesses", async (req, res): Promise<void> => {

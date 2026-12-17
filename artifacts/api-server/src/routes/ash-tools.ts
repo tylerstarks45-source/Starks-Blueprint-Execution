@@ -1,7 +1,8 @@
 import { runAshTurn } from "../lib/ash-agent";
 import { recordUserMessage } from "../lib/ash-agent/persona";
 import { buildAshSystemPrompt } from "../lib/ash-agent/context";
-import { appendAshConversation, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
+import { appendAshConversation, ashConversationBusinessId, loadAshConversation, setAshConversationPhase } from "../lib/ash-agent/conversation";
+import { freezeBusinessContext, resolveBusinessContext } from "../lib/business-context";
 import { ASH_TOOLS, getTool } from "../lib/ash-agent/tools";
 
 // The global dock can only run navigation; workspace actions need the Builder.
@@ -659,10 +660,19 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     surface: z.enum(["dock"]).optional(),
     sessionId: z.number().int().positive().optional(),
+    businessId: z.number().int().positive().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  const requestedBusinessContext = parsed.data.businessId == null
+    ? null
+    : await resolveBusinessContext({ userId, businessId: parsed.data.businessId });
+  if (parsed.data.businessId != null && !requestedBusinessContext) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -673,6 +683,12 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       res.status(404).json({ error: "Conversation session not found" });
       return;
     }
+    const storedBusinessId = storedConversation ? ashConversationBusinessId(storedConversation.session) : null;
+    if (storedBusinessId != null && requestedBusinessContext != null && storedBusinessId !== requestedBusinessContext.businessId) {
+      res.status(409).json({ error: "Conversation is bound to a different business context" });
+      return;
+    }
+    const effectiveBusinessId = storedBusinessId ?? requestedBusinessContext?.businessId ?? null;
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
     if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
     const result = await runAshTurn({
@@ -680,13 +696,20 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       message,
       history: effectiveHistory,
       mode,
-      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" }),
+      businessId: effectiveBusinessId,
+      systemPrompt: await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, businessId: effectiveBusinessId, extra: surface === "dock" ? DOCK_NOTE : "" }),
       ...(surface === "dock" ? { toolNames: DOCK_TOOLS } : {}),
     });
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
+    const conversation = sessionId == null ? null : await appendAshConversation({
+      userId,
+      sessionId,
+      userMessage: message,
+      assistantReply: result.content,
+      businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+    });
     res.json({
       content: result.content,
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
@@ -694,6 +717,7 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
       model: result.model,
       ...(result.brain ? { brain: result.brain } : {}),
       ...(conversation ? { conversation } : {}),
+      ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
     });
   } catch (err) {
     if (parsed.data.sessionId != null) await setAshConversationPhase(userId, parsed.data.sessionId, "error").catch(() => undefined);
@@ -726,10 +750,19 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     page: z.string().max(200).regex(/^\/[\w\-/]*$/).optional(),
     surface: z.enum(["dock"]).optional(),
     sessionId: z.number().int().positive().optional(),
+    businessId: z.number().int().positive().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  const requestedBusinessContext = parsed.data.businessId == null
+    ? null
+    : await resolveBusinessContext({ userId, businessId: parsed.data.businessId });
+  if (parsed.data.businessId != null && !requestedBusinessContext) {
+    res.status(404).json({ error: "Business not found" });
     return;
   }
 
@@ -756,16 +789,24 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
       res.end();
       return;
     }
+    const storedBusinessId = storedConversation ? ashConversationBusinessId(storedConversation.session) : null;
+    if (storedBusinessId != null && requestedBusinessContext != null && storedBusinessId !== requestedBusinessContext.businessId) {
+      send({ type: "error", status: 409, message: "Conversation is bound to a different business context" });
+      res.end();
+      return;
+    }
+    const effectiveBusinessId = storedBusinessId ?? requestedBusinessContext?.businessId ?? null;
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
     if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
-    if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length });
-    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, extra: surface === "dock" ? DOCK_NOTE : "" });
+    if (storedConversation) send({ type: "conversation", sessionId, status: "active", messageCount: storedConversation.messages.length, ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}) });
+    const systemPrompt = await buildAshSystemPrompt({ userId, message, surface: surface ?? "web", page: page ?? null, businessId: effectiveBusinessId, extra: surface === "dock" ? DOCK_NOTE : "" });
     controller.signal.throwIfAborted();
     const result = await runAshTurn({
       userId,
       message,
       history: effectiveHistory,
       mode,
+      businessId: effectiveBusinessId,
       signal: controller.signal,
       onBrain: (brain) => send({ type: "brain", brain }),
       systemPrompt,
@@ -775,7 +816,13 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     recordUserMessage(userId, message).catch((err) =>
       req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
     );
-    const conversation = sessionId == null ? null : await appendAshConversation({ userId, sessionId, userMessage: message, assistantReply: result.content });
+    const conversation = sessionId == null ? null : await appendAshConversation({
+      userId,
+      sessionId,
+      userMessage: message,
+      assistantReply: result.content,
+      businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+    });
     send({ type: "steps", steps: result.steps });
     const chunkSize = 120;
     for (let i = 0; i < result.content.length; i += chunkSize) {
@@ -785,6 +832,7 @@ router.post("/ai-orchestrator/agent/stream", async (req, res): Promise<void> => 
     send({
       type: "done",
       content: result.content,
+      ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
       structuredData: result.clientCalls.length ? { action: "tool_calls", calls: result.clientCalls } : null,
       steps: result.steps,
       model: result.model,

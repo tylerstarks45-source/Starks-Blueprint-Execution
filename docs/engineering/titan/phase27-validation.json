@@ -1,0 +1,102 @@
+{
+  "phase": 27,
+  "name": "empire_os_business_workspace_isolation",
+  "validated_at": "2026-12-17T04:12:25Z",
+  "acceptance_classification": "VERIFIED COMPLETE for Phase 27 backend scope only",
+  "branch": "devin/phase27-empire-business-isolation",
+  "base_commit": "fb934d878db4b0ee88121c75289d25c47f0834a2",
+  "scope": {
+    "included": [
+      "canonical business-context/v1 server-side contract",
+      "server-verified business ownership and optional workspace consistency",
+      "Empire business context endpoint and measured portfolio capacity evidence",
+      "ASH HTTP conversation binding and cross-page continuation",
+      "ASH Live business binding, mismatch rejection, and device-session metadata verification",
+      "mission, ASH Control, memory, knowledge, specialist, and OpenRouter business propagation",
+      "Builder project/asset/business consistency and frozen metadata evidence",
+      "Software Factory frozen build context evidence",
+      "browser-job canonical ownership validation",
+      "desktop-control job business persistence, filtering, idempotency separation, and audit evidence",
+      "runtime-job frozen enqueue context and primary-system consistency",
+      "canonical tenant access for commerce, marketplace, financial, lifecycle, workflow, authority, and integration-adjacent routes",
+      "business-filtered notifications using server-verified metadata scope",
+      "20-business measured capacity, cross-user isolation, business isolation, correct context switching, and authorized portfolio aggregation tests"
+    ],
+    "excluded": [
+      "production deployment",
+      "production database mutation",
+      "live paid provider calls",
+      "real-money activation",
+      "public launch",
+      "frontend redesign or Replit migration",
+      "domain purchase or migration",
+      "hard-capping portfolios at 20 businesses",
+      "claiming legacy account-wide notifications/domains are business-owned when no business link exists",
+      "unrestricted desktop shell, file, credential, screen, mouse, or keyboard control"
+    ]
+  },
+  "migration_validation": {
+    "fresh_database": {
+      "database": "sbep_phase27_validation",
+      "canonical_migrations_verified": 37,
+      "command_result": "db:migrate passed, then db:migrate:check passed"
+    },
+    "upgrade_rehearsal": {
+      "database": "sbep_phase27_upgrade",
+      "source": "clean 36-migration baseline copied without 0036, then canonical checkout migrations applied",
+      "canonical_migrations_after_upgrade": 37,
+      "command_result": "baseline db:migrate passed, canonical db:migrate passed, then db:migrate:check passed",
+      "additive_schema_change": "device_control_jobs gains nullable business_id, nullable business_context, businesses foreign key, and user/business index"
+    }
+  },
+  "focused_validation": {
+    "phase27_and_device_control_command": "vitest run src/__tests__/phase27-empire-isolation.test.ts src/__tests__/phase21-device-control.test.ts",
+    "test_files_passed": 2,
+    "test_files_failed": 0,
+    "tests_passed": 6,
+    "tests_failed": 0,
+    "earlier_cross_subsystem_focused_command": "vitest run phase27, ash-agent, ash-live, phase6 workspace, empire structure, runtime durable execution, browser authority, builder runtime isolation",
+    "earlier_cross_subsystem_tests_passed": 89,
+    "covered_behaviors": [
+      "20 independently created businesses with workspace/project/asset/mission evidence",
+      "canonical business context shape and fixed account-to-workspace scope path",
+      "foreign business context denied with 404",
+      "foreign workspace project lists empty",
+      "business-filtered missions isolated",
+      "business-filtered notifications isolated and foreign filters denied",
+      "portfolio overview contains exactly the 20 measured owner businesses",
+      "runtime jobs freeze user and business ids plus immutable enqueue context evidence",
+      "switching to another business does not redirect a previously enqueued job",
+      "mismatched business primary system job binding rejected",
+      "desktop-control jobs persist verified business id and frozen context and support business filtering",
+      "foreign desktop-control job business use denied",
+      "ASH conversation first turn binds business-context/v1",
+      "ASH continuation without repeated business id retains the original context across pages",
+      "ASH conflicting own-business switch returns 409 before inference",
+      "ASH foreign business use returns 404 before inference",
+      "ASH system prompt receives the authorized current business context",
+      "ASH Live foreign business, accepted business binding, propagation, and mismatch behavior covered in ash-live test suite",
+      "Builder project/business mismatch rejection and derived frozen session context covered in builder isolation suite"
+    ]
+  },
+  "full_backend_regression": {
+    "database": "sbep_phase27_validation after clean migration apply",
+    "test_files": "98 passed | 2 skipped (100)",
+    "tests": "574 passed | 5 skipped (579)",
+    "failed_tests": 0,
+    "duration_seconds": 63.6
+  },
+  "static_validation": {
+    "root_typecheck": "PASS",
+    "api_production_build": "PASS",
+    "phase23_architecture_verifier": "PASS",
+    "orval_generation": "PASS"
+  },
+  "review_boundary": {
+    "backend_verified": true,
+    "frontend_redesign": "deferred to Replit after backend acceptance",
+    "production_authorized": false,
+    "real_money_authorized": false,
+    "public_launch_authorized": false
+  }
+}

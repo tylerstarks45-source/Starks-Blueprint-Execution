@@ -3,6 +3,7 @@
 // the canonical cross-page history so navigation does not restart the turn.
 import { and, eq } from "drizzle-orm";
 import { db, chatSessionsTable, type ChatSession } from "@workspace/db";
+import { storedBusinessId, type FrozenBusinessContext } from "../business-context";
 
 export interface AshConversationMessage {
   role: "user" | "assistant";
@@ -49,6 +50,10 @@ export async function loadAshConversation(userId: number, sessionId: number):
 }
 
 
+export function ashConversationBusinessId(session: ChatSession): number | null {
+  return storedBusinessId(parseState(session.stateJson)["businessContext"]);
+}
+
 export async function setAshConversationPhase(userId: number, sessionId: number, phase: "active" | "idle" | "error"): Promise<void> {
   await db.update(chatSessionsTable)
     .set({ phase })
@@ -60,6 +65,7 @@ export async function appendAshConversation(opts: {
   sessionId: number;
   userMessage: string;
   assistantReply: string;
+  businessContext?: FrozenBusinessContext | null;
 }): Promise<{ sessionId: number; messageCount: number; phase: string } | null> {
   return db.transaction(async (tx) => {
     const [session] = await tx.select().from(chatSessionsTable)
@@ -79,7 +85,11 @@ export async function appendAshConversation(opts: {
     const [updated] = await tx.update(chatSessionsTable)
       .set({
         title,
-        stateJson: JSON.stringify({ ...state, ashMessages: messages }),
+        stateJson: JSON.stringify({
+          ...state,
+          ashMessages: messages,
+          ...(state["businessContext"] == null && opts.businessContext ? { businessContext: opts.businessContext } : {}),
+        }),
         messageCount: messages.length,
         phase: "idle",
       })

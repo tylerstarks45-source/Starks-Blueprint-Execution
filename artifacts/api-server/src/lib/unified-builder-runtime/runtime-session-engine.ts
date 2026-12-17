@@ -1,9 +1,10 @@
 // ── Build 049: Runtime Session Engine ────────────────────────────────────────
 // Owns every active editing session across all builders.
 import { db } from "@workspace/db";
-import { builderSessions, builderEvents, runtimeRegistry, businessesTable, businessProjects, canonicalAssets } from "@workspace/db/schema";
+import { builderSessions, builderEvents, runtimeRegistry, businessProjects, canonicalAssets } from "@workspace/db/schema";
 import { eq, and, sql } from "drizzle-orm";
 import type { BuilderType, SessionState } from "./types";
+import { freezeBusinessContext, resolveBusinessContext } from "../business-context";
 
 export async function getOwnedSession(sessionId: number, userId: number) {
   const rows = await db.select().from(builderSessions)
@@ -19,35 +20,47 @@ export async function startSession(params: {
   businessId?:  number;
   metadata?:    Record<string, unknown>;
 }): Promise<{ sessionId: number } | { error: string }> {
-  if (params.businessId != null) {
-    const [owned] = await db.select({ id: businessesTable.id }).from(businessesTable)
-      .where(and(eq(businessesTable.id, params.businessId), eq(businessesTable.ownerId, params.userId))).limit(1);
-    if (!owned) return { error: "Business not found" };
+  let businessId = params.businessId ?? null;
+  let projectId = params.projectId ?? null;
+  if (businessId != null && !(await resolveBusinessContext({ userId: params.userId, businessId }))) {
+    return { error: "Business not found" };
   }
-  if (params.projectId != null) {
-    const [owned] = await db.select({ id: businessProjects.id }).from(businessProjects)
-      .where(and(eq(businessProjects.id, params.projectId), eq(businessProjects.userId, params.userId))).limit(1);
-    if (!owned) return { error: "Project not found" };
+  if (projectId != null) {
+    const [project] = await db.select({ id: businessProjects.id, businessId: businessProjects.businessId }).from(businessProjects)
+      .where(and(eq(businessProjects.id, projectId), eq(businessProjects.userId, params.userId))).limit(1);
+    if (!project) return { error: "Project not found" };
+    if (project.businessId != null && businessId != null && project.businessId !== businessId) return { error: "Project is outside the selected business context" };
+    businessId ??= project.businessId ?? null;
   }
   if (params.assetId != null) {
-    const [owned] = await db.select({ id: canonicalAssets.id }).from(canonicalAssets)
+    const [asset] = await db.select({ id: canonicalAssets.id, businessId: canonicalAssets.businessId, projectId: canonicalAssets.projectId }).from(canonicalAssets)
       .where(and(eq(canonicalAssets.id, params.assetId), eq(canonicalAssets.userId, params.userId))).limit(1);
-    if (!owned) return { error: "Asset not found" };
+    if (!asset) return { error: "Asset not found" };
+    if (asset.projectId != null && projectId != null && asset.projectId !== projectId) return { error: "Asset is outside the selected project context" };
+    projectId ??= asset.projectId ?? null;
+    if (asset.businessId != null && businessId != null && asset.businessId !== businessId) return { error: "Asset is outside the selected business context" };
+    businessId ??= asset.businessId ?? null;
   }
+  const businessContext = businessId == null ? null : await resolveBusinessContext({ userId: params.userId, businessId });
+  if (businessId != null && !businessContext) return { error: "Business not found" };
+  const metadata = {
+    ...(params.metadata ?? {}),
+    ...(businessContext ? { businessContext: freezeBusinessContext(businessContext) } : {}),
+  };
   const result = await db
     .insert(builderSessions)
     .values({
       userId:          params.userId,
       builderType:     params.builderType,
       assetId:         params.assetId ?? null,
-      projectId:       params.projectId ?? null,
-      businessId:      params.businessId ?? null,
+      projectId:       projectId,
+      businessId:      businessId,
       sessionState:    "active",
       hasUnsavedWork:  false,
       autosaveEnabled: true,
       autosaveIntervalMs: 30000,
       lastActivityAt:  new Date(),
-      metadata:        params.metadata ?? {},
+      metadata,
     })
     .returning({ id: builderSessions.id });
 

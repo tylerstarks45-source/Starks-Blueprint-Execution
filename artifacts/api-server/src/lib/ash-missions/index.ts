@@ -2,7 +2,7 @@
 // per run, persisted so they survive restarts. The runner lives in runner.ts.
 import { db, ashMissionsTable, clientWorkspacesTable, pendingApprovalsTable, userCredentialsTable, type AshMission, type MissionLogEntry, type PendingApproval } from "@workspace/db";
 import { and, asc, desc, eq, inArray, isNull, ne, notInArray, sql } from "drizzle-orm";
-import { ownedBusinessIds } from "../empire/assets";
+import { resolveBusinessContext } from "../business-context";
 import { canResumeLaunch, launchInput, verifyLaunchConnection } from "../launch";
 import { businessConnectorScope } from "../connector-actions";
 import { getConnector } from "../connectors/registry";
@@ -38,9 +38,14 @@ export async function createMission(userId: number, input: { goal: string; busin
   const goal = input.goal.trim().slice(0, MAX_GOAL_CHARS);
   if (goal.length < 3) return { error: "Describe the goal" };
   const businessId = input.businessId ?? null;
-  if (businessId != null && !(await ownedBusinessIds(userId, [businessId])).has(businessId)) return { error: "Business not found" };
+  const businessContext = businessId == null ? null : await resolveBusinessContext({ userId, businessId });
+  if (businessId != null && !businessContext) return { error: "Business not found" };
   const [mission] = await db.insert(ashMissionsTable).values({
-    userId, businessId, goal, status: "planning", log: [logEntry("status", "Mission created")],
+    userId,
+    businessId,
+    goal,
+    status: "planning",
+    log: [logEntry("status", businessContext ? `Mission created in business context ${businessContext.businessId}` : "Mission created")],
   }).returning();
   return { mission: mission! };
 }

@@ -2308,7 +2308,8 @@ export const AdjustPlatformUserCreditsResponse = zod.object({
  */
 export const ListNotificationsQueryParams = zod.object({
   "userId": zod.coerce.number().optional(),
-  "unreadOnly": zod.coerce.boolean().optional()
+  "unreadOnly": zod.coerce.boolean().optional(),
+  "businessId": zod.coerce.number().optional().describe('Return notifications tagged to this server-verified business context')
 })
 
 export const ListNotificationsResponseItem = zod.object({

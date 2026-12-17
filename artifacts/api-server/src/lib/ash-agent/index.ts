@@ -455,6 +455,7 @@ export async function runAshTurn(opts: {
   history: Array<{ role: "user" | "assistant"; content: string }>;
   mode?: string;
   systemPrompt?: string;
+  businessId?: number | null;
   toolNames?: readonly string[];
   signal?: AbortSignal;
   onBrain?: (brain: NonNullable<AgentResult["brain"]>) => void;
@@ -499,6 +500,8 @@ export async function runAshTurn(opts: {
     messages: [...opts.history, { role: "user", content: opts.message }],
     models: chainForAgentMode(mode),
     signal: opts.signal,
+    businessId: opts.businessId ?? null,
+    control: { interactive: true, businessId: opts.businessId ?? null },
     ashSubsystem: "ash_unified_agent",
     projectId: brain?.projectId ?? null,
     ...(opts.toolNames ? { toolNames: opts.toolNames } : {}),

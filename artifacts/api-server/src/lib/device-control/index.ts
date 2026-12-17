@@ -10,6 +10,7 @@ import {
   deviceIdentities,
   usersTable,
 } from "@workspace/db";
+import { freezeBusinessContext, resolveBusinessContext } from "../business-context";
 
 class ServiceException extends Error {
   status: number;
@@ -188,7 +189,7 @@ async function requireActiveUserTx(tx: any, userId: number): Promise<void> {
 }
 
 function jobFingerprint(job: any): string {
-  return fingerprint({ deviceDbId: job.deviceDbId, actionType: job.actionType, payload: objectValue(job.payload) });
+  return fingerprint({ deviceDbId: job.deviceDbId, actionType: job.actionType, payload: objectValue(job.payload), businessId: job.businessId ?? null });
 }
 
 function redactAgent(agent: any): Record<string, unknown> {
@@ -283,18 +284,21 @@ export async function createDeviceControlJob(userId: number, input: {
   deviceId: string;
   actionType: string;
   payload?: unknown;
+  businessId?: number;
   idempotencyKey: string;
 }) {
   return capture(async () => db.transaction(async (tx) => {
     const device = await getDeviceTx(tx, userId, input.deviceId);
     if (!device) fail(404, "Device not found");
+    const businessContext = input.businessId == null ? null : await resolveBusinessContext({ userId, businessId: input.businessId });
+    if (input.businessId != null && !businessContext) fail(404, "Business not found");
     const payload = normalizeActionPayload(input.actionType, input.payload);
     const existingRows = await tx.select().from(deviceControlJobs).where(and(
       eq(deviceControlJobs.userId, userId),
       eq(deviceControlJobs.idempotencyKey, input.idempotencyKey),
     ));
     const existing = existingRows[0];
-    const expectedFingerprint = fingerprint({ deviceDbId: device.id, actionType: input.actionType, payload });
+    const expectedFingerprint = fingerprint({ deviceDbId: device.id, actionType: input.actionType, payload, businessId: businessContext?.businessId ?? null });
     if (existing) {
       if (jobFingerprint(existing) !== expectedFingerprint) fail(409, "Control job idempotency key was already used with different parameters");
       return { duplicate: true, job: existing };
@@ -311,9 +315,11 @@ export async function createDeviceControlJob(userId: number, input: {
     const inserted = await tx.insert(deviceControlJobs).values({
       jobId: publicId("dcj"),
       userId,
+      businessId: businessContext?.businessId ?? null,
       deviceDbId: device.id,
       actionType: input.actionType,
       payload,
+      businessContext: businessContext ? freezeBusinessContext(businessContext) : null,
       status: "queued",
       createdBy: "user",
       riskLevel: "low",
@@ -325,13 +331,13 @@ export async function createDeviceControlJob(userId: number, input: {
       userId,
       jobDbId: job.id,
       eventType: "job.created",
-      payload: { jobId: job.jobId, actionType: job.actionType, deviceId: device.deviceId },
+      payload: { jobId: job.jobId, actionType: job.actionType, deviceId: device.deviceId, ...(job.businessContext ? { businessContext: job.businessContext } : {}) },
     });
     return { duplicate: false, job };
   }));
 }
 
-export async function listDeviceControlJobs(userId: number, input: { deviceId?: string; status?: string; limit?: number }) {
+export async function listDeviceControlJobs(userId: number, input: { deviceId?: string; status?: string; businessId?: number; limit?: number }) {
   return capture(async () => {
     await db.transaction(async (tx) => { await expireStaleJobsTx(tx, userId); });
     let deviceDbId: number | null = null;
@@ -341,6 +347,10 @@ export async function listDeviceControlJobs(userId: number, input: { deviceId?: 
       deviceDbId = deviceRows[0].id;
     }
     const predicates = [eq(deviceControlJobs.userId, userId)];
+    if (input.businessId != null) {
+      if (!(await resolveBusinessContext({ userId, businessId: input.businessId }))) fail(404, "Business not found");
+      predicates.push(eq(deviceControlJobs.businessId, input.businessId));
+    }
     if (deviceDbId !== null) predicates.push(eq(deviceControlJobs.deviceDbId, deviceDbId));
     if (input.status) predicates.push(eq(deviceControlJobs.status, input.status));
     const jobs = await db.select().from(deviceControlJobs)

@@ -15,6 +15,7 @@ import { listMissions } from "../ash-missions";
 import { synthesizeSpeech, transcribeAudio, audioFormatFor } from "../openrouter-media";
 import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { verifyActiveToken } from "../auth";
+import { resolveBusinessContext, storedBusinessId } from "../business-context";
 import { recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
 import {
@@ -29,7 +30,7 @@ const MAX_CONNECTIONS_PER_USER = 5;
 const MAX_TURNS_PER_MINUTE = 20;
 const MAX_PAYLOAD = 12 * 1024 * 1024;
 
-type Settings = { surface: "live" | "unreal" | "desktop" | "mobile" | "web"; page: string | null; speak: boolean; voice: string };
+type Settings = { surface: "live" | "unreal" | "desktop" | "mobile" | "web"; page: string | null; speak: boolean; voice: string; businessId: number | null };
 type Turn = { id: string; controller: AbortController };
 const LIVE_TOOLS = ASH_TOOLS.map((tool) => tool.function.name)
   .filter((name) => getTool(name)?.kind !== "client" || name === "navigate");
@@ -47,7 +48,7 @@ class LiveSession {
   private polling = false;
   private busy = false;
   private historyInitialized = false;
-  settings: Settings = { surface: "live", page: null, speak: true, voice: DEFAULT_VOICE };
+  settings: Settings = { surface: "live", page: null, speak: true, voice: DEFAULT_VOICE, businessId: null };
   history: Array<{ role: "user" | "assistant"; content: string }> = [];
   turn: Turn | null = null;
   turnTimes: number[] = [];
@@ -127,11 +128,14 @@ class LiveSession {
           this.deviceSurface = linked.session.surface;
           this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedHistory = linked.messages;
+          const sessionMetadata = linked.session.metadata && typeof linked.session.metadata === "object" ? linked.session.metadata as Record<string, unknown> : {};
+          const conversationMetadata = linked.conversation.metadata && typeof linked.conversation.metadata === "object" ? linked.conversation.metadata as Record<string, unknown> : {};
           linkedSettings = {
             surface: linked.session.surface,
             page: linked.session.page,
             speak: linked.session.speak,
             voice: linked.session.voice,
+            businessId: storedBusinessId(sessionMetadata["businessContext"]) ?? storedBusinessId(conversationMetadata["businessContext"]),
           };
         }
         if (!this.historyInitialized || linkedHistory) {
@@ -143,11 +147,29 @@ class LiveSession {
           this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
           return;
         }
+        let nextBusinessId = this.settings.businessId ?? linkedSettings?.businessId ?? null;
+        if (nextBusinessId != null && !(await resolveBusinessContext({ userId: this.userId, businessId: nextBusinessId }))) {
+          this.send("error", { code: "business_not_found", message: "Business not found" });
+          return;
+        }
+        if (msg.businessId != null) {
+          if (nextBusinessId != null && nextBusinessId !== msg.businessId) {
+            this.send("error", { code: "business_context_mismatch", message: "This ASH Live conversation is bound to a different business context" });
+            return;
+          }
+          const businessContext = await resolveBusinessContext({ userId: this.userId, businessId: msg.businessId });
+          if (!businessContext) {
+            this.send("error", { code: "business_not_found", message: "Business not found" });
+            return;
+          }
+          nextBusinessId = businessContext.businessId;
+        }
         this.settings = {
           surface: this.deviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
           page: msg.page ?? linkedSettings?.page ?? this.settings.page,
           speak: nextSpeak,
           voice: msg.voice ?? linkedSettings?.voice ?? this.settings.voice,
+          businessId: nextBusinessId,
         };
         if (this.deviceSessionId && previousPage && this.settings.page && previousPage !== this.settings.page) {
           try {
@@ -265,9 +287,9 @@ class LiveSession {
         await this.recordDeviceEvent("user.text", { text, source: input.audio ? "voice" : "text" }, turnId, `live-user-text:${this.deviceSessionId}:${turnId}`);
       }
       this.send("transcript.user", { turnId, text, source: input.audio ? "voice" : "text" });
-      const systemPrompt = await buildAshSystemPrompt({ userId, message: text, surface: settings.surface, page: settings.page, spoken: settings.speak });
+      const systemPrompt = await buildAshSystemPrompt({ userId, message: text, surface: settings.surface, page: settings.page, businessId: settings.businessId, spoken: settings.speak });
       signal.throwIfAborted();
-      const result = await runAshTurn({ userId, message: text, history: this.history, systemPrompt, toolNames: LIVE_TOOLS, signal: providerSignal });
+      const result = await runAshTurn({ userId, message: text, businessId: settings.businessId, history: this.history, systemPrompt, toolNames: LIVE_TOOLS, signal: providerSignal });
       if (turn.controller.signal.aborted) return;
       if (this.deviceSessionId) {
         await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);

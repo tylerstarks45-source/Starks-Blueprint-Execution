@@ -2458,6 +2458,10 @@ perPage?: number;
 export type ListNotificationsParams = {
 userId?: number;
 unreadOnly?: boolean;
+/**
+ * Return notifications tagged to this server-verified business context
+ */
+businessId?: number;
 };
 
 export type ListSocialPostsParams = {

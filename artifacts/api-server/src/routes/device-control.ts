@@ -57,6 +57,7 @@ const createJobSchema = z.object({
   deviceId: publicIdSchema,
   actionType: z.enum(DEVICE_CONTROL_ACTIONS),
   payload: jsonObject.optional(),
+  businessId: z.number().int().positive().optional(),
   idempotencyKey: idempotencySchema,
 });
 
@@ -201,9 +202,16 @@ router.get("/devices/control/jobs", async (req, res): Promise<void> => {
     res.status(400).json({ error: "limit must be an integer between 1 and 200" });
     return;
   }
+  const businessValue = queryString(req, "businessId");
+  const businessId = businessValue ? Number(businessValue) : undefined;
+  if (businessValue && (!Number.isInteger(businessId) || businessId! <= 0)) {
+    res.status(400).json({ error: "businessId must be a positive integer" });
+    return;
+  }
   await handle(req, res, (userId) => listDeviceControlJobs(userId, {
     deviceId: queryString(req, "deviceId"),
     status,
+    businessId,
     limit,
   }));
 });

@@ -12,6 +12,7 @@ import {
 } from "@workspace/db";
 import { eq, and, inArray } from "drizzle-orm";
 import { logger } from "../logger";
+import { BUSINESS_CONTEXT_CONTRACT_VERSION, freezeBusinessContext, type FrozenBusinessContext } from "../business-context";
 
 export type JobType =
   | "connector_test"
@@ -116,6 +117,15 @@ async function resolveJobOwnership(payload: JobPayload, opts: EnqueueJobOptions)
   let businessId = opts.businessId ?? numericValue(payload["businessId"]);
   let systemOwnerId: number | null = null;
   let businessOwnerId: number | null = null;
+  let businessRow: {
+    ownerId: number;
+    name: string;
+    businessType: string;
+    typeKey: string | null;
+    status: string;
+    clientWorkspaceId: number | null;
+    systemInstanceId: number | null;
+  } | null = null;
 
   if (userId != null) {
     const [user] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.id, userId)).limit(1);
@@ -134,12 +144,21 @@ async function resolveJobOwnership(payload: JobPayload, opts: EnqueueJobOptions)
 
   if (businessId) {
     const [business] = await db
-      .select({ ownerId: businessesTable.ownerId })
+      .select({
+        ownerId: businessesTable.ownerId,
+        name: businessesTable.name,
+        businessType: businessesTable.businessType,
+        typeKey: businessesTable.typeKey,
+        status: businessesTable.status,
+        clientWorkspaceId: businessesTable.clientWorkspaceId,
+        systemInstanceId: businessesTable.systemInstanceId,
+      })
       .from(businessesTable)
       .where(eq(businessesTable.id, businessId))
       .limit(1);
     if (!business) throw new Error(`Cannot enqueue job for missing business ${businessId}`);
     businessOwnerId = business.ownerId;
+    businessRow = business;
   }
 
   if (userId != null && systemOwnerId != null && userId !== systemOwnerId) {
@@ -151,9 +170,30 @@ async function resolveJobOwnership(payload: JobPayload, opts: EnqueueJobOptions)
   if (systemOwnerId != null && businessOwnerId != null && systemOwnerId !== businessOwnerId) {
     throw new Error("Job system instance and business belong to different users");
   }
+  if (businessRow?.systemInstanceId != null && systemInstanceId != null && businessRow.systemInstanceId !== systemInstanceId) {
+    throw new Error("Job system instance does not belong to the target business context");
+  }
   userId ??= businessOwnerId ?? systemOwnerId ?? null;
 
-  return { userId, businessId, systemInstanceId };
+  const businessContext: FrozenBusinessContext | null = businessRow && userId != null
+    ? freezeBusinessContext({
+      contractVersion: BUSINESS_CONTEXT_CONTRACT_VERSION,
+      userId,
+      ownerUserId: businessRow.ownerId,
+      businessId: businessId!,
+      businessName: businessRow.name,
+      businessType: businessRow.businessType,
+      typeKey: businessRow.typeKey,
+      businessStatus: businessRow.status,
+      clientWorkspaceId: businessRow.clientWorkspaceId,
+      systemInstanceId: systemInstanceId ?? businessRow.systemInstanceId,
+      workspaceId: null,
+      standaloneProject: false,
+      scopePath: ["account", "empire_portfolio", "selected_business", "business_workspace"],
+    })
+    : null;
+
+  return { userId, businessId, systemInstanceId, businessContext };
 }
 
 async function recordJobEvent(input: {
@@ -255,7 +295,12 @@ export async function enqueue(
       jobDbId: inserted.id,
       eventType: "enqueued",
       message: "Job enqueued",
-      payload: { jobType, priority: boundedInteger(opts.priority, 10, 0, 100), dependencyCount: dependencyRows.length },
+      payload: {
+        jobType,
+        priority: boundedInteger(opts.priority, 10, 0, 100),
+        dependencyCount: dependencyRows.length,
+        ...(ownership.businessContext ? { businessContext: ownership.businessContext } : {}),
+      },
     });
   }
   logger.debug({ jobId, jobType, systemInstanceId: ownership.systemInstanceId }, "Job enqueued");

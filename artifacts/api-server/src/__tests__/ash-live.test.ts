@@ -21,7 +21,7 @@ import { attachAshLive } from "../lib/ash-live/server";
 import { ClientMessage, MAX_LIVE_HISTORY, cueForReply, toSpokenText } from "../lib/ash-live/protocol";
 import { getTool } from "../lib/ash-agent/tools";
 import { toolActionKind } from "../lib/ash-control/policy";
-import { db, usersTable, userMemoryTable, ashMissionsTable } from "@workspace/db";
+import { db, usersTable, userMemoryTable, ashMissionsTable, businessesTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 
 let server: http.Server;
@@ -30,6 +30,9 @@ let url: string;
 let ownerId: number;
 let otherId: number;
 let missionId: number;
+let liveBusinessId: number;
+let secondLiveBusinessId: number;
+let foreignBusinessId: number;
 const tokenFor = (id: number) => jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!);
 const reply = (content: string, steps: unknown[] = []) => ({ content, clientCalls: [], steps, model: "test" });
 
@@ -68,7 +71,15 @@ beforeAll(async () => {
     { userId: ownerId, memoryKey: "Pets are my favorite niche", memoryValue: "Owner loves pet products" },
     { userId: otherId, memoryKey: "favorite niche", memoryValue: "Other user secret: crypto courses" },
   ]);
-  const [m] = await db.insert(ashMissionsTable).values({ userId: ownerId, goal: "Launch the pet store", status: "running", steps: [{ title: "Build the store", status: "pending" }] }).returning();
+  const [business, secondBusiness, foreignBusiness] = await db.insert(businessesTable).values([
+    { ownerId, name: "Live Pet Store", businessType: "ecommerce" },
+    { ownerId, name: "Live Second Store", businessType: "ecommerce" },
+    { ownerId: otherId, name: "Foreign Live Store", businessType: "ecommerce" },
+  ]).returning({ id: businessesTable.id });
+  liveBusinessId = business!.id;
+  secondLiveBusinessId = secondBusiness!.id;
+  foreignBusinessId = foreignBusiness!.id;
+  const [m] = await db.insert(ashMissionsTable).values({ userId: ownerId, businessId: liveBusinessId, goal: "Launch the pet store", status: "running", steps: [{ title: "Build the store", status: "pending" }] }).returning();
   missionId = m!.id;
   await db.insert(ashMissionsTable).values({ userId: otherId, goal: "Other user's mission", status: "running" });
   server = http.createServer(app);
@@ -133,6 +144,30 @@ describe("ASH Live sessions", () => {
     expect(Buffer.from(String(speech[0]!.audioBase64), "base64").toString()).toBe(`mp3:${speech[0]!.text}`);
     expect(speak).toHaveBeenCalledTimes(1);
     c.ws.close();
+  });
+
+  it("binds live sessions to verified business context and refuses foreign or conflicting context", async () => {
+    turn.mockResolvedValueOnce(reply("Working in the pet store context."));
+    const c = await signedIn();
+    try {
+      c.send({ type: "session.start", businessId: foreignBusinessId, speak: false });
+      expect((await c.next((m) => m.type === "error" && m.code === "business_not_found")).code).toBe("business_not_found");
+
+      c.send({ type: "session.start", businessId: liveBusinessId, speak: false });
+      const updated = await c.next((m) => m.type === "session.updated");
+      expect((updated.settings as { businessId?: number }).businessId).toBe(liveBusinessId);
+
+      c.send({ type: "user.text", text: "which business are we using?", turnId: "biz" });
+      await c.next((m) => m.type === "ash.turn.end" && m.turnId === "biz");
+      expect(turn).toHaveBeenLastCalledWith(expect.objectContaining({ businessId: liveBusinessId }));
+      const prompt = (turn.mock.calls.at(-1)![0] as { systemPrompt: string }).systemPrompt;
+      expect(prompt).toContain(`Current authorized business context: #${liveBusinessId} Live Pet Store`);
+
+      c.send({ type: "session.start", businessId: secondLiveBusinessId, speak: false });
+      expect((await c.next((m) => m.type === "error" && m.code === "business_context_mismatch")).code).toBe("business_context_mismatch");
+    } finally {
+      c.ws.close();
+    }
   });
 
   it("restores history once, follows the current page, and clears history without affecting another session", async () => {

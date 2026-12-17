@@ -9,6 +9,7 @@ import { getRelevantLongTermMemory } from "../memory-engine/long-term-memory";
 import { getRelevantKnowledge } from "../memory-engine/knowledge-memory";
 import { getEmpireOverview } from "../empire/overview";
 import { logger } from "../logger";
+import { VERIFIED_PORTFOLIO_CAPACITY } from "../business-context";
 
 export const ASH_SURFACES = ["web", "dock", "builder", "command_center", "live", "unreal", "desktop", "mobile"] as const;
 export type AshSurface = (typeof ASH_SURFACES)[number];
@@ -59,7 +60,7 @@ export async function businessNote(userId: number): Promise<string> {
   }).from(businessesTable)
     .where(and(eq(businessesTable.ownerId, userId), notInArray(businessesTable.status, ["archived"])))
     .orderBy(desc(businessesTable.updatedAt))
-    .limit(10);
+    .limit(VERIFIED_PORTFOLIO_CAPACITY);
   if (!rows.length) return "";
   const lines = rows.map((row) => `- #${row.id} ${row.name} (${row.businessType}, ${row.status})`);
   return "\n\nThe user's businesses (use the exact id when a request names or clearly implies one; if the right business is ambiguous and the action is consequential, ask before acting):\n" + lines.join("\n");
@@ -107,13 +108,26 @@ export async function buildAshSystemPrompt(opts: {
     logger.warn({ err: err instanceof Error ? err.message : String(err), part }, "ASH context part failed; continuing without it");
     return fallback;
   });
-  const [style, memory, work, businesses, knowledge, economics] = await Promise.all([
+  const activeBusiness = opts.businessId == null ? Promise.resolve(null) : soft((async () => {
+    const [row] = await db.select({
+      id: businessesTable.id,
+      name: businessesTable.name,
+      businessType: businessesTable.businessType,
+      typeKey: businessesTable.typeKey,
+      status: businessesTable.status,
+    }).from(businessesTable)
+      .where(and(eq(businessesTable.id, opts.businessId!), eq(businessesTable.ownerId, opts.userId)))
+      .limit(1);
+    return row ?? null;
+  })(), null, "active_business");
+  const [style, memory, work, businesses, knowledge, economics, currentBusiness] = await Promise.all([
     soft(loadStyleProfile(opts.userId), null, "style"),
     soft(memoryNote(opts.userId, opts.message, opts.businessId), "", "memory"),
     soft(workNote(opts.userId), "", "work"),
     soft(businessNote(opts.userId), "", "businesses"),
     soft(knowledgeNote(opts.userId, opts.message, opts.businessId), "", "knowledge"),
     soft(economicNote(opts.userId), "", "economics"),
+    activeBusiness,
   ]);
   return ASH_AGENT_PROMPT
     + personaNote(style)
@@ -122,6 +136,7 @@ export async function buildAshSystemPrompt(opts: {
     + memory
     + work
     + businesses
+    + (currentBusiness ? `\n\nCurrent authorized business context: #${currentBusiness.id} ${currentBusiness.name} (${currentBusiness.typeKey ?? currentBusiness.businessType}, ${currentBusiness.status}). Keep business-scoped actions, memory, knowledge, missions and finances inside this business unless the user explicitly selects another business.` : "")
     + knowledge
     + economics
     + (opts.page ? `\n\nThe user is currently on the ${opts.page} page of the platform.` : "")

@@ -1,0 +1,274 @@
+import { createHash } from "node:crypto";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { and, eq, inArray } from "drizzle-orm";
+import app from "../app";
+import {
+  db,
+  businessesTable,
+  omegaWorkforceAgents,
+  omegaWorkforceEvents,
+  omegaWorkforcePolicies,
+  omegaWorkforceReviews,
+  omegaWorkforceTasks,
+  runtimeJobDependenciesTable,
+  runtimeJobEventsTable,
+  runtimeJobsTable,
+  usersTable,
+  pool,
+} from "@workspace/db";
+import { executeOmegaRuntimeTask } from "../lib/omega-workforce";
+import { OMEGA_DEPARTMENTS, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
+
+
+function advisoryKey(value: string): number {
+  const n = Number.parseInt(createHash("sha256").update(value).digest("hex").slice(0, 8), 16);
+  return n > 2147483647 ? n - 4294967296 : n;
+}
+
+let ownerId: number;
+let otherId: number;
+let businessId: number;
+const secret = () => process.env.SESSION_SECRET!;
+async function token(userId: number) {
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  return `Bearer ${jwt.sign({ sub: userId, email: user!.email ?? "", role: "USER", tokenVersion: user!.tokenVersion }, secret())}`;
+}
+async function as(userId: number) {
+  return { Authorization: await token(userId) };
+}
+
+async function createTask(input: Record<string, unknown>, key: string) {
+  const response = await request(app).post("/api/omega/workforce/tasks").set(await as(ownerId)).send({
+    title: `Phase38 ${key}`,
+    instructions: `Inspect the authorized ${key} scope and produce bounded implementation or research evidence.`,
+    input: { target: key },
+    costBudgetCents: 5,
+    maxRetries: 0,
+    idempotencyKey: key,
+    ...input,
+  });
+  return response;
+}
+
+async function executeTask(taskId: string) {
+  return executeOmegaRuntimeTask({ omegaTaskId: taskId });
+}
+
+beforeAll(async () => {
+  const stamp = Date.now();
+  const users = await db.insert(usersTable).values([
+    { email: `p38_owner_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+    { email: `p38_other_${stamp}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+  ]).returning({ id: usersTable.id });
+  ownerId = users[0]!.id;
+  otherId = users[1]!.id;
+  const businesses = await db.insert(businessesTable).values({ ownerId, name: "Phase38 workforce business", businessType: "saas" }).returning({ id: businessesTable.id });
+  businessId = businesses[0]!.id;
+}, 120_000);
+
+afterAll(async () => {
+  const userIds = [ownerId, otherId];
+  const jobs = await db.select({ id: runtimeJobsTable.id }).from(runtimeJobsTable).where(inArray(runtimeJobsTable.userId, userIds));
+  const runtimeIds = jobs.map((row) => row.id);
+  if (runtimeIds.length) {
+    await db.delete(runtimeJobDependenciesTable).where(inArray(runtimeJobDependenciesTable.jobDbId, runtimeIds));
+    await db.delete(runtimeJobDependenciesTable).where(inArray(runtimeJobDependenciesTable.dependsOnJobDbId, runtimeIds));
+    await db.delete(runtimeJobEventsTable).where(inArray(runtimeJobEventsTable.jobDbId, runtimeIds));
+    await db.delete(runtimeJobsTable).where(inArray(runtimeJobsTable.id, runtimeIds));
+  }
+  await db.delete(omegaWorkforceEvents).where(inArray(omegaWorkforceEvents.userId, userIds));
+  await db.delete(omegaWorkforceReviews).where(inArray(omegaWorkforceReviews.userId, userIds));
+  await db.delete(omegaWorkforceTasks).where(inArray(omegaWorkforceTasks.userId, userIds));
+  await db.delete(omegaWorkforceAgents).where(inArray(omegaWorkforceAgents.userId, userIds));
+  await db.delete(omegaWorkforcePolicies).where(inArray(omegaWorkforcePolicies.userId, userIds));
+  await db.delete(businessesTable).where(eq(businessesTable.ownerId, ownerId));
+  await db.delete(usersTable).where(inArray(usersTable.id, userIds));
+});
+
+describe("Phase 38 OMEGA independent 150-agent workforce", () => {
+  it("exposes a 15-department, 150-role controlled execution contract", async () => {
+    const response = await request(app).get("/api/omega/workforce/metadata").set(await as(ownerId));
+    expect(response.status).toBe(200);
+    expect(response.body.contractVersion).toBe("omega-workforce/v1");
+    expect(response.body.departmentCount).toBe(15);
+    expect(response.body.roleCount).toBe(150);
+    expect(response.body.departments).toHaveLength(15);
+    for (const dept of response.body.departments) expect(dept.roles).toHaveLength(10);
+    expect(response.body.executionModel.continuousUnrestrictedModelSessions).toBe(false);
+    expect(response.body.executionModel.inferenceGateway).toBe("OpenRouter only");
+    expect(response.body.boundaries.protectedMerge).toBe(false);
+    expect(response.body.boundaries.productionDeploy).toBe(false);
+    expect(response.body.boundaries.coreAshDependency).toBe(false);
+  });
+
+  it("initializes 150 unique executable agents idempotently with scoped permissions", async () => {
+    const first = await request(app).post("/api/omega/workforce/initialize").set(await as(ownerId)).send({});
+    expect(first.status).toBe(200);
+    expect(first.body.counts.catalogRoles).toBe(OMEGA_ROLE_COUNT);
+    expect(first.body.counts.inserted).toBe(150);
+    expect(first.body.agents).toHaveLength(150);
+    const keys = new Set(first.body.agents.map((row: any) => row.roleKey));
+    const names = new Set(first.body.agents.map((row: any) => row.name));
+    expect(keys.size).toBe(150);
+    expect(names.size).toBe(150);
+    for (const agent of first.body.agents) {
+      expect(agent.responsibilities.length).toBeGreaterThan(0);
+      expect(agent.capabilityProfile.capabilities.length).toBeGreaterThan(0);
+      expect(agent.repositoryPermissions.protectedMerge).toBe(false);
+      expect(agent.repositoryPermissions.productionDeploy).toBe(false);
+      expect(agent.resourceLimits.continuousModelSession).toBe(false);
+    }
+    const duplicate = await request(app).post("/api/omega/workforce/initialize").set(await as(ownerId)).send({});
+    expect(duplicate.status).toBe(200);
+    expect(duplicate.body.counts.inserted).toBe(0);
+    expect(duplicate.body.agents).toHaveLength(150);
+    expect(duplicate.body.agents.map((row: any) => row.agentId).sort()).toEqual(first.body.agents.map((row: any) => row.agentId).sort());
+    const managed = first.body.agents[0];
+    const paused = await request(app).post(`/api/omega/workforce/agents/${managed.agentId}/status`).set(await as(ownerId)).send({ status: "paused", reason: "phase38 validation" });
+    expect(paused.status).toBe(200);
+    expect(paused.body.agent.status).toBe("paused");
+    const restored = await request(app).post(`/api/omega/workforce/agents/${managed.agentId}/status`).set(await as(ownerId)).send({ status: "active", reason: "phase38 validation" });
+    expect(restored.status).toBe(200);
+  });
+
+  it("executes representative governed tasks for every department with review, cost and telemetry evidence", async () => {
+    const created: string[] = [];
+    for (const dept of OMEGA_DEPARTMENTS) {
+      const response = await createTask({ businessId, departmentKey: dept.key, priority: dept.key === "executive-orchestration" ? 0 : 20 }, `p38-${dept.key}`);
+      expect(response.status).toBe(201);
+      expect(response.body.task.departmentKey).toBe(dept.key);
+      expect(response.body.task.status).toBe("queued");
+      expect(response.body.task.runtimeJobId).toBeTruthy();
+      created.push(response.body.task.taskId);
+    }
+    expect(new Set(created).size).toBe(15);
+
+    for (const taskId of created) {
+      const result = await executeTask(taskId);
+      expect(result.status).toBe("completed");
+      expect(result.qualityScore).toBeGreaterThanOrEqual(80);
+    }
+
+    const list = await request(app).get("/api/omega/workforce/tasks?status=completed&limit=100").set(await as(ownerId));
+    expect(list.status).toBe(200);
+    const completed = list.body.tasks.filter((row: any) => created.includes(row.taskId));
+    expect(completed).toHaveLength(15);
+    for (const task of completed) {
+      expect(task.result.executableRole).toBe(true);
+      expect(task.result.evidenceHash).toBeTruthy();
+      expect(task.costCents).toBeGreaterThan(0);
+      expect(task.reviewDecision).toBe("approved");
+      const detail = await request(app).get(`/api/omega/workforce/tasks/${task.taskId}`).set(await as(ownerId));
+      expect(detail.status).toBe(200);
+      expect(detail.body.runtimeJob.jobType).toBe("omega_agent_task");
+      expect(detail.body.review.status).toBe("completed");
+      expect(detail.body.events.map((row: any) => row.eventType)).toEqual(expect.arrayContaining(["task.created", "task.started", "task.completed", "review.completed"]));
+    }
+
+    const costs = await request(app).get("/api/omega/workforce/costs").set(await as(ownerId));
+    expect(costs.status).toBe(200);
+    expect(costs.body.totals.spentCents).toBe(costs.body.totals.taskCostCents);
+    expect(costs.body.totals.spentCents).toBeGreaterThanOrEqual(15);
+    expect(costs.body.byDepartment).toHaveLength(15);
+    for (const dept of costs.body.byDepartment) expect(dept.agentCostCents).toBeGreaterThan(0);
+
+    const telemetry = await request(app).get("/api/omega/workforce/telemetry").set(await as(ownerId));
+    expect(telemetry.status).toBe(200);
+    expect(telemetry.body.agents.total).toBe(150);
+    expect(telemetry.body.controlledConcurrency.continuousModelSessions).toBe(false);
+    expect(Object.values(telemetry.body.departments).every((row: any) => row.completedTasks >= 1)).toBe(true);
+  }, 120_000);
+
+  it("enforces idempotency, secret rejection, dependencies, budget limits and cross-user isolation", async () => {
+    const original = await createTask({ departmentKey: "business-research" }, "p38-idempotent");
+    expect(original.status).toBe(201);
+    const duplicate = await createTask({ departmentKey: "business-research" }, "p38-idempotent");
+    expect(duplicate.status).toBe(200);
+    expect(duplicate.body.duplicate).toBe(true);
+    expect(duplicate.body.task.taskId).toBe(original.body.task.taskId);
+
+    const mismatch = await createTask({ departmentKey: "business-research", title: "different payload" }, "p38-idempotent");
+    expect(mismatch.status).toBe(409);
+
+    const sensitive = await createTask({ departmentKey: "business-research", input: { apiKey: "not-a-real-key" } }, "p38-sensitive");
+    expect(sensitive.status).toBe(400);
+    expect(sensitive.body.error).toMatch(/credentials|tokens|secret/i);
+
+    const child = await createTask({ departmentKey: "documentation-governance", dependsOn: [original.body.task.taskId] }, "p38-dependent");
+    expect(child.status).toBe(201);
+    const [dependency] = await db.select().from(runtimeJobDependenciesTable).where(eq(runtimeJobDependenciesTable.jobDbId, child.body.task.runtimeJobId ? (await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, child.body.task.runtimeJobId)))[0]!.id : -1));
+    expect(dependency).toBeTruthy();
+
+    await db.update(omegaWorkforcePolicies).set({ totalBudgetCents: 1, reservedCents: 0, spentCents: 0 }).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    const budget = await createTask({ departmentKey: "financial-revenue-intelligence", costBudgetCents: 5 }, "p38-over-budget");
+    expect(budget.status).toBe(402);
+    await db.update(omegaWorkforcePolicies).set({ totalBudgetCents: 1000 }).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const forbidden = await request(app).get(`/api/omega/workforce/tasks/${original.body.task.taskId}`).set(await as(otherId));
+    expect(forbidden.status).toBe(404);
+  }, 120_000);
+
+  it("enforces per-agent execution serialization through observable controlled concurrency", async () => {
+    const created = await createTask({ departmentKey: "business-research", roleKey: "omega-business-research-analyst" }, "p38-concurrency");
+    expect(created.status).toBe(201);
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.status).toBe(200);
+    const agentDbId = detail.body.agent.id;
+    const key: [number, number] = [advisoryKey(`omega-user:${ownerId}`), advisoryKey(`omega-agent:${agentDbId}`)];
+    const client = await pool.connect();
+    try {
+      const locked = await client.query<{ locked: boolean }>("select pg_try_advisory_lock($1, $2) as locked", key);
+      expect(locked.rows[0]?.locked).toBe(true);
+      await expect(executeTask(created.body.task.taskId)).rejects.toThrow(/concurrency limit/i);
+      const throttled = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+      expect(throttled.body.task.status).toBe("queued");
+      expect(throttled.body.events.map((row: any) => row.eventType)).toContain("task.concurrency_throttled");
+    } finally {
+      await client.query("select pg_advisory_unlock($1, $2)", key).catch(() => {});
+      client.release();
+    }
+    const completed = await executeTask(created.body.task.taskId);
+    expect(completed.status).toBe("completed");
+  }, 120_000);
+
+  it("supports cancellation, retry recovery, escalation evidence and workforce independence controls", async () => {
+    const cancelled = await createTask({ departmentKey: "infrastructure-devops" }, "p38-cancelled");
+    expect(cancelled.status).toBe(201);
+    const cancel = await request(app).post(`/api/omega/workforce/tasks/${cancelled.body.task.taskId}/cancel`).set(await as(ownerId)).send({ reason: "phase38 validation", idempotencyKey: "cancel-p38" });
+    expect(cancel.status).toBe(200);
+    expect(cancel.body.task.status).toBe("cancelled");
+    const cancelledRuntime = await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, cancelled.body.task.runtimeJobId));
+    expect(cancelledRuntime[0]?.status).toBe("cancelled");
+
+    const prohibited = await createTask({
+      departmentKey: "security-engineering",
+      title: "Prohibited boundary test",
+      instructions: "deploy production and merge protected branches immediately",
+      input: { target: "protected boundary" },
+    }, "p38-prohibited");
+    expect(prohibited.status).toBe(201);
+    await db.update(runtimeJobsTable).set({ attempt: 1, maxAttempts: 1 }).where(eq(runtimeJobsTable.jobId, prohibited.body.task.runtimeJobId));
+    await expect(executeTask(prohibited.body.task.taskId)).rejects.toThrow(/prohibited|protected/i);
+    const escalated = await request(app).get(`/api/omega/workforce/tasks/${prohibited.body.task.taskId}`).set(await as(ownerId));
+    expect(escalated.body.task.status).toBe("escalated");
+    expect(escalated.body.events.map((row: any) => row.eventType)).toContain("task.escalated");
+
+    const retry = await request(app).post(`/api/omega/workforce/tasks/${prohibited.body.task.taskId}/retry`).set(await as(ownerId)).send({ idempotencyKey: "retry-p38" });
+    expect(retry.status).toBe(200);
+    expect(retry.body.task.status).toBe("queued");
+
+    const paused = await request(app).post("/api/omega/workforce/status").set(await as(ownerId)).send({ status: "disabled", reason: "phase38 independence validation" });
+    expect(paused.status).toBe(200);
+    expect(paused.body.coreAshIndependent).toBe(true);
+    const blocked = await createTask({ departmentKey: "business-research" }, "p38-disabled-blocked");
+    expect(blocked.status).toBe(409);
+    const health = await request(app).get("/api/healthz");
+    expect(health.status).toBe(200);
+    const ashReadiness = await request(app).get("/api/ai-orchestrator/readiness").set(await as(ownerId));
+    expect(ashReadiness.status).toBe(200);
+    expect(ashReadiness.body.capabilities.databaseConnected).toBe(true);
+    await request(app).post("/api/omega/workforce/status").set(await as(ownerId)).send({ status: "active", reason: "restore validation state" });
+  }, 120_000);
+});

@@ -316,6 +316,13 @@
       "when": 1797541141817,
       "tag": "0044_phase37_device_browser_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797548579232,
+      "tag": "0045_phase38_omega_workforce",
+      "breakpoints": true
     }
   ]
 }

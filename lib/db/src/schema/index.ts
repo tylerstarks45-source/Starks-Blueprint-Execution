@@ -156,3 +156,5 @@ export * from "./economy_lifecycle";
 
 export * from "./device_lifecycle";
 export * from "./device_control";
+
+export * from "./omega_workforce";

@@ -266,6 +266,15 @@ describe("Phase 27 empire business isolation", () => {
     expect(state.businessContext).toMatchObject({ businessId, contractVersion: "business-context/v1", userId: ownerId });
     expect(String(sentBody(0).messages[0].content)).toContain(`Current authorized business context: #${businessId} Phase 27 Business 1`);
 
+    const clientSave = await request(app).put(`/api/chat-sessions/${session!.id}`).set(as(ownerToken)).send({
+      stateJson: JSON.stringify({ builderDraft: true, businessContext: { businessId: otherBusinessId } }),
+    });
+    expect(clientSave.status).toBe(200);
+    const [afterClientSave] = await db.select().from(chatSessionsTable).where(eq(chatSessionsTable.id, session!.id));
+    const savedState = JSON.parse(afterClientSave!.stateJson) as { builderDraft?: boolean; businessContext?: { businessId?: number } };
+    expect(savedState.builderDraft).toBe(true);
+    expect(savedState.businessContext?.businessId).toBe(businessId);
+
     fetchSpy.mockImplementationOnce(async () => reply({ content: "Still in the first business." }));
     const continued = await request(app).post("/api/ash/agent").set(as(ownerToken)).send({
       message: "Continue on another page",
@@ -283,6 +292,13 @@ describe("Phase 27 empire business isolation", () => {
     });
     expect(conflict.status).toBe(409);
     expect(fetchSpy.mock.calls.length).toBe(callsBeforeConflict);
+
+    const forged = await request(app).post("/api/chat-sessions").set(as(ownerToken)).send({
+      title: "Forged context attempt",
+      stateJson: JSON.stringify({ businessContext: { businessId, contractVersion: "business-context/v1", userId: ownerId } }),
+    });
+    expect(forged.status).toBe(201);
+    expect(JSON.parse(forged.body.stateJson).businessContext).toBeUndefined();
 
     const foreign = await request(app).post("/api/ash/agent").set(as(otherToken)).send({
       message: "Try to use another user's business",

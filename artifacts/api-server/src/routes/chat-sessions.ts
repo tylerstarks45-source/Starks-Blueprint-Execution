@@ -4,6 +4,15 @@ import { eq, and, desc } from "drizzle-orm";
 import { db, chatSessionsTable } from "@workspace/db";
 import { requireAuthActive } from "../lib/auth";
 
+function stateObject(value: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, unknown> : null;
+  } catch {
+    return null;
+  }
+}
+
 const router: IRouter = Router();
 
 // ── List all sessions for current user (summary — no stateJson) ───────────────
@@ -58,12 +67,19 @@ router.post("/chat-sessions", async (req, res): Promise<void> => {
     phase?: string;
   };
 
+  let initialStateJson = stateJson ?? "{}";
+  const initialState = stateJson === undefined ? null : stateObject(stateJson);
+  if (initialState?.["businessContext"] != null) {
+    delete initialState["businessContext"];
+    initialStateJson = JSON.stringify(initialState);
+  }
+
   const [row] = await db
     .insert(chatSessionsTable)
     .values({
       userId,
       title: (title ?? "New Session").slice(0, 120),
-      stateJson: stateJson ?? "{}",
+      stateJson: initialStateJson,
       messageCount: messageCount ?? 0,
       phase: phase ?? "idle",
     })
@@ -87,11 +103,34 @@ router.put("/chat-sessions/:id", async (req, res): Promise<void> => {
     phase?: string;
   };
 
+  let nextStateJson = stateJson;
+  if (stateJson !== undefined) {
+    const [existing] = await db
+      .select({ stateJson: chatSessionsTable.stateJson })
+      .from(chatSessionsTable)
+      .where(and(eq(chatSessionsTable.id, sessionId), eq(chatSessionsTable.userId, userId)))
+      .limit(1);
+    if (!existing) { res.status(404).json({ error: "Session not found" }); return; }
+    const existingState = stateObject(existing.stateJson);
+    const incomingState = stateObject(stateJson);
+    const serverBusinessContext = existingState?.["businessContext"];
+    if (serverBusinessContext != null) {
+      if (!incomingState) { res.status(400).json({ error: "stateJson must be a JSON object" }); return; }
+      // Business bindings are server-owned. Builder/page saves often replace the
+      // whole client state and must neither erase nor rewrite this binding.
+      incomingState["businessContext"] = serverBusinessContext;
+      nextStateJson = JSON.stringify(incomingState);
+    } else if (incomingState && incomingState["businessContext"] != null) {
+      delete incomingState["businessContext"];
+      nextStateJson = JSON.stringify(incomingState);
+    }
+  }
+
   const [row] = await db
     .update(chatSessionsTable)
     .set({
       ...(title !== undefined && { title: title.slice(0, 120) }),
-      ...(stateJson !== undefined && { stateJson }),
+      ...(nextStateJson !== undefined && { stateJson: nextStateJson }),
       ...(messageCount !== undefined && { messageCount }),
       ...(phase !== undefined && { phase }),
     })

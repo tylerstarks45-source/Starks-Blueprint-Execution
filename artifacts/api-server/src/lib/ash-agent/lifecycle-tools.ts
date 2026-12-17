@@ -109,7 +109,6 @@ import {
   DEVICE_CONTROL_ACTIONS,
   cancelDeviceControlJob,
   createDeviceControlJob,
-  createDeviceControlPairingCode,
   emergencyStopDeviceControl,
   getDeviceControlJob,
   getDeviceControlStatus,
@@ -562,7 +561,6 @@ const economyOperations: Record<string, OperationDef> = {
 };
 
 const deviceControlOperations: Record<string, OperationDef> = {
-  create_pairing_code: { schema: z.object({ deviceId: id }), run: (userId, input) => createDeviceControlPairingCode(userId, input) },
   create_job: {
     schema: z.object({ deviceId: id, actionType: z.enum(DEVICE_CONTROL_ACTIONS), payload: json.optional(), businessId: biz.optional(), idempotencyKey: key }),
     keyFields: ["idempotencyKey"], run: (userId, input) => createDeviceControlJob(userId, input),
@@ -727,7 +725,7 @@ export const LIFECYCLE_TOOL_SPECS: LifecycleToolSpec[] = [
   groupSpec("business_operations", "Operate workflows, customers, deals, contracts, invoices, tasks and support tickets.", operationsOperations),
   groupSpec("learning_operations", "Compile, evaluate, activate, execute and continuously improve learned operating packages and research cycles.", learningOperations),
   groupSpec("business_economy", "Measure revenue, costs, wallets, ledger entries, reservations, reconciliation, profitability and sustainability.", economyOperations),
-  groupSpec("device_control", "Pair, inspect, schedule, cancel, stop, resume and revoke constrained desktop-control operations.", deviceControlOperations),
+  groupSpec("device_control", "Inspect, schedule, cancel, stop, resume and revoke constrained desktop-control operations. Device pairing remains an owner-only credential flow outside model inference.", deviceControlOperations),
   {
     name: "browser_task",
     description: "Run one bounded browser task starting at a public URL and return the actual terminal result with recent evidence events. Do not use it to bypass logins, CAPTCHAs, paywalls or site terms.",

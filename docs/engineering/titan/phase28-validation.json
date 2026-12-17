@@ -1,0 +1,99 @@
+{
+  "phase": 28,
+  "name": "ash_account_wide_execution_control",
+  "validated_at": "2026-12-17T06:35:28Z",
+  "acceptance_classification": "VERIFIED COMPLETE for Phase 28 backend scope over operations supported by the current backend",
+  "branch": "devin/phase28-ash-account-execution-control",
+  "base_commit": "565e1cc0e8eb66eb2b215f813911bc0af00244a1",
+  "scope": {
+    "included": [
+      "preservation of the 42 pre-existing native ASH tools",
+      "11 typed governed server capability groups exposing 107 bounded domain operations",
+      "account settings safe-profile subset, business maintenance, and owner mission control",
+      "Software Factory project/build/revision/deploy/maintenance/rollback/stop execution",
+      "commerce products, services, variants, checkout, usage, returns, suppliers, events, licenses, delivery, orders, inventory and access",
+      "customer-acquisition campaigns, creatives, budgets, tests, posts, media jobs, reconciliation and evaluation",
+      "operations workflows, customers, consent, deals, contracts, invoices, tasks, service plans and support tickets",
+      "learning packages, versions, evaluation, activation, execution, rollback, decisions and research cycles",
+      "business-economy wallets, ledger, measurement, reservations, reconciliation, reporting and growth experiments",
+      "scoped device-control pairing, jobs, cancellation, emergency stop, resume, status and revocation",
+      "bounded public browser tasks with evidence events and timeout uncertainty reporting",
+      "dynamic ASH Control action classification for read/build/publish/email/spend/delete/legal operations",
+      "unknown-cost lifecycle spend actions conservatively treated as cost-unknown for approval/spend-limit governance",
+      "server-side business context injection/conflict rejection and cross-tenant service ownership enforcement",
+      "stable derived idempotency keys, exact domain idempotency behavior, validation, timeout and audit logging",
+      "complete capability-to-tool matrix reconciled against the Phase 22 inventory of 1,328 route literals in 131 route files"
+    ],
+    "excluded": [
+      "production deployment",
+      "production database mutation",
+      "live paid provider calls",
+      "real-money activation",
+      "public launch",
+      "frontend redesign or Replit migration",
+      "domain purchase or migration",
+      "a generic unrestricted privileged API invocation tool",
+      "unrestricted desktop shell, file, credential, screen, mouse or keyboard control",
+      "browser credential extraction, CAPTCHA/paywall/login bypass or site-terms evasion",
+      "business acquisition and business/empire transfer implementation, which remain deferred to later Project TITAN phases because no operational backend exists in this baseline",
+      "fabricating a business-import backend that does not exist in the current backend inventory"
+    ]
+  },
+  "capability_matrix": {
+    "artifact": "docs/engineering/titan/phase28-capability-matrix.json",
+    "route_literals_audited": 1328,
+    "route_files_audited": 131,
+    "pre_existing_native_tools_preserved": 42,
+    "new_governed_capability_groups": 11,
+    "new_governed_operations": 107,
+    "generic_privileged_api_tool_created": false,
+    "structural_verification": "PASS"
+  },
+  "migration_validation": {
+    "schema_changes_added": 0,
+    "database": "sbep_phase28_validation",
+    "canonical_migrations_verified": 38,
+    "command_result": "db:migrate:check passed: Verified 38 migration records for this checkout.",
+    "note": "No Phase 28 migration was required; the Phase 27 fresh and upgrade migration rehearsals remain the latest schema-transition evidence."
+  },
+  "focused_validation": {
+    "command": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation vitest run src/__tests__/phase28-ash-capabilities.test.ts --pool=forks",
+    "test_files_passed": 1,
+    "tests_passed": 10,
+    "tests_failed": 0,
+    "covered_behaviors": [
+      "existing native tools remain registered and no invoke_api/generic privileged proxy exists",
+      "natural-language tool selection creates one real owned commerce product",
+      "cross-tenant product creation returns failure and writes no row",
+      "spend-classified reservation remains unexecuted until owner approval, then executes through the approval endpoint",
+      "representative direct execution across software, operations, economy, device control, account settings, business maintenance, acquisition and learning",
+      "ambiguous no-business product request reaches the model as an explicit businessId validation error and writes no row",
+      "same-input mutation retry deduplicates through the stable idempotency key path",
+      "malformed lifecycle input is rejected before domain invocation",
+      "cross-tenant lifecycle input is rejected at the domain boundary",
+      "autopilot unknown-cost lifecycle spend remains approval-gated even when spend is removed from custom approval kinds",
+      "malformed lifecycle input rejection is audited in system_logs"
+    ]
+  },
+  "full_backend_regression": {
+    "database": "sbep_phase28_validation",
+    "test_files": "99 passed | 2 skipped (101)",
+    "tests": "589 passed | 5 skipped (594)",
+    "failed_tests": 0,
+    "duration_seconds": 65.28
+  },
+  "static_validation": {
+    "root_typecheck": "PASS",
+    "api_production_build": "PASS",
+    "phase23_architecture_verifier": "PASS",
+    "orval_generation": "PASS",
+    "root_recursive_build": "not used as acceptance evidence because this Windows validation host lacks cargo for the optional desktop artifact; API production build passed independently"
+  },
+  "review_boundary": {
+    "backend_verified": true,
+    "frontend_redesign": "deferred to Replit after backend acceptance",
+    "production_authorized": false,
+    "real_money_authorized": false,
+    "public_launch_authorized": false
+  }
+}

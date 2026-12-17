@@ -5,7 +5,7 @@ import { complete, type ChatMessage } from "../openrouter";
 import { logger } from "../logger";
 import { OutOfCreditsError } from "../credits";
 import { ASH_TOOLS, ALL_TOOL_DEFS, getTool, checkToolArgs, editableMemoryFilter } from "./tools";
-import { decide, toolActionKind } from "../ash-control/policy";
+import { decide, toolActionKind, type ToolActionKind } from "../ash-control/policy";
 import { customIntegrationScopeError, integrationActionKind, integrationExecutionFingerprint } from "../custom-integrations";
 import { isTeamMemberPaused, recordTeamActivity } from "../ventures";
 import { canResumeLaunch, checkLaunchConnection, launchActionKind, launchInput, runLaunchAction } from "../launch";
@@ -60,11 +60,12 @@ function describeCall(tool: string, args: Record<string, unknown>): string {
 }
 
 /** Applies the owner's ASH Control settings to one tool call. */
-async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string, journalArgs?: Record<string, unknown>):
+async function gate(userId: number, control: AgentControl, spec: { name: string; kind: string; actionKind?: (args: Record<string, unknown>) => ToolActionKind }, args: Record<string, unknown>, signal?: AbortSignal, connectionFingerprint?: string, journalArgs?: Record<string, unknown>):
   Promise<{ allowed: true } | { allowed: false; result: unknown; step: AgentStep }> {
+  const dynamicKind = spec.actionKind?.(args) ?? null;
   const kind = spec.name === "run_integration_action" ? await integrationActionKind(userId, args)
     : spec.name === "launch" ? launchActionKind(args)
-    : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
+    : spec.name === "research" && control.missionId != null ? "build" : dynamicKind ?? toolActionKind(spec.name);
   if (control.missionId != null) {
     const [mission] = await db.select({ status: ashMissionsTable.status }).from(ashMissionsTable).where(eq(ashMissionsTable.id, control.missionId));
     if (!mission || !["planning", "running"].includes(mission.status)) {
@@ -72,10 +73,12 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     }
   }
   if (kind === "read") return { allowed: true };
-  const argBiz = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : null;
+  const nestedInput = args["input"] && typeof args["input"] === "object" && !Array.isArray(args["input"]) ? args["input"] as Record<string, unknown> : null;
+  const nestedBiz = nestedInput && Number.isInteger(nestedInput["businessId"]) ? Number(nestedInput["businessId"]) : null;
+  const argBiz = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : nestedBiz;
   const candidate = argBiz ?? control.businessId ?? null;
   const businessId = candidate != null && (await ownedBusinessIds(userId, [candidate])).has(candidate) ? candidate : null;
-  const d = await decide({ userId, businessId, kind, interactive: control.interactive, clientTool: spec.kind === "client", costUnknown: spec.name === "run_integration_action" });
+  const d = await decide({ userId, businessId, kind, interactive: control.interactive, clientTool: spec.kind === "client", costUnknown: spec.name === "run_integration_action" || dynamicKind === "spend" });
   signal?.throwIfAborted();
   if (d.decision === "allow") return { allowed: true };
   if (d.decision === "block") {
@@ -353,7 +356,7 @@ export async function runAshAgent(opts: {
           continue;
         }
         args = checked.args;
-        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research", "list_integrations", "define_integration", "generate_integration", "list_integration_versions", "rollback_integration", "revoke_integration", "test_integration"].includes(spec.name) && control.missionId != null && control.businessId != null) {
+        if (["launch", "read_connected_service", "run_integration_action", "list_capabilities", "list_launch_options", "research", "list_integrations", "define_integration", "generate_integration", "list_integration_versions", "rollback_integration", "revoke_integration", "test_integration", "account_settings", "business_maintenance", "mission_control", "software_factory", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name) && control.missionId != null && control.businessId != null) {
           if (args.businessId != null && args.businessId !== control.businessId) {
             messages.push({ role: "tool", tool_call_id: call.id, content: toResult({ error: "Use the mission's business for this action." }) });
             steps.push({ tool: spec.name, ok: false });
@@ -361,7 +364,7 @@ export async function runAshAgent(opts: {
           }
           if (spec.name !== "run_integration_action") args = { ...args, businessId: control.businessId };
         }
-        if (spec.name === "launch" && args.businessId == null && control.businessId != null) {
+        if ((spec.name === "launch" || ["account_settings", "business_maintenance", "mission_control", "software_factory", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_task"].includes(spec.name)) && args.businessId == null && control.businessId != null) {
           args = { ...args, businessId: control.businessId };
         }
         // Preserve the saved action's arguments for replay and retry matching.
@@ -375,9 +378,10 @@ export async function runAshAgent(opts: {
             continue;
           }
         }
+        const dynamicKind = spec.actionKind?.(actionArgs) ?? null;
         const kind = spec.name === "run_integration_action" ? await integrationActionKind(opts.userId, actionArgs)
           : spec.name === "launch" ? launchActionKind(args)
-          : spec.name === "research" && control.missionId != null ? "build" : toolActionKind(spec.name);
+          : spec.name === "research" && control.missionId != null ? "build" : dynamicKind ?? toolActionKind(spec.name);
         if (control.missionId != null && control.stepIndex != null && kind !== "read") {
           const replay = await replayMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args);
           if (replay) {

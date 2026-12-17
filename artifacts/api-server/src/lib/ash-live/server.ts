@@ -56,6 +56,7 @@ class LiveSession {
   timers: NodeJS.Timeout[] = [];
   alive = true;
   deviceSessionId: string | null = null;
+  deviceConversationDbId: number | null = null;
   deviceSurface: Settings["surface"] | null = null;
   deviceScopes: string[] = [];
 
@@ -105,7 +106,10 @@ class LiveSession {
       case "session.start": {
         let linkedHistory: Array<{ role: "user" | "assistant"; content: string }> | null = null;
         let linkedSettings: Settings | null = null;
-        let linkedConversationDbId: number | null = null;
+        let linkedConversationDbId = this.deviceConversationDbId;
+        let candidateDeviceSessionId = this.deviceSessionId;
+        let candidateDeviceSurface = this.deviceSurface;
+        let candidateDeviceScopes = this.deviceScopes;
         const previousPage = this.deviceSessionId ? this.settings.page : null;
         if (this.deviceSessionId && msg.surface && msg.surface !== this.deviceSurface) {
           this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
@@ -125,10 +129,10 @@ class LiveSession {
             this.send("error", { code: "device_surface_mismatch", message: "Device session surface cannot be changed after registration" });
             return;
           }
-          this.deviceSessionId = msg.deviceSessionId;
+          candidateDeviceSessionId = msg.deviceSessionId;
+          candidateDeviceSurface = linked.session.surface;
+          candidateDeviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedConversationDbId = linked.conversation.id;
-          this.deviceSurface = linked.session.surface;
-          this.deviceScopes = Array.isArray(linked.device.scopes) ? linked.device.scopes.map(String) : [];
           linkedHistory = linked.messages;
           const sessionMetadata = linked.session.metadata && typeof linked.session.metadata === "object" ? linked.session.metadata as Record<string, unknown> : {};
           const conversationMetadata = linked.conversation.metadata && typeof linked.conversation.metadata === "object" ? linked.conversation.metadata as Record<string, unknown> : {};
@@ -140,12 +144,8 @@ class LiveSession {
             businessId: storedBusinessId(conversationMetadata["businessContext"]) ?? storedBusinessId(sessionMetadata["businessContext"]),
           };
         }
-        if (!this.historyInitialized || linkedHistory) {
-          this.history = linkedHistory ?? msg.history ?? [];
-          this.historyInitialized = true;
-        }
         const nextSpeak = msg.speak ?? linkedSettings?.speak ?? this.settings.speak;
-        if (this.deviceSessionId && nextSpeak && !this.deviceScopes.includes("voice.output")) {
+        if (candidateDeviceSessionId && nextSpeak && !candidateDeviceScopes.includes("voice.output")) {
           this.send("error", { code: "device_scope_missing", message: "Device session is not permitted to use voice output" });
           return;
         }
@@ -188,13 +188,23 @@ class LiveSession {
             return;
           }
         }
+        if (msg.deviceSessionId) {
+          this.deviceSessionId = candidateDeviceSessionId;
+          this.deviceSurface = candidateDeviceSurface;
+          this.deviceScopes = candidateDeviceScopes;
+        }
+        this.deviceConversationDbId = linkedConversationDbId ?? this.deviceConversationDbId;
         this.settings = {
-          surface: this.deviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
+          surface: candidateDeviceSurface ?? linkedSettings?.surface ?? msg.surface ?? this.settings.surface,
           page: msg.page ?? linkedSettings?.page ?? this.settings.page,
           speak: nextSpeak,
           voice: msg.voice ?? linkedSettings?.voice ?? this.settings.voice,
           businessId: nextBusinessId,
         };
+        if (!this.historyInitialized || linkedHistory) {
+          this.history = linkedHistory ?? msg.history ?? [];
+          this.historyInitialized = true;
+        }
         if (this.deviceSessionId && previousPage && this.settings.page && previousPage !== this.settings.page) {
           try {
             await this.recordDeviceEvent(
@@ -267,6 +277,34 @@ class LiveSession {
     this.state(state);
   }
 
+
+  /** Re-reads the durable conversation scope and adopts or establishes its immutable business binding. */
+  private async syncDeviceBusiness(): Promise<"ok" | "invalid" | "mismatch" | "not_found"> {
+    if (!this.deviceSessionId) return "ok";
+    const linked = await validateLiveDeviceSession(this.userId, this.deviceSessionId);
+    if (!linked) return "invalid";
+    this.deviceConversationDbId = linked.conversation.id;
+    const sessionMetadata = linked.session.metadata && typeof linked.session.metadata === "object" ? linked.session.metadata as Record<string, unknown> : {};
+    const conversationMetadata = linked.conversation.metadata && typeof linked.conversation.metadata === "object" ? linked.conversation.metadata as Record<string, unknown> : {};
+    const conversationBusinessId = storedBusinessId(conversationMetadata["businessContext"]) ?? storedBusinessId(sessionMetadata["businessContext"]);
+    const socketBusinessId = this.settings.businessId;
+    if (conversationBusinessId != null) {
+      if (socketBusinessId != null && socketBusinessId !== conversationBusinessId) return "mismatch";
+      if (socketBusinessId == null) this.settings = { ...this.settings, businessId: conversationBusinessId };
+      return "ok";
+    }
+    if (socketBusinessId == null) return "ok";
+    const businessContext = await resolveBusinessContext({ userId: this.userId, businessId: socketBusinessId });
+    if (!businessContext) return "not_found";
+    const binding = await bindDeviceConversationBusiness(this.userId, linked.conversation.id, freezeBusinessContext(businessContext));
+    if (binding === "bound" || binding === "same") return "ok";
+    if (binding === "missing") return "invalid";
+    const refreshed = await validateLiveDeviceSession(this.userId, this.deviceSessionId);
+    if (!refreshed) return "invalid";
+    const refreshedMetadata = refreshed.conversation.metadata && typeof refreshed.conversation.metadata === "object" ? refreshed.conversation.metadata as Record<string, unknown> : {};
+    return storedBusinessId(refreshedMetadata["businessContext"]) === socketBusinessId ? "ok" : "mismatch";
+  }
+
   async runTurn(turnId: string, input: { text?: string; audio?: Buffer; mimeType?: string }): Promise<void> {
     this.historyInitialized = true;
     const userId = this.userId;
@@ -283,7 +321,6 @@ class LiveSession {
     const turn: Turn = { id: turnId, controller: new AbortController() };
     const { signal } = turn.controller;
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(90_000)]);
-    const settings = this.settings;
     this.turn = turn;
     this.state("thinking");
     this.send("avatar.cue", { turnId, emotion: "focused", gesture: "think" });
@@ -292,11 +329,18 @@ class LiveSession {
         this.close(4401, "Unauthorized");
         return;
       }
-      if (this.deviceSessionId && !(await validateLiveDeviceSession(userId, this.deviceSessionId))) {
+      const initialSync = await this.syncDeviceBusiness();
+      if (initialSync === "invalid") {
         this.send("error", { code: "device_session_invalid", message: "Device session is no longer active", turnId });
         this.close(4403, "Device session inactive");
         return;
       }
+      if (initialSync === "mismatch" || initialSync === "not_found") {
+        this.send("error", { code: initialSync === "mismatch" ? "business_context_mismatch" : "business_not_found", message: initialSync === "mismatch" ? "This ASH Live conversation is bound to a different business context" : "Business not found", turnId });
+        return;
+      }
+      const settings = this.settings;
+      const businessAtStart = settings.businessId;
       signal.throwIfAborted();
       let text = input.text ?? "";
       if (input.audio && this.deviceSessionId) {
@@ -315,8 +359,13 @@ class LiveSession {
       signal.throwIfAborted();
       const result = await runAshTurn({ userId, message: text, businessId: settings.businessId, history: this.history, systemPrompt, toolNames: LIVE_TOOLS, signal: providerSignal });
       if (turn.controller.signal.aborted) return;
+      let recordAssistant = true;
       if (this.deviceSessionId) {
-        await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);
+        const finalSync = await this.syncDeviceBusiness();
+        recordAssistant = finalSync === "ok" && this.settings.businessId === businessAtStart;
+        if (recordAssistant) {
+          await this.recordDeviceEvent("assistant.text", { text: result.content, source: "ash_live" }, turnId, `live-assistant-text:${this.deviceSessionId}:${turnId}`);
+        }
       }
       this.history = [...this.history, { role: "user" as const, content: text }, { role: "assistant" as const, content: result.content }].slice(-MAX_LIVE_HISTORY);
       recordUserMessage(userId, text).catch(() => {});

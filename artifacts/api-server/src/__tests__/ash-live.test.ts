@@ -359,6 +359,73 @@ describe("ASH Live sessions", () => {
     }
   });
 
+  it("synchronizes durable business bindings across open and later live devices", async () => {
+    const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
+    const stamp = Date.now();
+    const device = await request(app).post("/api/devices/register").set(auth).send({
+      name: "Business sync live device",
+      surface: "web",
+      idempotencyKey: `business-sync-device-${stamp}`,
+    });
+    expect(device.status).toBe(201);
+    const conversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Business sync live conversation",
+      idempotencyKey: `business-sync-conversation-${stamp}`,
+    });
+    const session = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: conversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `business-sync-connect-${stamp}`,
+    });
+    expect(session.status).toBe(201);
+
+    const openSocket = await signedIn();
+    const bindingSocket = await signedIn();
+    try {
+      openSocket.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, speak: false });
+      await openSocket.next((m) => m.type === "session.updated");
+      bindingSocket.send({ type: "session.start", deviceSessionId: session.body.session.sessionId, businessId: liveBusinessId, speak: false });
+      await bindingSocket.next((m) => m.type === "session.updated");
+
+      turn.mockResolvedValueOnce(reply("Now synchronized to the first business."));
+      openSocket.send({ type: "user.text", text: "continue here", turnId: `sync-${stamp}` });
+      await openSocket.next((m) => m.type === "ash.turn.end" && m.turnId === `sync-${stamp}`);
+      expect(turn).toHaveBeenLastCalledWith(expect.objectContaining({ businessId: liveBusinessId }));
+    } finally {
+      openSocket.ws.close();
+      bindingSocket.ws.close();
+    }
+
+    const laterConversation = await request(app).post("/api/devices/conversations").set(auth).send({
+      title: "Later selection conversation",
+      idempotencyKey: `later-selection-conversation-${stamp}`,
+    });
+    const laterSession = await request(app).post("/api/devices/sessions").set(auth).send({
+      deviceId: device.body.device.deviceId,
+      conversationId: laterConversation.body.conversation.conversationId,
+      speak: false,
+      idempotencyKey: `later-selection-connect-${stamp}`,
+    });
+    const selector = await signedIn();
+    selector.send({ type: "session.start", deviceSessionId: laterSession.body.session.sessionId, speak: false });
+    await selector.next((m) => m.type === "session.updated");
+    selector.send({ type: "session.start", businessId: secondLiveBusinessId, speak: false });
+    const selected = await selector.next((m) => m.type === "session.updated" && (m.settings as { businessId?: number }).businessId === secondLiveBusinessId);
+    expect((selected.settings as { businessId?: number }).businessId).toBe(secondLiveBusinessId);
+    selector.ws.close();
+    await selector.closed;
+
+    const restore = await signedIn();
+    try {
+      restore.send({ type: "session.start", deviceSessionId: laterSession.body.session.sessionId, speak: false });
+      const restored = await restore.next((m) => m.type === "session.updated");
+      expect((restored.settings as { businessId?: number }).businessId).toBe(secondLiveBusinessId);
+    } finally {
+      restore.ws.close();
+    }
+  });
+
   it("rejects ASH Live turns after the bound device is revoked", async () => {
     const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
     const stamp = Date.now();

@@ -3,7 +3,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { db, businessProjects, businessesTable, businessConnectionsTable, canonicalAssets, commerceProducts, commerceServices, revenueStreams, usersTable } from "@workspace/db";
+import { db, businessProjects, businessesTable, businessConnectionsTable, canonicalAssets, commerceProducts, commerceServices, pendingApprovalsTable, revenueStreams, usersTable } from "@workspace/db";
 import { resolveBusinessContext } from "../business-context";
 import { userOwnsBusiness } from "../tenant-access";
 import {
@@ -609,6 +609,7 @@ const businessMaintenanceOperations: Record<string, OperationDef> = {
       if (!existing) return { error: "Business not found" };
       if (existing.name !== input.confirmName) return { error: "confirmName must exactly match the business name" };
       await db.transaction(async (tx) => {
+        await tx.update(pendingApprovalsTable).set({ businessId: null, updatedAt: new Date() }).where(and(eq(pendingApprovalsTable.businessId, input.businessId), eq(pendingApprovalsTable.userId, userId)));
         await tx.delete(revenueStreams).where(and(eq(revenueStreams.businessId, input.businessId), eq(revenueStreams.userId, userId)));
         await tx.update(canonicalAssets).set({ businessId: null, updatedAt: new Date() }).where(and(eq(canonicalAssets.businessId, input.businessId), eq(canonicalAssets.userId, userId)));
         await tx.delete(businessesTable).where(eq(businessesTable.id, input.businessId));

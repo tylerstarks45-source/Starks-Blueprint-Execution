@@ -11,12 +11,46 @@ export const ASH_LIVE_SUBPROTOCOL = "ash-live.v1";
 export const AVATAR_STATES = ["idle", "listening", "thinking", "speaking"] as const;
 export const EMOTIONS = ["neutral", "warm", "happy", "focused", "concerned", "curious"] as const;
 export const GESTURES = ["none", "nod", "wave", "explain", "think", "celebrate", "reassure"] as const;
+// Phase 42 visual vocabulary. These are contracts only: actual Unreal/Spline
+// assets remain owner-supplied external artifacts and are never claimed here.
+export const SUPPORTED_VISEMES = ["sil", "PP", "FF", "TH", "DD", "kk", "CH", "SS", "nn", "RR", "aa", "E", "I", "O", "U"] as const;
+export const FACIAL_EXPRESSIONS = ["neutral", "warm_smile", "focused_brow", "concerned_brow", "curious_raise", "celebration_smile"] as const;
+export const VISUAL_FORMS = [
+  "natural_black_particles",
+  "photorealistic_female_face",
+  "thinking_brain",
+  "business_statistics",
+  "graphs",
+  "voice_energy",
+  "task_specific",
+  "user_requested",
+] as const;
+export const MORPH_COMMANDS = [
+  "set_form",
+  "blend_form",
+  "return_to_natural_particles",
+  "show_thinking_brain",
+  "present_business_statistics",
+  "present_graph",
+  "show_voice_energy",
+  "show_task_specific_form",
+] as const;
+export const VISUAL_STATES = ["idle", "listening", "thinking", "researching", "engineering", "browser_execution", "computer_execution", "business_operations", "speaking", "error"] as const;
 export const LIVE_VOICES = ["alloy", "ash", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer"] as const;
 export const LIVE_SURFACES = ["live", "unreal", "desktop", "mobile", "web"] as const;
 export const DEFAULT_VOICE = "nova";
 
 export type Emotion = (typeof EMOTIONS)[number];
 export type Gesture = (typeof GESTURES)[number];
+
+export function facialExpressionForCue(emotion: Emotion, gesture: Gesture): (typeof FACIAL_EXPRESSIONS)[number] {
+  if (gesture === "celebrate") return "celebration_smile";
+  if (emotion === "warm" || emotion === "happy") return "warm_smile";
+  if (emotion === "focused") return "focused_brow";
+  if (emotion === "concerned") return "concerned_brow";
+  if (emotion === "curious") return "curious_raise";
+  return "neutral";
+}
 export const MAX_LIVE_HISTORY = 20;
 
 const turnId = z.string().regex(/^[\w-]{1,64}$/).optional();

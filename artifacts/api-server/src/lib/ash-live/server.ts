@@ -20,7 +20,8 @@ import { bindLiveDeviceConversationBusiness, recordLiveDeviceEvent, validateLive
 import { logger } from "../logger";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
-  ClientMessage, MAX_LIVE_HISTORY, cueForReply, toSpokenText,
+  FACIAL_EXPRESSIONS, MORPH_COMMANDS, SUPPORTED_VISEMES, VISUAL_FORMS, VISUAL_STATES,
+  ClientMessage, MAX_LIVE_HISTORY, cueForReply, facialExpressionForCue, toSpokenText,
 } from "./protocol";
 
 const HEARTBEAT_MS = 30_000;
@@ -275,7 +276,17 @@ class LiveSession {
   async start(): Promise<void> {
     this.send("session.ready", {
       protocol: ASH_LIVE_PROTOCOL, sessionId: this.id, settings: this.settings,
-      vocabulary: { states: AVATAR_STATES, emotions: EMOTIONS, gestures: GESTURES, voices: LIVE_VOICES },
+      vocabulary: {
+        states: AVATAR_STATES,
+        visualStates: VISUAL_STATES,
+        emotions: EMOTIONS,
+        facialExpressions: FACIAL_EXPRESSIONS,
+        gestures: GESTURES,
+        voices: LIVE_VOICES,
+        visemes: SUPPORTED_VISEMES,
+        visualForms: VISUAL_FORMS,
+        morphCommands: MORPH_COMMANDS,
+      },
     });
     this.state("idle");
     this.timers.push(setInterval(() => { void this.pollProgress(false); }, PROGRESS_POLL_MS));
@@ -342,7 +353,7 @@ class LiveSession {
     const providerSignal = AbortSignal.any([signal, AbortSignal.timeout(90_000)]);
     this.turn = turn;
     this.state("thinking");
-    this.send("avatar.cue", { turnId, emotion: "focused", gesture: "think" });
+    this.send("avatar.cue", { turnId, emotion: "focused", gesture: "think", facialExpression: facialExpressionForCue("focused", "think") });
     try {
       if (await verifyActiveToken(this.token) !== userId) {
         this.close(4401, "Unauthorized");
@@ -399,7 +410,8 @@ class LiveSession {
       recordUserMessage(userId, text).catch(() => {});
       const spokenText = toSpokenText(result.content);
       this.send("ash.text", { turnId, text: result.content, spokenText, actions: result.clientCalls, steps: result.steps });
-      this.send("avatar.cue", { turnId, ...cueForReply(result.content, result.steps) });
+      const cue = cueForReply(result.content, result.steps);
+      this.send("avatar.cue", { turnId, ...cue, facialExpression: facialExpressionForCue(cue.emotion, cue.gesture) });
       if (settings.speak && spokenText) await this.speak(turn, spokenText, settings.voice, providerSignal);
       this.finish(turn);
     } catch (err) {
@@ -419,7 +431,22 @@ class LiveSession {
       const audio = await synthesizeSpeech({ text: spokenText, voice, userId: this.userId, signal, attribution: { ashSubsystem: "ash_live", agentId: "voice_output", priority: "high" } });
       if (turn.controller.signal.aborted) return;
       this.state("speaking");
-      this.send("ash.speech", { turnId: turn.id, seq: 0, last: true, text: spokenText, mimeType: "audio/mpeg", audioBase64: audio.toString("base64") });
+      this.send("ash.speech", {
+        turnId: turn.id,
+        seq: 0,
+        last: true,
+        text: spokenText,
+        mimeType: "audio/mpeg",
+        audioBase64: audio.toString("base64"),
+        audioTiming: {
+          encoding: "mp3",
+          audioBytes: audio.length,
+          durationMs: null,
+          wordTimings: null,
+          visemeTrack: null,
+          alignmentSource: "client_derived",
+        },
+      });
     } catch (err) {
       if (!turn.controller.signal.aborted) this.send("ash.speech.error", { turnId: turn.id, ...errorCode(err) });
     }

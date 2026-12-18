@@ -125,6 +125,10 @@ describe("ASH Live sessions", () => {
     turn.mockResolvedValueOnce(reply("Hey! Your pet store is being built. I'll tell you when it's live."));
     speak.mockImplementation(async (o: { text: string }) => Buffer.from(`mp3:${o.text}`));
     const c = await signedIn();
+    const ready = c.got.find((m) => m.type === "session.ready");
+    expect((ready?.vocabulary as { visemes?: string[] }).visemes).toContain("aa");
+    expect((ready?.vocabulary as { visualForms?: string[] }).visualForms).toContain("natural_black_particles");
+    expect((ready?.vocabulary as { morphCommands?: string[] }).morphCommands).toContain("show_thinking_brain");
     const snapshot = await c.next((m) => m.type === "tasks.snapshot");
     expect((snapshot.tasks as Array<{ goal: string }>).map((t) => t.goal)).toEqual(["Launch the pet store"]);
 
@@ -139,8 +143,12 @@ describe("ASH Live sessions", () => {
 
     const types = c.got.filter((m) => m.turnId === "t1" || m.type === "avatar.state").map((m) => m.type === "avatar.state" ? `state:${m.state}` : m.type);
     expect(types).toEqual(["state:idle", "state:thinking", "avatar.cue", "transcript.user", "ash.text", "avatar.cue", "state:speaking", "ash.speech", "ash.turn.end", "state:idle"]);
+    const cues = c.got.filter((m) => m.type === "avatar.cue");
+    expect(cues.length).toBeGreaterThan(0);
+    expect(cues.every((m) => typeof (m as { facialExpression?: unknown }).facialExpression === "string")).toBe(true);
     const speech = c.got.filter((m) => m.type === "ash.speech");
     expect(speech.map((m) => [m.seq, m.text, m.last])).toEqual([[0, "Hey! Your pet store is being built. I'll tell you when it's live.", true]]);
+    expect(speech[0]!.audioTiming).toMatchObject({ encoding: "mp3", audioBytes: Buffer.from(`mp3:${speech[0]!.text}`).length, durationMs: null, wordTimings: null, visemeTrack: null, alignmentSource: "client_derived" });
     expect(Buffer.from(String(speech[0]!.audioBase64), "base64").toString()).toBe(`mp3:${speech[0]!.text}`);
     expect(speak).toHaveBeenCalledTimes(1);
     c.ws.close();

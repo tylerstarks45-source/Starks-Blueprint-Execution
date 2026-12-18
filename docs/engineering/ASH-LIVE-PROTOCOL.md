@@ -43,10 +43,10 @@ One backend turn runs at a time per connection. If you send a turn while the pri
 | `session.ready` / `session.updated` | `settings`; `protocol`, `sessionId`, `vocabulary` on ready only | Connected / settings changed. |
 | `session.cleared` | – | Conversation history reset. |
 | `avatar.state` | `state`: `idle` \| `listening` \| `thinking` \| `speaking` | Drive idle, listening, thinking and talking loops. |
-| `avatar.cue` | `turnId`, `emotion`, `gesture` | Facial expression and one gesture for the reply. |
+| `avatar.cue` | `turnId`, `emotion`, `gesture`, `facialExpression` | Facial expression and one gesture for the reply. |
 | `transcript.user` | `turnId`, `text`, `source` | Confirms an accepted typed turn (`text`) or recognized utterance (`voice`). |
 | `ash.text` | `turnId`, `text` (markdown), `spokenText`, `actions`, `steps` | Her full reply, the workspace actions to apply (e.g. `navigate`) and the tools she ran (`ok`, `approvalId` when it is waiting for the owner). |
-| `ash.speech` | `turnId`, `seq`, `last`, `text`, `mimeType`, `audioBase64` | One synthesized reply (`seq: 0`, `last: true`). Use `text` for captions and the local audio signal for lip-sync. |
+| `ash.speech` | `turnId`, `seq`, `last`, `text`, `mimeType`, `audioBase64`, `audioTiming` | One synthesized reply (`seq: 0`, `last: true`). `audioTiming.audioBytes` is measured exactly; duration, word timings and viseme track are `null` when the provider did not supply them. Use `text` for captions and the local audio playback clock/signal for lip-sync when `alignmentSource` is `client_derived`. |
 | `ash.speech.error` | `turnId`, `code`, `message` | Voice failed; show the text instead. |
 | `ash.turn.end` | `turnId`, `interrupted` | The turn is over. When `interrupted` is true, drop any queued audio for that turn. |
 | `tasks.snapshot` / `task.progress` | `missionId`, `goal`, `status`, `stepsDone`, `stepsTotal`, `currentStep`, `waitingFor` | Background missions. `tasks.snapshot` wraps rows in `tasks`; `task.progress` is one row. Progress polls every five seconds. |
@@ -70,7 +70,9 @@ The event log is append-only. Sequence numbers are unique and ordered per conver
 
 Emotions are `neutral, warm, happy, focused, concerned, curious`; gestures are `none, nod, wave, explain, think, celebrate, reassure`. The server picks them from fixed rules (`cueForReply` in `protocol.ts`): for example a tool waiting for approval gives `focused`/`explain`, a failed tool `concerned`/`reassure`. The model never writes animation commands, so a body only ever receives one of these names. Map each to a pre-built animation or blend shape set and ignore names you don't know (new ones may be added under the same protocol version).
 
-Lip-sync: drive visemes locally from the audio you play (for example Unreal's audio envelope or a viseme plugin). Speech arrives as mp3; decode it with a runtime audio importer.
+Phase 42 fixed visual vocabularies are additive contract metadata in `session.ready` and the Unreal adapter response: supported visemes `sil, PP, FF, TH, DD, kk, CH, SS, nn, RR, aa, E, I, O, U`; facial expressions `neutral, warm_smile, focused_brow, concerned_brow, curious_raise, celebration_smile`; forms `natural_black_particles, photorealistic_female_face, thinking_brain, business_statistics, graphs, voice_energy, task_specific, user_requested`; morph commands `set_form, blend_form, return_to_natural_particles, show_thinking_brain, present_business_statistics, present_graph, show_voice_energy, show_task_specific_form`; extended visual states `idle, listening, thinking, researching, engineering, browser_execution, computer_execution, business_operations, speaking, error`. These are synchronization contracts only: they do not claim that owner-supplied Unreal or Spline assets already exist.
+
+Lip-sync: drive visemes locally from the audio you play (for example Unreal's audio envelope or a viseme plugin). Speech arrives as mp3; decode it with a runtime audio importer. The server includes exact encoded byte length in `audioTiming.audioBytes` and nullable duration/word/viseme alignment fields; `null` means no provider alignment was supplied, not a fabricated zero duration.
 
 ## Unreal adapter checklist
 
@@ -100,6 +102,12 @@ Mic.OnUtteranceEnd → ActiveTurn = NewGuid(); SendJson({ type: "user.audio",
 
 The server's `speaking` state marks synthesis/delivery, not the end of audible playback.
 Drive the speaking loop and lip-sync from the local audio player and leave it idle when the queue drains.
+
+## Phase 42 visualization snapshot contract
+
+`GET /api/visualization/contract` returns the fixed backend contract for the future Unreal command room, Builder particle visualization and future Spline adapters. `GET /api/visualization/sessions/:sessionId/state` returns an owner-scoped synchronization snapshot composed from the existing device lifecycle, ASH Live continuity, business records, missions, OMEGA tasks, Builder sessions, revenue projections, exact-cent financial mission records, health metrics, chart descriptors and alerts. `POST /api/visualization/sessions/:sessionId/sync` records a visual client's monotonic `lastRenderedEventSeq` acknowledgement plus optional rendered form/morph/audio playback position; exact idempotent retries replay the acknowledgement, future or backwards sequences are rejected, and the acknowledgement never grants authority. All routes require normal active-account authentication.
+
+The snapshot is presentation-only. It preserves one Executive Brain, one memory/knowledge/tool/execution path and one conversation continuity model. It never creates another intelligence, independent approval authority or visual-only business action path. Disconnecting or crashing the visual client must not stop ASH; reconnect through the durable device session and ordered replay instead.
 
 ## Robots and vehicles
 

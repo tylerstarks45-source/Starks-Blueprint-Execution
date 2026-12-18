@@ -207,14 +207,14 @@
     {
       "id": "devices",
       "name": "Devices",
-      "mission": "Enroll, authenticate, scope, pause, resume, revoke and manage desktop/mobile/live/unreal device surfaces and notification channels.",
-      "owns": ["device enrollment", "device sessions/scopes", "device lifecycle", "device assignment", "push/device notification registration"],
+      "mission": "Enroll, authenticate, scope, pause, resume, revoke and manage desktop/mobile/live/unreal device surfaces, visualization-client continuity contracts and notification channels.",
+      "owns": ["device enrollment", "device sessions/scopes", "device lifecycle", "device assignment", "visualization-client synchronization contracts", "push/device notification registration"],
       "doesNotOwn": ["scoped action execution details", "browser automation", "unrestricted OS control"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-lifecycle", "artifacts/api-server/src/lib/push.ts"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-lifecycle.ts", "artifacts/api-server/src/routes/notifications.ts"],
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-lifecycle", "artifacts/api-server/src/lib/visualization-contracts", "artifacts/api-server/src/lib/push.ts"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-lifecycle.ts", "artifacts/api-server/src/routes/visualization-contracts.ts", "artifacts/api-server/src/routes/notifications.ts"],
       "persistence": ["devices", "enrollments", "scopes", "device sessions"],
       "externalAdapters": ["desktop/mobile/Unreal clients", "push providers"],
-      "boundaryNotes": "Device scopes are visible and revocable; enrollment does not imply unrestricted control."
+      "boundaryNotes": "Device scopes are visible and revocable; enrollment does not imply unrestricted control. Visualization contracts are presentation-only and must not create a separate intelligence, independent approval authority or Unreal asset claims."
     },
     {
       "id": "marketplace",

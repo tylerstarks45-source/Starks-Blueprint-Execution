@@ -1,0 +1,60 @@
+{
+  "phase": 42,
+  "name": "UNREAL ENGINE AND ASH MORPHING INTELLIGENCE",
+  "contractVersion": "visualization-contracts/v1",
+  "generatedAtUtc": "2026-12-18T22:57:00Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 41,
+    "mergeSha": "8594e183eb6f10c1c7cbb43b97a6ccc25640ec00",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/107"
+  },
+  "validationDatabase": "postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation",
+  "implementationSummary": {
+    "singleIntelligence": "Composes the existing Executive Brain, ASH Live, device lifecycle, unified Builder backend, ASH missions, OMEGA workforce, revenue projections, exact-cent financial missions, business health metrics and analytics. It does not create a separate visual intelligence, replace ASH, rebuild the dashboard or introduce another inference provider.",
+    "realtimeContracts": "ASH Live publishes fixed visual vocabularies for extended states, visemes, facial expressions, forms and morph commands. avatar.cue carries a deterministic fixed-vocabulary facialExpression in addition to emotion and gesture. ash.speech carries explicit audioTiming with exact encoded byte length and nullable duration/word/viseme alignment fields; null means no provider alignment was supplied rather than fabricated timing.",
+    "staticContract": "GET /api/visualization/contract returns authentication, ASH Live transport, durable replay, Unreal command-room and Builder particle profiles, session continuity endpoints, vocabularies, morph-command fields, realtime event contracts, state channels, user-requested-form authorization boundaries, future Spline adapter reuse and visualization-outage independence requirements.",
+    "snapshotContract": "GET /api/visualization/sessions/:sessionId/state returns an owner-scoped presentation snapshot covering authentication, session continuity, explicit render acknowledgement, inferred visual state and its durable-evidence basis, morph command/form, voice timing contract, business context, conversation event window, state channels, health, OMEGA activity, ASH mission progress, revenue, exact-cent financial statistics, analytics, chart descriptors and alerts.",
+    "synchronization": "POST /api/visualization/sessions/:sessionId/sync records explicit monotonic lastRenderedEventSeq acknowledgements plus optional form/morph/audio playback position in durable device-session metadata. Session row locking serializes concurrent sync writes. Exact idempotent retries replay, different parameters for the same key are rejected across all render clients, future sequences are rejected, per-client acknowledgements cannot move backwards, and metadata is bounded to 20 client instances.",
+    "adapterPreservation": "The existing constrained Unreal adapter is preserved and now exposes the expanded fixed vocabulary. Durable unreal.cue validation accepts extended visual states while constraining emotion, gesture, facial expression, visual form and morph command fields to fixed vocabularies. No signed native release or real Unreal asset verification is claimed.",
+    "financialAccuracy": "Projected revenue is grouped by normalized currency and clearly labelled as projection rather than guarantee. Mixed currencies are reported per currency instead of being incorrectly summed. Exact-cent mission budgets are likewise grouped by currency. Inactive or archived revenue streams are excluded from active/projected revenue totals.",
+    "noMigration": "No schema migration was required because existing device lifecycle tables already provide durable conversations/events/sessions and device_sessions.metadata is durable JSONB storage for explicit render acknowledgements."
+  },
+  "acceptanceEvidence": {
+    "verifiedEventContracts": "The focused static-contract test verifies one Executive Brain, no separate visual intelligence, both required profiles, authentication/continuity transports, fixed viseme/facial-expression/form/morph/state vocabularies, audioTiming fields, required server events, state channels, owner-authorized user-requested forms, Spline reuse boundaries and explicit owner-supplied validation gaps.",
+    "mockUnrealClient": "The mock Unreal client registered a scoped device, created a shared conversation, used the preserved Unreal adapter, appended typed/cue events, synchronized the renderer at sequence 3, replayed exact idempotent sync safely, rejected cross-client key reuse, backwards acknowledgement and future acknowledgement, and verified snapshot business/mission/agent/revenue/financial/analytics/chart/alert channels.",
+    "supportedSynchronization": "The same mock client verified synchronized=true at the latest sequence, reconnectable replay through durable device lifecycle state and resynchronization after reconnect. Another owner received 404 for the session snapshot.",
+    "visualizationDisconnectionIndependence": "After disconnect, the snapshot remained available, outageInterruptsAsh stayed false, a disconnection alert stated ASH remains independent, event append and visualization sync were rejected, and reconnect restored continuity without resetting the server-owned conversation.",
+    "mockBuilderParticleClient": "The mock web/Builder client verified builder_particle profiling, active engineering state, task-specific form/morph selection and Builder/Spline no-separate-intelligence boundaries.",
+    "realtimeVocabularyRegression": "ASH Live regression verifies session.ready publishes visemes/forms/morph commands, every avatar.cue includes a facialExpression string and ash.speech includes exact audio byte length plus truthful nullable timing/alignment fields.",
+    "legacyRegression": "The final full backend regression includes all pre-existing Phase 21-41 suites plus the new Phase 42 suite, preserving existing behavior while adding visualization contracts."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase42-visualization-contracts.test.ts src/__tests__/ash-live.test.ts src/__tests__/phase13-devices.test.ts --pool=forks (26 passed)",
+    "phase42Focused": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase42-visualization-contracts.test.ts --pool=forks (3 passed)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks --maxWorkers=3 (669 passed, 5 skipped, 0 failed; 113 passed files, 2 skipped)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed)",
+    "migrationCheck": "db:migrate:check verified 50 migration records for this checkout; Phase 42 intentionally adds no migration",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged)"
+  },
+  "securityAndBoundaryNotes": [
+    "OpenRouter remains the exclusive approved model inference gateway; Phase 42 adds no inference path.",
+    "The main dashboard was not rebuilt and no separate visual intelligence was created.",
+    "REST visualization endpoints require normal active-account authentication and are owner-scoped.",
+    "ASH Live bearer authentication remains an offered auth.<token> subprotocol value beside ash-live.v1; the token is not placed in the URL.",
+    "Visualization clients are presentation-only and receive no independent approval, identity-claim or tool-execution authority.",
+    "Revenue values are projections, never guarantees. Mixed currencies are reported separately rather than summed.",
+    "REST snapshot visual state is explicitly labelled as durable-event inference; authoritative live state remains ASH Live avatar.state/avatar.cue events.",
+    "Conversation events in the snapshot are a bounded 200-event window with eventsTruncated metadata; full ordered replay remains available through the existing device lifecycle endpoint.",
+    "Visualization or voice outages do not interrupt ASH text intelligence or authorized execution.",
+    "Production deployment, public launch, provider activation, external asset validation and real-money activation remain forbidden."
+  ],
+  "externalBlockersAndUnsupportedCapabilities": [
+    "Actual Unreal assets, photorealistic character implementation, signed native release validation and owner-supplied Unreal integration validation remain external owner-supplied requirements and are explicitly not complete.",
+    "Spline rendering assets/adapters are future visual adapters only; no Spline asset integration is claimed.",
+    "Static OpenAPI/generated-client completion remains part of Phase 43; Orval generation was verified unchanged in this phase.",
+    "The backend does not fabricate provider word timings, viseme tracks or speech duration when the provider supplies none."
+  ]
+}

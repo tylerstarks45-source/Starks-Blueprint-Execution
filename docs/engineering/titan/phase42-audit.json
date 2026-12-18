@@ -1,0 +1,35 @@
+{
+  "phase": 42,
+  "name": "Unreal Engine and ASH morphing intelligence contracts",
+  "dependencyCheckpoint": {
+    "phase": 41,
+    "pr": 107,
+    "mergeSha": "8594e183eb6f10c1c7cbb43b97a6ccc25640ec00",
+    "status": "merged"
+  },
+  "audit": {
+    "existingPreservedCoverage": [
+      "ASH Live WebSocket already shared one Executive Brain/tool-using ASH across live, Unreal, desktop, mobile and web surfaces.",
+      "The existing constrained Unreal adapter handshake already preserved device scopes, fixed animation cues, ordered continuity and explicit owner-supplied asset gaps.",
+      "Device lifecycle already provided server-owned shared conversations, scoped devices, reconnectable sessions, ordered event replay, interruption, page continuity and disconnection evidence.",
+      "Builder backend already exposed particle states and engineering operation events for the Builder workspace.",
+      "Command center endpoints already used the same ASH agent and cross-business context rather than a separate visual intelligence.",
+      "OpenRouter remained the exclusive approved inference gateway; no new inference provider or visual intelligence was introduced."
+    ],
+    "gapsFound": [
+      "The realtime vocabulary did not publish supported visemes, facial expressions, visual forms, morph commands or extended visual states.",
+      "Speech events did not carry an explicit audio timing/alignment contract.",
+      "No owner-scoped consolidated contract/snapshot existed for a mock Unreal or Builder particle client to synchronize conversation, visualization state, business operations, missions, agent activity, revenue, financial statistics, analytics, charts and alerts.",
+      "The architecture map did not yet assign ownership for visualization contract code."
+    ],
+    "additiveImplementationDecision": "Compose existing ASH Live, device lifecycle, Builder, business, mission, workforce, revenue, financial and health records through a presentation-only visualization contract layer. No schema migration was required because device lifecycle tables already provide durable sessions/events and device_sessions.metadata can durably store explicit render acknowledgements.",
+    "boundaries": [
+      "No main dashboard rebuild or visual redesign.",
+      "No separate visual intelligence or competing ASH.",
+      "Actual Unreal assets and signed native releases remain owner-supplied validation gaps and are explicitly not claimed as verified.",
+      "Visualization clients have presentation authority only; they cannot create approvals, identity claims or independent tool execution.",
+      "Visualization or voice outages must not interrupt ASH text intelligence or authorized execution.",
+      "Revenue values are clearly labelled projections and are never guarantees."
+    ]
+  }
+}

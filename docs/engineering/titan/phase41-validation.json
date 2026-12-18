@@ -1,0 +1,62 @@
+{
+  "phase": 41,
+  "name": "SECURE BUSINESS AND EMPIRE TRANSFERS",
+  "contractVersion": "secure-transfers/v1",
+  "generatedAtUtc": "2026-12-18T20:41:00Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 40,
+    "mergeSha": "2b830e096bc28ea9dc482d79ff44a017abb73895",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/106"
+  },
+  "validationDatabase": "postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation",
+  "implementationSummary": {
+    "upgradeOnlyAudit": "Phase 41 preserves ASH, the Executive Brain, APEX, OMEGA, ASH Control, OpenRouter-only inference, existing business/import/canonical asset systems, user credential vaulting and Phase 40 SGG Exchange marketplace transactions. It adds the additive secure_transfers schema, routes and secure_transfer ASH tool instead of replacing any intelligence, marketplace or execution system.",
+    "schemaAndIntegrity": "Migration 0049 adds secure transfer lifecycle records, asset manifest items, confidential data rooms, credential rotation records, ASH knowledge handoffs, recovery checkpoints and immutable audit events. Seller-scoped idempotency keys, transaction uniqueness, overlap prevention, state-predicate transitions, row locks, advisory locking and exact payload comparison prevent duplicate or concurrent transfer execution.",
+    "lifecycle": "The required lifecycle is implemented as listed, verified, negotiated, due_diligence, authorized, agreement, payment_verification, transfer_preparation, asset_transfer, access_rotation, buyer_acceptance and completed. Every transition requires the preceding state, and terminal completed or recovered transfers reject further execution.",
+    "manifestsAndEligibility": "Initiation verifies current seller ownership of every business and supports business, business_portfolio and entire_empire scopes. Manifests cover business records plus inventoried websites, repositories, software, databases, domains, documentation, digital products, intellectual property, workflows, automations, business knowledge, licenses and provider dependencies represented by canonical assets, business import items and business connections. Included and excluded assets are explicit, dependency mapped, provider-restriction annotated and individually checksummed.",
+    "confidentialDataRooms": "Each transfer has a confidential data room containing passport summaries and manifest evidence without secrets. The seller grants time-limited buyer access, expired access is automatically marked expired and can be regranted, the buyer records findings and a risk register, and completion revokes access. Buyer-visible confidential packages are redacted after access is no longer active.",
+    "authorizationAgreementAndPayment": "Buyer and seller authorization evidence is merged atomically under quoted PostgreSQL JSONB paths. Agreement recording requires explicit approval. Payment verification requires simulationOnly evidence, exact agreement amount matching and a third-party provider reference; optional escrow contract evidence is also simulation-only. Exact-cent commission calculation, reconciliation status, refund records, over-refund prevention, fraud-review flags and audit events are implemented while live settlement and unlicensed custody remain disabled.",
+    "backupIntegrityAndExecution": "Transfer preparation snapshots business ownership, business import state, business memory ownership, provider connection references/statuses and canonical asset ownership/status into a pre-transfer recovery point with a SHA-256 integrity checksum. Execution locks the transfer, businesses, connections and assets, recomputes the locked pre-transfer state, and refuses to execute if the checksum changed after backup. Only manifest-included canonical assets are reassigned; excluded assets and excluded/personal payment-provider connections remain with the seller.",
+    "accessRotationAndCompletion": "Internal platform business ownership, included canonical asset ownership and business memory ownership are reassigned only after explicit execution authorization and simulationOnly confirmation. Included provider connections are detached without copying credential values, rotation records require buyer reconnection, seller access revocation is tracked, buyer acceptance is explicit, and completion verifies buyer ownership, completed handoffs, revocation and reconnection state before marking any linked marketplace transaction/listing completed or sold.",
+    "ashToAshHandoff": "For each transferred business, an additive buyer-owned ASH knowledge entry is created from authorized business-specific architecture, infrastructure, automation, integrations, verified performance, security, maintenance, technical debt, products/services and strategy evidence. Buyer existing intelligence is preserved, customer details are excluded, and seller private memory, private conversations, private credentials and unrelated account information are explicit excluded categories.",
+    "recoveryAndDisputes": "Pre-transfer recovery can restore seller ownership, import state, memory ownership, canonical asset ownership and included connection credential references. Recovery after asset reassignment requires dispute resolution by an administrator. Buyer handoff entries are archived rather than deleting buyer intelligence, rotations are marked recovery_reverted, refund evidence is unchanged, and recovery points are single-use. Either participant may open a dispute; only administrators can resume or recover it."
+  },
+  "acceptanceEvidence": {
+    "individualTransfer": "The focused acceptance completed an individual transfer through the full lifecycle. The manifest contained the business, transferable hosting connection, private-credential exclusion, private-conversation exclusion, seller-private-memory exclusion, unrelated-account exclusion, a manifest-included website and a manifest-excluded website. Completion moved the business and included website to the buyer, preserved the excluded website and personal payment-provider connection with the seller, detached only the included hosting credential reference, recorded buyer reconnection, created a privacy-safe ASH handoff and rejected terminal repeated completion.",
+    "portfolioTransfer": "A business_portfolio transfer across two businesses completed in the isolated environment, reassigned both businesses to the buyer and produced two independent business-specific ASH handoffs with different payload hashes.",
+    "empireTransfer": "An entire_empire transfer across multiple seller businesses completed in the isolated environment with sandboxInternalTransferCompleted=true, realMoneySettlementExecuted=false and externalOwnershipMutationExecuted=false.",
+    "integrityVerification": "After backup preparation, a post-backup provider-connection status change caused execution to fail with the required integrity-verification error. Restoring the original state allowed the transfer to execute and complete, demonstrating checkpoint verification rather than checksum-only recordkeeping.",
+    "disputesRecoveryPrivacyAndDuplicates": "Overlapping active business transfers were rejected, seller-scoped idempotent initiation replayed safely, secret-bearing payloads were rejected, partial exact-cent refund evidence was recorded, over-refund was rejected, a dispute blocked rotation, non-admin resolution was forbidden, admin recovery restored ownership and credential references, archived rather than deleted buyer handoff knowledge, marked handoffs recovery_revoked, and allowed a fresh transfer after recovery.",
+    "dataRoomAndFinancialControls": "Data-room access was time-limited, seller-granted, completed with buyer findings and a risk register, and access-revoked. Sandbox third-party payment and escrow evidence required exact amount matching, recorded commission/reconciliation/fraud-control fields and explicitly did not execute live settlement, custody, payment mutation or external provider mutation.",
+    "legacyRegression": "The final full backend regression includes the pre-existing Phase 21-40 suites and the new Phase 41 suite, preserving existing behavior while adding secure transfers."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase41-secure-transfers.test.ts --pool=forks (6 passed)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__ --pool=forks --maxWorkers=3 (666 passed, 5 skipped, 0 failed; 112 passed files, 2 skipped)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed)",
+    "migrationUpgrade": "upgrade rehearsal database sbep_phase41_upgrade used a 49-file/49-entry Phase 40 fixture, then verified 50/50 migration records after applying 0049",
+    "migrationFresh": "fresh sbep_phase41_fresh database verified 50/50 migration records",
+    "migrationCheck": "db:migrate:check verified 50 migration records for this checkout",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged)"
+  },
+  "securityAndBoundaryNotes": [
+    "ASH, the Executive Brain, APEX, OMEGA and existing marketplaces are preserved; secure transfer coordination is additive and composes Phase 40 evidence rather than competing with it.",
+    "OpenRouter remains the exclusive approved model inference gateway. Phase 41 adds no alternate inference path.",
+    "Ownership verification is internal platform ownership and active-business verification, not an external legal title opinion.",
+    "Secret-bearing payload keys are rejected. Private credential values are never copied into manifests, transfer records, data rooms or ASH handoffs.",
+    "Personal payment accounts, private conversations, seller private memory and unrelated account information are explicit exclusions and are not automatically transferred.",
+    "Only manifest-included canonical assets and provider connections are transferred or rotated; excluded assets and personal payment-provider connections remain preserved with the seller.",
+    "External provider transfer steps are coordination evidence only. No external provider, registrar, repository host, payment processor or legal ownership mutation is executed.",
+    "Payment and escrow evidence is simulation-only third-party verification evidence. Live settlement, refunds, payouts, custody and real-money activation remain disabled.",
+    "Recovery after asset reassignment requires dispute resolution by an administrator; seller direct recovery is limited to pre-asset-transfer states.",
+    "Production deployment, public launch, provider activation, external account mutation and real-money settlement remain forbidden."
+  ],
+  "externalBlockersAndUnsupportedCapabilities": [
+    "The isolated validation environment does not perform production deployment, real-money settlement, legal ownership transfer or external provider mutation.",
+    "The static OpenAPI spec remains a pre-existing incomplete baseline artifact; Orval generation was verified unchanged.",
+    "Signed-in frontend transfer visualization remains deferred to Replit under Project TITAN; this phase completes backend contracts only."
+  ]
+}

@@ -102,6 +102,25 @@ import {
   updateExchangeListingDraft,
   validateExchangeListing,
 } from "../sgg-exchange";
+import {
+  acceptSecureTransfer,
+  authorizeSecureTransfer,
+  completeSecureTransfer,
+  completeTransferDataRoom,
+  confirmSecureTransferNegotiation,
+  disputeSecureTransfer,
+  executeSecureAssetTransfer,
+  grantTransferDataRoom,
+  initiateSecureTransfer,
+  prepareSecureTransfer,
+  recordTransferAgreement,
+  recordTransferRefund,
+  recoverSecureTransfer,
+  rotateTransferAccess,
+  secureTransferMetadata,
+  verifySecureTransfer,
+  verifyTransferPayment,
+} from "../secure-transfers";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -959,6 +978,46 @@ const SPECS: ToolSpec[] = [
         case "submit_service_proposal": return submitServiceProposal(userId, input);
         case "fulfill_service": return fulfillServiceAgreement(userId, String(input["agreementId"] ?? ""), input);
         default: return { error: "Unsupported sgg_exchange operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "secure_transfer",
+    description: "Coordinate authorized sandbox/internal secure business, portfolio and empire transfers: manifests, confidential data rooms, buyer/seller authorization, agreement/payment-verification evidence, backups, internal ownership reassignment, access rotation, buyer acceptance, recovery, disputes and privacy-preserving ASH-to-ASH handoff. Live settlement, unlicensed custody, external provider mutation, credential transfer and seller private memory transfer are forbidden.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "initiate", "verify", "confirm_negotiation", "grant_data_room", "complete_data_room", "authorize", "agreement", "verify_payment", "record_refund", "prepare", "execute_asset_transfer", "rotate_access", "accept", "complete", "recover", "dispute"] },
+      transferId: str("Secure transfer id"),
+      idempotencyKey: str("Idempotency key for initiation"),
+      input: { type: "object", description: "Lifecycle input such as business ids, data-room findings, authorization evidence, sandbox payment verification, execution authorization, recovery reason or dispute reason." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => String(a["operation"] ?? "") === "metadata" ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["transferId"] === "string" && input["transferId"] == null) input["transferId"] = a["transferId"];
+      if (typeof a["idempotencyKey"] === "string" && input["idempotencyKey"] == null) input["idempotencyKey"] = a["idempotencyKey"];
+      if (input["idempotencyKey"] == null) input["idempotencyKey"] = `ash-transfer-${createHash("sha256").update(JSON.stringify({ operation, input })).digest("hex").slice(0, 40)}`;
+      const transferId = String(input["transferId"] ?? "");
+      switch (operation) {
+        case "metadata": return secureTransferMetadata();
+        case "initiate": return initiateSecureTransfer(userId, input);
+        case "verify": return verifySecureTransfer(userId, transferId);
+        case "confirm_negotiation": return confirmSecureTransferNegotiation(userId, transferId, input);
+        case "grant_data_room": return grantTransferDataRoom(userId, transferId, input);
+        case "complete_data_room": return completeTransferDataRoom(userId, transferId, input);
+        case "authorize": return authorizeSecureTransfer(userId, transferId, input);
+        case "agreement": return recordTransferAgreement(userId, transferId, input);
+        case "verify_payment": return verifyTransferPayment(userId, transferId, input);
+        case "record_refund": return recordTransferRefund(userId, transferId, input);
+        case "prepare": return prepareSecureTransfer(userId, transferId, input);
+        case "execute_asset_transfer": return executeSecureAssetTransfer(userId, transferId, input);
+        case "rotate_access": return rotateTransferAccess(userId, transferId, input);
+        case "accept": return acceptSecureTransfer(userId, transferId, input);
+        case "complete": return completeSecureTransfer(userId, transferId);
+        case "recover": return recoverSecureTransfer(userId, transferId, input);
+        case "dispute": return disputeSecureTransfer(userId, transferId, input);
+        default: return { error: "Unsupported secure_transfer operation", status: 400 };
       }
     },
   },

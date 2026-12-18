@@ -156,8 +156,8 @@ describe("Phase 34 continuous intelligence metadata and access control", () => {
     expect(response.body.governance).toMatchObject({ inferenceGateway: "OpenRouter only", modelWeightTraining: false, autonomousSecurityPolicyRewrite: false, autonomousPermissionExpansion: false });
     expect(response.body.topics.length).toBeGreaterThanOrEqual(15);
     expect(response.body.semanticRetrievalEvaluation.evaluated).toBe(true);
-    expect(ASH_TOOLS.length).toBe(62);
-    expect(ALL_TOOL_DEFS.length).toBe(63);
+    expect(ASH_TOOLS.length).toBe(63);
+    expect(ALL_TOOL_DEFS.length).toBe(64);
     expect(getTool("continuous_intelligence")?.actionKind?.({ operation: "run_mission" })).toBe("build");
   });
 

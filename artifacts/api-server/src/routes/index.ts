@@ -33,6 +33,7 @@ import browserIntelligenceRouter from "./browser-intelligence";
 import omegaWorkforceRouter from "./omega-workforce";
 import omegaCommunicationRouter from "./omega-communication";
 import sggExchangeRouter from "./sgg-exchange";
+import secureTransfersRouter from "./secure-transfers";
 import ashToolsRouter from "./ash-tools";
 import mediaBlobsRouter from "./media-blobs";
 import commandCenterRouter from "./command-center";
@@ -320,5 +321,6 @@ router.use(businessLifecycleRouter);
 router.use(omegaWorkforceRouter);
 router.use(omegaCommunicationRouter);
 router.use(sggExchangeRouter);
+router.use(secureTransfersRouter);
 
 export default router;

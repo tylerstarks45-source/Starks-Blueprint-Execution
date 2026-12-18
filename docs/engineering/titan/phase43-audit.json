@@ -1,0 +1,34 @@
+{
+  "auditedAtUtc": "2026-12-18T23:42:33.476471Z",
+  "boundaries": [
+    "no visual redesign",
+    "no production deployment",
+    "no real-money activation",
+    "no provider activation",
+    "no separate intelligence",
+    "no fabricated exact legacy schema claims"
+  ],
+  "dependencyCheckpoint": {
+    "mergeSha": "5a35e12ca1ab1aa31e952a07dd51d9761f81964c",
+    "mergedPr": 108,
+    "phase": 42
+  },
+  "existingCoveragePreserved": [
+    "Phase 22 static inventory and frontend API surface inventory",
+    "Phase 23 domain ownership and architecture verification",
+    "Phase 28 governed ASH capability matrix",
+    "Phase 30 Builder backend contracts",
+    "Phase 42 visualization contracts",
+    "existing hand-written OpenAPI operations and generated clients"
+  ],
+  "gapsFoundBeforePhase43": {
+    "capabilityLevelStatesApprovalsCancellationAshPathways": "missing",
+    "frontendBackendParityMatrix": "missing",
+    "openApiPathEntries": 129,
+    "requiredFuturePageArchitectureMapping": "missing",
+    "resolvedBackendOperations": 1557,
+    "resolvedBackendPaths": 1395
+  },
+  "implementationDecision": "Generated a complete structural capability map and extended OpenAPI/generated clients with additive baseline contracts; existing precise hand-written OpenAPI operations are preserved rather than replaced.",
+  "phase": 43
+}

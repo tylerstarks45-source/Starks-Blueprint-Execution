@@ -34,6 +34,7 @@ import omegaWorkforceRouter from "./omega-workforce";
 import omegaCommunicationRouter from "./omega-communication";
 import sggExchangeRouter from "./sgg-exchange";
 import secureTransfersRouter from "./secure-transfers";
+import visualizationContractsRouter from "./visualization-contracts";
 import ashToolsRouter from "./ash-tools";
 import mediaBlobsRouter from "./media-blobs";
 import commandCenterRouter from "./command-center";
@@ -322,5 +323,6 @@ router.use(omegaWorkforceRouter);
 router.use(omegaCommunicationRouter);
 router.use(sggExchangeRouter);
 router.use(secureTransfersRouter);
+router.use(visualizationContractsRouter);
 
 export default router;

@@ -7,7 +7,7 @@ import {
   deviceIdentities,
   deviceSessions,
 } from "@workspace/db";
-import { AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, ASH_LIVE_PROTOCOL, DEFAULT_VOICE } from "../ash-live/protocol";
+import { AVATAR_STATES, EMOTIONS, FACIAL_EXPRESSIONS, GESTURES, LIVE_VOICES, MORPH_COMMANDS, SUPPORTED_VISEMES, VISUAL_FORMS, VISUAL_STATES, ASH_LIVE_PROTOCOL, DEFAULT_VOICE } from "../ash-live/protocol";
 import { revokeControlArtifactsForDeviceTx } from "../device-control";
 import { storedBusinessId, type FrozenBusinessContext } from "../business-context";
 
@@ -166,10 +166,15 @@ function normalizeEventPayload(eventType: string, payload: unknown): Record<stri
     const emotion = typeof row.emotion === "string" ? row.emotion : "neutral";
     const gesture = typeof row.gesture === "string" ? row.gesture : "none";
     const state = typeof row.state === "string" ? row.state : "idle";
+    const facialExpression = typeof row.facialExpression === "string" ? row.facialExpression : "neutral";
     if (!(EMOTIONS as readonly string[]).includes(emotion)) fail(400, "Unsupported Unreal emotion cue");
     if (!(GESTURES as readonly string[]).includes(gesture)) fail(400, "Unsupported Unreal gesture cue");
-    if (!(AVATAR_STATES as readonly string[]).includes(state)) fail(400, "Unsupported Unreal avatar state");
-    return { ...row, emotion, gesture, state };
+    if (!(VISUAL_STATES as readonly string[]).includes(state)) fail(400, "Unsupported Unreal visual state");
+    if (!(FACIAL_EXPRESSIONS as readonly string[]).includes(facialExpression)) fail(400, "Unsupported Unreal facial expression cue");
+    if (row.currentForm !== undefined && !(VISUAL_FORMS as readonly string[]).includes(String(row.currentForm))) fail(400, "Unsupported Unreal visual form cue");
+    if (row.targetForm !== undefined && !(VISUAL_FORMS as readonly string[]).includes(String(row.targetForm))) fail(400, "Unsupported Unreal target visual form cue");
+    if (row.morphCommand !== undefined && !(MORPH_COMMANDS as readonly string[]).includes(String(row.morphCommand))) fail(400, "Unsupported Unreal morph command cue");
+    return { ...row, emotion, gesture, state, facialExpression };
   }
   return row;
 }
@@ -774,7 +779,17 @@ export async function unrealAdapterHandshake(userId: number, input: {
         protocol: ASH_LIVE_PROTOCOL,
         surface: "unreal",
         transport: "ash-live.v1",
-        cueVocabulary: { states: AVATAR_STATES, emotions: EMOTIONS, gestures: GESTURES, voices: LIVE_VOICES },
+        cueVocabulary: {
+          states: AVATAR_STATES,
+          visualStates: VISUAL_STATES,
+          emotions: EMOTIONS,
+          facialExpressions: FACIAL_EXPRESSIONS,
+          gestures: GESTURES,
+          voices: LIVE_VOICES,
+          visemes: SUPPORTED_VISEMES,
+          visualForms: VISUAL_FORMS,
+          morphCommands: MORPH_COMMANDS,
+        },
         capabilities: objectValue(input.capabilities),
         signedNativeReleaseAvailable: false,
         realUnrealAssetsVerified: false,

@@ -232,13 +232,13 @@
       "id": "workforce-communication",
       "name": "Workforce communication",
       "mission": "Coordinate user-facing notifications, contact flows, operational messages and the governed independent OMEGA workforce communication/orchestration control plane.",
-      "owns": ["notification composition/delivery policy", "contact inbound flow", "operational communication surfaces", "OMEGA workforce identity/catalog governance", "capability-routed workforce tasks", "workforce review and escalation evidence"],
+      "owns": ["notification composition/delivery policy", "contact inbound flow", "operational communication surfaces", "OMEGA workforce identity/catalog governance", "capability-routed workforce tasks", "workforce review and escalation evidence", "authenticated ASH-OMEGA service communication contracts", "owner workforce command/control evidence"],
       "doesNotOwn": ["device enrollment", "marketing campaign strategy", "ASH conversation cognition", "durable runtime queue implementation", "unrestricted autonomous model sessions", "protected repository mutation", "production deployment authority"],
       "currentBackendPatterns": ["artifacts/api-server/src/lib/notify.ts", "artifacts/api-server/src/lib/email.ts", "artifacts/api-server/src/lib/omega-workforce/*.ts"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/contact.ts", "artifacts/api-server/src/routes/command-center.ts", "artifacts/api-server/src/routes/omega-workforce.ts"],
-      "persistence": ["notifications", "contact messages", "communication delivery records", "omega_workforce_* tables"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/contact.ts", "artifacts/api-server/src/routes/command-center.ts", "artifacts/api-server/src/routes/omega-workforce.ts", "artifacts/api-server/src/routes/omega-communication.ts"],
+      "persistence": ["notifications", "contact messages", "communication delivery records", "omega_workforce_* tables", "omega_communication_* tables"],
       "externalAdapters": ["email/push providers through integration adapters"],
-      "boundaryNotes": "This is an emerging boundary; current implementation is distributed across notifications, email and command-center surfaces. Phase 38 assigns only the independently deployable OMEGA control plane here; durable queue mechanics remain in shared runtime infrastructure."
+      "boundaryNotes": "This is an emerging boundary; current implementation is distributed across notifications, email and command-center surfaces. Phase 38 assigns the independently deployable OMEGA control plane here, and Phase 39 adds authenticated ASH-OMEGA communication plus owner command contracts; durable queue mechanics remain in shared runtime infrastructure."
     },
     {
       "id": "shared-runtime-infrastructure",

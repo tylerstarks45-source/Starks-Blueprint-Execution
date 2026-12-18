@@ -4,6 +4,7 @@
 // model. Every server tool is scoped to the calling user. "client" tools are
 // the existing workspace actions the web app already executes from
 // SBEP_DATA {"action":"tool_calls"} blocks; the loop forwards them unchanged.
+import { createHash } from "node:crypto";
 import { db, businessesTable, userMemoryTable, SOCIAL_PLATFORMS } from "@workspace/db";
 import { and, eq, isNull, ne } from "drizzle-orm";
 import type { ToolDefinition } from "../openrouter";
@@ -72,6 +73,18 @@ import { getEffectiveControl, type ToolActionKind } from "../ash-control/policy"
 import { getRelevantLongTermMemory, longTermMemoryKey, upsertLongTermMemory, withLongTermMemoryWriteLock } from "../memory-engine/long-term-memory";
 import { ASH_STYLE_KEY } from "./persona";
 import { LIFECYCLE_TOOL_SPECS } from "./lifecycle-tools";
+import {
+  coordinateAshPriority,
+  delegateAshTask,
+  discoverOmegaCapabilities,
+  getOmegaCommunications,
+  inspectAshEvidence,
+  monitorAshTask,
+  omegaCommunicationMetadata,
+  rejectAshResult,
+  requestAshCorrection,
+  reviewAshResult,
+} from "../omega-workforce/communication";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -852,6 +865,39 @@ const SPECS: ToolSpec[] = [
         case "repeat_lifecycle": return hasLifecycleRef ? repeatBusinessLifecycle(userId, String(lifecycleRef), input) : { error: "lifecycleRef is required", status: 400 };
         case "configure_branch": return hasLifecycleRef && typeof a["branchType"] === "string" ? configureBusinessLifecycleBranch(userId, String(lifecycleRef), a["branchType"], input) : { error: "lifecycleRef and branchType are required", status: 400 };
         default: return { error: "Unsupported business_lifecycle operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "omega_workforce",
+    description: "Discover, delegate to, monitor, inspect, review, correct, reject and reprioritize the owner's independent OMEGA workforce. Delegation is controlled, idempotent, reviewed and budgeted; it never authorizes protected merges, production deployment, raw credentials or external mutation.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "discover_capabilities", "delegate_task", "monitor_progress", "inspect_evidence", "review_result", "request_correction", "reject_result", "coordinate_priority", "list_communications"] },
+      taskId: str("OMEGA task id for monitoring, inspection, review, correction, rejection or priority coordination"),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Operation input. delegate_task requires departmentKey, title and instructions; corrections require correctionInstructions; priority coordination requires priority." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "discover_capabilities", "monitor_progress", "inspect_evidence", "list_communications"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["taskId"] === "string" && input["taskId"] == null) input["taskId"] = a["taskId"];
+      const stable = JSON.stringify({ operation, input, taskId: a["taskId"] ?? null });
+      if (input["idempotencyKey"] == null && typeof a["idempotencyKey"] === "string") input["idempotencyKey"] = a["idempotencyKey"];
+      if (input["idempotencyKey"] == null) input["idempotencyKey"] = `ash-tool-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      switch (operation) {
+        case "metadata": return omegaCommunicationMetadata();
+        case "discover_capabilities": return discoverOmegaCapabilities(userId, { idempotencyKey: String(input["idempotencyKey"]) });
+        case "delegate_task": return delegateAshTask(userId, input);
+        case "monitor_progress": return monitorAshTask(userId, { taskId: String(input["taskId"] ?? ""), idempotencyKey: String(input["idempotencyKey"]) });
+        case "inspect_evidence": return inspectAshEvidence(userId, { taskId: String(input["taskId"] ?? ""), idempotencyKey: String(input["idempotencyKey"]) });
+        case "review_result": return reviewAshResult(userId, { decision: "approved", ...input });
+        case "request_correction": return requestAshCorrection(userId, input);
+        case "reject_result": return rejectAshResult(userId, input);
+        case "coordinate_priority": return coordinateAshPriority(userId, input);
+        case "list_communications": return getOmegaCommunications(userId, { limit: 50 });
+        default: return { error: "Unsupported omega_workforce operation", status: 400 };
       }
     },
   },

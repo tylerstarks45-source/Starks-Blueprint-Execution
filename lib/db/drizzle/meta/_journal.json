@@ -323,6 +323,13 @@
       "when": 1797548579232,
       "tag": "0045_phase38_omega_workforce",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797551695773,
+      "tag": "0046_phase39_ash_omega_communication",
+      "breakpoints": true
     }
   ]
 }

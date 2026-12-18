@@ -1,0 +1,30 @@
+{
+  "phase": 39,
+  "name": "ASH-OMEGA COMMUNICATION AND OWNER CONTROL",
+  "contractVersion": "ash-omega-communication/v1",
+  "generatedAtUtc": "2026-12-17T23:45:00Z",
+  "dependencyCheckpoint": {
+    "phase": 38,
+    "mergeSha": "6c92e93bb740a9aa8af28d1555105ddcdbe6796e",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/104"
+  },
+  "upgradeOnlyConstraint": "Preserve ASH, the Executive Brain, APEX, the Phase 25 runtime substrate and the merged Phase 38 OMEGA workforce. Add communication/control capabilities without replacing existing systems or weakening owner authority.",
+  "existingCoverage": {
+    "omegaWorkforce": "Phase 38 provides 15 departments, 150 executable roles, identity/capability/tool/model/resource/repository profiles, durable runtime task execution, dependencies, priorities, retries, cancellation, escalation, controlled concurrency, quality review, exact-cent cost attribution, telemetry and owner-authenticated workforce CRUD/control routes.",
+    "runtimeSubstrate": "Phase 25 runtime jobs provide durable queues, idempotency, priorities, dependencies, leasing, heartbeats at the worker/job layer, cancellation flags, retry/dead-letter recovery and runtime telemetry.",
+    "ashControl": "ASH Control policy gates mutating owner-facing routes and ASH tool actions. The AI orchestrator exposes authenticated readiness and conversational execution surfaces.",
+    "ashAgentTools": "ASH already has server-side tool contracts for business lifecycles, continuous intelligence, financial growth, APEX, imports and integrations, but no OMEGA workforce discovery/delegation/review/correction tool exists.",
+    "openRouter": "OpenRouter remains the exclusive model inference gateway with usage/cost telemetry."
+  },
+  "gapsToImplement": [
+    "No authenticated ASH and OMEGA service identities with scoped communication permissions and versioned service contract enforcement.",
+    "No communication request table carrying request identifiers, idempotency keys, payload hashes, deadlines, timeouts, retry counts, assertion fingerprints and service pair state.",
+    "No durable communication event trail separate from task audit events for delegation, monitoring, review, correction, rejection, priority coordination, reports and heartbeats.",
+    "No circuit-breaker state for ASH-OMEGA service communication or explicit communication timeout/retry handling.",
+    "No ASH-native tool for discovering workforce capabilities, delegating tasks, monitoring progress, inspecting evidence, reviewing results, requesting corrections, rejecting inadequate results or coordinating priorities.",
+    "OMEGA execution outcomes are audited but not yet reported through a two-way ASH-OMEGA communication contract for progress, completion, failure, defects, security findings, research, recommendations or permission requests.",
+    "Owner visibility is fragmented across a small set of workforce endpoints and does not yet cover all required command-panel surfaces: overview, directory, departments, active/idle agents, current tasks/activity, queues, completed/failed work, engineering progress, repository activity, communications, quality, model usage, costs, budgets, security findings, approvals, audit history and granular controls.",
+    "No department-level owner control or workforce emergency-stop contract that stops queued/running OMEGA work while preserving ASH/core independence."
+  ],
+  "designDecision": "Implement a monolith-internal authenticated service contract backed by server-only HMAC assertion fingerprints and database-registered service identities. This matches the current backend deployment reality: ASH and OMEGA are internal services, not public unauthenticated callers. External owner command APIs remain owner-authenticated and never accept service credentials or raw secrets from clients."
+}

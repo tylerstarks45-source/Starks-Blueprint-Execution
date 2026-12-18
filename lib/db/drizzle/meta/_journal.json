@@ -330,6 +330,20 @@
       "when": 1797551695773,
       "tag": "0046_phase39_ash_omega_communication",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797556327027,
+      "tag": "0047_phase40_sgg_exchange",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797559438519,
+      "tag": "0048_phase40_service_agreement_proposal_integrity",
+      "breakpoints": true
     }
   ]
 }

@@ -160,3 +160,5 @@ export * from "./device_control";
 export * from "./omega_workforce";
 
 export * from "./omega_communication";
+
+export * from "./sgg_exchange";

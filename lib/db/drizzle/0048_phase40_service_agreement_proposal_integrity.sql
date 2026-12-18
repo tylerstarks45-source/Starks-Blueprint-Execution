@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "sgg_exchange_service_agreements_proposal_uidx" ON "sgg_exchange_service_agreements" USING btree ("proposal_db_id");

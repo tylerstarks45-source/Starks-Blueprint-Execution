@@ -85,6 +85,23 @@ import {
   requestAshCorrection,
   reviewAshResult,
 } from "../omega-workforce/communication";
+import {
+  acquisitionIntelligence,
+  authorizeExchangeListing,
+  createExchangeListing,
+  createServicePackage,
+  executeAshBrokerCommand,
+  fulfillServiceAgreement,
+  generateBusinessPassport,
+  marketServicePackage,
+  prepareBusinessSale,
+  prepareBusinessValuation,
+  publishExchangeListing,
+  sggExchangeMetadata,
+  submitServiceProposal,
+  updateExchangeListingDraft,
+  validateExchangeListing,
+} from "../sgg-exchange";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -898,6 +915,50 @@ const SPECS: ToolSpec[] = [
         case "coordinate_priority": return coordinateAshPriority(userId, input);
         case "list_communications": return getOmegaCommunications(userId, { limit: 50 });
         default: return { error: "Unsupported omega_workforce operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "sgg_exchange",
+    description: "Operate the SGG Exchange marketplace: prepare evidence-backed business sale passports/valuations/listings, execute broker commands such as 'Hey ASH, sell Business #2.', search acquisition opportunities with verified-evidence separation, and coordinate authorized professional-service packages/proposals/fulfillment. Sale prices and financial outcomes are never guaranteed; binding transfer or settlement requires separate authorization.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "sell_business", "broker_command", "prepare_passport", "prepare_valuation", "create_listing", "update_listing", "validate_listing", "authorize_listing", "publish_listing", "search_acquisitions", "create_service_package", "market_service", "submit_service_proposal", "fulfill_service"] },
+      businessId: int("Optional business id when already in context"),
+      listingId: str("SGG Exchange listing id"),
+      agreementId: str("Professional service agreement id"),
+      command: str("Natural broker command, for example: Hey ASH, sell Business #2."),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Operation input such as sale authorization/terms, listing fields, search filters, package details, proposal details or service fulfillment instructions." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "search_acquisitions"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["businessId"] === "number" && input["businessId"] == null) input["businessId"] = a["businessId"];
+      if (typeof a["listingId"] === "string" && input["listingId"] == null) input["listingId"] = a["listingId"];
+      if (typeof a["agreementId"] === "string" && input["agreementId"] == null) input["agreementId"] = a["agreementId"];
+      if (typeof a["command"] === "string" && input["command"] == null) input["command"] = a["command"];
+      const stable = JSON.stringify({ operation, input, businessId: a["businessId"] ?? null, listingId: a["listingId"] ?? null, agreementId: a["agreementId"] ?? null });
+      if (input["idempotencyKey"] == null && typeof a["idempotencyKey"] === "string") input["idempotencyKey"] = a["idempotencyKey"];
+      if (input["idempotencyKey"] == null) input["idempotencyKey"] = `ash-exchange-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      switch (operation) {
+        case "metadata": return sggExchangeMetadata();
+        case "sell_business": return prepareBusinessSale(userId, input);
+        case "broker_command": return executeAshBrokerCommand(userId, input);
+        case "prepare_passport": return generateBusinessPassport(userId, { businessId: Number(input["businessId"]), sellerClaims: input["sellerClaims"], estimates: input["estimates"], projections: input["projections"], simulations: input["simulations"], metadata: input["metadata"] });
+        case "prepare_valuation": return prepareBusinessValuation(userId, { businessId: Number(input["businessId"]), passportId: typeof input["passportId"] === "string" ? input["passportId"] : undefined, listingId: typeof input["listingId"] === "string" ? input["listingId"] : undefined, comparables: input["comparables"], assumptions: input["assumptions"] });
+        case "create_listing": return createExchangeListing(userId, input);
+        case "update_listing": return updateExchangeListingDraft(userId, String(input["listingId"] ?? ""), input);
+        case "validate_listing": return validateExchangeListing(userId, String(input["listingId"] ?? ""));
+        case "authorize_listing": return authorizeExchangeListing(userId, String(input["listingId"] ?? ""), input);
+        case "publish_listing": return publishExchangeListing(userId, String(input["listingId"] ?? ""));
+        case "search_acquisitions": return acquisitionIntelligence(userId, input);
+        case "create_service_package": return createServicePackage(userId, input);
+        case "market_service": return marketServicePackage(userId, String(input["packageId"] ?? ""), input);
+        case "submit_service_proposal": return submitServiceProposal(userId, input);
+        case "fulfill_service": return fulfillServiceAgreement(userId, String(input["agreementId"] ?? ""), input);
+        default: return { error: "Unsupported sgg_exchange operation", status: 400 };
       }
     },
   },

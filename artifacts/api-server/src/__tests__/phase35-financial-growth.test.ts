@@ -68,8 +68,8 @@ describe("Phase 35 financial growth metadata and access control", () => {
     expect(metadata.body.contractVersion).toBe("financial-growth/v1");
     expect(metadata.body.safety).toMatchObject({ simulationOnly: true, guaranteesReturns: false, unlicensedCustodyCreated: false, realMoneyActivation: "blocked" });
     expect(metadata.body.controls).toEqual(expect.arrayContaining(["mission_budgets", "spending_caps", "loss_limits", "approval_thresholds", "budget_reservations", "exact_cent_accounting", "emergency_stop"]));
-    expect(ASH_TOOLS.length).toBe(60);
-    expect(ALL_TOOL_DEFS.length).toBe(61);
+    expect(ASH_TOOLS.length).toBe(61);
+    expect(ALL_TOOL_DEFS.length).toBe(62);
     expect(getTool("financial_growth")?.actionKind?.({ operation: "propose_spending" })).toBe("build");
 
     const foreign = await request(app).post("/api/financial-growth/missions").set(as(ownerId)).send({ ...missionInput(`p35-foreign-${Date.now()}`), businessId: otherBusinessId });

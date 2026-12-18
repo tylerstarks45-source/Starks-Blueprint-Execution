@@ -78,8 +78,8 @@ describe("Phase 36 business lifecycle metadata, access control and ASH coordinat
     expect(metadata.body.connectedSystems.join(" ")).toEqual(expect.stringContaining("ASH"));
     expect(metadata.body.connectedSystems.join(" ")).toEqual(expect.stringContaining("SGG Exchange"));
     expect(metadata.body.connectedSystems.join(" ")).toEqual(expect.stringContaining("OMEGA"));
-    expect(ASH_TOOLS.length).toBe(60);
-    expect(ALL_TOOL_DEFS.length).toBe(61);
+    expect(ASH_TOOLS.length).toBe(61);
+    expect(ALL_TOOL_DEFS.length).toBe(62);
     expect(getTool("business_lifecycle")?.actionKind?.({ operation: "run_lifecycle" })).toBe("build");
 
     const foreign = await request(app).post("/api/business-lifecycle/runs").set(as(ownerId)).send({ ...lifecycleInput("ecommerce", `foreign-${Date.now()}`), businessId: otherBusinessId });

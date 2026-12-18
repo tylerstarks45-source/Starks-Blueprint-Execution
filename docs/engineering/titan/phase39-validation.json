@@ -1,0 +1,61 @@
+{
+  "phase": 39,
+  "name": "ASH-OMEGA COMMUNICATION AND OWNER CONTROL",
+  "contractVersion": "ash-omega-communication/v1",
+  "generatedAtUtc": "2026-12-18T00:48:52Z",
+  "status": "passed",
+  "dependencyCheckpoint": {
+    "phase": 38,
+    "mergeSha": "6c92e93bb740a9aa8af28d1555105ddcdbe6796e",
+    "pr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/104"
+  },
+  "validationDatabase": "postgres://postgres:postgres@localhost:5432/sbep_phase28_validation",
+  "implementationSummary": {
+    "upgradeOnlyAudit": "Phase 39 preserves ASH, the Executive Brain, APEX and the merged Phase 38 OMEGA workforce. It adds a communication/control layer and composes the existing Phase 25 durable runtime job pause, resume, cancellation, dependency, priority, retry and recovery substrate instead of replacing existing intelligence or queue infrastructure.",
+    "serviceIdentityAndContract": "Migration 0046 adds tenant-scoped ASH and OMEGA service identities with versioned contract ash-omega-communication/v1, scoped permissions, server-only HMAC assertion fingerprints, heartbeat state and independent service status. Communication requests persist request identifiers, service pair, contract version, type, status, priority, payload, payload hash, assertion fingerprint, idempotency key, timeout, retry budget, deadline, error and metadata.",
+    "communicationTrail": "Communication events persist a tenant-scoped audit trail for accepted, delivered, failed, timeout, retry, report, permission and owner-decision activity. Payloads are canonicalized with deterministic JSON ordering, undefined object properties are omitted using JSON semantics, payload hashes are recomputed when assertions are verified, and secret-bearing payload keys are rejected.",
+    "ashCapabilities": "A native server-side omega_workforce ASH tool and owner-authenticated communication routes let ASH discover the 150-role workforce catalog, delegate bounded tasks idempotently, monitor progress, inspect evidence, review results, request corrections, reject inadequate results and coordinate priorities. Communication responses expose the persisted terminal request state rather than stale accepted rows.",
+    "omegaReports": "OMEGA runtime execution now reports progress, completion, failure, defects, security findings, research evidence, recommendations and prohibited-boundary permission requests through the versioned communication contract. Reporting is best-effort and cannot break OMEGA execution or core ASH availability.",
+    "reliability": "Idempotent duplicate requests return the original row, mismatched reuse returns 409, concurrent unique-key races are recovered canonically, timeout deadlines expire accepted/in-progress/retrying rows, automatic retry redrives supported operations without duplicating downstream tasks or corrections, interrupted retrying rows can be recovered with a new retry idempotency key, and per-service-pair circuit breakers open after repeated failures with cooldown and half-open states.",
+    "ownerControl": "Owner-only backend contracts now cover workforce overview, agent directory, departments, active and idle agents, current tasks, current agent activity, queues, completed work, failed work, engineering progress, repository activity, communications, quality scores, model usage, costs, budgets, security findings, approvals, audit history, telemetry, task assignment, cancellation, retry, department controls, individual agent controls, workforce pause, resume and emergency stop.",
+    "runtimeControl": "Workforce pause uses the durable runtime pause contract so queued and retrying jobs enter paused state with pausedFromStatus evidence, then resume restores their prior runtime state. Owner task cancellation and emergency stop use the durable runtime cancellation contract, including paused jobs. Emergency stop disables new OMEGA work and cancels current work while core ASH and SGG health remain independent.",
+    "costAndModelVisibility": "Owner cost, budget and model-usage endpoints expose exact-cent internal execution accounting and OpenRouter-only model usage. No external billing, purchasing or spending-limit mutation is performed."
+  },
+  "acceptanceEvidence": {
+    "serviceIdentity": "The focused acceptance verified two versioned service identities per owner, scoped ASH/OMEGA capabilities, server-side assertion fingerprints, completed heartbeat communication rows and metadata describing idempotency, events, heartbeats, timeouts, retries, circuit breakers and audit trails.",
+    "delegationExecutionReview": "ASH delegated a bounded business-research task through both the communication route and the native omega_workforce tool. Direct runtime execution completed the task with independent OMEGA review. ASH monitored progress, inspected evidence, approved the result, requested a correction, executed the correction, verified correction linkage on the original task, submitted a reject_result communication and reprioritized queued work with the runtime job priority updated.",
+    "omegaReports": "The executed delegation produced report_progress, report_completed, report_research and report_recommendation communication requests, and every listed communication request passed current-payload assertion verification.",
+    "ownerVisibility": "The acceptance exercised every required owner visibility endpoint: overview, agents, departments, active agents, idle agents, current tasks, current activity, queues, completed work, failed work, engineering progress, repository activity, communications, quality scores, model usage, costs, budgets, security findings, approvals and audit history.",
+    "granularControls": "Department pause blocked new delegation with 409, department restore allowed automatic communication retry to create the delegated task without changing the downstream idempotency key, and individual non-central agent pause/resume succeeded while the central review board remained protected.",
+    "workforcePauseResume": "Workforce pause marked queued OMEGA tasks owner-paused and the matching durable runtime jobs paused; new task creation returned 409. Resume restored task and runtime job state, removed owner-pause metadata and allowed controlled work again.",
+    "emergencyStopAndIndependence": "Emergency stop disabled OMEGA, cancelled the target task and preserved /api/healthz plus authenticated /api/ai-orchestrator/readiness. A deliberate owner resume was then required to re-enable the workforce.",
+    "securityAndReliability": "Duplicate delegation returned idempotent success, mismatched payload reuse returned 409, a secret-bearing input returned 400, a prohibited production/protected-merge task generated a boundary permission request, owner denial recorded that absolute boundaries remain forbidden, timeout expiration was observed, automatic monitor retry completed, and an artificially open circuit returned 503 while core ASH readiness and OMEGA metadata remained available.",
+    "tenantIsolation": "A second authenticated user's owner overview initialized an isolated empty workforce view with zero of the first owner's tasks rather than exposing the first owner's work.",
+    "legacyRegression": "The final full backend regression includes the pre-existing Phase 21-38 suites and the new Phase 39 suite, preserving existing behavior while adding ASH-OMEGA communication and owner control."
+  },
+  "validationCommands": {
+    "focusedAcceptance": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase39-ash-omega-communication.test.ts --pool=forks (4 passed)",
+    "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@localhost:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks (655 passed, 5 skipped, 0 failed; 110 passed files, 2 skipped)",
+    "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",
+    "apiBuild": "cd artifacts/api-server && node build.mjs (passed)",
+    "migrationUpgrade": "upgrade rehearsal database sbep_phase39_upgrade verified 47/47 migration records",
+    "migrationFresh": "fresh sbep_phase39_fresh database verified 47/47 migration records",
+    "migrationCheck": "db:migrate:check verified 47 migration records for this checkout",
+    "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec (passed, generated files unchanged)"
+  },
+  "securityAndBoundaryNotes": [
+    "ASH, the Executive Brain and APEX are preserved; Phase 39 does not create a competing intelligence system.",
+    "OpenRouter remains the exclusive approved model inference gateway. Phase 39 adds no alternate provider path and no continuous unrestricted model sessions.",
+    "Service authentication is monolith-internal: server-side HMAC assertion fingerprints are registered in the database and never accepted from public clients. Owner-facing routes still require an active authenticated owner account and ASH Control authorization for mutations.",
+    "Secret-bearing communication and permission payload keys are rejected. Artifact defect evidence is redacted before being placed in communication reports.",
+    "Owner approval records authorization evidence only. Protected merges, production deployment, destructive operations, credential/provider bypasses and unauthorized external mutation remain forbidden even if a permission request is approved.",
+    "Costs are internal exact-cent execution-budget accounting only. No external billing, purchase, spending-limit increase, real-money activation or financial outcome is created or guaranteed.",
+    "Production deployment, public launch, provider activation and unauthorized external account mutation remain forbidden."
+  ],
+  "externalBlockersAndUnsupportedCapabilities": [
+    "The isolated validation environment does not perform protected repository mutation, production deployment, real-money activation or external provider mutation.",
+    "The static OpenAPI spec remains a pre-existing incomplete baseline artifact; Orval generation was verified unchanged.",
+    "Signed-in frontend visualization and the visual OMEGA Owner Command Panel remain deferred to Replit under Project TITAN; this phase completes backend contracts only."
+  ]
+}

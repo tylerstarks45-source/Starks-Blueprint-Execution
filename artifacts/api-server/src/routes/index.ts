@@ -31,6 +31,7 @@ import chatSessionsRouter from "./chat-sessions";
 import browserAgentRouter from "./browser-agent";
 import browserIntelligenceRouter from "./browser-intelligence";
 import omegaWorkforceRouter from "./omega-workforce";
+import omegaCommunicationRouter from "./omega-communication";
 import ashToolsRouter from "./ash-tools";
 import mediaBlobsRouter from "./media-blobs";
 import commandCenterRouter from "./command-center";
@@ -316,5 +317,6 @@ router.use(continuousIntelligenceRouter);
 router.use(financialGrowthRouter);
 router.use(businessLifecycleRouter);
 router.use(omegaWorkforceRouter);
+router.use(omegaCommunicationRouter);
 
 export default router;

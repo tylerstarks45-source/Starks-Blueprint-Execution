@@ -1,0 +1,307 @@
+{
+  "phase": 44,
+  "artifact": "controlled_performance_scalability_measurements",
+  "generatedAt": "2026-12-19T01:11:49.484Z",
+  "environment": {
+    "node": "v24.22.2",
+    "platform": "win32",
+    "arch": "x64",
+    "database": "isolated PostgreSQL test database",
+    "liveProviderCalls": 0,
+    "productionCapacityClaim": false
+  },
+  "totalHarnessDurationMs": 2527.877,
+  "measurements": {
+    "apiLatency": {
+      "health": {
+        "durationMs": 46.426,
+        "operations": 20,
+        "concurrency": 4,
+        "successfulOperations": 20,
+        "failedOperations": 0,
+        "errors": [],
+        "throughputPerSecond": 430.793,
+        "latency": {
+          "count": 20,
+          "minMs": 3.83,
+          "meanMs": 9.033,
+          "p50Ms": 7.348,
+          "p95Ms": 19.425,
+          "maxMs": 20.091
+        }
+      },
+      "authenticatedBusinessList": {
+        "durationMs": 77.3,
+        "operations": 20,
+        "concurrency": 4,
+        "successfulOperations": 20,
+        "failedOperations": 0,
+        "errors": [],
+        "throughputPerSecond": 258.732,
+        "latency": {
+          "count": 20,
+          "minMs": 4.256,
+          "meanMs": 15.061,
+          "p50Ms": 10.386,
+          "p95Ms": 46.665,
+          "maxMs": 50.504
+        }
+      }
+    },
+    "businessIsolationUnderLoad": {
+      "durationMs": 61.398,
+      "operations": 20,
+      "concurrency": 20,
+      "successfulOperations": 20,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 325.744,
+      "latency": {
+        "count": 20,
+        "minMs": 39.874,
+        "meanMs": 47.027,
+        "p50Ms": 42.267,
+        "p95Ms": 59.016,
+        "maxMs": 59.599
+      },
+      "businessCount": 20,
+      "foreignReadDenied": true
+    },
+    "databasePerformance": {
+      "indexedUserLookup": {
+        "durationMs": 3.824,
+        "operations": 30,
+        "concurrency": 5,
+        "successfulOperations": 30,
+        "failedOperations": 0,
+        "errors": [],
+        "throughputPerSecond": 7845.188,
+        "latency": {
+          "count": 30,
+          "minMs": 0.245,
+          "meanMs": 0.608,
+          "p50Ms": 0.539,
+          "p95Ms": 1.154,
+          "maxMs": 1.251
+        }
+      },
+      "ownerBusinessLookup": {
+        "durationMs": 7.81,
+        "operations": 30,
+        "concurrency": 5,
+        "successfulOperations": 30,
+        "failedOperations": 0,
+        "errors": [],
+        "throughputPerSecond": 3841.229,
+        "latency": {
+          "count": 30,
+          "minMs": 0.279,
+          "meanMs": 1.269,
+          "p50Ms": 1.347,
+          "p95Ms": 1.893,
+          "maxMs": 2.167
+        }
+      },
+      "runtimeQueueCountRead": {
+        "durationMs": 3.414,
+        "operations": 20,
+        "concurrency": 5,
+        "successfulOperations": 20,
+        "failedOperations": 0,
+        "errors": [],
+        "throughputPerSecond": 5858.231,
+        "latency": {
+          "count": 20,
+          "minMs": 0.204,
+          "meanMs": 0.807,
+          "p50Ms": 0.554,
+          "p95Ms": 1.904,
+          "maxMs": 2.092
+        }
+      }
+    },
+    "concurrentMissions": {
+      "durationMs": 28.146,
+      "operations": 6,
+      "concurrency": 6,
+      "successfulOperations": 6,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 213.174,
+      "latency": {
+        "count": 6,
+        "minMs": 24.932,
+        "meanMs": 25.78,
+        "p50Ms": 25.473,
+        "p95Ms": 26.577,
+        "maxMs": 26.577
+      },
+      "scope": "mission creation/control-plane records; mission execution recovery is measured separately"
+    },
+    "concurrentConversations": {
+      "durationMs": 16.165,
+      "operations": 6,
+      "concurrency": 6,
+      "successfulOperations": 6,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 371.172,
+      "latency": {
+        "count": 6,
+        "minMs": 14.657,
+        "meanMs": 14.994,
+        "p50Ms": 14.835,
+        "p95Ms": 16.034,
+        "maxMs": 16.034
+      },
+      "scope": "ASH system-context assembly without provider inference"
+    },
+    "workerThroughput": {
+      "jobCount": 12,
+      "workerCount": 4,
+      "queueDepthBefore": 12,
+      "queueDepthAfter": 0,
+      "completedJobs": 12,
+      "durationMs": 47.992,
+      "throughputJobsPerSecond": 250.042
+    },
+    "recoveryPerformance": {
+      "scenario": "expired runtime-job lease reclaimed and completed by another worker",
+      "durationMs": 10.085,
+      "recovered": true
+    },
+    "concurrentBuilds": {
+      "buildCount": 3,
+      "concurrency": 3,
+      "creationDurationMs": 142.346,
+      "executionDurationMs": 346.424,
+      "throughputBuildsPerSecond": 8.66,
+      "passed": 3
+    },
+    "omegaThroughput": {
+      "workforceInitialization": {
+        "durationMs": 214.342,
+        "agents": 150,
+        "departments": 15
+      },
+      "controlledConcurrentTasks": {
+        "taskCount": 4,
+        "durationMs": 106.865,
+        "throughputTasksPerSecond": 37.43,
+        "policyMaxConcurrentTasks": 4
+      }
+    },
+    "marketplaceConsistency": {
+      "durationMs": 41.645,
+      "operations": 8,
+      "concurrency": 8,
+      "successfulOperations": 8,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 192.1,
+      "latency": {
+        "count": 8,
+        "minMs": 37.664,
+        "meanMs": 38.365,
+        "p50Ms": 38.066,
+        "p95Ms": 40.362,
+        "maxMs": 40.362
+      },
+      "concurrentIdenticalIdempotencyKeyCreations": 8,
+      "persistedListingRows": 1,
+      "consistentExactlyOnce": true
+    },
+    "concurrentDeviceSessions": {
+      "durationMs": 33.346,
+      "operations": 4,
+      "concurrency": 4,
+      "successfulOperations": 4,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 119.954,
+      "latency": {
+        "count": 4,
+        "minMs": 19.443,
+        "meanMs": 25.475,
+        "p50Ms": 23.16,
+        "p95Ms": 32.178,
+        "maxMs": 32.178
+      },
+      "scope": "authenticated control-plane session creation, not live desktop execution"
+    },
+    "concurrentBrowserSessions": {
+      "durationMs": 762.133,
+      "operations": 2,
+      "concurrency": 2,
+      "successfulOperations": 2,
+      "failedOperations": 0,
+      "errors": [],
+      "throughputPerSecond": 2.624,
+      "latency": {
+        "count": 2,
+        "minMs": 685.452,
+        "meanMs": 723.787,
+        "p50Ms": 685.452,
+        "p95Ms": 762.121,
+        "maxMs": 762.121
+      },
+      "scope": "ephemeral browser workflows; no persistent cookie/storage session reuse was measured"
+    },
+    "openRouterThroughput": {
+      "scope": "internal priority/concurrency queue only; zero live provider calls and zero provider spend",
+      "requests": 6,
+      "simulatedWorkMsPerRequest": 25,
+      "durationMs": 51.717,
+      "throughputReservationsPerSecond": 116.016,
+      "maxObservedActiveForUser": 3,
+      "maxObservedQueued": 3,
+      "statsAfter": {
+        "activeInference": 0,
+        "activeInferenceByUser": {},
+        "queuedInference": 0,
+        "queuedInferenceByPriority": {
+          "high": 0,
+          "normal": 0,
+          "low": 0
+        },
+        "limits": {
+          "globalConcurrency": 8,
+          "perUserConcurrency": 3,
+          "globalQueue": 256,
+          "perUserQueue": 16
+        }
+      }
+    },
+    "memoryCpuStorage": {
+      "scope": "test harness Node process and local filesystem only",
+      "memoryBefore": {
+        "rssBytes": 464220160,
+        "heapUsedBytes": 251951368
+      },
+      "peakRssBytes": 491331584,
+      "memoryAfter": {
+        "rssBytes": 491335680,
+        "heapUsedBytes": 291718536
+      },
+      "processCpu": {
+        "userMicros": 1047000,
+        "systemMicros": 218000,
+        "utilizationFractionAcrossAllCores": 0.062552,
+        "logicalCores": 8
+      },
+      "storage": {
+        "blockSizeBytes": 4096,
+        "blocks": 33524223,
+        "freeBlocks": 22008435,
+        "availableBlocks": 22008435
+      }
+    }
+  },
+  "interpretationLimits": [
+    "Measurements are controlled isolated-backend evidence, not production capacity guarantees.",
+    "OMEGA tasks were deterministic and did not use model inference.",
+    "OpenRouter measurement exercises the internal queue only and performs zero provider calls.",
+    "Browser sessions are ephemeral; no cookies/localStorage/sessionStorage persistence is used by the backend browser workflow path.",
+    "Device measurement covers authenticated control-plane session creation, not execution on a physical user device."
+  ]
+}

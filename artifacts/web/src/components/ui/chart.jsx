@@ -45,13 +45,21 @@ const ChartContainer = React.forwardRef(({ id, className, children, config, ...p
 })
 ChartContainer.displayName = "Chart"
 
+const cssIdentifier = (value) => String(value ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 100)
+const cssValue = (value) => {
+  const text = String(value ?? "").trim()
+  if (!text || text.length > 160 || /[;{}<>]/.test(text)) return "transparent"
+  return text
+}
+
 const ChartStyle = ({
   id,
   config
 }) => {
   const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color)
+  const safeId = cssIdentifier(id)
 
-  if (!colorConfig.length) {
+  if (!colorConfig.length || !safeId) {
     return null
   }
 
@@ -60,13 +68,15 @@ const ChartStyle = ({
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
+${prefix} [data-chart=${safeId}] {
 ${colorConfig
 .map(([key, itemConfig]) => {
-const color =
+const color = cssValue(
   itemConfig.theme?.[theme] ||
   itemConfig.color
-return color ? `  --color-${key}: ${color};` : null
+)
+const safeKey = cssIdentifier(key)
+return color && safeKey ? `  --color-${safeKey}: ${color};` : null
 })
 .join("\n")}
 }

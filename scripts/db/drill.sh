@@ -38,9 +38,9 @@ row_counts() { # <url>
 }
 
 start=$(date +%s)
-archive=$("$here/backup.sh" "$workdir/drill.dump")
+archive=$("$BASH" "$here/backup.sh" "$workdir/drill.dump")
 row_counts "$DATABASE_URL" > "$workdir/source.txt"
-SAFETY_BACKUP_DIR="$workdir" RESTORE_TARGET_URL="$target" CONFIRM_RESTORE="$(db_name "$target")" "$here/restore.sh" "$archive"
+SAFETY_BACKUP_DIR="$workdir" RESTORE_TARGET_URL="$target" CONFIRM_RESTORE="$(db_name "$target")" "$BASH" "$here/restore.sh" "$archive"
 row_counts "$target" > "$workdir/restored.txt"
 
 tables=$(wc -l < "$workdir/source.txt")

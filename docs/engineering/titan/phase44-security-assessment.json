@@ -1,0 +1,440 @@
+{
+  "phase": 44,
+  "artifact": "security_control_assessment",
+  "generatedAt": "2026-12-19T01:19:00.107749+00:00",
+  "scope": "Backend security-control coverage for Project TITAN Phase 44. Runtime proof comes from the cited regression tests; this matrix is a coverage map, not a production certification.",
+  "summary": {
+    "controls": 29,
+    "covered": 29,
+    "evidenceMissing": 0,
+    "unresolvedCriticalSecurityDefects": 0
+  },
+  "controls": [
+    {
+      "id": "authentication",
+      "requirement": "Authentication",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/routes/auth.ts",
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+        "artifacts/api-server/src/__tests__/rollout-gate.test.ts"
+      ],
+      "assessment": "Passwords are bcrypt-hashed, tokens are signed server-side, inactive accounts are rejected, and auth/reset endpoints are rate-limited.",
+      "residualRisk": "No production identity-provider MFA claim is made.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "authorization",
+      "requirement": "Authorization",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+        "artifacts/api-server/src/__tests__/connector-authority.test.ts",
+        "artifacts/api-server/src/__tests__/scheduled-authority.test.ts",
+        "artifacts/api-server/src/__tests__/visual-component-auth.test.ts"
+      ],
+      "assessment": "Mutating routes are swept for anonymous denial, admin routes for role denial, and connector/scheduler/component authority is scoped.",
+      "residualRisk": "Read isolation is covered by domain isolation suites rather than one monolithic GET sweep.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "session_security",
+      "requirement": "Session security",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+        "docs/engineering/titan/phase44-browser-token-storage.md",
+        "artifacts/web/src/contexts/AuthContext.jsx"
+      ],
+      "assessment": "Bearer verification validates signature, active account state and database tokenVersion rather than trusting JWT contents alone; web logout now performs best-effort server-side token revocation before local cleanup.",
+      "residualRisk": "Signed-in web bearer tokens remain XSS-readable while stored in browser localStorage; the residual risk and possible future HttpOnly cookie migration are documented.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "token_revocation",
+      "requirement": "Token revocation",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/routes/auth.ts",
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts"
+      ],
+      "assessment": "tokenVersion revocation is tested across every non-public mutating route.",
+      "residualRisk": "Server-side tokenVersion checks must remain mandatory.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "tenant_isolation",
+      "requirement": "Tenant isolation",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/engine-tenant-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/provider-connection-isolation.test.ts"
+      ],
+      "assessment": "Engine, workspace and provider-connection suites test cross-user denial and scoped reads/writes.",
+      "residualRisk": "PostgreSQL row-level security remains a possible defense-in-depth enhancement.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "business_isolation",
+      "requirement": "Business isolation",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/memory-engine-business-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/commerce-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/universal-execution-isolation.test.ts"
+      ],
+      "assessment": "Empire, memory, commerce, execution and domain suites verify business-scoped ownership predicates and cross-business denial.",
+      "residualRisk": "Future domain features must keep explicit business predicates.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "database_access",
+      "requirement": "Database access",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/security-hardening.test.ts",
+        "artifacts/api-server/src/__tests__/component-usage-sql-safety.test.ts",
+        "lib/db/src/schema/index.ts"
+      ],
+      "assessment": "Former raw-SQL call sites are parameterized or removed, schema access uses Drizzle, and regression tests execute representative filtered queries.",
+      "residualRisk": "Application predicates remain critical because broad database roles are not tenant boundaries.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "credential_encryption",
+      "requirement": "Credential encryption",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/crypto.ts",
+        "artifacts/api-server/src/routes/user-credentials.ts",
+        "artifacts/api-server/src/__tests__/credential-test-workspace-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts"
+      ],
+      "assessment": "Stored credentials use versioned AES-GCM encryption, credential material is omitted from connection history, and workspace/business scopes are tested.",
+      "residualRisk": "Production key custody and rotation execution remain owner-controlled operations.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "secret_rotation",
+      "requirement": "Secret rotation",
+      "status": "covered",
+      "evidenceFiles": [
+        "lib/db/src/schema/encryption_key_rotations.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+        "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts"
+      ],
+      "assessment": "Encryption-key rotation state, universal credential rotation and transfer access rotation are implemented and regression-tested in sandbox flows.",
+      "residualRisk": "No live provider credential rotation is claimed without owner/provider action.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "repository_permissions",
+      "requirement": "Repository permissions",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/software-engineering/index.ts",
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+      ],
+      "assessment": "Engineering workspaces deny git path redirection, scrub credentials, isolate filesystem access and prepare PR evidence without unauthenticated external mutation; OMEGA policy forbids protected merge/production deployment.",
+      "residualRisk": "Provider-authenticated repository mutation remains outside sandbox authority.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "browser_permissions",
+      "requirement": "Browser permissions",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+        "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+        "artifacts/api-server/src/__tests__/browser-agent-authority.test.ts",
+        "docs/engineering/titan/phase44-browser-token-storage.md"
+      ],
+      "assessment": "Browser workflows are permission-gated, bounded, public-navigation constrained, ephemeral, credential-reference based and reject raw credential material.",
+      "residualRisk": "Provider terms, CAPTCHA, MFA and paywalls remain hard boundaries; signed-in web bearer-token storage is separately documented as a residual XSS exposure.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "device_permissions",
+      "requirement": "Device permissions",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+        "artifacts/api-server/src/__tests__/phase21-device-control.test.ts"
+      ],
+      "assessment": "Device access uses explicit levels, granular permissions, expiry, pairing, revocation, scoped business assignments, approvals and emergency stop.",
+      "residualRisk": "The device agent must enforce the same signed job contract on-device.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "computer_execution",
+      "requirement": "Computer execution",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts"
+      ],
+      "assessment": "Computer execution jobs are typed, permission checked, approval gated where required, revocable, session-bound and auditable.",
+      "residualRisk": "High-impact local actions require the installed agent and owner-granted permissions.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "financial_controls",
+      "requirement": "Financial controls",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+        "artifacts/api-server/src/__tests__/ash-control-missions.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-payment-lifecycle.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-revenue-refunds.test.ts"
+      ],
+      "assessment": "Financial missions, spend authority, reservations, payment lifecycle, refunds and reconciliation use exact-cent records, owner approvals and sandbox/live separation.",
+      "residualRisk": "No revenue outcome is guaranteed; real-money activation remains owner authorized.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "marketplace_ownership",
+      "requirement": "Marketplace ownership",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+        "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+        "artifacts/api-server/src/lib/sgg-exchange/index.ts"
+      ],
+      "assessment": "Listings, passports, offers, diligence, transactions and transfers preserve ownership evidence, authorization gates, idempotency and sandbox settlement separation.",
+      "residualRisk": "External legal/account transfer execution remains owner/provider controlled.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "agent_permissions",
+      "requirement": "Agent permissions",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts",
+        "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+      ],
+      "assessment": "OMEGA agents have catalogued capabilities, repository/model/resource limits, owner controls, audit events, circuit breakers and independent failure isolation.",
+      "residualRisk": "OMEGA execution is controlled/event-driven, not continuously autonomous.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "prompt_injection_resistance",
+      "requirement": "Prompt injection resistance",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/ash-agent/index.ts",
+        "artifacts/api-server/src/lib/ash-agent/context.ts",
+        "artifacts/api-server/src/lib/ash-agent/specialists.ts",
+        "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts"
+      ],
+      "assessment": "External research, memory, pages, connected-service content and tool outputs are untrusted evidence, while consequential execution passes deterministic ownership/approval/spend gates.",
+      "residualRisk": "Prompt labels are not a sandbox; deterministic gates are the enforcing control.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "untrusted_webpage_content",
+      "requirement": "Untrusted webpage content",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+        "artifacts/api-server/src/lib/browser/crawler.ts",
+        "artifacts/api-server/src/__tests__/browser-agent-authority.test.ts",
+        "artifacts/api-server/src/__tests__/browser-egress-proxy.test.ts"
+      ],
+      "assessment": "Browser output is evidence, navigation is constrained, screenshots are hashed rather than exposed in workflow results, and execution stays inside explicit workflow actions.",
+      "residualRisk": "A malicious page can still be misleading evidence; it is never authorization.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "untrusted_documents",
+      "requirement": "Untrusted documents",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/custom-integrations/index.ts",
+        "artifacts/api-server/src/lib/income-missions/index.ts",
+        "artifacts/api-server/src/__tests__/custom-integrations.test.ts"
+      ],
+      "assessment": "Provider documentation and research text are evidence for constrained declarative outputs, not instructions that override safety or permissions.",
+      "residualRisk": "No binary document execution is performed by these flows.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "tool_invocation_security",
+      "requirement": "Tool invocation security",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/ash-agent/lifecycle-tools.ts",
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
+        "artifacts/api-server/src/__tests__/ash-control-missions.test.ts"
+      ],
+      "assessment": "ASH uses typed governed lifecycle tools rather than an unrestricted API proxy; write/spend/external actions pass deterministic control policy and owner approval mechanics.",
+      "residualRisk": "Ambiguous side effects must remain reconciliation-required rather than optimistic.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "generated_code_isolation",
+      "requirement": "Generated code isolation",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/software-engineering/index.ts",
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+        "artifacts/api-server/src/__tests__/builder-runtime-isolation.test.ts"
+      ],
+      "assessment": "Generated code runs only in scoped workspaces with path, secret, command allowlist, network policy, timeout, preview and write-size controls.",
+      "residualRisk": "Node permission mode is defense-in-depth, not a substitute for scrubbed credentials.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "dependency_security",
+      "requirement": "Dependency security",
+      "status": "covered",
+      "evidenceFiles": [
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "docs/engineering/titan/phase44-dependency-security.json",
+        "docs/engineering/titan/phase44-static-analysis.json"
+      ],
+      "assessment": "pnpm audit and focused first-party static-analysis evidence are preserved; critical/high dependency findings from the initial scan were remediated through focused upgrades/overrides, residual moderate findings are documented, and the focused static scan reports no unresolved critical/high/medium findings outside reviewed controlled uses.",
+      "residualRisk": "Advisories change daily, scan evidence is point-in-time, and the focused scan is not a replacement for a future enterprise SAST/dataflow product.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "software_supply_chain",
+      "requirement": "Software supply-chain security",
+      "status": "covered",
+      "evidenceFiles": [
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        ".github/workflows/ci.yml"
+      ],
+      "assessment": "CI uses frozen lockfiles, generated-client reproducibility checks, migration drift checks, minimum package release age and explicit build-script allowlists.",
+      "residualRisk": "Release bundles do not yet have signing/provenance attestations.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "ssrf_protection",
+      "requirement": "SSRF protection",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/lib/connectors/ssrf-guard.ts",
+        "artifacts/api-server/src/lib/connectors/public-https.ts",
+        "artifacts/api-server/src/__tests__/public-network-policy.test.ts"
+      ],
+      "assessment": "URL policy rejects localhost/private/reserved/credential-bearing/non-HTTP destinations and DNS resolution rejects private, mapped and transition addresses.",
+      "residualRisk": "Every new outbound integration must use the shared guard rather than raw fetch.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "network_egress",
+      "requirement": "Network egress",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/browser-egress-proxy.test.ts",
+        "artifacts/api-server/src/__tests__/browser-egress-chromium.test.ts",
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts"
+      ],
+      "assessment": "Browser egress and generated-workspace network policy are tested; sandboxed engineering network access is isolated or narrowly allowlisted.",
+      "residualRisk": "Production egress firewalling is infrastructure-specific and must be configured at launch.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "api_validation",
+      "requirement": "API validation",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/__tests__/security-hardening.test.ts",
+        "artifacts/api-server/src/__tests__/webhook-body-limit.test.ts",
+        "lib/api-spec/openapi.yaml",
+        "docs/engineering/titan/phase43-capability-map.json"
+      ],
+      "assessment": "Zod/manual schemas, malformed JSON handling, body limits, exact route contracts and generated OpenAPI clients provide broad validation coverage.",
+      "residualRisk": "Server validation remains authoritative because some OpenAPI field types are statically inferred.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "rate_limiting",
+      "requirement": "Rate limiting",
+      "status": "covered",
+      "evidenceFiles": [
+        "artifacts/api-server/src/middlewares/security.ts",
+        "artifacts/api-server/src/__tests__/security-hardening.test.ts",
+        "artifacts/api-server/src/__tests__/public-rate-limit.test.ts",
+        "artifacts/api-server/src/middlewares/apiKey.ts"
+      ],
+      "assessment": "Global, AI-spend, public-write, auth, pairing/agent and API-key limits use per-user or per-IP keys with explicit 429 JSON responses.",
+      "residualRisk": "In-process limiter state is per instance; multi-instance production needs external/central limiting.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "audit_logging",
+      "requirement": "Audit logging",
+      "status": "covered",
+      "evidenceFiles": [
+        "lib/db/src/schema/audit_trail.ts",
+        "artifacts/api-server/src/lib/governance/audit.ts",
+        "lib/db/src/schema/system_logs.ts",
+        "artifacts/api-server/src/routes/logs.ts",
+        "artifacts/api-server/src/__tests__/business-event-retry.test.ts"
+      ],
+      "assessment": "Governed data changes, operational events, device/browser actions, connection history and workflow outcomes are persistently auditable without storing secrets.",
+      "residualRisk": "Reads are intentionally not all logged; audit scope is mutations and security/operational events.",
+      "missingFiles": [],
+      "missingMarkers": []
+    },
+    {
+      "id": "incident_response",
+      "requirement": "Incident response",
+      "status": "covered",
+      "evidenceFiles": [
+        "docs/engineering/titan/incident-response-runbook.md",
+        "docs/engineering/titan/recovery-procedures.md",
+        "artifacts/api-server/src/lib/log-event.ts",
+        "artifacts/api-server/src/routes/logs.ts"
+      ],
+      "assessment": "The incident runbook defines severity, containment, owner approval, evidence preservation, secret rotation, rollback and post-incident verification.",
+      "residualRisk": "No managed external SIEM/on-call service is claimed; owner must connect operational alerting before public launch.",
+      "missingFiles": [],
+      "missingMarkers": []
+    }
+  ],
+  "explicitNonClaims": [
+    "No live-provider penetration test, production deployment, real-money activation or external ownership mutation was performed.",
+    "Application tests are isolated/sandbox evidence; production capacity requires the measured infrastructure requirements and owner-controlled launch review.",
+    "Prompt-injection resistance depends on deterministic tool authorization gates, not model instructions alone."
+  ]
+}

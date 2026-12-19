@@ -16,7 +16,7 @@ api_text = API.read_text(encoding="utf-8")
 zod_names = set(re.findall(r"export const ([A-Za-z0-9_]+)\s*=", api_text))
 type_names: set[str] = set()
 for path in TYPES.glob("*.ts"):
-    type_names.update(re.findall(r"export type ([A-Za-z0-9_]+)\b", path.read_text(encoding="utf-8")))
+    type_names.update(re.findall(r"export (?:type|interface) ([A-Za-z0-9_]+)\b", path.read_text(encoding="utf-8")))
 
 collisions = sorted(zod_names & type_names)
 legacy_preferred = [

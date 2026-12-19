@@ -1,0 +1,91 @@
+name: Client release validation
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/client-release-validation.yml"
+      - "artifacts/desktop/**"
+      - "artifacts/mobile/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/client-release-validation.yml"
+      - "artifacts/desktop/**"
+      - "artifacts/mobile/**"
+  workflow_dispatch:
+
+jobs:
+  desktop-installers:
+    name: Unsigned desktop installer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: msi
+          - os: macos-latest
+            bundles: dmg
+          - os: ubuntu-latest
+            bundles: deb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install Linux webview dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libxdo-dev libssl-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Install Windows bundling dependencies
+        if: runner.os == 'Windows'
+        run: choco install wixtoolset webview2-runtime -y --no-progress
+        shell: pwsh
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build unsigned desktop bundles
+        working-directory: artifacts/desktop
+        run: pnpm exec tauri build --bundles ${{ matrix.bundles }}
+      - name: Upload unsigned desktop bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: starks-desktop-${{ runner.os }}-unsigned
+          path: |
+            artifacts/desktop/src-tauri/target/release/bundle/**
+          if-no-files-found: error
+
+  mobile-static-bundle:
+    name: Mobile static bundle validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: artifacts/mobile/pnpm-lock.yaml
+      - name: Install mobile dependencies
+        working-directory: artifacts/mobile
+        run: pnpm install --ignore-workspace --frozen-lockfile --ignore-scripts
+      - name: Typecheck mobile app
+        working-directory: artifacts/mobile
+        run: pnpm run typecheck
+      - name: Build Expo static bundles
+        working-directory: artifacts/mobile
+        env:
+          EXPO_PUBLIC_DOMAIN: mobile-ci.starksglobalgroup.net
+        run: pnpm run build
+      - name: Upload Expo static bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: starks-mobile-expo-static-bundles
+          path: artifacts/mobile/static-build/**
+          if-no-files-found: error

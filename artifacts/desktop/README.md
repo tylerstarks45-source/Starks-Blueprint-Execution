@@ -35,6 +35,20 @@ app. The variables are `VITE_DESKTOP_WINDOWS_DOWNLOAD_URL`,
 `VITE_DESKTOP_MACOS_DOWNLOAD_URL`, and `VITE_DESKTOP_LINUX_DOWNLOAD_URL`.
 Configure a URL after the installer has passed acceptance on its target OS.
 
+## Release validation
+
+`.github/workflows/client-release-validation.yml` builds the Tauri shell on
+Windows, macOS, and Linux and uploads the resulting bundles as unsigned CI
+artifacts. Those artifacts prove compilation and packaging only. They are not
+production release assets until the owner supplies platform signing credentials,
+signing/notarization is completed, the installers pass target-OS acceptance,
+and the signed files are uploaded to owner-controlled release hosting.
+
+The same workflow typechecks the mobile app and builds the Expo static update
+bundles. Expo static bundles are not native App Store/Play Store builds; native
+mobile release still requires owner-controlled Expo/Apple/Google credentials,
+signing assets, device or emulator acceptance, and store review.
+
 ## Notes
 
 - This package is intentionally excluded from the root `tsconfig.json`

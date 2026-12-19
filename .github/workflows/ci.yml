@@ -58,7 +58,8 @@ jobs:
       - name: Generated API clients match openapi.yaml
         run: |
           (cd lib/api-spec && pnpm exec orval --config ./orval.config.ts)
-          paths="lib/api-client-react/src/generated lib/api-zod/src/generated"
+          node scripts/audit/phase43_resolve_zod_export_collisions.mjs
+          paths="lib/api-client-react/src/generated lib/api-zod/src/generated lib/api-zod/src/index.ts"
           git status --porcelain $paths
           test -z "$(git status --porcelain $paths)" || { echo "openapi.yaml changed without regenerating clients: run 'pnpm --filter @workspace/api-spec run codegen' and commit the result."; exit 1; }
 
@@ -93,6 +94,6 @@ jobs:
           if ! curl -fs --retry 30 --retry-connrefused --retry-delay 1 --max-time 4 \
             http://127.0.0.1:4173/api/readyz >/dev/null ||
             ! pnpm --filter @workspace/scripts run release:smoke http://127.0.0.1:4173 "$(git rev-parse HEAD)"; then
-            tail -75 "$RUNNER_TEMP/release-api.log" "$RUNNER_TEMP/release-web.log"
+            tail -n 75 "$RUNNER_TEMP/release-api.log" "$RUNNER_TEMP/release-web.log"
             exit 1
           fi

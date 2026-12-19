@@ -18,7 +18,8 @@
     "performanceHarness": "The new controlled harness measures API latency, database performance, worker throughput and queue depth, concurrent missions/conversations/builds/browser workflows/device sessions, 20-business isolation under load, internal OpenRouter queue behavior, deterministic OMEGA throughput, marketplace idempotency consistency, memory, CPU, storage and one controlled runtime recovery duration.",
     "recoveryOperations": "Backup/restoration drill passed: 704 tables and 17,872 rows restored identically into scratch in 13 seconds. Recovery evidence is consolidated for worker, engineering, browser, device, integration, OpenRouter, OMEGA, visualization, deployment rollback, marketplace transfer and financial reconciliation paths.",
     "infrastructureRequirements": "phase44-infrastructure-requirements.md records measured evidence, production-shaped component requirements, scaling rules, known per-instance rate-limit/OpenRouter/OMEGA/browser constraints and launch-time additions without inventing production capacity.",
-    "windowsRecoveryPortability": "The backup drill now invokes child database scripts through the active Bash executable, allowing the same recovery verification to run on the validated native Windows PostgreSQL environment as well as Linux CI."
+    "windowsRecoveryPortability": "The backup drill now invokes child database scripts through the active Bash executable, allowing the same recovery verification to run on the validated native Windows PostgreSQL environment as well as Linux CI.",
+    "releaseHygiene": "Phase 44 measurement artifacts are refreshed only through an explicit opt-in environment variable so normal CI regression does not dirty the clean checkout used for release stamping. Orval generation is now followed by the Node.js export-collision resolver in CI/codegen, and the generated zod index is included in the cleanliness check."
   },
   "finalMeasurements": {
     "source": "docs/engineering/titan/phase44-performance-scalability.json generated during the final artifact-refreshing controlled harness run at 2026-12-19T01:31:24.676Z",
@@ -105,7 +106,7 @@
     "migrationCheck": "db:migrate:check verified 50 migration records for this checkout; Phase 44 intentionally adds no migration.",
     "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json passed.",
     "contractVerifier": "python scripts/audit/verify_phase43_contracts.py passed.",
-    "orval": "Orval 8.22.0 regeneration completed and phase43_resolve_zod_export_collisions.py resolved 627 generated export collisions."
+    "orval": "Orval 8.22.0 regeneration completed and the Node.js export-collision resolver resolved 627 generated export collisions; rerunning Orval plus the resolver left no generated-client diff."
   },
   "documentedResidualRisksAndNonClaims": [
     "Four moderate glob/minimatch advisories remain in the vite-plugin-pwa/workbox-build frontend build toolchain; they are not runtime API dependencies and must be rechecked before launch or when compatible upstream fixes exist.",
@@ -131,6 +132,6 @@
     "migrationCheck": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check (50 records verified)",
     "architectureVerifier": "python scripts/audit/verify_phase23_architecture.py --json (passed)",
     "contractVerifier": "python scripts/audit/verify_phase43_contracts.py (passed)",
-    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec plus collision resolver (passed)"
+    "orval": "./node_modules/.bin/orval --config ./orval.config.ts from lib/api-spec plus node scripts/audit/phase43_resolve_zod_export_collisions.mjs (passed with no generated-client diff)"
   }
 }

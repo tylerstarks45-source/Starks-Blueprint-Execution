@@ -146,6 +146,16 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('sbep:before-logout'));
+    const token = localStorage.getItem('sbep_auth_token');
+    if (token) {
+      // Best-effort server-side revocation: the backend increments tokenVersion
+      // so this bearer token is rejected even if a copy survives somewhere else.
+      // Local logout still proceeds immediately if the network is unavailable.
+      void fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => {});
+    }
     pb.authStore.clear();
     localStorage.removeItem('pb_token');
     updateReactState(null);

@@ -1,0 +1,187 @@
+{
+  "phase": 44,
+  "analysisType": "focused first-party static security analysis across backend, web, mobile, shared libraries and scripts plus TypeScript compiler gate",
+  "scannedRoots": [
+    "artifacts/api-server/src",
+    "artifacts/web/src",
+    "artifacts/mobile",
+    "lib",
+    "scripts/src"
+  ],
+  "scannedFiles": 1627,
+  "matchedSensitivePatterns": 23,
+  "reviewedControlledUses": 23,
+  "unresolvedFindings": 0,
+  "criticalUnresolved": 0,
+  "highUnresolved": 0,
+  "mediumUnresolved": 0,
+  "findings": [],
+  "reviewedControlledUseEvidence": [
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser/agent.ts",
+      "line": 458,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser/crawler.ts",
+      "line": 190,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 135,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 165,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 272,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 283,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 290,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 292,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 296,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 347,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "dynamic-function-constructor",
+      "file": "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+      "line": 411,
+      "severity": "high",
+      "resolution": "reviewed fixed Playwright page-evaluation script; webpage/selector input is data, not executable JavaScript source"
+    },
+    {
+      "rule": "raw-sql-fragment",
+      "file": "artifacts/api-server/src/lib/secure-transfers/index.ts",
+      "line": 450,
+      "severity": "high",
+      "resolution": "reviewed jsonb path fragment; role is constrained by code to buyer/seller and is not request text"
+    },
+    {
+      "rule": "raw-sql-fragment",
+      "file": "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+      "line": 1077,
+      "severity": "high",
+      "resolution": "reviewed jsonb path fragment; role is constrained by code to buyer/seller and is not request text"
+    },
+    {
+      "rule": "child-process-execution",
+      "file": "artifacts/api-server/src/lib/software-engineering/index.ts",
+      "line": 4,
+      "severity": "high",
+      "resolution": "reviewed controlled execution use with guard evidence: shell: false, COMMAND_ALLOWLIST, process.execPath"
+    },
+    {
+      "rule": "child-process-execution",
+      "file": "artifacts/api-server/src/lib/software-factory/index.ts",
+      "line": 1,
+      "severity": "high",
+      "resolution": "reviewed controlled execution use with guard evidence: sandboxEnv, assertSafeRelativePath, process.execPath"
+    },
+    {
+      "rule": "child-process-execution",
+      "file": "artifacts/api-server/src/lib/software-factory/templates.ts",
+      "line": 151,
+      "severity": "high",
+      "resolution": "reviewed controlled execution use with guard evidence: process.execPath"
+    },
+    {
+      "rule": "sensitive-browser-storage-use",
+      "file": "artifacts/web/src/lib/pocketbaseClient.js",
+      "line": 39,
+      "severity": "medium",
+      "resolution": "documented bearer-token compatibility storage; server-side active/tokenVersion checks and best-effort logout revocation bound the residual risk"
+    },
+    {
+      "rule": "sensitive-browser-storage-use",
+      "file": "artifacts/web/src/lib/pocketbaseClient.js",
+      "line": 40,
+      "severity": "medium",
+      "resolution": "documented bearer-token compatibility storage; server-side active/tokenVersion checks and best-effort logout revocation bound the residual risk"
+    },
+    {
+      "rule": "raw-html-injection",
+      "file": "artifacts/web/src/components/ui/chart.jsx",
+      "line": 68,
+      "severity": "high",
+      "resolution": "chart CSS variables are constrained by cssIdentifier/cssValue before style interpolation"
+    },
+    {
+      "rule": "raw-html-injection",
+      "file": "artifacts/mobile/app/+html.tsx",
+      "line": 40,
+      "severity": "high",
+      "resolution": "fixed static background CSS only; no request/user input is interpolated"
+    },
+    {
+      "rule": "sensitive-browser-storage-use",
+      "file": "artifacts/mobile/lib/api.ts",
+      "line": 33,
+      "severity": "medium",
+      "resolution": "documented bearer-token compatibility storage; server-side active/tokenVersion checks and best-effort logout revocation bound the residual risk"
+    },
+    {
+      "rule": "child-process-execution",
+      "file": "artifacts/mobile/scripts/build.js",
+      "line": 6,
+      "severity": "high",
+      "resolution": "reviewed controlled execution use with guard evidence: process.execPath"
+    },
+    {
+      "rule": "child-process-execution",
+      "file": "lib/integrations-openai-ai-server/src/audio/client.ts",
+      "line": 3,
+      "severity": "high",
+      "resolution": "reviewed controlled execution use with guard evidence: spawn(\"ffmpeg\""
+    }
+  ],
+  "limitations": [
+    "This focused scan does not replace a full enterprise SAST/dataflow product.",
+    "Generated API clients, tests, node_modules, static mobile build output and build output are excluded; dependency scanning is recorded separately in phase44-dependency-security.json.",
+    "Reviewed controlled uses are not claimed risk-free; they are classified against the implemented sandbox, authorization and input-control evidence."
+  ]
+}

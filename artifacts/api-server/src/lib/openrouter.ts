@@ -130,6 +130,32 @@ function drainInferenceQueue(): void {
   }
 }
 
+export function getOpenRouterQueueStats() {
+  return {
+    activeInference,
+    activeInferenceByUser: Object.fromEntries(activeInferenceByUser),
+    queuedInference: queuedInferenceCount(),
+    queuedInferenceByPriority: {
+      high: inferenceQueues.high.length,
+      normal: inferenceQueues.normal.length,
+      low: inferenceQueues.low.length,
+    },
+    limits: {
+      globalConcurrency: inferenceConcurrency(),
+      perUserConcurrency: inferenceUserConcurrency(),
+      globalQueue: inferenceQueueLimit(),
+      perUserQueue: inferenceUserQueueLimit(),
+    },
+  };
+}
+
+// Internal control-plane reservation primitive. This is exported for isolated
+// capacity tests and operational instrumentation; it does not perform provider
+// inference or spend by itself.
+export function acquireOpenRouterInferenceSlot(priority: InferencePriority, userId: number | undefined, signal?: AbortSignal): Promise<() => void> {
+  return acquireInferenceSlot(priority, userId, signal);
+}
+
 async function acquireInferenceSlot(priority: InferencePriority, userId: number | undefined, signal?: AbortSignal): Promise<() => void> {
   if (signal?.aborted) throw new DOMException("OpenRouter request aborted", "AbortError");
   if (queuedInferenceCount() >= inferenceQueueLimit()) {

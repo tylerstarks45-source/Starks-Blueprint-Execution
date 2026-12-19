@@ -2,9 +2,9 @@
 
 ## Environments
 
-- **Local/isolated validation:** disposable Docker PostgreSQL plus workspace builds/tests. This is the default for implementation verification.
+- **Local/isolated validation:** disposable PostgreSQL database plus workspace builds/tests. On Windows validation hosts, native PostgreSQL 16 is the validated stable database service; Docker/WSL PostgreSQL repeatedly proved unstable under full backend regression load and is not required.
 - **Replit development workspace:** source synchronization and development runtime validation only. Preserve Replit publish metadata commits; never reset them without a verified backup.
-- **Production/public deployment:** outside Phase 23 authorization. No production mutation, real-money activation or public launch is implied.
+- **Production/public deployment:** outside backend implementation authorization. No production mutation, real-money activation or public launch is implied by development or validation evidence.
 
 ## Standard validation sequence
 

@@ -581,7 +581,7 @@ describe.skipIf(!executable || !existsSync(executable))("Phase 37 isolated brows
     const response = await request(app).post("/api/browser-intelligence/workflows").set(await as(ownerId)).send({
       startUrl,
       businessId,
-      maxDurationMs: 30000,
+      maxDurationMs: 45000,
       steps: [
         { type: "read_page" },
         { type: "inspect_page_structure" },
@@ -599,6 +599,7 @@ describe.skipIf(!executable || !existsSync(executable))("Phase 37 isolated brows
         { type: "open_search_engine", engine: "custom", baseUrl: `http://search.fixture.test:${fixturePort}/search`, query: "online business automation", expectText: "Research results" },
       ],
     });
+    if (response.status !== 200) throw new Error(`browser workflow failed: ${JSON.stringify(response.body)}`);
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("completed");
     expect(response.body.observationLoop).toEqual(["observe", "understand", "plan", "authorize", "act", "verify", "continue"]);

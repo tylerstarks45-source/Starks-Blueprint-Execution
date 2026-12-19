@@ -19,7 +19,7 @@ import {
   pool,
 } from "@workspace/db";
 import { executeOmegaRuntimeTask } from "../lib/omega-workforce";
-import { OMEGA_DEPARTMENTS, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
+import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
 
 
 function advisoryKey(value: string): number {
@@ -125,7 +125,7 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(duplicate.body.counts.inserted).toBe(0);
     expect(duplicate.body.agents).toHaveLength(150);
     expect(duplicate.body.agents.map((row: any) => row.agentId).sort()).toEqual(first.body.agents.map((row: any) => row.agentId).sort());
-    const managed = first.body.agents[0];
+    const managed = first.body.agents.find((row: any) => row.roleKey !== OMEGA_REVIEW_ROLE_KEY);
     const paused = await request(app).post(`/api/omega/workforce/agents/${managed.agentId}/status`).set(await as(ownerId)).send({ status: "paused", reason: "phase38 validation" });
     expect(paused.status).toBe(200);
     expect(paused.body.agent.status).toBe("paused");

@@ -5,6 +5,11 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+/**
+ * Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.
+ */
+export interface ContractJsonObject { [key: string]: unknown }
+
 export interface HealthStatus {
   status: string;
 }
@@ -2403,6 +2408,16 @@ export type ListUserCredentialsParams = {
 userId: number;
 };
 
+export type PatchUserCredentialsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresAt: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: unknown;
+  [key: string]: unknown;
+ };
+
 export type ListOpenrouterUsageParams = {
 userId?: number;
 systemInstanceId?: number;
@@ -2855,4 +2870,5672 @@ export type GetLaunchHardeningSnapshots200 = {
   snapshots: GetLaunchHardeningSnapshots200SnapshotsItem[];
   total: number;
 };
+
+export type GetAbTestsContractParams = {
+systemInstanceId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostAbTestsContractBodyConfig = { [key: string]: unknown };
+
+export type PostAbTestsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  config?: PostAbTestsContractBodyConfig;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  landingPageId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  type: string;
+  [key: string]: unknown;
+ };
+
+export type PatchAbTestsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  winnerVariantId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAbTestsIdGenerateVariantsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  numberOfVariants?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  originalContent: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pageTitle?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionActionsActionIdReconcileContractBody = { [key: string]: unknown };
+
+export type PostAcquisitionBudgetAuthorizationsAuthorizationIdRevokeContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostAcquisitionCampaignsContractBodyAttribution = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostAcquisitionCampaignsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostAcquisitionCampaignsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  abTestId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  attribution?: PostAcquisitionCampaignsContractBodyAttribution;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  budgetCapCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  channelType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostAcquisitionCampaignsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  testBudgetCents?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionCampaignsCampaignIdBudgetAuthorizationsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxAmountCents: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ownerNote?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scope?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionCampaignsCampaignIdEvaluateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  minVisits?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionCampaignsCampaignIdExecuteTestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  executionKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  plannedSpendCents: number;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionCampaignsCampaignIdPauseContractBody = { [key: string]: unknown };
+
+export type PostAcquisitionCampaignsCampaignIdPrepareContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostAcquisitionCreativesContractBodyMetadata = { [key: string]: unknown };
+
+export type PostAcquisitionCreativesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  campaignId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mediaJobId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostAcquisitionCreativesContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  variantKey: string;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionMediaJobsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  campaignId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mediaType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionMediaJobsMediaJobIdCompleteContractBody = { [key: string]: unknown };
+
+export type PostAcquisitionPostsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  campaignId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  creativeId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  linkUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platform: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduledAt: string;
+  [key: string]: unknown;
+ };
+
+export type PostAcquisitionPostsPostIdPublishContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platformPostId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  publishedUrl?: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostAcquisitionResultsImportContractBodyAttribution = { [key: string]: unknown };
+
+export type PostAcquisitionResultsImportContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  attribution?: PostAcquisitionResultsImportContractBodyAttribution;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  campaignId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  clicks?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  conversions?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  creativeId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  importKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  impressions?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  postId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revenueCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  spendCents?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAdapterFrameworkAdaptersAdapterIdDisableContractBody = { [key: string]: unknown };
+
+export type PostAdapterFrameworkAdaptersAdapterIdEnableContractBody = { [key: string]: unknown };
+
+export type PostAdapterFrameworkRegisterContractBody = { [key: string]: unknown };
+
+export type PostAdapterFrameworkResolveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  executionClass: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platform: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  preferredAdapterTypes: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  resourceType: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetAdminAiAnalyticsContractParams = {
+days?: string;
+};
+
+export type PostAdminEmailStatusTestContractBody = { [key: string]: unknown };
+
+export type PatchAdminPlatformConfigContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlyInfraCents: number;
+  [key: string]: unknown;
+ };
+
+export type PostAdminPlatformUsersIdSendResetContractBody = { [key: string]: unknown };
+
+export type PostAdminPushPlatformUpdateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  [key: string]: unknown;
+ };
+
+export type PatchAdminSocialProofSettingsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  anonLevel: string;
+  [key: string]: unknown;
+ };
+
+export type PostAdminStripeProvisionUserContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stripeCustomerId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stripeSubscriptionId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tier: string;
+  [key: string]: unknown;
+ };
+
+export type PostAffiliateLinkIdConversionContractBody = { [key: string]: unknown };
+
+export type PostAiOrchestratorAgentContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorAgentStreamContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorBrainDistillContractBody = { [key: string]: unknown };
+
+export type PostAiOrchestratorChatContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  agentMode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  chatOnly?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  continuityIdempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceSessionId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  errorMessage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  planMode?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revenueGoal?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepDescription: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorConnectorActionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connectorId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorExecuteContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blueprintSlug: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentials?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  errorMessage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  key: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepDescription: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toolName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  value: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorFilesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fileType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PutAiOrchestratorFilesIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorImageContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  aspectRatio?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorPlatformActionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  id: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  linkUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mediaUrls?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platform: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduledAt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sequenceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tool: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorSearchContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  page?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  surface?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorStepRecoveryContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  errorMessage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepDescription: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorStreamContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  agentMode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  errorMessage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  planMode?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revenueGoal?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepDescription: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostAiOrchestratorTranscribeContractBody = { [key: string]: unknown };
+
+export type PostAiOpenrouterSendTestPromptContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemPrompt: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAiOpenrouterTestModelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAiTestingTestAllModelsContractBody = { [key: string]: unknown };
+
+export type GetAnalyticsAdminChurnRiskContractParams = {
+format?: string;
+limit?: string;
+};
+
+export type GetAnalyticsAdminCohortsContractParams = {
+format?: string;
+};
+
+export type GetAnalyticsAdminLtvContractParams = {
+format?: string;
+};
+
+export type GetAnalyticsAdminPlatformFunnelContractParams = {
+format?: string;
+};
+
+export type GetAnalyticsAdminUserHealthContractParams = {
+format?: string;
+limit?: string;
+};
+
+export type PostAnalyticsAdminWeeklyDigestContractBody = { [key: string]: unknown };
+
+export type GetAnalyticsBlueprintPerformanceContractParams = {
+format?: string;
+};
+
+export type GetApexCyclesContractParams = {
+businessId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostApexCyclesContractBodyMetadata = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostApexCyclesContractBodyReinvestment = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostApexCyclesContractBodySandbox = { [key: string]: unknown };
+
+export type PostApexCyclesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessTypeKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  integrationDiscovery?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostApexCyclesContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reinvestment?: PostApexCyclesContractBodyReinvestment;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sandbox?: PostApexCyclesContractBodySandbox;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  softwarePreference?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  websiteUrl?: string;
+  [key: string]: unknown;
+ };
+
+export type PostApexCyclesCycleRefResumeContractBody = { [key: string]: unknown };
+
+export type GetApplicationsCapabilitiesContractParams = {
+appId?: string;
+ash?: string;
+};
+
+export type PostApplicationsCapabilitiesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  appId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ashCanInvoke: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capabilityKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capabilityType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isPlatformCapability: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresPermissions: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetApplicationsDiagnosticsContractParams = {
+appId?: string;
+limit?: string;
+};
+
+export type PostApplicationsManifestContractBody = { [key: string]: unknown };
+
+export type GetApplicationsPagesContractParams = {
+appId?: string;
+};
+
+export type PostApplicationsPagesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  appId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  icon: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isDefault: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  menuGroup: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  menuPlacement: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pageKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  route: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sortOrder: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostApplicationsRegisterContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  appId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  icon: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetApplicationsSearchContractParams = {
+q?: string;
+};
+
+export type GetApplicationsServicesContractParams = {
+appId?: string;
+};
+
+export type GetApplicationsSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetApplicationsWidgetsContractParams = {
+appId?: string;
+};
+
+export type PutAshControlContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  approvalRequired?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dailySpendLimitCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  level: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlySpendLimitCents?: number;
+  [key: string]: unknown;
+ };
+
+export type PutAshControlBusinessesIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  approvalRequired?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dailySpendLimitCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  level: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlySpendLimitCents?: number;
+  [key: string]: unknown;
+ };
+
+export type GetAssetsContractParams = {
+classKey?: string;
+status?: string;
+};
+
+export type GetAssetsClassesContractParams = {
+category?: string;
+};
+
+export type PostAssetsClassifyContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderObjectType: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAssetsInitializeContractBody = { [key: string]: unknown };
+
+export type GetAssetsLifecycleContractParams = {
+assetId?: string;
+};
+
+export type PostAssetsManifestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAssetsRegisterContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  canonicalName: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  classKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  externalUrl: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetAssetsRelationshipsContractParams = {
+assetId?: string;
+};
+
+export type GetAssetsSearchContractParams = {
+q?: string;
+};
+
+export type PostAssetsTranslateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderObjectId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderObjectType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderSource: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  rawPayload: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAuthAdminBootstrapContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  newPassword: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthChangePasswordContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentPassword: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  newPassword: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthLoginContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  password: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthLogoutContractBody = { [key: string]: unknown };
+
+export type PatchAuthNotificationPrefsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notifyBuild?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notifyMilestone?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notifyPlatform?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notifyRevenue?: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostAuthPushTokenContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expoPushToken: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthRegisterContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  password: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  referralCode?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthRequestResetContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  password: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  token: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthResendVerificationContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  newPassword: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role?: string;
+  [key: string]: unknown;
+ };
+
+export type PostAuthResetPasswordContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  password: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  token: string;
+  [key: string]: unknown;
+ };
+
+export type GetAuthVerifyEmailContractParams = {
+token?: string;
+};
+
+export type PostAuthorityResolutionResolveBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostBlueprintsIdCheckoutContractBody = { [key: string]: unknown };
+
+export type PostBlueprintsIdCloneContractBody = { [key: string]: unknown };
+
+export type PostBrowserAgentCredentialFetchContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialLabel: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  loginEmail: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  loginPassword: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platformUrl: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toolName: string;
+  [key: string]: unknown;
+ };
+
+export type PostBrowserAgentRunContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialLabel: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  loginEmail: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  loginPassword: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  platformUrl: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  startUrl: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  task: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toolName: string;
+  [key: string]: unknown;
+ };
+
+export type PostBrowserIntelligenceWorkflowsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxDurationMs?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  startUrl: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  steps: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostBuildEngineAnalyzeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blueprintName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalSteps: number;
+  [key: string]: unknown;
+ };
+
+export type PostBuildEngineExecuteStepContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blueprintName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  liveMode?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepDescription: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalSteps: number;
+  [key: string]: unknown;
+ };
+
+export type PostBuildEnginePreflightContractBody = { [key: string]: unknown };
+
+export type PostBuildEngineSkipStepContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blueprintName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalSteps: number;
+  [key: string]: unknown;
+ };
+
+export type PostBuildEngineStartContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blueprintName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  buildPlan: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalSteps: number;
+  [key: string]: unknown;
+ };
+
+export type GetBuilderProjectsContractParams = {
+businessId?: string;
+};
+
+export type PostBuilderProjectsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags?: unknown[];
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostBuilderSessionsContractBodyReasoning = { [key: string]: unknown };
+
+export type PostBuilderSessionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  agentMode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reasoning?: PostBuilderSessionsContractBodyReasoning;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  repositoryUrl?: string;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdApprovalsApprovalIdDecisionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  decision?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdBrowserTestsContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdChatContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdControlContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdDebugContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdDeployContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  adapter?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetBuilderSessionsIdEditorContractParams = {
+path?: string;
+};
+
+export type PostBuilderSessionsIdFilesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  append?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  path: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  replacements?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type GetBuilderSessionsIdFilesContentContractParams = {
+path?: string;
+};
+
+export type GetBuilderSessionsIdFilesSearchContractParams = {
+q?: string;
+};
+
+export type PostBuilderSessionsIdGitBranchesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  branchName?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdGitCommitsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdIntegrationsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdIntegrationsIntegrationIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdIntegrationsIntegrationIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  version?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdIntegrationsIntegrationIdStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdIntegrationsIntegrationIdTestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdOperationsTypeContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdPerformanceReviewContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdPlansContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdPreviewsContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdResearchContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  topic: string;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdReviewContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deploymentId?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toVersion?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdSecurityScanContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutBuilderSessionsIdSettingsContractBodyReasoning = { [key: string]: unknown };
+
+export type PutBuilderSessionsIdSettingsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  agentMode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reasoning?: PutBuilderSessionsIdSettingsContractBodyReasoning;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  selectedFile?: string;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdTasksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  instructions?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ownerApprovalRequired?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  [key: string]: unknown;
+ };
+
+export type PatchBuilderSessionsIdTasksTaskIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBuilderSessionsIdTerminalContractBody = { [key: string]: unknown };
+
+export type PostBuilderSessionsIdTestsContractBody = { [key: string]: unknown };
+
+export type PostBusinessAnalysisBusinessesIdAnalyzeContractBody = { [key: string]: unknown };
+
+export type GetBusinessAnalysisBusinessesIdReportsContractParams = {
+limit?: string;
+};
+
+export type GetBusinessAnalysisBusinessesIdSearchContractParams = {
+category?: string;
+minSeverity?: string;
+severity?: string;
+};
+
+export type PostBusinessGraphBusinessesIdDependenciesScanContractBody = { [key: string]: unknown };
+
+export type PostBusinessGraphBusinessesIdEdgesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  edgeType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fromNodeId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  label: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toNodeId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  weight: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessGraphBusinessesIdHealthComputeContractBody = { [key: string]: unknown };
+
+export type PostBusinessGraphBusinessesIdKpisContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  kpiType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  nodeId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  period: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  unit: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessGraphBusinessesIdNodesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  confidence: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  nodeType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ownerName: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  priority: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  risk: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strategicImportance: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessGraphBusinessesIdRefreshContractBody = { [key: string]: unknown };
+
+export type PostBusinessGraphBusinessesIdSnapshotsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetBusinessGraphKpisIdHistoryContractParams = {
+limit?: string;
+};
+
+export type PostBusinessGraphKpisIdRecordContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  value: unknown;
+  [key: string]: unknown;
+ };
+
+export type PatchBusinessGraphNodesIdContractBody = { [key: string]: unknown };
+
+export type PostBusinessImportsContractBody = { [key: string]: unknown };
+
+export type PostBusinessImportsImportRefAnalyzeContractBody = { [key: string]: unknown };
+
+export type PostBusinessImportsImportRefDiscoverContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connections?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  data?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  inventory?: unknown[];
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostBusinessImportsImportRefImprovementsAuthorizeContractBodySandboxInput = { [key: string]: unknown };
+
+export type PostBusinessImportsImportRefImprovementsAuthorizeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  recommendationId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sandboxInput?: PostBusinessImportsImportRefImprovementsAuthorizeContractBodySandboxInput;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title?: string;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessImportsImportRefMapContractBody = { [key: string]: unknown };
+
+export type PostBusinessImportsImportRefStrategizeContractBody = { [key: string]: unknown };
+
+export type PostBusinessImportsImportRefSyncContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connections?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  data?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  inventory?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostBusinessImportsImportRefVerifyContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  method?: string;
+  [key: string]: unknown;
+ };
+
+export type GetBusinessLifecycleRunsContractParams = {
+businessId?: string;
+};
+
+export type PostBusinessLifecycleRunsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessModel?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  live?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  production?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sandbox?: string;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessLifecycleRunsLifecycleRefBranchesBranchTypeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessLifecycleRunsLifecycleRefRepeatContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  execute?: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostBusinessLifecycleRunsLifecycleRefRunContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dispatchLive?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  live?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  production?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  retry?: boolean;
+  [key: string]: unknown;
+ };
+
+export type GetCanvasContractParams = {
+mode?: string;
+};
+
+export type GetCanvasDiagnosticsContractParams = {
+limit?: string;
+};
+
+export type GetCanvasHistoryContractParams = {
+canvasId?: string;
+limit?: string;
+};
+
+export type PostCanvasHistoryContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  affectedNodeIds: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  afterState: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  beforeState: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  canvasId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operationTitle: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operationType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sequenceNumber: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCanvasLayersContractParams = {
+canvasId?: string;
+};
+
+export type PostCanvasLayoutContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  nodes: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operation: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  target: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCanvasRenderersContractParams = {
+mode?: string;
+};
+
+export type GetCanvasSearchContractParams = {
+q?: string;
+};
+
+export type PostCanvasSelectionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  anchorId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  selectedIds: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCanvasSessionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  canvasId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  viewportX: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  viewportY: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  zoomLevel: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCanvasViewsContractParams = {
+canvasId?: string;
+};
+
+export type GetCapabilitiesAuditsContractParams = {
+action?: string;
+providerId?: string;
+};
+
+export type GetCapabilitiesCapabilitiesContractParams = {
+domainSlug?: string;
+providerId?: string;
+status?: string;
+};
+
+export type GetCapabilitiesConnectionsContractParams = {
+providerId?: string;
+status?: string;
+};
+
+export type PostCapabilitiesConnectionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCapabilitiesDiagnosticsContractParams = {
+providerId?: string;
+severity?: string;
+};
+
+export type GetCapabilitiesEventsContractParams = {
+eventType?: string;
+providerId?: string;
+severity?: string;
+};
+
+export type GetCapabilitiesHealthContractParams = {
+providerId?: string;
+status?: string;
+};
+
+export type GetCapabilitiesLifecycleContractParams = {
+connectionId?: string;
+providerId?: string;
+};
+
+export type PostCapabilitiesPoliciesContractBody = { [key: string]: unknown };
+
+export type GetCapabilitiesProvidersContractParams = {
+domain?: string;
+status?: string;
+};
+
+export type PostCapabilitiesProvidersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  apiVersion: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  baseUrl: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connectorId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  docsUrl: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  slug: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCapabilitiesRecommendationsContractParams = {
+status?: string;
+};
+
+export type GetCapabilitiesRegistryContractParams = {
+refresh?: string;
+};
+
+export type PostCapabilitiesSyncContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connectionId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCapabilitiesWebhooksContractParams = {
+providerId?: string;
+status?: string;
+};
+
+export type GetCapabilityIntelligenceAvailabilityContractParams = {
+capabilityKey?: string;
+};
+
+export type PostCapabilityIntelligenceEvaluateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  adapterType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capabilityKey: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCapabilityIntelligenceForecastContractParams = {
+capabilityKey?: string;
+};
+
+export type GetCapabilityIntelligenceHealthContractParams = {
+capabilityKey?: string;
+};
+
+export type GetCapabilityIntelligenceReliabilityContractParams = {
+capabilityKey?: string;
+};
+
+export type GetCapabilityIntelligenceSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostCapabilityPlanningAssessBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostCapabilityRequestsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capability: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostCapabilityRequestsIdDismissContractBody = { [key: string]: unknown };
+
+export type GetCertificationDomainsContractParams = {
+runId?: string;
+};
+
+export type PostChatSessionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  messageCount: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  phase: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stateJson: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PutChatSessionsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  messageCount: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  phase: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stateJson: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostClientsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  logoUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  [key: string]: unknown;
+ };
+
+export type PatchClientsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  id: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  logoUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  [key: string]: unknown;
+ };
+
+export type PostClientsIdPortalInviteContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  id: number;
+  [key: string]: unknown;
+ };
+
+export type PostCommandCenterTurnContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceBundlesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  bundlePrice: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  catalogId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  discountValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresAt: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceCatalogsContractParams = {
+businessId?: string;
+};
+
+export type PostCommerceCatalogsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceCheckoutSessionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  attribution?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  items: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  offerId?: string;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceCheckoutSessionsCheckoutIdCancelContractBody = { [key: string]: unknown };
+
+export type PostCommerceCheckoutSessionsCheckoutIdCompleteContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  feeCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  paymentKey: string;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceContractsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contractType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  relatedQuoteId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  renewalTerms: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  termEndDate: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  termStartDate: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalValue: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceCustomersCustomerIdAccessContractParams = {
+businessId?: string;
+};
+
+export type GetCommerceDiagnosticsContractParams = {
+businessId?: string;
+severity?: string;
+};
+
+export type PostCommerceDigitalDeliveriesDeliveryIdDeliverContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deliveredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  token: string;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceEventsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  eventKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  eventType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  feeCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fulfillmentId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fulfillmentStatus?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  orderId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  outcome?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  returnId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revokeAccess?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subscriptionContractId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  trackingReference?: string;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceForecastContractParams = {
+businessId?: string;
+};
+
+export type GetCommerceInventoryContractParams = {
+businessId?: string;
+};
+
+export type PostCommerceInvoicesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contractDocId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dueDate: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subscriptionContractId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subtotal: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  total: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceLicensesActivateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  activationKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceFingerprint: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  licenseKey: string;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceOffersContractParams = {
+catalogId?: string;
+offerType?: string;
+status?: string;
+};
+
+export type PostCommerceOffersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  catalogId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  compareAtPrice: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  headline: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxRedemptions: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  offerType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  price: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pricingModelId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  validFrom: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  validUntil: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCommercePricingContractBody = { [key: string]: unknown };
+
+export type GetCommerceProductsContractParams = {
+catalogId?: string;
+productType?: string;
+status?: string;
+};
+
+export type PostCommerceProductsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  basePrice: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  catalogId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  inventoryQty: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  productType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sku: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceProductsProductIdStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceQuotesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subtotal: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  terms: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  total: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  validUntil: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceRegistryContractParams = {
+businessId?: string;
+refresh?: string;
+};
+
+export type PostCommerceReturnsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lineId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  orderId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  quantity: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  restock?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revokeAccess?: boolean;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceRevenueContractParams = {
+businessId?: string;
+};
+
+export type PostCommerceServicesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  basePrice: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capacityLimit: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  catalogId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  durationHours: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  serviceType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCommerceSnapshotsContractParams = {
+businessId?: string;
+};
+
+export type PostCommerceSubscriptionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amount: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  offerId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  planTitle: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pricingModelId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  trialDays: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCommerceSuppliersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stockItems?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostCommerceSuppliersSupplierIdSyncContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operationKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  updates: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostCommerceUsageEventsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  entitlementId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metric: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  quantity: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subscriptionContractId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  unitAmountCents: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostCommerceVariantsContractBodyAttributes = { [key: string]: unknown };
+
+export type PostCommerceVariantsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  attributes?: PostCommerceVariantsContractBodyAttributes;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  inventoryQty?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  price: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  productId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sku?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  [key: string]: unknown;
+ };
+
+export type GetComponentsContractParams = {
+category?: string;
+};
+
+export type GetComponentsDiagnosticsContractParams = {
+componentKey?: string;
+limit?: string;
+};
+
+export type PostComponentsManifestsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  familyKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sortOrder: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostComponentsRegisterContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  accessibilityRole: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ariaLabelTemplate: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ashSemanticTag: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  componentKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  familyId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  semanticIntent: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  semanticMeaning: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetComponentsSearchContractParams = {
+q?: string;
+};
+
+export type GetComponentsSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostComponentsThemesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isSemantic: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  semanticRole: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tokenKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tokenName: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  valueDark: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  valueLight: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetComponentsTokensContractParams = {
+category?: string;
+};
+
+export type GetComponentsUsageContractParams = {
+limit?: string;
+};
+
+export type PostComponentsVariantsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  componentId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  componentKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isDefault: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  propsOverrides: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tokenOverrides: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  variantKey: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostConnectionsEvaluateContractBody = { [key: string]: unknown };
+
+export type GetConnectionsHealthContractParams = {
+providerId?: string;
+};
+
+export type PostConnectionsRefreshContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostConnectorsIdTestContractBodyCredentials = { [key: string]: unknown };
+
+export type PostConnectorsIdTestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  async?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentials?: PostConnectorsIdTestContractBodyCredentials;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostContactContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  company?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subject?: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostContinuousIntelligenceEventsContractBodyPayload = { [key: string]: unknown };
+
+export type PostContinuousIntelligenceEventsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  eventType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  payload?: PostContinuousIntelligenceEventsContractBodyPayload;
+  [key: string]: unknown;
+ };
+
+export type GetContinuousIntelligenceMissionsContractParams = {
+businessId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostContinuousIntelligenceMissionsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostContinuousIntelligenceMissionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  cadence?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  firstRunAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxProvidersPerQuery?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxQueriesPerRun?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxResultsPerProvider?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxRunsPerDay?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostContinuousIntelligenceMissionsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  priority?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  topic?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  topicKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  triggerEvents?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostContinuousIntelligenceMissionsMissionRefRunContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  triggerType?: string;
+  [key: string]: unknown;
+ };
+
+export type PostContinuousIntelligenceMissionsMissionRefStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type PostCreatorPayoutsOnboardContractBody = { [key: string]: unknown };
+
+export type PostCreatorPayoutsRefreshContractBody = { [key: string]: unknown };
+
+export type PostCreatorPayoutsWithdrawContractBody = { [key: string]: unknown };
+
+export type PostCreditsCheckoutCustomContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dollars: number;
+  [key: string]: unknown;
+ };
+
+export type GetCreditsEstimateContractParams = {
+agentMode?: string;
+steps?: string;
+};
+
+export type GetCustomIntegrationsContractParams = {
+businessId?: string;
+};
+
+export type PostCustomIntegrationsContractBody = { [key: string]: unknown };
+
+export type PostCustomIntegrationsGenerateContractBody = { [key: string]: unknown };
+
+export type PostCustomIntegrationsIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostCustomIntegrationsIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  version?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCustomIntegrationsIdTestContractBody = { [key: string]: unknown };
+
+export type PostCustomIntegrationsIdActionContractBody = { [key: string]: unknown };
+
+export type GetCustomersContractParams = {
+businessId?: string;
+limit?: string;
+offset?: string;
+};
+
+export type GetCustomersEngagementContractParams = {
+customerId?: string;
+};
+
+export type PostCustomersInteractionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCustomersLifecycleContractParams = {
+businessId?: string;
+customerId?: string;
+};
+
+export type GetCustomersOrganizationsContractParams = {
+businessId?: string;
+};
+
+export type PostCustomersOrganizationsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostCustomersProfilesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetCustomersQualityContractParams = {
+businessId?: string;
+customerId?: string;
+};
+
+export type GetCustomersRelationshipsContractParams = {
+customerId?: string;
+};
+
+export type GetCustomersSearchContractParams = {
+q?: string;
+};
+
+export type PostCustomersSegmentsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetDashboardAiActivityContractParams = {
+limit?: string;
+};
+
+export type PostDashboardChatContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostDashboardOnboardingProgressDismissContractBody = { [key: string]: unknown };
+
+export type PostDecisionIntelligenceDecideBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostDeveloperKeysContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostDeveloperKeysIdRotateContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlAgentCapabilitiesContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlAgentHeartbeatContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlAgentJobsJobIdResultContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostDevicesControlAgentPairContractBodyMetadata = { [key: string]: unknown };
+
+export type PostDevicesControlAgentPairContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  code: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostDevicesControlAgentPairContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+export type PostDevicesControlAgentPollContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlAgentsAgentIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlApprovalsApprovalIdApproveContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlApprovalsApprovalIdDenyContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlEmergencyStopContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlJobsContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlJobsJobIdCancelContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlPairingCodesContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlResumeContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlRouteContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlSessionsContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlSessionsSessionIdDisconnectContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlSessionsSessionIdPauseContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlSessionsSessionIdResumeContractBody = { [key: string]: unknown };
+
+export type PostDevicesControlSessionsSessionIdTerminateContractBody = { [key: string]: unknown };
+
+export type PostDevicesConversationsContractBody = { [key: string]: unknown };
+
+export type GetDevicesConversationsConversationIdEventsContractParams = {
+afterSeq?: string;
+};
+
+export type PostDevicesRegisterContractBody = { [key: string]: unknown };
+
+export type PostDevicesSessionsContractBody = { [key: string]: unknown };
+
+export type PostDevicesSessionsSessionIdDisconnectContractBody = { [key: string]: unknown };
+
+export type PostDevicesSessionsSessionIdEventsContractBody = { [key: string]: unknown };
+
+export type PostDevicesSessionsSessionIdInterruptContractBody = { [key: string]: unknown };
+
+export type PostDevicesUnrealAdapterContractBody = { [key: string]: unknown };
+
+export type PutDevicesDeviceIdControlPermissionsContractBody = { [key: string]: unknown };
+
+export type PostDevicesDeviceIdControlPermissionsRevokeContractBody = { [key: string]: unknown };
+
+export type PostDevicesDeviceIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostEconomyGrowthExperimentsContractBody = { [key: string]: unknown };
+
+export type PostEconomyGrowthExperimentsExperimentIdAllocateContractBody = { [key: string]: unknown };
+
+export type PostEconomyGrowthExperimentsExperimentIdEvaluateContractBody = { [key: string]: unknown };
+
+export type PostEconomyLedgerEntriesContractBody = { [key: string]: unknown };
+
+export type PostEconomyMeasureEventsContractBody = { [key: string]: unknown };
+
+export type PostEconomyReconcileContractBody = { [key: string]: unknown };
+
+export type PostEconomyReservationsContractBody = { [key: string]: unknown };
+
+export type PostEconomyReservationsReservationIdReleaseContractBody = { [key: string]: unknown };
+
+export type PostEconomyReservationsReservationIdReverseContractBody = { [key: string]: unknown };
+
+export type PostEconomyReservationsReservationIdSettleContractBody = { [key: string]: unknown };
+
+export type PostEconomyWalletsContractBody = { [key: string]: unknown };
+
+export type PostEmailCampaignsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fromName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  listId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subject: string;
+  [key: string]: unknown;
+ };
+
+export type PostEmailCampaignsSendContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  campaignId: number;
+  [key: string]: unknown;
+ };
+
+export type PatchEmailCampaignsIdContractBody = { [key: string]: unknown };
+
+export type PostEmailCampaignsIdSendContractBody = { [key: string]: unknown };
+
+export type PostEmailListsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+export type PatchEmailListsIdContractBody = { [key: string]: unknown };
+
+export type PostEmailListsIdSubscribersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  email: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  firstName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lastName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  source?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostEmailListsIdSubscribersBulkContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subscribers?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostEmailSequencesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  listId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+export type PostEmailSequencesGenerateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goal: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  niche: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  numberOfEmails?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sequenceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tone?: string;
+  [key: string]: unknown;
+ };
+
+export type PatchEmailSequencesIdContractBody = { [key: string]: unknown };
+
+export type PostEmailSequencesIdBroadcastContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fromName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  listId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subject: string;
+  [key: string]: unknown;
+ };
+
+export type PostEmailSequencesIdPreviewContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber?: number;
+  [key: string]: unknown;
+ };
+
+export type PostEmailSequencesIdStepsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  delayDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stepNumber: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  subject: string;
+  [key: string]: unknown;
+ };
+
+export type PatchEmailSubscribersIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  firstName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lastName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type GetEmailUnsubscribeContractParams = {
+preview?: string;
+sub?: string;
+token?: string;
+};
+
+export type PostEmailWebhooksSendgridContractBody = { [key: string]: unknown };
+
+export type GetEmpireAssetsContractParams = {
+businessId?: string;
+classKey?: string;
+};
+
+export type PostEmpireAssetsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  classKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  externalUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+export type PatchEmpireAssetsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  [key: string]: unknown;
+ };
+
+export type PostEmpireAssetsIdSharesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostEmpireBusinessTypesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetClasses?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  streamTypes?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostEmpireBusinessesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  createDefaultStreams?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  typeKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  websiteUrl?: string;
+  [key: string]: unknown;
+ };
+
+export type PostEmpireBusinessesIdExpensesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountCents: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  occurredAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  streamId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostEmpireBusinessesIdTeamRoleContractBody = { [key: string]: unknown };
+
+export type PatchEmpireBusinessesIdTypeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedMonthlyRevenue?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  streamType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  typeKey?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetEmpireSearchContractParams = {
+q?: string;
+};
+
+export type GetEmpireStreamsContractParams = {
+businessId?: string;
+};
+
+export type PostEmpireStreamsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedMonthlyRevenue?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  streamType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  [key: string]: unknown;
+ };
+
+export type PatchEmpireStreamsIdContractBody = { [key: string]: unknown };
+
+export type GetEngineeringWorkspacesContractParams = {
+businessId?: string;
+};
+
+export type PostEngineeringWorkspacesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  branchName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  factoryBuildId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  networkPolicy?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  repositoryUrl?: string;
+  [key: string]: unknown;
+ };
+
+export type PostEngineeringWorkspacesIdArchiveContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostEngineeringWorkspacesIdOperationsContractBodyInput = { [key: string]: unknown };
+
+export type PostEngineeringWorkspacesIdOperationsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  input?: PostEngineeringWorkspacesIdOperationsContractBodyInput;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operationType: string;
+  [key: string]: unknown;
+ };
+
+export type PostExchangeAcquisitionSearchContractBody = { [key: string]: unknown };
+
+export type PostExchangeBrokerCommandContractBody = { [key: string]: unknown };
+
+export type PostExchangeBrokerSellBusinessContractBody = { [key: string]: unknown };
+
+export type PostExchangeDueDiligenceContractBody = { [key: string]: unknown };
+
+export type PostExchangeDueDiligenceDiligenceIdCompleteContractBody = { [key: string]: unknown };
+
+export type PostExchangeDueDiligenceDiligenceIdGrantContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsContractBody = { [key: string]: unknown };
+
+export type GetExchangeListingsListingIdContractParams = {
+privateAccessKey?: string;
+};
+
+export type PostExchangeListingsListingIdAuthorizeContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsListingIdModerateContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsListingIdPublishContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsListingIdUpdateContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsListingIdValidateContractBody = { [key: string]: unknown };
+
+export type PostExchangeListingsListingIdWatchContractBody = { [key: string]: unknown };
+
+export type PostExchangeMonetizationConfigureContractBody = { [key: string]: unknown };
+
+export type PostExchangeMonetizationQuoteContractBody = { [key: string]: unknown };
+
+export type PostExchangeOffersContractBody = { [key: string]: unknown };
+
+export type PostExchangeOffersOfferIdCounterContractBody = { [key: string]: unknown };
+
+export type PostExchangeOffersOfferIdRespondContractBody = { [key: string]: unknown };
+
+export type PostExchangeOwnershipVerifyContractBody = { [key: string]: unknown };
+
+export type PostExchangePassportsContractBody = { [key: string]: unknown };
+
+export type PostExchangeProfilesContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdControlContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdFulfillContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdMilestonesMilestoneIdDeliverContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdMilestonesMilestoneIdReviewContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdResolveDisputeContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesAgreementsAgreementIdReviewContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesPackagesContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesPackagesPackageIdMarketContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesProposalsContractBody = { [key: string]: unknown };
+
+export type PostExchangeServicesProposalsProposalIdAcceptContractBody = { [key: string]: unknown };
+
+export type PostExchangeTransactionsTransactionIdAdvanceContractBody = { [key: string]: unknown };
+
+export type PostExchangeTransactionsTransactionIdAuthorizeContractBody = { [key: string]: unknown };
+
+export type PostExchangeValuationsContractBody = { [key: string]: unknown };
+
+export type PostExecutionOrchestrationOrchestrateBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostExecutionRiskAssessRiskBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostExecutionSimulationSimulateExecutionBusinessIdContractBody = { [key: string]: unknown };
+
+export type GetExecutiveBrainBrainsContractParams = {
+refresh?: string;
+};
+
+export type GetExecutiveBrainCapabilitiesContractParams = {
+brain?: string;
+q?: string;
+status?: string;
+};
+
+export type GetExecutiveBrainGraphArtifactsIdNeighborhoodContractParams = {
+depth?: string;
+direction?: string;
+types?: string;
+};
+
+export type GetExecutiveBrainGraphArtifactsIdPathContractParams = {
+maxDepth?: string;
+to?: string;
+};
+
+export type GetExecutiveBrainGraphArtifactsIdRelatedContractParams = {
+types?: string;
+};
+
+export type GetExecutiveBrainGraphArtifactsIdRelationshipsContractParams = {
+direction?: string;
+types?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostExecutiveBrainGraphClustersContractBodyMetadata = { [key: string]: unknown };
+
+export type PostExecutiveBrainGraphClustersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  clusterType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostExecutiveBrainGraphClustersContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveBrainGraphClustersIdMembersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  addedBy: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  artifactId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  membershipReason: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostExecutiveBrainGraphRelationshipsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostExecutiveBrainGraphRelationshipsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  confidence?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  createdBy: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  creationReason: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostExecutiveBrainGraphRelationshipsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  relationshipType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sourceArtifactId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetArtifactId: string;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveBrainHealthReportContractParams = {
+refresh?: string;
+};
+
+export type GetExecutiveBrainOrchestrationPlanContractParams = {
+exclude?: string;
+objective?: string;
+require?: string;
+};
+
+export type PatchExecutiveBrainProjectsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentPhase?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveBrainReasoningExplainContractParams = {
+objective?: string;
+};
+
+export type GetExecutiveBrainReasoningRecordsContractParams = {
+confidence?: string;
+from?: string;
+lifecycle?: string;
+limit?: string;
+to?: string;
+};
+
+export type GetExecutiveBrainReasoningSimilarContractParams = {
+limit?: string;
+objective?: string;
+};
+
+export type PostExecutiveBrainStreamContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  agentMode?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  history?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  message: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  planMode?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  revenueGoal?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  role: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PatchExecutiveBrainTasksIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentPhase?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  errorMessage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  result?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveContextContextsContractParams = {
+limit?: string;
+status?: string;
+};
+
+export type PostExecutiveContextContextsContractBody = { [key: string]: unknown };
+
+export type GetExecutiveContextContextsSearchContractParams = {
+q?: string;
+};
+
+export type PatchExecutiveContextContextsIdContractBody = { [key: string]: unknown };
+
+export type PostExecutiveContextContextsIdActivateContractBody = { [key: string]: unknown };
+
+export type PostExecutiveContextContextsIdDeactivateContractBody = { [key: string]: unknown };
+
+export type GetExecutiveContextContextsIdLinksContractParams = {
+entityType?: string;
+};
+
+export type PostExecutiveContextContextsIdLinksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  entityId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  entityType: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveContextContextsIdTimelineContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveContextRelevantContractParams = {
+objective?: string;
+};
+
+export type PostExecutiveContextResolveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objectiveText: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveContextSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostExecutiveContextValidateContractBody = { [key: string]: unknown };
+
+export type GetExecutiveExecutionContractParams = {
+goalId?: string;
+limit?: string;
+parentExecutionId?: string;
+planId?: string;
+status?: string;
+};
+
+export type PostExecutiveExecutionContractBody = { [key: string]: unknown };
+
+export type PatchExecutiveExecutionStepsStepIdContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdApproveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveExecutionIdCancelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveExecutionIdHistoryContractParams = {
+limit?: string;
+recent?: string;
+};
+
+export type PostExecutiveExecutionIdMetricsContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdPauseContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveExecutionIdRecoveryPointsContractParams = {
+latest?: string;
+};
+
+export type PostExecutiveExecutionIdRecoveryPointsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  label?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveExecutionIdRelationshipsContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdResumeContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdRetryContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdStartContractBody = { [key: string]: unknown };
+
+export type PostExecutiveExecutionIdStepsContractBody = { [key: string]: unknown };
+
+export type GetExecutiveGoalContractParams = {
+category?: string;
+limit?: string;
+status?: string;
+type?: string;
+};
+
+export type PostExecutiveGoalContractBody = { [key: string]: unknown };
+
+export type PutExecutiveGoalIdContractBody = { [key: string]: unknown };
+
+export type PostExecutiveGoalIdDependenciesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dependencyType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dependsOnGoalId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveGoalIdHistoryContractParams = {
+limit?: string;
+};
+
+export type PostExecutiveGoalIdLinkTargetIdContractBody = { [key: string]: unknown };
+
+export type PostExecutiveGoalIdMetricsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metricKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metricValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetValue: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  unit: unknown;
+  [key: string]: unknown;
+ };
+
+export type PutExecutiveGoalIdProgressContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  progressPct: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveGovernanceConflictsContractParams = {
+resolved?: string;
+};
+
+export type PostExecutiveGovernanceCyclesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  principleLimit: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveGovernancePlansContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveGovernancePoliciesContractParams = {
+limit?: string;
+status?: string;
+};
+
+export type GetExecutiveGovernancePoliciesSearchContractParams = {
+limit?: string;
+q?: string;
+};
+
+export type GetExecutiveGovernanceReportsContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveGovernanceSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostExecutiveGovernanceSnapshotsIdRollbackContractBody = { [key: string]: unknown };
+
+export type PostExecutiveJudgmentCompareContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  decisionObjective: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  options: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  weights: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveJudgmentEvaluateContractBody = { [key: string]: unknown };
+
+export type GetExecutiveJudgmentHistoryContractParams = {
+limit?: string;
+};
+
+export type PostExecutiveLearningCyclesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  caseLimit: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveLearningPrinciplesContractParams = {
+businessDomain?: string;
+category?: string;
+limit?: string;
+status?: string;
+};
+
+export type GetExecutiveLearningPrinciplesSearchContractParams = {
+limit?: string;
+q?: string;
+status?: string;
+};
+
+export type GetExecutiveLearningPrinciplesValidatedContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveLearningPrinciplesIdGraphContractParams = {
+depth?: string;
+};
+
+export type GetExecutiveLearningReportsContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveObservationContractParams = {
+chainId?: string;
+eventCategory?: string;
+limit?: string;
+minAttentionScore?: string;
+relatedExecutionId?: string;
+relatedGoalId?: string;
+relatedPlanId?: string;
+severity?: string;
+signalType?: string;
+sourceSystem?: string;
+};
+
+export type PostExecutiveObservationContractBody = { [key: string]: unknown };
+
+export type PostExecutiveObservationAnalyzeAnomaliesContractBody = { [key: string]: unknown };
+
+export type PostExecutiveObservationAnalyzeTrendsContractBody = { [key: string]: unknown };
+
+export type GetExecutiveObservationAnomaliesContractParams = {
+limit?: string;
+unresolvedOnly?: string;
+};
+
+export type GetExecutiveObservationAttentionContractParams = {
+limit?: string;
+threshold?: string;
+};
+
+export type GetExecutiveObservationChainsContractParams = {
+isActive?: string;
+limit?: string;
+};
+
+export type GetExecutiveObservationChainsChainIdObservationsContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveObservationRecentContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveObservationSignalsContractParams = {
+limit?: string;
+};
+
+export type GetExecutiveObservationTrendsContractParams = {
+limit?: string;
+};
+
+export type GetExecutivePlanContractParams = {
+goalId?: string;
+isAlternative?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostExecutivePlanContractBody = { [key: string]: unknown };
+
+export type PostExecutivePlanCompareContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  planIds: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutivePlanGenerateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  constraintsData: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contextSnapshotId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedComplexity: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedRisk: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalDescription: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalName: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalPriorityScore: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  judgmentId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strategy: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  successCriteria: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutivePlanGenerateAlternativesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  constraintsData: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contextSnapshotId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedComplexity: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedRisk: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalDescription: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalName: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalPriorityScore: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  judgmentId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strategies: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  successCriteria: unknown;
+  [key: string]: unknown;
+ };
+
+export type PatchExecutivePlanMilestonesMilestoneIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  progressPct: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: unknown;
+  [key: string]: unknown;
+ };
+
+export type PutExecutivePlanIdContractBody = { [key: string]: unknown };
+
+export type PostExecutivePlanIdDependenciesContractBody = { [key: string]: unknown };
+
+export type GetExecutivePlanIdHistoryContractParams = {
+limit?: string;
+recent?: string;
+};
+
+export type PostExecutivePlanIdMetricsContractBody = { [key: string]: unknown };
+
+export type GetExecutiveReflectionCasesContractParams = {
+completionStatus?: string;
+isClosed?: string;
+limit?: string;
+};
+
+export type PostExecutiveReflectionCasesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessDomain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  primaryChainId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  primaryExecutionId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  primaryGoalId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  primaryPlanId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  rootRequest: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strategicCategory: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveReflectionCasesCaseIdCloseContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  executionStatus: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goalText: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExecutiveReflectionCasesCaseIdReflectContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  forceReflect?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExecutiveReflectionReportsContractParams = {
+limit?: string;
+};
+
+export type PostExecutiveStrategyStrategiseBusinessIdContractBody = { [key: string]: unknown };
+
+export type GetExperiencesContractParams = {
+all?: string;
+businessId?: string;
+};
+
+export type PostExperiencesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  brandSummary: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  experienceType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  slug: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetAudience: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExperiencesDiagnosticsContractParams = {
+limit?: string;
+};
+
+export type GetExperiencesNavigationContractParams = {
+experienceId?: string;
+};
+
+export type GetExperiencesPagesContractParams = {
+experienceId?: string;
+};
+
+export type PostExperiencesPagesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  experienceId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isHomePage: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pageType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  seoDescription: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  seoTitle: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  slug: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sortOrder: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetExperiencesSearchContractParams = {
+q?: string;
+};
+
+export type GetExperiencesSeoContractParams = {
+experienceId?: string;
+};
+
+export type GetExperiencesSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetExperiencesTemplatesContractParams = {
+type?: string;
+};
+
+export type PostExperiencesTemplatesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  componentTree: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  defaultSeo: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  defaultTheme: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  experienceType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  templateKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  templateType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostExperiencesThemesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  borderRadius: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorAccent: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorBackground: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorPrimary: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorSecondary: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorSurface: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  colorText: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  darkMode: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fontBody: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fontHeading: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  fontMono: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  spacing: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  themeType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetFactoryBuildsContractParams = {
+businessId?: string;
+projectId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostFactoryBuildsContractBodyRequirements = { [key: string]: unknown };
+
+export type PostFactoryBuildsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  productType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requirements?: PostFactoryBuildsContractBodyRequirements;
+  [key: string]: unknown;
+ };
+
+export type PostFactoryBuildsIdBuildContractBody = { [key: string]: unknown };
+
+export type PostFactoryBuildsIdDeployContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  adapter: string;
+  [key: string]: unknown;
+ };
+
+export type PostFactoryBuildsIdMaintenanceContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostFactoryBuildsIdRevisionsContractBodyRequirements = { [key: string]: unknown };
+
+export type PostFactoryBuildsIdRevisionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  changeSummary?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requirements?: PostFactoryBuildsIdRevisionsContractBodyRequirements;
+  [key: string]: unknown;
+ };
+
+export type PostFactoryDeploymentsIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toVersion: string;
+  [key: string]: unknown;
+ };
+
+export type PostFactoryDeploymentsIdStopContractBody = { [key: string]: unknown };
+
+export type GetFinancialGrowthMissionsContractParams = {
+businessId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostFinancialGrowthMissionsContractBodyForecastAssumptions = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostFinancialGrowthMissionsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostFinancialGrowthMissionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  approvalThresholdCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  budgetCents: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expenseObjectiveCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  forecastAssumptions?: PostFinancialGrowthMissionsContractBodyForecastAssumptions;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  incomePlanId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lossLimitCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostFinancialGrowthMissionsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlyCostLimitCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operatingReserveCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  opportunities?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  plannedMonthlyCostCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  plannedStartupCostCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  riskFactors?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  spendingCapCents: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetMetric?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetMonthlyCents?: number;
+  [key: string]: unknown;
+ };
+
+export type PostFinancialGrowthMissionsMissionRefEmergencyStopContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostFinancialGrowthMissionsMissionRefReportContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  periodEnd?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  periodStart?: string;
+  [key: string]: unknown;
+ };
+
+export type PostFinancialGrowthMissionsMissionRefSpendingContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountCents: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  controlledReinvestment?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dispatchLive?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  purpose: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  realMoney?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reinvestment?: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostFinancialGrowthMissionsMissionRefStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type PostFinancialGrowthSpendingDecisionRefSettleContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note?: string;
+  [key: string]: unknown;
+ };
+
+export type GetFutureSimulationBusinessesIdCompareContractParams = {
+a?: string;
+b?: string;
+};
+
+export type GetFutureSimulationBusinessesIdReportsContractParams = {
+limit?: string;
+};
+
+export type GetFutureSimulationBusinessesIdScenariosContractParams = {
+limit?: string;
+};
+
+export type GetFutureSimulationBusinessesIdSearchContractParams = {
+minScore?: string;
+scenarioType?: string;
+status?: string;
+};
+
+export type PostFutureSimulationBusinessesIdSimulateContractBody = { [key: string]: unknown };
+
+export type GetGlobalTechnologyBenchmarksContractParams = {
+technologyKey?: string;
+};
+
+export type PostGlobalTechnologyCatalogRefreshContractBody = { [key: string]: unknown };
+
+export type GetGlobalTechnologyCompatibilityContractParams = {
+technologyKey?: string;
+};
+
+export type GetGlobalTechnologyRecommendationsContractParams = {
+includeApplied?: string;
+};
+
+export type GetGlobalTechnologyRegistryContractParams = {
+category?: string;
+};
+
+export type GetGlobalTechnologySnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetGraphConfidenceContractParams = {
+nodeId?: string;
+};
+
+export type GetGraphEvidenceContractParams = {
+nodeId?: string;
+};
+
+export type GetGraphPathContractParams = {
+fromId?: string;
+pathType?: string;
+toId?: string;
+};
+
+export type PostGraphQueryContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  label: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  limit: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  nodeType: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostGraphRebuildContractBody = { [key: string]: unknown };
+
+export type PostIncomePlansContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goal: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  preferences?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostIncomePlansIdActionContractBody = { [key: string]: unknown };
+
+export type PostLandingPagesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  slug?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostLandingPagesFunnelContractBodyBrandColors = { [key: string]: unknown };
+
+export type PostLandingPagesFunnelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  brandColors?: PostLandingPagesFunnelContractBodyBrandColors;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  emailListId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goal: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  niche: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostLandingPagesGenerateContractBodyBrandColors = { [key: string]: unknown };
+
+export type PostLandingPagesGenerateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  affiliateLinks?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  brandColors?: PostLandingPagesGenerateContractBodyBrandColors;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  emailListId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  includeLeadCapture?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pageId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  pageType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  [key: string]: unknown;
+ };
+
+export type PatchLandingPagesIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customDomain?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  emailListId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  htmlContent?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isPublished?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metaDescription?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metaTitle?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  nextPageId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title?: string;
+  [key: string]: unknown;
+ };
+
+export type GetLandingPagesIdPreviewHtmlContractParams = {
+previewToken?: string;
+};
+
+export type PostLandingPagesIdPreviewSessionContractBody = { [key: string]: unknown };
+
+export type PostLandingPagesIdSubmitContractBody = { [key: string]: unknown };
+
+export type PostLaunchHardeningImportAuditContractBody = { [key: string]: unknown };
+
+export type PostLaunchHardeningRecalculateContractBody = { [key: string]: unknown };
+
+export type PostLaunchHardeningVerifyContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  findingCode: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  remediationId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  verificationMethod: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  verificationNotes: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  verificationResult: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  verifiedBy: unknown;
+  [key: string]: unknown;
+ };
+
+export type PatchLeaderboardEventsIdFeatureContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  featured: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostLeaderboardEventsIdShareContractBody = { [key: string]: unknown };
+
+export type PostLearningPackageVersionsVersionIdActivateContractBody = { [key: string]: unknown };
+
+export type PostLearningPackageVersionsVersionIdEvaluateContractBody = { [key: string]: unknown };
+
+export type PostLearningPackagesCompileContractBody = { [key: string]: unknown };
+
+export type PostLearningPackagesPackageIdDecideContractBody = { [key: string]: unknown };
+
+export type PostLearningPackagesPackageIdExecuteContractBody = { [key: string]: unknown };
+
+export type PostLearningPackagesPackageIdRollbackContractBody = { [key: string]: unknown };
+
+export type PostLearningPackagesPackageIdVersionsContractBody = { [key: string]: unknown };
+
+export type GetLearningResearchCyclesContractParams = {
+businessId?: string;
+};
+
+export type PostLearningResearchCyclesContractBody = { [key: string]: unknown };
+
+export type PostLearningResearchCyclesRunDueContractBody = { [key: string]: unknown };
+
+export type GetLogsMeContractParams = {
+category?: string;
+cursor?: string;
+q?: string;
+severity?: string;
+};
+
+export type PostMediaGenImageContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  size?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  [key: string]: unknown;
+ };
+
+export type PostMediaGenMusicContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mood?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  [key: string]: unknown;
+ };
+
+export type PostMediaGenTtsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  [key: string]: unknown;
+ };
+
+export type PostMediaGenVideoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  aspectRatio?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  avatarId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  script?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  [key: string]: unknown;
+ };
+
+export type GetMissionsContractParams = {
+businessId?: string;
+};
+
+export type PostMissionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  goal: string;
+  [key: string]: unknown;
+ };
+
+export type PostMissionsIdActionsKeyResolveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  resolution: string;
+  [key: string]: unknown;
+ };
+
+export type PostMissionsIdConnectionCredentialsContractBody = { [key: string]: unknown };
+
+export type PostMissionsIdStrategyReviewsContractBody = { [key: string]: unknown };
+
+export type PostMissionsIdTestConnectionContractBody = { [key: string]: unknown };
+
+export type PostMissionsIdActionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  completesStep?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  confirmRequestedAt?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  note?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostOmegaCommunicationAshCorrectionsContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshDelegateContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshDiscoverContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshInspectContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshMonitorContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshPriorityContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshRejectContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationAshReviewContractBody = { [key: string]: unknown };
+
+export type GetOmegaCommunicationEventsContractParams = {
+limit?: string;
+taskDbId?: string;
+};
+
+export type GetOmegaCommunicationRequestsContractParams = {
+limit?: string;
+requestType?: string;
+status?: string;
+};
+
+export type PostOmegaCommunicationRequestsRequestIdRetryContractBody = { [key: string]: unknown };
+
+export type PostOmegaCommunicationServicesServiceKeyHeartbeatContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerActivityCurrentContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerAgentsContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerAgentsActiveContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerAgentsIdleContractParams = {
+limit?: string;
+};
+
+export type PostOmegaOwnerAgentsAgentIdControlsContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerApprovalsContractParams = {
+limit?: string;
+status?: string;
+};
+
+export type PostOmegaOwnerApprovalsPermissionRequestIdDecisionContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerAuditHistoryContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerCommunicationsContractParams = {
+limit?: string;
+requestType?: string;
+status?: string;
+};
+
+export type PostOmegaOwnerDepartmentsDepartmentKeyControlsContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerModelUsageContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerQualityScoresContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerQueuesContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerRepositoryActivityContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerSecurityFindingsContractParams = {
+limit?: string;
+};
+
+export type PostOmegaOwnerTasksContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerTasksCurrentContractParams = {
+limit?: string;
+};
+
+export type PostOmegaOwnerTasksTaskIdCancelContractBody = { [key: string]: unknown };
+
+export type PostOmegaOwnerTasksTaskIdRetryContractBody = { [key: string]: unknown };
+
+export type GetOmegaOwnerWorkCompletedContractParams = {
+limit?: string;
+};
+
+export type GetOmegaOwnerWorkFailedContractParams = {
+limit?: string;
+};
+
+export type PostOmegaOwnerWorkforceEmergencyStopContractBody = { [key: string]: unknown };
+
+export type PostOmegaOwnerWorkforcePauseContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostOmegaOwnerWorkforceResumeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type GetOmegaWorkforceAgentsContractParams = {
+departmentKey?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostOmegaWorkforceAgentsAgentIdStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type PostOmegaWorkforceInitializeContractBody = { [key: string]: unknown };
+
+export type PostOmegaWorkforceStatusContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: string;
+  [key: string]: unknown;
+ };
+
+export type GetOmegaWorkforceTasksContractParams = {
+businessId?: string;
+departmentKey?: string;
+limit?: string;
+status?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostOmegaWorkforceTasksContractBodyInput = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostOmegaWorkforceTasksContractBodyMetadata = { [key: string]: unknown };
+
+export type PostOmegaWorkforceTasksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  capabilityRequirements?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  costBudgetCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  departmentKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dependsOn?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  input?: PostOmegaWorkforceTasksContractBodyInput;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  instructions: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxRetries?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostOmegaWorkforceTasksContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  priority?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresReview?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  roleKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  runAfterMs?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  triggerReference?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  triggerType?: string;
+  [key: string]: unknown;
+ };
+
+export type PostOmegaWorkforceTasksTaskIdCancelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostOmegaWorkforceTasksTaskIdRetryContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  [key: string]: unknown;
+ };
+
+export type PostOperatingChannelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  channelType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostOperatingDiagnosticsContractBody = { [key: string]: unknown };
+
+export type PostOperatingDiscoverContractBody = { [key: string]: unknown };
+
+export type GetOperatingReceiptsContractParams = {
+limit?: string;
+};
+
+export type PostOperatingSessionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  authorityRef: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ttlMs: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostOperationalPlanningPlanOperationsBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostOperationsContractsContractBody = { [key: string]: unknown };
+
+export type PostOperationsContractsContractIdActionContractBody = { [key: string]: unknown };
+
+export type PostOperationsCustomersContractBody = { [key: string]: unknown };
+
+export type PostOperationsCustomersCustomerIdConsentContractBody = { [key: string]: unknown };
+
+export type PostOperationsDealsContractBody = { [key: string]: unknown };
+
+export type PostOperationsDealsDealIdAdvanceContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetStage: string;
+  [key: string]: unknown;
+ };
+
+export type PostOperationsInvoicesContractBody = { [key: string]: unknown };
+
+export type PostOperationsInvoicesInvoiceIdActionContractBody = { [key: string]: unknown };
+
+export type PostOperationsRecoverContractBody = { [key: string]: unknown };
+
+export type PostOperationsServicePlansContractBody = { [key: string]: unknown };
+
+export type PostOperationsServiceRunsRunIdClaimContractBody = { [key: string]: unknown };
+
+export type PostOperationsServiceRunsRunIdCompleteContractBody = { [key: string]: unknown };
+
+export type PostOperationsSideEffectsEffectIdResolveContractBody = { [key: string]: unknown };
+
+export type PostOperationsSupportTicketsContractBody = { [key: string]: unknown };
+
+export type PostOperationsSupportTicketsTicketIdTransitionContractBody = { [key: string]: unknown };
+
+export type PostOperationsTasksContractBody = { [key: string]: unknown };
+
+export type PostOperationsTasksTaskIdSyncApprovalContractBody = { [key: string]: unknown };
+
+export type PostOperationsTasksTaskIdActionContractBody = { [key: string]: unknown };
+
+export type PostOperationsWorkflowsContractBody = { [key: string]: unknown };
+
+export type PostOpportunityDiscoveryBusinessesIdDiscoverContractBody = { [key: string]: unknown };
+
+export type GetOpportunityDiscoveryBusinessesIdOpportunitiesContractParams = {
+limit?: string;
+};
+
+export type GetOpportunityDiscoveryBusinessesIdReportsContractParams = {
+limit?: string;
+};
+
+export type GetOpportunityDiscoveryBusinessesIdSearchContractParams = {
+category?: string;
+minScore?: string;
+priorityGroup?: string;
+};
+
+export type GetOpportunityDiscoveryBusinessesIdSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetOpportunityDiscoveryBusinessesIdTopContractParams = {
+n?: string;
+};
+
+export type GetOrchestratorConfidenceContractParams = {
+cycleId?: string;
+};
+
+export type GetOrchestratorCyclesContractParams = {
+limit?: string;
+};
+
+export type GetOrchestratorDiagnosticsContractParams = {
+cycleId?: string;
+};
+
+export type GetOrchestratorEvidenceContractParams = {
+cycleId?: string;
+};
+
+export type GetOrchestratorGraphContractParams = {
+cycleId?: string;
+};
+
+export type PostOrchestratorReplayContractBody = { [key: string]: unknown };
+
+export type PostOrchestratorRunContractBody = { [key: string]: unknown };
+
+export type GetOrchestratorWavesContractParams = {
+cycleId?: string;
+};
+
+export type PostPagesIdSubmitContractBody = { [key: string]: unknown };
+
+export type GetPagesSlugContractParams = {
+email?: string;
+firstName?: string;
+};
+
+export type GetPlatformInfrastructureAlertsContractParams = {
+includeAcknowledged?: string;
+};
+
+export type GetPlatformInfrastructureForecastsContractParams = {
+resourceKey?: string;
+};
+
+export type GetPlatformInfrastructurePerformanceContractParams = {
+limit?: string;
+};
+
+export type PostPlatformInfrastructureScanContractBody = { [key: string]: unknown };
+
+export type GetPlatformInfrastructureSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostPlatformRuntimeInitializeContractBody = { [key: string]: unknown };
+
+export type GetPortfolioContractParams = {
+domain?: string;
+};
+
+export type GetPortfolioAllocationsContractParams = {
+portfolioId?: string;
+};
+
+export type GetPortfolioCapacityContractParams = {
+portfolioId?: string;
+};
+
+export type PostPortfolioEvaluateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  constraints?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  initiatives: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  portfolioKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalResources: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetPortfolioExposureContractParams = {
+portfolioId?: string;
+};
+
+export type GetPortfolioInitiativesContractParams = {
+portfolioId?: string;
+};
+
+export type PostPortfolioRebalanceContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  initiatives: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  portfolioKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  totalResources: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetPortfolioRecommendationsContractParams = {
+portfolioId?: string;
+};
+
+export type GetPortfolioSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetPriorityContractParams = {
+domain?: string;
+};
+
+export type GetPriorityAttentionContractParams = {
+profileId?: string;
+};
+
+export type GetPriorityEscalationsContractParams = {
+profileId?: string;
+};
+
+export type PostPriorityEvaluateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  items: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetPriorityHistoryContractParams = {
+profileKey?: string;
+};
+
+export type PostPriorityRecalculateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  domain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  items: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetPriorityRecommendationsContractParams = {
+profileId?: string;
+};
+
+export type GetPriorityScoresContractParams = {
+profileId?: string;
+};
+
+export type GetPrioritySnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetProcessesContractParams = {
+businessId?: string;
+domain?: string;
+limit?: string;
+offset?: string;
+};
+
+export type PostProcessesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetProcessesDependenciesContractParams = {
+processId?: string;
+};
+
+export type GetProcessesDiagnosticsContractParams = {
+processId?: string;
+};
+
+export type GetProcessesMetricsContractParams = {
+processId?: string;
+recompute?: string;
+};
+
+export type PostProcessesRulesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  processId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetProcessesSearchContractParams = {
+q?: string;
+};
+
+export type GetProcessesStagesContractParams = {
+processId?: string;
+};
+
+export type PostProcessesStagesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  advanceStageId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blockedReason: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetProcessesTemplatesContractParams = {
+domain?: string;
+};
+
+export type PostProcessesTemplatesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedHours?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isPlatform?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  processDomain?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  processType?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ruleSchema?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stageSchema?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostPublicAbTestsTokenConvertContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  eventType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  variantId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostReferralsCodeClickContractBody = { [key: string]: unknown };
+
+export type PostResearchToolContractBody = { [key: string]: unknown };
+
+export type PostRuntimeAutosaveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  changesSummary: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isAutosave: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetRuntimeDraftsContractParams = {
+limit?: string;
+sessionId?: string;
+};
+
+export type GetRuntimeEventsContractParams = {
+limit?: string;
+};
+
+export type GetRuntimeHistoryContractParams = {
+limit?: string;
+sessionId?: string;
+};
+
+export type PostRuntimeJobsJobIdCancelContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostRuntimeJobsJobIdPauseContractBody = { [key: string]: unknown };
+
+export type PostRuntimeJobsJobIdResumeContractBody = { [key: string]: unknown };
+
+export type PostRuntimeJobsJobIdRetryContractBody = { [key: string]: unknown };
+
+export type PostRuntimeRecoverContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  newSessionId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  recoveryId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostRuntimeRedoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetRuntimeSessionContractParams = {
+assetId?: string;
+builderType?: string;
+};
+
+export type PostRuntimeSessionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostRuntimeSnapshotContractBody = { [key: string]: unknown };
+
+export type PostRuntimeSystemsIdDeployContractBody = { [key: string]: unknown };
+
+export type PostRuntimeSystemsIdPauseContractBody = { [key: string]: unknown };
+
+export type PostRuntimeSystemsIdRestartContractBody = { [key: string]: unknown };
+
+export type PostRuntimeUndoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostRuntimeValidateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  builderType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  draftId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  validationType: unknown;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PatchScheduledTasksIdContractBodyActionParams = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PatchScheduledTasksIdContractBodyScheduleConfig = { [key: string]: unknown };
+
+export type PatchScheduledTasksIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionParams?: PatchScheduledTasksIdContractBodyActionParams;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduleConfig?: PatchScheduledTasksIdContractBodyScheduleConfig;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduleType?: string;
+  [key: string]: unknown;
+ };
+
+export type PostSkillsActivateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  activeStatus?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  skillSlugs: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PatchSkillsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  activeStatus?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  [key: string]: unknown;
+ };
+
+export type GetSocialOauthPlatformCallbackContractParams = {
+code?: string;
+error?: string;
+error_description?: string;
+state?: string;
+};
+
+export type PostStrategicPlanningPlanBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostStrategyReviewsIdActionContractBody = { [key: string]: unknown };
+
+export type PostStripeWebhookContractBody = { [key: string]: unknown };
+
+export type PostSubscriptionsCheckoutContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tier: string;
+  [key: string]: unknown;
+ };
+
+export type PostSubscriptionsPortalContractBody = { [key: string]: unknown };
+
+export type PostSystemInstancesIdPublishContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  categoryId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  channel: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  content: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contentType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  imageUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  listId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  siteUrl?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  videoId?: string;
+  [key: string]: unknown;
+ };
+
+export type PostSystemInstancesIdPublishedContentContentIdRetryContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostSystemInstancesIdRevenueProvidersContractBodyCredentialKeys = { [key: string]: unknown };
+
+export type PostSystemInstancesIdRevenueProvidersContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialKeys: PostSystemInstancesIdRevenueProvidersContractBodyCredentialKeys;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  provider: string;
+  [key: string]: unknown;
+ };
+
+export type PostSystemInstancesIdRevenueProvidersProviderIdSyncContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostSystemInstancesIdWebhooksContractBodyActionConfig = { [key: string]: unknown };
+
+export type PostSystemInstancesIdWebhooksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionConfig?: PostSystemInstancesIdWebhooksContractBodyActionConfig;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PatchSystemInstancesIdWebhooksWebhookIdContractBodyActionConfig = { [key: string]: unknown };
+
+export type PatchSystemInstancesIdWebhooksWebhookIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionConfig?: PatchSystemInstancesIdWebhooksWebhookIdContractBodyActionConfig;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  [key: string]: unknown;
+ };
+
+export type PostSystemInstancesIdWebhooksWebhookIdRegenerateContractBody = { [key: string]: unknown };
+
+export type PostSystemInstancesIdWebhooksWebhookIdTestContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostSystemInstancesSystemInstanceIdScheduledTasksContractBodyActionParams = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostSystemInstancesSystemInstanceIdScheduledTasksContractBodyScheduleConfig = { [key: string]: unknown };
+
+export type PostSystemInstancesSystemInstanceIdScheduledTasksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionParams: PostSystemInstancesSystemInstanceIdScheduledTasksContractBodyActionParams;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduleConfig: PostSystemInstancesSystemInstanceIdScheduledTasksContractBodyScheduleConfig;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scheduleType: string;
+  [key: string]: unknown;
+ };
+
+export type GetSystemsDynamicsConstraintsContractParams = {
+constraintType?: string;
+severity?: string;
+systemKey?: string;
+};
+
+export type GetSystemsDynamicsFeedbackLoopsContractParams = {
+desirability?: string;
+loopType?: string;
+systemKey?: string;
+};
+
+export type GetSystemsDynamicsLeverageContractParams = {
+leverageType?: string;
+systemKey?: string;
+};
+
+export type GetSystemsDynamicsPropagationContractParams = {
+propagationType?: string;
+sourceSystem?: string;
+};
+
+export type GetSystemsDynamicsResilienceContractParams = {
+resilienceLevel?: string;
+systemKey?: string;
+};
+
+export type GetSystemsDynamicsSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetSystemsDynamicsSubsystemsContractParams = {
+isBottleneck?: string;
+parentSystemKey?: string;
+};
+
+export type GetSystemsDynamicsSystemsContractParams = {
+systemKey?: string;
+systemType?: string;
+};
+
+export type PostSystemsDynamicsSystemsRebuildContractBody = { [key: string]: unknown };
+
+export type GetTechnologyEvolutionAdoptionContractParams = {
+stage?: string;
+technologyKey?: string;
+};
+
+export type GetTechnologyEvolutionChangesContractParams = {
+eventType?: string;
+technologyKey?: string;
+};
+
+export type PostTechnologyEvolutionEvolutionRebuildContractBody = { [key: string]: unknown };
+
+export type GetTechnologyEvolutionLifecycleContractParams = {
+stage?: string;
+technologyKey?: string;
+};
+
+export type GetTechnologyEvolutionOutlookContractParams = {
+technologyKey?: string;
+urgency?: string;
+};
+
+export type GetTechnologyEvolutionRecommendationsContractParams = {
+technologyKey?: string;
+};
+
+export type GetTechnologyEvolutionSnapshotsContractParams = {
+limit?: string;
+};
+
+export type GetTechnologyEvolutionTrendsContractParams = {
+direction?: string;
+technologyKey?: string;
+};
+
+export type GetTechnologyEvolutionVelocityContractParams = {
+technologyKey?: string;
+};
+
+export type GetTechnologyRelationshipsConflictsContractParams = {
+includeInactive?: string;
+};
+
+export type GetTechnologyRelationshipsDependenciesContractParams = {
+dependencyType?: string;
+dependentKey?: string;
+};
+
+export type GetTechnologyRelationshipsRelationshipsContractParams = {
+type?: string;
+};
+
+export type PostTechnologyRelationshipsRelationshipsRebuildContractBody = { [key: string]: unknown };
+
+export type GetTechnologyRelationshipsReplacementsContractParams = {
+sourceTechnologyKey?: string;
+};
+
+export type GetTechnologyRelationshipsSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostTradeoffsCompareContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  constraints: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contextDomain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  decisionType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objectives: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  options: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scenarioKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostTradeoffsEvaluateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  constraints: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  contextDomain: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  decisionType: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objectives: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  options: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scenarioKey: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  title: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetTradeoffsFrontiersContractParams = {
+scenarioId?: string;
+};
+
+export type GetTradeoffsMatricesContractParams = {
+scenarioId?: string;
+};
+
+export type GetTradeoffsScenariosContractParams = {
+decisionType?: string;
+};
+
+export type GetTradeoffsSensitivityContractParams = {
+scenarioId?: string;
+};
+
+export type GetTradeoffsSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostTransfersContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdAcceptContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdAgreementContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdAuthorizeContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdCompleteContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdConfirmNegotiationContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdDataRoomCompleteContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdDataRoomGrantContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdDisputeContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdExecuteAssetTransferContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdPrepareContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdRecoverContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdRefundContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdResolveDisputeContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdRotateAccessContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdVerifyContractBody = { [key: string]: unknown };
+
+export type PostTransfersTransferIdVerifyPaymentContractBody = { [key: string]: unknown };
+
+export type GetUniversalConnectionsAdaptersContractParams = {
+businessId?: string;
+};
+
+export type PostUniversalConnectionsAdaptersContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersGenerateContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersIdApproveContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersIdDisableContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersIdExecuteContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsAdaptersIdRepairContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsAdaptersIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  version: number;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsAdaptersIdTestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action?: string;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsAshAssistContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsCompareContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  references: unknown[];
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostUniversalConnectionsConnectionsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostUniversalConnectionsConnectionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  authMethod?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connectionMethod?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  connectorId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialKeys?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostUniversalConnectionsConnectionsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  permissions?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  serviceName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sharedBusinessIds?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdAssignContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sharedBusinessIds?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdCredentialsRotateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialKey: string;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdDisconnectContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsConnectionsConnectionIdExecuteContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  action: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdMonitorContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdPermissionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  permissions: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdReconnectContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsConnectionsConnectionIdRepairContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsConnectionsConnectionIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostUniversalConnectionsConnectionsConnectionIdShareContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sharedBusinessIds?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostUniversalConnectionsConnectionsConnectionIdTestContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  [key: string]: unknown;
+ };
+
+export type GetUniversalConnectionsDiscoverContractParams = {
+capability?: string;
+domain?: string;
+limit?: string;
+objective?: string;
+};
+
+export type GetUniversalConnectionsEvaluateContractParams = {
+reference?: string;
+};
+
+export type GetUniversalConnectionsHubContractParams = {
+businessId?: string;
+q?: string;
+scopeType?: string;
+source?: string;
+status?: string;
+};
+
+export type GetUniversalConnectionsResearchContractParams = {
+docsUrl?: string;
+reference?: string;
+};
+
+export type GetUniversalConnectionsSearchContractParams = {
+q?: string;
+};
+
+export type PostUniversalExecutionExecuteBusinessIdContractBody = { [key: string]: unknown };
+
+export type PostUniversalExecutionSessionsSessionIdCancelContractBody = { [key: string]: unknown };
+
+export type PostUniversalExecutionSessionsSessionIdPauseContractBody = { [key: string]: unknown };
+
+export type PostUniversalExecutionSessionsSessionIdResumeContractBody = { [key: string]: unknown };
+
+export type PostUserAffiliateLinksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  cloakedSlug?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  url: string;
+  [key: string]: unknown;
+ };
+
+export type PatchUserAffiliateLinksIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  category?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isActive?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  name?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  url?: string;
+  [key: string]: unknown;
+ };
+
+export type GetUserCredentialsSummaryContractParams = {
+scope?: string;
+};
+
+export type PostUserCredentialsIdTestContractBody = { [key: string]: unknown };
+
+export type GetUserToolSelectionsContractParams = {
+systemInstanceId?: string;
+toolId?: string;
+};
+
+export type PostUserToolSelectionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  systemInstanceId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  toolId: number;
+  [key: string]: unknown;
+ };
+
+export type PatchUsersMeContractBody = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostVisualizationSessionsSessionIdSyncContractBodyAudioPlayback = { [key: string]: unknown };
+
+export type PostVisualizationSessionsSessionIdSyncContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  audioPlayback?: PostVisualizationSessionsSessionIdSyncContractBodyAudioPlayback;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  clientInstanceId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentForm?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lastRenderedEventSeq: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  morphCommand?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profile?: string;
+  [key: string]: unknown;
+ };
+
+export type PostWebhooksSendgridContractBody = { [key: string]: unknown };
+
+export type PostWebhooksTokenContractBody = { [key: string]: unknown };
+
+export type PutWhiteLabelConfigContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  accentColor?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  brandName?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customDomain?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  primaryColor?: string;
+  [key: string]: unknown;
+ };
+
+export type PostWhiteLabelLogoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dataUrl: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostWhiteLabelVerifyDomainContractBody = { [key: string]: unknown };
+
+export type PostWorkflowExecutionBuildWorkflowBusinessIdContractBody = { [key: string]: unknown };
+
+export type GetWorkspaceActivityContractParams = {
+limit?: string;
+projectId?: string;
+};
+
+export type GetWorkspaceAssetsContractParams = {
+assetType?: string;
+projectId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostWorkspaceAssetsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostWorkspaceAssetsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  externalRef?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostWorkspaceAssetsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PatchWorkspaceAssetsIdContractBodyMetadata = { [key: string]: unknown };
+
+export type PatchWorkspaceAssetsIdContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  assetStatus?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  changeSummary?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  checksum?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currentVersion?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deploymentStatus?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  externalRef?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PatchWorkspaceAssetsIdContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sizeBytes?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostWorkspaceAssetsIdRelationshipsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostWorkspaceAssetsIdRelationshipsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostWorkspaceAssetsIdRelationshipsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  relationshipType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strength?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetAssetId: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostWorkspaceAssetsIdRollbackContractBodyMetadata = { [key: string]: unknown };
+
+export type PostWorkspaceAssetsIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostWorkspaceAssetsIdRollbackContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  relationshipType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  strength?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetAssetId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  version?: unknown;
+  [key: string]: unknown;
+ };
+
+export type GetWorkspaceBusinessesContractParams = {
+businessId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostWorkspaceBusinessesContractBodyConfiguration = { [key: string]: unknown };
+
+export type PostWorkspaceBusinessesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  configuration?: PostWorkspaceBusinessesContractBodyConfiguration;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  orgId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceType?: string;
+  [key: string]: unknown;
+ };
+
+export type PostWorkspaceHealthComputeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectId: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostWorkspaceInitializeContractBody = { [key: string]: unknown };
+
+export type PostWorkspaceMigrationsAssetScopesContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostWorkspaceMigrationsAssetScopesIdRollbackContractBody = { [key: string]: unknown };
+
+export type GetWorkspaceProjectsContractParams = {
+businessId?: string;
+workspaceId?: string;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostWorkspaceProjectsContractBodyMetadata = { [key: string]: unknown };
+
+export type PostWorkspaceProjectsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  description?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostWorkspaceProjectsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectName: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  projectType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  tags?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  templateId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+export type GetWorkspaceSearchContractParams = {
+kinds?: string;
+limit?: string;
+q?: string;
+};
+
+export type GetWorkspaceSnapshotsContractParams = {
+limit?: string;
+};
+
+export type PostWorkspaceTemplatesContractBody = { [key: string]: unknown };
 

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "post_titan_launch_activation_status",
+  "generatedAt": "2026-12-19T10:28:09.454276Z",
+  "preparedAfterCommit": "f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc",
+  "integrationSourceOfTruth": "current reviewed origin/main at transfer time; record the actual SHA in the Replit acceptance record",
+  "controllingDocuments": [
+    "docs/engineering/launch-checklist.md",
+    "docs/engineering/titan/phase45-replit-transfer-instructions.md",
+    "docs/engineering/titan/phase45-release-package.md",
+    "docs/engineering/titan/phase44-infrastructure-requirements.md"
+  ],
+  "verifiedComplete": {
+    "projectTitanPhases22Through45": "merged in PRs #88-#111",
+    "postMergeStabilization": "PRs #112-#113 merged",
+    "clientReleaseValidation": "PR #114 merged; main CI passed ci plus Windows/macOS/Linux unsigned desktop packaging and mobile static bundle validation",
+    "finalBackendRegression": "676 passed, 1 intentionally skipped optional live-provider evaluation, 0 failed",
+    "mandatoryScenarioMapping": "70 mapped, 0 missing",
+    "capabilityInventory": "144 capabilities, 1557 operations",
+    "mainCiAtPreparation": "passed"
+  },
+  "replitTransfer": {
+    "status": "blocked_owner_signin_or_workspace_access_required",
+    "workspaceCandidatesObserved": [
+      "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+      "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution-1"
+    ],
+    "accessEvidence": "private workspace returned Replit page-not-found while browser was signed out; no Replit credential is stored in Devin secrets",
+    "mustPreserve": [
+      "replit secrets",
+      "object storage bucket ids",
+      "port mappings",
+      "deployment settings",
+      "stripe price ids",
+      "replit-owned workflow metadata"
+    ],
+    "startupVerificationCommands": [
+      "corepack pnpm install --frozen-lockfile",
+      "node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "node scripts/pnpm-shim.cjs run typecheck",
+      "node scripts/pnpm-shim.cjs run build"
+    ]
+  },
+  "ownerActivationRequired": [
+    {
+      "id": "replit_workspace_access",
+      "status": "blocked",
+      "ownerAction": "sign in or authorize access to the correct Replit account/workspace"
+    },
+    {
+      "id": "production_database",
+      "status": "not_activated",
+      "ownerAction": "backup, migration rehearsal, production migration approval, monitoring and rollback confirmation"
+    },
+    {
+      "id": "openrouter_live_spend",
+      "status": "not_activated",
+      "ownerAction": "configure live key/credits and approve production inference spend"
+    },
+    {
+      "id": "payments_and_webhooks",
+      "status": "not_activated",
+      "ownerAction": "configure live Stripe/provider keys, webhook secret/events, payout/connect behavior and complete financial/legal review"
+    },
+    {
+      "id": "marketplace_custody_settlement",
+      "status": "not_activated",
+      "ownerAction": "complete licensing/custody/settlement/compliance review"
+    },
+    {
+      "id": "domain_dns_tls",
+      "status": "blocked_external_account",
+      "ownerAction": "migrate/fix domain DNS/TLS in the separate launch account; observed apex/www TLS failure must be retested"
+    },
+    {
+      "id": "production_deployment",
+      "status": "not_authorized",
+      "ownerAction": "explicitly approve production deployment after staging verification"
+    },
+    {
+      "id": "signed_desktop_release",
+      "status": "not_activated",
+      "ownerAction": "provide signing credentials, complete signing/notarization and target-OS acceptance, then host signed installers"
+    },
+    {
+      "id": "mobile_release",
+      "status": "not_activated",
+      "ownerAction": "provide Expo/Apple/Google credentials and validate on physical devices or approved emulators before store review"
+    },
+    {
+      "id": "unreal_dashboard_asset",
+      "status": "not_provided",
+      "ownerAction": "supply or authorize the dashboard-only Unreal asset/project integration"
+    },
+    {
+      "id": "third_party_provider_connections",
+      "status": "not_activated",
+      "ownerAction": "complete OAuth/API authorization with approved scopes"
+    },
+    {
+      "id": "public_launch",
+      "status": "not_authorized",
+      "ownerAction": "explicitly approve public launch after production smoke, monitoring, rollback and security review"
+    }
+  ],
+  "notPerformed": [
+    "production deployment",
+    "live OpenRouter inference/spend",
+    "real-money custody settlement transfer or payment execution",
+    "domain/DNS migration or TLS correction",
+    "signed installer release",
+    "native mobile store build or physical-device validation",
+    "Unreal asset integration",
+    "public launch"
+  ],
+  "safetyNonClaims": {
+    "financialOutcomesGuaranteed": false,
+    "sandboxEvidenceIsProduction": false,
+    "unsignedCiArtifactsAreReleaseAssets": false,
+    "browserOrPwaGrantsUnrestrictedOsControl": false
+  }
+}

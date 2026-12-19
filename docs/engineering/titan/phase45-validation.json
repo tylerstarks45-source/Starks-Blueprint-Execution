@@ -1,0 +1,197 @@
+{
+  "phase": 45,
+  "name": "final backend acceptance and Replit handoff",
+  "generatedAtUtc": "2026-12-19T02:10:30Z",
+  "status": "local_final_gates_passed_pending_pr_ci_and_merge",
+  "acceptanceClassification": "controlled isolated backend acceptance; not production deployment, live provider activation, real-money activation or public launch evidence",
+  "validationDatabase": "postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation",
+  "validatedBaseCommit": "17ecf3c4c9be09ae0750698eacfbb62d082cd2cf",
+  "finalRepositoryCommit": "pending until Phase 45 PR squash merge; record origin/main after merge before Replit integration",
+  "releasePackage": "docs/engineering/titan/phase45-release-package.md",
+  "scenarioMatrix": "docs/engineering/titan/phase45-acceptance-matrix.json",
+  "releaseInventory": "docs/engineering/titan/phase45-release-inventory.json",
+  "testCategoryCoverage": {
+    "unit": "ash-agent, schedule-time, model-ids and focused domain tests inside the full API regression",
+    "integration": "phase5-phase14 lifecycle/integration tests inside the full API regression",
+    "api": "route-auth-sweep, public route, webhook and domain endpoint tests inside the full API regression",
+    "databaseMigration": "50 migration records verified; drizzle-kit schema generation reported no schema changes; backup/restore drill passed",
+    "security": "security-hardening, public-network-policy, route-auth-sweep, webhook and Phase 44 security-control tests",
+    "tenantIsolation": "workspace-isolation, engine-tenant-isolation, credential isolation and route authorization tests",
+    "businessIsolation": "phase27-empire-isolation plus business/process/commerce/memory/execution isolation tests",
+    "openRouter": "openrouter-infrastructure, openrouter-media, openrouter-served-model and AI attribution tests",
+    "ashTools": "phase28-ash-capabilities, ash-control-missions, ash-platform-tools and ash-agent tests",
+    "engineeringRuntime": "runtime-durable-execution, runtime-job-retry and phase29-software-engineering tests",
+    "builderContract": "phase30-builder-backend and builder-runtime-isolation tests",
+    "integrationLifecycle": "phase31-universal-connections and custom-integrations tests",
+    "browserExecution": "phase37 browser workflows plus browser-egress Chromium/proxy tests; real local browser validation passed",
+    "computerExecution": "phase21-device-control and phase37 controlled desktop protocol tests",
+    "devicePermissions": "phase13-devices, phase21-device-control and phase37-device-browser-permissions tests",
+    "apex": "phase33-apex-intelligence tests",
+    "financialSimulation": "phase35-financial-growth and phase12-economy tests",
+    "research": "phase34-continuous-intelligence, scheduled-research, search-providers and research-knowledge-reuse tests",
+    "learning": "phase11-learning and phase34 measurable-improvement tests",
+    "omega": "phase38-omega-workforce and phase39-ash-omega-communication tests",
+    "marketplace": "phase40-sgg-exchange tests",
+    "ownershipTransfer": "phase41-secure-transfers tests",
+    "recovery": "runtime retry/recovery, device recovery, OMEGA outage independence, transfer recovery and backup/restore drill",
+    "performance": "phase44-performance-scalability test inside the full regression plus phase44-performance-scalability.json measurements",
+    "compatibility": "phase13/30/42 cross-device, Builder and visualization contracts plus web/mobile/desktop compatibility gates"
+  },
+  "validationResults": [
+    {
+      "gate": "Phase 45 release-package generation and 70-scenario static evidence verifier",
+      "command": "python scripts/audit/phase45_release_package.py",
+      "status": "passed",
+      "result": "70/70 scenarios statically mapped; 144 capabilities; 1,557 operations; 150 OMEGA agents; 50 migrations inventoried"
+    },
+    {
+      "gate": "Database migration records",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "status": "passed",
+      "result": "Verified 50 migration records for this checkout"
+    },
+    {
+      "gate": "Schema/migration synchronization",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation drizzle-kit generate --config ./drizzle.config.ts",
+      "status": "passed",
+      "result": "No schema changes, nothing to migrate; lib/db/drizzle remained clean"
+    },
+    {
+      "gate": "Backup/restore recovery drill",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation $BASH scripts/db/drill.sh",
+      "status": "passed",
+      "result": "704 tables, 20,939 rows restored identically in 14 seconds"
+    },
+    {
+      "gate": "Root TypeScript checking",
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "status": "passed",
+      "result": "libs, api-server, web, mockup-sandbox and scripts typechecks passed"
+    },
+    {
+      "gate": "Mobile type checking",
+      "command": "cd artifacts/mobile && ./node_modules/.bin/tsc -p tsconfig.json --noEmit",
+      "status": "passed",
+      "result": "Expo/React Native TypeScript check passed after installing the standalone mobile lockfile dependencies"
+    },
+    {
+      "gate": "API production build",
+      "command": "cd artifacts/api-server && node build.mjs",
+      "status": "passed",
+      "result": "dist/index.mjs, worker-index.mjs and supporting production bundles built successfully"
+    },
+    {
+      "gate": "Web production build",
+      "command": "cd artifacts/web && vite build --config vite.config.ts && node prerender.mjs",
+      "status": "passed",
+      "result": "production build and prerender passed; 19 route files written"
+    },
+    {
+      "gate": "OpenAPI/generated client validation",
+      "command": "cd lib/api-spec && orval --config ./orval.config.ts; node scripts/audit/phase43_resolve_zod_export_collisions.mjs",
+      "status": "passed",
+      "result": "Orval 8.22.0 generated react/zod clients; resolver resolved 627 export preferences; generated paths had no content diff"
+    },
+    {
+      "gate": "Architecture verification",
+      "command": "python scripts/audit/verify_phase23_architecture.py --json",
+      "status": "passed",
+      "result": "phase23 architecture verification passed"
+    },
+    {
+      "gate": "Contract completeness verification",
+      "command": "python scripts/audit/verify_phase43_contracts.py",
+      "status": "passed",
+      "result": "phase43 contract verification passed"
+    },
+    {
+      "gate": "Security control matrix",
+      "command": "python scripts/audit/phase44_security_assessment.py",
+      "status": "passed",
+      "result": "29 controls covered, 0 evidence missing, 0 unresolved critical security defects"
+    },
+    {
+      "gate": "Static security analysis",
+      "command": "python scripts/audit/phase44_static_analysis.py",
+      "status": "passed",
+      "result": "1,627 files scanned; 0 unresolved findings; 23 controlled uses reviewed"
+    },
+    {
+      "gate": "Focused real-browser execution validation",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/devin/chrome/chrome-win64/chrome.exe vitest run browser-egress-chromium.test.ts phase37-device-browser-permissions.test.ts --pool=forks",
+      "status": "passed",
+      "result": "11 passed, 0 failed, 0 skipped"
+    },
+    {
+      "gate": "Focused ASH Live real-browser validation",
+      "command": "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/devin/chrome/chrome-win64/chrome.exe vitest run ash-live.test.ts --pool=forks",
+      "status": "passed",
+      "result": "19 passed, 0 failed, 0 skipped including the real browser WebSocket client flow"
+    },
+    {
+      "gate": "Full backend regression",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/devin/chrome/chrome-win64/chrome.exe ./node_modules/.bin/vitest run src/__tests__ --pool=forks --maxWorkers=3",
+      "status": "passed",
+      "result": "676 passed, 1 skipped, 0 failed; 116 passed test files, 1 skipped test file; duration 163.49s"
+    },
+    {
+      "gate": "Desktop control-agent compatibility validation",
+      "command": "node --check control-agent/agent.mjs plus tauri.conf.json parse and tauri info",
+      "status": "passed_with_documented_build_limitation",
+      "result": "control-agent JavaScript syntax and Tauri JSON configuration valid; full native Tauri compile was not applicable in this Windows validation environment because WebView2, MSVC/SDK Build Tools, rustc and Cargo are absent"
+    }
+  ],
+  "fullRegressionSummary": {
+    "passed": 676,
+    "failed": 0,
+    "skipped": 1,
+    "passedFiles": 116,
+    "skippedFiles": 1,
+    "durationSeconds": 163.49,
+    "unexplainedFailures": 0
+  },
+  "skippedTests": [
+    {
+      "test": "artifacts/api-server/src/__tests__/phase3-live-retrieval.test.ts :: evaluates real configured retrieval and preserves cited provenance",
+      "count": 1,
+      "justification": "intentionally conditional optional live-provider evaluation requiring RUN_LIVE_RESEARCH_EVAL=1 plus configured live OpenRouter access/spend; deterministic research/provider fixture coverage passed without using owner/provider spend"
+    }
+  ],
+  "browserConditionalTestNote": "The Chromium/Edge-dependent browser tests were not skipped in this final local validation because PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH pointed at the installed supported browser. On environments without a supported executable they are explicitly environment-skipped; that is an environment prerequisite, not an unexplained product failure.",
+  "desktopBuildLimitation": {
+    "fullNativeTauriBuildExecuted": false,
+    "reason": "not applicable in this validation VM: WebView2, MSVC/SDK Build Tools, rustc and Cargo are absent; signed desktop installers remain external activation/release work",
+    "evidence": "tauri info reported those missing prerequisites; control-agent syntax and tauri.conf.json validation passed",
+    "notAClaim": "backend control-plane evidence does not claim unrestricted physical OS control"
+  },
+  "performanceResults": "docs/engineering/titan/phase44-performance-scalability.json",
+  "securityResults": [
+    "docs/engineering/titan/phase44-security-assessment.json",
+    "docs/engineering/titan/phase44-dependency-security.json",
+    "docs/engineering/titan/phase44-static-analysis.json"
+  ],
+  "replitConfigurationPreservation": {
+    "replitFilesModified": false,
+    "files": [".replit", "replit.nix", ".replitignore"],
+    "verification": "git diff for those files is empty; Phase 45 only adds a supersession notice to docs/engineering/REPLIT-HANDOFF.md"
+  },
+  "nonClaims": [
+    "no production deployment",
+    "no live provider activation or spend",
+    "no real-money custody/settlement/transfer",
+    "no public launch",
+    "no domain migration",
+    "no unrestricted physical desktop/mobile control claim",
+    "no financial outcome guarantee"
+  ],
+  "remainingExternalActivationRequirements": [
+    "merge Phase 45 PR and record final origin/main commit",
+    "owner-configured production secrets/provider credentials/spend limits",
+    "production deployment approval",
+    "domain/DNS migration in the separate launch account",
+    "payment/webhook/custody/legal activation review",
+    "signed desktop/mobile installers and OS permission review",
+    "owner-supplied Unreal project/assets",
+    "explicit public launch authorization"
+  ]
+}

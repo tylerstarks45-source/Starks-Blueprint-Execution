@@ -1,0 +1,1311 @@
+{
+  "schemaVersion": 1,
+  "phase": "PHASE 45 — FINAL BACKEND ACCEPTANCE AND REPLIT HANDOFF",
+  "generatedAtUtc": "2026-12-19T02:10:25.861460Z",
+  "method": "exact mandatory scenario text mapped to pre-existing acceptance tests and artifacts; runtime outcomes are separately recorded in phase45-validation.json",
+  "scenarioCount": 70,
+  "staticCoverage": {
+    "mapped": 70,
+    "missing": 0
+  },
+  "controlledEnvironmentBoundary": "mouse/keyboard/application/file/terminal scenarios are backend control-plane controlled-job evidence with simulated agent completion; real physical OS control requires signed clients, OS permissions and external activation",
+  "scenarios": [
+    {
+      "scenario": 1,
+      "requirement": "ASH creates a new business.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/empire-structure.test.ts",
+          "test": "ASH tools create businesses, streams and assets for the calling user only",
+          "evidenceNote": "The native create_business tool is executed for the authenticated owner; ownership isolation is asserted.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/ash-control-missions.test.ts",
+          "test": "lets co-pilot build directly in chat",
+          "evidenceNote": "ASH mission/chat control executes a create_business tool call in co-pilot mode.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 2,
+      "requirement": "ASH researches an unfamiliar business.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts",
+          "test": "progresses an unfamiliar business through the complete approved sandbox lifecycle",
+          "evidenceNote": "The acceptance lifecycle begins by researching an unfamiliar API business model before execution.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 3,
+      "requirement": "APEX identifies knowledge gaps.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts",
+          "test": "progresses an unfamiliar business through the complete approved sandbox lifecycle",
+          "evidenceNote": "The blueprint records knowledge-gap decisions and owner-action/research steps instead of fabricating competence.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 4,
+      "requirement": "APEX identifies capability gaps.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts",
+          "test": "progresses an unfamiliar business through the complete approved sandbox lifecycle",
+          "evidenceNote": "Capability decisions include reuse, integration development, software development, browser/device operation, delegation and owner action.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 5,
+      "requirement": "ASH discovers an unfamiliar provider.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports ASH-assisted connection, explicit project/device scopes, and unfamiliar-provider discovery without fake connectors",
+          "evidenceNote": "Provider discovery is exercised without inventing a nonfunctional connector.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 6,
+      "requirement": "ASH develops a missing integration.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "generates, sandbox-tests, approves, executes, versions, rolls back, repairs and revokes unfamiliar-provider adapters",
+          "evidenceNote": "The full governed adapter lifecycle is tested in sandbox.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 7,
+      "requirement": "A user manually connects a test service.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports manual connection, testing, execution, monitoring, failure detection, repair, sharing, rotation and history without exposing credentials",
+          "evidenceNote": "Manual connection creation, testing and execution are covered without credential exposure.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 8,
+      "requirement": "ASH connects an authorized test service.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports ASH-assisted connection, explicit project/device scopes, and unfamiliar-provider discovery without fake connectors",
+          "evidenceNote": "ASH-assisted connection uses explicit authorization and scopes.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 9,
+      "requirement": "Connections appear under the correct business.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "auto-discovers existing authorized platform assets, revenue streams and connections without inventory input",
+          "evidenceNote": "Discovery links authorized connections to the represented business.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports manual connection, testing, execution, monitoring, failure detection, repair, sharing, rotation and history without exposing credentials",
+          "evidenceNote": "Business/project/device scopes are part of connection state.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 10,
+      "requirement": "Shared connections enforce authorized scope.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports manual connection, testing, execution, monitoring, failure detection, repair, sharing, rotation and history without exposing credentials",
+          "evidenceNote": "Sharing, project/device scope, rotation and credential secrecy are asserted.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 11,
+      "requirement": "ASH builds a software application.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "creates an isolated owner-scoped workspace from an authorized factory build",
+          "evidenceNote": "A governed factory build creates an isolated engineering workspace.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
+          "test": "executes representative operations across software, operations, economy and device control",
+          "evidenceNote": "ASH executes representative software-factory operations through governed tools.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 12,
+      "requirement": "ASH edits an existing repository.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "applies coordinated multi-file changes, executes an allowlisted terminal command and runs regression tests",
+          "evidenceNote": "Coordinated repository editing is tested inside the authorized workspace.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 13,
+      "requirement": "ASH repairs a defect.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "represents defect repair through failure diagnosis and a corrected regression run",
+          "evidenceNote": "Failure diagnosis and corrected regression evidence demonstrate defect repair.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 14,
+      "requirement": "ASH tests and previews software.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "starts an isolated loopback preview, validates it in a browser and inspects bounded logs",
+          "evidenceNote": "Preview, browser validation and bounded logs are tested.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "applies coordinated multi-file changes, executes an allowlisted terminal command and runs regression tests",
+          "evidenceNote": "Regression execution after edits is tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 15,
+      "requirement": "ASH deploys to a sandbox.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "deploys, monitors, rolls back and stops sandbox deployments using verified factory revisions",
+          "evidenceNote": "Only sandbox deployment is claimed; production deployment is outside scope.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 16,
+      "requirement": "ASH monitors deployment health.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "deploys, monitors, rolls back and stops sandbox deployments using verified factory revisions",
+          "evidenceNote": "The same acceptance test monitors deployment health.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 17,
+      "requirement": "ASH rolls back a failed revision.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "deploys, monitors, rolls back and stops sandbox deployments using verified factory revisions",
+          "evidenceNote": "Rollback and stop behavior are exercised against verified factory revisions.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 18,
+      "requirement": "ASH imports an existing test business.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "runs the full read-only import lifecycle and executes only an approved sandbox improvement",
+          "evidenceNote": "Import starts read-only and requires owner approval before mutation.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 19,
+      "requirement": "ASH maps its infrastructure.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "runs the full read-only import lifecycle and executes only an approved sandbox improvement",
+          "evidenceNote": "The import lifecycle builds the infrastructure map and assessment.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "auto-discovers existing authorized platform assets, revenue streams and connections without inventory input",
+          "evidenceNote": "Asset, revenue and connection discovery feed the map.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 20,
+      "requirement": "ASH identifies growth opportunities.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "runs the full read-only import lifecycle and executes only an approved sandbox improvement",
+          "evidenceNote": "Assessment output includes opportunities before any improvement is executed.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 21,
+      "requirement": "ASH executes an approved improvement.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase32-business-import.test.ts",
+          "test": "runs the full read-only import lifecycle and executes only an approved sandbox improvement",
+          "evidenceNote": "Only the owner-approved sandbox improvement executes.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 22,
+      "requirement": "ASH manages a simulated $500 mission.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+          "test": "creates an idempotent simulated mission with feasibility, comparison, forecast, risk and exact-cent treasury controls",
+          "evidenceNote": "The fixture uses budgetCents 50000 ($500) with exact-cent simulation controls.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 23,
+      "requirement": "ASH evaluates a $5,000 monthly revenue objective.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+          "test": "creates an idempotent simulated mission with feasibility, comparison, forecast, risk and exact-cent treasury controls",
+          "evidenceNote": "The fixture targetMonthlyCents is 500000 ($5,000/month); feasibility, forecast and variance are evaluated.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 24,
+      "requirement": "ASH enforces spending limits.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+          "test": "enforces caps, reserve floors, loss limits and real-money rejection before any reservation",
+          "evidenceNote": "Caps, reserve floors, loss limits and simulation boundaries are enforced.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+          "test": "serializes concurrent spending decisions so simultaneous requests cannot exceed the cap",
+          "evidenceNote": "Concurrent spending cannot bypass the cap.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+          "test": "requires central owner approval above threshold, settles exact cents, separates verified results from projections and emergency-stops deterministically",
+          "evidenceNote": "Above-threshold spending requires central owner approval.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 25,
+      "requirement": "A user manages 20 isolated test businesses.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts",
+          "test": "measures 20 isolated businesses and verifies canonical context switching, portfolio aggregation, and frozen jobs",
+          "evidenceNote": "Exactly 20 isolated businesses are created and measured.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 26,
+      "requirement": "Business switching preserves active job context.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts",
+          "test": "measures 20 isolated businesses and verifies canonical context switching, portfolio aggregation, and frozen jobs",
+          "evidenceNote": "Canonical business switching and frozen active-job context are asserted.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts",
+          "test": "binds ASH conversations to verified business context and rejects foreign or conflicting businesses",
+          "evidenceNote": "Conversation business binding rejects foreign/conflicting context.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 27,
+      "requirement": "ASH communicates while building.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+          "test": "supports simultaneous ASH conversation and authorized engineering execution with conflict coordination",
+          "evidenceNote": "Conversation continues while authorized engineering execution is active.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 28,
+      "requirement": "Builder receives real execution progress.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+          "test": "runs plans, regression tests, preview/browser validation, debugging evidence, reviews and checkpoints",
+          "evidenceNote": "Builder progress and execution evidence are exposed through the unified contract.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+          "test": "creates projects, starts persistent verified sessions and exposes the unified state contract",
+          "evidenceNote": "The unified state contract carries real session state rather than static mock progress.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 29,
+      "requirement": "ASH opens a supported browser.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "completes and verifies a multi-step browser workflow with interface-change recovery",
+          "evidenceNote": "Workflow evidence begins with open_browser in an isolated supported browser.",
+          "runtimeClass": "conditionalBrowserRuntime",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 30,
+      "requirement": "ASH opens a supported search engine.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "completes and verifies a multi-step browser workflow with interface-change recovery",
+          "evidenceNote": "The workflow includes open_search_engine against the isolated fixture search service.",
+          "runtimeClass": "conditionalBrowserRuntime",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 31,
+      "requirement": "ASH performs multi-source research.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase34-continuous-intelligence.test.ts",
+          "test": "runs multi-source research, retains evidence, opens pages, detects contradictions and preserves privacy isolation",
+          "evidenceNote": "Multi-source research is exercised with evidence and source handling.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 32,
+      "requirement": "ASH retains verified research findings.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase34-continuous-intelligence.test.ts",
+          "test": "runs multi-source research, retains evidence, opens pages, detects contradictions and preserves privacy isolation",
+          "evidenceNote": "Retention and privacy isolation are asserted.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/ash-agent.test.ts",
+          "test": "research tool reuses retained evidence and returns source provenance",
+          "evidenceNote": "Retained evidence is reused with provenance.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 33,
+      "requirement": "ASH operates an authorized test website.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "completes and verifies a multi-step browser workflow with interface-change recovery",
+          "evidenceNote": "The workflow reads, clicks, completes forms, uploads/downloads and tests an isolated fixture website.",
+          "runtimeClass": "conditionalBrowserRuntime",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 34,
+      "requirement": "ASH navigates an authorized test account.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "operates an authorized test account through vault-referenced protected sign-in",
+          "evidenceNote": "Vault-referenced credentials operate only the authorized fixture account; raw credentials are rejected.",
+          "runtimeClass": "conditionalBrowserRuntime",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 35,
+      "requirement": "ASH moves the mouse in a controlled environment.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "mouse_move executes only after approval through the controlled desktop job protocol.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 36,
+      "requirement": "ASH clicks and types.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "mouse_click and keyboard_type controlled jobs are approved and completed.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 37,
+      "requirement": "ASH opens a supported application.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "launch_application and window-management actions are controlled protocol jobs.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 38,
+      "requirement": "ASH creates and edits a permitted file.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "create_file and edit_file controlled jobs are approved and completed.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 39,
+      "requirement": "ASH executes an authorized terminal command.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "execute_terminal is represented as a controlled job with approval and audit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+          "test": "applies coordinated multi-file changes, executes an allowlisted terminal command and runs regression tests",
+          "evidenceNote": "Engineering terminal execution is allowlisted rather than arbitrary shell access.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 40,
+      "requirement": "ASH completes a multi-step computer task.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "desktop_workflow chains controlled mouse/keyboard/browser steps.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 41,
+      "requirement": "Device permissions restrict unauthorized operations.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "Granular scopes, levels and approval requirements gate jobs.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase21-device-control.test.ts",
+          "test": "enforces device scopes, safe action validation, pairing device binding and tenant isolation",
+          "evidenceNote": "Legacy device scopes and safe-action validation remain enforced.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 42,
+      "requirement": "Revoked permissions take effect.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "Immediate revocation is part of the desktop job protocol acceptance.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase13-devices.test.ts",
+          "test": "revokes device access and rejects later connect, event and cross-tenant use",
+          "evidenceNote": "Revoked device access rejects later use.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 43,
+      "requirement": "Emergency stop terminates execution.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "stops queued execution immediately through emergency stop and permits controlled recovery",
+          "evidenceNote": "Queued execution stops immediately; controlled recovery is explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase21-device-control.test.ts",
+          "test": "supports emergency stop, resume, cancellation and agent revocation without hidden control",
+          "evidenceNote": "Emergency stop and revocation have no hidden control path.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 44,
+      "requirement": "Browser and computer jobs retain business context.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "enforces granular scopes, approvals, sessions, audit and immediate revocation through the desktop job protocol",
+          "evidenceNote": "Control jobs carry verified businessId/project context.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase37-device-browser-permissions.test.ts",
+          "test": "completes and verifies a multi-step browser workflow with interface-change recovery",
+          "evidenceNote": "Browser workflow input includes verified business context.",
+          "runtimeClass": "conditionalBrowserRuntime",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 45,
+      "requirement": "ASH continues scheduled research without an active frontend session.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/scheduled-research.test.ts",
+          "test": "researches eligible businesses once per week",
+          "evidenceNote": "Scheduler-driven research runs independently of an active frontend.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase34-continuous-intelligence.test.ts",
+          "test": "executes event-driven and scheduler-driven missions inside run budgets",
+          "evidenceNote": "Scheduler execution remains bounded by run budgets.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 46,
+      "requirement": "ASH delegates work to OMEGA.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "demonstrates delegation, execution, result delivery, reports, ASH review, correction, rejection and priority coordination",
+          "evidenceNote": "ASH-to-OMEGA delegation is exercised.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 47,
+      "requirement": "OMEGA returns verifiable results.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "demonstrates delegation, execution, result delivery, reports, ASH review, correction, rejection and priority coordination",
+          "evidenceNote": "Execution results and reports return through the versioned communication contract.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts",
+          "test": "executes representative governed tasks for every department with review, cost and telemetry evidence",
+          "evidenceNote": "Representative OMEGA tasks include review, cost and telemetry evidence.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 48,
+      "requirement": "ASH reviews and requests corrections.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "demonstrates delegation, execution, result delivery, reports, ASH review, correction, rejection and priority coordination",
+          "evidenceNote": "Review, correction and rejection paths are explicit.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 49,
+      "requirement": "Owner workforce controls operate correctly.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "provides owner command visibility and granular department, agent, pause, resume and emergency controls",
+          "evidenceNote": "Owner visibility plus department/agent/pause/resume/emergency controls are tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 50,
+      "requirement": "ASH remains operational without OMEGA.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "enforces communication idempotency, secret rejection, timeouts, retries, circuit breakers, permission approval and outage independence",
+          "evidenceNote": "Outage independence is explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts",
+          "test": "supports cancellation, retry recovery, escalation evidence and workforce independence controls",
+          "evidenceNote": "Workforce independence controls are tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 51,
+      "requirement": "ASH prepares Business #2 for sale.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "generates a Business Digital Passport, evidence-based valuation and executes the exact ASH sell-business command",
+          "evidenceNote": "The exact command 'Hey ASH, sell Business #2.' creates the sale preparation/listing path.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 52,
+      "requirement": "ASH generates an evidence-based valuation.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "generates a Business Digital Passport, evidence-based valuation and executes the exact ASH sell-business command",
+          "evidenceNote": "Valuation uses ledger evidence and includes a non-guarantee disclaimer.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 53,
+      "requirement": "ASH publishes an authorized test listing.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "generates a Business Digital Passport, evidence-based valuation and executes the exact ASH sell-business command",
+          "evidenceNote": "The exact ASH command publishes a test listing.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports private listings, auctions, moderation, versioning and filtered access",
+          "evidenceNote": "Listing validation, authorization, publication and moderation are covered.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 54,
+      "requirement": "Buyers search and compare businesses.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports marketplace search, watchlists, offers, counteroffers, confidential diligence and authorized sandbox transaction completion",
+          "evidenceNote": "Search, comparison metadata and watchlists are exercised.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 55,
+      "requirement": "Buyers and sellers negotiate test offers.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports marketplace search, watchlists, offers, counteroffers, confidential diligence and authorized sandbox transaction completion",
+          "evidenceNote": "Offers, counteroffers and idempotent negotiation state are tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 56,
+      "requirement": "Confidential due diligence permissions work.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports marketplace search, watchlists, offers, counteroffers, confidential diligence and authorized sandbox transaction completion",
+          "evidenceNote": "Confidential diligence access is granted only through transaction scope.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports private listings, auctions, moderation, versioning and filtered access",
+          "evidenceNote": "Private listing access keys and filtered search behavior are tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 57,
+      "requirement": "A test business transfers between accounts.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "completes an individual business transfer with manifests, data room, payment evidence, ownership reassignment, rotation and ASH handoff",
+          "evidenceNote": "Individual transfer completes in an isolated environment without provider mutation.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 58,
+      "requirement": "A test empire transfers between accounts.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "completes an empire transfer in an isolated environment",
+          "evidenceNote": "Empire transfer is isolated and explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "completes a portfolio transfer across multiple businesses with duplicate independent handoffs",
+          "evidenceNote": "Portfolio transfer across multiple businesses is also covered.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 59,
+      "requirement": "Previous owner access is revoked.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "completes an individual business transfer with manifests, data room, payment evidence, ownership reassignment, rotation and ASH handoff",
+          "evidenceNote": "Ownership reassignment, rotation and ASH handoff revoke prior operational access.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 60,
+      "requirement": "Unrelated user data remains protected.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "supports disputes, admin recovery, privacy protection and duplicate prevention without payment or provider mutation",
+          "evidenceNote": "Privacy protection and duplicate prevention are explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+          "test": "keeps business-graph data scoped to the business owner",
+          "evidenceNote": "Cross-owner business data remains hidden.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 61,
+      "requirement": "Business knowledge transfers without private memory leakage.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "completes an individual business transfer with manifests, data room, payment evidence, ownership reassignment, rotation and ASH handoff",
+          "evidenceNote": "Transfer manifests/handoff include business knowledge boundaries.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "supports disputes, admin recovery, privacy protection and duplicate prevention without payment or provider mutation",
+          "evidenceNote": "Privacy protection guards unrelated/private memory.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 62,
+      "requirement": "A professional service is listed and fulfilled.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "supports professional-service packages, proposals, OMEGA sandbox fulfillment, revisions, acceptance, reviews and disputes",
+          "evidenceNote": "Professional-service listing, proposal, sandbox fulfillment, acceptance and disputes are tested.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 63,
+      "requirement": "Marketplace fees are calculated correctly.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+          "test": "preserves the legacy blueprint marketplace, rejects secret-bearing payloads and keeps monetization configurable without billing execution",
+          "evidenceNote": "Configurable monetization and exact fee quotes are tested without live billing execution.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 64,
+      "requirement": "Interrupted transfers recover safely.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "blocks execution when post-backup integrity changes and continues after the mismatch is corrected",
+          "evidenceNote": "Interrupted/inconsistent transfer state blocks unsafe execution and recovers after correction.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+          "test": "supports disputes, admin recovery, privacy protection and duplicate prevention without payment or provider mutation",
+          "evidenceNote": "Dispute and admin recovery paths are covered.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 65,
+      "requirement": "Integration outages are handled correctly.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+          "test": "supports manual connection, testing, execution, monitoring, failure detection, repair, sharing, rotation and history without exposing credentials",
+          "evidenceNote": "Failure detection and repair are explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+          "test": "enforces communication idempotency, secret rejection, timeouts, retries, circuit breakers, permission approval and outage independence",
+          "evidenceNote": "Timeouts, retries, circuit breakers and outage independence are covered.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 66,
+      "requirement": "ASH continues operating without visualization.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase42-visualization-contracts.test.ts",
+          "test": "supports a mock Unreal client through synchronized continuity, morph state, data channels and outage-independent recovery",
+          "evidenceNote": "Outage-independent recovery proves visualization is not a runtime dependency.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+          "test": "publishes visualization timing and animation metadata without making visualization a runtime dependency",
+          "evidenceNote": "Builder explicitly treats visualization metadata as optional.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 67,
+      "requirement": "Validated learning improves a subsequent comparable mission.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase34-continuous-intelligence.test.ts",
+          "test": "resolves contradictions and demonstrates measurable improvement in a subsequent comparable mission",
+          "evidenceNote": "Measured improvement on a subsequent comparable mission is explicit.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase11-learning.test.ts",
+          "test": "compiles a verified workflow, measures reuse improvement, activates it, and records cited later decisions",
+          "evidenceNote": "Learning-package reuse improvement and cited decisions remain covered.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 68,
+      "requirement": "Every supported user-facing operation has an appropriate ASH execution pathway or documented limitation.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
+          "test": "covers every resolved backend operation exactly once with complete frontend contract metadata",
+          "evidenceNote": "All 1,557 resolved backend operations are mapped exactly once.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
+          "test": "maps every required future page to backend and ASH execution pathways",
+          "evidenceNote": "Required future pages map to backend and ASH pathways.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "artifact",
+          "file": "docs/engineering/titan/phase43-capability-map.json",
+          "evidenceNote": "Capability map is static contract evidence and records execution pathways plus limitations/precision.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 69,
+      "requirement": "Existing verified functionality remains operational.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase14-regression.test.ts",
+          "test": "keeps the regression matrix complete for every business, scenario, stream, family and evidence reference",
+          "evidenceNote": "Cross-phase regression matrix completeness is enforced.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/phase14-regression.test.ts",
+          "test": "composes software, acquisition, commerce, operations, economics and cross-device continuity in one owner-scoped journey",
+          "evidenceNote": "Representative existing functionality is composed in one owner-scoped regression journey.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    },
+    {
+      "scenario": 70,
+      "requirement": "All critical security and permission boundaries remain enforced.",
+      "status": "static_evidence_mapped",
+      "evidence": [
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+          "test": "rejects anonymous callers on every non-public mutating route",
+          "evidenceNote": "Anonymous callers are rejected across non-public mutations.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+          "test": "rejects revoked tokens on every non-public mutating route",
+          "evidenceNote": "Revoked tokens are rejected across non-public mutations.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/security-hardening.test.ts",
+          "test": "sets helmet headers and hides x-powered-by on API responses",
+          "evidenceNote": "Transport hardening headers are enforced.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "acceptance_test",
+          "file": "artifacts/api-server/src/__tests__/public-network-policy.test.ts",
+          "test": "blocks mapped and transition addresses consistently at DNS resolution",
+          "evidenceNote": "SSRF/public-network policy blocks mapped and transition addresses at DNS resolution.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "artifact",
+          "file": "docs/engineering/titan/phase44-security-assessment.json",
+          "evidenceNote": "Phase 44 security matrix covers 29/29 controls.",
+          "staticEvidencePresent": true
+        },
+        {
+          "type": "artifact",
+          "file": "docs/engineering/titan/phase44-static-analysis.json",
+          "evidenceNote": "Final static analysis reports zero unresolved findings with controlled uses reviewed.",
+          "staticEvidencePresent": true
+        }
+      ],
+      "executionValidation": "phase45-validation.json records the final runtime regression result; this matrix alone is a coverage map, not a pass claim"
+    }
+  ]
+}

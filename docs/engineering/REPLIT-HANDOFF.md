@@ -1,5 +1,7 @@
 # Replit AI integration directive
 
+> **SUPERSEDED FOR PROJECT TITAN PHASE 45:** use `docs/engineering/titan/phase45-replit-transfer-instructions.md` as the controlling integration directive for the final Project TITAN backend. The fixed SHA and Phase 15-17 candidate instructions below are historical pre-TITAN evidence only; do not integrate the old hard-coded candidate revision after Phase 45. Preserve Replit-specific configuration and do not deploy automatically.
+
 Audience: Replit AI or the engineer integrating the cumulative backend into the STARKS Global Group frontend/deployment environment.
 
 This directive replaces older release-candidate handoff text. It is precise because incorrect merging is worse than slow merging. It does **not** authorize production deployment, live provider configuration or public launch.

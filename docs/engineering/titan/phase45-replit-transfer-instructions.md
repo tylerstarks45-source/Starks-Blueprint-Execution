@@ -18,6 +18,8 @@ Record the resulting final repository commit in the Replit integration acceptanc
 
 ## Read these artifacts together
 
+- `docs/engineering/launch-checklist.md` — current post-TITAN launch activation checklist, including PR #114 client validation and owner-only activation items.
+- `docs/engineering/titan/launch-activation-status.json` — machine-readable post-TITAN activation/blocker status.
 - `docs/engineering/titan/phase45-release-package.md` — final package index and non-claims.
 - `docs/engineering/titan/phase45-acceptance-matrix.json` — exact 70-scenario evidence matrix.
 - `docs/engineering/titan/phase45-release-inventory.json` — machine-readable inventories.

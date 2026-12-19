@@ -1,11 +1,113 @@
-# Launch checklist
+# Launch activation checklist
+
+Current controlling checklist for the post-Project-TITAN backend. The historical pre-TITAN checklist is preserved below only as evidence; its old PR numbers and open/merged labels are not current launch state.
+
+Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). Do not treat that SHA as a fixed final candidate if later commits land; use current reviewed `origin/main` at integration time and record the actual SHA in the Replit acceptance record.
+
+## 1. Verified complete
+
+| Area | Current evidence |
+| --- | --- |
+| Project TITAN backend Phases 22-45 | Merged through PRs #88-#111; final local backend regression was 676 passed / 1 intentionally skipped / 0 failed; all 70 mandatory scenarios mapped |
+| Post-merge backend stabilization/evidence | PRs #112-#113 merged |
+| Client release validation | PR #114 merged; Windows/macOS/Linux unsigned desktop packaging CI and mobile typecheck/static-bundle CI exist and passed on `main` |
+| Scoped desktop-control truthfulness | PR #114 merged; reference agent reports exact capabilities, implements bounded file/URL/notification/screenshot actions, and fails unsupported mouse control closed |
+| Release integration directive | `docs/engineering/titan/phase45-replit-transfer-instructions.md` |
+| Recovery/security/performance evidence | `docs/engineering/titan/phase44-*` artifacts |
+| Capability/API inventory | `docs/engineering/titan/phase43-capability-map.json` |
+
+No production deployment, live provider spend, real-money activation, custody/settlement, domain migration, signed-installer release, or public launch is claimed by the items above.
+
+## 2. Source to move into Replit
+
+Use current reviewed `origin/main`; do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before integration run:
+
+```bash
+git fetch origin
+git rev-parse origin/main
+```
+
+Record the printed SHA in the Replit integration acceptance record. Preserve Replit-managed values in the target workspace. In particular compare before overwriting `.replit`, `replit.nix`, `.replitignore`, secrets, object-storage bucket IDs, port mappings, deployment settings, Stripe price IDs and any Replit-owned workflow metadata.
+
+## 3. Replit backend transfer procedure
+
+1. Sign in to the correct owner-controlled Replit account/workspace. Do not share passwords in chat or files.
+2. Export or otherwise back up the current workspace files and database before merging new code.
+3. Pull/merge current reviewed `origin/main`; do not copy files piecemeal.
+4. Preserve target-workspace Replit configuration and secrets. Never write secret values to the repository.
+5. Install dependencies:
+
+   ```bash
+   corepack pnpm install --frozen-lockfile
+   ```
+
+6. Configure required secret names through Replit Secrets:
+
+   - `DATABASE_URL`
+   - `SESSION_SECRET`
+   - `CREDENTIAL_ENCRYPTION_KEY`
+   - `OPENROUTER_API_KEY`
+
+   Optional provider activation values such as `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `APP_URL`, search/provider OAuth keys and object-storage values are configured only when that feature is intentionally activated.
+7. Apply migrations first against a staging copy or protected backup rehearsal, not directly against untested production data:
+
+   ```bash
+   node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate
+   node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check
+   ```
+
+8. Run the backend gates:
+
+   ```bash
+   node scripts/pnpm-shim.cjs run typecheck
+   node scripts/pnpm-shim.cjs run build
+   ```
+
+9. Start the existing artifact services; do not invent a replacement architecture:
+   - API: `artifacts/api-server/.replit-artifact/artifact.toml`, port 8080, production entry `artifacts/api-server/dist/index.mjs`
+   - Web: `artifacts/web/.replit-artifact/artifact.toml`, port 22333, static production build
+   - Mobile manifest/update server where needed: `artifacts/mobile/.replit-artifact/artifact.toml`, port 18115
+10. Verify before any public exposure:
+    - `GET /api/healthz` returns healthy;
+    - `GET /api/readyz` returns ready;
+    - owner login works with a real owner-created account;
+    - ASH conversation continuity survives navigation/reload;
+    - the Devices page shows only truthfully reported control capabilities;
+    - Stripe/webhook/provider calls are absent or explicitly configured, never fabricated.
+
+Optional staging-only smoke scripts are `scripts/phase19-runtime-smoke.mjs` and `scripts/phase20-ash-continuity-smoke.mjs`. They create isolated test records/browser state and must not be run against production data without owner approval.
+
+## 4. Owner-controlled activation still required
+
+These are not complete and must not be represented as complete:
+
+1. Replit workspace access/sign-in and target workspace selection.
+2. Production PostgreSQL backup, migration rehearsal, monitoring and rollback confirmation.
+3. Live OpenRouter credit/spend approval and production model routing verification.
+4. Stripe/payment provider live keys, webhook secret/events, payout/connect review, refund/dispute handling and financial/legal review.
+5. Live marketplace custody/settlement/licensing/compliance review.
+6. Domain/DNS/TLS migration in the separate owner-controlled launch account. The currently observed `starksglobalgroup.net` TLS failure must be retested and fixed there before launch.
+7. Production deployment approval in Replit, including autoscale/replica behavior and environment separation.
+8. Signed desktop releases: Windows signing, macOS signing/notarization, Linux packaging acceptance, owner-controlled release hosting, and target-OS device-permission tests. Unsigned CI bundles are compile evidence only.
+9. Mobile release: owner-controlled Expo/Apple/Google credentials, signing assets, physical-device or approved emulator validation, and store review. Expo static bundles are not native store builds.
+10. Owner-supplied dashboard-only Unreal asset/project integration and validation.
+11. Live third-party provider OAuth/API connections with owner-approved scopes.
+12. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
+
+## 5. Launch decision rule
+
+The backend can be considered ready for Replit integration once the transfer verification in section 3 passes. The platform is not ready for public launch until every applicable owner-controlled activation item in section 4 is complete or explicitly deferred in writing by the owner. Financial outcomes must never be guaranteed or fabricated.
+
+---
+
+## Historical pre-TITAN checklist (superseded evidence)
 
 Use the [current Replit handoff](REPLIT-HANDOFF.md) and [exact-candidate acceptance matrix](implementation-plan.md#phase-7--exact-candidate-acceptance-and-one-public-release) for release decisions. The sections below record the original backend hardening sequence from before the integration branch landed.
 
 Status of each launch area, which PR covers it, and what only the owner can do.
 "Open PR" means the fix exists and is tested but is **not on `main` or the live site** until merged.
 
-## 1. Areas
+### Areas
 
 | Area | Status | Covered by |
 |---|---|---|
@@ -22,7 +124,7 @@ Status of each launch area, which PR covers it, and what only the owner can do.
 | Voice / transcription / images via OpenRouter with credit billing | Open PR | #11 → #14 |
 | Memory add / system launch / credential save 400s | Open PR | #23 |
 
-## 2. Merge order
+### Merge order
 
 Merge top to bottom. An arrow means the second PR is built on the first.
 
@@ -44,7 +146,7 @@ Merge top to bottom. An arrow means the second PR is built on the first.
 
 Later PRs may need a rebase after earlier ones merge; ask Devin to resolve conflicts.
 
-## 3. Original owner-only actions
+### Original owner-only actions
 
 - Rotate `ADMIN_BOOTSTRAP_TOKEN` (it is committed in `.replit` on `main` until #1 merges), admin passwords, and the OpenRouter key that was shared in chat.
 - Make the repositories private.

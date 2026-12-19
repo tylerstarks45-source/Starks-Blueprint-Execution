@@ -5,10 +5,20 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 const DEFAULT_STORE = path.join(os.homedir(), ".starks-control-agent.json");
 const KEYCHAIN_SERVICE = "starks-control-agent";
 const POLL_MS = 3000;
+const BASE_SUPPORTED_ACTIONS = ["system_info", "open_url", "show_notification"];
+const FILE_SUPPORTED_ACTIONS = ["browse_files", "read_file", "create_file", "edit_file", "move_file", "file_download"];
+const SCREEN_SUPPORTED_ACTIONS = ["observe_screen", "capture_screenshot"];
+const URL_SUPPORTED_ACTIONS = ["open_browser", "open_website", "open_search_engine", "create_browser_tab"];
+const SEARCH_ENGINE_URLS = {
+  duckduckgo: "https://duckduckgo.com/?q=",
+  google: "https://www.google.com/search?q=",
+  bing: "https://www.bing.com/search?q=",
+  brave: "https://search.brave.com/search?q=",
+};
 
 function usage() {
   console.log(`Starks scoped desktop control agent ${VERSION}
@@ -26,10 +36,12 @@ Options:
 Diagnostic:
   node agent.mjs secure-storage-self-test
 
-Security boundary: this reference agent executes only system_info, open_url,
-and show_notification. open_url accepts https URLs and loopback http only.
-It does not implement shell commands, file access, credential access, screen
-capture, mouse control, or keyboard control.
+Security boundary: this reference agent reports exactly the actions it supports.
+It implements system_info, URL opening, notifications, scoped file operations,
+and best-effort screen capture where the OS provides it. URL actions accept
+https URLs and loopback http only. It does not implement shell commands,
+credential access, browser DOM control, mouse control, keyboard control, or
+persistence as an operating-system service.
 `);
 }
 
@@ -88,7 +100,8 @@ function normalizeOpenUrl(value) {
 
 function normalizeSystemInfoSections(value) {
   const sections = Array.isArray(value) ? value.map((row) => String(row)) : ["os", "runtime", "agent"];
-  const invalid = sections.filter((section) => !["os", "runtime", "agent"].includes(section));
+  const valid = ["os", "runtime", "agent", "capabilities", "permissions"];
+  const invalid = sections.filter((section) => !valid.includes(section));
   if (invalid.length) throw new Error(`Unsupported system_info section: ${invalid[0]}`);
   return sections.length ? [...new Set(sections)] : ["os", "runtime", "agent"];
 }
@@ -99,6 +112,78 @@ function normalizeNotificationPayload(payload) {
   if (!title || title.length > 120) throw new Error("show_notification requires a title between 1 and 120 characters");
   if (!body || body.length > 500) throw new Error("show_notification requires a body between 1 and 500 characters");
   return { title, body };
+}
+
+function normalizeFsPath(value, field = "path") {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || raw.length > 1024 || raw.includes("\0")) throw new Error(`${field} must be an absolute path up to 1024 characters`);
+  if (!path.isAbsolute(raw)) throw new Error(`${field} must be an absolute path`);
+  return path.resolve(raw);
+}
+
+function textValue(value, field, max, required = false) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw) {
+    if (required) throw new Error(`${field} is required`);
+    return undefined;
+  }
+  if (raw.length > max) throw new Error(`${field} must be at most ${max} characters`);
+  return raw;
+}
+
+function boundedInteger(value, field, min, max, fallback) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < min || number > max) throw new Error(`${field} must be an integer between ${min} and ${max}`);
+  return number;
+}
+
+function supportedFileActions() {
+  return [...FILE_SUPPORTED_ACTIONS];
+}
+
+function executableExists(command) {
+  const extensions = process.platform === "win32" ? [".exe", ".cmd", ".bat", ""] : [""];
+  for (const directory of String(process.env.PATH || "").split(path.delimiter).filter(Boolean)) {
+    for (const extension of extensions) {
+      const candidate = path.join(directory, `${command}${extension}`);
+      try {
+        fs.accessSync(candidate, process.platform === "win32" ? fs.constants.F_OK : fs.constants.X_OK);
+        return true;
+      } catch { /* try the next PATH entry */ }
+    }
+  }
+  return false;
+}
+
+function supportedScreenActions() {
+  if (process.platform === "win32") return executableExists("powershell") ? [...SCREEN_SUPPORTED_ACTIONS] : [];
+  if (process.platform === "darwin") return executableExists("screencapture") ? [...SCREEN_SUPPORTED_ACTIONS] : [];
+  if (process.platform === "linux") {
+    return ["import", "gnome-screenshot", "scrot"].some(executableExists) ? [...SCREEN_SUPPORTED_ACTIONS] : [];
+  }
+  return [];
+}
+
+function supportedActions() {
+  return [...new Set([...BASE_SUPPORTED_ACTIONS, ...URL_SUPPORTED_ACTIONS, ...supportedFileActions(), ...supportedScreenActions()])];
+}
+
+function unsupportedActions() {
+  const all = [
+    "system_info", "open_url", "show_notification",
+    "observe_screen", "capture_screenshot", "interpret_screen", "start_screen_recording", "stop_screen_recording",
+    "open_browser", "open_website", "open_search_engine", "create_browser_tab", "switch_browser_tab", "navigate_page",
+    "read_page", "inspect_page_structure", "identify_interface_elements", "scroll_page", "click_element", "type_text",
+    "complete_form", "select_option", "upload_file_browser", "download_file_browser", "operate_external_account",
+    "test_website", "review_errors", "browser_workflow",
+    "mouse_move", "mouse_click", "mouse_double_click", "mouse_drag", "mouse_scroll", "keyboard_type", "keyboard_shortcut",
+    "launch_application", "switch_application", "manage_window", "browse_files", "read_file", "create_file", "edit_file",
+    "move_file", "organize_files", "transfer_file", "file_download", "file_upload", "execute_terminal", "install_software",
+    "test_application", "debug_software", "run_background_task", "schedule_task", "desktop_workflow", "protected_credential_entry",
+  ];
+  const supported = new Set(supportedActions());
+  return all.filter((action) => !supported.has(action));
 }
 
 function storePath(cli) {
@@ -357,6 +442,226 @@ async function secureStorageSelfTest() {
   }
 }
 
+async function browseFiles(payload) {
+  const target = normalizeFsPath(payload.path);
+  const rows = fs.readdirSync(target, { withFileTypes: true });
+  const entries = rows.slice(0, 200).map((entry) => ({
+    name: entry.name,
+    type: entry.isDirectory() ? "directory" : entry.isFile() ? "file" : "other",
+  }));
+  return { path: target, entries, totalEntries: rows.length, truncated: rows.length > entries.length };
+}
+
+async function readFile(payload) {
+  const target = normalizeFsPath(payload.path);
+  const maxBytes = boundedInteger(payload.maxBytes, "maxBytes", 1, 1000000, 64000);
+  const stat = fs.statSync(target);
+  if (!stat.isFile()) throw new Error("read_file target must be a file");
+  const handle = fs.openSync(target, "r");
+  try {
+    const buffer = Buffer.alloc(Math.min(maxBytes, stat.size));
+    const bytesRead = fs.readSync(handle, buffer, 0, buffer.length, 0);
+    const slice = buffer.subarray(0, bytesRead);
+    const binary = slice.includes(0);
+    return {
+      path: target,
+      sizeBytes: stat.size,
+      bytesRead,
+      truncated: stat.size > bytesRead,
+      encoding: binary ? "base64" : "utf8",
+      content: binary ? slice.toString("base64") : slice.toString("utf8"),
+    };
+  } finally {
+    fs.closeSync(handle);
+  }
+}
+
+async function createFile(payload) {
+  const target = normalizeFsPath(payload.path);
+  const content = typeof payload.content === "string" ? payload.content : "";
+  if (content.length > 100000) throw new Error("create_file content must be at most 100000 characters");
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, content, { encoding: "utf8", flag: payload.overwrite === true ? "w" : "wx" });
+  return { path: target, bytes: Buffer.byteLength(content), overwritten: payload.overwrite === true };
+}
+
+async function editFile(payload) {
+  const target = normalizeFsPath(payload.path);
+  if (!fs.existsSync(target)) throw new Error("edit_file target does not exist");
+  if (typeof payload.content === "string") {
+    if (payload.content.length > 100000) throw new Error("edit_file content must be at most 100000 characters");
+    fs.writeFileSync(target, payload.content, { encoding: "utf8" });
+    return { path: target, bytes: Buffer.byteLength(payload.content), edited: true, mode: "replace_content" };
+  }
+  if (typeof payload.patch !== "string") throw new Error("edit_file requires content or replacement patch text");
+  if (payload.patch.length > 100000) throw new Error("edit_file patch must be at most 100000 characters");
+  let patch;
+  try { patch = JSON.parse(payload.patch); } catch { throw new Error("edit_file patch must be JSON with find, replacement, and optional replaceAll"); }
+  const find = typeof patch?.find === "string" ? patch.find : "";
+  const replacement = typeof patch?.replacement === "string" ? patch.replacement : undefined;
+  if (!find || replacement === undefined) throw new Error("edit_file patch requires non-empty find and replacement strings");
+  const stat = fs.statSync(target);
+  if (stat.size > 200000) throw new Error("edit_file supports files up to 200000 bytes in the reference agent");
+  const current = fs.readFileSync(target, "utf8");
+  if (!current.includes(find)) throw new Error("edit_file patch find text was not present");
+  const next = patch.replaceAll === true ? current.split(find).join(replacement) : current.replace(find, replacement);
+  if (next.length > 100000) throw new Error("edit_file result must be at most 100000 characters");
+  fs.writeFileSync(target, next, { encoding: "utf8" });
+  return { path: target, bytes: Buffer.byteLength(next), edited: true, mode: patch.replaceAll === true ? "replace_all" : "replace_first" };
+}
+
+async function moveFile(payload) {
+  const source = normalizeFsPath(payload.sourcePath, "sourcePath");
+  const destination = normalizeFsPath(payload.destinationPath, "destinationPath");
+  if (fs.existsSync(destination)) throw new Error("move_file destination already exists");
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.renameSync(source, destination);
+  return { sourcePath: source, destinationPath: destination, moved: true };
+}
+
+async function downloadFile(payload) {
+  const url = normalizeOpenUrl(payload.url);
+  if (!payload.destinationPath) throw new Error("file_download requires destinationPath so the backend can enforce folder scope");
+  const destination = normalizeFsPath(payload.destinationPath, "destinationPath");
+  if (fs.existsSync(destination)) throw new Error("file_download destination already exists");
+  const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(30000) });
+  if (response.status >= 300 && response.status < 400) {
+    throw new Error("file_download does not follow redirects; provide the final authorized HTTPS URL");
+  }
+  if (!response.ok) throw new Error(`download failed with HTTP ${response.status}`);
+  const chunks = [];
+  let totalBytes = 0;
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("download response did not include a readable body");
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > 25_000_000) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error("download exceeds the 25 MB reference-agent limit");
+    }
+    chunks.push(Buffer.from(value));
+  }
+  const buffer = Buffer.concat(chunks);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  const temporary = `${destination}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(temporary, buffer, { flag: "wx" });
+    fs.renameSync(temporary, destination);
+  } finally {
+    try { fs.rmSync(temporary, { force: true }); } catch { /* best effort cleanup */ }
+  }
+  return { url, destinationPath: destination, bytes: buffer.length, downloaded: true };
+}
+
+function windowsScreenshotScript() {
+  return [
+    "Add-Type -AssemblyName System.Windows.Forms",
+    "Add-Type -AssemblyName System.Drawing",
+    "$bounds = [System.Windows.Forms.SystemInformation]::VirtualScreen",
+    "$bitmap = New-Object System.Drawing.Bitmap -ArgumentList $bounds.Width,$bounds.Height",
+    "$graphics = [System.Drawing.Graphics]::FromImage($bitmap)",
+    "try { $graphics.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bitmap.Size); $bitmap.Save($env:STARKS_SCREENSHOT_PATH, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $graphics.Dispose(); $bitmap.Dispose() }",
+    "[Console]::Out.Write(\"$($bounds.Width)x$($bounds.Height)\")",
+  ].join("; ");
+}
+
+async function captureScreenshot() {
+  const file = path.join(os.tmpdir(), `starks-screenshot-${process.pid}-${Date.now()}-${randomBytes(8).toString("hex")}.png`);
+  let geometry = null;
+  try {
+    if (process.platform === "win32") {
+      geometry = await spawnCapture("powershell", ["-NoProfile", "-NonInteractive", "-Command", windowsScreenshotScript()], {
+        timeoutMs: 15000,
+        extraEnv: { STARKS_SCREENSHOT_PATH: file },
+      });
+    } else if (process.platform === "darwin") {
+      await spawnChecked("screencapture", ["-x", file], 15000);
+    } else if (process.platform === "linux") {
+      try {
+        await spawnChecked("import", ["-window", "root", file], 15000);
+      } catch (firstError) {
+        try {
+          await spawnChecked("gnome-screenshot", ["-f", file], 15000);
+        } catch {
+          try {
+            await spawnChecked("scrot", [file], 15000);
+          } catch {
+            throw firstError;
+          }
+        }
+      }
+    } else {
+      throw new Error(`screen capture is unsupported on ${process.platform}`);
+    }
+    const buffer = fs.readFileSync(file);
+    if (!buffer.length) throw new Error("screen capture produced an empty image");
+    if (buffer.length > 750000) throw new Error("screen capture exceeds the 750 KB reference-agent evidence limit");
+    return {
+      captured: true,
+      platform: process.platform,
+      mimeType: "image/png",
+      bytes: buffer.length,
+      ...(geometry && /^\d+x\d+$/.test(geometry) ? { geometry } : {}),
+      screenshotBase64: buffer.toString("base64"),
+    };
+  } finally {
+    try { fs.rmSync(file, { force: true }); } catch { /* best effort cleanup */ }
+  }
+}
+
+function searchUrl(payload) {
+  const engine = textValue(payload.engine, "engine", 40) || "duckduckgo";
+  const base = SEARCH_ENGINE_URLS[engine];
+  if (!base) throw new Error(`Unsupported search engine ${engine}`);
+  const query = typeof payload.query === "string" ? payload.query : "";
+  return normalizeOpenUrl(`${base}${encodeURIComponent(query)}`);
+}
+
+function browserActionUrl(actionType, payload) {
+  if (actionType === "open_url" || actionType === "open_website") return normalizeOpenUrl(payload.url);
+  if (actionType === "create_browser_tab") return payload.url ? normalizeOpenUrl(payload.url) : "https://duckduckgo.com/";
+  if (actionType === "open_browser") return "https://duckduckgo.com/";
+  if (actionType === "open_search_engine") return searchUrl(payload);
+  throw new Error(`Unsupported browser action ${actionType}`);
+}
+
+function capabilitySnapshot() {
+  const actions = supportedActions();
+  return {
+    supportedActions: actions,
+    unsupportedActions: unsupportedActions(),
+    fileOperations: true,
+    screenCapture: actions.includes("capture_screenshot"),
+    urlOpening: true,
+    browserDomControl: false,
+    mouseControl: false,
+    keyboardControl: false,
+    terminalCommands: false,
+    credentialAccess: false,
+    hiddenPersistence: false,
+    userVisibleConsentRequired: true,
+  };
+}
+
+async function reportCapabilities(config) {
+  const capabilities = capabilitySnapshot();
+  await api(config.apiBase, "/devices/control/agent/capabilities", {
+    token: config.token,
+    body: {
+      osType: process.platform,
+      osVersion: os.release(),
+      deviceType: "desktop",
+      agentVersion: VERSION,
+      capabilities,
+      supportedActions: capabilities.supportedActions,
+      unsupportedActions: capabilities.unsupportedActions,
+      health: { status: "ok", referenceAgent: true },
+    },
+  });
+}
+
 async function openUrl(url) {
   if (process.platform === "win32") {
     await spawnChecked("rundll32", ["url.dll,FileProtocolHandler", url]);
@@ -417,12 +722,40 @@ async function executeJob(job) {
       result.runtime = { node: process.version, pid: process.pid, execPath: process.execPath };
     }
     if (sections.includes("agent")) {
-      result.agent = { name: "starks-control-agent", version: VERSION, boundary: "system_info/open_url/show_notification only" };
+      result.agent = {
+        name: "starks-control-agent",
+        version: VERSION,
+        boundary: "visible consent-based reference agent with scoped file, URL, notification, and best-effort screenshot actions",
+      };
+    }
+    if (sections.includes("capabilities")) {
+      result.capabilities = capabilitySnapshot();
+    }
+    if (sections.includes("permissions")) {
+      result.permissions = {
+        screen: supportedActions().includes("capture_screenshot") ? "implemented_os_best_effort" : "not_implemented",
+        mouse: "not_implemented",
+        keyboard: "not_implemented",
+        files: "implemented_scoped_by_backend_policy",
+        terminal: "not_implemented",
+        browserDomControl: "not_implemented",
+        credentialAccess: "never_implemented_in_reference_agent",
+      };
     }
     return result;
   }
-  if (job.actionType === "open_url") return openUrl(normalizeOpenUrl(payload.url));
+  if (URL_SUPPORTED_ACTIONS.concat("open_url").includes(job.actionType)) {
+    return openUrl(browserActionUrl(job.actionType, payload));
+  }
   if (job.actionType === "show_notification") return showNotification(normalizeNotificationPayload(payload));
+  if (job.actionType === "browse_files") return browseFiles(payload);
+  if (job.actionType === "read_file") return readFile(payload);
+  if (job.actionType === "create_file") return createFile(payload);
+  if (job.actionType === "edit_file") return editFile(payload);
+  if (job.actionType === "move_file") return moveFile(payload);
+  if (job.actionType === "file_download") return downloadFile(payload);
+  if (job.actionType === "capture_screenshot") return captureScreenshot();
+  if (job.actionType === "observe_screen") return { ...(await captureScreenshot()), observed: true };
   throw new Error(`Unsupported action ${job.actionType}`);
 }
 
@@ -576,6 +909,7 @@ async function run(cli) {
   if (migrated.tokenStorage === "file-permissions-fallback") {
     console.error("Warning: no OS credential store was available; the agent token is protected only by user-only file permissions");
   }
+  await reportCapabilities(config);
   const pollMs = Math.max(1000, Number(cli["poll-ms"] || POLL_MS));
   if (cli.once) {
     const result = await cycle(config, true);
@@ -583,7 +917,7 @@ async function run(cli) {
     return;
   }
   console.log(`Starks scoped desktop control agent ${VERSION} running for ${config.agentId}`);
-  console.log("Allowed actions only: system_info, open_url, show_notification. Ctrl+C stops the agent.");
+  console.log(`Allowed actions only: ${supportedActions().join(", ")}. Ctrl+C stops the agent.`);
   let stopped = false;
   process.on("SIGINT", () => { stopped = true; });
   process.on("SIGTERM", () => { stopped = true; });

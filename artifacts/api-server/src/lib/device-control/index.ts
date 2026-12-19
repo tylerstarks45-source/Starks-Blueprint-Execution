@@ -178,7 +178,7 @@ export const DEVICE_CONTROL_ACTION_DEFINITIONS: Record<DeviceControlActionType, 
   move_file: d(["file_move"], "high", true, true, 3, "folder"),
   organize_files: d(["file_move"], "high", true, true, 3, "folder"),
   transfer_file: d(["file_upload", "file_download", "network_access"], "high", true, true, 4, "folder"),
-  file_download: d(["file_download"], "medium", true, true, 2, "folder"),
+  file_download: d(["file_download", "network_access"], "medium", true, true, 2, "folder"),
   file_upload: d(["file_upload"], "high", true, true, 2, "folder"),
   execute_terminal: d(["terminal_command"], "high", true, true, 3),
   install_software: d(["software_installation"], "high", true, true, 4),
@@ -362,11 +362,17 @@ function normalizeActionPayload(actionType: string, value: unknown, depth = 0): 
     return { ...selectorPayload(payload, true), option };
   }
   if (actionType === "upload_file_browser" || actionType === "file_upload") return { ...selectorPayload(payload, actionType === "upload_file_browser"), path: normalizePath(payload.path) };
-  if (actionType === "download_file_browser" || actionType === "file_download") {
+  if (actionType === "download_file_browser") {
     const out = selectorPayload(payload);
     if (payload.destinationPath !== undefined) out.destinationPath = normalizePath(payload.destinationPath, "destinationPath");
     if (payload.url !== undefined) out.url = normalizedHttpUrl(payload.url);
     return out;
+  }
+  if (actionType === "file_download") {
+    return {
+      url: normalizedHttpUrl(payload.url),
+      destinationPath: normalizePath(payload.destinationPath, "destinationPath"),
+    };
   }
   if (actionType === "operate_external_account") {
     const out: Record<string, unknown> = { provider: str(payload, "provider", 120, true), operation: str(payload, "operation", 240, true) };
@@ -654,7 +660,12 @@ function evaluateControlPolicy(input: {
     const assignments = numericArray(profile.businessAssignments);
     if (!assignments.includes(input.businessId)) fail(403, "Business is outside the authorized device scope");
   }
-  for (const row of chain) requireScopeEntries(row.definition.scopeKind, row.payload, profile);
+  for (const row of chain) {
+    requireScopeEntries(row.definition.scopeKind, row.payload, profile);
+    if (["file_download", "download_file_browser", "transfer_file"].includes(row.actionType)) {
+      requireScopeEntries("domain", row.payload, profile);
+    }
+  }
   const unsupported = stringArray(input.capabilityManifest?.unsupportedActions);
   const supportedManifest = stringArray(input.capabilityManifest?.supportedActions);
   for (const row of chain) {

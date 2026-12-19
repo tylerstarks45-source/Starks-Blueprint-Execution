@@ -12,7 +12,7 @@
   "verifiedRecoveryEvidence": [
     {
       "area": "worker_recovery",
-      "evidence": "runtime-durable-execution.test.ts verifies claims, heartbeats, expired lease reclaiming, retry backoff, checkpoints, dead letters and cross-worker recovery; Phase 44 measured one controlled expired-lease recovery in 10.085 ms during the final full regression"
+      "evidence": "runtime-durable-execution.test.ts verifies claims, heartbeats, expired lease reclaiming, retry backoff, checkpoints, dead letters and cross-worker recovery; Phase 44 measured one controlled expired-lease recovery in 13.824 ms during the final full regression"
     },
     {
       "area": "engineering_recovery",

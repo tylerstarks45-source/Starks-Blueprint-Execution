@@ -4,29 +4,29 @@ This document records measured isolated-backend behavior and the infrastructure 
 
 ## Measured isolated evidence
 
-The final Phase 44 full-regression measurement ran against isolated PostgreSQL on a Windows validation host with Node v24.22.2, 8 logical cores, zero live provider calls and zero provider spend. Exact raw evidence is in `phase44-performance-scalability.json` (generated 2026-12-19T01:11:49.484Z).
+The final artifact-refreshing Phase 44 controlled-harness measurement ran against isolated PostgreSQL on a Windows validation host with Node v24.22.2, 8 logical cores, zero live provider calls and zero provider spend. Exact raw evidence is in `phase44-performance-scalability.json` (generated 2026-12-19T01:31:24.676Z).
 
 | Area | Controlled measurement | Interpretation |
 |---|---:|---|
-| Health API | 20 operations, concurrency 4, p50 7.348 ms, p95 19.425 ms, 0 failures | Measures in-process isolated API behavior only |
-| Authenticated business list | 20 operations, concurrency 4, p50 10.386 ms, p95 46.665 ms, 0 failures | Includes bearer authentication and owner-scoped list query |
-| Twenty-business reads | 20 concurrent reads, duration 61.398 ms, 0 failures; foreign business read denied | Exercises the target 20-business owner account shape under controlled concurrency |
-| Indexed user lookup | p50 0.539 ms, p95 1.154 ms | Single indexed PostgreSQL lookup |
-| Owner business lookup | p50 1.347 ms, p95 1.893 ms | Owner-filtered query returning 20 rows |
-| Runtime queue count read | p50 0.554 ms, p95 1.904 ms | Queue-depth style aggregate read |
-| Concurrent missions | 6 created concurrently in 28.146 ms, 0 failures | Control-plane mission creation, not full mission completion |
-| Concurrent ASH context assembly | 6 concurrent prompts in 16.165 ms, 0 failures | No provider inference or provider cost |
-| Runtime workers | 12 jobs across 4 workers, queue depth 12→0 in 47.992 ms, measured 250.042 jobs/s in harness | In-memory controlled completion workload; not a production throughput promise |
-| Expired lease recovery | 10.085 ms controlled reclaim/reclaim-complete path | One measured recovery operation, not a recovery-time objective |
-| Concurrent factory builds | 3 concurrent passing builds, execution 346.424 ms | Sandbox source-test execution |
-| OMEGA workforce | 15 departments/150 agents initialized in 214.342 ms; 4 deterministic concurrent tasks in 106.865 ms | Exercises the full catalog size and policy concurrency without model inference |
+| Health API | 20 operations, concurrency 4, p50 7.132 ms, p95 20.403 ms, 0 failures | Measures in-process isolated API behavior only |
+| Authenticated business list | 20 operations, concurrency 4, p50 10.086 ms, p95 52.346 ms, 0 failures | Includes bearer authentication and owner-scoped list query |
+| Twenty-business reads | 20 concurrent reads, duration 88.490 ms, 0 failures; foreign business read denied | Exercises the target 20-business owner account shape under controlled concurrency |
+| Indexed user lookup | p50 0.561 ms, p95 1.110 ms | Single indexed PostgreSQL lookup |
+| Owner business lookup | p50 1.253 ms, p95 2.233 ms | Owner-filtered query returning 20 rows |
+| Runtime queue count read | p50 0.630 ms, p95 2.835 ms | Queue-depth style aggregate read |
+| Concurrent missions | 6 created concurrently in 27.357 ms, 0 failures | Control-plane mission creation, not full mission completion |
+| Concurrent ASH context assembly | 6 concurrent prompts in 20.284 ms, 0 failures | No provider inference or provider cost |
+| Runtime workers | 12 jobs across 4 workers, queue depth 12→0 in 45.328 ms, measured 264.737 jobs/s in harness | In-memory controlled completion workload; not a production throughput promise |
+| Expired lease recovery | 13.824 ms controlled reclaim/reclaim-complete path | One measured recovery operation, not a recovery-time objective |
+| Concurrent factory builds | 3 concurrent passing builds, execution 314.929 ms | Sandbox source-test execution |
+| OMEGA workforce | 15 departments/150 agents initialized in 175.630 ms; 4 deterministic concurrent tasks in 95.478 ms | Exercises the full catalog size and policy concurrency without model inference |
 | Marketplace consistency | 8 concurrent identical idempotent listing creations; exactly 1 persisted row | Exactly-once idempotency behavior under controlled concurrency |
-| Device control sessions | 4 concurrent active control-plane sessions in 33.346 ms | Session creation only, not physical device command execution |
-| Browser workflows | 2 concurrent ephemeral workflows in 762.133 ms, 0 failures | Controlled fixture navigation; no persistent cookie/localStorage/sessionStorage reuse |
+| Device control sessions | 4 concurrent active control-plane sessions in 28.884 ms | Session creation only, not physical device command execution |
+| Browser workflows | 2 concurrent ephemeral workflows in 741.075 ms, 0 failures | Controlled fixture navigation; no persistent cookie/localStorage/sessionStorage reuse |
 | OpenRouter queue | 6 synthetic reservations, max active/user 3, max queued 3, drained to 0 | Internal queue behavior only; zero live provider calls |
-| Memory | peak RSS 491,331,584 bytes in the test harness process | Includes test/framework overhead; not a production memory limit |
-| CPU | measured process utilization fraction 0.062552 across 8 logical cores during harness | Controlled harness only |
-| Storage | validation filesystem reported 22,008,435 available 4096-byte blocks at measurement time | Host-specific point-in-time evidence |
+| Memory | peak RSS 472,686,592 bytes in the test harness process | Includes test/framework overhead; not a production memory limit |
+| CPU | measured process utilization fraction 0.069604 across 8 logical cores during harness | Controlled harness only |
+| Storage | validation filesystem reported 22,004,562 available 4096-byte blocks at measurement time | Host-specific point-in-time evidence |
 
 ## Required production-shaped components
 

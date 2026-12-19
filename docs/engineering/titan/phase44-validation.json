@@ -21,53 +21,53 @@
     "windowsRecoveryPortability": "The backup drill now invokes child database scripts through the active Bash executable, allowing the same recovery verification to run on the validated native Windows PostgreSQL environment as well as Linux CI."
   },
   "finalMeasurements": {
-    "source": "docs/engineering/titan/phase44-performance-scalability.json generated during the final full backend regression at 2026-12-19T01:11:49.484Z",
+    "source": "docs/engineering/titan/phase44-performance-scalability.json generated during the final artifact-refreshing controlled harness run at 2026-12-19T01:31:24.676Z",
     "apiLatency": {
-      "healthP50Ms": 7.348,
-      "healthP95Ms": 19.425,
-      "authenticatedBusinessListP50Ms": 10.386,
-      "authenticatedBusinessListP95Ms": 46.665
+      "healthP50Ms": 7.132,
+      "healthP95Ms": 20.403,
+      "authenticatedBusinessListP50Ms": 10.086,
+      "authenticatedBusinessListP95Ms": 52.346
     },
     "databasePerformance": {
-      "indexedUserLookupP50Ms": 0.539,
-      "indexedUserLookupP95Ms": 1.154,
-      "ownerBusinessLookupP50Ms": 1.347,
-      "ownerBusinessLookupP95Ms": 1.893,
-      "runtimeQueueCountReadP50Ms": 0.554,
-      "runtimeQueueCountReadP95Ms": 1.904
+      "indexedUserLookupP50Ms": 0.561,
+      "indexedUserLookupP95Ms": 1.11,
+      "ownerBusinessLookupP50Ms": 1.253,
+      "ownerBusinessLookupP95Ms": 2.233,
+      "runtimeQueueCountReadP50Ms": 0.63,
+      "runtimeQueueCountReadP95Ms": 2.835
     },
     "controlledConcurrency": {
-      "twentyBusinessReadsDurationMs": 61.398,
+      "twentyBusinessReadsDurationMs": 88.49,
       "concurrentMissions": 6,
-      "concurrentMissionDurationMs": 28.146,
+      "concurrentMissionDurationMs": 27.357,
       "concurrentConversations": 6,
-      "conversationDurationMs": 16.165,
+      "conversationDurationMs": 20.284,
       "concurrentBuilds": 3,
-      "buildExecutionDurationMs": 346.424,
+      "buildExecutionDurationMs": 314.929,
       "concurrentBrowserWorkflows": 2,
-      "browserDurationMs": 762.133,
+      "browserDurationMs": 741.075,
       "concurrentDeviceSessions": 4,
-      "deviceSessionDurationMs": 33.346
+      "deviceSessionDurationMs": 28.884
     },
     "workerThroughput": {
       "workers": 4,
       "jobs": 12,
       "queueDepthBefore": 12,
       "queueDepthAfter": 0,
-      "durationMs": 47.992,
-      "harnessJobsPerSecond": 250.042
+      "durationMs": 45.328,
+      "harnessJobsPerSecond": 264.737
     },
     "omegaThroughput": {
       "departments": 15,
       "agents": 150,
-      "initializationMs": 214.342,
+      "initializationMs": 175.63,
       "deterministicConcurrentTasks": 4,
-      "durationMs": 106.865,
+      "durationMs": 95.478,
       "policyMaxConcurrentTasks": 4
     },
     "openRouterQueue": {
       "requests": 6,
-      "durationMs": 51.717,
+      "durationMs": 62.528,
       "maxObservedActiveForUser": 3,
       "maxObservedQueued": 3,
       "endingActiveInference": 0,
@@ -77,18 +77,18 @@
       "concurrentIdenticalIdempotentCreates": 8,
       "persistedListingRows": 1,
       "consistentExactlyOnce": true,
-      "durationMs": 41.645
+      "durationMs": 47.428
     },
     "resources": {
-      "peakRssBytes": 491331584,
-      "processCpuUtilizationFractionAcrossAllCores": 0.062552,
+      "peakRssBytes": 472686592,
+      "processCpuUtilizationFractionAcrossAllCores": 0.069604,
       "logicalCores": 8,
-      "availableStorageBlocks": 22008435,
+      "availableStorageBlocks": 22004562,
       "storageBlockSizeBytes": 4096
     },
     "recoveryPerformance": {
       "scenario": "expired runtime-job lease reclaimed and completed by another worker",
-      "durationMs": 10.085,
+      "durationMs": 13.824,
       "recovered": true
     }
   },
@@ -122,7 +122,7 @@
   "validationCommands": {
     "securityMatrix": "python scripts/audit/phase44_security_assessment.py (passed)",
     "staticAnalysis": "python scripts/audit/phase44_static_analysis.py (passed)",
-    "focusedPerformance": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/phase44-performance-scalability.test.ts --pool=forks (1 passed)",
+    "focusedPerformance": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation PHASE44_WRITE_MEASUREMENT_ARTIFACT=true ./node_modules/.bin/vitest run src/__tests__/phase44-performance-scalability.test.ts --pool=forks (1 passed; the artifact refresh opt-in is omitted during normal CI regression so the release checkout remains clean)",
     "fullBackendRegression": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks --maxWorkers=3 (672 passed, 5 skipped, 0 failed; 115 passed files, 2 skipped)",
     "backupRestoreDrill": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation sh ./scripts/db/drill.sh (passed)",
     "rootTypecheck": "node scripts/pnpm-shim.cjs run typecheck (passed)",

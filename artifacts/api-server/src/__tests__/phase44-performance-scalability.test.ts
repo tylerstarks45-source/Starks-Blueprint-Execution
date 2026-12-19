@@ -486,9 +486,14 @@ describe("Project TITAN Phase 44 performance and scalability measurement", () =>
         "Device measurement covers authenticated control-plane session creation, not execution on a physical user device.",
       ],
     };
-    const artifactPath = path.resolve(process.cwd(), "../../docs/engineering/titan/phase44-performance-scalability.json");
-    mkdirSync(path.dirname(artifactPath), { recursive: true });
-    writeFileSync(artifactPath, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+    // Measured values are intentionally nondeterministic. CI runs this regression
+    // before the clean-checkout release build, so it must not dirty the tracked
+    // evidence artifact; validation runs opt in to refreshing that artifact.
+    if (process.env.PHASE44_WRITE_MEASUREMENT_ARTIFACT === "true") {
+      const artifactPath = path.resolve(process.cwd(), "../../docs/engineering/titan/phase44-performance-scalability.json");
+      mkdirSync(path.dirname(artifactPath), { recursive: true });
+      writeFileSync(artifactPath, `${JSON.stringify(artifact, null, 2)}\n`, "utf8");
+    }
 
     expect((measurements.businessIsolationUnderLoad as any).foreignReadDenied).toBe(true);
     expect((measurements.marketplaceConsistency as any).consistentExactlyOnce).toBe(true);

@@ -64,17 +64,33 @@ signing assets, device or emulator acceptance, and store review.
 
 `control-agent/agent.mjs` is a dependency-free Node.js reference agent for the
 server's scoped desktop-control protocol. It is intentionally **not** hidden or
-unrestricted computer control. The only implemented actions are:
+unrestricted computer control. The implemented actions are:
 
-- `system_info` — basic OS/runtime/agent metadata;
-- `open_url` — open a credential-free HTTP/HTTPS URL in the default browser;
-- `show_notification` — best-effort native notification.
+- `system_info` — basic OS/runtime/agent metadata plus truthful capability status;
+- `open_url` / `open_website` — open a credential-free HTTP/HTTPS URL in the default browser;
+- `open_browser` / `open_search_engine` / `create_browser_tab` — open browser or search pages in the default browser;
+- `show_notification` — best-effort native notification;
+- `browse_files`, `read_file`, `create_file`, `edit_file`, `move_file`, and `file_download` — local file operations for paths authorized by backend folder scopes;
+- `observe_screen` / `capture_screenshot` — best-effort OS screenshot capture where the required platform tool exists.
 
-It does not implement shell commands, file access, credential access, screen
-capture, mouse control, keyboard control, or persistence as an operating-system
+`edit_file` replaces the complete file when `content` is supplied. A `patch`
+must be JSON text with `find`, `replacement`, and optional `replaceAll`; it is
+not a unified diff. `file_download` requires `destinationPath` so backend
+folder-scope policy cannot be bypassed. Downloads are limited to 25 MB, do
+not overwrite existing files, and do not follow redirects; callers must provide
+the final authorized URL. Remote downloads must use HTTPS; plaintext HTTP is
+permitted only for loopback smoke tests. Screenshots are limited to 750 KB so
+they fit the backend evidence boundary.
+
+It does not implement shell commands, browser DOM control, mouse control,
+keyboard control, credential access, or persistence as an operating-system
 service. Production local control still requires signed installers,
 user-visible consent, OS service/update hardening, additional action policy
 review, and platform acceptance evidence.
+
+When the agent starts, it reports this exact supported-action manifest to the
+backend so ASH and the Devices page do not treat unimplemented physical-control
+actions as available merely because an agent is paired.
 
 Pairing is initiated by a signed-in user through the backend. The Install and
 Devices pages can download the same reference agent source as

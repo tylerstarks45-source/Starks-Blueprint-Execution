@@ -310,6 +310,30 @@ describe("Phase 37 device permissions and governed computer control", () => {
     });
     expect(deniedFolder.status).toBe(403);
 
+    const missingDownloadDestination = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.deviceId,
+      actionType: "file_download",
+      payload: { url: "https://fixture.test/file.bin" },
+      idempotencyKey: "p37-missing-download-destination",
+    });
+    expect(missingDownloadDestination.status).toBe(400);
+
+    const deniedDownloadFolder = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.deviceId,
+      actionType: "file_download",
+      payload: { url: "https://fixture.test/file.bin", destinationPath: "C:/Windows/file.bin" },
+      idempotencyKey: "p37-denied-download-folder",
+    });
+    expect(deniedDownloadFolder.status).toBe(403);
+
+    const deniedDownloadDomain = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
+      deviceId: device.deviceId,
+      actionType: "file_download",
+      payload: { url: "https://unauthorized.example/file.bin", destinationPath: "C:/ash-sandbox/file.bin" },
+      idempotencyKey: "p37-denied-download-domain",
+    });
+    expect(deniedDownloadDomain.status).toBe(403);
+
     const deniedTraversal = await request(app).post("/api/devices/control/jobs").set(await as(ownerId)).send({
       deviceId: device.deviceId,
       actionType: "read_file",

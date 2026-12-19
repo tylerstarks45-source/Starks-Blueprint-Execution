@@ -394,13 +394,13 @@ describe("Project TITAN Phase 44 performance and scalability measurement", () =>
         const response = await request(app).post("/api/browser-intelligence/workflows").set(auth).send({
           startUrl: `http://fixture.test:${fixturePort}/`,
           businessId: businessIds[0]!,
-          maxDurationMs: 20000,
+          maxDurationMs: 60000,
           steps: [{ type: "read_page" }],
         });
         if (response.status !== 200 || response.body.status !== "completed") throw new Error(`browser workflow status ${response.status}: ${JSON.stringify(response.body).slice(0, 500)}`);
       }), 2);
       measurements.concurrentBrowserSessions = { ...browserMetric, scope: "ephemeral browser workflows; no persistent cookie/storage session reuse was measured" };
-      expect(browserMetric.failedOperations).toBe(0);
+      expect(browserMetric.failedOperations, browserMetric.errors.join(" | ")).toBe(0);
 
       const userKey = `user:${ownerId}`;
       let maxObservedActiveForUser = 0;

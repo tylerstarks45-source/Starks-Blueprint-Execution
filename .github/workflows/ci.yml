@@ -65,7 +65,7 @@ jobs:
 
       - run: pnpm run typecheck
       - name: API tests
-        run: pnpm --filter @workspace/api-server exec vitest run
+        run: pnpm --filter @workspace/api-server exec vitest run --maxWorkers=3
       - name: Build and smoke-test the release on Replit's Node version
         env:
           NODE_ENV: production

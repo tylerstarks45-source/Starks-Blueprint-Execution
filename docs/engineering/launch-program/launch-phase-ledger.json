@@ -306,7 +306,7 @@
     "task_id": "CLIENT_COMPLETION",
     "original_requirement": "Launch completion plan Phase 21: real signed desktop/mobile clients, scoped local-control executor, mobile validation and owner-verified Unreal integration, with Unreal later narrowed by the owner to dashboard-only scope",
     "source_files": "artifacts/mobile/lib/ashContinuity.ts; artifacts/mobile/app/(tabs)/build.tsx; artifacts/mobile/contexts/AuthContext.tsx; artifacts/api-server/src/routes/ai-orchestrator.ts; artifacts/api-server/src/lib/device-lifecycle/index.ts; artifacts/api-server/src/lib/device-control/index.ts; artifacts/api-server/src/routes/device-control.ts; artifacts/desktop; artifacts/web/src/pages/DownloadPage.jsx; artifacts/web/src/pages/DevicesPage.jsx; artifacts/web/src/components/dashboard/user; artifacts/desktop/control-agent/agent.mjs; artifacts/mobile/scripts/build.js; artifacts/mobile/package.json; artifacts/mobile/pnpm-lock.yaml",
-    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, guided desktop-control device preparation without manual JSON, reproducible isolated mobile dependency installation/static Expo Go production bundles, reference-agent OS-backed credential protection with verified Windows DPAPI migration/atomic/symlink handling, preservation and merge of the Replit-side Helix dashboard crash fix, synchronization of the merged work into the current Replit workspace, and owner-authorized republish of the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration.",
+    "deliverables": "Implemented increments: mobile registration in the server-owned ASH conversation, cross-device message restoration, durable REST chat persistence, long-reply storage, exact-retry protection, setup-race prevention, sign-out disconnect, a consent-gated scoped desktop-control foundation with pairing, audit, cancellation/emergency-stop, revocation and three narrowly allowed actions, Devices/Install distribution of the exact downloadable reference agent, guided desktop-control device preparation without manual JSON, reproducible isolated mobile dependency installation/static Expo Go production bundles, reference-agent OS-backed credential protection with verified Windows DPAPI migration/atomic/symlink handling, preservation and merge of the Replit-side Helix dashboard crash fix, synchronization of the merged work into the current Replit workspace, and owner-authorized republish of the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c. Not yet delivered: production signed native installers, physical/mobile validation, production-grade signed desktop-control executor hardening or owner-verified dashboard-only Unreal asset integration. Pull request 87 additionally hardened queued-control-job expiry, open_url scheme/normalization enforcement, reference-agent input validation, mobile continuity retry classification/backoff and the requirement for synced server-owned continuity before mobile chat.",
     "acceptance_criteria": "Complete acceptance requires real signed clients, validated mobile behavior on supported targets, explicit consent-gated scoped desktop control with audit/emergency-stop/revocation evidence, owner-verified dashboard-only Unreal asset integration or an explicit owner decision to keep the current preview, Replit synchronization, CI/review evidence and no false claims of physical control or external verification",
     "implementation_status": "PARTIAL",
     "dependencies": [
@@ -352,7 +352,12 @@
       "GitHub CI on main merge commit d21524ee8b56d0eefbaadbe5cd43982d4959800c",
       "Replit workspace sync/typecheck/migration/build validation at d21524ee8b56d0eefbaadbe5cd43982d4959800c",
       "Replit publish build 973239c3-9c8b-4172-8d03-d601289f6c96 at d21524ee8b56d0eefbaadbe5cd43982d4959800c",
-      "post-publish production no-upgrade-left-behind audit across 14 static routes, representative lifecycle/device APIs, catalog counts and 147 web chunks"
+      "post-publish production no-upgrade-left-behind audit across 14 static routes, representative lifecycle/device APIs, catalog counts and 147 web chunks",
+      "GitHub CI and Devin Review on pull request 87",
+      "pull request 87 focused device-control regression 4/4",
+      "pull request 87 full API regression 536 passed / 5 skipped",
+      "pull request 87 mobile typecheck and static Expo Go production builds",
+      "pull request 87 reference-agent node --check, Windows DPAPI secure-storage self-test and real local system_info end-to-end run"
     ],
     "results": [
       "PASS - PR 72 mobile ASH continuity implementation merged into main at 71acded30855bcf9a25a26232334d2ac8d34d718",
@@ -377,7 +382,11 @@
       "PASS - existing default deployment republished live from final main d21524ee8b56d0eefbaadbe5cd43982d4959800c using build 973239c3-9c8b-4172-8d03-d601289f6c96",
       "PASS - final post-publish production audit found zero missing transferred-upgrade markers: 14 static routes 200, representative lifecycle/device APIs correct, catalog counts 43 tools/45 skills/8 blueprints, and 147 production chunks scanned",
       "PASS - empty Replit publish commit ed6fd5b60b1297bfa4a21085383177fe0e955f4b was verified empty, preserved on replit-publish-empty-d215-20261215, and the workspace reset cleanly to origin/main",
-      "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete"
+      "BLOCKED - signed installers, physical/mobile validation, production-grade signed desktop-control hardening and owner-verified dashboard-only Unreal asset integration remain incomplete",
+      "PASS - pull request 87 merged scoped control-job and mobile continuity hardening into main at merge commit 46d58859f399813d6b0715c3906e652aaa03b8dd",
+      "PASS - pull request 87 CI passed on merge commit 46d58859f399813d6b0715c3906e652aaa03b8dd and Devin Review reported no issues found",
+      "PASS - pull request 87 validation evidence reported focused device-control tests 4/4, full API regression 536 passed / 5 skipped, typecheck/build/mobile/static Expo validation, reference-agent syntax/DPAPI checks and real system_info end-to-end evidence",
+      "PASS - queued desktop-control jobs now expire after 24 hours with auditable expiry, open_url is limited to HTTPS or loopback plaintext HTTP in both server and reference agent, transient mobile continuity failures retry with backoff, and mobile chat remains disabled until server-owned continuity is synchronized"
     ],
     "evidence": [
       "launch-program/phase21-validation.json",
@@ -390,7 +399,8 @@
       "launch-program/phase21-replit-publish-validation.json",
       "launch-program/phase21-no-upgrade-left-behind-audit.json",
       "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/83",
-      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/85"
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/85",
+      "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/87"
     ],
     "known_defects": [],
     "external_blockers": [
@@ -402,6 +412,6 @@
       "Owner must supply/verify the dashboard-only Unreal asset or explicitly decide to retain the current character preview.",
       "Provider verification, production hardening and final owner launch approval remain independent later gates."
     ],
-    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, reproducible mobile Expo Go static builds, Windows-verified reference-agent credential hardening and the Replit-side Helix dashboard crash fix are merged in GitHub, synchronized to the current Replit workspace and republished to the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c with zero missing production transfer markers. Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
+    "final_status": "BLOCKED - validated mobile continuity, scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control setup, reproducible mobile Expo Go static builds, Windows-verified reference-agent credential hardening and the Replit-side Helix dashboard crash fix are merged in GitHub, synchronized to the current Replit workspace and republished to the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c with zero missing production transfer markers. Pull request 87 subsequently merged scoped control-job/mobile continuity hardening at 46d58859f399813d6b0715c3906e652aaa03b8dd with CI/review evidence. Phase 21 is not accepted until native release validation, production-grade signed desktop-control hardening, physical/mobile validation and dashboard-only Unreal owner verification are complete"
   }
 ]

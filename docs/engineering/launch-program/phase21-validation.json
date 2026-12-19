@@ -5,7 +5,7 @@
   "implementation_branch": "devin/phase21-client-continuity",
   "validated_code_revision": "500b41c146f24a73224121e502bcb0cf54494969",
   "main_merge_commit": "d21524ee8b56d0eefbaadbe5cd43982d4959800c",
-  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control device setup, reproducible mobile Expo Go static builds, reference-agent credential-storage hardening, and the Replit-side Helix dashboard crash fix are implemented, merged, synchronized to the current Replit workspace and republished to the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c. Windows DPAPI credential protection, legacy plaintext migration, atomic writes and symlink-target migration are locally verified, while macOS/Linux credential-store backends are implemented but not host-verified. Complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, and owner-verified dashboard-only Unreal asset decisions",
+  "result": "PARTIAL - mobile ASH continuity, the scoped desktop-control foundation, downloadable reference-agent distribution, guided desktop-control device setup, reproducible mobile Expo Go static builds, reference-agent credential-storage hardening, and the Replit-side Helix dashboard crash fix are implemented, merged, synchronized to the current Replit workspace and republished to the existing default deployment through final main d21524ee8b56d0eefbaadbe5cd43982d4959800c. Windows DPAPI credential protection, legacy plaintext migration, atomic writes and symlink-target migration are locally verified, while macOS/Linux credential-store backends are implemented but not host-verified. Complete Phase 21 acceptance remains blocked on native client release validation, production-grade signed desktop-control hardening, owner-required signing/release artifacts, physical/mobile validation, and owner-verified dashboard-only Unreal asset decisions. Subsequent pull request 87 hardened scoped control-job expiry, control URL normalization, reference-agent validation and mobile continuity reconnect behavior; it merged at 46d58859f399813d6b0715c3906e652aaa03b8dd with CI and Devin Review passing, while the same external native-release and owner-validation boundaries remain incomplete.",
   "externalProviderAcceptance": "independent/not claimed",
   "acceptance_evidence": {
     "mobile_server_owned_continuity": "PASS - the mobile ASH Build screen registers a least-capability mobile device, connects to the shared server-owned ASH conversation, restores server messages, and keeps the conversation when switching CHAT/PLAN/BUILD modes.",
@@ -33,7 +33,11 @@
     "final_replit_synchronization": "PASS - after preserving the empty Replit publish commit on a backup branch, the current Replit workspace is clean on main exactly at d21524ee8b56d0eefbaadbe5cd43982d4959800c.",
     "final_replit_publish_validation": "PASS - Replit deployment 5bc6ccab-e776-46a9-b80e-5ac6ccc05006 published build 973239c3-9c8b-4172-8d03-d601289f6c96 from Git commit d21524ee8b56d0eefbaadbe5cd43982d4959800c; live health, device-control authentication, pairing-schema behavior, key routes, catalog counts and production web markers all validated.",
     "final_no_upgrade_left_behind_audit": "PASS - production audit found zero missing transfer markers: 14 static routes returned 200, representative lifecycle/device APIs passed, catalog counts remained 43 tools/45 skills/8 blueprints, and 147 production JS chunks contained the required ASH, desktop-control, hardened-credential and Helix fallback markers.",
-    "empty_publish_commit_cleanup": "PASS - Replit's empty `Published your App` commit ed6fd5b60b1297bfa4a21085383177fe0e955f4b was verified empty, preserved on branch replit-publish-empty-d215-20261215, and the workspace was reset cleanly to origin/main."
+    "empty_publish_commit_cleanup": "PASS - Replit's empty `Published your App` commit ed6fd5b60b1297bfa4a21085383177fe0e955f4b was verified empty, preserved on branch replit-publish-empty-d215-20261215, and the workspace was reset cleanly to origin/main.",
+    "control_job_expiry_hardening": "PASS - pull request 87 merged account-wide expiration of stale queued desktop-control jobs after 24 hours, with auditable job.queued_expired events; stale jobs are expired before queue-cap enforcement and before agents poll.",
+    "control_url_and_agent_hardening": "PASS - pull request 87 restricted open_url to HTTPS or loopback plaintext HTTP in both the API schema and reference agent, enforced the 2,048-character limit after URL normalization, and independently validated system_info sections plus notification bounds before execution.",
+    "mobile_continuity_transient_retry": "PASS - pull request 87 distinguished authoritative session-loss statuses from transient network/server failures and added exponential-backoff continuity setup retry while reusing stored session/reconnect idempotency state.",
+    "mobile_synced_continuity_gate": "PASS - pull request 87 kept mobile chat input, voice capture and sending disabled until a server-owned continuity session exists, preventing local-only completed turns from being overwritten by restored shared transcripts."
   },
   "gates": {
     "rootTypecheck": "PASS - final merged main d21524ee8b56d0eefbaadbe5cd43982d4959800c validated in the Replit workspace",
@@ -60,7 +64,10 @@
     "desktopCredentialStoreAtomicity": "PASS - same-directory temporary file plus rename write path validated through migration smokes",
     "desktopCredentialStoreSymlinkMigration": "PASS - symlinked store smoke migrated the real target, removed plaintext and preserved the symlink",
     "desktopCredentialStorageMacLinux": "IMPLEMENTED/UNVERIFIED - macOS Keychain and Linux Secret Service backends are implemented with round-trip verification but were not executed on real macOS/Linux hosts in this Windows validation environment",
-    "helixDashboardCrashFix": "PASS - pull request 85 merged at d21524ee8b56d0eefbaadbe5cd43982d4959800c; production DashboardPage chunk contains state-webgl-fallback"
+    "helixDashboardCrashFix": "PASS - pull request 85 merged at d21524ee8b56d0eefbaadbe5cd43982d4959800c; production DashboardPage chunk contains state-webgl-fallback",
+    "pullRequest87Ci": "PASS - GitHub CI passed on merge commit 46d58859f399813d6b0715c3906e652aaa03b8dd (job 152992654588).",
+    "pullRequest87Review": "PASS - Devin Review on pull request 87 reported no issues found.",
+    "pullRequest87Validation": "PASS - pull request 87 validation evidence reported focused device-control tests 4/4, full API regression 536 passed / 5 skipped, root typecheck, API and web production builds, mobile typecheck, static Expo Go production builds, node --check, Windows DPAPI secure-storage self-test, and real reference-agent end-to-end completion of a system_info job."
   },
   "commands": [
     {
@@ -206,6 +213,14 @@
     {
       "command": "Post-publish production transfer audit",
       "result": "PASS - 14 static routes 200, representative APIs correct, catalog counts 43/45/8, 147 chunks scanned, zero missing markers and zero audit errors"
+    },
+    {
+      "command": "GitHub CI and Devin Review on pull request 87",
+      "result": "PASS - merge commit 46d58859f399813d6b0715c3906e652aaa03b8dd; CI passed and review reported no issues found"
+    },
+    {
+      "command": "Pull request 87 scoped hardening validation",
+      "result": "PASS as recorded in the merged pull request - focused device-control tests 4/4, full API regression 536 passed / 5 skipped, typecheck/build/mobile/static Expo validation, reference-agent syntax/DPAPI checks and real system_info end-to-end evidence"
     }
   ],
   "known_critical_defects": [],
@@ -233,6 +248,9 @@
     "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/78",
     "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/79",
     "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/83",
-    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/85"
-  ]
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/85",
+    "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/87"
+  ],
+  "latest_hardening_pull_request": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/87",
+  "latest_hardening_merge_commit": "46d58859f399813d6b0715c3906e652aaa03b8dd"
 }

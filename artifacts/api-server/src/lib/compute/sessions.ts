@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from "crypto";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import {
   db,
   computeSessionsTable,
+  computeCreditReservationsTable,
   computeSessionEventsTable,
   computeSessionArtifactsTable,
   generatedFilesTable,
@@ -15,6 +16,7 @@ import {
 import { requireBusinessContext } from "../business-context";
 import { assertComputeMicros, COMPUTE_SESSION_STATES, isTerminalComputeState, type ComputeProfileKey, type ComputeProviderReference, type ComputeResourceSpec, type ComputeSessionState } from "./contracts";
 import { getComputeProfile } from "./profiles";
+import { computeCreditsFinancialAuthorizer } from "./credits";
 
 export const COMPUTE_SESSION_MANAGER_VERSION = "nexus-compute-sessions/v1";
 
@@ -30,6 +32,7 @@ export interface CreateComputeSessionInput {
   workspaceId?: number | null;
   missionId?: number | null;
   runtimeJobId?: string | null;
+  taskKey?: string | null;
   profileKey: ComputeProfileKey;
   idempotencyKey?: string;
   maximumAuthorizedCostMicros?: string;
@@ -123,7 +126,18 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
     .limit(1);
   if (existing[0]) return { session: existing[0], deduplicated: true };
 
-  const resourceSpec = { ...profile.supportedResources, ...(input.resourceOverrides ?? {}) };
+  const overrides = input.resourceOverrides ?? {};
+  for (const field of ["cpuCount", "memoryMb", "storageMb"] as const) {
+    const requested = overrides[field];
+    const maximum = profile.supportedResources[field];
+    if (requested !== undefined && maximum !== undefined && requested > maximum) {
+      throw new ComputeSessionError(`${field} exceeds the maximum permitted machine specification for ${input.profileKey}`, 400, "resource_limit_exceeded");
+    }
+  }
+  if (overrides.gpu === true && profile.supportedResources.gpu !== true) {
+    throw new ComputeSessionError(`gpu resources are not permitted for ${input.profileKey}`, 400, "resource_limit_exceeded");
+  }
+  const resourceSpec = { ...profile.supportedResources, ...overrides };
   const values = {
     sessionId: randomUUID(),
     userId,
@@ -131,6 +145,7 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
     workspaceId: input.workspaceId ?? null,
     missionId: input.missionId ?? null,
     runtimeJobId: input.runtimeJobId ?? null,
+    taskKey: input.taskKey?.trim() || null,
     profileKey: input.profileKey,
     state: "intent_created",
     controlOwner: "ash",
@@ -220,8 +235,9 @@ export async function provisionComputeSession(
   if (session.providerComputerId && ["ready", "executing", "idle"].includes(session.state)) return session;
   if (isTerminalComputeState(session.state as ComputeSessionState)) throw new ComputeSessionError("Compute session is terminal", 409, "terminal_session");
 
-  const authorizer = deps.financialAuthorizer ?? computeCreditsUnavailableAuthorizer;
+  const authorizer = deps.financialAuthorizer ?? computeCreditsFinancialAuthorizer();
   let current = session;
+  let ownsProviderCreationFlight = false;
   if (!["authorized", "provisioning", "starting", "recovery_required", "reconciling"].includes(current.state)) {
     if (current.state === "intent_created") {
       current = await transitionComputeSession(current.id, "intent_created", "authorization_pending", {}, "system", "Financial authorization evaluation started");
@@ -252,9 +268,28 @@ export async function provisionComputeSession(
       throw new ComputeSessionError("cannot recover provisioning without a recorded time-limited authorization", 409, "missing_authorization");
     }
     current = await transitionComputeSession(current.id, current.state, "provisioning", {}, "system", "Interrupted provider provisioning resumed");
+    ownsProviderCreationFlight = true;
   }
   if (current.state === "authorized") {
     current = await transitionComputeSession(current.id, "authorized", "provisioning", {}, "system", "Provider provisioning started");
+    ownsProviderCreationFlight = true;
+  }
+  if (current.state === "provisioning" && !ownsProviderCreationFlight && !current.providerComputerId) {
+    throw new ComputeSessionError("provider provisioning is already in progress; reconcile or recover the session instead of creating a duplicate computer", 409, "provisioning_in_progress");
+  }
+  if (!deps.financialAuthorizer) {
+    const [activeReservation] = await db.select({ id: computeCreditReservationsTable.id })
+      .from(computeCreditReservationsTable)
+      .where(and(
+        eq(computeCreditReservationsTable.computeSessionDbId, current.id),
+        eq(computeCreditReservationsTable.userId, userId),
+        eq(computeCreditReservationsTable.status, "active"),
+        gt(computeCreditReservationsTable.expiresAt, new Date()),
+      ))
+      .limit(1);
+    if (!activeReservation) {
+      throw new ComputeSessionError("paid provider creation is blocked because no active compute credit reservation exists for this session", 409, "active_credit_reservation_required");
+    }
   }
   try {
     const providerPatch = (reference: ComputeProviderReference) => ({

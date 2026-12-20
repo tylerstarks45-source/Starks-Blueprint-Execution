@@ -20539,3 +20539,163 @@ export const GetComputeSessionsContractQueryParams = zod.object({
 export const GetComputeSessionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/account
+ */
+export const GetComputeCreditsAccountContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credits/checkout
+ */
+export const PostComputeCreditsCheckoutContractBody = zod.object({
+  "amountMicros": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCreditsCheckoutContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credits/corrections
+ */
+export const PostComputeCreditsCorrectionsContractBody = zod.object({
+  "amountMicros": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "correctionOfEntryId": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "customerUserId": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "direction": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCreditsCorrectionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credits/emergency-spend-block
+ */
+export const PostComputeCreditsEmergencySpendBlockContractBody = zod.object({
+  "blocked": zod.boolean().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCreditsEmergencySpendBlockContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credits/global-emergency-spend-block
+ */
+export const PostComputeCreditsGlobalEmergencySpendBlockContractBody = zod.object({
+  "blocked": zod.boolean().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCreditsGlobalEmergencySpendBlockContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/ledger
+ */
+export const GetComputeCreditsLedgerContractQueryParams = zod.object({
+  "limit": zod.coerce.string().optional()
+})
+
+export const GetComputeCreditsLedgerContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/owner-report
+ */
+export const GetComputeCreditsOwnerReportContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary PUT /compute/credits/protection
+ */
+export const PutComputeCreditsProtectionContractBody = zod.object({
+  "lowBalanceThresholdMicros": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "monthlySpendLimitMicros": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PutComputeCreditsProtectionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/purchases
+ */
+export const GetComputeCreditsPurchasesContractQueryParams = zod.object({
+  "limit": zod.coerce.string().optional()
+})
+
+export const GetComputeCreditsPurchasesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/purchases/{purchaseId}/receipt
+ */
+export const GetComputeCreditsPurchasesPurchaseIdReceiptContractParams = zod.object({
+  "purchaseId": zod.coerce.string()
+})
+
+export const GetComputeCreditsPurchasesPurchaseIdReceiptContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/rate-cards
+ */
+export const GetComputeCreditsRateCardsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary PUT /compute/credits/replenishment
+ */
+export const PutComputeCreditsReplenishmentContractBody = zod.object({
+  "amountMicros": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "customerAuthorized": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "enabled": zod.boolean().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "monthlyCapMicros": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "thresholdMicros": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PutComputeCreditsReplenishmentContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/reservations
+ */
+export const GetComputeCreditsReservationsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/spending-limits
+ */
+export const GetComputeCreditsSpendingLimitsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credits/spending-limits
+ */
+export const PostComputeCreditsSpendingLimitsContractBody = zod.object({
+  "active": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "limitMicros": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "scopeKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "scopeType": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "window": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCreditsSpendingLimitsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+

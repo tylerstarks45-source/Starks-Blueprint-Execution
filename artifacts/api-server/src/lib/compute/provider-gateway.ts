@@ -24,7 +24,7 @@ export function createComputeProvider(providerId = E2B_PROVIDER_ID, env: Compute
   if (mode === "production") {
     throw new ComputeProviderActivationError(
       providerId,
-      "production compute activation is unavailable until deterministic compute-credit reservation, spending limits, metering and commercial authorization are implemented and owner-approved",
+      "production compute activation is unavailable until owner approval, commercial authorization, verified live pricing/metering and production credential validation are completed",
     );
   }
   return new E2BComputeProvider({
@@ -46,8 +46,8 @@ export function computeProviderActivationBlockers(): string[] {
     "owner-controlled E2B account credentials are not configured",
     "commercial embedded/customer-facing use authorization is unverified",
     "exact provider rate-card/versioned pricing review is incomplete",
-    "fixed-precision compute credits and reservations are not implemented yet",
-    "deterministic customer/business/global spending limits are not implemented yet",
+    "fixed-precision compute credits and deterministic spending limits exist offline but remain commercially inactive pending legal, accounting, payment-provider and owner review",
+    "live provider pricing, metering and reconciliation have not been verified against an owner-authorized provider account",
     "production activation mode is deliberately rejected by the centralized gateway",
   ];
 }

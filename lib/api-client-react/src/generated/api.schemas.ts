@@ -8589,3 +8589,83 @@ export type GetComputeSessionsContractParams = {
 businessId?: string;
 };
 
+export type PostComputeCreditsCheckoutContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountMicros: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeCreditsCorrectionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountMicros: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  correctionOfEntryId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerUserId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  direction: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeCreditsEmergencySpendBlockContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blocked: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostComputeCreditsGlobalEmergencySpendBlockContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  blocked: boolean;
+  [key: string]: unknown;
+ };
+
+export type GetComputeCreditsLedgerContractParams = {
+limit?: string;
+};
+
+export type PutComputeCreditsProtectionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lowBalanceThresholdMicros?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlySpendLimitMicros?: number;
+  [key: string]: unknown;
+ };
+
+export type GetComputeCreditsPurchasesContractParams = {
+limit?: string;
+};
+
+export type PutComputeCreditsReplenishmentContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  amountMicros?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customerAuthorized?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  monthlyCapMicros?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  thresholdMicros?: number;
+  [key: string]: unknown;
+ };
+
+export type PostComputeCreditsSpendingLimitsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  active?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  limitMicros: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  window?: string;
+  [key: string]: unknown;
+ };
+

@@ -13,6 +13,7 @@ export const computeSessionsTable = pgTable("compute_sessions", {
   workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
   missionId: integer("mission_id"),
   runtimeJobId: text("runtime_job_id"),
+  taskKey: text("task_key"),
   profileKey: text("profile_key").notNull(),
   state: text("state").notNull().default("intent_created"),
   controlOwner: text("control_owner").notNull().default("ash"),
@@ -38,6 +39,7 @@ export const computeSessionsTable = pgTable("compute_sessions", {
   index("compute_sessions_user_state_idx").on(t.userId, t.state, t.createdAt),
   index("compute_sessions_business_state_idx").on(t.businessId, t.state, t.createdAt),
   index("compute_sessions_workspace_idx").on(t.workspaceId, t.state),
+  index("compute_sessions_task_idx").on(t.userId, t.taskKey, t.state),
   index("compute_sessions_provider_idx").on(t.providerId, t.providerComputerId),
 ]);
 
@@ -163,6 +165,206 @@ export const computeViewportRecordingsTable = pgTable("compute_viewport_recordin
   index("compute_viewport_recordings_status_idx").on(t.status, t.createdAt),
 ]);
 
+export const computeCreditAccountsTable = pgTable("compute_credit_accounts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  availableMicros: bigint("available_micros", { mode: "number" }).notNull().default(0),
+  reservedMicros: bigint("reserved_micros", { mode: "number" }).notNull().default(0),
+  consumedMicros: bigint("consumed_micros", { mode: "number" }).notNull().default(0),
+  lifetimePurchasedMicros: bigint("lifetime_purchased_micros", { mode: "number" }).notNull().default(0),
+  lifetimeRefundedMicros: bigint("lifetime_refunded_micros", { mode: "number" }).notNull().default(0),
+  lifetimeDisputedMicros: bigint("lifetime_disputed_micros", { mode: "number" }).notNull().default(0),
+  monthlySpendLimitMicros: bigint("monthly_spend_limit_micros", { mode: "number" }),
+  lowBalanceThresholdMicros: bigint("low_balance_threshold_micros", { mode: "number" }),
+  autoReplenishEnabled: boolean("auto_replenish_enabled").notNull().default(false),
+  autoReplenishThresholdMicros: bigint("auto_replenish_threshold_micros", { mode: "number" }).notNull().default(0),
+  autoReplenishAmountMicros: bigint("auto_replenish_amount_micros", { mode: "number" }).notNull().default(0),
+  autoReplenishMonthlyCapMicros: bigint("auto_replenish_monthly_cap_micros", { mode: "number" }).notNull().default(0),
+  autoReplenishAuthorizedAt: timestamp("auto_replenish_authorized_at", { withTimezone: true }),
+  emergencySpendBlocked: boolean("emergency_spend_blocked").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_credit_accounts_user_uidx").on(t.userId),
+]);
+
+export const computeCreditLedgerEntriesTable = pgTable("compute_credit_ledger_entries", {
+  id: serial("id").primaryKey(),
+  entryId: text("entry_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  reservationDbId: integer("reservation_db_id"),
+  entryType: text("entry_type").notNull(),
+  amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
+  availableDeltaMicros: bigint("available_delta_micros", { mode: "number" }).notNull(),
+  reservedDeltaMicros: bigint("reserved_delta_micros", { mode: "number" }).notNull(),
+  consumedDeltaMicros: bigint("consumed_delta_micros", { mode: "number" }).notNull(),
+  availableAfterMicros: bigint("available_after_micros", { mode: "number" }).notNull(),
+  reservedAfterMicros: bigint("reserved_after_micros", { mode: "number" }).notNull(),
+  consumedAfterMicros: bigint("consumed_after_micros", { mode: "number" }).notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  referenceType: text("reference_type"),
+  referenceId: text("reference_id"),
+  stripeEventId: text("stripe_event_id"),
+  stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  actorType: text("actor_type").notNull().default("system"),
+  actorUserId: integer("actor_user_id"),
+  reason: text("reason").notNull().default(""),
+  correctionOfEntryId: text("correction_of_entry_id"),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_credit_ledger_entry_uidx").on(t.entryId),
+  uniqueIndex("compute_credit_ledger_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_credit_ledger_user_idx").on(t.userId, t.createdAt),
+  index("compute_credit_ledger_business_idx").on(t.businessId, t.createdAt),
+  index("compute_credit_ledger_session_idx").on(t.computeSessionDbId, t.createdAt),
+  index("compute_credit_ledger_type_idx").on(t.entryType, t.createdAt),
+  index("compute_credit_ledger_stripe_event_idx").on(t.stripeEventId),
+]);
+
+export const computeCreditReservationsTable = pgTable("compute_credit_reservations", {
+  id: serial("id").primaryKey(),
+  reservationId: text("reservation_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  providerId: text("provider_id").notNull(),
+  taskKey: text("task_key"),
+  status: text("status").notNull().default("active"),
+  amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
+  consumedMicros: bigint("consumed_micros", { mode: "number" }).notNull().default(0),
+  releasedMicros: bigint("released_micros", { mode: "number" }).notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  ledgerEntryId: text("ledger_entry_id"),
+  lastReconciledAt: timestamp("last_reconciled_at", { withTimezone: true }),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  settledAt: timestamp("settled_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("compute_credit_reservations_reservation_uidx").on(t.reservationId),
+  uniqueIndex("compute_credit_reservations_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_credit_reservations_user_idx").on(t.userId, t.status, t.createdAt),
+  index("compute_credit_reservations_business_idx").on(t.businessId, t.status, t.createdAt),
+  index("compute_credit_reservations_session_idx").on(t.computeSessionDbId, t.status),
+  index("compute_credit_reservations_expiry_idx").on(t.status, t.expiresAt),
+  index("compute_credit_reservations_provider_idx").on(t.providerId, t.status, t.createdAt),
+]);
+
+export const computeProviderRateCardsTable = pgTable("compute_provider_rate_cards", {
+  id: serial("id").primaryKey(),
+  providerId: text("provider_id").notNull(),
+  profileKey: text("profile_key").notNull(),
+  rateCardVersion: text("rate_card_version").notNull(),
+  microsPerHour: bigint("micros_per_hour", { mode: "number" }).notNull(),
+  resourceSpec: jsonb("resource_spec").notNull().default({}),
+  status: text("status").notNull().default("unverified"),
+  effectiveFrom: timestamp("effective_from", { withTimezone: true }).notNull(),
+  effectiveTo: timestamp("effective_to", { withTimezone: true }),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  source: text("source"),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_provider_rate_cards_uidx").on(t.providerId, t.profileKey, t.rateCardVersion),
+  index("compute_provider_rate_cards_active_idx").on(t.providerId, t.profileKey, t.status, t.effectiveFrom),
+]);
+
+export const computeSpendingLimitsTable = pgTable("compute_spending_limits", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => usersTable.id, { onDelete: "cascade" }),
+  scopeType: text("scope_type").notNull(),
+  scopeKey: text("scope_key").notNull(),
+  window: text("window").notNull().default("monthly"),
+  limitMicros: bigint("limit_micros", { mode: "number" }).notNull(),
+  active: boolean("active").notNull().default(true),
+  createdByUserId: integer("created_by_user_id"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_spending_limits_scope_uidx").on(t.userId, t.scopeType, t.scopeKey, t.window),
+  index("compute_spending_limits_lookup_idx").on(t.scopeType, t.scopeKey, t.window, t.active),
+]);
+
+export const computeCreditPurchasesTable = pgTable("compute_credit_purchases", {
+  id: serial("id").primaryKey(),
+  purchaseId: text("purchase_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
+  currency: text("currency").notNull().default("usd"),
+  status: text("status").notNull().default("pending"),
+  stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  stripeCustomerId: text("stripe_customer_id"),
+  receiptUrl: text("receipt_url"),
+  failureReason: text("failure_reason"),
+  issuedMicros: bigint("issued_micros", { mode: "number" }).notNull().default(0),
+  debitedMicros: bigint("debited_micros", { mode: "number" }).notNull().default(0),
+  heldMicros: bigint("held_micros", { mode: "number" }).notNull().default(0),
+  reversedMicros: bigint("reversed_micros", { mode: "number" }).notNull().default(0),
+  processorFeeMicros: bigint("processor_fee_micros", { mode: "number" }),
+  taxMicros: bigint("tax_micros", { mode: "number" }),
+  idempotencyKey: text("idempotency_key").notNull(),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("compute_credit_purchases_purchase_uidx").on(t.purchaseId),
+  uniqueIndex("compute_credit_purchases_idem_uidx").on(t.userId, t.idempotencyKey),
+  uniqueIndex("compute_credit_purchases_checkout_uidx").on(t.stripeCheckoutSessionId),
+  index("compute_credit_purchases_user_idx").on(t.userId, t.status, t.createdAt),
+  index("compute_credit_purchases_payment_intent_idx").on(t.stripePaymentIntentId),
+]);
+
+export const computeCreditPaymentEventsTable = pgTable("compute_credit_payment_events", {
+  id: serial("id").primaryKey(),
+  stripeEventId: text("stripe_event_id").notNull(),
+  eventType: text("event_type").notNull(),
+  stripeObjectId: text("stripe_object_id"),
+  payloadHash: text("payload_hash").notNull(),
+  status: text("status").notNull().default("processed"),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  processedAt: timestamp("processed_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("compute_credit_payment_events_event_uidx").on(t.stripeEventId),
+  index("compute_credit_payment_events_type_idx").on(t.eventType, t.createdAt),
+]);
+
+export const computeUsageRecordsTable = pgTable("compute_usage_records", {
+  id: serial("id").primaryKey(),
+  usageRecordId: text("usage_record_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  reservationDbId: integer("reservation_db_id").references(() => computeCreditReservationsTable.id, { onDelete: "set null" }),
+  providerId: text("provider_id").notNull(),
+  providerComputerId: text("provider_computer_id"),
+  taskKey: text("task_key"),
+  status: text("status").notNull().default("metered"),
+  amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
+  usageStartedAt: timestamp("usage_started_at", { withTimezone: true }).notNull(),
+  usageEndedAt: timestamp("usage_ended_at", { withTimezone: true }).notNull(),
+  meteredAt: timestamp("metered_at", { withTimezone: true }),
+  evidence: jsonb("evidence").notNull().default({}),
+  idempotencyKey: text("idempotency_key").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_usage_records_usage_uidx").on(t.usageRecordId),
+  uniqueIndex("compute_usage_records_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_usage_records_user_idx").on(t.userId, t.usageEndedAt),
+  index("compute_usage_records_business_idx").on(t.businessId, t.usageEndedAt),
+  index("compute_usage_records_session_idx").on(t.computeSessionDbId, t.usageEndedAt),
+  index("compute_usage_records_reservation_idx").on(t.reservationDbId, t.usageEndedAt),
+  index("compute_usage_records_provider_idx").on(t.providerId, t.usageEndedAt),
+]);
+
 export const insertComputeSessionSchema = createInsertSchema(computeSessionsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertComputeSession = z.infer<typeof insertComputeSessionSchema>;
 export type ComputeSession = typeof computeSessionsTable.$inferSelect;
@@ -172,3 +374,11 @@ export type ComputeSessionArtifact = typeof computeSessionArtifactsTable.$inferS
 export type ComputeViewportGrant = typeof computeViewportGrantsTable.$inferSelect;
 export type ComputeViewportEvent = typeof computeViewportEventsTable.$inferSelect;
 export type ComputeViewportRecording = typeof computeViewportRecordingsTable.$inferSelect;
+export type ComputeCreditAccount = typeof computeCreditAccountsTable.$inferSelect;
+export type ComputeCreditLedgerEntry = typeof computeCreditLedgerEntriesTable.$inferSelect;
+export type ComputeCreditReservation = typeof computeCreditReservationsTable.$inferSelect;
+export type ComputeProviderRateCard = typeof computeProviderRateCardsTable.$inferSelect;
+export type ComputeSpendingLimit = typeof computeSpendingLimitsTable.$inferSelect;
+export type ComputeCreditPurchase = typeof computeCreditPurchasesTable.$inferSelect;
+export type ComputeCreditPaymentEvent = typeof computeCreditPaymentEventsTable.$inferSelect;
+export type ComputeUsageRecord = typeof computeUsageRecordsTable.$inferSelect;

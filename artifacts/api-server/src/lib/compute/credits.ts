@@ -1,0 +1,2180 @@
+import { createHash, randomUUID } from "node:crypto";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+  computeCreditAccountsTable,
+  computeCreditLedgerEntriesTable,
+  computeCreditPaymentEventsTable,
+  computeCreditPurchasesTable,
+  computeCreditReservationsTable,
+  computeProviderRateCardsTable,
+  computeSessionEventsTable,
+  computeSessionsTable,
+  computeSpendingLimitsTable,
+  computeUsageRecordsTable,
+  db,
+  notificationsTable,
+  platformSettingsTable,
+  type ComputeCreditAccount,
+  type ComputeCreditLedgerEntry,
+  type ComputeCreditPurchase,
+  type ComputeCreditReservation,
+  type ComputeProviderRateCard,
+  type ComputeSession,
+} from "@workspace/db";
+import { assertComputeMicros, computeMicrosFromCents, type ComputeProviderGateway } from "./contracts";
+import { getComputeProfile } from "./profiles";
+import { ComputeProviderError } from "./errors";
+import type { DbExecutor } from "../credits";
+
+export const COMPUTE_CREDITS_VERSION = "nexus-compute-credits/v1";
+export const COMPUTE_CREDIT_MICROS_PER_DOLLAR = 1_000_000;
+export const COMPUTE_CREDIT_MICROS_PER_CENT = 10_000;
+export const COMPUTE_MIN_PURCHASE_MICROS = 5_000_000;
+export const COMPUTE_MAX_PURCHASE_MICROS = 1_000_000_000;
+export const COMPUTE_RESERVATION_SHUTDOWN_GRACE_SECONDS = 600;
+export const COMPUTE_MAX_ACTIVE_SESSIONS_PER_CUSTOMER = 3;
+export const COMPUTE_MAX_ACTIVE_SESSIONS_GLOBAL = 100;
+
+const ACTIVE_COMPUTE_STATES = [
+  "authorized",
+  "provisioning",
+  "starting",
+  "ready",
+  "idle",
+  "executing",
+  "suspending",
+  "suspended",
+  "resuming",
+  "reconciling",
+  "recovery_required",
+] as const;
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type Nullable<T> = T | null;
+
+export class ComputeCreditError extends Error {
+  constructor(
+    public readonly statusCode: number,
+    public readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ComputeCreditError";
+  }
+}
+
+function fail(statusCode: number, code: string, message: string): never {
+  throw new ComputeCreditError(statusCode, code, message);
+}
+
+function micros(value: unknown, field: string): number {
+  const amount: unknown = typeof value === "string" ? Number(value) : value;
+  try {
+    assertComputeMicros(amount as number, field);
+  } catch {
+    fail(400, "invalid_micros", `${field} must be a non-negative safe integer number of micro-dollars`);
+  }
+  return amount as number;
+}
+
+function signedMicros(value: number, field: string): number {
+  if (!Number.isSafeInteger(value)) fail(400, "invalid_micros", `${field} must be an exact integer number of micro-dollars`);
+  return value;
+}
+
+function exactMicroSum(values: number[], field: string): number {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  if (!Number.isSafeInteger(total)) fail(409, "financial_arithmetic_unsafe", `${field} exceeds exact integer arithmetic bounds`);
+  return total;
+}
+
+function dollars(amountMicros: number): string {
+  return `$${(amountMicros / COMPUTE_CREDIT_MICROS_PER_DOLLAR).toFixed(2)}`;
+}
+
+function id(prefix: string): string {
+  return `${prefix}-${randomUUID()}`;
+}
+
+function monthStart(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+}
+
+function nextMonthStart(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1));
+}
+
+function asDate(value: Date | string | undefined, fallback = new Date()): Date {
+  if (value instanceof Date) return value;
+  if (typeof value === "string") return new Date(value);
+  return fallback;
+}
+
+function reservationOutstanding(reservation: Pick<ComputeCreditReservation, "amountMicros" | "consumedMicros" | "releasedMicros">): number {
+  return Math.max(0, reservation.amountMicros - reservation.consumedMicros - reservation.releasedMicros);
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return Boolean(error && typeof error === "object" && (error as { code?: string }).code === "23505");
+}
+
+async function lockComputeCreditUser(tx: Tx, userId: number): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`compute-credit-user:${userId}`}, 0))`);
+}
+
+async function lockComputeCreditProvider(tx: Tx, providerId: string): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`compute-credit-provider:${providerId}`}, 0))`);
+}
+
+async function lockComputeCreditGlobalControls(tx: Tx): Promise<void> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${"compute-credit-global-controls"}, 0))`);
+}
+
+async function ensureAccountTx(tx: Tx, userId: number): Promise<ComputeCreditAccount> {
+  const [existing] = await tx
+    .select()
+    .from(computeCreditAccountsTable)
+    .where(eq(computeCreditAccountsTable.userId, userId))
+    .for("update")
+    .limit(1);
+  if (existing) return existing;
+  try {
+    await tx.insert(computeCreditAccountsTable).values({ userId }).onConflictDoNothing();
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+  }
+  const [created] = await tx
+    .select()
+    .from(computeCreditAccountsTable)
+    .where(eq(computeCreditAccountsTable.userId, userId))
+    .for("update")
+    .limit(1);
+  if (!created) fail(500, "account_creation_failed", "compute credit account could not be created");
+  return created;
+}
+
+export async function ensureComputeCreditAccount(userId: number, executor: DbExecutor = db): Promise<ComputeCreditAccount> {
+  const [existing] = await executor.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1);
+  if (existing) return existing;
+  await executor.insert(computeCreditAccountsTable).values({ userId }).onConflictDoNothing();
+  const [created] = await executor.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1);
+  if (!created) fail(500, "account_creation_failed", "compute credit account could not be created");
+  return created;
+}
+
+export async function getComputeCreditAccount(userId: number): Promise<ComputeCreditAccount> {
+  return ensureComputeCreditAccount(userId);
+}
+
+interface LedgerInput {
+  userId: number;
+  businessId?: number | null;
+  computeSessionDbId?: number | null;
+  reservationDbId?: number | null;
+  entryType: string;
+  amountMicros: number;
+  availableDeltaMicros: number;
+  reservedDeltaMicros: number;
+  consumedDeltaMicros: number;
+  idempotencyKey: string;
+  referenceType?: string | null;
+  referenceId?: string | null;
+  stripeEventId?: string | null;
+  stripeCheckoutSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  actorType?: "user" | "ash" | "system" | "stripe" | "admin";
+  actorUserId?: number | null;
+  reason?: string;
+  correctionOfEntryId?: string | null;
+  metadata?: Record<string, unknown>;
+  allowNegativeAvailable?: boolean;
+  lifetimePurchasedDeltaMicros?: number;
+  lifetimeRefundedDeltaMicros?: number;
+  lifetimeDisputedDeltaMicros?: number;
+  recordEvenWithoutDelta?: boolean;
+}
+
+async function appendLedgerTx(tx: Tx, input: LedgerInput): Promise<{ entry: ComputeCreditLedgerEntry; account: ComputeCreditAccount; deduplicated: boolean }> {
+  micros(input.amountMicros, "ledger amount");
+  signedMicros(input.availableDeltaMicros, "available delta");
+  signedMicros(input.reservedDeltaMicros, "reserved delta");
+  signedMicros(input.consumedDeltaMicros, "consumed delta");
+
+  const account = await ensureAccountTx(tx, input.userId);
+  const [existing] = await tx
+    .select()
+    .from(computeCreditLedgerEntriesTable)
+    .where(and(
+      eq(computeCreditLedgerEntriesTable.userId, input.userId),
+      eq(computeCreditLedgerEntriesTable.idempotencyKey, input.idempotencyKey),
+    ))
+    .limit(1);
+  if (existing) {
+    const conflict = existing.entryType !== input.entryType
+      || existing.amountMicros !== input.amountMicros
+      || existing.availableDeltaMicros !== input.availableDeltaMicros
+      || existing.reservedDeltaMicros !== input.reservedDeltaMicros
+      || existing.consumedDeltaMicros !== input.consumedDeltaMicros
+      || (existing.referenceType ?? null) !== (input.referenceType ?? null)
+      || (existing.referenceId ?? null) !== (input.referenceId ?? null)
+      || (existing.correctionOfEntryId ?? null) !== (input.correctionOfEntryId ?? null);
+    if (conflict) fail(409, "idempotency_conflict", "immutable compute credit ledger idempotency key was already used with different financial parameters");
+    return { entry: existing, account, deduplicated: true };
+  }
+
+  const availableAfter = exactMicroSum([account.availableMicros, input.availableDeltaMicros], "available compute balance");
+  const reservedAfter = exactMicroSum([account.reservedMicros, input.reservedDeltaMicros], "reserved compute balance");
+  const consumedAfter = exactMicroSum([account.consumedMicros, input.consumedDeltaMicros], "consumed compute balance");
+  const lifetimePurchasedAfter = exactMicroSum([account.lifetimePurchasedMicros, input.lifetimePurchasedDeltaMicros ?? 0], "lifetime purchased compute balance");
+  const lifetimeRefundedAfter = exactMicroSum([account.lifetimeRefundedMicros, input.lifetimeRefundedDeltaMicros ?? 0], "lifetime refunded compute balance");
+  const lifetimeDisputedAfter = exactMicroSum([account.lifetimeDisputedMicros, input.lifetimeDisputedDeltaMicros ?? 0], "lifetime disputed compute balance");
+  if (availableAfter < 0 && !input.allowNegativeAvailable) {
+    fail(409, "insufficient_compute_credits", "available compute credits are insufficient for this operation");
+  }
+  if (reservedAfter < 0 || consumedAfter < 0) {
+    fail(409, "invalid_credit_balance_transition", "reserved and consumed compute credit balances cannot become negative");
+  }
+
+  const financialMovement = input.availableDeltaMicros !== 0 || input.reservedDeltaMicros !== 0 || input.consumedDeltaMicros !== 0;
+  if (!financialMovement && !input.recordEvenWithoutDelta) {
+    fail(400, "zero_delta_ledger_entry", "immutable ledger entries must record a financial movement unless explicitly audit-only");
+  }
+
+  const [updated] = await tx
+    .update(computeCreditAccountsTable)
+    .set({
+      availableMicros: availableAfter,
+      reservedMicros: reservedAfter,
+      consumedMicros: consumedAfter,
+      lifetimePurchasedMicros: lifetimePurchasedAfter,
+      lifetimeRefundedMicros: lifetimeRefundedAfter,
+      lifetimeDisputedMicros: lifetimeDisputedAfter,
+      updatedAt: new Date(),
+    })
+    .where(eq(computeCreditAccountsTable.id, account.id))
+    .returning();
+  if (!updated) fail(500, "account_update_failed", "compute credit account update failed");
+
+  const [entry] = await tx
+    .insert(computeCreditLedgerEntriesTable)
+    .values({
+      entryId: id("ccle"),
+      userId: input.userId,
+      businessId: input.businessId ?? null,
+      computeSessionDbId: input.computeSessionDbId ?? null,
+      reservationDbId: input.reservationDbId ?? null,
+      entryType: input.entryType,
+      amountMicros: input.amountMicros,
+      availableDeltaMicros: input.availableDeltaMicros,
+      reservedDeltaMicros: input.reservedDeltaMicros,
+      consumedDeltaMicros: input.consumedDeltaMicros,
+      availableAfterMicros: availableAfter,
+      reservedAfterMicros: reservedAfter,
+      consumedAfterMicros: consumedAfter,
+      idempotencyKey: input.idempotencyKey,
+      referenceType: input.referenceType ?? null,
+      referenceId: input.referenceId ?? null,
+      stripeEventId: input.stripeEventId ?? null,
+      stripeCheckoutSessionId: input.stripeCheckoutSessionId ?? null,
+      stripePaymentIntentId: input.stripePaymentIntentId ?? null,
+      actorType: input.actorType ?? "system",
+      actorUserId: input.actorUserId ?? null,
+      reason: input.reason ?? "",
+      correctionOfEntryId: input.correctionOfEntryId ?? null,
+      metadata: input.metadata ?? {},
+    })
+    .returning();
+  if (!entry) fail(500, "ledger_insert_failed", "compute credit ledger insert failed");
+  if (input.availableDeltaMicros < 0) {
+    await notifyLowComputeBalanceTx(tx, input.userId, availableAfter, updated.lowBalanceThresholdMicros);
+  }
+  return { entry, account: updated, deduplicated: false };
+}
+
+async function notifyLowComputeBalanceTx(tx: Tx, userId: number, availableMicros: number, thresholdMicros: number | null): Promise<void> {
+  if (thresholdMicros === null || availableMicros >= thresholdMicros) return;
+  const dedupeKey = "compute_credit_low_balance";
+  const [existing] = await tx
+    .select({ id: notificationsTable.id })
+    .from(notificationsTable)
+    .where(and(
+      eq(notificationsTable.userId, userId),
+      eq(notificationsTable.dedupeKey, dedupeKey),
+      eq(notificationsTable.read, false),
+    ))
+    .limit(1);
+  if (existing) return;
+  await tx.insert(notificationsTable).values({
+    userId,
+    title: "Compute credit balance is low",
+    message: `Your prepaid compute credit balance is ${dollars(availableMicros)}. Add compute credits before starting additional paid computing work.`,
+    notificationType: "warn",
+    linkUrl: "/compute/credits",
+    dedupeKey,
+    metadata: { availableMicros, thresholdMicros, currency: "USD", zeroMarkup: true },
+  });
+}
+
+
+
+async function notifyComputeCreditUser(userId: number, notificationKind: string, title: string, message: string, metadata: Record<string, unknown>): Promise<void> {
+  const purchasePart = typeof metadata.purchaseId === "string" ? metadata.purchaseId : "general";
+  await db.insert(notificationsTable).values({
+    userId,
+    title,
+    message,
+    notificationType: notificationKind.includes("failed") ? "error" : notificationKind.includes("succeeded") ? "success" : "info",
+    linkUrl: "/compute/credits",
+    dedupeKey: `${notificationKind}_${purchasePart}`,
+    metadata: { ...metadata, kind: notificationKind, zeroMarkup: true },
+  });
+}
+
+const GLOBAL_COMPUTE_EMERGENCY_KEY = "compute_emergency_spend_blocked";
+
+export async function setGlobalComputeEmergencySpendBlocked(blocked: boolean): Promise<{ blocked: boolean }> {
+  await db.insert(platformSettingsTable).values({
+    key: GLOBAL_COMPUTE_EMERGENCY_KEY,
+    value: blocked ? "true" : "false",
+    updatedAt: new Date(),
+  }).onConflictDoUpdate({
+    target: platformSettingsTable.key,
+    set: { value: blocked ? "true" : "false", updatedAt: new Date() },
+  });
+  return { blocked };
+}
+
+async function globalComputeEmergencyBlockedTx(tx: Tx): Promise<boolean> {
+  const [row] = await tx.select({ value: platformSettingsTable.value })
+    .from(platformSettingsTable)
+    .where(eq(platformSettingsTable.key, GLOBAL_COMPUTE_EMERGENCY_KEY))
+    .limit(1);
+  return row?.value === "true";
+}
+
+export async function configureComputeReplenishment(userId: number, input: {
+  enabled: boolean;
+  thresholdMicros?: number;
+  amountMicros?: number;
+  monthlyCapMicros?: number;
+  customerAuthorized?: boolean;
+}): Promise<ComputeCreditAccount> {
+  if (input.enabled && input.customerAuthorized !== true) {
+    fail(403, "explicit_customer_authorization_required", "automatic compute credit replenishment requires explicit customer authorization");
+  }
+  const threshold = micros(input.thresholdMicros ?? 0, "replenishment threshold");
+  const amount = micros(input.amountMicros ?? 0, "replenishment amount");
+  const cap = micros(input.monthlyCapMicros ?? 0, "monthly replenishment cap");
+  if (input.enabled) {
+    if (!threshold || !amount || !cap) fail(400, "invalid_replenishment_limits", "enabled replenishment requires positive threshold, amount, and monthly cap");
+    if (amount < COMPUTE_MIN_PURCHASE_MICROS || amount > COMPUTE_MAX_PURCHASE_MICROS) fail(400, "invalid_replenishment_limits", "replenishment amount is outside permitted compute purchase bounds");
+    if (amount > cap) fail(400, "invalid_replenishment_limits", "replenishment amount cannot exceed the monthly cap");
+  }
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    await ensureAccountTx(tx, userId);
+    const [updated] = await tx
+      .update(computeCreditAccountsTable)
+      .set({
+        autoReplenishEnabled: input.enabled,
+        autoReplenishThresholdMicros: input.enabled ? threshold : 0,
+        autoReplenishAmountMicros: input.enabled ? amount : 0,
+        autoReplenishMonthlyCapMicros: input.enabled ? cap : 0,
+        autoReplenishAuthorizedAt: input.enabled ? new Date() : null,
+        updatedAt: new Date(),
+      })
+      .where(eq(computeCreditAccountsTable.userId, userId))
+      .returning();
+    if (!updated) fail(500, "account_update_failed", "compute credit replenishment configuration failed");
+    return updated;
+  });
+}
+
+export async function configureComputeCreditProtection(userId: number, input: {
+  monthlySpendLimitMicros?: number | null;
+  lowBalanceThresholdMicros?: number | null;
+}): Promise<ComputeCreditAccount> {
+  const monthly = input.monthlySpendLimitMicros === null || input.monthlySpendLimitMicros === undefined
+    ? null
+    : micros(input.monthlySpendLimitMicros, "monthly spending limit");
+  const low = input.lowBalanceThresholdMicros === null || input.lowBalanceThresholdMicros === undefined
+    ? null
+    : micros(input.lowBalanceThresholdMicros, "low balance threshold");
+  if (monthly === 0 || low === 0) fail(400, "invalid_limit", "limits must be positive when configured");
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    await ensureAccountTx(tx, userId);
+    const [updated] = await tx
+      .update(computeCreditAccountsTable)
+      .set({ monthlySpendLimitMicros: monthly, lowBalanceThresholdMicros: low, updatedAt: new Date() })
+      .where(eq(computeCreditAccountsTable.userId, userId))
+      .returning();
+    if (!updated) fail(500, "account_update_failed", "compute credit protection configuration failed");
+    return updated;
+  });
+}
+
+export async function setComputeEmergencySpendBlocked(userId: number, blocked: boolean): Promise<ComputeCreditAccount> {
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    await ensureAccountTx(tx, userId);
+    const [updated] = await tx
+      .update(computeCreditAccountsTable)
+      .set({ emergencySpendBlocked: blocked, updatedAt: new Date() })
+      .where(eq(computeCreditAccountsTable.userId, userId))
+      .returning();
+    if (!updated) fail(500, "account_update_failed", "compute emergency spending control failed");
+    return updated;
+  });
+}
+
+export async function upsertComputeSpendingLimit(actorUserId: number, input: {
+  scopeType: "customer" | "business" | "task" | "session" | "global_provider";
+  scopeKey: string;
+  window?: "monthly" | "total";
+  limitMicros: number;
+  active?: boolean;
+  ownerUserId?: number | null;
+}): Promise<typeof computeSpendingLimitsTable.$inferSelect> {
+  const limit = micros(input.limitMicros, "spending limit");
+  if (!limit) fail(400, "invalid_limit", "spending limits must be positive");
+  const scopeKey = input.scopeKey.trim();
+  if (!scopeKey) fail(400, "invalid_scope", "spending limit scope key is required");
+  const window = input.window ?? "monthly";
+  const ownerUserId = input.ownerUserId === undefined ? actorUserId : input.ownerUserId;
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`compute-spending-limit:${ownerUserId ?? "global"}:${input.scopeType}:${scopeKey}:${window}`}, 0))`);
+    const values = {
+      userId: ownerUserId,
+      scopeType: input.scopeType,
+      scopeKey,
+      window,
+      limitMicros: limit,
+      active: input.active ?? true,
+      createdByUserId: actorUserId,
+      updatedAt: new Date(),
+    };
+    const existing = await tx
+      .select()
+      .from(computeSpendingLimitsTable)
+      .where(and(
+        ownerUserId === null ? isNull(computeSpendingLimitsTable.userId) : eq(computeSpendingLimitsTable.userId, ownerUserId),
+        eq(computeSpendingLimitsTable.scopeType, input.scopeType),
+        eq(computeSpendingLimitsTable.scopeKey, scopeKey),
+        eq(computeSpendingLimitsTable.window, window),
+      ))
+      .limit(1);
+    if (existing[0]) {
+      const [updated] = await tx.update(computeSpendingLimitsTable).set(values).where(eq(computeSpendingLimitsTable.id, existing[0].id)).returning();
+      return updated!;
+    }
+    const [created] = await tx.insert(computeSpendingLimitsTable).values(values).returning();
+    return created!;
+  });
+}
+
+async function usageAndOutstandingTx(tx: Tx, input: {
+  userId?: number;
+  businessId?: number | null;
+  taskKey?: string | null;
+  providerId?: string | null;
+  sessionDbId?: number | null;
+  now: Date;
+  window?: "monthly" | "total";
+}): Promise<{ usageMicros: number; reservedOutstandingMicros: number; exposureMicros: number }> {
+  const start = monthStart(input.now);
+  const end = nextMonthStart(input.now);
+  const usageFilters = [
+    inArray(computeUsageRecordsTable.status, ["estimated", "metered", "reconciled", "final"]),
+  ];
+  if ((input.window ?? "monthly") === "monthly") {
+    usageFilters.push(gte(computeUsageRecordsTable.usageEndedAt, start), lt(computeUsageRecordsTable.usageEndedAt, end));
+  }
+  if (input.userId !== undefined) usageFilters.push(eq(computeUsageRecordsTable.userId, input.userId));
+  if (input.businessId) usageFilters.push(eq(computeUsageRecordsTable.businessId, input.businessId));
+  if (input.taskKey) usageFilters.push(eq(computeUsageRecordsTable.taskKey, input.taskKey));
+  if (input.providerId) usageFilters.push(eq(computeUsageRecordsTable.providerId, input.providerId));
+  if (input.sessionDbId) usageFilters.push(eq(computeUsageRecordsTable.computeSessionDbId, input.sessionDbId));
+  const usageRows = await tx.select({ amountMicros: computeUsageRecordsTable.amountMicros })
+    .from(computeUsageRecordsTable)
+    .where(and(...usageFilters));
+  const usageMicros = exactMicroSum(usageRows.map((row) => row.amountMicros), "monthly compute usage total");
+
+  const reservationFilters = [eq(computeCreditReservationsTable.status, "active")];
+  if (input.userId !== undefined) reservationFilters.push(eq(computeCreditReservationsTable.userId, input.userId));
+  if (input.businessId) reservationFilters.push(eq(computeCreditReservationsTable.businessId, input.businessId));
+  if (input.taskKey) reservationFilters.push(eq(computeCreditReservationsTable.taskKey, input.taskKey));
+  if (input.providerId) reservationFilters.push(eq(computeCreditReservationsTable.providerId, input.providerId));
+  if (input.sessionDbId) reservationFilters.push(eq(computeCreditReservationsTable.computeSessionDbId, input.sessionDbId));
+  const reservations = await tx.select({
+    amountMicros: computeCreditReservationsTable.amountMicros,
+    consumedMicros: computeCreditReservationsTable.consumedMicros,
+    releasedMicros: computeCreditReservationsTable.releasedMicros,
+  }).from(computeCreditReservationsTable).where(and(...reservationFilters));
+  const reservedOutstandingMicros = exactMicroSum(reservations.map((row) => Math.max(0, row.amountMicros - row.consumedMicros - row.releasedMicros)), "outstanding compute reservation total");
+  return { usageMicros, reservedOutstandingMicros, exposureMicros: exactMicroSum([usageMicros, reservedOutstandingMicros], "monthly compute exposure") };
+}
+
+async function activeLimitTx(tx: Tx, input: {
+  scopeType: "customer" | "business" | "task" | "session" | "global_provider";
+  scopeKey: string;
+  ownerUserId?: number | null;
+  window?: "monthly" | "total";
+}): Promise<number | null> {
+  const ownerFilter = input.scopeType === "global_provider"
+    ? isNull(computeSpendingLimitsTable.userId)
+    : input.ownerUserId === null || input.ownerUserId === undefined
+      ? undefined
+      : eq(computeSpendingLimitsTable.userId, input.ownerUserId);
+  const filters = [
+    eq(computeSpendingLimitsTable.scopeType, input.scopeType),
+    eq(computeSpendingLimitsTable.scopeKey, input.scopeKey),
+    eq(computeSpendingLimitsTable.window, input.window ?? "monthly"),
+    eq(computeSpendingLimitsTable.active, true),
+  ];
+  if (ownerFilter) filters.push(ownerFilter);
+  const rows = await tx
+    .select({ limitMicros: computeSpendingLimitsTable.limitMicros })
+    .from(computeSpendingLimitsTable)
+    .where(and(...filters));
+  if (!rows.length) return null;
+  return Math.min(...rows.map((row) => row.limitMicros));
+}
+
+async function verifiedRateTx(tx: Tx, providerId: string, profileKey: string, now: Date): Promise<ComputeProviderRateCard | null> {
+  const rows = await tx
+    .select()
+    .from(computeProviderRateCardsTable)
+    .where(and(
+      eq(computeProviderRateCardsTable.providerId, providerId),
+      eq(computeProviderRateCardsTable.profileKey, profileKey),
+      eq(computeProviderRateCardsTable.status, "verified"),
+    ))
+    .orderBy(desc(computeProviderRateCardsTable.effectiveFrom))
+    .limit(5);
+  return rows.find((row) => row.effectiveFrom <= now && (!row.effectiveTo || row.effectiveTo > now)) ?? null;
+}
+
+export type ComputeCreditReservationResult =
+  | {
+      authorized: true;
+      reservation: ComputeCreditReservation;
+      ledgerEntry: ComputeCreditLedgerEntry;
+      requiredMicros: number;
+      rateCard: ComputeProviderRateCard;
+      expiresAt: Date;
+      deduplicated: boolean;
+    }
+  | {
+      authorized: false;
+      code: string;
+      reason: string;
+      requiredMicros?: number;
+    };
+
+export async function reserveComputeCreditsForSession(session: ComputeSession, options: {
+  providerId?: string;
+  now?: Date;
+} = {}): Promise<ComputeCreditReservationResult> {
+  const providerId = options.providerId ?? "e2b";
+  const now = options.now ?? new Date();
+  const profile = getComputeProfile(session.profileKey as never);
+  if (!profile) fail(400, "unknown_compute_profile", "compute session profile is unknown");
+  const maximumAuthorized = micros(session.maximumAuthorizedCostMicros, "maximum authorized cost");
+  const shutdownAllowance = micros(session.shutdownAllowanceMicros, "shutdown allowance");
+  if (!maximumAuthorized) fail(409, "missing_cost_authorization", "compute session has no positive maximum authorized cost");
+
+  try {
+    return await db.transaction(async (tx): Promise<ComputeCreditReservationResult> => {
+      await lockComputeCreditGlobalControls(tx);
+      await lockComputeCreditUser(tx, session.userId);
+      await lockComputeCreditProvider(tx, providerId);
+
+      const priorReservations = await tx
+        .select()
+        .from(computeCreditReservationsTable)
+        .where(and(
+          eq(computeCreditReservationsTable.userId, session.userId),
+          eq(computeCreditReservationsTable.computeSessionDbId, session.id),
+        ))
+        .orderBy(desc(computeCreditReservationsTable.createdAt));
+      const activeReservation = priorReservations.find((row) => row.status === "active") ?? null;
+      const expiredActiveReservation = activeReservation && activeReservation.expiresAt <= now ? activeReservation : null;
+      const existing = activeReservation && !expiredActiveReservation ? activeReservation : null;
+      const reservationCycle = priorReservations.length + 1;
+      const idempotencyKey = existing?.idempotencyKey ?? (reservationCycle === 1
+        ? `reserve:${session.sessionId}`
+        : `reserve:${session.sessionId}:cycle:${reservationCycle}`);
+      const rateCard = await verifiedRateTx(tx, providerId, session.profileKey, now);
+      if (!rateCard || !rateCard.microsPerHour) {
+        return { authorized: false, code: "provider_rate_unverified", reason: `no verified ${providerId} rate card exists for ${session.profileKey}` };
+      }
+      const runtimeMicroProduct = rateCard.microsPerHour * profile.maxRuntimeSeconds;
+      if (!Number.isSafeInteger(runtimeMicroProduct)) {
+        fail(409, "rate_calculation_unsafe", "verified provider rate calculation exceeds exact integer arithmetic bounds");
+      }
+      const runtimeCost = Math.ceil(runtimeMicroProduct / 3600);
+      const requiredMicros = runtimeCost + shutdownAllowance;
+      if (!Number.isSafeInteger(requiredMicros)) {
+        fail(409, "cost_authorization_unsafe", "required compute authorization exceeds exact integer arithmetic bounds");
+      }
+      if (requiredMicros <= 0 || requiredMicros > maximumAuthorized) {
+        return {
+          authorized: false,
+          code: "cost_authorization_insufficient",
+          requiredMicros,
+          reason: `required authorization ${dollars(requiredMicros)} exceeds session maximum ${dollars(maximumAuthorized)}`,
+        };
+      }
+      if (expiredActiveReservation) {
+        return { authorized: false, code: "reservation_expiration_reconciliation_required", requiredMicros, reason: "the prior active reservation expired and must be reconciled before a new authorization cycle can reserve more credits" };
+      }
+      if (existing) {
+        if (existing.status === "active") {
+          if (existing.computeSessionDbId !== session.id || existing.providerId !== providerId || existing.amountMicros !== requiredMicros) {
+            fail(409, "idempotency_conflict", "compute credit reservation idempotency key was already used with different session, provider, or amount parameters");
+          }
+          const [ledgerEntry] = await tx.select().from(computeCreditLedgerEntriesTable)
+            .where(eq(computeCreditLedgerEntriesTable.entryId, existing.ledgerEntryId ?? "")).limit(1);
+          if (!ledgerEntry) fail(500, "ledger_missing", "existing reservation is missing its immutable ledger entry");
+          return { authorized: true, reservation: existing, ledgerEntry, requiredMicros, rateCard, expiresAt: existing.expiresAt, deduplicated: true };
+        }
+      }
+
+      const [unresolvedUser] = await tx.select({ id: computeCreditReservationsTable.id })
+        .from(computeCreditReservationsTable)
+        .where(and(eq(computeCreditReservationsTable.userId, session.userId), eq(computeCreditReservationsTable.status, "reconciliation_required")))
+        .limit(1);
+      const [unresolvedProvider] = await tx.select({ id: computeCreditReservationsTable.id })
+        .from(computeCreditReservationsTable)
+        .where(and(eq(computeCreditReservationsTable.providerId, providerId), eq(computeCreditReservationsTable.status, "reconciliation_required")))
+        .limit(1);
+      if (unresolvedUser || unresolvedProvider) {
+        return { authorized: false, code: "usage_reconciliation_required", requiredMicros, reason: "additional paid compute creation is blocked until unresolved provider usage reconciliation is corrected" };
+      }
+
+      const account = await ensureAccountTx(tx, session.userId);
+      if (account.emergencySpendBlocked) {
+        return { authorized: false, code: "emergency_spend_blocked", requiredMicros, reason: "emergency compute spending controls are enabled for this customer" };
+      }
+      if (await globalComputeEmergencyBlockedTx(tx)) {
+        return { authorized: false, code: "global_emergency_spend_blocked", requiredMicros, reason: "global emergency compute spending controls are enabled" };
+      }
+
+      const activeUserSessions = await tx.select({ id: computeSessionsTable.id })
+        .from(computeSessionsTable)
+        .where(and(eq(computeSessionsTable.userId, session.userId), inArray(computeSessionsTable.state, [...ACTIVE_COMPUTE_STATES])));
+      const activeUserReservations = await tx.select({ computeSessionDbId: computeCreditReservationsTable.computeSessionDbId })
+        .from(computeCreditReservationsTable)
+        .where(and(eq(computeCreditReservationsTable.userId, session.userId), eq(computeCreditReservationsTable.status, "active")));
+      const activeCustomerCompute = new Set([
+        ...activeUserSessions.filter((row) => row.id !== session.id).map((row) => row.id),
+        ...activeUserReservations.map((row) => row.computeSessionDbId).filter((row): row is number => row !== null && row !== session.id),
+      ]).size;
+      if (activeCustomerCompute >= COMPUTE_MAX_ACTIVE_SESSIONS_PER_CUSTOMER) {
+        return { authorized: false, code: "customer_concurrency_limit", requiredMicros, reason: "customer compute concurrency limit reached" };
+      }
+      const activeGlobal = await tx.select({ id: computeCreditReservationsTable.id })
+        .from(computeCreditReservationsTable)
+        .where(and(eq(computeCreditReservationsTable.providerId, providerId), eq(computeCreditReservationsTable.status, "active")));
+      if (activeGlobal.length >= COMPUTE_MAX_ACTIVE_SESSIONS_GLOBAL) {
+        return { authorized: false, code: "global_concurrency_limit", requiredMicros, reason: "global provider compute concurrency limit reached" };
+      }
+
+      if (account.availableMicros < requiredMicros) {
+        return { authorized: false, code: "insufficient_compute_credits", requiredMicros, reason: `available compute credits ${dollars(account.availableMicros)} are below required authorization ${dollars(requiredMicros)}` };
+      }
+
+      const checks: Array<{
+        scopeType: "customer" | "business" | "task" | "session" | "global_provider";
+        scopeKey: string;
+        limit: number | null;
+        exposure: number;
+        required: boolean;
+        window: "monthly" | "total";
+      }> = [];
+      const addScopeChecks = async (
+        scopeType: "customer" | "business" | "task" | "session" | "global_provider",
+        scopeKey: string,
+        exposureInput: Omit<Parameters<typeof usageAndOutstandingTx>[1], "now" | "window">,
+        options: { ownerUserId?: number | null; required?: boolean; accountMonthlyLimit?: number | null } = {},
+      ) => {
+        const monthlyConfiguredLimit = await activeLimitTx(tx, { scopeType, scopeKey, ownerUserId: options.ownerUserId, window: "monthly" });
+        const monthlyLimit = scopeType === "customer"
+          ? Math.min(options.accountMonthlyLimit ?? Number.MAX_SAFE_INTEGER, monthlyConfiguredLimit ?? Number.MAX_SAFE_INTEGER)
+          : monthlyConfiguredLimit;
+        if (monthlyLimit !== null) {
+          const exposure = await usageAndOutstandingTx(tx, { ...exposureInput, now, window: "monthly" });
+          checks.push({ scopeType, scopeKey, limit: monthlyLimit, exposure: exposure.exposureMicros, required: options.required ?? false, window: "monthly" });
+        } else if (options.required) {
+          checks.push({ scopeType, scopeKey, limit: null, exposure: 0, required: true, window: "monthly" });
+        }
+        const totalLimit = await activeLimitTx(tx, { scopeType, scopeKey, ownerUserId: options.ownerUserId, window: "total" });
+        if (totalLimit !== null) {
+          const exposure = await usageAndOutstandingTx(tx, { ...exposureInput, now, window: "total" });
+          checks.push({ scopeType, scopeKey, limit: totalLimit, exposure: exposure.exposureMicros, required: false, window: "total" });
+        }
+      };
+      await addScopeChecks("customer", String(session.userId), { userId: session.userId }, { ownerUserId: session.userId, accountMonthlyLimit: account.monthlySpendLimitMicros });
+      if (session.businessId) {
+        await addScopeChecks("business", String(session.businessId), { userId: session.userId, businessId: session.businessId }, { ownerUserId: session.userId });
+      }
+      if (session.taskKey) {
+        await addScopeChecks("task", session.taskKey, { userId: session.userId, taskKey: session.taskKey }, { ownerUserId: session.userId });
+      }
+      await addScopeChecks("session", session.sessionId, { userId: session.userId, sessionDbId: session.id }, { ownerUserId: session.userId });
+      await addScopeChecks("global_provider", providerId, { providerId }, { required: true });
+      for (const check of checks) {
+        if (check.required && check.limit === null) {
+          return { authorized: false, code: "global_provider_limit_missing", requiredMicros, reason: `no active global provider spending limit exists for ${providerId}; paid compute creation fails closed` };
+        }
+        if (check.limit !== null && exactMicroSum([check.exposure, requiredMicros], "projected compute spending exposure") > check.limit) {
+          return { authorized: false, code: `${check.scopeType}_spending_limit_exceeded`, requiredMicros, reason: `${check.scopeType} ${check.window} compute spending limit would be exceeded` };
+        }
+      }
+
+      const expiresAt = new Date(Math.min(
+        now.getTime() + (profile.maxRuntimeSeconds + COMPUTE_RESERVATION_SHUTDOWN_GRACE_SECONDS) * 1000,
+        asDate(session.authorizationExpiresAt ?? undefined, new Date(now.getTime() + 24 * 3600 * 1000)).getTime(),
+      ));
+      const reservationId = id("ccr");
+      const [reservation] = await tx.insert(computeCreditReservationsTable).values({
+        reservationId,
+        userId: session.userId,
+        businessId: session.businessId,
+        computeSessionDbId: session.id,
+        providerId,
+        taskKey: session.taskKey || null,
+        status: "active",
+        amountMicros: requiredMicros,
+        expiresAt,
+        idempotencyKey,
+        metadata: {
+          rateCardVersion: rateCard.rateCardVersion,
+          microsPerHour: rateCard.microsPerHour,
+          runtimeCostMicros: runtimeCost,
+          shutdownAllowanceMicros: shutdownAllowance,
+          zeroMarkup: true,
+        },
+      }).returning();
+      if (!reservation) fail(500, "reservation_insert_failed", "compute credit reservation insert failed");
+      const ledger = await appendLedgerTx(tx, {
+        userId: session.userId,
+        businessId: session.businessId,
+        computeSessionDbId: session.id,
+        reservationDbId: reservation.id,
+        entryType: "reservation",
+        amountMicros: requiredMicros,
+        availableDeltaMicros: -requiredMicros,
+        reservedDeltaMicros: requiredMicros,
+        consumedDeltaMicros: 0,
+        idempotencyKey,
+        referenceType: "compute_credit_reservation",
+        referenceId: reservationId,
+        actorType: "system",
+        reason: "atomic pre-provisioning compute credit reservation",
+        metadata: { providerId, rateCardVersion: rateCard.rateCardVersion },
+      });
+      await tx.update(computeCreditReservationsTable)
+        .set({ ledgerEntryId: ledger.entry.entryId, updatedAt: new Date() })
+        .where(eq(computeCreditReservationsTable.id, reservation.id));
+      await notifyLowComputeBalanceTx(tx, session.userId, ledger.account.availableMicros, ledger.account.lowBalanceThresholdMicros);
+      return {
+        authorized: true,
+        reservation: { ...reservation, ledgerEntryId: ledger.entry.entryId },
+        ledgerEntry: ledger.entry,
+        requiredMicros,
+        rateCard,
+        expiresAt,
+        deduplicated: ledger.deduplicated,
+      };
+    });
+  } catch (error) {
+    if (error instanceof ComputeCreditError) throw error;
+    throw error;
+  }
+}
+
+export function computeCreditsFinancialAuthorizer(providerId = "e2b") {
+  return async (session: ComputeSession) => {
+    const result = await reserveComputeCreditsForSession(session, { providerId });
+    if (!result.authorized) return { authorized: false as const, reason: result.reason };
+    return {
+      authorized: true as const,
+      reason: `compute credits reserved at verified zero-markup provider cost (${dollars(result.requiredMicros)})`,
+      reservationReference: result.reservation.reservationId,
+      expiresAt: result.expiresAt.toISOString(),
+    };
+  };
+}
+
+export async function recordComputeUsage(input: {
+  userId: number;
+  sessionDbId: number;
+  amountMicros: number;
+  usageStartedAt: Date | string;
+  usageEndedAt: Date | string;
+  status?: "estimated" | "metered" | "reconciled" | "final";
+  idempotencyKey: string;
+  evidence?: Record<string, unknown>;
+}): Promise<{ usageRecord: typeof computeUsageRecordsTable.$inferSelect; reservation: ComputeCreditReservation; ledgerEntry: ComputeCreditLedgerEntry; deduplicated: boolean }> {
+  const amount = micros(input.amountMicros, "usage amount");
+  if (!amount) fail(400, "invalid_usage_amount", "usage amount must be positive");
+  const startedAt = asDate(input.usageStartedAt);
+  const endedAt = asDate(input.usageEndedAt);
+  if (!(startedAt < endedAt)) fail(400, "invalid_usage_window", "usage start must precede usage end");
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const [existingUsage] = await tx.select().from(computeUsageRecordsTable)
+      .where(and(eq(computeUsageRecordsTable.userId, input.userId), eq(computeUsageRecordsTable.idempotencyKey, input.idempotencyKey)))
+      .limit(1);
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.computeSessionDbId, input.sessionDbId), eq(computeCreditReservationsTable.userId, input.userId)))
+      .orderBy(desc(computeCreditReservationsTable.createdAt))
+      .for("update")
+      .limit(1);
+    if (!reservation) fail(404, "reservation_not_found", "compute credit reservation not found for usage settlement");
+    if (existingUsage) {
+      if (
+        existingUsage.computeSessionDbId !== input.sessionDbId
+        || existingUsage.amountMicros !== amount
+        || existingUsage.usageStartedAt.getTime() !== startedAt.getTime()
+        || existingUsage.usageEndedAt.getTime() !== endedAt.getTime()
+      ) {
+        fail(409, "idempotency_conflict", "compute usage idempotency key was already used with different session, amount, or time-window parameters");
+      }
+      const [entry] = await tx.select().from(computeCreditLedgerEntriesTable)
+        .where(and(eq(computeCreditLedgerEntriesTable.userId, input.userId), eq(computeCreditLedgerEntriesTable.idempotencyKey, input.idempotencyKey)))
+        .limit(1);
+      if (!entry) fail(500, "ledger_missing", "usage record is missing its immutable ledger entry");
+      return { usageRecord: existingUsage, reservation, ledgerEntry: entry, deduplicated: true };
+    }
+    if (!["active", "reconciliation_required"].includes(reservation.status)) fail(409, "reservation_not_active", `compute credit reservation is ${reservation.status}`);
+    const outstanding = reservationOutstanding(reservation);
+    if (amount > outstanding) {
+      fail(409, "usage_exceeds_reservation", `metered usage ${dollars(amount)} exceeds remaining authorized reservation ${dollars(outstanding)}`);
+    }
+
+    const [usageRecord] = await tx.insert(computeUsageRecordsTable).values({
+      usageRecordId: id("cur"),
+      userId: input.userId,
+      businessId: reservation.businessId,
+      computeSessionDbId: input.sessionDbId,
+      reservationDbId: reservation.id,
+      providerId: reservation.providerId,
+      taskKey: reservation.taskKey,
+      status: input.status ?? "metered",
+      amountMicros: amount,
+      usageStartedAt: startedAt,
+      usageEndedAt: endedAt,
+      meteredAt: new Date(),
+      evidence: input.evidence ?? {},
+      idempotencyKey: input.idempotencyKey,
+    }).returning();
+    if (!usageRecord) fail(500, "usage_insert_failed", "compute usage record insert failed");
+
+    const consumedAfter = reservation.consumedMicros + amount;
+    const terminal = consumedAfter + reservation.releasedMicros >= reservation.amountMicros;
+    const [updatedReservation] = await tx.update(computeCreditReservationsTable).set({
+      consumedMicros: consumedAfter,
+      status: terminal ? "settled" : "active",
+      lastReconciledAt: new Date(),
+      settledAt: terminal ? new Date() : null,
+      updatedAt: new Date(),
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+
+    const ledger = await appendLedgerTx(tx, {
+      userId: input.userId,
+      businessId: reservation.businessId,
+      computeSessionDbId: input.sessionDbId,
+      reservationDbId: reservation.id,
+      entryType: "usage",
+      amountMicros: amount,
+      availableDeltaMicros: 0,
+      reservedDeltaMicros: -amount,
+      consumedDeltaMicros: amount,
+      idempotencyKey: input.idempotencyKey,
+      referenceType: "compute_usage_record",
+      referenceId: usageRecord.usageRecordId,
+      actorType: "system",
+      reason: "metered compute usage settlement",
+      metadata: { providerId: reservation.providerId, usageStatus: input.status ?? "metered" },
+    });
+    return { usageRecord, reservation: updatedReservation!, ledgerEntry: ledger.entry, deduplicated: ledger.deduplicated };
+  });
+}
+
+export async function releaseComputeReservation(input: {
+  userId: number;
+  reservationDbId?: number;
+  sessionDbId?: number;
+  idempotencyKey: string;
+  reason?: string;
+}): Promise<{ reservation: ComputeCreditReservation; ledgerEntry: ComputeCreditLedgerEntry | null; releasedMicros: number; deduplicated: boolean }> {
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const filters = [eq(computeCreditReservationsTable.userId, input.userId)];
+    if (input.reservationDbId) filters.push(eq(computeCreditReservationsTable.id, input.reservationDbId));
+    if (input.sessionDbId) filters.push(eq(computeCreditReservationsTable.computeSessionDbId, input.sessionDbId));
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(...filters)).orderBy(desc(computeCreditReservationsTable.createdAt)).for("update").limit(1);
+    if (!reservation) fail(404, "reservation_not_found", "compute credit reservation not found");
+    if (!["active", "reconciliation_required"].includes(reservation.status)) {
+      return { reservation, ledgerEntry: null, releasedMicros: 0, deduplicated: true };
+    }
+    const releaseAmount = reservationOutstanding(reservation);
+    const releasedAfter = reservation.releasedMicros + releaseAmount;
+    const status = reservation.consumedMicros > 0 ? "settled" : "released";
+    const [updated] = await tx.update(computeCreditReservationsTable).set({
+      releasedMicros: releasedAfter,
+      status,
+      lastReconciledAt: new Date(),
+      settledAt: new Date(),
+      updatedAt: new Date(),
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+    let ledgerEntry: ComputeCreditLedgerEntry | null = null;
+    let deduplicated = false;
+    if (releaseAmount > 0) {
+      const ledger = await appendLedgerTx(tx, {
+        userId: input.userId,
+        businessId: reservation.businessId,
+        computeSessionDbId: reservation.computeSessionDbId,
+        reservationDbId: reservation.id,
+        entryType: "reservation_release",
+        amountMicros: releaseAmount,
+        availableDeltaMicros: releaseAmount,
+        reservedDeltaMicros: -releaseAmount,
+        consumedDeltaMicros: 0,
+        idempotencyKey: input.idempotencyKey,
+        referenceType: "compute_credit_reservation",
+        referenceId: reservation.reservationId,
+        actorType: "system",
+        reason: input.reason ?? "unused compute credit reservation released",
+      });
+      ledgerEntry = ledger.entry;
+      deduplicated = ledger.deduplicated;
+    }
+    return { reservation: updated!, ledgerEntry, releasedMicros: releaseAmount, deduplicated };
+  });
+}
+
+export async function markComputeReservationReconciliationRequired(input: {
+  userId: number;
+  sessionDbId: number;
+  reason: string;
+  evidence?: Record<string, unknown>;
+}): Promise<ComputeCreditReservation | null> {
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.computeSessionDbId, input.sessionDbId)))
+      .orderBy(desc(computeCreditReservationsTable.createdAt))
+      .for("update")
+      .limit(1);
+    if (!reservation || reservation.status !== "active") return null;
+    const [updated] = await tx.update(computeCreditReservationsTable).set({
+      status: "reconciliation_required",
+      metadata: { ...(reservation.metadata as Record<string, unknown>), reconciliationReason: input.reason, reconciliationEvidence: input.evidence ?? {} },
+      updatedAt: new Date(),
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+    return updated ?? null;
+  });
+}
+
+export async function reconcileComputeSessionCredits(input: {
+  userId: number;
+  sessionDbId: number;
+  provider: ComputeProviderGateway;
+  providerComputerId: string;
+  startedAt: Date | string;
+  endedAt?: Date | string;
+}): Promise<{ status: "no_reservation" | "reconciled" | "unverifiable" | "usage_exceeds_reservation"; amountMicros?: number }> {
+  const endedAt = asDate(input.endedAt, new Date());
+  const [reservation] = await db.select().from(computeCreditReservationsTable)
+    .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.computeSessionDbId, input.sessionDbId)))
+    .orderBy(desc(computeCreditReservationsTable.createdAt))
+    .limit(1);
+  if (!reservation || !["active", "reconciliation_required"].includes(reservation.status)) return { status: "no_reservation" };
+  let report;
+  try {
+    report = await input.provider.retrieveUsage({ providerId: input.provider.providerId, providerComputerId: input.providerComputerId, providerState: "unknown" }, {
+      startedAt: asDate(input.startedAt).toISOString(),
+      endedAt: endedAt.toISOString(),
+    });
+  } catch (error) {
+    await markComputeReservationReconciliationRequired({
+      userId: input.userId,
+      sessionDbId: input.sessionDbId,
+      reason: "provider usage retrieval failed or is unsupported",
+      evidence: { error: error instanceof Error ? error.message : String(error) },
+    });
+    return { status: "unverifiable" };
+  }
+  if (report.usageSource !== "provider_actual") {
+    await markComputeReservationReconciliationRequired({
+      userId: input.userId,
+      sessionDbId: input.sessionDbId,
+      reason: "provider returned estimated rather than actual usage; paid compute creation remains blocked",
+      evidence: { usageSource: report.usageSource, providerEvidence: report.providerEvidence ?? {} },
+    });
+    return { status: "unverifiable" };
+  }
+  const amount = micros(report.amountMicros, "provider usage amount");
+  if (amount === 0) {
+    await releaseComputeReservation({
+      userId: input.userId,
+      sessionDbId: input.sessionDbId,
+      idempotencyKey: `provider-release-zero:${input.sessionDbId}:${report.endedAt}`,
+      reason: "zero-use reservation released after provider usage reconciliation",
+    });
+    return { status: "reconciled", amountMicros: 0 };
+  }
+  try {
+    await recordComputeUsage({
+      userId: input.userId,
+      sessionDbId: input.sessionDbId,
+      amountMicros: amount,
+      usageStartedAt: report.startedAt,
+      usageEndedAt: report.endedAt,
+      status: "reconciled",
+      idempotencyKey: `provider-usage:${input.sessionDbId}:${report.startedAt}:${report.endedAt}`,
+      evidence: { usageSource: report.usageSource, providerEvidence: report.providerEvidence ?? {} },
+    });
+    await releaseComputeReservation({
+      userId: input.userId,
+      sessionDbId: input.sessionDbId,
+      idempotencyKey: `provider-release:${input.sessionDbId}:${report.endedAt}`,
+      reason: "unused reservation released after provider usage reconciliation",
+    });
+    return { status: "reconciled", amountMicros: amount };
+  } catch (error) {
+    if (error instanceof ComputeCreditError && error.code === "usage_exceeds_reservation") {
+      await markComputeReservationReconciliationRequired({
+        userId: input.userId,
+        sessionDbId: input.sessionDbId,
+        reason: "provider usage exceeds authorized reservation",
+        evidence: { amountMicros: amount },
+      });
+      return { status: "usage_exceeds_reservation", amountMicros: amount };
+    }
+    throw error;
+  }
+}
+
+export async function runComputeCreditProtectionSweep(options: {
+  now?: Date;
+  limit?: number;
+  providerFactory?: (providerId: string) => ComputeProviderGateway;
+} = {}): Promise<{
+  expiredReleased: number;
+  expiredTerminated: number;
+  reconciliationRequired: number;
+  providerErrors: number;
+}> {
+  const now = options.now ?? new Date();
+  const limit = options.limit ?? 100;
+  const expired = await db.select().from(computeCreditReservationsTable)
+    .where(and(eq(computeCreditReservationsTable.status, "active"), lt(computeCreditReservationsTable.expiresAt, now)))
+    .orderBy(asc(computeCreditReservationsTable.expiresAt))
+    .limit(limit);
+  let expiredReleased = 0;
+  let expiredTerminated = 0;
+  let reconciliationRequired = 0;
+  let providerErrors = 0;
+  for (const reservation of expired) {
+    const [storedSession] = reservation.computeSessionDbId
+      ? await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, reservation.computeSessionDbId)).limit(1)
+      : [];
+    let session = storedSession;
+    const orphanProviderId = session?.providerId ?? reservation.providerId;
+    const creationMayHaveStarted = Boolean(session && ["provisioning", "starting", "recovery_required", "reconciling"].includes(session.state));
+    if (session && !session.providerComputerId && creationMayHaveStarted && options.providerFactory && orphanProviderId) {
+      try {
+        const provider = options.providerFactory(orphanProviderId);
+        const recovered = await provider.recoverSession({
+          intentId: session.sessionId,
+          userId: session.userId,
+          businessId: session.businessId,
+          workspaceId: session.workspaceId,
+          missionId: session.missionId == null ? null : String(session.missionId),
+          runtimeJobId: session.runtimeJobId,
+          profileKey: session.profileKey as never,
+          idempotencyKey: session.idempotencyKey,
+          maximumAuthorizedCostMicros: String(session.maximumAuthorizedCostMicros),
+          shutdownAllowanceMicros: String(session.shutdownAllowanceMicros),
+          expiresAt: session.authorizationExpiresAt?.toISOString() ?? now.toISOString(),
+        });
+        if (recovered.reference.providerComputerId) {
+          const [updatedSession] = await db.update(computeSessionsTable).set({
+            providerId: orphanProviderId,
+            providerComputerId: recovered.reference.providerComputerId,
+            providerState: recovered.reference.providerState,
+            providerReference: { ...recovered.reference },
+            lastProviderObservedAt: new Date(recovered.providerObservedAt),
+            updatedAt: now,
+          }).where(eq(computeSessionsTable.id, session.id)).returning();
+          session = updatedSession ?? { ...session, providerId: orphanProviderId, providerComputerId: recovered.reference.providerComputerId, providerState: recovered.reference.providerState };
+          await db.insert(computeSessionEventsTable).values({
+            sessionDbId: session.id,
+            eventType: "orphaned_provider_computer_detected",
+            actor: "system",
+            message: "Expiration sweep recovered a provider computer created before its identifier was persisted",
+            payload: { reservationId: reservation.reservationId, providerComputerId: recovered.reference.providerComputerId },
+          });
+        }
+      } catch (error) {
+        providerErrors += error instanceof ComputeProviderError && error.code === "provider_session_not_found" ? 0 : 1;
+        const updated = await markComputeReservationReconciliationRequired({
+          userId: reservation.userId,
+          sessionDbId: reservation.computeSessionDbId!,
+          reason: error instanceof ComputeProviderError && error.code === "provider_session_not_found"
+            ? "provider creation may have started, but no recoverable computer or reliable final usage record exists"
+            : "orphaned provider computer detection could not verify provider state",
+          evidence: { error: error instanceof Error ? error.message : String(error) },
+        });
+        if (updated) reconciliationRequired += 1;
+        continue;
+      }
+    }
+    if (session && !session.providerComputerId && creationMayHaveStarted) {
+      const updated = await markComputeReservationReconciliationRequired({
+        userId: reservation.userId,
+        sessionDbId: reservation.computeSessionDbId!,
+        reason: "provider creation may have started, but provider verification is unavailable; paid creation fails closed",
+      });
+      if (updated) reconciliationRequired += 1;
+      continue;
+    }
+    if (!session?.providerComputerId) {
+      const result = await releaseComputeReservation({
+        userId: reservation.userId,
+        reservationDbId: reservation.id,
+        idempotencyKey: `sweep-release:${reservation.reservationId}`,
+        reason: "expired reservation released because provider creation never started",
+      });
+      if (result.releasedMicros >= 0) expiredReleased += 1;
+      continue;
+    }
+
+    const providerId = session.providerId ?? reservation.providerId;
+    if (!options.providerFactory || !providerId) {
+      const updated = await markComputeReservationReconciliationRequired({
+        userId: reservation.userId,
+        sessionDbId: reservation.computeSessionDbId!,
+        reason: "reservation expired while provider computer state or usage remained unresolved",
+      });
+      if (updated) reconciliationRequired += 1;
+      continue;
+    }
+
+    try {
+      const provider = options.providerFactory(providerId);
+      const report = await provider.terminateComputer({
+        providerId,
+        providerComputerId: session.providerComputerId,
+        providerState: session.providerState ?? "unknown",
+        metadata: (session.providerReference ?? {}) as Record<string, unknown>,
+      });
+      await db.update(computeSessionsTable).set({
+        state: "terminated",
+        providerState: report.reference.providerState,
+        providerReference: { ...report.reference },
+        terminatedAt: now,
+        lastProviderObservedAt: new Date(report.providerObservedAt),
+        updatedAt: now,
+      }).where(eq(computeSessionsTable.id, session.id));
+      await db.insert(computeSessionEventsTable).values({
+        sessionDbId: session.id,
+        eventType: "maximum_execution_duration_enforced",
+        actor: "system",
+        message: "Compute reservation expiration triggered independent provider termination",
+        payload: { reservationId: reservation.reservationId, providerComputerId: session.providerComputerId },
+      });
+      expiredTerminated += 1;
+      const reconciliation = await reconcileComputeSessionCredits({
+        userId: reservation.userId,
+        sessionDbId: session.id,
+        provider,
+        providerComputerId: session.providerComputerId,
+        startedAt: session.createdAt,
+        endedAt: now,
+      });
+      if (reconciliation.status !== "reconciled" && reconciliation.status !== "no_reservation") reconciliationRequired += 1;
+    } catch (error) {
+      providerErrors += 1;
+      const updated = await markComputeReservationReconciliationRequired({
+        userId: reservation.userId,
+        sessionDbId: reservation.computeSessionDbId!,
+        reason: "independent expiration enforcement could not verify provider termination or usage",
+        evidence: { error: error instanceof Error ? error.message : String(error) },
+      });
+      if (updated) reconciliationRequired += 1;
+    }
+  }
+  return { expiredReleased, expiredTerminated, reconciliationRequired, providerErrors };
+}
+
+
+export async function runComputeUsageReconciliationSweep(options: {
+  now?: Date;
+  limit?: number;
+  providerFactory: (providerId: string) => ComputeProviderGateway;
+}): Promise<{ scanned: number; reconciled: number; stillUnverifiable: number; providerErrors: number }> {
+  const limit = options.limit ?? 25;
+  const rows = await db.select().from(computeCreditReservationsTable)
+    .where(eq(computeCreditReservationsTable.status, "reconciliation_required"))
+    .orderBy(asc(computeCreditReservationsTable.updatedAt))
+    .limit(limit);
+  let reconciled = 0;
+  let stillUnverifiable = 0;
+  let providerErrors = 0;
+  for (const reservation of rows) {
+    if (!reservation.computeSessionDbId) {
+      stillUnverifiable += 1;
+      continue;
+    }
+    const [session] = await db.select().from(computeSessionsTable)
+      .where(eq(computeSessionsTable.id, reservation.computeSessionDbId))
+      .limit(1);
+    if (!session?.providerComputerId || !session.providerId) {
+      stillUnverifiable += 1;
+      continue;
+    }
+    try {
+      const provider = options.providerFactory(session.providerId);
+      const result = await reconcileComputeSessionCredits({
+        userId: reservation.userId,
+        sessionDbId: reservation.computeSessionDbId,
+        provider,
+        providerComputerId: session.providerComputerId,
+        startedAt: session.createdAt,
+        endedAt: options.now ?? new Date(),
+      });
+      if (result.status === "reconciled") reconciled += 1;
+      else stillUnverifiable += 1;
+    } catch {
+      providerErrors += 1;
+    }
+  }
+  return { scanned: rows.length, reconciled, stillUnverifiable, providerErrors };
+}
+
+function purchaseAmountCents(amountMicros: number): number {
+  if (amountMicros % COMPUTE_CREDIT_MICROS_PER_CENT !== 0) {
+    fail(400, "non_cent_precision", "compute credit purchases must be representable in exact cents");
+  }
+  return amountMicros / COMPUTE_CREDIT_MICROS_PER_CENT;
+}
+
+type ComputeAutoReplenishmentStripe = {
+  paymentMethods: { list(input: { customer: string; type: "card"; limit: number }): Promise<{ data?: Array<{ id?: string }> }> };
+  paymentIntents: { create(input: Record<string, unknown>, options?: { idempotencyKey?: string }): Promise<{ id?: string; status?: string; amount?: number; metadata?: Record<string, unknown> | null }> };
+};
+
+function currentMonthStart(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+export async function evaluateComputeAutoReplenishment(userId: number, input: {
+  stripe?: ComputeAutoReplenishmentStripe;
+  now?: Date;
+  allowInactiveTest?: boolean;
+}): Promise<{ status: string; purchase?: ComputeCreditPurchase; paymentIntentId?: string | null; reason?: string }> {
+  const now = input.now ?? new Date();
+  if (process.env.COMPUTE_CREDIT_PURCHASES_ENABLED !== "true" && input.allowInactiveTest !== true) {
+    return { status: "inactive", reason: "commercial compute credit purchases are disabled pending external review" };
+  }
+  if (!input.stripe) return { status: "unavailable", reason: "payment provider unavailable" };
+
+  const prepared = await db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    const account = await ensureAccountTx(tx, userId);
+    if (!account.autoReplenishEnabled || !account.autoReplenishAuthorizedAt) {
+      return { status: "not_authorized" as const };
+    }
+    if (account.emergencySpendBlocked) {
+      return { status: "emergency_blocked" as const, reason: "customer emergency compute spending control blocks automatic replenishment charges" };
+    }
+    if (await globalComputeEmergencyBlockedTx(tx)) {
+      return { status: "global_emergency_blocked" as const, reason: "global emergency compute spending control blocks automatic replenishment charges" };
+    }
+    if (account.autoReplenishThresholdMicros <= 0 || account.autoReplenishAmountMicros <= 0 || account.autoReplenishMonthlyCapMicros <= 0) {
+      return { status: "invalid_configuration" as const };
+    }
+    if (account.availableMicros >= account.autoReplenishThresholdMicros) {
+      return { status: "not_needed" as const };
+    }
+    const monthStart = currentMonthStart(now);
+    const monthlyPurchases = await tx.select().from(computeCreditPurchasesTable)
+      .where(and(eq(computeCreditPurchasesTable.userId, userId), gte(computeCreditPurchasesTable.createdAt, monthStart)));
+    const automatic = monthlyPurchases.filter((row) => (row.metadata as Record<string, unknown> | null)?.automaticReplenishment === true);
+    const unresolved = automatic.find((row) => ["pending", "checkout_created", "payment_pending", "auto_charge_pending"].includes(row.status));
+    if (unresolved) {
+      return { status: "pending_existing" as const, purchase: unresolved, reason: "an earlier automatic replenishment attempt must be reconciled before another charge is created" };
+    }
+    const counted = exactMicroSum(automatic
+      .filter((row) => !["payment_failed", "checkout_failed", "checkout_expired"].includes(row.status))
+      .map((row) => row.amountMicros), "monthly automatic replenishment exposure");
+    if (exactMicroSum([counted, account.autoReplenishAmountMicros], "projected automatic replenishment exposure") > account.autoReplenishMonthlyCapMicros) {
+      return { status: "monthly_cap_reached" as const, reason: "customer-defined monthly automatic replenishment cap reached" };
+    }
+    const amountMicros = micros(account.autoReplenishAmountMicros, "automatic replenishment amount");
+    if (amountMicros < COMPUTE_MIN_PURCHASE_MICROS || amountMicros > COMPUTE_MAX_PURCHASE_MICROS) {
+      return { status: "invalid_configuration" as const, reason: "automatic replenishment amount is outside permitted purchase bounds" };
+    }
+    const [paymentSource] = await tx.select().from(computeCreditPurchasesTable)
+      .where(and(eq(computeCreditPurchasesTable.userId, userId), sql`${computeCreditPurchasesTable.stripeCustomerId} is not null`))
+      .orderBy(desc(computeCreditPurchasesTable.createdAt))
+      .limit(1);
+    if (!paymentSource?.stripeCustomerId) {
+      return { status: "missing_payment_method" as const, reason: "no verified saved Stripe customer payment method is available" };
+    }
+    const idempotencyKey = `auto-replenish:${userId}:${now.toISOString().slice(0, 10)}`;
+    const [existing] = await tx.select().from(computeCreditPurchasesTable)
+      .where(and(eq(computeCreditPurchasesTable.userId, userId), eq(computeCreditPurchasesTable.idempotencyKey, idempotencyKey)))
+      .limit(1);
+    if (existing) return { status: "deduplicated" as const, purchase: existing, paymentIntentId: existing.stripePaymentIntentId };
+    const purchaseId = id("ccp");
+    const [purchase] = await tx.insert(computeCreditPurchasesTable).values({
+      purchaseId,
+      userId,
+      amountMicros,
+      currency: "usd",
+      status: "auto_charge_pending",
+      stripeCustomerId: paymentSource.stripeCustomerId,
+      idempotencyKey,
+      metadata: {
+        zeroMarkup: true,
+        automaticReplenishment: true,
+        explicitlyAuthorizedAt: account.autoReplenishAuthorizedAt.toISOString(),
+        customerMonthlyCapMicros: account.autoReplenishMonthlyCapMicros,
+      },
+    }).returning();
+    return { status: "prepared" as const, purchase: purchase!, stripeCustomerId: paymentSource.stripeCustomerId };
+  });
+
+  if (prepared.status !== "prepared") return prepared;
+  if (!("stripeCustomerId" in prepared) || !prepared.stripeCustomerId) return { status: "missing_payment_method" };
+  const purchase = prepared.purchase!;
+  const cents = purchaseAmountCents(purchase.amountMicros);
+
+  const methods = await input.stripe.paymentMethods.list({ customer: prepared.stripeCustomerId, type: "card", limit: 1 });
+  const paymentMethodId = methods.data?.[0]?.id;
+  if (!paymentMethodId) {
+    const [updated] = await db.update(computeCreditPurchasesTable).set({ status: "payment_failed", failureReason: "no saved card payment method available for explicitly authorized automatic replenishment", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    await notifyComputeCreditUser(userId, "compute_auto_replenishment_failed", "Automatic compute credit replenishment failed", "No saved card payment method was available. No compute credits were issued.", { purchaseId: purchase.purchaseId });
+    return { status: "missing_payment_method", purchase: updated, reason: "no saved card payment method available" };
+  }
+
+  let paymentIntent: { id?: string; status?: string; amount?: number; metadata?: Record<string, unknown> | null };
+  try {
+    paymentIntent = await input.stripe.paymentIntents.create({
+      amount: cents,
+      currency: "usd",
+      customer: prepared.stripeCustomerId,
+      payment_method: paymentMethodId,
+      off_session: true,
+      confirm: true,
+      metadata: {
+        kind: "compute_credit_purchase",
+        purchaseId: purchase.purchaseId,
+        userId: String(userId),
+        amountMicros: String(purchase.amountMicros),
+        automaticReplenishment: "true",
+      },
+    }, { idempotencyKey: purchase.idempotencyKey });
+  } catch (error) {
+    const [updated] = await db.update(computeCreditPurchasesTable).set({ status: "payment_failed", failureReason: "off-session automatic replenishment payment failed", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    await notifyComputeCreditUser(userId, "compute_auto_replenishment_failed", "Automatic compute credit replenishment failed", "The explicitly authorized off-session payment failed. No compute credits were issued.", { purchaseId: purchase.purchaseId, error: error instanceof Error ? error.message.slice(0, 180) : "payment provider error" });
+    return { status: "payment_failed", purchase: updated, reason: "off-session automatic replenishment payment failed" };
+  }
+
+  const paymentIntentId = paymentIntent.id ?? null;
+  if (!paymentIntentId || paymentIntent.amount !== cents) {
+    const [updated] = await db.update(computeCreditPurchasesTable).set({ status: "payment_review_required", stripePaymentIntentId: paymentIntentId, failureReason: "automatic replenishment payment amount or identifier could not be verified; no credits issued", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    return { status: "payment_review_required", purchase: updated, paymentIntentId, reason: "payment amount or identifier could not be verified" };
+  }
+  if (paymentIntent.status === "succeeded") {
+    const issued = await db.transaction(async (tx) => {
+      const [current] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.id, purchase.id)).limit(1).for("update");
+      if (!current) fail(404, "purchase_not_found", "compute credit purchase not found");
+      const result = await issueComputePurchaseTx(tx, current, { eventId: `auto-payment-intent:${paymentIntentId}`, paymentIntentId });
+      return result.purchase;
+    });
+    await notifyComputeCreditUser(userId, "compute_auto_replenishment_succeeded", "Automatic compute credit replenishment completed", `${dollars(purchase.amountMicros)} of prepaid compute credits was issued after verified payment confirmation.`, { purchaseId: purchase.purchaseId, paymentIntentId });
+    return { status: "issued", purchase: issued, paymentIntentId };
+  }
+  const pending = paymentIntent.status === "processing";
+  const [updated] = await db.update(computeCreditPurchasesTable).set({
+    status: pending ? "payment_pending" : "payment_failed",
+    stripePaymentIntentId: paymentIntentId,
+    failureReason: pending ? null : `automatic replenishment payment ended in provider status ${paymentIntent.status ?? "unknown"}; no credits issued`,
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  if (!pending) {
+    await notifyComputeCreditUser(userId, "compute_auto_replenishment_failed", "Automatic compute credit replenishment failed", "The explicitly authorized payment could not be completed off-session. No compute credits were issued.", { purchaseId: purchase.purchaseId, paymentIntentId, providerStatus: paymentIntent.status ?? "unknown" });
+  }
+  return { status: pending ? "payment_pending" : "payment_failed", purchase: updated, paymentIntentId };
+}
+
+
+export async function runComputeAutoReplenishmentSweep(input: {
+  now?: Date;
+  limit?: number;
+  stripeFactory: () => Promise<ComputeAutoReplenishmentStripe> | ComputeAutoReplenishmentStripe;
+}): Promise<{ scanned: number; issued: number; skipped: number; failures: number; inactive: boolean }> {
+  const now = input.now ?? new Date();
+  if (process.env.COMPUTE_CREDIT_PURCHASES_ENABLED !== "true") {
+    return { scanned: 0, issued: 0, skipped: 0, failures: 0, inactive: true };
+  }
+  const accounts = await db.select().from(computeCreditAccountsTable)
+    .where(and(eq(computeCreditAccountsTable.autoReplenishEnabled, true), sql`${computeCreditAccountsTable.autoReplenishAuthorizedAt} is not null`))
+    .orderBy(asc(computeCreditAccountsTable.updatedAt))
+    .limit(input.limit ?? 50);
+  let stripe: ComputeAutoReplenishmentStripe | null = null;
+  let issued = 0;
+  let skipped = 0;
+  let failures = 0;
+  for (const account of accounts) {
+    try {
+      stripe ??= await input.stripeFactory();
+      const result = await evaluateComputeAutoReplenishment(account.userId, { stripe, now });
+      if (result.status === "issued") issued += 1;
+      else skipped += 1;
+    } catch {
+      failures += 1;
+    }
+  }
+  return { scanned: accounts.length, issued, skipped, failures, inactive: false };
+}
+
+export async function processComputePaymentIntentSucceededTx(tx: Tx, event: { id?: string; type?: string }, paymentIntent: {
+  id?: string;
+  amount?: number;
+  currency?: string;
+  metadata?: Record<string, unknown> | null;
+}): Promise<{ handled: boolean; reason?: string }> {
+  const purchaseId = typeof paymentIntent.metadata?.purchaseId === "string" ? paymentIntent.metadata.purchaseId : null;
+  if (!purchaseId && !paymentIntent.id) return { handled: false };
+  const purchase = await purchaseBySessionOrPaymentTx(tx, { purchaseId, paymentIntentId: paymentIntent.id ?? null });
+  if (!purchase) return { handled: false };
+  await paymentEventTx(tx, event, paymentIntent.id, paymentIntent);
+  if (purchase.issuedMicros >= purchase.amountMicros) {
+    return {
+      handled: true,
+      reason: paymentIntent.id && purchase.stripePaymentIntentId && purchase.stripePaymentIntentId !== paymentIntent.id
+        ? "compute credits already issued; conflicting payment intent linkage ignored"
+        : "compute credits already issued",
+    };
+  }
+  const metadataKind = paymentIntent.metadata?.kind;
+  const metadataPurchaseId = typeof paymentIntent.metadata?.purchaseId === "string" ? paymentIntent.metadata.purchaseId : null;
+  const metadataUserId = Number(paymentIntent.metadata?.userId);
+  const verifiedComputeMetadata = metadataKind === "compute_credit_purchase" && metadataPurchaseId === purchase.purchaseId && metadataUserId === purchase.userId;
+  const alreadyLinked = Boolean(paymentIntent.id && purchase.stripePaymentIntentId === paymentIntent.id);
+  if (!verifiedComputeMetadata && !alreadyLinked) {
+    await tx.update(computeCreditPurchasesTable).set({
+      status: "payment_review_required",
+      failureReason: "payment intent metadata did not verify as belonging to this compute purchase; no credits issued",
+      updatedAt: new Date(),
+    }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, reason: "payment intent ownership metadata mismatch" };
+  }
+  if (purchase.stripePaymentIntentId && paymentIntent.id && purchase.stripePaymentIntentId !== paymentIntent.id) {
+    await tx.update(computeCreditPurchasesTable).set({
+      status: "payment_review_required",
+      failureReason: "payment intent identifier conflicted with the compute purchase payment linkage; no credits issued",
+      updatedAt: new Date(),
+    }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, reason: "payment intent identifier conflict" };
+  }
+  const cents = purchaseAmountCents(purchase.amountMicros);
+  const automaticReplenishment = paymentIntent.metadata?.automaticReplenishment === "true" || Boolean((purchase.metadata as Record<string, unknown> | null)?.automaticReplenishment);
+  if (paymentIntent.currency !== "usd") {
+    await tx.update(computeCreditPurchasesTable).set({ status: "payment_review_required", failureReason: "verified payment currency did not match the compute purchase exactly; no credits issued", stripePaymentIntentId: paymentIntent.id ?? purchase.stripePaymentIntentId, updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, reason: "payment currency mismatch" };
+  }
+  if (paymentIntent.amount !== cents) {
+    if (!automaticReplenishment) {
+      return { handled: true, reason: "checkout payment intent gross amount requires checkout-session tax verification; no credits issued from the payment intent alone" };
+    }
+    await tx.update(computeCreditPurchasesTable).set({ status: "payment_review_required", failureReason: "verified payment amount did not match the compute purchase exactly; no credits issued", stripePaymentIntentId: paymentIntent.id ?? purchase.stripePaymentIntentId, updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, reason: "payment amount mismatch" };
+  }
+  await issueComputePurchaseTx(tx, purchase, { eventId: event.id, paymentIntentId: paymentIntent.id ?? null });
+  return { handled: true };
+}
+
+export async function processComputePaymentIntentFailureTx(tx: Tx, event: { id?: string; type?: string }, paymentIntent: {
+  id?: string;
+  last_payment_error?: { message?: string } | null;
+  metadata?: Record<string, unknown> | null;
+}): Promise<{ handled: boolean }> {
+  const purchaseId = typeof paymentIntent.metadata?.purchaseId === "string" ? paymentIntent.metadata.purchaseId : null;
+  if (!purchaseId && !paymentIntent.id) return { handled: false };
+  const purchase = await purchaseBySessionOrPaymentTx(tx, { purchaseId, paymentIntentId: paymentIntent.id ?? null });
+  if (!purchase) return { handled: false };
+  await paymentEventTx(tx, event, paymentIntent.id, paymentIntent);
+  const metadataKind = paymentIntent.metadata?.kind;
+  const metadataPurchaseId = typeof paymentIntent.metadata?.purchaseId === "string" ? paymentIntent.metadata.purchaseId : null;
+  const metadataUserId = Number(paymentIntent.metadata?.userId);
+  const verifiedComputeMetadata = metadataKind === "compute_credit_purchase" && metadataPurchaseId === purchase.purchaseId && metadataUserId === purchase.userId;
+  const alreadyLinked = Boolean(paymentIntent.id && purchase.stripePaymentIntentId === paymentIntent.id);
+  if (!verifiedComputeMetadata && !alreadyLinked) return { handled: true };
+  if (purchase.issuedMicros >= purchase.amountMicros) return { handled: true };
+  if (purchase.stripePaymentIntentId && paymentIntent.id && purchase.stripePaymentIntentId !== paymentIntent.id) return { handled: true };
+  await tx.update(computeCreditPurchasesTable).set({
+    status: "payment_failed",
+    stripePaymentIntentId: paymentIntent.id ?? purchase.stripePaymentIntentId,
+    failureReason: paymentIntent.last_payment_error?.message ?? "payment failed; no compute credits issued",
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+  await notifyComputeCreditUser(purchase.userId, "compute_payment_failed", "Compute credit payment failed", "The payment failed before verified confirmation. No compute credits were issued.", { purchaseId: purchase.purchaseId, paymentIntentId: paymentIntent.id ?? null });
+  return { handled: true };
+}
+
+export async function createComputeCreditCheckout(userId: number, input: {
+  amountMicros: number;
+  idempotencyKey: string;
+  successUrl: string;
+  cancelUrl: string;
+  customerEmail?: string | null;
+  allowInactiveTest?: boolean;
+  stripe?: {
+    checkout: { sessions: { create(input: Record<string, unknown>, options?: { idempotencyKey?: string }): Promise<{ id: string; url?: string | null; customer?: string | { id?: string } | null }> } };
+    customers?: { create(input: Record<string, unknown>): Promise<{ id: string }> };
+  };
+}): Promise<{ purchase: ComputeCreditPurchase; checkoutSessionId?: string; checkoutUrl?: string | null; deduplicated: boolean }> {
+  const amount = micros(input.amountMicros, "purchase amount");
+  if (amount < COMPUTE_MIN_PURCHASE_MICROS || amount > COMPUTE_MAX_PURCHASE_MICROS) {
+    fail(400, "purchase_amount_out_of_range", `compute credit purchases must be between ${dollars(COMPUTE_MIN_PURCHASE_MICROS)} and ${dollars(COMPUTE_MAX_PURCHASE_MICROS)}`);
+  }
+  const cents = purchaseAmountCents(amount);
+  if (process.env.COMPUTE_CREDIT_PURCHASES_ENABLED !== "true" && input.allowInactiveTest !== true) {
+    fail(503, "commercial_review_required", "compute credit purchases are inactive pending legal, accounting, payment-provider, and owner commercial review");
+  }
+
+  const purchaseId = id("ccp");
+  const created = await db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    await ensureAccountTx(tx, userId);
+    const [existing] = await tx.select().from(computeCreditPurchasesTable)
+      .where(and(eq(computeCreditPurchasesTable.userId, userId), eq(computeCreditPurchasesTable.idempotencyKey, input.idempotencyKey)))
+      .limit(1);
+    if (existing) {
+      if (existing.amountMicros !== amount) fail(409, "idempotency_conflict", "compute credit purchase idempotency key was already used with a different amount");
+      return { purchase: existing, deduplicated: true, stripeCustomerId: existing.stripeCustomerId };
+    }
+    const [paymentSource] = await tx.select({ stripeCustomerId: computeCreditPurchasesTable.stripeCustomerId }).from(computeCreditPurchasesTable)
+      .where(and(eq(computeCreditPurchasesTable.userId, userId), sql`${computeCreditPurchasesTable.stripeCustomerId} is not null`))
+      .orderBy(desc(computeCreditPurchasesTable.createdAt))
+      .limit(1);
+    const [purchase] = await tx.insert(computeCreditPurchasesTable).values({
+      purchaseId,
+      userId,
+      amountMicros: amount,
+      currency: "usd",
+      status: "pending",
+      idempotencyKey: input.idempotencyKey,
+      metadata: { zeroMarkup: true, denomination: "1 credit = 1 USD prepaid compute purchasing power" },
+    }).returning();
+    if (!purchase) fail(500, "purchase_insert_failed", "compute credit purchase insert failed");
+    return { purchase, deduplicated: false, stripeCustomerId: paymentSource?.stripeCustomerId ?? null };
+  });
+  if (created.deduplicated) {
+    return { purchase: created.purchase, checkoutSessionId: created.purchase.stripeCheckoutSessionId ?? undefined, checkoutUrl: null, deduplicated: true };
+  }
+  if (!input.stripe) return { purchase: created.purchase, deduplicated: false };
+
+  let stripeCustomerId = "stripeCustomerId" in created ? created.stripeCustomerId ?? null : null;
+  if (!stripeCustomerId && input.customerEmail && input.stripe.customers?.create) {
+    try {
+      const customer = await input.stripe.customers.create({
+        email: input.customerEmail,
+        metadata: { userId: String(userId), kind: "compute_credit_customer" },
+      });
+      stripeCustomerId = customer.id;
+    } catch {
+      stripeCustomerId = null;
+    }
+  }
+  let session: { id: string; url?: string | null; customer?: string | { id?: string } | null };
+  try {
+    session = await input.stripe.checkout.sessions.create({
+      mode: "payment",
+      payment_method_types: ["card"],
+      ...(stripeCustomerId
+        ? { customer: stripeCustomerId }
+        : { customer_email: input.customerEmail ?? undefined, customer_creation: "always" }),
+      line_items: [{
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: cents,
+          product_data: {
+            name: "Starks Global Group prepaid compute credits",
+            description: `${dollars(amount)} of zero-markup prepaid computing purchasing power`,
+          },
+        },
+      }],
+      success_url: input.successUrl,
+      cancel_url: input.cancelUrl,
+      metadata: {
+        kind: "compute_credit_purchase",
+        purchaseId,
+        userId: String(userId),
+        amountMicros: String(amount),
+        zeroMarkup: "true",
+      },
+      payment_intent_data: {
+        setup_future_usage: "off_session",
+        metadata: {
+          kind: "compute_credit_purchase",
+          purchaseId,
+          userId: String(userId),
+          amountMicros: String(amount),
+        },
+      },
+    }, { idempotencyKey: input.idempotencyKey });
+  } catch (error) {
+    await db.update(computeCreditPurchasesTable).set({
+      status: "checkout_failed",
+      failureReason: "stripe checkout session creation failed before payment",
+      updatedAt: new Date(),
+    }).where(eq(computeCreditPurchasesTable.id, created.purchase.id));
+    throw new ComputeCreditError(502, "stripe_checkout_creation_failed", `secure compute credit checkout could not be created: ${error instanceof Error ? error.message.slice(0, 180) : "unknown payment provider error"}`);
+  }
+
+  stripeCustomerId = typeof session.customer === "string" ? session.customer : session.customer?.id ?? stripeCustomerId;
+  const updated = await db.transaction(async (tx) => {
+    const [current] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.id, created.purchase.id)).limit(1).for("update");
+    if (!current) fail(404, "purchase_not_found", "compute credit purchase not found");
+    const financiallyTerminal = ["issued", "partially_refunded", "refunded", "disputed", "charged_back", "payment_review_required"].includes(current.status);
+    const [row] = await tx.update(computeCreditPurchasesTable).set({
+      stripeCheckoutSessionId: session.id,
+      stripeCustomerId,
+      status: financiallyTerminal ? current.status : "checkout_created",
+      updatedAt: new Date(),
+    }).where(eq(computeCreditPurchasesTable.id, created.purchase.id)).returning();
+    return row ?? current;
+  });
+  return { purchase: updated, checkoutSessionId: session.id, checkoutUrl: session.url ?? null, deduplicated: false };
+}
+
+async function paymentEventTx(tx: Tx, event: { id?: string; type?: string }, objectId: string | undefined, payload: unknown): Promise<void> {
+  if (!event.id) return;
+  await tx.insert(computeCreditPaymentEventsTable).values({
+    stripeEventId: String(event.id),
+    eventType: String(event.type ?? "unknown"),
+    stripeObjectId: objectId ?? null,
+    payloadHash: createHash("sha256").update(JSON.stringify(payload ?? {})).digest("hex"),
+    status: "processed",
+    processedAt: new Date(),
+  }).onConflictDoNothing();
+}
+
+async function purchaseBySessionOrPaymentTx(tx: Tx, input: {
+  purchaseId?: string | null;
+  checkoutSessionId?: string | null;
+  paymentIntentId?: string | null;
+}): Promise<ComputeCreditPurchase | null> {
+  if (input.purchaseId) {
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, input.purchaseId)).limit(1);
+    if (row) return row;
+  }
+  if (input.checkoutSessionId) {
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripeCheckoutSessionId, input.checkoutSessionId)).limit(1);
+    if (row) return row;
+  }
+  if (input.paymentIntentId) {
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripePaymentIntentId, input.paymentIntentId)).limit(1);
+    if (row) return row;
+  }
+  return null;
+}
+
+async function issueComputePurchaseTx(tx: Tx, purchase: ComputeCreditPurchase, input: {
+  eventId?: string;
+  checkoutSessionId?: string | null;
+  paymentIntentId?: string | null;
+}): Promise<{ purchase: ComputeCreditPurchase; ledgerEntry: ComputeCreditLedgerEntry | null; deduplicated: boolean }> {
+  if (purchase.issuedMicros >= purchase.amountMicros) {
+    return { purchase, ledgerEntry: null, deduplicated: true };
+  }
+  if (["verification_discrepancy", "payment_review_required"].includes(purchase.status)) {
+    return { purchase, ledgerEntry: null, deduplicated: true };
+  }
+  const ledger = await appendLedgerTx(tx, {
+    userId: purchase.userId,
+    entryType: "purchase_issue",
+    amountMicros: purchase.amountMicros,
+    availableDeltaMicros: purchase.amountMicros,
+    reservedDeltaMicros: 0,
+    consumedDeltaMicros: 0,
+    idempotencyKey: `purchase-issue:${purchase.purchaseId}`,
+    referenceType: "compute_credit_purchase",
+    referenceId: purchase.purchaseId,
+    stripeEventId: input.eventId ?? null,
+    stripeCheckoutSessionId: input.checkoutSessionId ?? null,
+    stripePaymentIntentId: input.paymentIntentId ?? null,
+    actorType: "stripe",
+    reason: "verified zero-markup compute credit purchase issued",
+    lifetimePurchasedDeltaMicros: purchase.amountMicros,
+    allowNegativeAvailable: true,
+  });
+  const statusAfterIssuance = purchase.status === "charged_back" || purchase.status === "refunded" || purchase.status === "partially_refunded"
+    ? purchase.status
+    : "issued";
+  const [updated] = await tx.update(computeCreditPurchasesTable).set({
+    issuedMicros: purchase.amountMicros,
+    status: statusAfterIssuance,
+    stripeCheckoutSessionId: input.checkoutSessionId ?? purchase.stripeCheckoutSessionId,
+    stripePaymentIntentId: input.paymentIntentId ?? purchase.stripePaymentIntentId,
+    paidAt: new Date(),
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  await tx.insert(notificationsTable).values({
+    userId: purchase.userId,
+    title: "Compute credits added",
+    message: `${dollars(purchase.amountMicros)} of zero-markup prepaid compute credits was added after verified payment confirmation.`,
+    notificationType: "success",
+    linkUrl: "/compute/credits",
+    dedupeKey: `compute_credit_receipt_${purchase.purchaseId}`,
+    metadata: { purchaseId: purchase.purchaseId, amountMicros: purchase.amountMicros, currency: "usd", zeroMarkup: true },
+  });
+  return { purchase: updated!, ledgerEntry: ledger.entry, deduplicated: ledger.deduplicated };
+}
+
+export async function processComputeCheckoutSessionTx(tx: Tx, event: { id?: string; type?: string }, session: {
+  id: string;
+  amount_total?: number | null;
+  amount_subtotal?: number | null;
+  currency?: string | null;
+  payment_status?: string | null;
+  status?: string | null;
+  payment_intent?: string | { id?: string } | null;
+  total_details?: { amount_tax?: number | null } | null;
+  metadata?: Record<string, unknown> | null;
+}): Promise<{ handled: boolean; purchase?: ComputeCreditPurchase; reason?: string }> {
+  const metadata = session.metadata ?? {};
+  if (metadata.kind !== "compute_credit_purchase") return { handled: false };
+  await paymentEventTx(tx, event, session.id, session);
+  const purchase = await purchaseBySessionOrPaymentTx(tx, {
+    purchaseId: typeof metadata.purchaseId === "string" ? metadata.purchaseId : null,
+    checkoutSessionId: session.id,
+  });
+  if (!purchase) return { handled: true, reason: "compute credit purchase not found; no credits issued" };
+  if (purchase.stripeCheckoutSessionId && purchase.stripeCheckoutSessionId !== session.id) {
+    await tx.update(computeCreditPurchasesTable).set({ status: "verification_discrepancy", failureReason: "stripe checkout session identifier did not match the compute purchase exactly", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, purchase, reason: "stripe checkout session identifier mismatch; no credits issued" };
+  }
+  if (Number(metadata.userId) !== purchase.userId) {
+    await tx.update(computeCreditPurchasesTable).set({ status: "verification_discrepancy", failureReason: "stripe metadata user mismatch", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, purchase, reason: "stripe metadata user mismatch; no credits issued" };
+  }
+  const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
+  if (purchase.stripePaymentIntentId && paymentIntentId && purchase.stripePaymentIntentId !== paymentIntentId) {
+    await tx.update(computeCreditPurchasesTable).set({ status: "verification_discrepancy", failureReason: "stripe payment intent identifier did not match the compute purchase exactly", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, purchase, reason: "stripe payment intent identifier mismatch; no credits issued" };
+  }
+  const taxCents = session.total_details?.amount_tax ?? 0;
+  const creditBasisCents = session.amount_total == null ? -1 : session.amount_total - taxCents;
+  const amountMicros = creditBasisCents < 0 ? -1 : computeMicrosFromCents(creditBasisCents);
+  if (session.currency !== "usd" || amountMicros !== purchase.amountMicros) {
+    await tx.update(computeCreditPurchasesTable).set({ status: "verification_discrepancy", failureReason: "stripe amount or currency mismatch", stripePaymentIntentId: paymentIntentId, updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    return { handled: true, purchase, reason: "stripe amount or currency mismatch; no credits issued" };
+  }
+  const taxMicros = session.total_details?.amount_tax == null ? null : computeMicrosFromCents(session.total_details.amount_tax);
+  if (session.payment_status !== "paid") {
+    const [updated] = await tx.update(computeCreditPurchasesTable).set({ status: "payment_pending", stripePaymentIntentId: paymentIntentId, taxMicros, updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    return { handled: true, purchase: updated, reason: "payment is not verified as paid; no credits issued" };
+  }
+  const [prepared] = await tx.update(computeCreditPurchasesTable).set({ stripePaymentIntentId: paymentIntentId, taxMicros, updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  const issued = await issueComputePurchaseTx(tx, prepared ?? purchase, { eventId: event.id, checkoutSessionId: session.id, paymentIntentId });
+  return { handled: true, purchase: issued.purchase };
+}
+
+export async function processComputeCheckoutFailureTx(tx: Tx, event: { id?: string; type?: string }, session: {
+  id: string;
+  metadata?: Record<string, unknown> | null;
+  payment_intent?: string | { id?: string } | null;
+}): Promise<{ handled: boolean }> {
+  const metadata = session.metadata ?? {};
+  if (metadata.kind !== "compute_credit_purchase") return { handled: false };
+  await paymentEventTx(tx, event, session.id, session);
+  const purchase = await purchaseBySessionOrPaymentTx(tx, {
+    purchaseId: typeof metadata.purchaseId === "string" ? metadata.purchaseId : null,
+    checkoutSessionId: session.id,
+  });
+  if (!purchase) return { handled: true };
+  if (purchase.issuedMicros >= purchase.amountMicros) return { handled: true };
+  if (purchase.stripeCheckoutSessionId && purchase.stripeCheckoutSessionId !== session.id) return { handled: true };
+  if (Number(metadata.userId) !== purchase.userId) return { handled: true };
+  const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
+  if (purchase.stripePaymentIntentId && paymentIntentId && purchase.stripePaymentIntentId !== paymentIntentId) return { handled: true };
+  const status = event.type === "checkout.session.expired" ? "expired" : "failed";
+  await tx.update(computeCreditPurchasesTable).set({
+    status,
+    stripePaymentIntentId: paymentIntentId ?? purchase.stripePaymentIntentId,
+    failureReason: status === "expired" ? "stripe checkout expired before verified payment" : "stripe asynchronous payment failed",
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+  return { handled: true };
+}
+
+async function syncPurchaseDebitTx(tx: Tx, purchase: ComputeCreditPurchase, input: {
+  eventId?: string;
+  entryType: string;
+  reason: string;
+  chargeId?: string | null;
+  lifetimeRefundedDeltaMicros?: number;
+  lifetimeDisputedDeltaMicros?: number;
+  recordEvenWithoutDelta?: boolean;
+}): Promise<{ purchase: ComputeCreditPurchase; debitDeltaMicros: number; ledgerEntry: ComputeCreditLedgerEntry | null }> {
+  const target = Math.min(purchase.amountMicros, purchase.heldMicros + purchase.reversedMicros);
+  const delta = target - purchase.debitedMicros;
+  let ledgerEntry: ComputeCreditLedgerEntry | null = null;
+  if (delta !== 0 || input.recordEvenWithoutDelta) {
+    const movement = Math.abs(delta);
+    const ledger = await appendLedgerTx(tx, {
+      userId: purchase.userId,
+      entryType: input.entryType,
+      amountMicros: movement,
+      availableDeltaMicros: -delta,
+      reservedDeltaMicros: 0,
+      consumedDeltaMicros: 0,
+      idempotencyKey: `${input.entryType}:${purchase.purchaseId}:${input.eventId ?? input.reason}`,
+      referenceType: "compute_credit_purchase",
+      referenceId: purchase.purchaseId,
+      stripeEventId: input.eventId ?? null,
+      stripeCheckoutSessionId: purchase.stripeCheckoutSessionId,
+      stripePaymentIntentId: purchase.stripePaymentIntentId,
+      actorType: "stripe",
+      reason: input.reason,
+      allowNegativeAvailable: true,
+      lifetimeRefundedDeltaMicros: input.lifetimeRefundedDeltaMicros ?? 0,
+      lifetimeDisputedDeltaMicros: input.lifetimeDisputedDeltaMicros ?? 0,
+      recordEvenWithoutDelta: input.recordEvenWithoutDelta,
+      metadata: { targetDebitMicros: target, previousDebitMicros: purchase.debitedMicros, chargeId: input.chargeId ?? null, zeroMarkup: true },
+    });
+    ledgerEntry = ledger.entry;
+  }
+  const status = purchase.reversedMicros >= purchase.amountMicros
+    ? input.entryType.includes("chargeback") ? "charged_back" : "refunded"
+    : purchase.heldMicros > 0
+      ? "disputed"
+      : purchase.reversedMicros > 0
+        ? "partially_refunded"
+        : purchase.issuedMicros > 0
+          ? "issued"
+          : purchase.status;
+  const [updated] = await tx.update(computeCreditPurchasesTable).set({
+    debitedMicros: target,
+    status,
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  return { purchase: updated!, debitDeltaMicros: delta, ledgerEntry };
+}
+
+
+export async function processComputeChargeSucceededTx(tx: Tx, event: { id?: string; type?: string }, charge: {
+  id?: string;
+  payment_intent?: string | null;
+  receipt_url?: string | null;
+  balance_transaction?: string | { id?: string } | null;
+}, stripe: {
+  checkout: { sessions: { list(input: { payment_intent: string; limit: number }): Promise<{ data?: Array<{ id?: string; metadata?: Record<string, unknown> | null }> }> } };
+  balanceTransactions?: { retrieve(id: string): Promise<{ fee?: number | null }> };
+}): Promise<{ handled: boolean }> {
+  if (!charge.payment_intent) return { handled: false };
+  const sessions = await stripe.checkout.sessions.list({ payment_intent: String(charge.payment_intent), limit: 1 });
+  const session = sessions?.data?.[0];
+  if (session?.metadata?.kind !== "compute_credit_purchase") return { handled: false };
+  await paymentEventTx(tx, event, charge.id, charge);
+  const purchase = await purchaseBySessionOrPaymentTx(tx, {
+    purchaseId: typeof session.metadata.purchaseId === "string" ? session.metadata.purchaseId : null,
+    checkoutSessionId: session.id ?? null,
+    paymentIntentId: String(charge.payment_intent),
+  });
+  if (!purchase) return { handled: true };
+  if (purchase.stripePaymentIntentId && purchase.stripePaymentIntentId !== String(charge.payment_intent)) {
+    if (purchase.issuedMicros < purchase.amountMicros) {
+      await tx.update(computeCreditPurchasesTable).set({ status: "payment_review_required", failureReason: "charge payment intent conflicted with the compute purchase payment linkage", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    }
+    return { handled: true };
+  }
+  let processorFeeMicros: number | null = null;
+  const balanceTransactionId = typeof charge.balance_transaction === "string" ? charge.balance_transaction : charge.balance_transaction?.id ?? null;
+  if (balanceTransactionId && stripe.balanceTransactions?.retrieve) {
+    try {
+      const balanceTransaction = await stripe.balanceTransactions.retrieve(balanceTransactionId);
+      if (typeof balanceTransaction.fee === "number" && balanceTransaction.fee >= 0) {
+        processorFeeMicros = computeMicrosFromCents(balanceTransaction.fee);
+      }
+    } catch {
+      processorFeeMicros = null;
+    }
+  }
+  await tx.update(computeCreditPurchasesTable).set({
+    stripePaymentIntentId: String(charge.payment_intent),
+    receiptUrl: charge.receipt_url ?? purchase.receiptUrl,
+    processorFeeMicros: processorFeeMicros ?? purchase.processorFeeMicros,
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+  return { handled: true };
+}
+
+export async function reverseComputePurchaseChargeTx(tx: Tx, input: {
+  charge: { id?: string; amount?: number; amount_refunded?: number; payment_intent?: string | null };
+  session?: { id?: string; metadata?: Record<string, unknown> | null } | null;
+  eventId?: string;
+  why: "refund" | "chargeback";
+  reversalAmountCents?: number;
+}): Promise<{ handled: boolean; detail?: string }> {
+  const metadata = input.session?.metadata ?? {};
+  const paymentIntentId = input.charge.payment_intent ? String(input.charge.payment_intent) : null;
+  const purchase = await purchaseBySessionOrPaymentTx(tx, {
+    purchaseId: typeof metadata.purchaseId === "string" ? metadata.purchaseId : null,
+    checkoutSessionId: input.session?.id ?? null,
+    paymentIntentId,
+  });
+  const linkedComputePurchase = Boolean(paymentIntentId && purchase?.stripePaymentIntentId === paymentIntentId);
+  if (metadata.kind !== "compute_credit_purchase" && !linkedComputePurchase) return { handled: false };
+  await paymentEventTx(tx, { id: input.eventId, type: input.why === "refund" ? "charge.refunded" : "charge.dispute.closed" }, input.charge.id, input.charge);
+  if (!purchase) return { handled: true, detail: "compute credit purchase not found; no ledger reversal applied" };
+  if (purchase.stripePaymentIntentId && paymentIntentId && purchase.stripePaymentIntentId !== paymentIntentId) {
+    if (purchase.issuedMicros < purchase.amountMicros) {
+      await tx.update(computeCreditPurchasesTable).set({ status: "payment_review_required", failureReason: "reversal payment intent conflicted with the compute purchase payment linkage", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    }
+    return { handled: true, detail: "reversal payment intent conflicted with the compute purchase payment linkage; no ledger reversal applied" };
+  }
+  const amountMicros = input.why === "refund"
+    ? computeMicrosFromCents(input.charge.amount_refunded ?? input.charge.amount ?? 0)
+    : computeMicrosFromCents(input.reversalAmountCents ?? input.charge.amount ?? 0);
+  const reversalTarget = Math.min(purchase.amountMicros, Math.max(purchase.reversedMicros, amountMicros));
+  const reversalIncrease = Math.max(0, reversalTarget - purchase.reversedMicros);
+  const [locked] = await tx.update(computeCreditPurchasesTable).set({
+    reversedMicros: reversalTarget,
+    heldMicros: input.why === "chargeback" ? 0 : purchase.heldMicros,
+    stripePaymentIntentId: paymentIntentId ?? purchase.stripePaymentIntentId,
+    updatedAt: new Date(),
+  }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  const synced = await syncPurchaseDebitTx(tx, locked!, {
+    eventId: input.eventId,
+    entryType: input.why === "refund" ? "refund_reversal" : "chargeback_reversal",
+    reason: input.why === "refund" ? "verified Stripe refund reversed prepaid compute credits" : "verified Stripe chargeback reversed prepaid compute credits",
+    chargeId: input.charge.id ?? null,
+    lifetimeRefundedDeltaMicros: input.why === "refund" ? reversalIncrease : 0,
+    recordEvenWithoutDelta: true,
+  });
+  return {
+    handled: true,
+    detail: `${input.why === "refund" ? "refund" : "chargeback"} reversed ${dollars(Math.max(0, synced.debitDeltaMicros))} of compute credits${purchase.heldMicros ? " (open dispute hold already debited part of this amount)" : ""}`,
+  };
+}
+
+export async function applyComputeDisputeTx(tx: Tx, input: {
+  dispute: { id?: string; amount?: number; status?: string; charge?: unknown };
+  charge: { id?: string; payment_intent?: string | null };
+  session?: { id?: string; metadata?: Record<string, unknown> | null } | null;
+  eventId?: string;
+  opened: boolean;
+}): Promise<{ handled: boolean }> {
+  const metadata = input.session?.metadata ?? {};
+  const paymentIntentId = input.charge.payment_intent ? String(input.charge.payment_intent) : null;
+  const purchase = await purchaseBySessionOrPaymentTx(tx, {
+    purchaseId: typeof metadata.purchaseId === "string" ? metadata.purchaseId : null,
+    checkoutSessionId: input.session?.id ?? null,
+    paymentIntentId,
+  });
+  const linkedComputePurchase = Boolean(paymentIntentId && purchase?.stripePaymentIntentId === paymentIntentId);
+  if (metadata.kind !== "compute_credit_purchase" && !linkedComputePurchase) return { handled: false };
+  await paymentEventTx(tx, { id: input.eventId, type: input.opened ? "charge.dispute.created" : "charge.dispute.closed" }, input.charge.id, input.dispute);
+  if (!purchase) return { handled: true };
+  if (purchase.stripePaymentIntentId && paymentIntentId && purchase.stripePaymentIntentId !== paymentIntentId) {
+    if (purchase.issuedMicros < purchase.amountMicros) {
+      await tx.update(computeCreditPurchasesTable).set({ status: "payment_review_required", failureReason: "dispute payment intent conflicted with the compute purchase payment linkage", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id));
+    }
+    return { handled: true };
+  }
+  const disputedMicros = Math.min(purchase.amountMicros, computeMicrosFromCents(input.dispute.amount ?? 0));
+  if (input.opened) {
+    const increase = Math.max(0, disputedMicros - purchase.heldMicros);
+    const [locked] = await tx.update(computeCreditPurchasesTable).set({
+      heldMicros: Math.max(purchase.heldMicros, disputedMicros),
+      stripePaymentIntentId: input.charge.payment_intent ? String(input.charge.payment_intent) : purchase.stripePaymentIntentId,
+      updatedAt: new Date(),
+    }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    await syncPurchaseDebitTx(tx, locked!, {
+      eventId: input.eventId,
+      entryType: "dispute_hold",
+      reason: "open Stripe dispute temporarily debited compute credits",
+      chargeId: input.charge.id ?? null,
+      lifetimeDisputedDeltaMicros: increase,
+      recordEvenWithoutDelta: true,
+    });
+    return { handled: true };
+  }
+
+  const won = input.dispute.status === "won" || input.dispute.status === "warning_closed";
+  const lost = input.dispute.status === "lost";
+  const patch: Partial<typeof computeCreditPurchasesTable.$inferInsert> = {
+    heldMicros: 0,
+    stripePaymentIntentId: input.charge.payment_intent ? String(input.charge.payment_intent) : purchase.stripePaymentIntentId,
+    updatedAt: new Date(),
+  };
+  if (lost) patch.reversedMicros = Math.max(purchase.reversedMicros, disputedMicros);
+  const [locked] = await tx.update(computeCreditPurchasesTable).set(patch).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+  await syncPurchaseDebitTx(tx, locked!, {
+    eventId: input.eventId,
+    entryType: won ? "dispute_release" : lost ? "chargeback_reversal" : "dispute_closed",
+    reason: won ? "won Stripe dispute released temporarily debited compute credits" : lost ? "lost Stripe dispute made the compute credit reversal permanent" : "Stripe dispute closed without a credit movement",
+    chargeId: input.charge.id ?? null,
+    recordEvenWithoutDelta: true,
+  });
+  return { handled: true };
+}
+
+
+export async function computePurchaseLinkedToPaymentIntentTx(tx: Tx, paymentIntentId?: string | null): Promise<boolean> {
+  if (!paymentIntentId) return false;
+  const [row] = await tx.select({ id: computeCreditPurchasesTable.id })
+    .from(computeCreditPurchasesTable)
+    .where(eq(computeCreditPurchasesTable.stripePaymentIntentId, String(paymentIntentId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+export async function computePurchaseExistsForPaymentRefTx(tx: Tx, paymentIntentId?: string | null, amountMicros?: number): Promise<boolean> {
+  if (paymentIntentId) {
+    const [row] = await tx.select({ id: computeCreditPurchasesTable.id })
+      .from(computeCreditPurchasesTable)
+      .where(eq(computeCreditPurchasesTable.stripePaymentIntentId, String(paymentIntentId)))
+      .limit(1);
+    if (row) return true;
+  }
+  if (!amountMicros) return false;
+  const [candidate] = await tx.select({ id: computeCreditPurchasesTable.id })
+    .from(computeCreditPurchasesTable)
+    .where(and(
+      eq(computeCreditPurchasesTable.amountMicros, amountMicros),
+      inArray(computeCreditPurchasesTable.status, ["checkout_created", "payment_pending"]),
+    ))
+    .limit(1);
+  return Boolean(candidate);
+}
+
+
+export async function recordComputeCreditCorrection(input: {
+  userId: number;
+  correctionOfEntryId: string;
+  amountMicros: number;
+  direction: "credit" | "debit";
+  reason: string;
+  idempotencyKey: string;
+  actorUserId: number;
+}): Promise<{ entry: ComputeCreditLedgerEntry; deduplicated: boolean }> {
+  const amount = micros(input.amountMicros, "correction amount");
+  if (!amount) fail(400, "invalid_correction_amount", "correction amount must be positive");
+  if (!input.reason.trim()) fail(400, "correction_reason_required", "corrections require an explicit reason");
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const [original] = await tx.select().from(computeCreditLedgerEntriesTable)
+      .where(and(eq(computeCreditLedgerEntriesTable.userId, input.userId), eq(computeCreditLedgerEntriesTable.entryId, input.correctionOfEntryId)))
+      .limit(1);
+    if (!original) fail(404, "ledger_entry_not_found", "ledger entry to correct was not found");
+    const signed = input.direction === "credit" ? amount : -amount;
+    const result = await appendLedgerTx(tx, {
+      userId: input.userId,
+      businessId: original.businessId,
+      computeSessionDbId: original.computeSessionDbId,
+      reservationDbId: original.reservationDbId,
+      entryType: "adjustment_correction",
+      amountMicros: amount,
+      availableDeltaMicros: signed,
+      reservedDeltaMicros: 0,
+      consumedDeltaMicros: 0,
+      idempotencyKey: input.idempotencyKey,
+      referenceType: "compute_credit_ledger_correction",
+      referenceId: original.entryId,
+      actorType: "admin",
+      actorUserId: input.actorUserId,
+      reason: input.reason,
+      correctionOfEntryId: original.entryId,
+      metadata: { correctionDirection: input.direction, originalEntryType: original.entryType, reviewRequired: true },
+    });
+    return { entry: result.entry, deduplicated: result.deduplicated };
+  });
+}
+
+export async function listComputeCreditLedger(userId: number, limit = 100): Promise<ComputeCreditLedgerEntry[]> {
+  return db.select().from(computeCreditLedgerEntriesTable)
+    .where(eq(computeCreditLedgerEntriesTable.userId, userId))
+    .orderBy(desc(computeCreditLedgerEntriesTable.createdAt))
+    .limit(Math.min(500, Math.max(1, limit)));
+}
+
+export async function listComputeCreditPurchases(userId: number, limit = 100): Promise<ComputeCreditPurchase[]> {
+  return db.select().from(computeCreditPurchasesTable)
+    .where(eq(computeCreditPurchasesTable.userId, userId))
+    .orderBy(desc(computeCreditPurchasesTable.createdAt))
+    .limit(Math.min(500, Math.max(1, limit)));
+}
+
+export async function getComputeCreditReceipt(userId: number, purchaseId: string): Promise<{
+  purchase: ComputeCreditPurchase;
+  ledgerEntries: ComputeCreditLedgerEntry[];
+} | null> {
+  const [purchase] = await db.select().from(computeCreditPurchasesTable)
+    .where(and(eq(computeCreditPurchasesTable.userId, userId), eq(computeCreditPurchasesTable.purchaseId, purchaseId)))
+    .limit(1);
+  if (!purchase) return null;
+  const ledgerEntries = await db.select().from(computeCreditLedgerEntriesTable)
+    .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.referenceId, purchaseId)))
+    .orderBy(asc(computeCreditLedgerEntriesTable.createdAt));
+  return { purchase, ledgerEntries };
+}
+
+export async function computeCreditOwnerReport(): Promise<{
+  generatedAt: string;
+  totals: Record<string, number>;
+  separation: Record<string, string>;
+}> {
+  const accounts = await db.select().from(computeCreditAccountsTable);
+  const purchases = await db.select().from(computeCreditPurchasesTable);
+  const reservations = await db.select().from(computeCreditReservationsTable);
+  const paymentCostTotals = {
+    processorFeeMicros: exactMicroSum(purchases.map((row) => row.processorFeeMicros ?? 0), "processor fee total"),
+    taxMicros: exactMicroSum(purchases.map((row) => row.taxMicros ?? 0), "payment tax total"),
+  };
+  const totals = {
+    availableMicros: exactMicroSum(accounts.map((row) => row.availableMicros), "available compute credit total"),
+    reservedMicros: exactMicroSum(accounts.map((row) => row.reservedMicros), "reserved compute credit total"),
+    consumedMicros: exactMicroSum(accounts.map((row) => row.consumedMicros), "consumed compute credit total"),
+    lifetimePurchasedMicros: exactMicroSum(accounts.map((row) => row.lifetimePurchasedMicros), "lifetime purchased compute credit total"),
+    lifetimeRefundedMicros: exactMicroSum(accounts.map((row) => row.lifetimeRefundedMicros), "lifetime refunded compute credit total"),
+    lifetimeDisputedMicros: exactMicroSum(accounts.map((row) => row.lifetimeDisputedMicros), "lifetime disputed compute credit total"),
+  };
+  const unresolvedReconciliation = reservations.filter((row) => row.status === "reconciliation_required");
+  const residualExposure = {
+    negativeAvailableLiabilityMicros: exactMicroSum(accounts.map((row) => Math.max(0, -row.availableMicros)), "negative compute clawback liability total"),
+    activeReservationExposureMicros: totals.reservedMicros,
+    unreconciledReservationCount: unresolvedReconciliation.length,
+    unreconciledReservationExposureMicros: exactMicroSum(unresolvedReconciliation.map((row) => reservationOutstanding(row)), "unreconciled compute reservation exposure"),
+  };
+  return {
+    generatedAt: new Date().toISOString(),
+    totals: { ...totals, ...paymentCostTotals, ...residualExposure },
+    separation: {
+      subscriptionRevenue: "separate_existing_subscription_accounting",
+      aiCredits: "separate_integer_ai_credit_ledger_not_reused",
+      advertisingBudgets: "not_commingled",
+      businessOperatingCapital: "not_commingled",
+      businessAcquisitionFunds: "not_commingled",
+      marketplaceProceeds: "not_commingled",
+      customerBusinessRevenue: "not_commingled",
+      omegaOperatingFunds: "not_commingled",
+      sggCompanyFunds: "provider_costs_payable_by_company_not_customer_credit_assets",
+    },
+  };
+}

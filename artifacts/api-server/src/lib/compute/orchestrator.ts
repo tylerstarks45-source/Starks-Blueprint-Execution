@@ -15,6 +15,7 @@ import {
   type CreateComputeSessionInput,
 } from "./sessions";
 import { runComputeExecutionCycle, type ComputeExecutionCycleResult } from "./reasoning";
+import { reconcileComputeSessionCredits } from "./credits";
 import type { decideComputeActionWithOpenRouter } from "./reasoning";
 
 export const COMPUTE_ORCHESTRATOR_VERSION = "nexus-compute-orchestrator/v1";
@@ -236,6 +237,17 @@ export async function lifecycleComputeSession(userId: number, sessionId: string,
       updatedAt: new Date(),
     }).where(eq(computeSessionsTable.id, current.id)).returning();
     await recordComputeEvent(current.id, "terminated", "Provider computer terminated", {}, "system");
+    const reconciliation = await reconcileComputeSessionCredits({
+      userId,
+      sessionDbId: current.id,
+      provider,
+      providerComputerId: reference.providerComputerId,
+      startedAt: session.createdAt,
+      endedAt: updated!.terminatedAt ?? new Date(),
+    }).catch((error) => ({ status: "unverifiable" as const, error: error instanceof Error ? error.message : String(error) }));
+    if (reconciliation.status !== "no_reservation") {
+      await recordComputeEvent(current.id, "compute_credit_reconciliation", `Compute credit reconciliation ${reconciliation.status}`, { ...reconciliation }, "system");
+    }
     return updated!;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

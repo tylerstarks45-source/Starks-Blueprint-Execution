@@ -330,7 +330,7 @@ export class E2BComputeProvider implements ComputeProviderGateway {
   async recoverSession(intent: ComputeExecutionIntent, input?: ComputeProviderReference): Promise<ComputeStatusReport> {
     if (!input) {
       const found = await this.findByIntent(intent.intentId);
-      if (!found) throw new ComputeProviderValidationError(E2B_PROVIDER_ID, `no retained provider computer found for intent ${intent.intentId}`);
+      if (!found) throw new ComputeProviderError(`no retained provider computer found for intent ${intent.intentId}`, "provider_session_not_found", E2B_PROVIDER_ID);
       input = makeReference(found.sandboxId, found.state, found.metadata as Record<string, unknown>);
     }
     return this.resumeComputer(input);

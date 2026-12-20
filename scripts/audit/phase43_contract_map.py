@@ -67,6 +67,7 @@ PAGE_OVERRIDES = {
     "clients": "Business Operations",
     "connectors": "Universal Connections Hub",
     "continuous_intelligence": "ASH Intelligence",
+    "compute_credits": "Financial Missions",
     "compute_viewport": "ASH Device Control Center",
     "creator_payouts": "Financial Missions",
     "credits": "Financial Missions",

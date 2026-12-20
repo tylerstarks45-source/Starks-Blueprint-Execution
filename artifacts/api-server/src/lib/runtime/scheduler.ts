@@ -34,6 +34,9 @@ import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents }
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
 import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type RuntimeWorkerRegistration } from "./workers";
+import { runComputeAutoReplenishmentSweep, runComputeCreditProtectionSweep, runComputeUsageReconciliationSweep } from "../compute/credits";
+import { getUncachableStripeClient } from "../stripe";
+import { createComputeProvider } from "../compute/provider-gateway";
 
 const POLL_INTERVAL_MS = 60_000;
 let running = false;
@@ -1028,6 +1031,37 @@ async function processHungJobWatchdog(): Promise<void> {
   }
 }
 
+
+const COMPUTE_CREDIT_PROTECTION_INTERVAL_MS = 5 * 60 * 1000;
+
+async function processComputeCreditProtection(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("compute_credit_protection") < COMPUTE_CREDIT_PROTECTION_INTERVAL_MS) return;
+  await setState("compute_credit_protection", now);
+  try {
+    const expirations = await runComputeCreditProtectionSweep({
+      now: new Date(now),
+      limit: 100,
+      providerFactory: (providerId) => createComputeProvider(providerId),
+    });
+    const reconciliations = await runComputeUsageReconciliationSweep({
+      now: new Date(now),
+      limit: 25,
+      providerFactory: (providerId) => createComputeProvider(providerId),
+    });
+    const automaticReplenishment = await runComputeAutoReplenishmentSweep({
+      now: new Date(now),
+      limit: 25,
+      stripeFactory: async () => await getUncachableStripeClient() as never,
+    });
+    if (expirations.expiredReleased || expirations.reconciliationRequired || reconciliations.reconciled || reconciliations.stillUnverifiable || automaticReplenishment.issued || automaticReplenishment.failures) {
+      logger.info({ expirations, reconciliations, automaticReplenishment }, "Compute credit protection sweep complete");
+    }
+  } catch (err) {
+    logger.warn({ err }, "Compute credit protection sweep failed");
+  }
+}
+
 // ─── AI Improvement Engine tick (Task #248) ──────────────────────────────────
 // Runs once per day: enqueues a business_improvement_pass job for every
 // active business. Each pass analyzes the business, checks the Marketplace
@@ -1283,6 +1317,7 @@ export function startScheduler(): void {
     await processDuePosts();
     await processHealthMonitoring();
     await processHungJobWatchdog();
+    await processComputeCreditProtection();
     await processBusinessEventOutbox();
     await processImprovementPasses();
     await processBrainDistillation();

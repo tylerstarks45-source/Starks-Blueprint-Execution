@@ -31,7 +31,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | ASH Device Control Center | 3 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | ASH Browser Intelligence | 2 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Business Operations | 20 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
-| Financial Missions | 10 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| Financial Missions | 11 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | ASH Intelligence | 41 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | SGG Exchange | 6 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Owner Administration | 15 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
@@ -81,6 +81,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `clients` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `command_center` | Main Dashboard | 2 | `mission_control` (ash_intelligence_pathway) |
 | `commerce_lifecycle` | Business Operations | 15 | `commerce_operations` (governed_ash_tool) |
+| `compute_credits` | Financial Missions | 15 | `mission_control` (ash_intelligence_pathway) |
 | `compute_viewport` | ASH Device Control Center | 10 | `mission_control` (ash_intelligence_pathway) |
 | `connections_hub` | Universal Connections Hub | 10 | `assist_connection` (governed_ash_tool) |
 | `connectors` | Universal Connections Hub | 3 | `connector_action` (governed_ash_tool) |

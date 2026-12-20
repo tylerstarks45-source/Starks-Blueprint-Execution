@@ -41,11 +41,12 @@ describe("NEXUS Phase 3 E2B provider boundary", () => {
     expect(E2B_DESKTOP_SDK).toEqual({ packageName: "@e2b/desktop", version: "2.5.1", license: "MIT", baseSdk: "e2b@2.68.0" });
   });
 
-  it("is inactive by default and rejects production activation before financial controls", async () => {
+  it("is inactive by default and rejects production activation before owner commercial authorization", async () => {
     const inactive = createComputeProvider(E2B_PROVIDER_ID, {});
     await expect(inactive.createComputer(intent(), {})).rejects.toBeInstanceOf(ComputeProviderActivationError);
-    expect(() => createComputeProvider(E2B_PROVIDER_ID, { NEXUS_E2B_ACTIVATION_MODE: "production", NEXUS_E2B_API_KEY: "x" })).toThrow(/compute-credit reservation/);
+    expect(() => createComputeProvider(E2B_PROVIDER_ID, { NEXUS_E2B_ACTIVATION_MODE: "production", NEXUS_E2B_API_KEY: "x" })).toThrow(/owner approval, commercial authorization, verified live pricing\/metering/);
     expect(computeProviderActivationBlockers().join(" ")).toContain("commercial embedded/customer-facing use authorization");
+    expect(computeProviderActivationBlockers().join(" ")).toContain("fixed-precision compute credits and deterministic spending limits exist offline");
   });
 
   it("keeps configurable computing profiles inactive until provider rates and capabilities are verified", () => {

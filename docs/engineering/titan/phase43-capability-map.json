@@ -2632,8 +2632,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2687,8 +2687,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2739,8 +2739,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2787,8 +2787,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2837,8 +2837,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2887,8 +2887,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2942,8 +2942,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2990,8 +2990,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3040,8 +3040,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3090,8 +3090,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3147,8 +3147,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3195,8 +3195,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3245,8 +3245,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3300,8 +3300,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3350,8 +3350,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3413,8 +3413,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3461,8 +3461,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3513,8 +3513,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3570,8 +3570,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3627,8 +3627,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3686,8 +3686,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3749,8 +3749,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3803,8 +3803,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3853,8 +3853,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3903,8 +3903,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3983,8 +3983,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4033,8 +4033,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4083,8 +4083,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4131,8 +4131,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4186,8 +4186,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4236,8 +4236,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4284,8 +4284,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4339,8 +4339,8 @@
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase40-sgg-exchange.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4401,8 +4401,8 @@
           "custom-integrations.test.ts",
           "knowledge-graph-auth.test.ts",
           "launch-hardening-admin.test.ts",
-          "phase16-launch-hardening.test.ts",
-          "phase40-sgg-exchange.test.ts"
+          "nexus-compute-credits.test.ts",
+          "phase16-launch-hardening.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -25038,6 +25038,942 @@
           "approvalRequirements": "no_additional_approval_detected_statically",
           "businessContext": "not_required",
           "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/account",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsAccountContract",
+          "path": "/compute/credits/account",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "version"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 73
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credits/checkout",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCreditsCheckoutContract",
+          "path": "/compute/credits/checkout",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "amountMicros": {
+                  "type": "integer"
+                },
+                "idempotencyKey": {
+                  "type": "string"
+                }
+              },
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "amountMicros",
+                "idempotencyKey"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 205
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credits/corrections",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCreditsCorrectionsContract",
+          "path": "/compute/credits/corrections",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "amountMicros": {
+                  "type": "integer"
+                },
+                "correctionOfEntryId": {
+                  "type": "string"
+                },
+                "customerUserId": {
+                  "type": "integer"
+                },
+                "direction": {
+                  "type": "string"
+                },
+                "idempotencyKey": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "amountMicros",
+                "correctionOfEntryId",
+                "customerUserId",
+                "direction",
+                "idempotencyKey",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 235
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credits/emergency-spend-block",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCreditsEmergencySpendBlockContract",
+          "path": "/compute/credits/emergency-spend-block",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "blocked": {
+                  "type": "boolean"
+                }
+              },
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "blocked"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "success"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 153
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credits/global-emergency-spend-block",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCreditsGlobalEmergencySpendBlockContract",
+          "path": "/compute/credits/global-emergency-spend-block",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "blocked": {
+                  "type": "boolean"
+                }
+              },
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "blocked"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "success"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 165
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/ledger",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsLedgerContract",
+          "path": "/compute/credits/ledger",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "limit"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "entries"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 89
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/owner-report",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsOwnerReportContract",
+          "path": "/compute/credits/owner-report",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 265
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "PUT /compute/credits/protection",
+          "executionStatus": "synchronous_mutation",
+          "method": "PUT",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "putComputeCreditsProtectionContract",
+          "path": "/compute/credits/protection",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "lowBalanceThresholdMicros": {
+                  "type": "integer"
+                },
+                "monthlySpendLimitMicros": {
+                  "type": "integer"
+                }
+              },
+              "optional": [
+                "lowBalanceThresholdMicros",
+                "monthlySpendLimitMicros"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "success"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 131
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/purchases",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsPurchasesContract",
+          "path": "/compute/credits/purchases",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "limit"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "purchases"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 96
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/purchases/{purchaseId}/receipt",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsPurchasesPurchaseIdReceiptContract",
+          "path": "/compute/credits/purchases/{purchaseId}/receipt",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "purchaseId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "receipt"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 103
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/rate-cards",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsRateCardsContract",
+          "path": "/compute/credits/rate-cards",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "rateCards"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 121
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "PUT /compute/credits/replenishment",
+          "executionStatus": "synchronous_mutation",
+          "method": "PUT",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "putComputeCreditsReplenishmentContract",
+          "path": "/compute/credits/replenishment",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "amountMicros": {
+                  "type": "integer"
+                },
+                "customerAuthorized": {
+                  "type": "boolean"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "monthlyCapMicros": {
+                  "type": "integer"
+                },
+                "thresholdMicros": {
+                  "type": "integer"
+                }
+              },
+              "optional": [
+                "amountMicros",
+                "customerAuthorized",
+                "monthlyCapMicros",
+                "thresholdMicros"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "enabled"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "success"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 142
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/reservations",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsReservationsContract",
+          "path": "/compute/credits/reservations",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "reservations"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 111
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/credits/spending-limits",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeCreditsSpendingLimitsContract",
+          "path": "/compute/credits/spending-limits",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "limits"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 195
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credits/spending-limits",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCreditsSpendingLimitsContract",
+          "path": "/compute/credits/spending-limits",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "active": {
+                  "type": "boolean"
+                },
+                "limitMicros": {
+                  "type": "integer"
+                },
+                "scopeKey": {
+                  "type": "string"
+                },
+                "scopeType": {
+                  "type": "string"
+                },
+                "window": {
+                  "type": "string"
+                }
+              },
+              "optional": [
+                "active",
+                "window"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "limitMicros",
+                "scopeKey",
+                "scopeType"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "success"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-credits.ts",
+            "line": 177
+          },
+          "testEvidence": [
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "phase42-visualization-contracts.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Credits backend capability"
+        }
+      ],
+      "approvalRequirements": "owner approval required for sensitive/financial/legal/publishing/deployment mutations; exact endpoint-level static classification is included on each endpoint",
+      "ashExecutionPathway": {
+        "path": "ASH Executive Brain/mission pathway with domain-specific read models and approval-gated mutations",
+        "tool": "mission_control",
+        "type": "ash_intelligence_pathway"
+      },
+      "businessContext": "capabilities expose owner-scoped business context where endpoint metadata records businessId or owned business resources",
+      "cancellationSupport": "explicit cancellation/rollback/stop/revoke endpoints are marked per endpoint; unrelated read-only operations are not cancellable",
+      "capabilityId": "compute_credits",
+      "emptyStates": [
+        "no_records",
+        "no_business_selected",
+        "no_permission",
+        "not_configured"
+      ],
+      "errorStates": [
+        "validation_error",
+        "unauthenticated",
+        "forbidden_or_not_found",
+        "conflict",
+        "provider_or_execution_failure",
+        "timeout_uncertain"
+      ],
+      "executionStatus": {
+        "mutatingOperations": 7,
+        "readOperations": true,
+        "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
+      },
+      "futurePages": [
+        "Financial Missions"
+      ],
+      "loadingStates": [
+        "idle",
+        "loading",
+        "submitting",
+        "refreshing",
+        "streaming_or_polling_when_durable"
+      ],
+      "permissions": {
+        "authentication": "active owner session unless explicitly public",
+        "authorization": "owner/tenant scoping or admin checks as recorded per endpoint",
+        "sensitiveActions": "financial, credential, permission, deployment, publishing, legal and transfer actions require owner-controlled approval boundaries"
+      },
+      "progressEvents": [],
+      "recommendedFrontendIntegration": "Implement this capability in the Financial Missions through the generated React Query client; keep domain state in server-backed queries, show loading/empty/error states, use business context selectors where required, poll or subscribe to durable progress records for asynchronous mutations, and route sensitive actions through the approval UI instead of optimistic success.",
+      "surface": "signed_in_experience",
+      "testEvidence": {
+        "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
+        "endpointSpecificStaticMatches": [
+          "nexus-compute-architecture.test.ts",
+          "nexus-compute-core.test.ts",
+          "nexus-compute-credits.test.ts",
+          "nexus-compute-viewport.test.ts",
+          "nexus-e2b-provider.test.ts",
+          "phase42-visualization-contracts.test.ts"
+        ],
+        "regressionEvidence": "full backend regression recorded in phase43-validation.json"
+      },
+      "userFacingPurpose": "Compute Credits backend capability"
+    },
+    {
+      "apiEndpoints": [
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
           "endpointId": "GET /compute/sessions",
           "executionStatus": "read_model",
           "method": "GET",
@@ -25076,6 +26012,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25145,6 +26082,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25214,6 +26152,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25290,6 +26229,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25359,6 +26299,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25408,6 +26349,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25464,6 +26406,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25520,6 +26463,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25576,6 +26520,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25632,6 +26577,7 @@
           "testEvidence": [
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase42-visualization-contracts.test.ts"
@@ -25694,6 +26640,7 @@
         "endpointSpecificStaticMatches": [
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credits.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
           "phase42-visualization-contracts.test.ts"
@@ -54889,6 +55836,7 @@
             "line": 16
           },
           "testEvidence": [
+            "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
@@ -54942,6 +55890,7 @@
             "line": 44
           },
           "testEvidence": [
+            "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
@@ -54997,6 +55946,7 @@
             "line": 57
           },
           "testEvidence": [
+            "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
@@ -55057,6 +56007,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "nexus-compute-credits.test.ts",
           "phase13-devices.test.ts",
           "phase16-launch-hardening.test.ts",
           "phase27-empire-isolation.test.ts",
@@ -70210,7 +71161,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 386
+            "line": 400
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -70219,11 +71170,11 @@
             "creator-payouts.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
-            "phase14-regression.test.ts",
-            "phase32-business-import.test.ts"
+            "nexus-compute-credits.test.ts",
+            "phase14-regression.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
-          "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+          "userFacingPurpose": "Subscriptions backend capability"
         },
         {
           "approvalRequirements": "no_additional_approval_detected_statically",
@@ -70273,7 +71224,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 80
+            "line": 90
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -70285,7 +71236,7 @@
             "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
-          "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+          "userFacingPurpose": "Subscriptions backend capability"
         },
         {
           "approvalRequirements": "no_additional_approval_detected_statically",
@@ -70322,7 +71273,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 72
+            "line": 82
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -70334,7 +71285,7 @@
             "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
-          "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+          "userFacingPurpose": "Subscriptions backend capability"
         },
         {
           "approvalRequirements": "no_additional_approval_detected_statically",
@@ -70378,7 +71329,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 870
+            "line": 926
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -70390,7 +71341,7 @@
             "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
-          "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+          "userFacingPurpose": "Subscriptions backend capability"
         },
         {
           "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
@@ -70427,7 +71378,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 906
+            "line": 962
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -70439,7 +71390,7 @@
             "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
-          "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+          "userFacingPurpose": "Subscriptions backend capability"
         }
       ],
       "approvalRequirements": "owner approval required for sensitive/financial/legal/publishing/deployment mutations; exact endpoint-level static classification is included on each endpoint",
@@ -70497,16 +71448,16 @@
           "creator-payouts.test.ts",
           "genesis-mission-connections.test.ts",
           "launch.test.ts",
+          "nexus-compute-credits.test.ts",
           "phase14-regression.test.ts",
           "phase32-business-import.test.ts",
           "phase42-visualization-contracts.test.ts",
           "phase8-commerce.test.ts",
-          "rollout-gate.test.ts",
-          "stripe-payment-lifecycle.test.ts"
+          "rollout-gate.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
-      "userFacingPurpose": "builder:  { tier: \"builder\",  name: \"Builder\",  amount: 2900  }, // $29/mo"
+      "userFacingPurpose": "Subscriptions backend capability"
     },
     {
       "apiEndpoints": [
@@ -88969,12 +89920,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89045,12 +89996,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89096,12 +90047,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89172,12 +90123,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89223,12 +90174,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89281,12 +90232,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89341,12 +90292,12 @@
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
             "genesis-mission-connections.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "revenue-provider-scope.test.ts",
             "route-auth-sweep.test.ts",
-            "stripe-payment-lifecycle.test.ts",
-            "stripe-webhook-retry.test.ts"
+            "stripe-payment-lifecycle.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89395,13 +90346,13 @@
           },
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "route-auth-sweep.test.ts",
             "stripe-payment-lifecycle.test.ts",
             "stripe-webhook-retry.test.ts",
-            "webhook-body-limit.test.ts",
-            "webhook-connector-authority.test.ts"
+            "webhook-body-limit.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89452,13 +90403,13 @@
           },
           "testEvidence": [
             "blueprint-payment-reconciliation.test.ts",
+            "nexus-compute-credits.test.ts",
             "phase31-universal-connections.test.ts",
             "public-rate-limit.test.ts",
             "route-auth-sweep.test.ts",
             "stripe-payment-lifecycle.test.ts",
             "stripe-webhook-retry.test.ts",
-            "webhook-body-limit.test.ts",
-            "webhook-connector-authority.test.ts"
+            "webhook-body-limit.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Webhooks backend capability"
@@ -89515,14 +90466,14 @@
         "endpointSpecificStaticMatches": [
           "blueprint-payment-reconciliation.test.ts",
           "genesis-mission-connections.test.ts",
+          "nexus-compute-credits.test.ts",
           "phase31-universal-connections.test.ts",
           "public-rate-limit.test.ts",
           "revenue-provider-scope.test.ts",
           "route-auth-sweep.test.ts",
           "stripe-payment-lifecycle.test.ts",
           "stripe-webhook-retry.test.ts",
-          "webhook-body-limit.test.ts",
-          "webhook-connector-authority.test.ts"
+          "webhook-body-limit.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -90480,9 +91431,10 @@
       "purpose": "Empire"
     },
     "Financial Missions": {
-      "capabilityCount": 10,
+      "capabilityCount": 11,
       "capabilityIds": [
         "affiliate_links",
+        "compute_credits",
         "creator_payouts",
         "credits",
         "economy_lifecycle",
@@ -90570,20 +91522,20 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-20T19:20:44.466103Z",
+  "generatedAtUtc": "2026-12-20T20:00:48.871652Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 0,
-        "pathEntries": 0
+        "operations": 15,
+        "pathEntries": 14
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1567,
-        "pathEntries": 1405
+        "operations": 1582,
+        "pathEntries": 1419
       },
       "before": {
         "coveredScannedOperations": 1567,
@@ -90606,12 +91558,12 @@
   },
   "schemaVersion": 1,
   "statistics": {
-    "capabilities": 145,
-    "operations": 1567,
+    "capabilities": 146,
+    "operations": 1582,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
-    "routeFiles": 145,
-    "signedInCapabilities": 141,
-    "uniquePaths": 1405
+    "routeFiles": 146,
+    "signedInCapabilities": 142,
+    "uniquePaths": 1419
   }
 }

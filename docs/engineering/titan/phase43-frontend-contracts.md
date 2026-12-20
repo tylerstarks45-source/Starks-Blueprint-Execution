@@ -23,18 +23,18 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 
 | Future page | Capabilities | Integration rule |
 | --- | ---: | --- |
-| Main Dashboard | 4 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| Main Dashboard | 5 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Empire | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Individual Business Workspace | 12 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Builder | 14 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Universal Connections Hub | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
-| ASH Device Control Center | 3 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| ASH Device Control Center | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | ASH Browser Intelligence | 2 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Business Operations | 20 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Financial Missions | 11 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | ASH Intelligence | 41 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | SGG Exchange | 6 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
-| Owner Administration | 15 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| Owner Administration | 16 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 
 ## Capability index
 
@@ -186,6 +186,12 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `webhooks` | Owner Administration | 9 | `mission_control` (ash_intelligence_pathway) |
 | `white_label` | Owner Administration | 6 | `mission_control` (ash_intelligence_pathway) |
 | `workflow_execution` | Business Operations | 9 | `business_operations` (governed_ash_tool) |
+| `compute_nexus_frontend` | Main Dashboard | 2 | `compute` (governed_ash_tool) |
+| `compute_nexus_optimization` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
+| `compute_nexus_owner` | Owner Administration | 12 | `compute` (governed_ash_tool) |
+| `compute_nexus_recovery` | ASH Device Control Center | 5 | `compute` (governed_ash_tool) |
+| `compute_nexus_security` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
+| `compute_nexus_sessions` | ASH Device Control Center | 2 | `compute` (governed_ash_tool) |
 
 ## Frontend implementation rules for Replit
 

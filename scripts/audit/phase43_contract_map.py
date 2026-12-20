@@ -68,6 +68,12 @@ PAGE_OVERRIDES = {
     "connectors": "Universal Connections Hub",
     "continuous_intelligence": "ASH Intelligence",
     "compute_credits": "Financial Missions",
+    "compute_nexus_frontend": "Main Dashboard",
+    "compute_nexus_owner": "Owner Administration",
+    "compute_nexus_recovery": "ASH Device Control Center",
+    "compute_nexus_optimization": "ASH Device Control Center",
+    "compute_nexus_security": "ASH Device Control Center",
+    "compute_nexus_sessions": "ASH Device Control Center",
     "compute_viewport": "ASH Device Control Center",
     "creator_payouts": "Financial Missions",
     "credits": "Financial Missions",
@@ -463,6 +469,12 @@ def lifecycle_group(stem: str, page: str) -> dict[str, Any]:
         "monitoring": ("get_business_context", ["get_business_context", "list_missions", "review_strategy"]),
         "research": ("research", ["research", "continuous_intelligence", "recall_memory"]),
         "user_memory": ("recall_memory", ["recall_memory", "remember", "forget_memory"]),
+        "compute_nexus_owner": ("compute", ["compute", "request_owner_action"]),
+        "compute_nexus_recovery": ("compute", ["compute", "business_lifecycle"]),
+        "compute_nexus_optimization": ("compute", ["compute", "business_lifecycle"]),
+        "compute_nexus_security": ("compute", ["compute", "device_control"]),
+        "compute_nexus_sessions": ("compute", ["compute", "nexus_business_capabilities"]),
+        "compute_nexus_frontend": ("compute", ["compute", "mission_control"]),
         "social": ("schedule_post", ["schedule_post", "customer_acquisition"]),
         "social_oauth": ("schedule_post", ["schedule_post", "assist_connection"]),
     }
@@ -568,18 +580,38 @@ def endpoint_test_matches(operation: dict[str, Any], tests: dict[str, str]) -> l
     return sorted(evidence)[:8]
 
 
+def compute_nexus_capability_key(operation: dict[str, Any]) -> str:
+    if operation["routeModule"] != "compute-nexus":
+        return operation["routeFile"]
+    path = operation["openApiPath"]
+    if "/compute/nexus/owner" in path:
+        return "compute-nexus-owner"
+    if "/compute/nexus/recovery" in path:
+        return "compute-nexus-recovery"
+    if "/compute/nexus/optimization" in path:
+        return "compute-nexus-optimization"
+    if "/compute/nexus/frontend-integration" in path:
+        return "compute-nexus-frontend"
+    if path.startswith("/compute/sessions"):
+        return "compute-nexus-sessions"
+    return "compute-nexus-security"
+
+
 def build_contracts() -> dict[str, Any]:
     operations = scan_routes()
     tests = scan_test_files()
     files: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for operation in operations:
-        files[operation["routeFile"]].append(operation)
+        group_key = compute_nexus_capability_key(operation)
+        operation["capabilityStem"] = group_key.replace("-", "_") if operation["routeModule"] == "compute-nexus" else operation["routeModule"]
+        files[group_key].append(operation)
 
     capabilities: list[dict[str, Any]] = []
-    for route_file, rows in sorted(files.items()):
+    for capability_group, rows in sorted(files.items()):
+        route_file = rows[0]["routeFile"]
         path_obj = ROOT / route_file
         text = read(path_obj)
-        stem = rows[0]["routeModule"]
+        stem = rows[0].get("capabilityStem", rows[0]["routeModule"])
         page = page_for_file(stem, rows)
         ash_pathway = lifecycle_group(stem, page)
         endpoints: list[dict[str, Any]] = []

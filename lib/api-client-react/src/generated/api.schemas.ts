@@ -8585,6 +8585,43 @@ export type PostComputeViewportGrantsGrantIdInputContractBody = { [key: string]:
 
 export type PostComputeViewportGrantsGrantIdRevokeContractBody = { [key: string]: unknown };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeSessionsContractBodyResourceOverrides = { [key: string]: unknown };
+
+export type PostComputeSessionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  authorizationExpiresAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxSteps?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maximumAuthorizedCostMicros: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  missionId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  releaseOnComplete?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  resourceOverrides?: PostComputeSessionsContractBodyResourceOverrides;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  runInBackground?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  shutdownAllowanceMicros?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  taskKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
 export type GetComputeSessionsContractParams = {
 businessId?: string;
 };
@@ -8666,6 +8703,318 @@ export type PostComputeCreditsSpendingLimitsContractBody = {
   scopeType: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   window?: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutComputeNexusOwnerAccountRestrictionContractBodyMetadata = { [key: string]: unknown };
+
+export type PutComputeNexusOwnerAccountRestrictionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  concurrentComputerLimit?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PutComputeNexusOwnerAccountRestrictionContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  spendBlocked?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  status?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetUserId: number;
+  [key: string]: unknown;
+ };
+
+export type GetComputeNexusOwnerAuditReviewContractParams = {
+limit?: string;
+};
+
+export type GetComputeNexusOwnerComputersContractParams = {
+limit?: string;
+};
+
+export type PostComputeNexusOwnerComputersSessionIdEmergencyShutdownContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusOwnerComputersSessionIdSuspendContractBody = { [key: string]: unknown };
+
+export type PutComputeNexusOwnerGlobalSpendingLimitContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  active?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  limitMicros: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scopeKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  window?: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusOwnerProfileActivationContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: string;
+  [key: string]: unknown;
+ };
+
+export type PutComputeNexusOwnerProviderMaintenanceContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOwnerProviderRateCardsContractBodyResourceSpec = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOwnerProviderRateCardsContractBodyVerificationEvidence = { [key: string]: unknown };
+
+export type PostComputeNexusOwnerProviderRateCardsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  effectiveFrom: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  effectiveTo?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  microsPerHour: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  rateCardVersion: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  resourceSpec?: PostComputeNexusOwnerProviderRateCardsContractBodyResourceSpec;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  source?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  verificationEvidence?: PostComputeNexusOwnerProviderRateCardsContractBodyVerificationEvidence;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusRecoveryCheckpointsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionId: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  recoverProvider?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requeueFailedJobApproved?: boolean;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusSecurityNetworkTargetCheckContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  url: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutComputeNexusSecurityRetentionPolicyContractBodyMetadata = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutComputeNexusSecurityRetentionPolicyContractBodyNetworkPolicy = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutComputeNexusSecurityRetentionPolicyContractBodyPromptInjectionPolicy = { [key: string]: unknown };
+
+export type PutComputeNexusSecurityRetentionPolicyContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  artifactRetentionDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dataClassification?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  eventRetentionDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PutComputeNexusSecurityRetentionPolicyContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  networkPolicy?: PutComputeNexusSecurityRetentionPolicyContractBodyNetworkPolicy;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  preserveApprovedArtifacts?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  promptInjectionPolicy?: PutComputeNexusSecurityRetentionPolicyContractBodyPromptInjectionPolicy;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sessionRetentionDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  viewportRecordingRetentionDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+export type PostComputeSessionsSessionIdLifecycleContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operation: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusSecurityRetentionSweepContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dryRun?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+export type GetComputeNexusOptimizationAnalyticsContractParams = {
+businessId?: string;
+};
+
+export type PostComputeNexusOptimizationBatchesBatchIdScheduleContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  authorizationExpiresAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  parallelLimit?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOptimizationCacheContractBodyMetadata = { [key: string]: unknown };
+
+export type PostComputeNexusOptimizationCacheContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  artifactReference: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  cacheKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresAt?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isolationClass?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostComputeNexusOptimizationCacheContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sha256?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sizeBytes?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  taskKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOptimizationWorkloadsContractBodyMetadata = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOptimizationWorkloadsContractBodyPayload = { [key: string]: unknown };
+
+export type PostComputeNexusOptimizationWorkloadsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  batchEligible?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deferToBatch?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  dependencyCacheKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  estimatedRuntimeSeconds: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  isolationClass?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lifecycleDbId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  lifecycleStage?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxBatchSize?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  measuredPerformanceNeed?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  metadata?: PostComputeNexusOptimizationWorkloadsContractBodyMetadata;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  minimumProfileKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  payload?: PostComputeNexusOptimizationWorkloadsContractBodyPayload;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requestedProfileKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiredResources: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresBrowser?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresDesktop?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresFilesystem?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requiresTerminal?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reuseAuthorized?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  sensitivity?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  taskKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workloadType: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  workspaceId?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PutComputeNexusOwnerProfileConfigContractBodyResourceOverrides = { [key: string]: unknown };
+
+export type PutComputeNexusOwnerProfileConfigContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  maxRuntimeSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  notes?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  profileKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  resourceOverrides?: PutComputeNexusOwnerProfileConfigContractBodyResourceOverrides;
   [key: string]: unknown;
  };
 

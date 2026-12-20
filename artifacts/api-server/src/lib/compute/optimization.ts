@@ -98,6 +98,24 @@ function stableJson(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
+function containsSensitiveMaterial(value: unknown, depth = 0): boolean {
+  if (depth > 8 || value == null) return false;
+  if (typeof value === "string") {
+    return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(value)
+      || /\bsk-[A-Za-z0-9_-]{16,}\b/.test(value)
+      || /\bAKIA[0-9A-Z]{16}\b/.test(value)
+      || /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/.test(value);
+  }
+  if (Array.isArray(value)) return value.some((item) => containsSensitiveMaterial(item, depth + 1));
+  if (typeof value === "object") {
+    return Object.entries(value as Metadata).some(([key, item]) => (
+      (/(password|secret|privateKey|private_key|apiKey|api_key|accessToken|access_token)/i.test(key) && typeof item === "string" && item.length > 0)
+      || containsSensitiveMaterial(item, depth + 1)
+    ));
+  }
+  return false;
+}
+
 function payloadHash(input: unknown): string {
   return createHash("sha256").update(stableJson(input)).digest("hex");
 }
@@ -310,6 +328,7 @@ export async function queueComputeWorkload(userId: number, input: QueueComputeWo
 }> {
   if (!COMPUTE_WORKLOAD_TYPES.includes(input.workloadType as never)) fail(400, "invalid_workload_type", "workloadType is not supported by the compute optimization contract");
   if (!input.objective.trim()) fail(400, "objective_required", "a bounded objective is required before compute necessity can be evaluated");
+  if (containsSensitiveMaterial(input.objective) || containsSensitiveMaterial(input.payload) || containsSensitiveMaterial(input.metadata)) fail(400, "raw_secret_not_allowed", "compute workload objective/payload/metadata must not contain raw credentials or secret material");
   const runtimeSeconds = positiveRuntime(input.estimatedRuntimeSeconds);
   validateRequiredResources(input.requiredResources);
   const isolationClass = input.isolationClass ?? "business_isolated";
@@ -659,6 +678,13 @@ export async function registerComputeDependencyCache(userId: number, input: {
   if (!getComputeProfile(input.profileKey)) fail(400, "unknown_profile", "compute dependency-cache profile is not an approved inactive compute template");
   if (!COMPUTE_ISOLATION_CLASSES.includes(isolationClass as never)) fail(400, "invalid_isolation_class", "unsupported compute dependency-cache isolation class");
   if (!input.cacheKey.trim() || !input.artifactReference.trim()) fail(400, "invalid_cache_entry", "cacheKey and artifactReference are required");
+  if (containsSensitiveMaterial(input.metadata) || containsSensitiveMaterial(input.artifactReference)) fail(400, "raw_secret_not_allowed", "compute dependency-cache entries must not contain raw credentials or secret material");
+  try {
+    const artifactUrl = new URL(input.artifactReference);
+    if (artifactUrl.username || artifactUrl.password) fail(400, "raw_secret_not_allowed", "compute dependency-cache artifact references must not embed credentials");
+  } catch (error) {
+    if (error instanceof ComputeOptimizationError) throw error;
+  }
   if (input.sha256 != null && !/^[a-fA-F0-9]{64}$/.test(input.sha256)) fail(400, "invalid_cache_digest", "sha256 must be a 64-character hexadecimal digest when supplied");
   if (input.sizeBytes != null && (!Number.isInteger(input.sizeBytes) || input.sizeBytes < 0)) fail(400, "invalid_cache_size", "sizeBytes must be a non-negative integer when supplied");
   await db.transaction(async (tx) => validateComputeScopeOwnership(tx, userId, input));

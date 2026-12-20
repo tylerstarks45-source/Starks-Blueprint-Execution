@@ -325,8 +325,10 @@ router.use(sggExchangeRouter);
 router.use(secureTransfersRouter);
 router.use(visualizationContractsRouter);
 import { computeViewportRouter } from "./compute-viewport";
+import computeNexusRoutes from "./compute-nexus";
 import { computeCreditsRouter } from "./compute-credits";
 router.use("/compute", computeViewportRouter);
+router.use("/compute", computeNexusRoutes);
 router.use("/compute", computeCreditsRouter);
 
 export default router;

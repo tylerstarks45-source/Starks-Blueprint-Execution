@@ -27,6 +27,7 @@ export const computeSessionsTable = pgTable("compute_sessions", {
   maximumAuthorizedCostMicros: bigint("maximum_authorized_cost_micros", { mode: "number" }).notNull().default(0),
   shutdownAllowanceMicros: bigint("shutdown_allowance_micros", { mode: "number" }).notNull().default(0),
   idempotencyKey: text("idempotency_key").notNull(),
+  idempotencyPayloadHash: text("idempotency_payload_hash"),
   authorizationExpiresAt: timestamp("authorization_expires_at", { withTimezone: true }),
   lastProviderObservedAt: timestamp("last_provider_observed_at", { withTimezone: true }),
   error: text("error"),

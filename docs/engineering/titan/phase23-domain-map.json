@@ -559,7 +559,8 @@
       "currentRoutePatterns": [
         "artifacts/api-server/src/routes/device-control.ts",
         "artifacts/api-server/src/routes/compute-viewport.ts",
-        "artifacts/api-server/src/routes/compute-credits.ts"
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts"
       ],
       "doesNotOwn": [
         "device enrollment lifecycle",

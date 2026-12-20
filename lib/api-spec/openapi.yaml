@@ -45011,6 +45011,76 @@ paths:
 
   # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/sessions:
+    post:
+      operationId: postComputeSessionsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "authorizationExpiresAt":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "maxSteps":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "maximumAuthorizedCostMicros":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "missionId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "objective":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "profileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "releaseOnComplete":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "resourceOverrides":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "runInBackground":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "shutdownAllowanceMicros":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "taskKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workspaceId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["maximumAuthorizedCostMicros","objective","profileKey"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
     get:
       operationId: getComputeSessionsContract
       tags: [phase43-contracts]
@@ -45453,6 +45523,1048 @@ paths:
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
               required: ["limitMicros","scopeKey","scopeType"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/nexus/frontend-integration:
+    get:
+      operationId: getComputeNexusFrontendIntegrationContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/frontend-integration"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/frontend-integration/pages/{pageKey}:
+    get:
+      operationId: getComputeNexusFrontendIntegrationPagesPageKeyContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/frontend-integration/pages/{pageKey}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "pageKey"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/account-restriction:
+    put:
+      operationId: putComputeNexusOwnerAccountRestrictionContract
+      tags: [phase43-contracts]
+      summary: "PUT /compute/nexus/owner/account-restriction"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "concurrentComputerLimit":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "expiresAt":
+                  type: string
+                  format: date-time
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "metadata":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "spendBlocked":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "status":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "targetUserId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["targetUserId"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/audit-review:
+    get:
+      operationId: getComputeNexusOwnerAuditReviewContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/owner/audit-review"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/computers:
+    get:
+      operationId: getComputeNexusOwnerComputersContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/owner/computers"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/computers/{sessionId}/emergency-shutdown:
+    post:
+      operationId: postComputeNexusOwnerComputersSessionIdEmergencyShutdownContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/computers/{sessionId}/emergency-shutdown"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["reason"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/computers/{sessionId}/suspend:
+    post:
+      operationId: postComputeNexusOwnerComputersSessionIdSuspendContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/computers/{sessionId}/suspend"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/global-spending-limit:
+    put:
+      operationId: putComputeNexusOwnerGlobalSpendingLimitContract
+      tags: [phase43-contracts]
+      summary: "PUT /compute/nexus/owner/global-spending-limit"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "active":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "limitMicros":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "scopeKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "window":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["limitMicros","scopeKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/overview:
+    get:
+      operationId: getComputeNexusOwnerOverviewContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/owner/overview"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/profile-activation:
+    post:
+      operationId: postComputeNexusOwnerProfileActivationContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/profile-activation"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "profileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["profileKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/profile-catalog:
+    get:
+      operationId: getComputeNexusOwnerProfileCatalogContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/owner/profile-catalog"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/provider-maintenance:
+    put:
+      operationId: putComputeNexusOwnerProviderMaintenanceContract
+      tags: [phase43-contracts]
+      summary: "PUT /compute/nexus/owner/provider-maintenance"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "enabled":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "providerId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["enabled"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/provider-rate-cards:
+    post:
+      operationId: postComputeNexusOwnerProviderRateCardsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/provider-rate-cards"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "effectiveFrom":
+                  type: string
+                  format: date-time
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "effectiveTo":
+                  type: string
+                  format: date-time
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "microsPerHour":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "profileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "providerId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "rateCardVersion":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "resourceSpec":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "source":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "verificationEvidence":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["effectiveFrom","microsPerHour","profileKey","providerId","rateCardVersion"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/recovery/checkpoints:
+    post:
+      operationId: postComputeNexusRecoveryCheckpointsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/recovery/checkpoints"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "sessionId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["sessionId"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/recovery/checkpoints/{artifactId}/restore:
+    post:
+      operationId: postComputeNexusRecoveryCheckpointsArtifactIdRestoreContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/recovery/checkpoints/{artifactId}/restore"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "artifactId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "recoverProvider":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requeueFailedJobApproved":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/recovery/checkpoints/{artifactId}/verify:
+    get:
+      operationId: getComputeNexusRecoveryCheckpointsArtifactIdVerifyContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/recovery/checkpoints/{artifactId}/verify"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "artifactId"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/recovery/metadata:
+    get:
+      operationId: getComputeNexusRecoveryMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/recovery/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/recovery/sessions/{sessionId}/checkpoints:
+    get:
+      operationId: getComputeNexusRecoverySessionsSessionIdCheckpointsContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/recovery/sessions/{sessionId}/checkpoints"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/security/network-target-check:
+    post:
+      operationId: postComputeNexusSecurityNetworkTargetCheckContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/security/network-target-check"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "url":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["url"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/security/posture:
+    get:
+      operationId: getComputeNexusSecurityPostureContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/security/posture"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/security/retention-policy:
+    put:
+      operationId: putComputeNexusSecurityRetentionPolicyContract
+      tags: [phase43-contracts]
+      summary: "PUT /compute/nexus/security/retention-policy"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "artifactRetentionDays":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "dataClassification":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "eventRetentionDays":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "metadata":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "networkPolicy":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "preserveApprovedArtifacts":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "promptInjectionPolicy":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "sessionRetentionDays":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "viewportRecordingRetentionDays":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workspaceId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/sessions/{sessionId}/lifecycle:
+    post:
+      operationId: postComputeSessionsSessionIdLifecycleContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions/{sessionId}/lifecycle"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "operation":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["operation"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/nexus/security/retention-sweep:
+    post:
+      operationId: postComputeNexusSecurityRetentionSweepContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/security/retention-sweep"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "dryRun":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workspaceId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/nexus/optimization/analytics:
+    get:
+      operationId: getComputeNexusOptimizationAnalyticsContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/nexus/optimization/analytics"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/optimization/batches/{batchId}/schedule:
+    post:
+      operationId: postComputeNexusOptimizationBatchesBatchIdScheduleContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/optimization/batches/{batchId}/schedule"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "batchId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "authorizationExpiresAt":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "parallelLimit":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/optimization/cache:
+    post:
+      operationId: postComputeNexusOptimizationCacheContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/optimization/cache"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "artifactReference":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "cacheKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "expiresAt":
+                  type: string
+                  format: date-time
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "isolationClass":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "metadata":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "profileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "sha256":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "sizeBytes":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "taskKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workspaceId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["artifactReference","cacheKey","profileKey"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/optimization/workloads:
+    post:
+      operationId: postComputeNexusOptimizationWorkloadsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/optimization/workloads"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "batchEligible":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "deferToBatch":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "dependencyCacheKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "estimatedRuntimeSeconds":
+                  type: number
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "isolationClass":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "lifecycleDbId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "lifecycleStage":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "maxBatchSize":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "measuredPerformanceNeed":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "metadata":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "minimumProfileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "objective":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "payload":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "providerId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requestedProfileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requiredResources":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requiresBrowser":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requiresDesktop":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requiresFilesystem":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requiresTerminal":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reuseAuthorized":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "sensitivity":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "taskKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workloadType":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "workspaceId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["estimatedRuntimeSeconds","idempotencyKey","objective","requiredResources","workloadType"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/nexus/owner/profile-config:
+    put:
+      operationId: putComputeNexusOwnerProfileConfigContract
+      tags: [phase43-contracts]
+      summary: "PUT /compute/nexus/owner/profile-config"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "enabled":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "maxRuntimeSeconds":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "notes":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "profileKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "resourceOverrides":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["profileKey"]
               additionalProperties: true
       responses:
         "200":

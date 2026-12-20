@@ -950,188 +950,286 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "29 general security controls are covered in Phase 44 evidence, but compute-specific controls do not exist.",
+      "evidence": "Offline backend controls now add durable bounded retention policies/sweeps, account restrictions, provider maintenance fail-closed enforcement, network target validation, compute-session execution-parameter/objective idempotency fingerprints, audited owner boundaries and explicit privacy limitations. Existing tenant/business isolation, short-lived viewport grants, encrypted connector credentials and bounded actions remain reused. Live provider network enforcement and streaming transport remain externally unverified.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/auth.ts",
-        "artifacts/api-server/src/lib/governance/ownership.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/lib/connectors/ssrf-guard.ts",
         "artifacts/api-server/src/lib/credentials.ts",
+        "artifacts/api-server/src/lib/governance/ownership.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md",
         "docs/engineering/titan/phase44-security-assessment.json"
       ],
       "id": "NX-SEC-01",
       "integrationPoint": "Reuse existing auth, encryption, SSRF/network policy and tenant isolation patterns inside compute adapters and viewport/control routes.",
       "phase": 15,
       "requirement": "Customer/business isolation, RBAC, granular compute permissions, short-lived credentials, encrypted communications, secure credential storage, network restrictions, internal-infrastructure protection, file security and external account authorization",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Browser/OMEGA validate sensitive payloads and forbidden boundaries, but compute observation prompt-injection defenses are not implemented.",
+      "evidence": "Security posture now explicitly documents and enforces the untrusted-data boundary for websites/documents/terminal/application output. OpenRouter decisions remain schema-bounded and cannot alter permissions, financial controls or customer authorization; live provider/browser prompt-injection acceptance remains unavailable.",
       "existingComponents": [
-        "artifacts/api-server/src/lib/browser/agent.ts",
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/ash-control/policy.ts",
-        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+        "artifacts/api-server/src/lib/browser/agent.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-SEC-02",
       "integrationPoint": "Apply existing content/action validation and policy gates to compute observations; add explicit untrusted-compute-output sanitization and tests.",
       "phase": 15,
       "requirement": "Prompt-injection defenses: websites, documents, terminal output and connected applications are untrusted and cannot override permissions, financial controls or authorization",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "General durable recovery exists; provider-computer failure recovery does not.",
+      "evidence": "Recovery checkpoint artifacts are preserved outside compute with sha256 verification, runtime-job recovery is composed through existing lease/dead-letter/self-healing primitives, financial evidence is preserved, and tampered checkpoints fail closed. Live provider recovery, interrupted production deployment recovery and streaming reconnection remain externally blocked.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/lib/runtime/jobs.ts",
         "artifacts/api-server/src/lib/runtime/worker.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
         "docs/engineering/backup-restore.md",
-        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts"
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-SEC-03",
       "integrationPoint": "Extend durable checkpoint/artifact patterns to compute sessions and provider reconciliation; store critical artifacts in platform-controlled storage.",
       "phase": 15,
       "requirement": "Recovery from worker/provider/network/browser/application/credit/build/deployment/session/database interruptions with task state and artifacts preserved outside temporary compute environments",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "No NEXUS tests exist.",
+      "evidence": "Focused offline tests now cover tenant isolation, objective idempotency conflicts, retention preservation/deletion boundaries, network blocking, raw-secret rejection, account restrictions and serialized concurrency races, maintenance mode, checkpoint tampering/idempotent concurrent creation, sensitive redaction, bounded failed-job recovery, owner privacy/abnormality detection, emergency shutdown and frontend contracts. Complete live provider failure injection cannot run until owner-authorized provider activation.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
         "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
-        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts"
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-SEC-04",
       "integrationPoint": "Add compute-specific suites mirroring existing tenant/security/recovery patterns once the domain exists.",
       "phase": 15,
       "requirement": "Tenant isolation, security, authorization, abuse prevention, failure-injection and recovery tests for NEXUS",
-      "status": "missing"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Existing admin credit/OpenRouter/infrastructure analytics exist, but no compute telemetry exists.",
+      "evidence": "Owner overview now aggregates active computers/customers/workspaces, exact compute-credit state, usage statuses, payment discrepancies, OMEGA consumption, failed jobs, idle environments, capacity metrics, efficiency estimates, restrictions and abnormalities. Provider account limits and provider-actual expenditure remain externally unavailable.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/health-monitor.ts",
         "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
         "artifacts/api-server/src/routes/monitoring.ts",
-        "artifacts/api-server/src/lib/health-monitor.ts"
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-OWNER-01",
       "integrationPoint": "Extend existing admin analytics/monitoring with compute control-plane read models; do not expose private screens/files/credentials by default.",
       "phase": 16,
       "requirement": "Owner monitoring for active computers/customers/workspaces, expenditure, provider limits, consumption, credit states, reconciliation, discrepancies, OMEGA usage, failed jobs, abnormal activity, idle environments, capacity, health and efficiency",
-      "status": "missing"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Admin control patterns exist but compute-specific controls are absent.",
+      "evidence": "Audited owner controls now include global spending limits, provider maintenance, account restrictions, computer suspension/emergency shutdown, structured provider rate-card configuration, bounded inactive compute-profile configuration/catalog review and audit review. Compute-profile activation intentionally fails closed pending provider/commercial/owner activation evidence.",
       "existingComponents": [
-        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/admin-alerts.ts",
-        "artifacts/api-server/src/lib/omega-workforce/owner-control.ts"
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/omega-workforce/owner-control.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-OWNER-02",
       "integrationPoint": "Add compute admin controls through existing permissioned admin route and audit conventions.",
       "phase": 16,
       "requirement": "Owner controls for global spending, profiles, concurrency, rates, maintenance mode, suspension, emergency shutdown, restrictions, audit review and health monitoring",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "No compute center contract exists.",
+      "evidence": "Machine-readable ASH Computer Center contracts now enumerate compute session/viewport/security/optimization/recovery endpoints, explicit authenticated polling endpoints, permissions, response boundaries and behavior. Live video/event push transport remains contract-only because server-controlled streaming is not implemented.",
       "existingComponents": [
-        "lib/api-spec/openapi.yaml",
-        "docs/engineering/titan/phase43-capability-map.json"
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md",
+        "docs/engineering/titan/phase43-capability-map.json",
+        "lib/api-spec/openapi.yaml"
       ],
       "id": "NX-FE-01",
       "integrationPoint": "Add compute center endpoints/contracts to OpenAPI and capability map after implementing backend; do not redesign frontend now.",
       "phase": 17,
       "requirement": "Complete backend API/event/schema/permission documentation for future ASH Computer Center",
-      "status": "missing"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Unified Builder backend exists and tests passed, but no compute viewport/terminal/resource consumption integration exists.",
+      "evidence": "Next-generation Builder contract now references existing Phase 43 Builder operations plus compute decision/session integration and no automatic production deployment. Full live compute editor/terminal execution remains dependent on provider activation.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
         "artifacts/api-server/src/lib/builder-runtime/index.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/routes/builder-runtime.ts",
-        "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts"
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-02",
       "integrationPoint": "Extend Builder runtime contracts with compute viewport/terminal/file/usage state; preserve current signed-in frontend.",
       "phase": 17,
       "requirement": "Next-generation Builder backend preparation for communication, live viewport, editor, terminal, files, activity, previews, tests, deployment, consumption and business context",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Workspace/business/memory architecture exists, compute read models absent.",
+      "evidence": "Business Workspace contract now covers isolated canonical business context and preserved artifact manifests while excluding private file contents from owner monitoring.",
       "existingComponents": [
-        "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts",
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/business-context.ts",
-        "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts"
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts",
+        "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-03",
       "integrationPoint": "Expose compute session/resource/cost read models through workspace APIs.",
       "phase": 17,
       "requirement": "Business Workspaces backend integration for individual computing environments, tools, files, projects, tasks, costs, performance and business-specific ASH knowledge",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Existing credits page/API is AI-credit oriented; compute billing contracts absent.",
+      "evidence": "Credits and Billing Center contract now references compute account/ledger/purchase/receipt/reservation/spending-limit/emergency-block APIs and exact integer micros. Commercial purchase availability and provider-actual charge reconciliation remain externally gated.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
         "artifacts/api-server/src/routes/credits.ts",
-        "artifacts/api-server/src/routes/subscriptions.ts"
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-04",
       "integrationPoint": "Add compute billing read models and settings endpoints alongside existing AI credit APIs without mixing denominations.",
       "phase": 17,
       "requirement": "Credits and Billing Center contracts for compute balances, purchases, usage, transactions, warnings, limits, replenishment and estimated/actual charges",
-      "status": "missing"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Connection Hub/universal connections exist; compute capabilities are absent.",
+      "evidence": "Connection Hub contract now exposes compute security posture and untrusted connected-application boundaries alongside the existing hub inventory. No raw credentials are exposed.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/lib/connectors/registry.ts",
-        "artifacts/api-server/src/lib/universal-connections/index.ts",
         "artifacts/api-server/src/lib/custom-integrations/index.ts",
-        "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts"
+        "artifacts/api-server/src/lib/universal-connections/index.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-05",
       "integrationPoint": "Expose compute capability availability and any approved dynamically developed compute adapters through existing hub metadata where appropriate.",
       "phase": 17,
       "requirement": "Connection Hub integration for tools, connections, assignments, status, permissions, manual/ASH-assisted integration and dynamically developed approved capabilities",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Permission/approval systems exist; compute permissions are missing.",
+      "evidence": "Permissions Center contract now exposes customer retention policy/security posture APIs and immutable preservation constraints. Full unified compute permission UX remains future frontend work.",
       "existingComponents": [
-        "artifacts/api-server/src/routes/device-control.ts",
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/approvals.ts",
         "artifacts/api-server/src/lib/ash-control/policy.ts",
-        "artifacts/api-server/src/lib/approvals.ts"
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/device-control.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-06",
       "integrationPoint": "Unify compute grant/spend/viewport permissions into existing ASH Control/approvals surfaces while preserving device-control distinctions.",
       "phase": 17,
       "requirement": "Permissions Center contracts for compute privileges, external access, business permissions, spending authority, approvals, personal-device permissions, revocation and emergency stop",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Command-center context/turn endpoints exist; compute infrastructure state is absent.",
+      "evidence": "Owner Command Center contract now enumerates admin-only overview/control/audit endpoints, exact response boundaries and privacy constraints.",
       "existingComponents": [
-        "artifacts/api-server/src/routes/command-center.ts",
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/routes/admin.ts",
-        "artifacts/api-server/src/routes/monitoring.ts"
+        "artifacts/api-server/src/routes/command-center.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/monitoring.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-07",
       "integrationPoint": "Add compute monitoring/control contracts to admin and command-center read models; command-center remains grounded in owner data.",
       "phase": 17,
       "requirement": "Owner Command Center frontend integration contracts",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
-      "evidence": "Visualization contracts exist and are non-fabricated for current states, but compute-specific states/events are absent.",
+      "evidence": "Visualization contract now names all twelve required states and requires genuine backend state/fallback. Compute-specific push/stream vocabulary remains contract-only until operational event transport exists.",
       "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/ash-live/protocol.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
         "artifacts/api-server/src/lib/visualization-contracts/index.ts",
-        "artifacts/api-server/src/routes/visualization-contracts.ts"
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/visualization-contracts.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
       ],
       "id": "NX-FE-08",
       "integrationPoint": "Extend visualization event vocabulary with genuine compute operational states emitted by compute orchestration.",
       "phase": 17,
       "requirement": "Unreal/ASH visualization consumes genuine operational compute states without making visualization required for core functionality",
-      "status": "partially_complete"
+      "status": "partially_complete",
+      "lastValidatedPhase": "15-17"
     },
     {
       "evidence": "This is a future NEXUS phase and cannot be verified before implementation.",

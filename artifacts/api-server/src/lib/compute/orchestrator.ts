@@ -30,6 +30,15 @@ function defaultProvider(): ComputeProviderGateway {
   return createComputeProvider();
 }
 
+function stableWorkflowJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableWorkflowJson).join(",")}]`;
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as Record<string, unknown>).sort().map((key) => `${JSON.stringify(key)}:${stableWorkflowJson((value as Record<string, unknown>)[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
 export async function startComputeWorkflow(userId: number, input: CreateComputeSessionInput & {
   objective: string;
   maxSteps?: number;
@@ -38,7 +47,7 @@ export async function startComputeWorkflow(userId: number, input: CreateComputeS
   releaseOnComplete?: boolean;
 }, deps: ComputeOrchestratorDeps = {}): Promise<{ session: ComputeSession; deduplicated: boolean; jobId?: string; result?: ComputeExecutionCycleResult }> {
   if (!input.objective.trim()) throw new ComputeSessionError("objective is required", 400, "objective_required");
-  const key = input.idempotencyKey?.trim() || `compute-workflow-${createHash("sha256").update(JSON.stringify({ userId, input })).digest("hex").slice(0, 40)}`;
+  const key = input.idempotencyKey?.trim() || `compute-workflow-${createHash("sha256").update(stableWorkflowJson({ userId, input })).digest("hex").slice(0, 40)}`;
   const created = await createComputeSessionIntent(userId, { ...input, idempotencyKey: key });
   if (input.runInBackground !== false) {
     const jobId = await enqueue("compute_execute_task", {

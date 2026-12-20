@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "crypto";
-import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm";
 import {
   db,
   computeSessionsTable,
@@ -17,6 +17,7 @@ import { requireBusinessContext } from "../business-context";
 import { assertComputeMicros, COMPUTE_SESSION_STATES, isTerminalComputeState, type ComputeProfileKey, type ComputeProviderReference, type ComputeResourceSpec, type ComputeSessionState } from "./contracts";
 import { getComputeProfile } from "./profiles";
 import { computeCreditsFinancialAuthorizer } from "./credits";
+import { assertComputeAccountAllowed, assertComputeAccountAllowedInTransaction, assertComputeProviderAllowsProvisioning, assertComputeTextContainsNoSecrets } from "./security";
 
 export const COMPUTE_SESSION_MANAGER_VERSION = "nexus-compute-sessions/v1";
 
@@ -39,6 +40,7 @@ export interface CreateComputeSessionInput {
   shutdownAllowanceMicros?: string;
   authorizationExpiresAt?: string;
   resourceOverrides?: ComputeResourceSpec;
+  objective?: string;
 }
 
 export interface ComputeFinancialAuthorization {
@@ -110,7 +112,77 @@ export async function listComputeSessionsForUser(userId: number, businessId?: nu
   return db.select().from(computeSessionsTable).where(and(...conditions)).orderBy(desc(computeSessionsTable.createdAt)).limit(100);
 }
 
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value instanceof Date) return JSON.stringify(value.toISOString());
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value as Record<string, unknown>).sort().map((key) => `${JSON.stringify(key)}:${stableJson((value as Record<string, unknown>)[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+function isoOrNull(value: Date | null): string | null {
+  return value ? value.toISOString() : null;
+}
+
+function normalizedInputDate(value: string | undefined): string | null {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : `invalid:${value}`;
+}
+
+function computeSessionIdempotencyPayloadHash(input: CreateComputeSessionInput, resourceSpec: ComputeResourceSpec, maximumAuthorizedCostMicros: number, shutdownAllowanceMicros: number): string {
+  return createHash("sha256").update(stableJson({
+    businessId: input.businessId ?? null,
+    workspaceId: input.workspaceId ?? null,
+    missionId: input.missionId ?? null,
+    taskKey: input.taskKey?.trim() || null,
+    profileKey: input.profileKey,
+    objective: input.objective ?? null,
+    maximumAuthorizedCostMicros,
+    shutdownAllowanceMicros,
+    authorizationExpiresAt: normalizedInputDate(input.authorizationExpiresAt),
+    resourceSpec,
+  })).digest("hex");
+}
+
+function assertComputeSessionIdempotencyCompatible(existing: ComputeSession, input: CreateComputeSessionInput, resourceSpec: ComputeResourceSpec, maximumAuthorizedCostMicros: number, shutdownAllowanceMicros: number, payloadHash: string): void {
+  if (existing.idempotencyPayloadHash) {
+    if (existing.idempotencyPayloadHash !== payloadHash) {
+      throw new ComputeSessionError("compute session idempotency key was already used with different execution parameters", 409, "idempotency_conflict");
+    }
+    return;
+  }
+  const expected = {
+    businessId: input.businessId ?? null,
+    workspaceId: input.workspaceId ?? null,
+    missionId: input.missionId ?? null,
+    taskKey: input.taskKey?.trim() || null,
+    profileKey: input.profileKey,
+    maximumAuthorizedCostMicros,
+    shutdownAllowanceMicros,
+    authorizationExpiresAt: normalizedInputDate(input.authorizationExpiresAt),
+    resourceSpec,
+  };
+  const actual = {
+    businessId: existing.businessId,
+    workspaceId: existing.workspaceId,
+    missionId: existing.missionId,
+    taskKey: existing.taskKey,
+    profileKey: existing.profileKey,
+    maximumAuthorizedCostMicros: existing.maximumAuthorizedCostMicros,
+    shutdownAllowanceMicros: existing.shutdownAllowanceMicros,
+    authorizationExpiresAt: isoOrNull(existing.authorizationExpiresAt),
+    resourceSpec: existing.resourceSpec,
+  };
+  if (stableJson(expected) !== stableJson(actual)) {
+    throw new ComputeSessionError("compute session idempotency key was already used with different execution parameters", 409, "idempotency_conflict");
+  }
+}
+
 export async function createComputeSessionIntent(userId: number, input: CreateComputeSessionInput): Promise<{ session: ComputeSession; deduplicated: boolean }> {
+  assertComputeTextContainsNoSecrets(input.taskKey, "taskKey");
+  assertComputeTextContainsNoSecrets(input.objective, "objective");
   const profile = getComputeProfile(input.profileKey);
   if (!profile) throw new ComputeSessionError("Unknown compute profile", 400, "unknown_profile");
   if (input.businessId != null) {
@@ -120,12 +192,7 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
   }
   const maximumAuthorizedCostMicros = parseMicros(input.maximumAuthorizedCostMicros, "maximumAuthorizedCostMicros");
   const shutdownAllowanceMicros = parseMicros(input.shutdownAllowanceMicros, "shutdownAllowanceMicros");
-  const idempotencyKey = input.idempotencyKey?.trim() || `compute-${createHash("sha256").update(JSON.stringify({ userId, input, date: new Date().toISOString().slice(0, 10) })).digest("hex").slice(0, 40)}`;
-  const existing = await db.select().from(computeSessionsTable)
-    .where(and(eq(computeSessionsTable.userId, userId), eq(computeSessionsTable.idempotencyKey, idempotencyKey)))
-    .limit(1);
-  if (existing[0]) return { session: existing[0], deduplicated: true };
-
+  const idempotencyKey = input.idempotencyKey?.trim() || `compute-${createHash("sha256").update(stableJson({ userId, input, date: new Date().toISOString().slice(0, 10) })).digest("hex").slice(0, 40)}`;
   const overrides = input.resourceOverrides ?? {};
   for (const field of ["cpuCount", "memoryMb", "storageMb"] as const) {
     const requested = overrides[field];
@@ -138,6 +205,14 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
     throw new ComputeSessionError(`gpu resources are not permitted for ${input.profileKey}`, 400, "resource_limit_exceeded");
   }
   const resourceSpec = { ...profile.supportedResources, ...overrides };
+  const idempotencyPayloadHash = computeSessionIdempotencyPayloadHash(input, resourceSpec, maximumAuthorizedCostMicros, shutdownAllowanceMicros);
+  const existing = await db.select().from(computeSessionsTable)
+    .where(and(eq(computeSessionsTable.userId, userId), eq(computeSessionsTable.idempotencyKey, idempotencyKey)))
+    .limit(1);
+  if (existing[0]) {
+    assertComputeSessionIdempotencyCompatible(existing[0], input, resourceSpec, maximumAuthorizedCostMicros, shutdownAllowanceMicros, idempotencyPayloadHash);
+    return { session: existing[0], deduplicated: true };
+  }
   const values = {
     sessionId: randomUUID(),
     userId,
@@ -153,29 +228,52 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
     maximumAuthorizedCostMicros,
     shutdownAllowanceMicros,
     idempotencyKey,
+    idempotencyPayloadHash,
     authorizationExpiresAt: optionalIsoDate(input.authorizationExpiresAt),
   };
-  let row: ComputeSession;
-  try {
-    const inserted = await db.insert(computeSessionsTable).values(values).returning();
-    row = inserted[0]!;
-  } catch (error) {
-    if ((error as { code?: string }).code === "23505") {
-      const duplicate = await db.select().from(computeSessionsTable)
-        .where(and(eq(computeSessionsTable.userId, userId), eq(computeSessionsTable.idempotencyKey, idempotencyKey)))
-        .limit(1);
-      if (duplicate[0]) return { session: duplicate[0], deduplicated: true };
+  return db.transaction(async (tx) => {
+    // Serialize compute-intent allocation per customer so owner concurrency
+    // restrictions cannot be bypassed by simultaneous requests.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('nexus_compute_create'), ${userId})`);
+    const txExisting = await tx.select().from(computeSessionsTable)
+      .where(and(eq(computeSessionsTable.userId, userId), eq(computeSessionsTable.idempotencyKey, idempotencyKey)))
+      .limit(1);
+    if (txExisting[0]) {
+      assertComputeSessionIdempotencyCompatible(txExisting[0], input, resourceSpec, maximumAuthorizedCostMicros, shutdownAllowanceMicros, idempotencyPayloadHash);
+      return { session: txExisting[0], deduplicated: true };
     }
-    throw error;
-  }
-  await recordComputeEvent(row.id, "intent_created", "Compute execution intent created", {
-    profileKey: input.profileKey,
-    profileActive: profile.active,
-    resourceSpec,
-    maximumAuthorizedCostMicros,
-    shutdownAllowanceMicros,
-  }, "ash");
-  return { session: row, deduplicated: false };
+    await assertComputeAccountAllowedInTransaction(userId, tx as never);
+    let row: ComputeSession;
+    try {
+      const inserted = await tx.insert(computeSessionsTable).values(values).returning();
+      row = inserted[0]!;
+    } catch (error) {
+      if ((error as { code?: string }).code === "23505") {
+        const duplicate = await tx.select().from(computeSessionsTable)
+          .where(and(eq(computeSessionsTable.userId, userId), eq(computeSessionsTable.idempotencyKey, idempotencyKey)))
+          .limit(1);
+        if (duplicate[0]) {
+          assertComputeSessionIdempotencyCompatible(duplicate[0], input, resourceSpec, maximumAuthorizedCostMicros, shutdownAllowanceMicros, idempotencyPayloadHash);
+          return { session: duplicate[0], deduplicated: true };
+        }
+      }
+      throw error;
+    }
+    await tx.insert(computeSessionEventsTable).values({
+      sessionDbId: row.id,
+      eventType: "intent_created",
+      actor: "ash",
+      message: "Compute execution intent created",
+      payload: {
+        profileKey: input.profileKey,
+        profileActive: profile.active,
+        resourceSpec,
+        maximumAuthorizedCostMicros,
+        shutdownAllowanceMicros,
+      },
+    });
+    return { session: row, deduplicated: false };
+  });
 }
 
 const TRANSITIONS: Record<string, string[]> = {
@@ -234,6 +332,8 @@ export async function provisionComputeSession(
   if (!session) throw new ComputeSessionError("Compute session not found", 404, "not_found");
   if (session.providerComputerId && ["ready", "executing", "idle"].includes(session.state)) return session;
   if (isTerminalComputeState(session.state as ComputeSessionState)) throw new ComputeSessionError("Compute session is terminal", 409, "terminal_session");
+  await assertComputeAccountAllowed(userId);
+  await assertComputeProviderAllowsProvisioning(session.providerId ?? "e2b");
 
   const authorizer = deps.financialAuthorizer ?? computeCreditsFinancialAuthorizer();
   let current = session;

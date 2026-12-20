@@ -166,3 +166,4 @@ export * from "./sgg_exchange";
 export * from "./secure_transfers";
 
 export * from "./compute";
+export * from "./nexus_capabilities";

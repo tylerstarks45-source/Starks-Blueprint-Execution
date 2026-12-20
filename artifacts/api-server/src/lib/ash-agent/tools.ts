@@ -127,6 +127,19 @@ import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute
 import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
 import { computeProviderActivationBlockers } from "../compute/provider-gateway";
 import { computeOptimizationAnalytics, queueComputeWorkload, registerComputeDependencyCache, scheduleComputeWorkloadBatch } from "../compute/optimization";
+import {
+  allocateOmegaCompute,
+  authorizeOmegaComputeBudget,
+  delegateOmegaComputeTask,
+  omegaComputeAccounting,
+  omegaComputeMetadata,
+  settleOmegaComputeAllocation,
+} from "../compute/omega";
+import {
+  listAdvancedBusinessCapabilityWorkflows,
+  nexusBusinessCapabilitiesMetadata,
+  runAdvancedBusinessCapability,
+} from "../nexus/business-capabilities";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -1028,6 +1041,75 @@ const SPECS: ToolSpec[] = [
     },
   },
   ...(LIFECYCLE_TOOL_SPECS as ToolSpec[]),
+  {
+    name: "nexus_business_capabilities",
+    description: "Run the ten NEXUS advanced autonomous business capabilities as representative sandbox workflows composed from existing APEX/research/lifecycle/marketing/simulation/rescue/asset/acquisition/capability/expansion/empire systems. Results are evidence-backed, idempotent and never guaranteed-profit or production activation claims.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "run_capability", "list_workflows"] },
+      capabilityKey: { type: "string", enum: ["global_opportunity_hunter", "autonomous_business_factory", "autonomous_marketing_agency", "digital_business_simulation_laboratory", "autonomous_business_rescue", "digital_asset_manufacturing", "autonomous_business_acquisition", "autonomous_capability_creation", "global_business_expansion", "autonomous_empire_replication"] },
+      businessId: int("Owned business id; call list_businesses first"),
+      objective: str("Bounded objective for the capability workflow"),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Capability-specific sandbox input and optional compute requirements. Raw credentials and secret-bearing keys are rejected." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list_workflows"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      const capabilityKey = typeof a["capabilityKey"] === "string" ? a["capabilityKey"] : "";
+      const businessId = typeof a["businessId"] === "number" ? a["businessId"] : Number(input["businessId"] ?? NaN);
+      const objective = typeof a["objective"] === "string" ? a["objective"] : String(input["objective"] ?? "");
+      const stable = JSON.stringify({ operation, capabilityKey, businessId, objective, input });
+      const idempotencyKey = typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : typeof input["idempotencyKey"] === "string" ? String(input["idempotencyKey"]) : `ash-capability-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      switch (operation) {
+        case "metadata": return nexusBusinessCapabilitiesMetadata();
+        case "run_capability": return runAdvancedBusinessCapability(userId, { capabilityKey: capabilityKey as never, businessId, objective, input, idempotencyKey });
+        case "list_workflows": return { workflows: await listAdvancedBusinessCapabilityWorkflows(userId, Number.isInteger(businessId) ? businessId : undefined) };
+        default: return { error: "Unsupported nexus_business_capabilities operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "omega_compute",
+    description: "Authorize and inspect task-based OMEGA engineering compute under the separate owner engineering budget. It never debits customer compute credits, never creates 150 permanent computers, and remains blocked from live provider provisioning until provider-actual owner-budget metering exists.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "authorize_budget", "allocate_compute", "settle_allocation", "accounting", "delegate_compute_task"] },
+      taskId: str("OMEGA task id for allocation"),
+      allocationId: str("OMEGA compute allocation id for settlement"),
+      engineeringTaskType: { type: "string", enum: ["software_engineering", "automated_testing", "code_review", "bug_reproduction", "technical_documentation", "dependency_management", "authorized_security_testing", "performance_analysis", "integration_development", "operational_maintenance", "infrastructure_diagnostics", "approved_engineering_improvements"] },
+      maximumCostMicros: str("Integer micro-dollar maximum owner engineering compute authorization string"),
+      budgetMicros: str("Integer micro-dollar total owner engineering budget string"),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Operation input. Raw credentials and secret-bearing keys are rejected." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "accounting"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      const taskId = typeof a["taskId"] === "string" ? a["taskId"] : String(input["taskId"] ?? "");
+      const allocationId = typeof a["allocationId"] === "string" ? a["allocationId"] : String(input["allocationId"] ?? "");
+      const stable = JSON.stringify({ operation, input, taskId, allocationId, engineeringTaskType: a["engineeringTaskType"] ?? null });
+      const idempotencyKey = typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : typeof input["idempotencyKey"] === "string" ? String(input["idempotencyKey"]) : `ash-omega-compute-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      if (input["idempotencyKey"] == null) input["idempotencyKey"] = idempotencyKey;
+      if (typeof a["engineeringTaskType"] === "string" && input["engineeringTaskType"] == null) input["engineeringTaskType"] = a["engineeringTaskType"];
+      if (typeof a["maximumCostMicros"] === "string" && input["maximumCostMicros"] == null) input["maximumCostMicros"] = a["maximumCostMicros"];
+      if (taskId && input["taskId"] == null) input["taskId"] = taskId;
+      switch (operation) {
+        case "metadata": return omegaComputeMetadata();
+        case "authorize_budget": {
+          const budgetMicros = typeof a["budgetMicros"] === "string" ? a["budgetMicros"] : input["budgetMicros"];
+          return authorizeOmegaComputeBudget(userId, { budgetMicros: budgetMicros as never, reason: typeof input["reason"] === "string" ? input["reason"] : undefined });
+        }
+        case "allocate_compute": return allocateOmegaCompute(userId, input as never);
+        case "settle_allocation": return allocationId ? settleOmegaComputeAllocation(userId, allocationId, input as never) : { error: "allocationId is required", status: 400 };
+        case "accounting": return omegaComputeAccounting(userId);
+        case "delegate_compute_task": return delegateOmegaComputeTask(userId, input as never);
+        default: return { error: "Unsupported omega_compute operation", status: 400 };
+      }
+    },
+  },
   {
     name: "compute",
     description: "Governed NEXUS virtual-computer execution. Computes are inactive until prepaid compute credits and provider authorization exist; ASH can create bounded execution intents, inspect truthfully reported state, and lifecycle them without bypassing financial controls.",

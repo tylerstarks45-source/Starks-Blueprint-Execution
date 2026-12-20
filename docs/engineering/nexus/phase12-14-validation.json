@@ -1,0 +1,63 @@
+{
+  "phase": "NEXUS Phases 12 and 14 advanced business capabilities and OMEGA compute integration",
+  "validatedAt": "2026-12-20T22:24:00Z",
+  "validationDatabase": "sbep_phase28_validation",
+  "schema": {
+    "migration": "lib/db/drizzle/0054_unique_justice.sql",
+    "migrationCheck": "Verified 55 migration records for this checkout.",
+    "freshDatabaseValidation": "fresh sbep_nexus54_fresh migration and verification passed with 55/55 records",
+    "drizzleGenerateCheck": "No schema changes, nothing to migrate",
+    "integrityControls": "non-negative exact micro amounts, committed owner budget bound, positive maximum allocation, exact capability key enum, SHA-256 payload hash shape and OMEGA customer_billable=false/owner-engineering funding are database-enforced"
+  },
+  "tests": {
+    "focusedNexusBusinessCapabilitiesAndOmegaCompute": {
+      "filesPassed": 1,
+      "testsPassed": 9,
+      "testsFailed": 0,
+      "durationSeconds": 12.5
+    },
+    "fullBackendRegression": {
+      "filesPassed": 122,
+      "filesSkipped": 2,
+      "testsPassed": 784,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 169.31
+    },
+    "skipMeaning": "the 6 skips are pre-existing/intentional externally gated tests, not disabled NEXUS capability, financial, lifecycle, security or compute controls"
+  },
+  "staticValidation": {
+    "rootTypecheck": "passed",
+    "apiProductionBuild": "passed",
+    "phase43ContractVerification": "passed",
+    "phase23ArchitectureVerification": "passed",
+    "orvalClientGeneration": "passed with generated zod collision resolution and library typecheck",
+    "gitDiffCheck": "passed"
+  },
+  "coveredEvidence": [
+    "all ten advanced capability keys execute representative end-to-end offline workflows through existing APEX/research/lifecycle/marketing/simulation/rescue/asset/acquisition/capability/expansion/empire systems",
+    "autonomous business factory runs the existing sandbox 23-stage lifecycle and requires the key research/planning/authorization/creation/build/connect/test/launch/market/operate/monitor/maintain/learn/optimize stages to complete",
+    "capability workflows are tenant-scoped, idempotent by exact payload hash, reject conflicting keys and reject secret-bearing inputs while allowing credentialKey only as a reference name",
+    "marketing remains organic/draft-only unless separate advertising budget and external publishing authorization exist",
+    "simulation uses exact integer cents and bigint ceiling division for break-even arithmetic and labels outputs hypothetical rather than verified performance",
+    "rescue performs representative loopback sandbox deployment restart/maintenance verification and cleanup without production mutation",
+    "capability creation fetches documentation, generates a constrained adapter, verifies a read-only sandbox test and requires owner approval without permission broadening",
+    "empire replication requires explicit template and individual authorization, enforces the 20-business architecture and creates independent workspace/memory/ledger structures without copying credentials or verified history",
+    "OMEGA engineering compute covers the twelve approved engineering task types through existing ASH-to-OMEGA delegation instead of a competing orchestrator",
+    "OMEGA allocation uses exact micro-dollar owner engineering budget/reserved/spent accounting under row locks and per-user advisory serialization",
+    "customer compute credits are never used; customer_billable=false and owner-engineering funding are database-enforced",
+    "allocation is task-based and concurrency-limited rather than provisioning 150 permanent computers",
+    "non-engineering departments, unauthorized business-scoped customer data access, oversized estimates and unsupported compute requirements fail closed",
+    "sensitive or business-scoped engineering work uses task-isolated sensitive compute planning and is not batch-shared",
+    "exact retries deduplicate even after terminal settlement through durable workload records; conflicting idempotency keys fail closed",
+    "non-zero provider-actual cost cannot currently be recorded because owner-budget provider-actual metering does not exist"
+  ],
+  "externalBlockersAndNonClaims": [
+    "no live E2B or other provider-hosted computer creation, execution, streaming, suspension, termination, commercial embedding or provider billing occurred",
+    "provider-actual owner-budget metering and progressive in-flight metering remain unavailable",
+    "no real Stripe charge, customer debit, compute-credit purchase, paid advertising spend or commercial credit activation occurred",
+    "no external publishing, business purchase, ownership transfer, regulated activity, production deployment, domain migration, Replit migration or public launch occurred",
+    "projected profitability, income, valuation, growth, acquisition, expansion or business success is not guaranteed or represented as verified performance",
+    "owner command-center frontend, enterprise recovery controls and later NEXUS phases remain pending"
+  ]
+}

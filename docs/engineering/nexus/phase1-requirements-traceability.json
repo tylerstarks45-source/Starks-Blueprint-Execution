@@ -688,12 +688,17 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Continuous research and opportunity scanning exist, but compute-backed evidence gathering/execution validation is missing.",
+      "evidence": "Continuous research, business analysis, deterministic opportunity discovery and compute necessity planning are composed in the Global Opportunity Hunter offline workflow. Live browser/provider evidence gathering remains externally blocked and no market or revenue outcome is guaranteed.",
       "existingComponents": [
         "artifacts/api-server/src/lib/research-engine/opportunity-scan.ts",
         "artifacts/api-server/src/lib/continuous-intelligence/index.ts",
         "artifacts/api-server/src/lib/apex/index.ts",
-        "artifacts/api-server/src/__tests__/opportunity-scan.test.ts"
+        "artifacts/api-server/src/__tests__/opportunity-scan.test.ts",
+        "artifacts/api-server/src/lib/business-analysis/analysis-orchestrator.ts",
+        "artifacts/api-server/src/lib/opportunity-discovery/opportunity-orchestrator.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-01",
       "integrationPoint": "Connect existing opportunity research to NEXUS execution/cost estimation; do not create another research brain.",
@@ -702,12 +707,17 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Unified business lifecycle and creation infrastructure are tested; they do not yet use genuine virtual computers.",
+      "evidence": "The Autonomous Business Factory now runs the existing sandbox 23-stage unified business lifecycle and requires the relevant research/planning/creation/build/connect/test/launch/market/operate/monitor/maintain/learn/optimize stages to complete. Production launch remains disabled; live compute execution remains externally blocked.",
       "existingComponents": [
         "artifacts/api-server/src/lib/business-lifecycle/index.ts",
         "artifacts/api-server/src/lib/apex/index.ts",
         "artifacts/api-server/src/lib/builder-runtime/index.ts",
-        "artifacts/api-server/src/__tests__/phase36-business-lifecycle.test.ts"
+        "artifacts/api-server/src/__tests__/phase36-business-lifecycle.test.ts",
+        "artifacts/api-server/src/lib/builder-backend/index.ts",
+        "artifacts/api-server/src/lib/software-factory/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-02",
       "integrationPoint": "Use NEXUS compute as an execution resource inside the existing lifecycle/factory, not as a parallel factory.",
@@ -716,12 +726,16 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Marketing/connectors/testing infrastructure exists; compute-enabled agency workflow and separate ad-budget interaction remain unverified.",
+      "evidence": "The Autonomous Marketing Agency composes organic campaign, typed sandbox media, creative and draft-only scheduling workflows with separate paid-budget/external-publishing blockers. Live ad spend, external publishing and compute-hosted browser operation remain unauthorized/unverified.",
       "existingComponents": [
         "artifacts/api-server/src/lib/publishing.ts",
         "artifacts/api-server/src/lib/connectors/meta-connector.ts",
         "artifacts/api-server/src/lib/ab-testing/index.ts",
-        "artifacts/api-server/src/lib/financial-growth/index.ts"
+        "artifacts/api-server/src/lib/financial-growth/index.ts",
+        "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-03",
       "integrationPoint": "Use compute for authorized research/content/SEO workflows while keeping advertising spend in separate authorized budgets.",
@@ -730,11 +744,16 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Financial mission infrastructure exists; a distinct verified simulation laboratory with compute execution evidence does not.",
+      "evidence": "The simulation laboratory composes analysis, opportunity discovery, future simulation and exact integer pricing/cost/break-even/scenario calculations with hypothetical labeling. Migration 0054 also repairs pre-existing simulation aggregate persistence drift. Measured live performance remains separate and unclaimed.",
       "existingComponents": [
         "artifacts/api-server/src/lib/financial-growth/index.ts",
         "artifacts/api-server/src/lib/business-lifecycle/index.ts",
-        "artifacts/api-server/src/lib/research-engine/index.ts"
+        "artifacts/api-server/src/lib/research-engine/index.ts",
+        "artifacts/api-server/src/lib/future-simulation/simulation-orchestrator.ts",
+        "lib/db/drizzle/0054_unique_justice.sql",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-04",
       "integrationPoint": "Add compute-backed simulation runs and explicit hypothetical labeling to existing financial/business analysis.",
@@ -743,12 +762,17 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Health, self-healing and import assessment exist; no compute-backed rescue execution loop exists.",
+      "evidence": "Business rescue now combines analysis, durable operations execution and a representative loopback sandbox deployment restart/maintenance verification with cleanup. Production repair and external account mutation remain blocked.",
       "existingComponents": [
         "artifacts/api-server/src/lib/health-monitor.ts",
         "artifacts/api-server/src/lib/self-healing.ts",
         "artifacts/api-server/src/lib/business-import/index.ts",
-        "artifacts/api-server/src/lib/strategy-reviews/index.ts"
+        "artifacts/api-server/src/lib/strategy-reviews/index.ts",
+        "artifacts/api-server/src/lib/operations-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/software-factory/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-05",
       "integrationPoint": "Use compute environments for deeper investigation/repair when APIs and native tools are insufficient; keep corrective execution approval-gated.",
@@ -757,12 +781,16 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Builder/software/custom-integration systems exist, but compute-backed creation/testing is missing.",
+      "evidence": "Digital Asset Manufacturing creates Builder/Software Factory assets, runs generated sandbox tests and registers canonical asset evidence. It reuses existing manufacturing infrastructure rather than creating a competing asset factory; commercial IP/distribution approval remains external.",
       "existingComponents": [
         "artifacts/api-server/src/lib/builder-runtime/index.ts",
         "artifacts/api-server/src/lib/custom-integrations/index.ts",
         "artifacts/api-server/src/lib/software-factory/index.ts",
-        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts"
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+        "artifacts/api-server/src/lib/builder-backend/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-06",
       "integrationPoint": "Compute sessions should become a governed execution backend for the existing Builder/Software Factory rather than a competing asset factory.",
@@ -771,12 +799,15 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Exchange/transfer backend exists in sandbox-controlled form; no compute-backed diligence workflow or real-world activation exists.",
+      "evidence": "Acquisition workflows use SGG Exchange valuation and acquisition intelligence while preserving due-diligence/legal/transfer/funds gates. No purchase, ownership transfer or real-world activation occurred.",
       "existingComponents": [
         "artifacts/api-server/src/lib/sgg-exchange/index.ts",
         "artifacts/api-server/src/lib/secure-transfers/index.ts",
         "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
-        "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts"
+        "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-07",
       "integrationPoint": "Use compute environments for due diligence/research where authorized; preserve sandbox/legal boundaries for real purchase/ownership transfer.",
@@ -785,12 +816,16 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Capability discovery/custom integration generation exists; isolated compute testing does not.",
+      "evidence": "Capability creation now fetches official documentation, generates a constrained adapter through existing integration infrastructure, verifies a read-only sandbox test and requires owner approval. Permissions are not broadened and production modification is not deployed.",
       "existingComponents": [
         "artifacts/api-server/src/lib/capabilities/index.ts",
         "artifacts/api-server/src/lib/custom-integrations/index.ts",
         "artifacts/api-server/src/lib/apex/index.ts",
-        "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts"
+        "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts",
+        "artifacts/api-server/src/lib/universal-connections/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-08",
       "integrationPoint": "Use NEXUS isolated computers as the test/development sandbox for generated adapters while preserving approval and security controls.",
@@ -799,11 +834,14 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Research/lifecycle systems exist, but a verified dedicated global expansion workflow is not independently evidenced.",
+      "evidence": "Global expansion composes continuous research with deterministic regional pricing/localization/compliance-identification planning. Jurisdiction-specific legal, tax, privacy and regulated-activity review remains an external approval requirement.",
       "existingComponents": [
         "artifacts/api-server/src/lib/research-engine/index.ts",
         "artifacts/api-server/src/lib/continuous-intelligence/index.ts",
-        "artifacts/api-server/src/lib/business-lifecycle/index.ts"
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-09",
       "integrationPoint": "Connect expansion research to compute-backed localization/market validation tasks and regulated-review approvals.",
@@ -812,12 +850,17 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Empire structure and lifecycle repetition exist; compute-attributed replication does not.",
+      "evidence": "Empire replication requires explicit approved-template and individual authorization, enforces the 20-business architecture, creates independent workspace/memory/ledger structures, copies no credentials or verified history, and attributes compute planning to the replicated business.",
       "existingComponents": [
         "artifacts/api-server/src/lib/empire/overview.ts",
         "artifacts/api-server/src/lib/empire/business-types.ts",
         "artifacts/api-server/src/lib/business-lifecycle/index.ts",
-        "artifacts/api-server/src/lib/unified-workspace/project-lifecycle-engine.ts"
+        "artifacts/api-server/src/lib/unified-workspace/project-lifecycle-engine.ts",
+        "artifacts/api-server/src/lib/empire/actions.ts",
+        "artifacts/api-server/src/lib/ventures/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-CAP-10",
       "integrationPoint": "Use business templates/lifecycle repetition plus compute cost attribution and independent workspace enforcement.",
@@ -858,23 +901,31 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "OMEGA control plane exists but has no provider-hosted compute access.",
+      "evidence": "Task-based OMEGA engineering compute allocation exists for the twelve required engineering task classes with concurrency restrictions and no permanent 150-computer fleet. Live provider-hosted execution remains externally blocked.",
       "existingComponents": [
         "artifacts/api-server/src/lib/omega-workforce/index.ts",
         "artifacts/api-server/src/lib/runtime/jobs.ts",
-        "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts"
+        "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "lib/db/src/schema/nexus_capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
       ],
       "id": "NX-OMEGA-01",
       "integrationPoint": "Allocate compute sessions task-by-task through existing OMEGA runtime jobs and role permissions; do not provision one computer per agent.",
       "phase": 14,
       "requirement": "OMEGA agents receive appropriate compute environments for engineering, testing, review, reproduction, documentation, dependencies, security testing, performance, integration, maintenance and diagnostics",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
-      "evidence": "OMEGA has internal budget reservations/spend fields, but no compute usage linkage exists.",
+      "evidence": "OMEGA compute uses separate exact micro-dollar owner engineering budget/reservation/spend columns and immutable task allocations; customer compute credits are never used and customer_billable=false is database-enforced. Provider-actual owner-budget metering remains unavailable, so non-zero actual spend cannot yet be recorded.",
       "existingComponents": [
         "lib/db/src/schema/omega_workforce.ts",
-        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "lib/db/src/schema/nexus_capabilities.ts",
+        "lib/db/drizzle/0054_unique_justice.sql",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts"
       ],
       "id": "NX-OMEGA-02",
       "integrationPoint": "Extend OMEGA exact-cent budget enforcement to compute usage and label it owner engineering spend, separate from customer compute credits.",
@@ -883,11 +934,14 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "ASH/OMEGA communication and workforce boundaries are tested; compute allocation is missing.",
+      "evidence": "Coordinated ASH-to-OMEGA compute delegation reuses the established delegateAshTask communication path, deterministic task allocation, budget controls, sensitive-scope authorization and OMEGA department restrictions. Production deployment, protected merge, credential access and customer billing remain prohibited.",
       "existingComponents": [
         "artifacts/api-server/src/lib/omega-workforce/communication.ts",
         "artifacts/api-server/src/lib/omega-workforce/index.ts",
-        "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts"
+        "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts"
       ],
       "id": "NX-OMEGA-03",
       "integrationPoint": "Add compute allocation requests/results to the existing communication contracts and keep enforcement deterministic.",

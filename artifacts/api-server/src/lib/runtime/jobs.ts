@@ -26,7 +26,10 @@ export type JobType =
   | "media_gen_audio"
   | "business_health_analysis"
   | "business_improvement_pass"
-  | "omega_agent_task";
+  | "omega_agent_task"
+  | "compute_provision"
+  | "compute_execute_task"
+  | "compute_monitor_session";
 
 export type JobStatus = "queued" | "active" | "completed" | "failed" | "retrying" | "cancelled" | "paused";
 

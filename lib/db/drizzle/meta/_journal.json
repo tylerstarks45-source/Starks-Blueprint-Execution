@@ -351,6 +351,13 @@
       "when": 1797621544519,
       "tag": "0049_phase41_secure_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797787626250,
+      "tag": "0050_nexus_compute_sessions",
+      "breakpoints": true
     }
   ]
 }

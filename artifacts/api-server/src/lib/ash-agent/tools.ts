@@ -121,6 +121,11 @@ import {
   verifySecureTransfer,
   verifyTransferPayment,
 } from "../secure-transfers";
+import { startComputeWorkflow, lifecycleComputeSession } from "../compute/orchestrator";
+import { listComputeSessionActions } from "../compute/control";
+import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute/sessions";
+import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
+import { computeProviderActivationBlockers } from "../compute/provider-gateway";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -1022,6 +1027,77 @@ const SPECS: ToolSpec[] = [
     },
   },
   ...(LIFECYCLE_TOOL_SPECS as ToolSpec[]),
+  {
+    name: "compute",
+    description: "Governed NEXUS virtual-computer execution. Computes are inactive until prepaid compute credits and provider authorization exist; ASH can create bounded execution intents, inspect truthfully reported state, and lifecycle them without bypassing financial controls.",
+    parameters: obj(
+      {
+        operation: { type: "string", enum: ["capabilities", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover"], description: "Compute operation" },
+        sessionId: str("Compute session id for session-specific operations"),
+        objective: str("Bounded business objective for start"),
+        businessId: int("Canonical business id; call list_businesses first"),
+        workspaceId: int("Optional canonical workspace id"),
+        profileKey: { type: "string", enum: ["lightweight_research", "standard_business_operations", "software_engineering", "advanced_development", "high_performance", "enterprise"], description: "Inactive compute profile template" },
+        maximumAuthorizedCostMicros: str("Integer micro-dollar maximum authorization string"),
+        shutdownAllowanceMicros: str("Integer micro-dollar conservative shutdown allowance string"),
+        maxSteps: int("Maximum bounded execution steps, capped at 20"),
+        runAfterMs: int("Optional delay before the durable compute job may start"),
+        releaseOnComplete: { type: "boolean", description: "Terminate the temporary computer after the bounded workflow; defaults true" },
+        idempotencyKey: str("Optional idempotency key"),
+      },
+      ["operation"],
+    ),
+    kind: "server",
+    actionKind: (a) => ["capabilities", "status", "list", "actions"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const sessionId = typeof a["sessionId"] === "string" ? a["sessionId"] : "";
+      switch (operation) {
+        case "capabilities":
+          return {
+            contract: "nexus-compute/v1",
+            liveComputeActivated: false,
+            providerActivationBlockers: computeProviderActivationBlockers(),
+            profiles: DEFAULT_COMPUTE_PROFILES.map((p) => ({ profileKey: p.profileKey, active: p.active, activationStatus: p.activationStatus, resources: p.supportedResources })),
+            importantBoundary: "No live virtual computer is operational yet; paid provisioning is blocked until deterministic prepaid compute credits, provider rates and owner authorization exist.",
+          };
+        case "start": {
+          if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
+          const started = await startComputeWorkflow(userId, {
+            objective: a["objective"],
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            profileKey: typeof a["profileKey"] === "string" ? a["profileKey"] as never : "standard_business_operations",
+            maximumAuthorizedCostMicros: typeof a["maximumAuthorizedCostMicros"] === "string" ? a["maximumAuthorizedCostMicros"] : "0",
+            shutdownAllowanceMicros: typeof a["shutdownAllowanceMicros"] === "string" ? a["shutdownAllowanceMicros"] : "0",
+            maxSteps: typeof a["maxSteps"] === "number" ? a["maxSteps"] : undefined,
+            runAfterMs: typeof a["runAfterMs"] === "number" ? a["runAfterMs"] : undefined,
+            releaseOnComplete: typeof a["releaseOnComplete"] === "boolean" ? a["releaseOnComplete"] : true,
+            idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : undefined,
+          });
+          return { sessionId: started.session.sessionId, state: started.session.state, jobId: started.jobId, deduplicated: started.deduplicated, liveComputeActivated: false };
+        }
+        case "list":
+          return (await listComputeSessionsForUser(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined)).map((s) => ({ sessionId: s.sessionId, state: s.state, businessId: s.businessId, workspaceId: s.workspaceId, profileKey: s.profileKey, createdAt: s.createdAt, providerComputerId: s.providerComputerId }));
+        case "status": {
+          const s = await getComputeSessionForUser(userId, sessionId);
+          return s ? { sessionId: s.sessionId, state: s.state, providerState: s.providerState, controlOwner: s.controlOwner, error: s.error, runtimeJobId: s.runtimeJobId } : { error: "Compute session not found", status: 404 };
+        }
+        case "actions":
+          return listComputeSessionActions(userId, sessionId);
+        case "suspend":
+        case "resume":
+        case "terminate":
+        case "reconcile":
+        case "recover": {
+          const s = await lifecycleComputeSession(userId, sessionId, operation);
+          return { sessionId: s.sessionId, state: s.state, providerState: s.providerState };
+        }
+        default:
+          return { error: "Unsupported compute operation", status: 400 };
+      }
+    },
+  },
   {
     name: "schedule_post",
     description: "Add a social post to the user's Content Calendar.",

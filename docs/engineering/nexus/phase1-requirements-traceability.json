@@ -18,37 +18,37 @@
       "id": "NX-ARCH-01",
       "phase": 2,
       "requirement": "Compute Orchestrator as a modular computing domain inside the existing backend",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/runtime/jobs.ts", "artifacts/api-server/src/lib/runtime/worker.ts", "docs/engineering/titan/phase23-architecture.md"],
       "integrationPoint": "Add a compute orchestration domain under artifacts/api-server/src/lib/compute and register compute job types in the existing runtime job substrate; do not create a competing queue.",
-      "evidence": "No virtual-computer or computing orchestration implementation exists."
+      "evidence": "Compute orchestration now exists under artifacts/api-server/src/lib/compute and compute_provision/compute_execute_task/compute_monitor_session are registered in the existing runtime worker. Offline tests verify durable enqueueing; live provider execution remains credit/commercial/owner blocked."
     },
     {
       "id": "NX-ARCH-02",
       "phase": 2,
       "requirement": "Cloud Provider Gateway with provider-independent computer lifecycle interface",
-      "status": "implemented_not_integrated",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/provider-gateway/contracts.ts", "artifacts/api-server/src/lib/provider-gateway/execution.ts", "artifacts/api-server/src/lib/compute/provider-gateway.ts", "artifacts/api-server/src/lib/compute/providers/e2b.ts", "artifacts/api-server/src/lib/compute/contracts.ts"],
       "integrationPoint": "Reuse the contract/evidence discipline of the external-connector provider gateway, but implement a compute-specific provider adapter boundary because customer business connectors are not cloud-computer providers.",
-      "evidence": "Compute-specific provider gateway and E2B adapter now implement the Phase 2 interface with offline contract tests. Not yet integrated with durable sessions, ASH tools, runtime jobs, credits or production activation."
+      "evidence": "Compute-specific provider gateway and E2B adapter implement the Phase 2 interface and are now called by compute session provisioning/lifecycle orchestration. Offline contract tests pass. Production activation remains blocked by commercial authorization, provider rates, credits/reservations, spending limits and owner approval."
     },
     {
       "id": "NX-ARCH-03",
       "phase": 2,
       "requirement": "Virtual Computer Session Manager supporting creation, startup, shutdown, termination, suspension, resumption, recovery and approved state preservation",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/device-control/index.ts", "artifacts/api-server/src/lib/runtime/jobs.ts"],
       "integrationPoint": "Create durable compute session records linked to runtime jobs and business context; reuse lifecycle/job recovery patterns but do not confuse user-owned physical devices with provider-hosted computers.",
-      "evidence": "device-control manages paired customer devices; schema search found no virtual/cloud computer session implementation."
+      "evidence": "Durable compute_sessions now bind user/business/workspace/mission/runtime job/provider references and support intent creation, provisioning, suspension, resumption, termination and reconciliation boundaries. Graceful shutdown and verified state preservation remain provider-unverified; live activation remains blocked."
     },
     {
       "id": "NX-ARCH-04",
       "phase": 2,
       "requirement": "Computer Control Engine supporting command execution, file operations, screenshot capture, mouse control and keyboard control in cloud computers",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/device-control/index.ts", "artifacts/desktop/control-agent/agent.mjs", "artifacts/api-server/src/lib/browser/agent.ts"],
       "integrationPoint": "Reuse scoped action taxonomy, consent and audit patterns; implement provider-computer adapters for terminal/files/input rather than treating personal-device actions as cloud execution.",
-      "evidence": "Personal-device actions are broad but reference agent truthfully implements only a subset and is not provider-hosted. Browser agent controls Chromium on the API host, not a customer isolated virtual computer."
+      "evidence": "The compute control engine now supports command execution, file operations, genuine screenshot capture contracts, mouse/keyboard input, serialized control, expiration checks, redaction and per-session action idempotency. Offline contract tests pass; no live provider computer has been activated."
     },
     {
       "id": "NX-ARCH-05",
@@ -57,7 +57,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/business-context.ts", "lib/db/src/schema/businesses.ts", "lib/db/src/schema/business_workspaces.ts", "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts"],
       "integrationPoint": "Attach compute sessions, files, costs and artifacts to canonical FrozenBusinessContext and business workspace records.",
-      "evidence": "Canonical owner/business/workspace resolution exists and is job-safe; no compute resources are bound to it yet."
+      "evidence": "Compute sessions, actions, events and artifacts now bind to canonical user/business/workspace context and artifact delivery uses existing workspace project asset/activity records. Compute cost binding does not exist because the credit ledger is a later phase."
     },
     {
       "id": "NX-ARCH-06",
@@ -137,19 +137,19 @@
       "id": "NX-VCOS-01",
       "phase": 4,
       "requirement": "ASH can perform authorized desktop application, browser, mouse, keyboard, file, terminal, software engineering, testing, reporting and artifact workflows on genuine virtual computers",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/device-control/index.ts", "artifacts/desktop/control-agent/agent.mjs", "artifacts/api-server/src/lib/browser/agent.ts", "artifacts/api-server/src/lib/ash-agent/tools.ts"],
       "integrationPoint": "Expose provider-computer operations as governed ASH tools that select API/browser/terminal/GUI execution based on reliability and policy; reuse scoped-action validation and audit patterns.",
-      "evidence": "Existing tools cover APIs, server-side browser automation and limited personal-device actions, but there is no cloud desktop terminal/input/file execution path."
+      "evidence": "ASH now has governed compute workflow access and provider-independent terminal/file/screenshot/input/artifact abstractions. Offline bounded workflow tests pass, but genuine live desktop application/browser/software execution cannot be claimed until provider activation and compute credits exist."
     },
     {
       "id": "NX-VCOS-02",
       "phase": 4,
       "requirement": "Observe screen, determine next authorized action, execute it, verify result and continue through bounded cycles",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/browser/agent.ts", "artifacts/api-server/src/lib/openrouter.ts", "artifacts/api-server/src/lib/device-control/index.ts"],
       "integrationPoint": "Implement a compute control loop in the ASH/NEXUS domain using screenshots and computer actions; reuse OpenRouter decision loops and bounded retry patterns.",
-      "evidence": "Browser agent has a bounded web-action loop but not full desktop screenshots/input or provider-computer state."
+      "evidence": "A bounded observe-decide-act-verify cycle now captures real provider screenshot bytes, uses OpenRouter image input only, validates one strict action at a time and stops at 20 steps. It is offline-tested with an injected decision/provider contract, not live-verified."
     },
     {
       "id": "NX-VCOS-03",
@@ -158,16 +158,16 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/ash-agent/tools.ts", "artifacts/api-server/src/lib/ash-control/policy.ts", "artifacts/api-server/src/lib/provider-gateway/contracts.ts"],
       "integrationPoint": "Extend ASH tool routing with a compute mechanism-selection policy; existing native/API tools already form the preferred execution surface.",
-      "evidence": "ASH has 100+ governed tools and connector operations, but no compute cost/capability comparison exists."
+      "evidence": "The compute tool is now one governed option inside the existing ASH tool registry, so native/API tools remain available and preferred by ASH tool selection. There is still no deterministic compute-versus-native cost/capability comparison because provider rates are unverified."
     },
     {
       "id": "NX-VCOS-04",
       "phase": 4,
       "requirement": "End-to-end authorized browser activity, file management, software development, testing and artifact delivery",
-      "status": "missing",
+      "status": "externally_blocked",
       "existingComponents": ["artifacts/api-server/src/__tests__/browser-agent-authority.test.ts", "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts", "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts"],
       "integrationPoint": "Add NEXUS acceptance tests once compute sessions exist; preserve existing Builder/Software Factory artifacts as delivery targets.",
-      "evidence": "No genuine provider-computer end-to-end workflow exists."
+      "evidence": "Offline artifact delivery and file management are implemented and tested, but the required genuine provider-hosted browser activity, software development, testing and artifact workflow remains impossible to verify until owner-authorized provider activation and deterministic compute credits exist."
     },
     {
       "id": "NX-ASH-01",
@@ -176,7 +176,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/ash-agent/index.ts", "artifacts/api-server/src/lib/ash-agent/tools.ts", "artifacts/api-server/src/lib/ash-agent/context.ts"],
       "integrationPoint": "Add compute tools to ASH_TOOLS and gate them through existing ASH Control, business context, memory and mission journaling; do not create a competing agent loop.",
-      "evidence": "ASH has a single OpenRouter function-calling loop and governed tool registry, but no compute tools are registered."
+      "evidence": "NEXUS compute is registered as a governed tool inside the existing ASH tool registry and uses the existing runtime/business context/memory paths rather than a separate brain. Live compute operation remains inactive pending credits/provider authorization."
     },
     {
       "id": "NX-ASH-02",
@@ -194,16 +194,16 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/models.ts", "artifacts/api-server/src/lib/openrouter.ts"],
       "integrationPoint": "Add compute-specific capabilities/chains only where existing conversation/deep_reasoning/code_generation/research/vision/classification/long_context chains do not suffice.",
-      "evidence": "Central capability-aware routing exists, including vision and code generation, but no compute-specific policy or verified screenshot-interpretation workflow exists."
+      "evidence": "Compute screenshot reasoning uses the existing OpenRouter completion path with imageBase64 and strict schema validation. Broader compute-specific routing for cost optimization/troubleshooting remains dependent on provider rates and later optimization work."
     },
     {
       "id": "NX-ASH-04",
       "phase": 5,
       "requirement": "20-step computing execution sequence including context, research, plan, cost estimate, permission validation, credit reservation, execution, verification, artifact persistence, memory update, reporting, resource release and reconciliation",
-      "status": "missing",
+      "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/business-context.ts", "artifacts/api-server/src/lib/ash-missions/action-journal.ts", "artifacts/api-server/src/lib/runtime/jobs.ts", "artifacts/api-server/src/lib/credits.ts"],
       "integrationPoint": "Implement the sequence as deterministic compute mission orchestration using existing business context and durable jobs; ASH reports through existing chat/live surfaces.",
-      "evidence": "Individual primitives exist but are not composed into compute execution."
+      "evidence": "Compute orchestration now implements canonical context, permission/business validation, positive-cost/time-limited authorization checks, durable execution, observation, artifact persistence, memory update and default resource release. Research/planning/cost estimation/credit reservation/usage reconciliation remain incomplete because compute credits and verified rates do not exist."
     },
     {
       "id": "NX-ASH-05",
@@ -212,7 +212,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/lib/runtime/jobs.ts", "artifacts/api-server/src/lib/ash-missions/index.ts"],
       "integrationPoint": "Attach compute mission progress events to existing mission/live progress reporting.",
-      "evidence": "Durable background jobs and simultaneous ASH communication were demonstrated in Phase 30/ASH Live, but no compute jobs exist."
+      "evidence": "Compute execution now runs through durable runtime jobs that can continue while ASH communicates. Existing ASH Live progress infrastructure is not yet attached to compute session progress events."
     },
     {
       "id": "NX-ASH-06",
@@ -230,7 +230,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/business-context.ts", "lib/db/src/schema/businesses.ts", "artifacts/api-server/src/lib/empire/assets.ts", "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts"],
       "integrationPoint": "Bind compute sessions and artifacts to business/workspace records and enforce the same ownership isolation already used by jobs and tools.",
-      "evidence": "Verified portfolio/business context capacity and isolation exist; compute environments do not."
+      "evidence": "Compute sessions now enforce canonical customer/business/workspace ownership and concurrent-business isolation tests pass for separate virtual computer file state. Browser profiles, credentials and financial usage isolation remain incomplete."
     },
     {
       "id": "NX-WS-02",
@@ -239,7 +239,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts", "artifacts/api-server/src/lib/business-intelligence/context.ts", "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts", "lib/db/src/schema/business_workspaces.ts"],
       "integrationPoint": "Reuse workspace/project/asset and memory tables; compute artifact delivery should write into existing workspace/asset registries rather than a parallel file cabinet.",
-      "evidence": "Many business data classes exist, but there is no compute-file/artifact synchronization or provider environment persistence."
+      "evidence": "Compute artifacts are preserved through generated_files, project_assets, project_activity and compute_session_artifacts in the canonical workspace, and verified outcomes write business-scoped memory. Source control, credentials, browser profiles, schedules, reports and financial usage integration remain partial."
     },
     {
       "id": "NX-WS-03",
@@ -248,7 +248,7 @@
       "status": "partially_complete",
       "existingComponents": ["artifacts/api-server/src/__tests__/workspace-isolation.test.ts", "artifacts/api-server/src/__tests__/memory-engine-business-isolation.test.ts", "artifacts/api-server/src/__tests__/engine-tenant-isolation.test.ts"],
       "integrationPoint": "Extend these tenant-isolation test patterns to compute sessions, files, usage and reservations.",
-      "evidence": "Non-compute isolation is extensively tested; compute isolation is absent because compute is absent."
+      "evidence": "Offline concurrent tests verify independent compute sessions and file state for two businesses plus cross-customer control denial. Credential, memory, compute-usage and financial-record isolation require the later credit/security phases."
     },
     {
       "id": "NX-VIEW-01",

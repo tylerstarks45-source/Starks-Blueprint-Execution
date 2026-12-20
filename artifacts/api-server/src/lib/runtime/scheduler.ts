@@ -37,6 +37,7 @@ import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type Ru
 import { runComputeAutoReplenishmentSweep, runComputeCreditProtectionSweep, runComputeUsageReconciliationSweep } from "../compute/credits";
 import { getUncachableStripeClient } from "../stripe";
 import { createComputeProvider } from "../compute/provider-gateway";
+import { runComputeLifecycleOptimizationSweep } from "../compute/optimization";
 
 const POLL_INTERVAL_MS = 60_000;
 let running = false;
@@ -1054,8 +1055,14 @@ async function processComputeCreditProtection(): Promise<void> {
       limit: 25,
       stripeFactory: async () => await getUncachableStripeClient() as never,
     });
-    if (expirations.expiredReleased || expirations.reconciliationRequired || reconciliations.reconciled || reconciliations.stillUnverifiable || automaticReplenishment.issued || automaticReplenishment.failures) {
-      logger.info({ expirations, reconciliations, automaticReplenishment }, "Compute credit protection sweep complete");
+    const lifecycleOptimization = await runComputeLifecycleOptimizationSweep({
+      now: new Date(now),
+      limit: 100,
+      terminateIdle: true,
+      providerFactory: (providerId) => createComputeProvider(providerId),
+    });
+    if (expirations.expiredReleased || expirations.reconciliationRequired || reconciliations.reconciled || reconciliations.stillUnverifiable || automaticReplenishment.issued || automaticReplenishment.failures || lifecycleOptimization.suspended || lifecycleOptimization.terminated || lifecycleOptimization.failures) {
+      logger.info({ expirations, reconciliations, automaticReplenishment, lifecycleOptimization }, "Compute credit protection and lifecycle optimization sweep complete");
     }
   } catch (err) {
     logger.warn({ err }, "Compute credit protection sweep failed");

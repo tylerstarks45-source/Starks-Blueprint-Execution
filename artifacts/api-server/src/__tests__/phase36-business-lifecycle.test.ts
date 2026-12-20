@@ -144,6 +144,13 @@ describe("Phase 36 representative e-commerce lifecycle", () => {
     expect(stage.build.evidence.factoryBuildId).toBeGreaterThan(0);
     expect(stage.connect.evidence.noCredentialValuesExposed).toBe(true);
     expect(stage.test.evidence).toMatchObject({ testsPassed: true, sandboxTestingOnly: true });
+    expect(stage.test.evidence.computeExecutionBinding).toMatchObject({
+      costEstimateIsForecastNotActualCharge: true,
+      liveProviderProvisioningOccurred: false,
+      provisioningStillRequiresComputeCreditAuthorization: true,
+    });
+    expect(stage.test.evidence.computeExecutionBinding.decisionId).toBeTruthy();
+    expect(stage.test.evidence.computeExecutionBinding.workloadId).toBeTruthy();
     expect(stage.launch.evidence).toMatchObject({ productionDeployment: false, externalActivation: false });
     expect(stage.market.evidence).toMatchObject({
       channelType: "organic",
@@ -176,11 +183,18 @@ describe("Phase 36 representative e-commerce lifecycle", () => {
     expect(stage.generate_revenue.evidence.commerceOrderId).toBeTruthy();
     expect(stage.generate_revenue.evidence.revenueCents).toBeGreaterThan(0);
     expect(stage.operate.evidence.operationsWorkflowId).toBeTruthy();
+    expect(stage.operate.evidence.computeNecessityDecision).toMatchObject({ decisionId: expect.any(String), decision: expect.any(String) });
     expect(stage.monitor.evidence.monitoringReportId).toBeTruthy();
     expect(stage.maintain.evidence.automatedProductionMutation).toBe(false);
     expect(stage.repair.evidence.repairObjectiveNodeId).toBeTruthy();
     expect(stage.learn.evidence).toMatchObject({ validatedLessonsOnly: true, noModelWeightTrainingClaim: true });
     expect(stage.optimize.evidence.verdict).toBe("pass");
+    expect(stage.optimize.evidence.computeEfficiency).toMatchObject({
+      decisionCount: expect.any(Number),
+      estimatedSavingsMicros: expect.any(Number),
+      noComputeAvoidedCount: expect.any(Number),
+      estimatesAreForecastsNotActualCharges: true,
+    });
     expect(stage.scale.evidence.automaticProductionScaling).toBe(false);
     expect(stage.expand.evidence).toMatchObject({ sggExchangeDeferredToPhase40: true, secureTransferDeferredToPhase41: true, omegaOptionalAndNotRequired: true });
     expect(stage.reinvest.evidence).toMatchObject({ controlledReinvestment: true, liveTransferDispatched: false, simulationOnly: true });

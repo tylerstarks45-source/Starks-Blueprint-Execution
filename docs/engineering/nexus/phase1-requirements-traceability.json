@@ -644,42 +644,48 @@
       "status": "verified_complete"
     },
     {
-      "evidence": "No compute necessity/cost decision path exists.",
+      "evidence": "Compute necessity decisions are implemented in artifacts/api-server/src/lib/compute/optimization.ts and exposed through the existing governed ASH compute tool. Workloads with no browser/filesystem/terminal/desktop surface become no_compute_required before any session intent or provisioning. Live provider use remains externally blocked by credits/commercial/provider activation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/ash-agent/tools.ts",
         "artifacts/api-server/src/lib/provider-gateway/contracts.ts",
-        "artifacts/api-server/src/lib/models.ts"
+        "artifacts/api-server/src/lib/models.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
       ],
       "id": "NX-OPT-01",
       "integrationPoint": "Implement deterministic task classification plus ASH planning input that prefers existing native/API/browser tools where sufficient.",
       "phase": 11,
       "requirement": "ASH decides whether a virtual computer is necessary before provisioning one",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
-      "evidence": "No compute telemetry or optimization exists.",
+      "evidence": "Cost-aware planning, least-capable right-sizing, batching, explicit active-session reuse, scoped dependency-cache records, performance metric records, scheduler-driven idle suspension/termination, parallel-limit deferral and efficiency analytics are implemented and covered by offline tests. Live provider operations and progressive provider metering remain externally unverified.",
       "existingComponents": [
         "artifacts/api-server/src/lib/runtime/scheduler.ts",
         "artifacts/api-server/src/lib/openrouter.ts",
-        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
       ],
       "id": "NX-OPT-02",
       "integrationPoint": "Build compute optimization service atop compute usage/session telemetry; OpenRouter queueing and OMEGA scheduling patterns are reusable precedents.",
       "phase": 11,
       "requirement": "Cost-aware scheduling, right-sizing, idle detection, suspension/termination, session reuse, batching, templates, caching, performance monitoring, forecasting, parallel execution, lifecycle optimization and efficiency analytics",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
-      "evidence": "Provider contracts classify cost uncertainty but no rate-card persistence exists.",
+      "evidence": "Versioned effective-dated provider rate cards are now consumed by optimization forecasts and batch scheduling; exact integer forecast savings are distinct from provider-actual reconciled charges. Commercial/live provider rates remain externally unverified.",
       "existingComponents": [
         "artifacts/api-server/src/lib/provider-gateway/contracts.ts",
-        "lib/db/src/schema/openrouter_usage.ts"
+        "lib/db/src/schema/openrouter_usage.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
       ],
       "id": "NX-OPT-03",
       "integrationPoint": "Create provider rate card/version tables and compute usage actual/estimated fields; reuse usage attribution patterns.",
       "phase": 11,
       "requirement": "Versioned provider pricing/resource records and distinction between estimates and reconciled actuals",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
       "evidence": "Continuous research and opportunity scanning exist, but compute-backed evidence gathering/execution validation is missing.",
@@ -820,12 +826,14 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "TITAN Phase 36 lifecycle is implemented/tested and exchange/transfer paths exist; compute resources are not integrated.",
+      "evidence": "The existing 23-stage TITAN lifecycle now records compute optimization decisions in test/operate and efficiency analytics in optimize without replacing the lifecycle. Offline lifecycle acceptance passes. Live compute execution remains blocked by provider/credit activation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/business-lifecycle/index.ts",
         "artifacts/api-server/src/lib/apex/index.ts",
         "artifacts/api-server/src/lib/sgg-exchange/index.ts",
-        "artifacts/api-server/src/lib/secure-transfers/index.ts"
+        "artifacts/api-server/src/lib/secure-transfers/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
       ],
       "id": "NX-LIFE-01",
       "integrationPoint": "Insert NEXUS compute execution into lifecycle stages rather than replacing lifecycle orchestration.",
@@ -834,12 +842,14 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Health/strategy/outcome systems exist; no compute-backed corrective execution exists.",
+      "evidence": "The lifecycle optimize stage now includes measured compute-efficiency decision analytics. Corrective execution still uses existing governed systems; live compute-backed corrective execution remains unavailable until provider activation and owner-authorized credits exist.",
       "existingComponents": [
         "artifacts/api-server/src/lib/health-monitor.ts",
         "artifacts/api-server/src/lib/self-healing.ts",
         "artifacts/api-server/src/lib/strategy-reviews/index.ts",
-        "artifacts/api-server/src/lib/recommendation-outcomes/index.ts"
+        "artifacts/api-server/src/lib/recommendation-outcomes/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
       ],
       "id": "NX-LIFE-02",
       "integrationPoint": "Add compute repair/verification resources and close the lifecycle loop with measured outcome evidence.",

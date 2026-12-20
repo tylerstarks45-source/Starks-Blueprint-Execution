@@ -126,6 +126,7 @@ import { listComputeSessionActions } from "../compute/control";
 import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute/sessions";
 import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
 import { computeProviderActivationBlockers } from "../compute/provider-gateway";
+import { computeOptimizationAnalytics, queueComputeWorkload, registerComputeDependencyCache, scheduleComputeWorkloadBatch } from "../compute/optimization";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -1032,23 +1033,37 @@ const SPECS: ToolSpec[] = [
     description: "Governed NEXUS virtual-computer execution. Computes are inactive until prepaid compute credits and provider authorization exist; ASH can create bounded execution intents, inspect truthfully reported state, and lifecycle them without bypassing financial controls.",
     parameters: obj(
       {
-        operation: { type: "string", enum: ["capabilities", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover"], description: "Compute operation" },
+        operation: { type: "string", enum: ["capabilities", "optimize", "schedule_batch", "analytics", "cache", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover"], description: "Compute operation" },
         sessionId: str("Compute session id for session-specific operations"),
         objective: str("Bounded business objective for start"),
         businessId: int("Canonical business id; call list_businesses first"),
         workspaceId: int("Optional canonical workspace id"),
         profileKey: { type: "string", enum: ["lightweight_research", "standard_business_operations", "software_engineering", "advanced_development", "high_performance", "enterprise"], description: "Inactive compute profile template" },
+        providerId: str("Compute provider id for versioned rate lookup; defaults to e2b"),
         maximumAuthorizedCostMicros: str("Integer micro-dollar maximum authorization string"),
         shutdownAllowanceMicros: str("Integer micro-dollar conservative shutdown allowance string"),
         maxSteps: int("Maximum bounded execution steps, capped at 20"),
         runAfterMs: int("Optional delay before the durable compute job may start"),
         releaseOnComplete: { type: "boolean", description: "Terminate the temporary computer after the bounded workflow; defaults true" },
         idempotencyKey: str("Optional idempotency key"),
+        workloadType: { type: "string", enum: ["research", "browser_research", "business_operations", "file_processing", "software_testing", "software_engineering", "advanced_engineering", "performance_analysis", "terminal_task", "custom"], description: "Workload class for necessity/right-sizing analysis" },
+        requiresBrowser: { type: "boolean", description: "Whether the workload genuinely requires a browser execution surface" },
+        requiresFilesystem: { type: "boolean", description: "Whether the workload genuinely requires filesystem access" },
+        requiresTerminal: { type: "boolean", description: "Whether the workload genuinely requires terminal execution" },
+        requiresDesktop: { type: "boolean", description: "Whether the workload genuinely requires graphical desktop control" },
+        sensitiveData: { type: "boolean", description: "Whether sensitive or regulated data prevents shared batching" },
+        reuseAuthorized: { type: "boolean", description: "Whether reuse of a compatible active computer has been explicitly authorized" },
+        batchEligible: { type: "boolean", description: "Whether task-compatible batching is authorized" },
+        estimatedRuntimeSeconds: int("Forecast runtime in seconds for cost-aware planning"),
+        taskKey: str("Stable authorized task key for reuse or task-scoped caching"),
+        batchId: str("Compute workload batch id for scheduling"),
+        cacheKey: str("Dependency cache key"),
+        artifactReference: str("Workspace artifact reference for dependency cache registration"),
       },
       ["operation"],
     ),
     kind: "server",
-    actionKind: (a) => ["capabilities", "status", "list", "actions"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    actionKind: (a) => ["capabilities", "status", "list", "actions", "analytics"].includes(String(a["operation"] ?? "")) ? "read" : "build",
     run: async (userId, a) => {
       const operation = String(a["operation"] ?? "");
       const sessionId = typeof a["sessionId"] === "string" ? a["sessionId"] : "";
@@ -1061,6 +1076,71 @@ const SPECS: ToolSpec[] = [
             profiles: DEFAULT_COMPUTE_PROFILES.map((p) => ({ profileKey: p.profileKey, active: p.active, activationStatus: p.activationStatus, resources: p.supportedResources })),
             importantBoundary: "No live virtual computer is operational yet; paid provisioning is blocked until deterministic prepaid compute credits, provider rates and owner authorization exist.",
           };
+        case "optimize": {
+          if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
+          const objective = a["objective"];
+          const optimized = await queueComputeWorkload(userId, {
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            workloadType: typeof a["workloadType"] === "string" ? a["workloadType"] as never : "custom",
+            objective,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            requestedProfileKey: typeof a["profileKey"] === "string" ? a["profileKey"] : null,
+            providerId: typeof a["providerId"] === "string" ? a["providerId"] : undefined,
+            requiresBrowser: a["requiresBrowser"] === true,
+            requiresFilesystem: a["requiresFilesystem"] === true,
+            requiresTerminal: a["requiresTerminal"] === true,
+            requiresDesktop: a["requiresDesktop"] === true,
+            sensitivity: a["sensitiveData"] === true ? "sensitive" : "standard",
+            reuseAuthorized: a["reuseAuthorized"] === true,
+            batchEligible: a["batchEligible"] !== false,
+            estimatedRuntimeSeconds: typeof a["estimatedRuntimeSeconds"] === "number" ? a["estimatedRuntimeSeconds"] : 15 * 60,
+            idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : `ash-compute-opt:${createHash("sha256").update(JSON.stringify({ userId, objective, businessId: a["businessId"] ?? null, taskKey: a["taskKey"] ?? null })).digest("hex").slice(0, 32)}`,
+          });
+          return {
+            contract: "nexus-compute-optimization/v1",
+            decisionId: optimized.decision.decisionId,
+            workloadId: optimized.request.workloadId,
+            batchId: optimized.batch?.batchId ?? null,
+            decision: optimized.decision.decision,
+            recommendedProfileKey: optimized.decision.recommendedProfileKey,
+            estimatedCostMicros: optimized.decision.estimatedCostMicros,
+            baselineCostMicros: optimized.decision.baselineCostMicros,
+            estimatedSavingsMicros: optimized.decision.estimatedSavingsMicros,
+            costEstimateIsForecastNotActualCharge: true,
+            deduplicated: optimized.deduplicated,
+            liveProviderProvisioningOccurred: false,
+            provisioningStillRequiresComputeCreditAuthorization: true,
+          };
+        }
+        case "schedule_batch": {
+          if (typeof a["batchId"] !== "string" || !a["batchId"].trim()) return { error: "batchId is required", status: 400 };
+          const scheduled = await scheduleComputeWorkloadBatch(userId, a["batchId"]);
+          return {
+            status: scheduled.status,
+            reason: scheduled.reason ?? null,
+            sessionId: scheduled.session?.sessionId ?? null,
+            sessionState: scheduled.session?.state ?? null,
+            maximumAuthorizedCostMicros: scheduled.session?.maximumAuthorizedCostMicros ?? null,
+            liveProviderProvisioningOccurred: false,
+            provisioningStillRequiresComputeCreditAuthorization: true,
+          };
+        }
+        case "analytics":
+          return computeOptimizationAnalytics(userId, { businessId: typeof a["businessId"] === "number" ? a["businessId"] : null });
+        case "cache": {
+          if (typeof a["cacheKey"] !== "string" || !a["cacheKey"].trim()) return { error: "cacheKey is required", status: 400 };
+          if (typeof a["artifactReference"] !== "string" || !a["artifactReference"].trim()) return { error: "artifactReference is required", status: 400 };
+          const cache = await registerComputeDependencyCache(userId, {
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            profileKey: typeof a["profileKey"] === "string" ? a["profileKey"] as never : "standard_business_operations",
+            cacheKey: a["cacheKey"],
+            artifactReference: a["artifactReference"],
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+          });
+          return { cacheId: cache.cacheId, status: cache.status, cacheScopeKey: cache.scopeKey, isolationVerified: true };
+        }
         case "start": {
           if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
           const started = await startComputeWorkflow(userId, {

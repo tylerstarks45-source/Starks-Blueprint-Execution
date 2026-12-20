@@ -20697,5 +20697,3 @@ export const PostComputeCreditsSpendingLimitsContractBody = zod.object({
 })
 
 export const PostComputeCreditsSpendingLimitsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
-
-

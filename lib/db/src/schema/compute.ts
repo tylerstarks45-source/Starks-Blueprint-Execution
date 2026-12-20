@@ -365,6 +365,163 @@ export const computeUsageRecordsTable = pgTable("compute_usage_records", {
   index("compute_usage_records_provider_idx").on(t.providerId, t.usageEndedAt),
 ]);
 
+export const computeOptimizationDecisionsTable = pgTable("compute_optimization_decisions", {
+  id: serial("id").primaryKey(),
+  decisionId: text("decision_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
+  lifecycleDbId: integer("lifecycle_db_id"),
+  lifecycleStage: text("lifecycle_stage"),
+  taskKey: text("task_key"),
+  batchingKey: text("batching_key"),
+  workloadType: text("workload_type").notNull(),
+  objective: text("objective").notNull(),
+  decision: text("decision").notNull(),
+  requestedProfileKey: text("requested_profile_key"),
+  recommendedProfileKey: text("recommended_profile_key"),
+  baselineProfileKey: text("baseline_profile_key"),
+  reuseSessionDbId: integer("reuse_session_db_id"),
+  batchDbId: integer("batch_db_id"),
+  estimatedRuntimeSeconds: integer("estimated_runtime_seconds").notNull(),
+  estimatedCostMicros: bigint("estimated_cost_micros", { mode: "number" }),
+  baselineCostMicros: bigint("baseline_cost_micros", { mode: "number" }),
+  estimatedSavingsMicros: bigint("estimated_savings_micros", { mode: "number" }),
+  actualCostMicros: bigint("actual_cost_micros", { mode: "number" }).notNull().default(0),
+  costEstimateSource: text("cost_estimate_source").notNull().default("unverified"),
+  rateCardVersion: text("rate_card_version"),
+  resourceSpec: jsonb("resource_spec").notNull().default({}),
+  requirements: jsonb("requirements").notNull().default({}),
+  rationale: text("rationale").notNull().default(""),
+  status: text("status").notNull().default("planned"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_optimization_decisions_decision_uidx").on(t.decisionId),
+  uniqueIndex("compute_optimization_decisions_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_optimization_decisions_user_idx").on(t.userId, t.createdAt),
+  index("compute_optimization_decisions_business_idx").on(t.businessId, t.createdAt),
+  index("compute_optimization_decisions_lifecycle_idx").on(t.lifecycleDbId, t.lifecycleStage),
+]);
+
+export const computeWorkloadBatchesTable = pgTable("compute_workload_batches", {
+  id: serial("id").primaryKey(),
+  batchId: text("batch_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
+  profileKey: text("profile_key").notNull(),
+  isolationClass: text("isolation_class").notNull(),
+  batchingKey: text("batching_key").notNull(),
+  state: text("state").notNull().default("open"),
+  maxTasks: integer("max_tasks").notNull().default(4),
+  taskCount: integer("task_count").notNull().default(0),
+  estimatedCostMicros: bigint("estimated_cost_micros", { mode: "number" }).notNull().default(0),
+  actualCostMicros: bigint("actual_cost_micros", { mode: "number" }).notNull().default(0),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  idempotencyKey: text("idempotency_key").notNull(),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("compute_workload_batches_batch_uidx").on(t.batchId),
+  uniqueIndex("compute_workload_batches_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_workload_batches_lookup_idx").on(t.userId, t.businessId, t.profileKey, t.isolationClass, t.state),
+  index("compute_workload_batches_session_idx").on(t.computeSessionDbId),
+]);
+
+export const computeWorkloadRequestsTable = pgTable("compute_workload_requests", {
+  id: serial("id").primaryKey(),
+  workloadId: text("workload_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
+  lifecycleDbId: integer("lifecycle_db_id"),
+  lifecycleStage: text("lifecycle_stage"),
+  decisionDbId: integer("decision_db_id").references(() => computeOptimizationDecisionsTable.id, { onDelete: "set null" }),
+  batchDbId: integer("batch_db_id").references(() => computeWorkloadBatchesTable.id, { onDelete: "set null" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  taskKey: text("task_key"),
+  workloadType: text("workload_type").notNull(),
+  objective: text("objective").notNull(),
+  requiresBrowser: boolean("requires_browser").notNull().default(false),
+  requiresFilesystem: boolean("requires_filesystem").notNull().default(false),
+  requiresTerminal: boolean("requires_terminal").notNull().default(false),
+  requiresDesktop: boolean("requires_desktop").notNull().default(false),
+  isolationClass: text("isolation_class").notNull().default("business_isolated"),
+  sensitivity: text("sensitivity").notNull().default("standard"),
+  reuseAuthorized: boolean("reuse_authorized").notNull().default(false),
+  batchEligible: boolean("batch_eligible").notNull().default(false),
+  requestedProfileKey: text("requested_profile_key"),
+  assignedProfileKey: text("assigned_profile_key"),
+  estimatedRuntimeSeconds: integer("estimated_runtime_seconds").notNull(),
+  estimatedCostMicros: bigint("estimated_cost_micros", { mode: "number" }),
+  actualCostMicros: bigint("actual_cost_micros", { mode: "number" }).notNull().default(0),
+  status: text("status").notNull().default("planned"),
+  payloadHash: text("payload_hash").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  completedAt: timestamp("completed_at", { withTimezone: true }),
+}, (t) => [
+  uniqueIndex("compute_workload_requests_workload_uidx").on(t.workloadId),
+  uniqueIndex("compute_workload_requests_idem_uidx").on(t.userId, t.idempotencyKey),
+  index("compute_workload_requests_user_status_idx").on(t.userId, t.status, t.createdAt),
+  index("compute_workload_requests_batch_idx").on(t.batchDbId),
+  index("compute_workload_requests_lifecycle_idx").on(t.lifecycleDbId, t.lifecycleStage),
+]);
+
+export const computePerformanceMetricsTable = pgTable("compute_performance_metrics", {
+  id: serial("id").primaryKey(),
+  metricId: text("metric_id").notNull(),
+  sessionDbId: integer("session_db_id").notNull().references(() => computeSessionsTable.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  providerId: text("provider_id"),
+  providerComputerId: text("provider_computer_id"),
+  cpuPercent: integer("cpu_percent"),
+  memoryPercent: integer("memory_percent"),
+  activeSeconds: integer("active_seconds").notNull().default(0),
+  idleSeconds: integer("idle_seconds").notNull().default(0),
+  measurementSource: text("measurement_source").notNull().default("system_observed"),
+  evidence: jsonb("evidence").notNull().default({}),
+  measuredAt: timestamp("measured_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_performance_metrics_metric_uidx").on(t.metricId),
+  index("compute_performance_metrics_session_idx").on(t.sessionDbId, t.measuredAt),
+  index("compute_performance_metrics_user_idx").on(t.userId, t.measuredAt),
+]);
+
+export const computeDependencyCacheEntriesTable = pgTable("compute_dependency_cache_entries", {
+  id: serial("id").primaryKey(),
+  cacheId: text("cache_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
+  profileKey: text("profile_key").notNull(),
+  cacheKey: text("cache_key").notNull(),
+  scopeKey: text("scope_key").notNull(),
+  isolationClass: text("isolation_class").notNull(),
+  artifactReference: text("artifact_reference").notNull(),
+  sha256: text("sha256"),
+  sizeBytes: integer("size_bytes"),
+  status: text("status").notNull().default("active"),
+  metadata: jsonb("metadata").notNull().default({}),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_dependency_cache_entries_cache_uidx").on(t.cacheId),
+  uniqueIndex("compute_dependency_cache_entries_scope_uidx").on(t.userId, t.cacheKey, t.scopeKey, t.profileKey),
+  index("compute_dependency_cache_entries_lookup_idx").on(t.userId, t.businessId, t.workspaceId, t.cacheKey, t.status),
+]);
+
 export const insertComputeSessionSchema = createInsertSchema(computeSessionsTable).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertComputeSession = z.infer<typeof insertComputeSessionSchema>;
 export type ComputeSession = typeof computeSessionsTable.$inferSelect;
@@ -382,3 +539,8 @@ export type ComputeSpendingLimit = typeof computeSpendingLimitsTable.$inferSelec
 export type ComputeCreditPurchase = typeof computeCreditPurchasesTable.$inferSelect;
 export type ComputeCreditPaymentEvent = typeof computeCreditPaymentEventsTable.$inferSelect;
 export type ComputeUsageRecord = typeof computeUsageRecordsTable.$inferSelect;
+export type ComputeOptimizationDecision = typeof computeOptimizationDecisionsTable.$inferSelect;
+export type ComputeWorkloadBatch = typeof computeWorkloadBatchesTable.$inferSelect;
+export type ComputeWorkloadRequest = typeof computeWorkloadRequestsTable.$inferSelect;
+export type ComputePerformanceMetric = typeof computePerformanceMetricsTable.$inferSelect;
+export type ComputeDependencyCacheEntry = typeof computeDependencyCacheEntriesTable.$inferSelect;

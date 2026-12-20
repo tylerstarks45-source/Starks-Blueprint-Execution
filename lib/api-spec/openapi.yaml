@@ -44685,6 +44685,356 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/sessions/{sessionId}/sensitive-auth-protection:
+    post:
+      operationId: postComputeSessionsSessionIdSensitiveAuthProtectionContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions/{sessionId}/sensitive-auth-protection"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "enabled":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "grantId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["enabled","grantId"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/sessions/{sessionId}/viewport-control:
+    post:
+      operationId: postComputeSessionsSessionIdViewportControlContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions/{sessionId}/viewport-control"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "grantId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "operation":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["grantId","operation"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/sessions/{sessionId}/viewport-grants:
+    post:
+      operationId: postComputeSessionsSessionIdViewportGrantsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions/{sessionId}/viewport-grants"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "clientInstanceId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "expiresInSeconds":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "mode":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["clientInstanceId","idempotencyKey","mode"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/sessions/{sessionId}/viewport-recordings:
+    post:
+      operationId: postComputeSessionsSessionIdViewportRecordingsContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/sessions/{sessionId}/viewport-recordings"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "consentConfirmed":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "grantId":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["consentConfirmed"]
+              additionalProperties: true
+      responses:
+        "202":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/sessions/{sessionId}/viewport-state:
+    get:
+      operationId: getComputeSessionsSessionIdViewportStateContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/sessions/{sessionId}/viewport-state"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/viewport-grants/{grantId}/connect:
+    post:
+      operationId: postComputeViewportGrantsGrantIdConnectContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/viewport-grants/{grantId}/connect"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "grantId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/viewport-grants/{grantId}/disconnect:
+    post:
+      operationId: postComputeViewportGrantsGrantIdDisconnectContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/viewport-grants/{grantId}/disconnect"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "grantId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/viewport-grants/{grantId}/input:
+    post:
+      operationId: postComputeViewportGrantsGrantIdInputContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/viewport-grants/{grantId}/input"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "grantId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/viewport-grants/{grantId}/revoke:
+    post:
+      operationId: postComputeViewportGrantsGrantIdRevokeContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/viewport-grants/{grantId}/revoke"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "grantId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/sessions:
+    get:
+      operationId: getComputeSessionsContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/sessions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   parameters:
     BusinessId:

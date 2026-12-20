@@ -32,6 +32,7 @@ import {
   VISUAL_FORMS,
   VISUAL_STATES,
 } from "../ash-live/protocol";
+import { COMPUTE_VIEWPORT_VERSION } from "../compute/viewport";
 
 export const VISUALIZATION_CONTRACT_VERSION = "visualization-contracts/v1";
 export const VISUALIZATION_PROFILES = ["unreal_command_room", "builder_particle"] as const;
@@ -216,6 +217,7 @@ export function getVisualizationContract() {
       engineeringState: "Builder particle state, engineering operation events and active Builder sessions",
       browserExecutionState: "authorized browser/device events and mission progress",
       computerExecutionState: "scoped desktop/mobile control events and execution evidence",
+      computeViewportState: "owner-scoped compute session/grant/control/event records only; never synthesized frames or progress",
       businessOperations: "business context, health, operations, missions and alerts",
       agentActivity: "OMEGA workforce task status and cost evidence",
       missionProgress: "ASH missions and task.progress events",
@@ -224,6 +226,33 @@ export function getVisualizationContract() {
       analytics: "counts and latest health metrics derived from owner-visible records",
       charts: "server-shaped chart descriptors; rendering remains client-side",
       alerts: "derived health/session alerts with severity and source",
+    },
+    computeViewport: {
+      contractVersion: COMPUTE_VIEWPORT_VERSION,
+      stateConsumerOnly: true,
+      separateViewportIntelligence: false,
+      fabricatedFramesOrProgressForbidden: true,
+      liveDesktopStreamingOperational: false,
+      serverControlledProxyRequired: true,
+      genuineStateSources: ["compute_sessions", "compute_viewport_grants", "compute_viewport_events", "compute_session_events", "runtime_jobs"],
+      endpoints: {
+        listSessions: "GET /api/compute/sessions",
+        createGrant: "POST /api/compute/sessions/:sessionId/viewport-grants",
+        connectGrant: "POST /api/compute/viewport-grants/:grantId/connect",
+        disconnectGrant: "POST /api/compute/viewport-grants/:grantId/disconnect",
+        revokeGrant: "POST /api/compute/viewport-grants/:grantId/revoke",
+        state: "GET /api/compute/sessions/:sessionId/viewport-state",
+        control: "POST /api/compute/sessions/:sessionId/viewport-control",
+        input: "POST /api/compute/viewport-grants/:grantId/input",
+        sensitiveProtection: "POST /api/compute/sessions/:sessionId/sensitive-auth-protection",
+        recordingReference: "POST /api/compute/sessions/:sessionId/viewport-recordings",
+      },
+      clientRules: [
+        "display only server-returned compute state and genuine provider stream pixels",
+        "never infer authorization from visual state",
+        "never simulate cursor, keyboard, browser, terminal, file or development activity",
+        "closing the viewport must call disconnect and must not terminate background compute work",
+      ],
     },
     userRequestedForms: {
       supportedAsFutureVisualForms: true,

@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   db,
   computeSessionsTable,
@@ -22,6 +22,8 @@ export const COMPUTE_CONTROL_ENGINE_VERSION = "nexus-compute-control/v1";
 const MAX_ACTION_TEXT = 20_000;
 const MAX_FILE_READ_BYTES = 256 * 1024;
 const MAX_COMMAND_TIMEOUT_MS = 10 * 60_000;
+
+export type ComputeControlActor = "ash" | "user" | "system";
 
 export type ComputeControlAction =
   | { kind: "command_execute"; input: ComputeCommandRequest; actionId?: string }
@@ -114,18 +116,42 @@ function providerReference(session: ComputeSession): ComputeProviderReference {
   };
 }
 
-async function beginControl(session: ComputeSession): Promise<ComputeSession> {
+async function beginControl(session: ComputeSession, actor: ComputeControlActor, kind: ComputeControlAction["kind"]): Promise<ComputeSession> {
   if (!["ready", "idle"].includes(session.state)) {
     throw new ComputeSessionError(`compute session must be ready or idle before control input; current state is ${session.state}`, 409, "not_ready");
   }
-  if (!["ash", "shared"].includes(session.controlOwner)) {
+  if (session.viewportState !== "active") {
+    throw new ComputeSessionError(`compute control is ${session.viewportState}; new control input is blocked`, 409, "viewport_control_inactive");
+  }
+  if (actor === "user" && !["mouse_control", "keyboard_control"].includes(kind)) {
+    throw new ComputeSessionError("interactive viewport users may only submit mouse or keyboard input", 403, "interactive_input_only");
+  }
+  if (session.sensitiveAuthProtected && actor === "ash") {
+    throw new ComputeSessionError("sensitive authentication protection is active; ASH observation and control are suspended", 403, "sensitive_auth_protected");
+  }
+  if (session.sensitiveAuthProtected && actor === "system" && kind !== "artifact_register") {
+    throw new ComputeSessionError("sensitive authentication protection is active; system control is restricted to artifact preservation", 403, "sensitive_auth_protected");
+  }
+  if (actor === "ash" && !["ash", "shared"].includes(session.controlOwner)) {
     throw new ComputeSessionError("ASH does not currently hold compute control", 409, "control_not_held");
   }
+  if (actor === "user" && !["user", "shared"].includes(session.controlOwner)) {
+    throw new ComputeSessionError("the customer does not currently hold compute control", 409, "control_not_held");
+  }
+  const conditions = [
+    eq(computeSessionsTable.id, session.id),
+    eq(computeSessionsTable.state, session.state),
+    eq(computeSessionsTable.viewportState, "active"),
+  ];
+  if ((actor === "ash") || (actor === "system" && kind !== "artifact_register")) {
+    conditions.push(eq(computeSessionsTable.sensitiveAuthProtected, false));
+  }
+  if (actor !== "system") conditions.push(inArray(computeSessionsTable.controlOwner, [actor, "shared"]));
   const rows = await db.update(computeSessionsTable)
     .set({ state: "executing", updatedAt: new Date() })
-    .where(and(eq(computeSessionsTable.id, session.id), eq(computeSessionsTable.state, session.state)))
+    .where(and(...conditions))
     .returning();
-  if (!rows[0]) throw new ComputeSessionError("another compute control action is already executing", 409, "control_conflict");
+  if (!rows[0]) throw new ComputeSessionError("another compute control action is already executing or control ownership changed", 409, "control_conflict");
   return rows[0];
 }
 
@@ -146,7 +172,7 @@ export async function executeComputeAction(
   userId: number,
   sessionId: string,
   action: ComputeControlAction,
-  deps: { provider: ComputeProviderGateway },
+  deps: { provider: ComputeProviderGateway; actor?: ComputeControlActor },
 ): Promise<unknown> {
   const initial = await getComputeSessionForUser(userId, sessionId);
   if (!initial) throw new ComputeSessionError("Compute session not found", 404, "not_found");
@@ -163,9 +189,12 @@ export async function executeComputeAction(
   if (duplicate?.status === "succeeded") return duplicate.result;
   if (duplicate?.status === "running") throw new ComputeSessionError("identical compute action is already running", 409, "action_conflict");
 
-  const controlled = await beginControl(initial);
+  const actor = deps.actor ?? "ash";
+  const controlled = await beginControl(initial, actor, action.kind);
   const ref = providerReference(controlled);
-  const storageInput = redactedForStorage(action.input ?? {});
+  const storageInput = action.kind === "keyboard_control" && action.input.kind === "type"
+    ? { kind: "type", text: "[redacted]", textRedacted: true }
+    : redactedForStorage(action.input ?? {});
   const [actionRow] = await db.insert(computeSessionActionsTable).values({
     sessionDbId: controlled.id,
     actionId,
@@ -214,7 +243,7 @@ export async function executeComputeAction(
     await db.update(computeSessionActionsTable)
       .set({ status: "succeeded", result: storedResult as Record<string, unknown>, completedAt: new Date() })
       .where(eq(computeSessionActionsTable.id, actionRow.id));
-    await recordComputeEvent(controlled.id, "action_succeeded", `${action.kind} succeeded`, { actionId, kind: action.kind }, "ash");
+    await recordComputeEvent(controlled.id, "action_succeeded", `${action.kind} succeeded`, { actionId, kind: action.kind }, actor);
     await finishControl(controlled.id, true);
     return result;
   } catch (error) {
@@ -222,7 +251,7 @@ export async function executeComputeAction(
     await db.update(computeSessionActionsTable)
       .set({ status: "failed", error: message, completedAt: new Date() })
       .where(eq(computeSessionActionsTable.id, actionRow.id));
-    await recordComputeEvent(controlled.id, "action_failed", `${action.kind} failed: ${message}`, { actionId, kind: action.kind }, "ash");
+    await recordComputeEvent(controlled.id, "action_failed", `${action.kind} failed: ${message}`, { actionId, kind: action.kind }, actor);
     await finishControl(controlled.id, false);
     throw error;
   }

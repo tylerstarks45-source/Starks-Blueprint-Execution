@@ -186,6 +186,7 @@ import type {
   GetComponentsSnapshotsContractParams,
   GetComponentsTokensContractParams,
   GetComponentsUsageContractParams,
+  GetComputeSessionsContractParams,
   GetConnectionAudit200,
   GetConnectionAuditParams,
   GetConnectionRegistry200,
@@ -623,6 +624,14 @@ import type {
   PostComponentsRegisterContractBody,
   PostComponentsThemesContractBody,
   PostComponentsVariantsContractBody,
+  PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody,
+  PostComputeSessionsSessionIdViewportControlContractBody,
+  PostComputeSessionsSessionIdViewportGrantsContractBody,
+  PostComputeSessionsSessionIdViewportRecordingsContractBody,
+  PostComputeViewportGrantsGrantIdConnectContractBody,
+  PostComputeViewportGrantsGrantIdDisconnectContractBody,
+  PostComputeViewportGrantsGrantIdInputContractBody,
+  PostComputeViewportGrantsGrantIdRevokeContractBody,
   PostConnectionsEvaluateContractBody,
   PostConnectionsRefreshContractBody,
   PostConnectorsIdTestContractBody,
@@ -120850,3 +120859,743 @@ export const usePostWorkspaceTemplatesContract = <TError = ErrorType<ErrorRespon
       return useMutation(getPostWorkspaceTemplatesContractMutationOptions(options));
     }
 
+export const getPostComputeSessionsSessionIdSensitiveAuthProtectionContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/sensitive-auth-protection`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/sensitive-auth-protection
+ */
+export const postComputeSessionsSessionIdSensitiveAuthProtectionContract = async (sessionId: string,
+    postComputeSessionsSessionIdSensitiveAuthProtectionContractBody: PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeSessionsSessionIdSensitiveAuthProtectionContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeSessionsSessionIdSensitiveAuthProtectionContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeSessionsSessionIdSensitiveAuthProtectionContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeSessionsSessionIdSensitiveAuthProtectionContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>, {sessionId: string;data: BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputeSessionsSessionIdSensitiveAuthProtectionContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeSessionsSessionIdSensitiveAuthProtectionContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>>
+    export type PostComputeSessionsSessionIdSensitiveAuthProtectionContractMutationBody = BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>
+    export type PostComputeSessionsSessionIdSensitiveAuthProtectionContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/sessions/{sessionId}/sensitive-auth-protection
+ */
+export const usePostComputeSessionsSessionIdSensitiveAuthProtectionContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeSessionsSessionIdSensitiveAuthProtectionContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeSessionsSessionIdSensitiveAuthProtectionContractMutationOptions(options));
+    }
+
+export const getPostComputeSessionsSessionIdViewportControlContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/viewport-control`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/viewport-control
+ */
+export const postComputeSessionsSessionIdViewportControlContract = async (sessionId: string,
+    postComputeSessionsSessionIdViewportControlContractBody: PostComputeSessionsSessionIdViewportControlContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeSessionsSessionIdViewportControlContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeSessionsSessionIdViewportControlContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeSessionsSessionIdViewportControlContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportControlContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportControlContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeSessionsSessionIdViewportControlContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>, {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportControlContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputeSessionsSessionIdViewportControlContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeSessionsSessionIdViewportControlContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>>
+    export type PostComputeSessionsSessionIdViewportControlContractMutationBody = BodyType<PostComputeSessionsSessionIdViewportControlContractBody>
+    export type PostComputeSessionsSessionIdViewportControlContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/sessions/{sessionId}/viewport-control
+ */
+export const usePostComputeSessionsSessionIdViewportControlContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportControlContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportControlContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportControlContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeSessionsSessionIdViewportControlContractMutationOptions(options));
+    }
+
+export const getPostComputeSessionsSessionIdViewportGrantsContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/viewport-grants`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/viewport-grants
+ */
+export const postComputeSessionsSessionIdViewportGrantsContract = async (sessionId: string,
+    postComputeSessionsSessionIdViewportGrantsContractBody: PostComputeSessionsSessionIdViewportGrantsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeSessionsSessionIdViewportGrantsContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeSessionsSessionIdViewportGrantsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeSessionsSessionIdViewportGrantsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeSessionsSessionIdViewportGrantsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>, {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputeSessionsSessionIdViewportGrantsContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeSessionsSessionIdViewportGrantsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>>
+    export type PostComputeSessionsSessionIdViewportGrantsContractMutationBody = BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>
+    export type PostComputeSessionsSessionIdViewportGrantsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/sessions/{sessionId}/viewport-grants
+ */
+export const usePostComputeSessionsSessionIdViewportGrantsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportGrantsContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportGrantsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeSessionsSessionIdViewportGrantsContractMutationOptions(options));
+    }
+
+export const getPostComputeSessionsSessionIdViewportRecordingsContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/viewport-recordings`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/viewport-recordings
+ */
+export const postComputeSessionsSessionIdViewportRecordingsContract = async (sessionId: string,
+    postComputeSessionsSessionIdViewportRecordingsContractBody: PostComputeSessionsSessionIdViewportRecordingsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeSessionsSessionIdViewportRecordingsContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeSessionsSessionIdViewportRecordingsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeSessionsSessionIdViewportRecordingsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeSessionsSessionIdViewportRecordingsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>, {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputeSessionsSessionIdViewportRecordingsContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeSessionsSessionIdViewportRecordingsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>>
+    export type PostComputeSessionsSessionIdViewportRecordingsContractMutationBody = BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>
+    export type PostComputeSessionsSessionIdViewportRecordingsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/sessions/{sessionId}/viewport-recordings
+ */
+export const usePostComputeSessionsSessionIdViewportRecordingsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeSessionsSessionIdViewportRecordingsContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputeSessionsSessionIdViewportRecordingsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeSessionsSessionIdViewportRecordingsContractMutationOptions(options));
+    }
+
+export const getGetComputeSessionsSessionIdViewportStateContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/viewport-state`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/sessions/{sessionId}/viewport-state
+ */
+export const getComputeSessionsSessionIdViewportStateContract = async (sessionId: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputeSessionsSessionIdViewportStateContractUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputeSessionsSessionIdViewportStateContractQueryKey = (sessionId: string,) => {
+    return [
+    `/api/compute/sessions/${sessionId}/viewport-state`
+    ] as const;
+    }
+
+
+export const getGetComputeSessionsSessionIdViewportStateContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>, TError = ErrorType<ErrorResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputeSessionsSessionIdViewportStateContractQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>> = ({ signal }) => getComputeSessionsSessionIdViewportStateContract(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sessionId !== null && sessionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputeSessionsSessionIdViewportStateContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>>
+export type GetComputeSessionsSessionIdViewportStateContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /compute/sessions/{sessionId}/viewport-state
+ */
+
+export function useGetComputeSessionsSessionIdViewportStateContract<TData = Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>, TError = ErrorType<ErrorResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdViewportStateContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputeSessionsSessionIdViewportStateContractQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostComputeViewportGrantsGrantIdConnectContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/viewport-grants/${grantId}/connect`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/viewport-grants/{grantId}/connect
+ */
+export const postComputeViewportGrantsGrantIdConnectContract = async (grantId: string,
+    postComputeViewportGrantsGrantIdConnectContractBody?: PostComputeViewportGrantsGrantIdConnectContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeViewportGrantsGrantIdConnectContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeViewportGrantsGrantIdConnectContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeViewportGrantsGrantIdConnectContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdConnectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdConnectContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeViewportGrantsGrantIdConnectContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>, {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdConnectContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeViewportGrantsGrantIdConnectContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeViewportGrantsGrantIdConnectContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>>
+    export type PostComputeViewportGrantsGrantIdConnectContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdConnectContractBody> | undefined
+    export type PostComputeViewportGrantsGrantIdConnectContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/viewport-grants/{grantId}/connect
+ */
+export const usePostComputeViewportGrantsGrantIdConnectContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdConnectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdConnectContract>>,
+        TError,
+        {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdConnectContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeViewportGrantsGrantIdConnectContractMutationOptions(options));
+    }
+
+export const getPostComputeViewportGrantsGrantIdDisconnectContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/viewport-grants/${grantId}/disconnect`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/viewport-grants/{grantId}/disconnect
+ */
+export const postComputeViewportGrantsGrantIdDisconnectContract = async (grantId: string,
+    postComputeViewportGrantsGrantIdDisconnectContractBody?: PostComputeViewportGrantsGrantIdDisconnectContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeViewportGrantsGrantIdDisconnectContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeViewportGrantsGrantIdDisconnectContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeViewportGrantsGrantIdDisconnectContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeViewportGrantsGrantIdDisconnectContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>, {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeViewportGrantsGrantIdDisconnectContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeViewportGrantsGrantIdDisconnectContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>>
+    export type PostComputeViewportGrantsGrantIdDisconnectContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody> | undefined
+    export type PostComputeViewportGrantsGrantIdDisconnectContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/viewport-grants/{grantId}/disconnect
+ */
+export const usePostComputeViewportGrantsGrantIdDisconnectContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdDisconnectContract>>,
+        TError,
+        {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdDisconnectContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeViewportGrantsGrantIdDisconnectContractMutationOptions(options));
+    }
+
+export const getPostComputeViewportGrantsGrantIdInputContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/viewport-grants/${grantId}/input`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/viewport-grants/{grantId}/input
+ */
+export const postComputeViewportGrantsGrantIdInputContract = async (grantId: string,
+    postComputeViewportGrantsGrantIdInputContractBody?: PostComputeViewportGrantsGrantIdInputContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeViewportGrantsGrantIdInputContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeViewportGrantsGrantIdInputContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeViewportGrantsGrantIdInputContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeViewportGrantsGrantIdInputContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeViewportGrantsGrantIdInputContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeViewportGrantsGrantIdInputContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>>
+    export type PostComputeViewportGrantsGrantIdInputContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdInputContractBody> | undefined
+    export type PostComputeViewportGrantsGrantIdInputContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/viewport-grants/{grantId}/input
+ */
+export const usePostComputeViewportGrantsGrantIdInputContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>,
+        TError,
+        {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeViewportGrantsGrantIdInputContractMutationOptions(options));
+    }
+
+export const getPostComputeViewportGrantsGrantIdRevokeContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/viewport-grants/${grantId}/revoke`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/viewport-grants/{grantId}/revoke
+ */
+export const postComputeViewportGrantsGrantIdRevokeContract = async (grantId: string,
+    postComputeViewportGrantsGrantIdRevokeContractBody?: PostComputeViewportGrantsGrantIdRevokeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeViewportGrantsGrantIdRevokeContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeViewportGrantsGrantIdRevokeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeViewportGrantsGrantIdRevokeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeViewportGrantsGrantIdRevokeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>, {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeViewportGrantsGrantIdRevokeContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeViewportGrantsGrantIdRevokeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>>
+    export type PostComputeViewportGrantsGrantIdRevokeContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody> | undefined
+    export type PostComputeViewportGrantsGrantIdRevokeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/viewport-grants/{grantId}/revoke
+ */
+export const usePostComputeViewportGrantsGrantIdRevokeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdRevokeContract>>,
+        TError,
+        {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdRevokeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeViewportGrantsGrantIdRevokeContractMutationOptions(options));
+    }
+
+export const getGetComputeSessionsContractUrl = (params?: GetComputeSessionsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/compute/sessions?${stringifiedParams}` : `/api/compute/sessions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-viewport.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/sessions
+ */
+export const getComputeSessionsContract = async (params?: GetComputeSessionsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputeSessionsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputeSessionsContractQueryKey = (params?: GetComputeSessionsContractParams,) => {
+    return [
+    `/api/compute/sessions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetComputeSessionsContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputeSessionsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetComputeSessionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputeSessionsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputeSessionsContract>>> = ({ signal }) => getComputeSessionsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputeSessionsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputeSessionsContract>>>
+export type GetComputeSessionsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /compute/sessions
+ */
+
+export function useGetComputeSessionsContract<TData = Awaited<ReturnType<typeof getComputeSessionsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetComputeSessionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputeSessionsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

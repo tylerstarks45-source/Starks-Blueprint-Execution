@@ -324,5 +324,7 @@ router.use(omegaCommunicationRouter);
 router.use(sggExchangeRouter);
 router.use(secureTransfersRouter);
 router.use(visualizationContractsRouter);
+import { computeViewportRouter } from "./compute-viewport";
+router.use("/compute", computeViewportRouter);
 
 export default router;

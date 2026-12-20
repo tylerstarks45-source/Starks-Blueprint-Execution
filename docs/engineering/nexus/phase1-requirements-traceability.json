@@ -63,10 +63,10 @@
       "id": "NX-ARCH-06",
       "phase": 2,
       "requirement": "Live Viewport Gateway",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/routes/visualization-contracts.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/routes/visualization-contracts.ts", "artifacts/api-server/src/lib/compute/viewport.ts", "artifacts/api-server/src/routes/compute-viewport.ts", "artifacts/api-server/src/lib/visualization-contracts/index.ts"],
       "integrationPoint": "Add authenticated streaming/control contracts in the compute domain; ASH Live and visualization contracts may consume genuine compute state but must not fabricate viewport frames.",
-      "evidence": "ASH Live is voice/text/avatar realtime infrastructure, not desktop video/input streaming."
+      "evidence": "Authenticated viewport grant/control/state contracts, encrypted server-side stream credential storage, short-lived ticket contracts and visualization state-consumer metadata now exist. The actual server-controlled live streaming proxy is still absent, so this remains incomplete."
     },
     {
       "id": "NX-ARCH-07",
@@ -254,28 +254,28 @@
       "id": "NX-VIEW-01",
       "phase": 7,
       "requirement": "Authentic live desktop streaming with cursor, keyboard, browser, application, terminal, file and development activity",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/routes/browser-agent.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/routes/browser-agent.ts", "artifacts/api-server/src/lib/compute/viewport.ts", "lib/db/drizzle/0051_nexus_compute_viewport.sql"],
       "integrationPoint": "Implement provider-supported desktop stream transport and signed compute viewport session contracts; ASH Live may surface status but cannot substitute for actual video/input.",
-      "evidence": "No desktop streaming implementation exists."
+      "evidence": "Backend contracts create provider-backed desktop stream descriptors only when the provider reports streaming support, without fabricating frames. Live desktop pixels/input visibility remain unverified because the streaming proxy, owner-approved live provider activation and commercial/spending authorization do not exist."
     },
     {
       "id": "NX-VIEW-02",
       "phase": 7,
       "requirement": "Secure observation, authorized interactive control, user takeover, return control to ASH, pause/resume/emergency stop and prevention of conflicting inputs",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/routes/device-control.ts", "artifacts/api-server/src/lib/device-control/index.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/routes/device-control.ts", "artifacts/api-server/src/lib/device-control/index.ts", "artifacts/api-server/src/lib/compute/viewport.ts", "artifacts/api-server/src/lib/compute/control.ts", "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts"],
       "integrationPoint": "Reuse control-session pause/resume/emergency-stop concepts and audit trails; implement compute viewport control arbitration server-side.",
-      "evidence": "Personal-device sessions have controls, but cloud viewport control arbitration is absent."
+      "evidence": "Offline tests verify read-only restrictions, interactive takeover, return control, pause/resume, emergency stop, disconnect persistence and serialized conflicting customer input. Live control end-to-end remains unverified until provider activation and streaming/control proxy exist."
     },
     {
       "id": "NX-VIEW-03",
       "phase": 7,
       "requirement": "Short-lived viewport credentials, session revocation, server-enforced permissions, no public streams and sensitive-auth protection",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/lib/auth.ts", "artifacts/api-server/src/lib/device-control/index.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/lib/auth.ts", "artifacts/api-server/src/lib/device-control/index.ts", "artifacts/api-server/src/lib/compute/viewport.ts", "artifacts/api-server/src/routes/compute-viewport.ts", "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts"],
       "integrationPoint": "Issue compute-specific short-lived stream/control grants validated server-side; suspend/restrict capture around credential handoff.",
-      "evidence": "No viewport grant/stream security exists."
+      "evidence": "Short-lived ticket hashes, encrypted provider stream auth material, grant revocation, owner scoping, no public stream route and sensitive-auth ticket/ASH-control suspension are implemented and offline-tested. Actual pixel suspension requires the future server-controlled proxy."
     },
     {
       "id": "NX-CREDIT-01",

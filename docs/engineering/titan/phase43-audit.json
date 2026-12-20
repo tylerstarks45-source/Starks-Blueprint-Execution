@@ -1,5 +1,5 @@
 {
-  "auditedAtUtc": "2026-12-18T23:42:33.476471Z",
+  "auditedAtUtc": "2026-12-20T19:20:44.466103Z",
   "boundaries": [
     "no visual redesign",
     "no production deployment",
@@ -24,10 +24,10 @@
   "gapsFoundBeforePhase43": {
     "capabilityLevelStatesApprovalsCancellationAshPathways": "missing",
     "frontendBackendParityMatrix": "missing",
-    "openApiPathEntries": 129,
+    "openApiPathEntries": 1405,
     "requiredFuturePageArchitectureMapping": "missing",
-    "resolvedBackendOperations": 1557,
-    "resolvedBackendPaths": 1395
+    "resolvedBackendOperations": 1567,
+    "resolvedBackendPaths": 1405
   },
   "implementationDecision": "Generated a complete structural capability map and extended OpenAPI/generated clients with additive baseline contracts; existing precise hand-written OpenAPI operations are preserved rather than replaced.",
   "phase": 43

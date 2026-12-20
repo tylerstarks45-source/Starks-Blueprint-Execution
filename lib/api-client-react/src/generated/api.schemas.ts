@@ -8539,3 +8539,53 @@ limit?: string;
 
 export type PostWorkspaceTemplatesContractBody = { [key: string]: unknown };
 
+export type PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  enabled: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  grantId: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeSessionsSessionIdViewportControlContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  grantId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  operation: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeSessionsSessionIdViewportGrantsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  clientInstanceId: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresInSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  mode: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeSessionsSessionIdViewportRecordingsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  consentConfirmed: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  grantId?: unknown;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputeViewportGrantsGrantIdConnectContractBody = { [key: string]: unknown };
+
+export type PostComputeViewportGrantsGrantIdDisconnectContractBody = { [key: string]: unknown };
+
+export type PostComputeViewportGrantsGrantIdInputContractBody = { [key: string]: unknown };
+
+export type PostComputeViewportGrantsGrantIdRevokeContractBody = { [key: string]: unknown };
+
+export type GetComputeSessionsContractParams = {
+businessId?: string;
+};
+

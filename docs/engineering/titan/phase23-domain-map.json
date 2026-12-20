@@ -147,14 +147,14 @@
     {
       "id": "computer-execution",
       "name": "Computer execution",
-      "mission": "Execute explicitly authorized, scoped desktop/computer actions through enrolled control agents.",
-      "owns": ["desktop-control action contract", "control-agent execution boundary", "scoped action validation"],
+      "mission": "Execute explicitly authorized, scoped desktop/computer actions through enrolled control agents and provider-hosted computers.",
+      "owns": ["desktop-control action contract", "control-agent execution boundary", "scoped action validation", "provider-hosted compute session/control boundary"],
       "doesNotOwn": ["device enrollment lifecycle", "mobile control", "unrestricted shell/file/screen access"],
-      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-control"],
-      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-control.ts"],
-      "persistence": ["control jobs/results", "agent action audit"],
-      "externalAdapters": ["desktop control agent"],
-      "boundaryNotes": "Currently supported scoped actions are system_info, open_url and show_notification; broader control requires future explicit implementation and consent."
+      "currentBackendPatterns": ["artifacts/api-server/src/lib/device-control", "artifacts/api-server/src/lib/compute"],
+      "currentRoutePatterns": ["artifacts/api-server/src/routes/device-control.ts", "artifacts/api-server/src/routes/compute-viewport.ts"],
+      "persistence": ["control jobs/results", "agent action audit", "compute sessions/actions/events/artifacts/viewport grants"],
+      "externalAdapters": ["desktop control agent", "cloud computer provider gateway"],
+      "boundaryNotes": "Currently supported scoped physical-device actions are bounded by explicit permissions. NEXUS provider-hosted compute remains inactive until deterministic credits, commercial authorization and owner-approved live provider activation exist; the live viewport proxy is not yet operational."
     },
     {
       "id": "commerce",

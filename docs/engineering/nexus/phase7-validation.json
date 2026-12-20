@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "artifact": "project_nexus_phase7_validation",
+  "status": "offline_backend_contracts_validated_live_streaming_proxy_and_provider_activation_blocked",
+  "implementation": {
+    "schema": "lib/db/src/schema/compute.ts",
+    "migration": "lib/db/drizzle/0051_nexus_compute_viewport.sql",
+    "viewportService": "artifacts/api-server/src/lib/compute/viewport.ts",
+    "controlArbitration": "artifacts/api-server/src/lib/compute/control.ts",
+    "routes": "artifacts/api-server/src/routes/compute-viewport.ts",
+    "visualizationStateConsumer": "artifacts/api-server/src/lib/visualization-contracts/index.ts",
+    "domainMap": "docs/engineering/titan/phase23-domain-map.json",
+    "tests": "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts",
+    "documentation": "docs/engineering/nexus/phase7-viewport.md",
+    "traceability": "docs/engineering/nexus/phase1-requirements-traceability.json"
+  },
+  "validation": [
+    {
+      "name": "Focused NEXUS compute core, viewport and visualization contract regression",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/nexus-compute-core.test.ts src/__tests__/nexus-compute-viewport.test.ts src/__tests__/phase42-visualization-contracts.test.ts --pool=forks",
+      "result": "PASS",
+      "testsPassed": 31,
+      "testsFailed": 0,
+      "note": "This run covered the authenticated-route and unsupported-stream tests. The final viewport-only rerun below covers the final active-computer selection assertion."
+    },
+    {
+      "name": "Final focused viewport regression",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/nexus-compute-viewport.test.ts --pool=forks",
+      "result": "PASS",
+      "testsPassed": 14,
+      "testsFailed": 0
+    },
+    {
+      "name": "Fresh database migration application and verification",
+      "database": "sbep_nexus_phase7_fresh",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_nexus_phase7_fresh node scripts/pnpm-shim.cjs --filter ./scripts exec tsx ./src/db-migrate.ts && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_nexus_phase7_fresh node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "result": "PASS",
+      "migrationRecordsVerified": 52,
+      "note": "The temporary fresh validation database was dropped after verification."
+    },
+    {
+      "name": "Existing validation database migration verification",
+      "database": "sbep_phase28_validation",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "result": "PASS",
+      "migrationRecordsVerified": 52
+    },
+    {
+      "name": "Root typecheck",
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "result": "PASS"
+    },
+    {
+      "name": "API production build",
+      "command": "cd artifacts/api-server && node build.mjs",
+      "result": "PASS"
+    },
+    {
+      "name": "Generated API client/type regeneration",
+      "command": "node scripts/pnpm-shim.cjs run orval:generate",
+      "result": "PASS",
+      "note": "Generated OpenAPI, React client and zod artifacts were regenerated after the viewport routes were added."
+    },
+    {
+      "name": "Phase 43 idempotent operation-id preservation check",
+      "command": "python scripts/audit/phase43_contract_map.py followed by a JSON scan of every mapped endpoint",
+      "result": "PASS",
+      "operationsMapped": 1567,
+      "nullOpenApiOperationIds": 0,
+      "note": "This also corrected the regeneration path so existing operation ids are recovered instead of being regressed to null on repeat runs."
+    },
+    {
+      "name": "Phase 43 complete contract-map verification",
+      "command": "python scripts/audit/verify_phase43_contracts.py",
+      "result": "PASS",
+      "operationsMapped": 1567
+    },
+    {
+      "name": "Phase 23 architecture boundary verification",
+      "command": "python scripts/audit/verify_phase23_architecture.py",
+      "result": "PASS"
+    },
+    {
+      "name": "Full backend regression",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run --pool=forks --maxWorkers=3",
+      "result": "PASS",
+      "testFilesPassed": 119,
+      "testFilesSkipped": 2,
+      "testsPassed": 715,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 207.16,
+      "note": "This final full regression covered the final viewport implementation and tests. Only validation-evidence documentation was edited afterward."
+    }
+  ],
+  "offlineCoverage": [
+    "owner-authenticated viewport grant creation with read_only and interactive modes",
+    "idempotent concurrent grant creation backed by a database unique constraint",
+    "provider desktop_stream capability verification before stream descriptor creation",
+    "refusal to create or fabricate a stream when provider desktop streaming is unsupported",
+    "server-held provider stream URL and encrypted server-held stream authentication material",
+    "no stream URL or provider authentication material in sanitized grant responses",
+    "short-lived grant and connection-ticket expiry bounds",
+    "opaque one-time connection tickets stored only as SHA-256 hashes",
+    "constant-time ticket validation, expiry enforcement, revocation and reconnection counting",
+    "disconnect invalidating the ticket without terminating valid background compute work",
+    "owner-scoped active-computer selection metadata for ready, idle and executing sessions",
+    "read-only input and takeover denial",
+    "customer takeover and return control arbitration",
+    "pause and resume blocking new control input without falsely claiming the current action is halted",
+    "emergency stop revoking active grants, clearing credential references and requesting provider termination",
+    "sensitive-authentication protection invalidating tickets, blocking reconnect and blocking ASH observation/control",
+    "customer-controlled sensitive handoff input and customer-only protection disablement",
+    "serialization of simultaneous customer input with exactly one conflicting action winning",
+    "typed keyboard content redaction in durable action/viewport history",
+    "owner-scoped redacted terminal/file/screenshot/input activity history",
+    "truthful provider_unsupported recording references with explicit owner consent and no fabricated recording",
+    "unauthenticated API rejection for every viewport route",
+    "cross-customer viewport grant access denial",
+    "ASH Live/visualization integration restricted to genuine state consumption"
+  ],
+  "externalBlockers": [
+    "server-controlled noVNC/WebSocket viewport streaming proxy is not implemented",
+    "live provider desktop streaming has not been activated or end-to-end verified",
+    "owner-controlled provider credentials and explicit live compute activation approval are absent",
+    "commercial embedded/customer-facing provider authorization is unverified",
+    "verified owner-account provider resource eligibility and rate card are absent",
+    "deterministic compute credits/reservations/spending enforcement are not implemented yet",
+    "authoritative compute usage/billing reconciliation is unavailable",
+    "verified provider recording/replay capability is absent",
+    "process restart recovery of provider stream authentication material requires the future proxy/recovery design",
+    "actual pixel suspension during sensitive authentication requires the future proxy"
+  ],
+  "nonClaims": [
+    "no live desktop frame, cursor movement, browser activity, terminal activity or software-development activity is claimed operational",
+    "no simulated viewport content was produced or represented as real",
+    "no recording or replay artifact was fabricated",
+    "no live E2B sandbox was created for Phase 7",
+    "no provider spending occurred",
+    "no compute credits were purchased or charged",
+    "no frontend redesign or public-facing page change occurred",
+    "no production environment, Replit state, domain or deployment was changed",
+    "Phase 7 live end-to-end acceptance remains incomplete"
+  ]
+}

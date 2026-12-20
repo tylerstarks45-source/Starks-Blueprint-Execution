@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "artifact": "project_nexus_phase3_validation",
+  "status": "offline_contract_validated_live_provider_externally_blocked",
+  "implementation": {
+    "centralGateway": "artifacts/api-server/src/lib/compute/provider-gateway.ts",
+    "e2bAdapter": "artifacts/api-server/src/lib/compute/providers/e2b.ts",
+    "capabilityReport": "artifacts/api-server/src/lib/compute/providers/e2b-capabilities.ts",
+    "profiles": "artifacts/api-server/src/lib/compute/profiles.ts",
+    "tests": "artifacts/api-server/src/__tests__/nexus-e2b-provider.test.ts",
+    "documentation": "docs/engineering/nexus/phase3-e2b-provider-integration.md"
+  },
+  "dependencyEvidence": {
+    "package": "@e2b/desktop",
+    "version": "2.5.1",
+    "licenseReportedByNpm": "MIT",
+    "baseSdk": "e2b@2.68.0",
+    "dependencyInstalled": true,
+    "liveProviderDependencyActivated": false
+  },
+  "validation": [
+    {
+      "name": "NEXUS architecture and E2B focused contract tests",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation SESSION_SECRET=test CREDENTIAL_ENCRYPTION_KEY=test ./node_modules/.bin/vitest run src/__tests__/nexus-compute-architecture.test.ts src/__tests__/nexus-e2b-provider.test.ts --pool=forks",
+      "result": "PASS",
+      "testsPassed": 15,
+      "testsSkipped": 1,
+      "testsFailed": 0,
+      "note": "The skipped test is the explicit owner-authorized live E2B contract test. It is skipped because credentials and activation authorization are absent."
+    },
+    {
+      "name": "Root typecheck",
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "result": "PASS"
+    },
+    {
+      "name": "NEXUS JSON document parse validation",
+      "command": "python -c \"import json; [json.load(open(p)) for p in ['docs/engineering/nexus/phase1-requirements-traceability.json','docs/engineering/nexus/phase2-architecture-contract.json']]\"",
+      "result": "PASS"
+    },
+    {
+      "name": "API production build",
+      "command": "cd artifacts/api-server && node build.mjs",
+      "result": "PASS"
+    }
+  ],
+  "externalBlockers": [
+    "owner-controlled E2B credentials absent",
+    "commercial embedded/customer-facing authorization unverified",
+    "exact owner-account rate card and resource eligibility unverified",
+    "compute credits/reservations/spending enforcement not implemented yet",
+    "authoritative programmatic provider billing retrieval unverified"
+  ],
+  "nonClaims": [
+    "no live sandbox was created",
+    "no provider spending occurred",
+    "no customer compute provisioning is enabled",
+    "no production deployment or Replit migration occurred",
+    "desktop streaming was not simulated or claimed end-to-end operational"
+  ]
+}

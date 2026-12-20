@@ -27,10 +27,10 @@
       "id": "NX-ARCH-02",
       "phase": 2,
       "requirement": "Cloud Provider Gateway with provider-independent computer lifecycle interface",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/lib/provider-gateway/contracts.ts", "artifacts/api-server/src/lib/provider-gateway/execution.ts"],
+      "status": "implemented_not_integrated",
+      "existingComponents": ["artifacts/api-server/src/lib/provider-gateway/contracts.ts", "artifacts/api-server/src/lib/provider-gateway/execution.ts", "artifacts/api-server/src/lib/compute/provider-gateway.ts", "artifacts/api-server/src/lib/compute/providers/e2b.ts", "artifacts/api-server/src/lib/compute/contracts.ts"],
       "integrationPoint": "Reuse the contract/evidence discipline of the external-connector provider gateway, but implement a compute-specific provider adapter boundary because customer business connectors are not cloud-computer providers.",
-      "evidence": "Existing provider gateway models connector operations such as Shopify, Stripe, OpenRouter and social/email providers, not machine lifecycle, desktop streaming, file systems or provider computer usage."
+      "evidence": "Compute-specific provider gateway and E2B adapter now implement the Phase 2 interface with offline contract tests. Not yet integrated with durable sessions, ASH tools, runtime jobs, credits or production activation."
     },
     {
       "id": "NX-ARCH-03",
@@ -99,10 +99,10 @@
       "id": "NX-E2B-01",
       "phase": 3,
       "requirement": "Centralized E2B provider integration using centralized server-side credentials",
-      "status": "externally_blocked",
-      "existingComponents": ["artifacts/api-server/src/lib/stripe.ts", "artifacts/api-server/src/lib/connectors/openrouter-connector.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/lib/stripe.ts", "artifacts/api-server/src/lib/connectors/openrouter-connector.ts", "artifacts/api-server/src/lib/compute/provider-gateway.ts", "artifacts/api-server/src/lib/compute/providers/e2b.ts", "docs/engineering/nexus/phase3-e2b-provider-integration.md"],
       "integrationPoint": "Implement an E2B compute adapter behind the compute provider gateway; store provider credentials server-side using existing secret/environment conventions.",
-      "evidence": "No E2B SDK, adapter or credential is present. Live verification requires owner-authorized E2B account/API key, current terms/pricing validation and commercial authorization.",
+      "evidence": "Server-side centralized adapter exists and is inactive by default. Customer-independent environments cannot be activated until owner credentials, commercial authorization, rate verification, credits and spending enforcement exist.",
       "externalBlocker": "Owner-controlled E2B account, API key, commercial/terms review and authorization to incur provider usage cost."
     },
     {
@@ -118,19 +118,19 @@
       "id": "NX-E2B-03",
       "phase": 3,
       "requirement": "Six configurable computing profiles with resource specifications, runtime limits, estimated costs, eligibility and authorization requirements",
-      "status": "missing",
-      "existingComponents": ["artifacts/api-server/src/routes/admin.ts", "lib/db/src/schema/platform_settings.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/routes/admin.ts", "lib/db/src/schema/platform_settings.ts", "artifacts/api-server/src/lib/compute/profiles.ts"],
       "integrationPoint": "Store versioned compute profiles in the database and expose owner-controlled administration; never hardcode unsupported machine specifications or pricing as permanent truth.",
-      "evidence": "No compute profile schema or administration exists."
+      "evidence": "Six profile templates exist as inactive configurable catalog entries with desired resources/runtime/eligibility/authorization fields. Estimated costs and activation are deliberately null/inactive pending verified provider rates and capabilities."
     },
     {
       "id": "NX-E2B-04",
       "phase": 3,
       "requirement": "Provider contract tests and authorized live tests",
-      "status": "externally_blocked",
-      "existingComponents": ["artifacts/api-server/src/__tests__/provider-gateway.test.ts", "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts"],
+      "status": "partially_complete",
+      "existingComponents": ["artifacts/api-server/src/__tests__/provider-gateway.test.ts", "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts", "artifacts/api-server/src/__tests__/nexus-e2b-provider.test.ts", "docs/engineering/nexus/phase3-e2b-provider-integration.md"],
       "integrationPoint": "Add mock/provider-contract tests locally and optional credential-gated live tests only when E2B credentials and spending authorization exist.",
-      "evidence": "Existing provider test patterns are reusable, but E2B credentials and commercial approval are absent.",
+      "evidence": "Offline contract tests pass 10/10 with the owner-authorized live test explicitly skipped. Live provider verification remains externally blocked pending credentials and small-spend authorization.",
       "externalBlocker": "E2B credentials/terms and owner spending authorization."
     },
     {

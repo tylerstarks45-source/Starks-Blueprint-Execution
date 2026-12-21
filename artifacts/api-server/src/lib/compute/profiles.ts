@@ -1,6 +1,6 @@
 import type { ComputeProfileDefinition, ComputeProfileKey, ComputeResourceSpec } from "./contracts";
 import { assertComputeMicros } from "./contracts";
-import { ComputeProviderValidationError } from "./errors";
+import { ComputeProviderActivationError } from "./errors";
 
 export const COMPUTE_PROFILE_CONTRACT_VERSION = "nexus-compute-profiles/v1";
 
@@ -32,6 +32,7 @@ function profile(
       "current provider resource support",
       "current provider rate-card version",
       "commercial authorization",
+      "provider-enforced network egress and data-exfiltration isolation evidence",
       "owner activation approval",
     ],
   };
@@ -97,7 +98,7 @@ export function getComputeProfile(profileKey: ComputeProfileKey, entries: readon
 
 export function assertUsableComputeProfile(entry: ComputeProfileCatalogEntry): void {
   if (!entry.active || entry.activationStatus !== "active") {
-    throw new ComputeProviderValidationError("compute-profile-catalog", `profile ${entry.profileKey} is inactive pending provider rate/capability verification`);
+    throw new ComputeProviderActivationError("compute-profile-catalog", `profile ${entry.profileKey} is inactive pending provider support, verified rates, commercial authorization, provider-enforced network isolation evidence and owner activation approval`);
   }
   if (entry.estimatedCostMicrosPerHour != null) {
     const micros = Number(entry.estimatedCostMicrosPerHour);

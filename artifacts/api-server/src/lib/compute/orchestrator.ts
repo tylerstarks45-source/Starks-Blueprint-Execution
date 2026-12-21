@@ -16,6 +16,7 @@ import {
 } from "./sessions";
 import { runComputeExecutionCycle, type ComputeExecutionCycleResult } from "./reasoning";
 import { reconcileComputeSessionCredits } from "./credits";
+import { assertComputePermission, type ComputePermissionKey } from "./security";
 import type { decideComputeActionWithOpenRouter } from "./reasoning";
 
 export const COMPUTE_ORCHESTRATOR_VERSION = "nexus-compute-orchestrator/v1";
@@ -24,6 +25,7 @@ export interface ComputeOrchestratorDeps {
   provider?: ComputeProviderGateway;
   financialAuthorizer?: ComputeFinancialAuthorizer;
   decide?: typeof decideComputeActionWithOpenRouter;
+  skipPermissionEnforcement?: boolean;
 }
 
 function defaultProvider(): ComputeProviderGateway {
@@ -91,7 +93,9 @@ export async function executeComputeWorkflow(userId: number, input: {
   if (!["ready", "idle"].includes(session.state)) {
     const reason = session.state === "authorization_pending"
       ? "Compute execution blocked before provisioning because compute credit reservation is unavailable"
-      : `Compute execution cannot start because session state is ${session.state}${session.error ? `: ${session.error}` : ""}`;
+      : session.state === "intent_created"
+        ? "Compute execution blocked before provisioning because profile activation, provider activation or financial authorization is incomplete"
+        : `Compute execution cannot start because session state is ${session.state}${session.error ? `: ${session.error}` : ""}`;
     return {
       status: "failed",
       summary: reason,
@@ -108,7 +112,7 @@ export async function executeComputeWorkflow(userId: number, input: {
   });
   if (input.releaseOnComplete !== false) {
     try {
-      await lifecycleComputeSession(userId, input.sessionId, "terminate", { provider });
+      await lifecycleComputeSession(userId, input.sessionId, "terminate", { provider, skipPermissionEnforcement: true });
       result.resourceRelease = "terminated";
     } catch {
       result.resourceRelease = "termination_unverified";
@@ -135,10 +139,31 @@ function executionIntentFromSession(session: ComputeSession): import("./contract
   };
 }
 
+async function transitionRecoveredProviderState(session: ComputeSession, target: ComputeSessionState, patch: Partial<typeof computeSessionsTable.$inferInsert>, message: string): Promise<ComputeSession> {
+  const working = session.state === "reconciling"
+    ? session
+    : await transitionComputeSession(session.id, [session.state], "reconciling", {}, "system", "Compute provider recovery reconciliation started");
+  if (target === "reconciling") {
+    const [updated] = await db.update(computeSessionsTable).set({ ...patch, error: null, updatedAt: new Date() }).where(eq(computeSessionsTable.id, working.id)).returning();
+    return updated!;
+  }
+  return transitionComputeSession(working.id, "reconciling", target, { ...patch, error: target === "recovery_required" ? "provider state could not be verified" : null }, "system", message);
+}
+
 export async function lifecycleComputeSession(userId: number, sessionId: string, operation: "suspend" | "resume" | "terminate" | "reconcile" | "recover", deps: ComputeOrchestratorDeps = {}): Promise<ComputeSession> {
   const provider = deps.provider ?? defaultProvider();
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session) throw new ComputeSessionError("Compute session not found", 404, "not_found");
+  if (deps.skipPermissionEnforcement !== true) {
+    const permission: ComputePermissionKey | null = operation === "suspend"
+      ? "compute.session.pause"
+      : operation === "resume"
+        ? "compute.session.resume"
+        : operation === "terminate"
+          ? "compute.session.stop"
+          : null;
+    if (permission) await assertComputePermission(userId, permission, { businessId: session.businessId, workspaceId: session.workspaceId });
+  }
   if (operation === "terminate" && session.state === "terminated") return session;
   const reference = session.providerId && session.providerComputerId
     ? {
@@ -160,18 +185,24 @@ export async function lifecycleComputeSession(userId: number, sessionId: string,
       return session;
     }
     if (session.state !== "reconciling") {
-      await db.update(computeSessionsTable).set({ state: "reconciling", updatedAt: new Date() }).where(eq(computeSessionsTable.id, session.id));
+      await transitionComputeSession(session.id, [session.state], "reconciling", {}, "system", "Provider reconciliation started");
     }
     const report = await provider.inspectComputer(reference);
     const nextState: ComputeSessionState = report.state === "provider_unknown" ? "recovery_required" : report.state;
-    const [updated] = await db.update(computeSessionsTable).set({
-      state: nextState,
-      providerState: report.reference.providerState,
-      providerReference: { ...report.reference },
-      lastProviderObservedAt: new Date(report.providerObservedAt),
-      error: nextState === "recovery_required" ? "provider state could not be verified" : null,
-      updatedAt: new Date(),
-    }).where(eq(computeSessionsTable.id, session.id)).returning();
+    const updated = nextState === "reconciling"
+      ? (await db.update(computeSessionsTable).set({
+        providerState: report.reference.providerState,
+        providerReference: { ...report.reference },
+        lastProviderObservedAt: new Date(report.providerObservedAt),
+        error: null,
+        updatedAt: new Date(),
+      }).where(eq(computeSessionsTable.id, session.id)).returning())[0]
+      : await transitionComputeSession(session.id, "reconciling", nextState, {
+        providerState: report.reference.providerState,
+        providerReference: { ...report.reference },
+        lastProviderObservedAt: new Date(report.providerObservedAt),
+        error: nextState === "recovery_required" ? "provider state could not be verified" : null,
+      }, "system", `Provider state reconciled to ${nextState}`);
     await recordComputeEvent(session.id, "provider_reconciled", `Provider state reconciled to ${nextState}`, { providerState: report.reference.providerState }, "system");
     return updated!;
   }
@@ -179,38 +210,39 @@ export async function lifecycleComputeSession(userId: number, sessionId: string,
   if (!reference) {
     if (operation === "recover" && !["terminated", "failed"].includes(session.state)) {
       const recovered = await provider.recoverSession(executionIntentFromSession(session));
-      const [updated] = await db.update(computeSessionsTable).set({
-        state: recovered.state === "provider_unknown" ? "recovery_required" : recovered.state,
+      const target = recovered.state === "provider_unknown" ? "recovery_required" : recovered.state;
+      const updated = await transitionRecoveredProviderState(session, target, {
         providerId: recovered.reference.providerId,
         providerComputerId: recovered.reference.providerComputerId,
         providerState: recovered.reference.providerState,
         providerReference: { ...recovered.reference },
         lastProviderObservedAt: new Date(recovered.providerObservedAt),
-        updatedAt: new Date(),
-      }).where(eq(computeSessionsTable.id, session.id)).returning();
+      }, `Provider computer recovered by intent metadata to ${target}`);
       await recordComputeEvent(session.id, "provider_session_recovered", "Provider computer recovered by intent metadata", { providerComputerId: recovered.reference.providerComputerId }, "system");
-      return updated!;
+      return updated;
     }
     if (operation === "terminate" && !["terminated", "failed"].includes(session.state)) {
-      const [updated] = await db.update(computeSessionsTable).set({ state: "terminated", terminatedAt: new Date(), updatedAt: new Date() }).where(eq(computeSessionsTable.id, session.id)).returning();
+      const working = session.state === "terminating"
+        ? session
+        : await transitionComputeSession(session.id, [session.state], "terminating", {}, "system", "Unprovisioned compute intent termination started");
+      const updated = await transitionComputeSession(working.id, "terminating", "terminated", { terminatedAt: new Date() }, "system", "Unprovisioned compute intent terminated without provider cost");
       await recordComputeEvent(session.id, "terminated_without_provider", "Unprovisioned compute intent terminated without provider cost", {}, "system");
-      return updated!;
+      return updated;
     }
     throw new ComputeSessionError("compute session is not provisioned", 409, "not_provisioned");
   }
 
   if (operation === "recover") {
+    if (["terminated", "failed"].includes(session.state)) throw new ComputeSessionError("terminal compute session cannot be recovered", 409, "terminal_state");
     const recovered = await provider.recoverSession(executionIntentFromSession(session), reference);
-    const [updated] = await db.update(computeSessionsTable).set({
-      state: recovered.state === "provider_unknown" ? "recovery_required" : recovered.state,
+    const target = recovered.state === "provider_unknown" ? "recovery_required" : recovered.state;
+    const updated = await transitionRecoveredProviderState(session, target, {
       providerState: recovered.reference.providerState,
       providerReference: { ...recovered.reference },
       lastProviderObservedAt: new Date(recovered.providerObservedAt),
-      error: null,
-      updatedAt: new Date(),
-    }).where(eq(computeSessionsTable.id, session.id)).returning();
+    }, `Provider computer recovery completed to ${target}`);
     await recordComputeEvent(session.id, "provider_session_recovered", "Provider computer recovery completed", { providerComputerId: recovered.reference.providerComputerId }, "system");
-    return updated!;
+    return updated;
   }
 
   if (operation === "suspend") {
@@ -232,19 +264,32 @@ export async function lifecycleComputeSession(userId: number, sessionId: string,
     }, "system", "Provider computer resumed");
   }
 
+  let working = session;
+  if (!["terminated", "terminating"].includes(session.state) && ["ready", "executing", "idle", "suspended"].includes(session.state)) {
+    working = await transitionComputeSession(session.id, [session.state], "shutting_down", {}, "ash", "Graceful compute shutdown started");
+    try {
+      const shutdownReport = await provider.shutdownComputer(reference, 30_000);
+      working = await transitionComputeSession(working.id, "shutting_down", "stopped", {
+        providerState: shutdownReport.reference.providerState,
+        providerReference: { ...shutdownReport.reference },
+        lastProviderObservedAt: new Date(shutdownReport.providerObservedAt),
+      }, "system", "Graceful provider shutdown completed");
+      await recordComputeEvent(working.id, "graceful_shutdown_completed", "Provider computer stopped before termination", {}, "system");
+    } catch (error) {
+      await recordComputeEvent(working.id, "graceful_shutdown_unverified", `Graceful shutdown unavailable or unverified; independent termination continues: ${error instanceof Error ? error.message.slice(0, 400) : String(error).slice(0, 400)}`, {}, "system");
+    }
+  }
   const current = ["terminated", "terminating"].includes(session.state)
     ? session
-    : await transitionComputeSession(session.id, [session.state], "terminating", {}, "ash", "Compute termination started");
+    : await transitionComputeSession(working.id, [working.state], "terminating", {}, "ash", "Compute termination started");
   try {
     const report = await provider.terminateComputer(reference);
-    const [updated] = await db.update(computeSessionsTable).set({
-      state: "terminated",
+    const updated = await transitionComputeSession(current.id, "terminating", "terminated", {
       providerState: report.reference.providerState,
       providerReference: { ...report.reference },
       terminatedAt: new Date(),
       lastProviderObservedAt: new Date(report.providerObservedAt),
-      updatedAt: new Date(),
-    }).where(eq(computeSessionsTable.id, current.id)).returning();
+    }, "system", "Provider computer terminated");
     await recordComputeEvent(current.id, "terminated", "Provider computer terminated", {}, "system");
     const reconciliation = await reconcileComputeSessionCredits({
       userId,
@@ -290,6 +335,6 @@ export async function handleComputeMonitorJob(payload: Record<string, unknown>):
   const userId = Number(payload.userId);
   const sessionId = String(payload.sessionId ?? "");
   if (!Number.isInteger(userId) || !sessionId) throw new Error("compute_monitor_session requires userId and sessionId");
-  const session = await lifecycleComputeSession(userId, sessionId, "reconcile");
+  const session = await lifecycleComputeSession(userId, sessionId, "reconcile", { skipPermissionEnforcement: true });
   return { sessionId: session.sessionId, state: session.state, providerState: session.providerState };
 }

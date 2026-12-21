@@ -276,7 +276,7 @@ export async function restoreComputeRecoveryCheckpoint(userId: number, artifactI
 
   if (input.recoverProvider === true && ["recovery_required", "reconciling", "failed"].includes(session.state)) {
     try {
-      const recovered = await lifecycleComputeSession(userId, sessionId, "recover", deps);
+      const recovered = await lifecycleComputeSession(userId, sessionId, "recover", { ...deps, skipPermissionEnforcement: true });
       actions.push({ type: "provider_session_recovery", status: "completed", state: recovered.state });
     } catch (error) {
       actions.push({ type: "provider_session_recovery", status: "unverified", error: error instanceof Error ? error.message.slice(0, 500) : String(error).slice(0, 500) });

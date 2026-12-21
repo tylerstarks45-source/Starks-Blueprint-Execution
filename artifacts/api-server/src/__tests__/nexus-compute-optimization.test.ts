@@ -114,7 +114,7 @@ function optimizationProvider(providerId: string): { provider: ComputeProviderGa
 
 afterAll(async () => {
   if (providerIds.length) await db.delete(computeProviderRateCardsTable).where(inArray(computeProviderRateCardsTable.providerId, providerIds));
-  await db.delete(usersTable).where(inArray(usersTable.id, createdUserIds.length ? createdUserIds : [-1]));
+  // Usage records are restrictive financial evidence; disposable validation users referenced by them are preserved.
 });
 
 describe.sequential("NEXUS compute optimization and lifecycle integration", () => {
@@ -241,6 +241,31 @@ describe.sequential("NEXUS compute optimization and lifecycle integration", () =
     });
     expect(result["decisionId"]).toBeTruthy();
     expect(result["workloadId"]).toBeTruthy();
+  });
+
+  it("records a cost-aware necessity decision before ASH starts even an explicit compute workflow", async () => {
+    const userId = await makeUser();
+    const providerId = providerIds[0] ?? nextId("provider");
+    if (!providerIds.includes(providerId)) await seedRates(providerId);
+    const result = await getTool("compute")!.run!(userId, {
+      operation: "start",
+      objective: "Run a bounded offline terminal validation workflow",
+      profileKey: "high_performance",
+      maximumAuthorizedCostMicros: "0",
+      shutdownAllowanceMicros: "0",
+      estimatedRuntimeSeconds: 900,
+      idempotencyKey: nextId("ash-start"),
+    }) as Record<string, unknown>;
+    expect(result).toMatchObject({
+      optimizationDecision: expect.any(String),
+      optimizationDecisionId: expect.any(String),
+      costEstimateIsForecastNotActualCharge: true,
+      liveComputeActivated: false,
+    });
+    expect(result["sessionId"]).toBeTruthy();
+    expect(result["recommendedProfileKey"]).not.toBe("high_performance");
+    const sessions = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.userId, userId));
+    expect(sessions.at(-1)?.profileKey).not.toBe("high_performance");
   });
 
   it("batches compatible workloads, schedules one governed session intent and preserves exact full worst-case authorization bounds", async () => {

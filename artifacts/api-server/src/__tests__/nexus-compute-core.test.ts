@@ -495,7 +495,7 @@ describe.sequential("NEXUS compute sessions and control core", () => {
     expect(MISSION_TOOL_NAMES).toContain("compute");
     const tool = getTool("compute");
     expect(tool?.actionKind?.({ operation: "capabilities" })).toBe("read");
-    expect(tool?.actionKind?.({ operation: "start" })).toBe("build");
+    expect(tool?.actionKind?.({ operation: "start" })).toBe("spend");
     const capabilities = await tool!.run!(ownerId, { operation: "capabilities" }) as Record<string, unknown>;
     expect(capabilities.liveComputeActivated).toBe(false);
     expect(String(capabilities.importantBoundary)).toContain("blocked");

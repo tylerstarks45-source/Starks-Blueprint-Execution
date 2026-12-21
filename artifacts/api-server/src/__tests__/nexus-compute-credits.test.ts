@@ -42,6 +42,7 @@ import {
   ensureComputeCreditAccount,
   evaluateComputeAutoReplenishment,
   getComputeCreditAccount,
+  prepareComputeChargeEvidence,
   processComputeCheckoutSessionTx,
   recordComputeUsage,
   releaseComputeReservation,
@@ -197,12 +198,8 @@ afterAll(async () => {
     await db.delete(computeProviderRateCardsTable).where(inArray(computeProviderRateCardsTable.providerId, providerIds));
     await db.delete(computeSpendingLimitsTable).where(and(eq(computeSpendingLimitsTable.scopeType, "global_provider"), inArray(computeSpendingLimitsTable.scopeKey, providerIds)));
   }
-  const ledgerRows = createdUserIds.length
-    ? await db.select({ userId: computeCreditLedgerEntriesTable.userId }).from(computeCreditLedgerEntriesTable).where(inArray(computeCreditLedgerEntriesTable.userId, createdUserIds))
-    : [];
-  const immutableLedgerUserIds = new Set(ledgerRows.map((row) => row.userId));
-  const deletableUserIds = createdUserIds.filter((userId) => !immutableLedgerUserIds.has(userId));
-  await db.delete(usersTable).where(inArray(usersTable.id, deletableUserIds.length ? deletableUserIds : [-1]));
+  // Compute purchases/reservations/usage/ledger rows are restrictive financial evidence;
+  // disposable validation-database users referenced by them are intentionally preserved.
 });
 
 describe.sequential("NEXUS compute credits and deterministic spending protection", () => {
@@ -554,6 +551,62 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.entryType, "refund_reversal")));
     expect(refunds).toHaveLength(1);
     expect(refunds[0]).toMatchObject({ availableDeltaMicros: -4_000_000, amountMicros: 4_000_000 });
+  });
+
+  it("does not write imprecise partial reversals for taxed compute refunds but reverses a full gross refund exactly", async () => {
+    const userId = await makeUser();
+    const purchaseId = nextId("taxed-purchase");
+    const checkoutSessionId = `cs_${purchaseId}`;
+    const paymentIntentId = `pi_${purchaseId}`;
+    await db.insert(computeCreditPurchasesTable).values({
+      purchaseId,
+      userId,
+      amountMicros: 10_000_000,
+      status: "checkout_created",
+      stripeCheckoutSessionId: checkoutSessionId,
+      idempotencyKey: purchaseId,
+    });
+    await db.transaction(async (tx) => {
+      await processComputeCheckoutSessionTx(tx, { id: `evt_taxed_checkout_${purchaseId}`, type: "checkout.session.completed" }, {
+        id: checkoutSessionId,
+        amount_total: 1080,
+        total_details: { amount_tax: 80 },
+        currency: "usd",
+        payment_status: "paid",
+        payment_intent: paymentIntentId,
+        metadata: { kind: "compute_credit_purchase", purchaseId, userId: String(userId) },
+      });
+    });
+    expect((await getComputeCreditAccount(userId)).availableMicros).toBe(10_000_000);
+    const [purchase] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, purchaseId));
+    expect(purchase).toMatchObject({ amountMicros: 10_000_000, taxMicros: 800_000, issuedMicros: 10_000_000 });
+
+    const partial = await sendWebhook("charge.refunded", {
+      id: nextId("taxed-charge"),
+      amount: 1080,
+      amount_refunded: 400,
+      payment_intent: paymentIntentId,
+    });
+    expect(partial.status).toBe(200);
+    expect((await getComputeCreditAccount(userId)).availableMicros).toBe(10_000_000);
+    let [updated] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, purchaseId));
+    expect(updated).toMatchObject({ status: "payment_review_required", reversedMicros: 0, debitedMicros: 0 });
+    expect(String(updated.failureReason)).toContain("manual accounting review");
+
+    const full = await sendWebhook("charge.refunded", {
+      id: nextId("taxed-charge"),
+      amount: 1080,
+      amount_refunded: 1080,
+      payment_intent: paymentIntentId,
+    });
+    expect(full.status).toBe(200);
+    expect((await getComputeCreditAccount(userId)).availableMicros).toBe(0);
+    [updated] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, purchaseId));
+    expect(updated).toMatchObject({ status: "refunded", reversedMicros: 10_000_000, debitedMicros: 10_000_000 });
+    const refunds = await db.select().from(computeCreditLedgerEntriesTable)
+      .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.entryType, "refund_reversal")));
+    expect(refunds).toHaveLength(1);
+    expect(refunds[0]).toMatchObject({ availableDeltaMicros: -10_000_000, amountMicros: 10_000_000 });
   });
 
   it("holds disputed compute credits without pausing membership and releases them exactly when the dispute is won", async () => {
@@ -1039,6 +1092,46 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
   });
 
 
+  it("retries independent provider termination before unverifiable usage reconciliation", async () => {
+    const userId = await fundedUser(2_000_000);
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "termination-retry");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    await db.update(computeSessionsTable).set({
+      state: "recovery_required",
+      providerId,
+      providerComputerId: `${providerId}-computer`,
+      providerState: "unknown",
+    }).where(eq(computeSessionsTable.id, session.id));
+    await db.update(computeCreditReservationsTable).set({ status: "reconciliation_required" }).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    const base = tinyProvider(providerId).provider;
+    const terminateComputer = vi.fn(base.terminateComputer);
+    const provider: ComputeProviderGateway = { ...base, terminateComputer };
+    const sweep = await runComputeUsageReconciliationSweep({ providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
+    expect(sweep.terminationRetries).toBeGreaterThanOrEqual(1);
+    expect(terminateComputer).toHaveBeenCalled();
+    const [updated] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, session.id));
+    expect(updated).toMatchObject({ state: "terminated", providerState: "terminated" });
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    expect(reservation!.status).toBe("reconciliation_required");
+  });
+
+  it("does not call Stripe charge-evidence lookup for unrelated noncompute charges", async () => {
+    const before = stripeMock.sessionsList.mock.calls.length;
+    const evidence = await prepareComputeChargeEvidence({
+      payment_intent: nextId("pi-unrelated"),
+      customer: nextId("cus-unrelated"),
+      amount: 987_654,
+      balance_transaction: null,
+    }, {
+      checkout: { sessions: { list: stripeMock.sessionsList } },
+      balanceTransactions: { retrieve: stripeMock.balanceTransactionRetrieve },
+    });
+    expect(evidence).toBeNull();
+    expect(stripeMock.sessionsList.mock.calls.length).toBe(before);
+  });
+
   it("does not settle or release reservations from estimated provider usage", async () => {
     const userId = await fundedUser(2_000_000);
     const providerId = nextId("provider");
@@ -1138,7 +1231,6 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       stripe: { paymentMethods: { list: vi.fn().mockResolvedValue({ data: [{ id: "pm_cap" }] }) }, paymentIntents: { create: firstCreate } },
     });
     expect(first.status).toBe("issued");
-    stripeMock.sessionsList.mockResolvedValueOnce({ data: [{ id: sourcePurchase!.stripeCheckoutSessionId, metadata: { kind: "compute_credit_purchase", purchaseId: sourcePurchase!.purchaseId, userId: String(cappedUser) } }] });
     const reversal = await sendWebhook("charge.refunded", {
       id: nextId("charge"),
       amount: 500,
@@ -1307,17 +1399,22 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       amountMicros: 10_000_000,
       status: "checkout_created",
       stripeCheckoutSessionId: checkoutSessionId,
+      stripeCustomerId: `cus_${purchaseId}`,
       idempotencyKey: purchaseId,
     });
     const metadata = { kind: "compute_credit_purchase", purchaseId, userId: String(userId) };
     stripeMock.sessionsList.mockResolvedValue({ data: [{ id: checkoutSessionId, metadata }] });
+    const sessionListCallsBefore = stripeMock.sessionsList.mock.calls.length;
     const refund = await sendWebhook("charge.refunded", {
       id: nextId("charge"),
       amount: 1000,
       amount_refunded: 400,
       payment_intent: paymentIntentId,
+      customer: `cus_${purchaseId}`,
     });
     expect(refund.status).toBe(200);
+    // One pre-transaction metadata lookup is expected; reverse handling must not repeat Stripe API calls inside the webhook transaction.
+    expect(stripeMock.sessionsList.mock.calls.length).toBe(sessionListCallsBefore + 1);
     expect((await getComputeCreditAccount(userId)).availableMicros).toBe(-4_000_000);
     const completion = await sendWebhook("checkout.session.completed", {
       id: checkoutSessionId,

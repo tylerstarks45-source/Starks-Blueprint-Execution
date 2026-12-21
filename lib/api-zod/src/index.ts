@@ -248,6 +248,7 @@ export {
   PostComputeNexusOptimizationWorkloadsContractBody,
   PostComputeNexusOwnerComputersSessionIdEmergencyShutdownContractBody,
   PostComputeNexusOwnerComputersSessionIdSuspendContractBody,
+  PostComputeNexusOwnerOmegaComputeBudgetContractBody,
   PostComputeNexusOwnerProfileActivationContractBody,
   PostComputeNexusOwnerProviderRateCardsContractBody,
   PostComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody,

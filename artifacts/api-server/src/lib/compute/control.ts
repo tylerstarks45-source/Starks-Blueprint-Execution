@@ -17,6 +17,7 @@ import type {
 } from "./contracts";
 import { ComputeSessionError, getComputeSessionForUser, recordComputeEvent, registerComputeArtifact } from "./sessions";
 import { sanitizeComputeProviderError } from "./errors";
+import { assertComputePermission, type ComputePermissionKey } from "./security";
 
 export const COMPUTE_CONTROL_ENGINE_VERSION = "nexus-compute-control/v1";
 const MAX_ACTION_TEXT = 20_000;
@@ -74,6 +75,10 @@ function assertPath(path: string): void {
   }
   const allowed = path === "/workspace" || path.startsWith("/workspace/") || path === "/tmp" || path.startsWith("/tmp/") || path === "/home/user" || path.startsWith("/home/user/");
   if (!allowed) throw new ComputeSessionError("compute file operations are confined to /workspace, /tmp and /home/user", 403, "path_out_of_scope");
+  const normalized = path.toLowerCase();
+  if (/(^|\/)\.(?:ssh|aws|gnupg|config\/gcloud)(\/|$)|(?:login data|cookies\.sqlite|keychain)/.test(normalized)) {
+    throw new ComputeSessionError("compute file operations may not access credential stores, browser secrets or private keys", 403, "credential_path_forbidden");
+  }
 }
 
 function validateFileOperation(operation: ComputeFileOperation): void {
@@ -84,6 +89,25 @@ function validateFileOperation(operation: ComputeFileOperation): void {
   }
   if ((operation.kind === "write" || operation.kind === "append") && !/^[A-Za-z0-9+/]+={0,2}$/.test(operation.contentBase64)) {
     throw new ComputeSessionError("file content must be valid base64", 400, "invalid_file_operation");
+  }
+}
+
+function assertCommandContentAllowed(request: ComputeCommandRequest): void {
+  const text = [request.command, ...(request.args ?? [])].join("\n").toLowerCase();
+  const credentialPathPattern = /(\/etc\/(?:passwd|shadow|sudoers)|\/\.ssh\/|\.aws\/credentials|\.config\/gcloud|login data|cookies\.sqlite|keychain|\/proc\/[^\s/]+\/environ)/;
+  if (credentialPathPattern.test(text)) {
+    throw new ComputeSessionError("commands may not read credential stores, account databases, private keys or process environments", 403, "unauthorized_command");
+  }
+  const hostEscapePattern = /(^|[\s;|&`])((sudo|doas|systemctl|passwd|useradd|usermod|userdel|mount|umount|iptables|nft|crontab|ssh|scp|sftp|nc|ncat|netcat|socat|docker|podman|kubectl|nsenter|chroot)([\s;|&`]|$))/;
+  if (hostEscapePattern.test(text)) {
+    throw new ComputeSessionError("commands may not attempt host privilege, persistence, network pivoting or container escape operations", 403, "unauthorized_command");
+  }
+  if (/169\.254\.169\.254|metadata\.google\.internal|\b100\.64\.(?:\d{1,3})\.(?:\d{1,3})\b/.test(text)) {
+    throw new ComputeSessionError("commands may not access cloud metadata or provider-internal network infrastructure", 403, "unauthorized_command");
+  }
+  const privateNetworkPattern = /\b(?:10\.(?:\d{1,3})\.(?:\d{1,3})\.(?:\d{1,3})|192\.168\.(?:\d{1,3})\.(?:\d{1,3})|172\.(?:1[6-9]|2\d|3[01])\.(?:\d{1,3})\.(?:\d{1,3}))\b/;
+  if (privateNetworkPattern.test(text)) {
+    throw new ComputeSessionError("commands may not target private network infrastructure from the compute sandbox", 403, "unauthorized_command");
   }
 }
 
@@ -98,6 +122,7 @@ function validateCommand(request: ComputeCommandRequest): void {
       throw new ComputeSessionError("provider credential environment variables may not enter a virtual computer", 403, "provider_credential_forbidden");
     }
   }
+  assertCommandContentAllowed(request);
 }
 
 function validateStream(input: { readOnly: boolean; expiresInSeconds: number }): void {
@@ -114,6 +139,18 @@ function providerReference(session: ComputeSession): ComputeProviderReference {
     providerState: session.providerState ?? "unknown",
     metadata: (session.providerReference ?? {}) as Record<string, unknown>,
   };
+}
+
+function requiredComputePermission(action: ComputeControlAction): ComputePermissionKey {
+  switch (action.kind) {
+    case "command_execute": return "compute.terminal.execute";
+    case "file_operate": return action.input.kind === "read" ? "compute.files.read" : "compute.files.write";
+    case "screenshot_capture": return "compute.session.view";
+    case "mouse_control": return "compute.input.mouse";
+    case "keyboard_control": return "compute.input.keyboard";
+    case "desktop_stream": return action.input.readOnly ? "compute.session.view" : "compute.session.control";
+    case "artifact_register": return "compute.artifacts.write";
+  }
 }
 
 async function beginControl(session: ComputeSession, actor: ComputeControlActor, kind: ComputeControlAction["kind"]): Promise<ComputeSession> {
@@ -190,6 +227,7 @@ export async function executeComputeAction(
   if (duplicate?.status === "running") throw new ComputeSessionError("identical compute action is already running", 409, "action_conflict");
 
   const actor = deps.actor ?? "ash";
+  await assertComputePermission(userId, requiredComputePermission(action), { businessId: initial.businessId, workspaceId: initial.workspaceId });
   const controlled = await beginControl(initial, actor, action.kind);
   const ref = providerReference(controlled);
   const storageInput = action.kind === "keyboard_control" && action.input.kind === "type"

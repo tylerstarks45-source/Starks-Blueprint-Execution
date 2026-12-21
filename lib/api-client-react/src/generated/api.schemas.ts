@@ -3509,6 +3509,11 @@ businessId?: string;
 /**
  * Statically inferred field/type; server-side validation remains authoritative
  */
+export type PostApexCyclesContractBodyIntegrationDiscovery = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
 export type PostApexCyclesContractBodyMetadata = { [key: string]: unknown };
 
 /**
@@ -3531,7 +3536,7 @@ export type PostApexCyclesContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   idempotencyKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  integrationDiscovery?: unknown;
+  integrationDiscovery?: PostApexCyclesContractBodyIntegrationDiscovery;
   /** Statically inferred field/type; server-side validation remains authoritative */
   metadata?: PostApexCyclesContractBodyMetadata;
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -4246,11 +4251,16 @@ export type PostBusinessImportsContractBody = { [key: string]: unknown };
 
 export type PostBusinessImportsImportRefAnalyzeContractBody = { [key: string]: unknown };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostBusinessImportsImportRefDiscoverContractBodyData = { [key: string]: unknown };
+
 export type PostBusinessImportsImportRefDiscoverContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   connections?: unknown[];
   /** Statically inferred field/type; server-side validation remains authoritative */
-  data?: unknown;
+  data?: PostBusinessImportsImportRefDiscoverContractBodyData;
   /** Statically inferred field/type; server-side validation remains authoritative */
   inventory?: unknown[];
   [key: string]: unknown;
@@ -4279,11 +4289,16 @@ export type PostBusinessImportsImportRefMapContractBody = { [key: string]: unkno
 
 export type PostBusinessImportsImportRefStrategizeContractBody = { [key: string]: unknown };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostBusinessImportsImportRefSyncContractBodyData = { [key: string]: unknown };
+
 export type PostBusinessImportsImportRefSyncContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   connections?: unknown[];
   /** Statically inferred field/type; server-side validation remains authoritative */
-  data?: unknown;
+  data?: PostBusinessImportsImportRefSyncContractBodyData;
   /** Statically inferred field/type; server-side validation remains authoritative */
   inventory?: unknown[];
   [key: string]: unknown;
@@ -4307,13 +4322,13 @@ export type PostBusinessLifecycleRunsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   idempotencyKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  live?: string;
+  live?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
   objective: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  production?: string;
+  production?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  sandbox?: string;
+  sandbox?: true;
   [key: string]: unknown;
  };
 
@@ -4333,11 +4348,11 @@ export type PostBusinessLifecycleRunsLifecycleRefRepeatContractBody = {
 
 export type PostBusinessLifecycleRunsLifecycleRefRunContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  dispatchLive?: string;
+  dispatchLive?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  live?: string;
+  live?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  production?: string;
+  production?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
   retry?: boolean;
   [key: string]: unknown;
@@ -4649,9 +4664,14 @@ export type PostCommerceCatalogsContractBody = {
   [key: string]: unknown;
  };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostCommerceCheckoutSessionsContractBodyAttribution = { [key: string]: unknown };
+
 export type PostCommerceCheckoutSessionsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  attribution?: unknown;
+  attribution?: PostCommerceCheckoutSessionsContractBodyAttribution;
   /** Statically inferred field/type; server-side validation remains authoritative */
   businessId: number;
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -8569,9 +8589,9 @@ export type PostComputeSessionsSessionIdViewportGrantsContractBody = {
 
 export type PostComputeSessionsSessionIdViewportRecordingsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  consentConfirmed: string;
+  consentConfirmed: true;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  grantId?: unknown;
+  grantId: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   reason?: string;
   [key: string]: unknown;
@@ -8581,7 +8601,59 @@ export type PostComputeViewportGrantsGrantIdConnectContractBody = { [key: string
 
 export type PostComputeViewportGrantsGrantIdDisconnectContractBody = { [key: string]: unknown };
 
-export type PostComputeViewportGrantsGrantIdInputContractBody = { [key: string]: unknown };
+export type PostComputeViewportGrantsGrantIdInputContractBody = {
+  type: 'mouse';
+  action: {
+  kind: 'move';
+  /** @minimum 0 */
+  x: number;
+  /** @minimum 0 */
+  y: number;
+} | {
+  kind: 'click';
+  /** @minimum 0 */
+  x: number;
+  /** @minimum 0 */
+  y: number;
+  button: 'left' | 'right' | 'middle';
+  clickCount: 1 | 2;
+} | {
+  kind: 'drag';
+  /** @minimum 0 */
+  fromX: number;
+  /** @minimum 0 */
+  fromY: number;
+  /** @minimum 0 */
+  toX: number;
+  /** @minimum 0 */
+  toY: number;
+} | {
+  kind: 'scroll';
+  deltaX: number;
+  deltaY: number;
+};
+  [key: string]: unknown;
+ } | {
+  type: 'keyboard';
+  action: {
+  kind: 'type';
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  text: string;
+} | {
+  kind: 'key';
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  key: string;
+  /** @maxItems 4 */
+  modifiers?: ('ctrl' | 'alt' | 'shift' | 'meta')[];
+};
+  [key: string]: unknown;
+ };
 
 export type PostComputeViewportGrantsGrantIdRevokeContractBody = { [key: string]: unknown };
 
@@ -8832,6 +8904,40 @@ export type PostComputeNexusSecurityNetworkTargetCheckContractBody = {
 /**
  * Statically inferred field/type; server-side validation remains authoritative
  */
+export type PutComputeNexusSecurityRetentionPolicyContractBodyComputePermissions = {
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.create'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.view'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.control'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.pause'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.resume'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.session.stop'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.files.read'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.files.write'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.terminal.execute'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.browser.use'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.input.mouse'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.input.keyboard'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.credentials.use'?: boolean;
+  /** Optional granular compute permission override; omitted keys inherit the effective scope default */
+  'compute.artifacts.write'?: boolean;
+};
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
 export type PutComputeNexusSecurityRetentionPolicyContractBodyMetadata = { [key: string]: unknown };
 
 /**
@@ -8849,6 +8955,8 @@ export type PutComputeNexusSecurityRetentionPolicyContractBody = {
   artifactRetentionDays?: number;
   /** Statically inferred field/type; server-side validation remains authoritative */
   businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  computePermissions?: PutComputeNexusSecurityRetentionPolicyContractBodyComputePermissions;
   /** Statically inferred field/type; server-side validation remains authoritative */
   dataClassification?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -8941,6 +9049,11 @@ export type PostComputeNexusOptimizationWorkloadsContractBodyMetadata = { [key: 
  */
 export type PostComputeNexusOptimizationWorkloadsContractBodyPayload = { [key: string]: unknown };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOptimizationWorkloadsContractBodyRequiredResources = { [key: string]: unknown };
+
 export type PostComputeNexusOptimizationWorkloadsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   batchEligible?: boolean;
@@ -8977,7 +9090,7 @@ export type PostComputeNexusOptimizationWorkloadsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   requestedProfileKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  requiredResources: unknown;
+  requiredResources?: PostComputeNexusOptimizationWorkloadsContractBodyRequiredResources;
   /** Statically inferred field/type; server-side validation remains authoritative */
   requiresBrowser?: boolean;
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -9015,6 +9128,16 @@ export type PutComputeNexusOwnerProfileConfigContractBody = {
   profileKey: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   resourceOverrides?: PutComputeNexusOwnerProfileConfigContractBodyResourceOverrides;
+  [key: string]: unknown;
+ };
+
+export type PostComputeNexusOwnerOmegaComputeBudgetContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  budgetMicros: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetUserId?: number;
   [key: string]: unknown;
  };
 

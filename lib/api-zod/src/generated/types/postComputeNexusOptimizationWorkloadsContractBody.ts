@@ -7,6 +7,7 @@
  */
 import type { PostComputeNexusOptimizationWorkloadsContractBodyMetadata } from './postComputeNexusOptimizationWorkloadsContractBodyMetadata';
 import type { PostComputeNexusOptimizationWorkloadsContractBodyPayload } from './postComputeNexusOptimizationWorkloadsContractBodyPayload';
+import type { PostComputeNexusOptimizationWorkloadsContractBodyRequiredResources } from './postComputeNexusOptimizationWorkloadsContractBodyRequiredResources';
 
 export type PostComputeNexusOptimizationWorkloadsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -44,7 +45,7 @@ export type PostComputeNexusOptimizationWorkloadsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   requestedProfileKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  requiredResources: unknown;
+  requiredResources?: PostComputeNexusOptimizationWorkloadsContractBodyRequiredResources;
   /** Statically inferred field/type; server-side validation remains authoritative */
   requiresBrowser?: boolean;
   /** Statically inferred field/type; server-side validation remains authoritative */

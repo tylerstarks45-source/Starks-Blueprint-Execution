@@ -18,6 +18,7 @@ export const nexusComputeSecurityPolicies = pgTable("nexus_compute_security_poli
   dataClassification: text("data_classification").notNull().default("private_customer_business_data"),
   networkPolicy: jsonb("network_policy").notNull().default({}),
   promptInjectionPolicy: jsonb("prompt_injection_policy").notNull().default({}),
+  computePermissions: jsonb("compute_permissions").notNull().default({}),
   metadata: jsonb("metadata").notNull().default({}),
   updatedByUserId: integer("updated_by_user_id").references(() => usersTable.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

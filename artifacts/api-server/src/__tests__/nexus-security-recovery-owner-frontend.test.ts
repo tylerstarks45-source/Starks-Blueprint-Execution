@@ -455,6 +455,9 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
     expect(Array.isArray(computers.body)).toBe(true);
     expect(JSON.stringify(computers.body)).not.toContain("sk-abcdefghijklmnopqrstuvwxyz");
     expect(JSON.stringify(computers.body)).toContain("[redacted_secret]");
+    expect(computers.body[0]).toMatchObject({ providerComputerIdentifierIncluded: false, taskOrIdempotencyKeysIncluded: false });
+    expect(computers.body[0]).not.toHaveProperty("providerComputerId");
+    expect(computers.body[0]).not.toHaveProperty("taskKey");
 
     const suspendTarget = await createSession(customerId, "owner-suspend");
     await db.update(computeSessionsTable).set({
@@ -543,6 +546,20 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
     expect(configuredProfile.enabled).toBe(false);
     expect(configuredProfile.ownerConfiguration).toMatchObject({ maxRuntimeSeconds: 3600, activationBlocked: true });
 
+    const omegaBudget = await request(app).post("/api/compute/nexus/owner/omega-compute-budget").set(auth(adminId, "SUPER_ADMIN")).send({
+      targetUserId: customerId,
+      budgetMicros: 2500000,
+      reason: "offline explicit owner engineering budget authorization",
+    });
+    expect(omegaBudget.status).toBe(200);
+    const duplicateOmegaBudget = await request(app).post("/api/compute/nexus/owner/omega-compute-budget").set(auth(adminId, "SUPER_ADMIN")).send({
+      targetUserId: customerId,
+      budgetMicros: 2500000,
+      reason: "offline duplicate budget authorization",
+    });
+    expect(duplicateOmegaBudget.status).toBe(200);
+    const deniedOmegaBudget = await request(app).post("/api/compute/nexus/owner/omega-compute-budget").set(auth(customerId)).send({ budgetMicros: 1 });
+    expect(deniedOmegaBudget.status).toBe(403);
     const activation = await request(app).post("/api/compute/nexus/owner/profile-activation").set(auth(adminId, "SUPER_ADMIN")).send({ profileKey: "standard_business_operations" });
     expect(activation.status).toBe(409);
     expect(activation.body.code).toBe("profile_activation_blocked");
@@ -577,6 +594,7 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
     const audit = await request(app).get("/api/compute/nexus/owner/audit-review").set(auth(adminId, "SUPER_ADMIN"));
     expect(audit.status).toBe(200);
     expect(audit.body.credentialValuesIncluded).toBe(false);
+    expect(JSON.stringify(audit.body.securityAudit)).toContain("owner_authorize_omega_compute_budget");
     expect(JSON.stringify(audit.body.securityAudit)).toContain("owner_emergency_shutdown_compute_session");
     expect(JSON.stringify(audit.body.securityAudit)).toContain("owner_suspend_compute_session_unverified");
     expect(JSON.stringify(audit.body.securityAudit)).not.toContain("audit-raw-secret");

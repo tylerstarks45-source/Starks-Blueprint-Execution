@@ -5,6 +5,7 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { PutComputeNexusSecurityRetentionPolicyContractBodyComputePermissions } from './putComputeNexusSecurityRetentionPolicyContractBodyComputePermissions';
 import type { PutComputeNexusSecurityRetentionPolicyContractBodyMetadata } from './putComputeNexusSecurityRetentionPolicyContractBodyMetadata';
 import type { PutComputeNexusSecurityRetentionPolicyContractBodyNetworkPolicy } from './putComputeNexusSecurityRetentionPolicyContractBodyNetworkPolicy';
 import type { PutComputeNexusSecurityRetentionPolicyContractBodyPromptInjectionPolicy } from './putComputeNexusSecurityRetentionPolicyContractBodyPromptInjectionPolicy';
@@ -14,6 +15,8 @@ export type PutComputeNexusSecurityRetentionPolicyContractBody = {
   artifactRetentionDays?: number;
   /** Statically inferred field/type; server-side validation remains authoritative */
   businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  computePermissions?: PutComputeNexusSecurityRetentionPolicyContractBodyComputePermissions;
   /** Statically inferred field/type; server-side validation remains authoritative */
   dataClassification?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */

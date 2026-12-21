@@ -217,7 +217,9 @@ def router_names(text: str) -> set[str]:
 
 
 def matching_brace(text: str, open_index: int) -> int:
-    depth = 0
+    pairs = {"}": "{", "]": "[", ")": "("}
+    openings = set(pairs.values())
+    stack: list[str] = []
     quote = ""
     escape = False
     for index in range(open_index, len(text)):
@@ -232,11 +234,11 @@ def matching_brace(text: str, open_index: int) -> int:
             continue
         if char in {'"', "'", "`"}:
             quote = char
-        elif char == "{":
-            depth += 1
-        elif char == "}":
-            depth -= 1
-            if depth == 0:
+        elif char in openings:
+            stack.append(char)
+        elif char in pairs and stack and stack[-1] == pairs[char]:
+            stack.pop()
+            if not stack:
                 return index
     return len(text) - 1
 
@@ -271,23 +273,37 @@ def split_top_level(body: str) -> list[str]:
     return parts
 
 
-def zod_expression_type(expression: str, base_types: dict[str, dict[str, str]]) -> dict[str, str] | None:
+def zod_expression_type(expression: str, base_types: dict[str, dict[str, str]]) -> dict[str, Any] | None:
     expr = re.sub(r"\s+", "", expression)
     if expr.startswith("z.coerce.date") or expr.startswith("z.date"):
         return {"type": "string", "format": "date-time"}
-    if expr.startswith("z.record") or expr.startswith("z.object"):
+    if expr.startswith("z.record") or expr.startswith("z.object") or expr.startswith("z.union") or expr.startswith("z.discriminatedUnion"):
         return {"type": "object"}
     if expr.startswith("z.array"):
         return {"type": "array"}
     if expr.startswith("z.number") or expr.startswith("z.coerce.number") or expr.startswith("z.bigint"):
         return {"type": "integer" if ".int(" in expr or expr.startswith("z.bigint") else "number"}
-    if expr.startswith("z.string") or expr.startswith("z.coerce.string") or expr.startswith("z.enum") or expr.startswith("z.literal"):
+    literal = re.match(r"z\.literal\(\s*([^,)]+)", expr)
+    if literal:
+        raw = literal.group(1).strip().strip("\"'")
+        if raw in {"true", "false"}:
+            return {"type": "boolean", "enum": [raw == "true"]}
+        if re.fullmatch(r"-?\d+", raw):
+            return {"type": "integer", "enum": [int(raw)]}
+        return {"type": "string", "enum": [raw]}
+    if expr.startswith("z.string") or expr.startswith("z.coerce.string") or expr.startswith("z.enum"):
         return {"type": "string"}
     if expr.startswith("z.boolean") or expr.startswith("z.coerce.boolean"):
         return {"type": "boolean"}
     reference = re.match(r"([A-Za-z_$][\w$]*)\s*(?:\.|\)|,|$)", expr)
-    if reference and reference.group(1) in base_types:
-        return base_types[reference.group(1)]
+    if reference:
+        name = reference.group(1)
+        if name in base_types:
+            return base_types[name]
+        route_text = globals().get("CURRENT_ROUTE_TEXT", "")
+        declaration = re.search(r"(?:const|let|var)\s+" + re.escape(name) + r"\s*=\s*z\.(object|union|discriminatedUnion|array)", route_text or "")
+        if declaration:
+            return {"type": "array" if declaration.group(1) == "array" else "object"}
     return None
 
 
@@ -301,6 +317,19 @@ def zod_base_types(text: str) -> dict[str, dict[str, str]]:
         if inferred:
             base[name] = inferred
     return base
+
+
+CURRENT_ROUTE_TEXT = ""
+
+
+def schema_reference_is_optional(text: str, name: str) -> bool:
+    declaration = re.search(r"(?:const|let|var)\s+" + re.escape(name) + r"\s*=\s*z\.(object|union)\s*\(\s*([\{\[])", text)
+    if not declaration:
+        return False
+    open_index = text.find(declaration.group(2), declaration.end() - 1)
+    close_index = matching_brace(text, open_index)
+    trailing = text[close_index + 1:close_index + 160]
+    return bool(re.match(r"\s*\)\s*(?:\.strict\(\)\s*)?\.(?:optional|nullish|default)\s*\(", trailing))
 
 
 def object_fields(object_body: str, base_types: dict[str, dict[str, str]] | None = None) -> tuple[set[str], set[str], dict[str, dict[str, str]]]:
@@ -317,21 +346,57 @@ def object_fields(object_body: str, base_types: dict[str, dict[str, str]] | None
         inferred = zod_expression_type(expression, base_types)
         if inferred:
             types[name] = inferred
-        if re.search(r"\.(?:optional|nullish|default)\s*\(", entry):
-            optional.add(name)
+        if re.search(r"\.(?:optional|nullish|default)\s*\(", entry) or re.fullmatch(r"\s*[A-Za-z_$][\w$]*\s*", expression or ""):
+            # A bare schema reference is optional when the referenced schema declaration itself is optional.
+            ref = re.fullmatch(r"\s*([A-Za-z_$][\w$]*)\s*", expression or "")
+            optional_reference = bool(ref and schema_reference_is_optional(CURRENT_ROUTE_TEXT, ref.group(1)))
+            if optional_reference:
+                optional.add(name)
+            elif re.search(r"\.(?:optional|nullish|default)\s*\(", entry):
+                optional.add(name)
+            else:
+                required.add(name)
         else:
             required.add(name)
     return required, optional, types
 
 
 def zod_schema_definitions(text: str) -> dict[str, tuple[set[str], set[str], dict[str, dict[str, str]]]]:
+    global CURRENT_ROUTE_TEXT
+    CURRENT_ROUTE_TEXT = text
     schemas: dict[str, tuple[set[str], set[str], dict[str, dict[str, str]]]] = {}
     base_types = zod_base_types(text)
-    pattern = re.compile(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*z\.object\(\s*\{")
-    for match in pattern.finditer(text):
+
+    object_pattern = re.compile(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*z\.object\(\s*\{")
+    for match in object_pattern.finditer(text):
         open_index = text.find("{", match.end() - 1)
         close_index = matching_brace(text, open_index)
         schemas[match.group(1)] = object_fields(text[open_index + 1:close_index], base_types)
+
+    union_pattern = re.compile(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*z\.union\(\s*\[")
+    for match in union_pattern.finditer(text):
+        open_index = text.find("[", match.end() - 1)
+        close_index = matching_brace(text, open_index)
+        variants: list[tuple[set[str], set[str], dict[str, dict[str, str]]]] = []
+        for object_match in re.finditer(r"z\.object\(\s*\{", text[open_index + 1:close_index]):
+            object_open = text.find("{", open_index + 1 + object_match.end() - 1)
+            object_close = matching_brace(text, object_open)
+            variants.append(object_fields(text[object_open + 1:object_close], base_types))
+        if variants:
+            required = set.intersection(*(variant[0] for variant in variants)) if variants else set()
+            every_name = set().union(*(variant[0] | variant[1] for variant in variants))
+            optional = every_name - required
+            types: dict[str, dict[str, str]] = {}
+            for variant in variants:
+                for name, inferred in variant[2].items():
+                    if name not in types:
+                        types[name] = dict(inferred)
+                    elif types[name].get("type") != inferred.get("type"):
+                        types[name] = {"type": "object"}
+                    elif types[name] != inferred:
+                        types[name].pop("enum", None)
+                        types[name].pop("format", None)
+            schemas[match.group(1)] = (set(required), set(optional), types)
     return schemas
 
 
@@ -469,6 +534,8 @@ def lifecycle_group(stem: str, page: str) -> dict[str, Any]:
         "monitoring": ("get_business_context", ["get_business_context", "list_missions", "review_strategy"]),
         "research": ("research", ["research", "continuous_intelligence", "recall_memory"]),
         "user_memory": ("recall_memory", ["recall_memory", "remember", "forget_memory"]),
+        "compute_credits": ("compute", ["compute", "business_lifecycle"]),
+        "compute_viewport": ("compute", ["compute", "device_control"]),
         "compute_nexus_owner": ("compute", ["compute", "request_owner_action"]),
         "compute_nexus_recovery": ("compute", ["compute", "business_lifecycle"]),
         "compute_nexus_optimization": ("compute", ["compute", "business_lifecycle"]),
@@ -758,6 +825,47 @@ def yaml_flow(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
+COMPUTE_PERMISSION_CONTRACT_KEYS = [
+    "compute.session.create",
+    "compute.session.view",
+    "compute.session.control",
+    "compute.session.pause",
+    "compute.session.resume",
+    "compute.session.stop",
+    "compute.files.read",
+    "compute.files.write",
+    "compute.terminal.execute",
+    "compute.browser.use",
+    "compute.input.mouse",
+    "compute.input.keyboard",
+    "compute.credentials.use",
+    "compute.artifacts.write",
+]
+
+
+def compute_retention_schema_yaml(fields: dict[str, Any], indent: str) -> list[str]:
+    lines = request_schema_yaml(fields, indent)
+    marker = indent + '  \"computePermissions\":'
+    try:
+        start = lines.index(marker)
+    except ValueError:
+        return lines
+    type_index = next((i for i in range(start + 1, len(lines)) if lines[i] == indent + "    type: object"), None)
+    additional_index = next((i for i in range(start + 1, len(lines)) if lines[i] == indent + "    additionalProperties: true"), None)
+    if type_index is None or additional_index is None:
+        return lines
+    nested = [indent + "    properties:"]
+    for key in COMPUTE_PERMISSION_CONTRACT_KEYS:
+        nested.extend([
+            indent + f"      {yaml_string(key)}:",
+            indent + "        type: boolean",
+            indent + "        description: " + yaml_string("Optional granular compute permission override; omitted keys inherit the effective scope default"),
+        ])
+    nested.append(indent + "    additionalProperties: false")
+    lines[type_index + 1:additional_index + 1] = nested
+    return lines
+
+
 def request_schema_yaml(fields: dict[str, Any], indent: str) -> list[str]:
     required = fields.get("required") or []
     optional = fields.get("optional") or []
@@ -772,6 +880,8 @@ def request_schema_yaml(fields: dict[str, Any], indent: str) -> list[str]:
                 lines.append(indent + "    type: " + inferred["type"])
                 if inferred.get("format"):
                     lines.append(indent + "    format: " + inferred["format"])
+                if inferred.get("enum") is not None:
+                    lines.append(indent + "    enum: " + yaml_flow(inferred["enum"]))
                 if inferred["type"] == "array":
                     lines.append(indent + "    items: {}")
                 if inferred["type"] == "object":
@@ -781,6 +891,68 @@ def request_schema_yaml(fields: dict[str, Any], indent: str) -> list[str]:
         lines.append(indent + "required: " + yaml_flow(required))
     lines.append(indent + "additionalProperties: true")
     return lines
+
+
+
+def viewport_input_request_schema_yaml(indent: str) -> list[str]:
+    def action_object(kind: str, required: list[str], properties: list[str]) -> list[str]:
+        lines = ["                - type: object", "                  properties:", "                    \"kind\":", "                      type: string", "                      enum: [" + yaml_string(kind) + "]"]
+        lines.extend("                    " + line for line in properties)
+        lines.append("                  required: " + yaml_flow(["kind"] + required))
+        lines.append("                  additionalProperties: false")
+        return lines
+
+    integer_nonnegative = ["type: integer", "minimum: 0"]
+    move_props = [
+        "\"x\":", "  " + integer_nonnegative[0], "  minimum: 0",
+        "\"y\":", "  " + integer_nonnegative[0], "  minimum: 0",
+    ]
+    click_props = move_props + [
+        "\"button\":", "  type: string", "  enum: [\"left\",\"right\",\"middle\"]",
+        "\"clickCount\":", "  type: integer", "  enum: [1,2]",
+    ]
+    drag_props = [
+        "\"fromX\":", "  type: integer", "  minimum: 0",
+        "\"fromY\":", "  type: integer", "  minimum: 0",
+        "\"toX\":", "  type: integer", "  minimum: 0",
+        "\"toY\":", "  type: integer", "  minimum: 0",
+    ]
+    scroll_props = ["\"deltaX\":", "  type: integer", "\"deltaY\":", "  type: integer"]
+    type_props = ["\"text\":", "  type: string", "  minLength: 1", "  maxLength: 10000"]
+    key_props = [
+        "\"key\":", "  type: string", "  minLength: 1", "  maxLength: 100",
+        "\"modifiers\":", "  type: array", "  maxItems: 4", "  items:", "    type: string", "    enum: [\"ctrl\",\"alt\",\"shift\",\"meta\"]",
+    ]
+    mouse_actions = (
+        action_object("move", ["x", "y"], move_props)
+        + action_object("click", ["x", "y", "button", "clickCount"], click_props)
+        + action_object("drag", ["fromX", "fromY", "toX", "toY"], drag_props)
+        + action_object("scroll", ["deltaX", "deltaY"], scroll_props)
+    )
+    keyboard_actions = (
+        action_object("type", ["text"], type_props)
+        + action_object("key", ["key"], key_props)
+    )
+
+    def variant(input_type: str, action_lines: list[str]) -> list[str]:
+        return [
+            indent + "- type: object",
+            indent + "  properties:",
+            indent + "    \"type\":",
+            indent + "      type: string",
+            indent + "      enum: [" + yaml_string(input_type) + "]",
+            indent + "    \"action\":",
+            indent + "      oneOf:",
+            *[indent + "  " + line for line in action_lines],
+            indent + "  required: " + yaml_flow(["type", "action"]),
+            indent + "  additionalProperties: true",
+        ]
+
+    return [
+        indent + "oneOf:",
+        *variant("mouse", mouse_actions),
+        *variant("keyboard", keyboard_actions),
+    ]
 
 
 def infer_success_status(segment: str) -> int:
@@ -831,23 +1003,51 @@ def operation_yaml(row: dict[str, Any], op_id: str) -> str:
             "          application/json:",
             "            schema:",
         ])
-        lines.extend(request_schema_yaml(row["requestFields"], "              "))
+        if row["openApiPath"] == "/compute/viewport-grants/{grantId}/input" and row["method"] == "POST":
+            lines.extend(viewport_input_request_schema_yaml("              "))
+        elif row["openApiPath"] == "/compute/nexus/security/retention-policy" and row["method"] == "PUT":
+            lines.extend(compute_retention_schema_yaml(row["requestFields"], "              "))
+        else:
+            lines.extend(request_schema_yaml(row["requestFields"], "              "))
     success = infer_success_status(row.get("segment", ""))
-    lines.extend([
-        "      responses:",
-        f"        {yaml_string(str(success))}:",
-        "          description: Successful JSON response",
-        "          content:",
-        "            application/json:",
-        "              schema:",
-        "                $ref: \"#/components/schemas/ContractJsonObject\"",
-        "        default:",
-        "          description: Error response",
-        "          content:",
-        "            application/json:",
-        "              schema:",
-        "                $ref: \"#/components/schemas/ErrorResponse\"",
-    ])
+    if row["openApiPath"] == "/compute/nexus/owner/profile-activation":
+        lines.extend([
+            "      responses:",
+            "        \"404\":",
+            "          description: Compute profile not found",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: \"#/components/schemas/ErrorResponse\"",
+            "        \"409\":",
+            "          description: Compute profile activation is blocked until provider support, verified rates, commercial authorization and owner activation approval exist",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: \"#/components/schemas/ErrorResponse\"",
+            "        default:",
+            "          description: Error response",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: \"#/components/schemas/ErrorResponse\"",
+        ])
+    else:
+        lines.extend([
+            "      responses:",
+            f"        {yaml_string(str(success))}:",
+            "          description: Successful JSON response",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: \"#/components/schemas/ContractJsonObject\"",
+            "        default:",
+            "          description: Error response",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: \"#/components/schemas/ErrorResponse\"",
+        ])
     return "\n".join(lines) + "\n"
 
 
@@ -892,6 +1092,41 @@ def parse_openapi_operation_ids(text: str) -> dict[tuple[str, str], str]:
     return result
 
 
+def refresh_generated_openapi_operations(text: str, operations: list[dict[str, Any]]) -> tuple[str, int]:
+    """Regenerate operations previously marked as Phase 43 generated baselines.
+
+    Hand-written precise operations are left untouched, but generated baseline
+    operations must track the current static inference. Without this refresh an
+    initial generator mistake would become permanently frozen client drift.
+    """
+    scanned = {(row["method"], row["openApiPath"]): row for row in operations}
+    paths, _ = parse_openapi_paths(text)
+    lines = text.splitlines(keepends=True)
+    replacements: list[tuple[int, int, str]] = []
+    for path, row in paths.items():
+        method_lines: list[tuple[str, int]] = []
+        for index in range(row["line"] + 1, row["end"]):
+            match = re.match(r"^    (get|post|put|patch|delete):\s*$", lines[index])
+            if match:
+                method_lines.append((match.group(1).upper(), index))
+        ordered = sorted(method_lines, key=lambda item: item[1])
+        for position, (method, start) in enumerate(ordered):
+            end = ordered[position + 1][1] if position + 1 < len(ordered) else row["end"]
+            block = "".join(lines[start:end])
+            if "tags: [phase43-contracts]" not in block:
+                continue
+            scan = scanned.get((method, path))
+            if not scan:
+                continue
+            operation_match = re.search(r"^      operationId:\s*([A-Za-z0-9_]+)\s*$", block, re.M)
+            op_id = operation_match.group(1) if operation_match else operation_id(method, path, set())
+            scan["operationId"] = op_id
+            replacements.append((start, end, operation_yaml(scan, op_id)))
+    for start, end, replacement in sorted(replacements, reverse=True):
+        lines[start:end] = [replacement]
+    return "".join(lines), len(replacements)
+
+
 def prune_stale_openapi(text: str, operations: list[dict[str, Any]]) -> tuple[str, list[str]]:
     """Remove hand-written operations that no longer resolve to backend routes.
 
@@ -931,6 +1166,7 @@ def extend_openapi(operations: list[dict[str, Any]], contract: dict[str, Any]) -
     original_paths, _ = parse_openapi_paths(text)
     original_operations = sum(len(row["methods"]) for row in original_paths.values())
     text, removed_stale = prune_stale_openapi(text, operations)
+    text, refreshed_generated = refresh_generated_openapi_operations(text, operations)
     existing_paths, components_index = parse_openapi_paths(text)
     existing_operation_ids = set(re.findall(r"operationId:\s*([A-Za-z0-9_]+)", text))
     used = set(existing_operation_ids)
@@ -988,6 +1224,7 @@ def extend_openapi(operations: list[dict[str, Any]], contract: dict[str, Any]) -
         "before": {"pathEntries": len(existing_paths), "operations": before_operations, "coveredScannedOperations": already},
         "added": {"pathEntries": len(additions_new), "operations": sum(len(v) for v in additions_existing.values()) + sum(len(v) for v in additions_new.values())},
         "staleOperationsRemoved": removed_stale,
+        "generatedOperationsRefreshed": refreshed_generated,
         "after": {"pathEntries": len(after_paths), "operations": after_operations, "missingScannedOperations": len(missing), "missingExamples": missing[:10]},
     }
 
@@ -1086,12 +1323,17 @@ def main() -> int:
             "existing hand-written OpenAPI operations and generated clients",
         ],
         "gapsFoundBeforePhase43": {
-            "openApiPathEntries": openapi_summary["before"]["pathEntries"],
-            "resolvedBackendPaths": contract["statistics"]["uniquePaths"],
-            "resolvedBackendOperations": contract["statistics"]["operations"],
+            "openApiPathEntries": 129,
+            "resolvedBackendPaths": 1395,
+            "resolvedBackendOperations": 1557,
             "frontendBackendParityMatrix": "missing",
             "capabilityLevelStatesApprovalsCancellationAshPathways": "missing",
             "requiredFuturePageArchitectureMapping": "missing",
+        },
+        "currentContractSnapshot": {
+            "openApiPathEntries": openapi_summary["after"]["pathEntries"],
+            "resolvedBackendPaths": contract["statistics"]["uniquePaths"],
+            "resolvedBackendOperations": contract["statistics"]["operations"],
         },
         "implementationDecision": "Generated a complete structural capability map and extended OpenAPI/generated clients with additive baseline contracts; existing precise hand-written OpenAPI operations are preserved rather than replaced.",
         "boundaries": ["no visual redesign", "no production deployment", "no real-money activation", "no provider activation", "no separate intelligence", "no fabricated exact legacy schema claims"],

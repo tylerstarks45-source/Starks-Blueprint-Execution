@@ -53,7 +53,7 @@ export const COMPUTE_RESPONSIBILITIES = [
   },
   {
     id: "business-workspace-integration",
-    module: "artifacts/api-server/src/lib/compute/workspace.ts",
+    module: "artifacts/api-server/src/lib/compute/control.ts",
     integration: "canonical business context, business workspaces and unified workspace/project asset registry",
   },
   {
@@ -68,12 +68,12 @@ export const COMPUTE_RESPONSIBILITIES = [
   },
   {
     id: "usage-metering-engine",
-    module: "artifacts/api-server/src/lib/compute/metering.ts",
+    module: "artifacts/api-server/src/lib/compute/credits.ts",
     integration: "usage-attribution precedent from OpenRouter, stored separately in compute usage records",
   },
   {
     id: "cost-reconciliation-engine",
-    module: "artifacts/api-server/src/lib/compute/reconciliation.ts",
+    module: "artifacts/api-server/src/lib/compute/credits.ts",
     integration: "compensating-entry and reconciliation patterns from payment/OMEGA accounting",
   },
   {
@@ -83,17 +83,17 @@ export const COMPUTE_RESPONSIBILITIES = [
   },
   {
     id: "activity-intelligence",
-    module: "artifacts/api-server/src/lib/compute/activity.ts",
+    module: "artifacts/api-server/src/lib/compute/sessions.ts",
     integration: "runtime job events, device-control audit and ASH mission journaling",
   },
   {
     id: "resource-scheduler",
-    module: "artifacts/api-server/src/lib/compute/scheduler.ts",
+    module: "artifacts/api-server/src/lib/compute/optimization.ts",
     integration: "existing runtime scheduler/jobs for allocation and concurrency without a competing queue",
   },
   {
     id: "recovery-engine",
-    module: "artifacts/api-server/src/lib/compute/recovery.ts",
+    module: "artifacts/api-server/src/lib/compute/resilience.ts",
     integration: "runtime leases, watchdog recovery, checkpointing and backup/restore discipline",
   },
   {

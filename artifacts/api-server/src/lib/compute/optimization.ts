@@ -31,6 +31,7 @@ import { COMPUTE_RESERVATION_SHUTDOWN_GRACE_SECONDS, reconcileComputeSessionCred
 import type { ComputeProfileKey, ComputeProviderGateway, ComputeResourceSpec } from "./contracts";
 import { DEFAULT_COMPUTE_PROFILES, getComputeProfile } from "./profiles";
 import { createComputeSessionIntent, recordComputeEvent, transitionComputeSession } from "./sessions";
+import { assertComputePermission } from "./security";
 
 export const COMPUTE_OPTIMIZATION_VERSION = "nexus-compute-optimization/v1";
 export const COMPUTE_WORKLOAD_TYPES = [
@@ -282,7 +283,7 @@ async function validateComputeScopeOwnership(tx: Tx, userId: number, input: { bu
       .where(and(eq(businessWorkspaces.id, input.workspaceId), eq(businessWorkspaces.userId, userId)))
       .limit(1);
     if (!workspace) fail(404, "workspace_not_found", "workspace does not belong to the authenticated user");
-    if (input.businessId != null && workspace.businessId != null && workspace.businessId !== input.businessId) {
+    if (input.businessId != null && workspace.businessId !== input.businessId) {
       fail(409, "workspace_business_mismatch", "workspace is not bound to the requested business");
     }
   }
@@ -336,6 +337,11 @@ export async function queueComputeWorkload(userId: number, input: QueueComputeWo
   const sensitivity = input.sensitivity ?? "standard";
   if (!COMPUTE_SENSITIVITY_CLASSES.includes(sensitivity as never)) fail(400, "invalid_sensitivity_class", "unsupported compute workload sensitivity class");
   const providerId = input.providerId ?? "e2b";
+  const permissionScope = { businessId: input.businessId ?? null, workspaceId: input.workspaceId ?? null };
+  if (input.requiresBrowser) await assertComputePermission(userId, "compute.browser.use", permissionScope);
+  if (input.requiresFilesystem) await assertComputePermission(userId, "compute.files.read", permissionScope);
+  if (input.requiresTerminal) await assertComputePermission(userId, "compute.terminal.execute", permissionScope);
+  if (input.requiresDesktop) await assertComputePermission(userId, "compute.session.control", permissionScope);
   const now = input.now ?? new Date();
   const hash = payloadHash({
     workloadType: input.workloadType,

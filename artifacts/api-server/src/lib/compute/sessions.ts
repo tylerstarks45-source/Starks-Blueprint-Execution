@@ -15,18 +15,13 @@ import {
 } from "@workspace/db";
 import { requireBusinessContext } from "../business-context";
 import { assertComputeMicros, COMPUTE_SESSION_STATES, isTerminalComputeState, type ComputeProfileKey, type ComputeProviderReference, type ComputeResourceSpec, type ComputeSessionState } from "./contracts";
-import { getComputeProfile } from "./profiles";
+import { assertUsableComputeProfile, getComputeProfile } from "./profiles";
 import { computeCreditsFinancialAuthorizer } from "./credits";
-import { assertComputeAccountAllowed, assertComputeAccountAllowedInTransaction, assertComputeProviderAllowsProvisioning, assertComputeTextContainsNoSecrets } from "./security";
+import { assertComputeAccountAllowed, assertComputeAccountAllowedInTransaction, assertComputePermission, assertComputeProviderAllowsProvisioning, assertComputeTextContainsNoSecrets } from "./security";
+import { ComputeSessionError, getComputeSessionByDbId, recordComputeEvent, transitionComputeSession } from "./state";
+export { ComputeSessionError, getComputeSessionByDbId, recordComputeEvent, transitionComputeSession } from "./state";
 
 export const COMPUTE_SESSION_MANAGER_VERSION = "nexus-compute-sessions/v1";
-
-export class ComputeSessionError extends Error {
-  constructor(message: string, readonly statusCode = 400, readonly code = "compute_session_error") {
-    super(message);
-    this.name = "ComputeSessionError";
-  }
-}
 
 export interface CreateComputeSessionInput {
   businessId?: number | null;
@@ -88,15 +83,6 @@ function authorizationExpiry(candidate: string | undefined, ceiling: Date | null
 
 function providerReferenceJson(reference: ComputeProviderReference | null): Record<string, unknown> {
   return reference ? { ...reference } : {};
-}
-
-export async function recordComputeEvent(sessionDbId: number, eventType: string, message: string, payload: Record<string, unknown> = {}, actor = "system"): Promise<void> {
-  await db.insert(computeSessionEventsTable).values({ sessionDbId, eventType, actor, message: message.slice(0, 1000), payload });
-}
-
-export async function getComputeSessionByDbId(id: number): Promise<ComputeSession | null> {
-  const [row] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, id)).limit(1);
-  return row ?? null;
 }
 
 export async function getComputeSessionForUser(userId: number, sessionId: string): Promise<ComputeSession | null> {
@@ -190,6 +176,7 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
   } else if (input.workspaceId != null) {
     throw new ComputeSessionError("workspaceId requires a businessId", 400, "workspace_requires_business");
   }
+  await assertComputePermission(userId, "compute.session.create", { businessId: input.businessId ?? null, workspaceId: input.workspaceId ?? null });
   const maximumAuthorizedCostMicros = parseMicros(input.maximumAuthorizedCostMicros, "maximumAuthorizedCostMicros");
   const shutdownAllowanceMicros = parseMicros(input.shutdownAllowanceMicros, "shutdownAllowanceMicros");
   const idempotencyKey = input.idempotencyKey?.trim() || `compute-${createHash("sha256").update(stableJson({ userId, input, date: new Date().toISOString().slice(0, 10) })).digest("hex").slice(0, 40)}`;
@@ -276,52 +263,12 @@ export async function createComputeSessionIntent(userId: number, input: CreateCo
   });
 }
 
-const TRANSITIONS: Record<string, string[]> = {
-  intent_created: ["authorization_pending", "authorized", "terminating", "failed", "terminated"],
-  authorization_pending: ["authorized", "terminating", "failed", "terminated"],
-  authorized: ["provisioning", "terminating", "terminated", "failed"],
-  provisioning: ["starting", "terminating", "recovery_required", "terminated", "failed"],
-  starting: ["ready", "terminating", "recovery_required", "terminated", "failed"],
-  ready: ["executing", "idle", "suspending", "terminating", "recovery_required", "reconciling"],
-  executing: ["idle", "ready", "terminating", "recovery_required", "reconciling", "failed"],
-  idle: ["executing", "suspending", "terminating", "recovery_required", "reconciling"],
-  suspending: ["suspended", "terminating", "recovery_required", "failed"],
-  suspended: ["resuming", "terminating", "terminated", "recovery_required"],
-  resuming: ["ready", "terminating", "recovery_required", "failed"],
-  shutting_down: ["stopped", "terminating", "failed"],
-  stopped: ["starting", "terminating", "terminated", "failed"],
-  terminating: ["terminated", "failed", "recovery_required"],
-  recovery_required: ["reconciling", "provisioning", "terminating", "failed", "terminated"],
-  reconciling: ["ready", "suspended", "provisioning", "terminating", "terminated", "failed", "recovery_required"],
-};
-
-export function assertComputeState(state: string): asserts state is ComputeSessionState {
-  if (!(COMPUTE_SESSION_STATES as readonly string[]).includes(state)) throw new ComputeSessionError(`Unknown compute state ${state}`, 500, "invalid_state");
-}
-
-export async function transitionComputeSession(sessionDbId: number, from: string | string[], to: ComputeSessionState, patch: Partial<typeof computeSessionsTable.$inferInsert> = {}, actor = "system", message?: string): Promise<ComputeSession> {
-  assertComputeState(to);
-  const allowedFrom = Array.isArray(from) ? from : [from];
-  for (const state of allowedFrom) {
-    if (!(TRANSITIONS[state] ?? []).includes(to)) throw new ComputeSessionError(`Illegal compute session transition ${state} -> ${to}`, 409, "illegal_transition");
-  }
-  const updated = await db.update(computeSessionsTable)
-    .set({ ...patch, state: to, updatedAt: new Date() })
-    .where(and(eq(computeSessionsTable.id, sessionDbId), inArray(computeSessionsTable.state, allowedFrom)))
-    .returning();
-  if (!updated[0]) {
-    const current = await getComputeSessionByDbId(sessionDbId);
-    throw new ComputeSessionError(`Compute session is not in expected state (${current?.state ?? "missing"})`, 409, "state_conflict");
-  }
-  if (message) await recordComputeEvent(sessionDbId, `state_${to}`, message, { from: allowedFrom, to }, actor);
-  return updated[0];
-}
-
 export async function provisionComputeSession(
   userId: number,
   sessionId: string,
   deps: {
     provider: {
+      providerId?: string;
       createComputer(intent: import("./contracts").ComputeExecutionIntent, resources: ComputeResourceSpec): Promise<ComputeProviderReference>;
       startComputer(reference: ComputeProviderReference): Promise<import("./contracts").ComputeStatusReport>;
     };
@@ -334,6 +281,19 @@ export async function provisionComputeSession(
   if (isTerminalComputeState(session.state as ComputeSessionState)) throw new ComputeSessionError("Compute session is terminal", 409, "terminal_session");
   await assertComputeAccountAllowed(userId);
   await assertComputeProviderAllowsProvisioning(session.providerId ?? "e2b");
+  // Catalog rows are inactive templates until provider support, verified rates,
+  // commercial authorization and owner activation exist. Offline contract-test
+  // providers may exercise lifecycle behavior, but the real provider path must
+  // fail closed before financial authorization or paid creation is attempted.
+  if (deps.provider.providerId === "e2b") {
+    const profile = getComputeProfile(session.profileKey as ComputeProfileKey);
+    try {
+      if (profile) assertUsableComputeProfile(profile);
+    } catch (error) {
+      await recordComputeEvent(session.id, "profile_activation_blocked", error instanceof Error ? error.message : "compute profile activation is blocked", {}, "system");
+      return session;
+    }
+  }
 
   const authorizer = deps.financialAuthorizer ?? computeCreditsFinancialAuthorizer();
   let current = session;

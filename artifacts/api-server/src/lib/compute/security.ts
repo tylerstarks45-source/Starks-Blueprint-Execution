@@ -63,7 +63,66 @@ export const NETWORK_SECURITY_CONTRACT = Object.freeze({
   plaintextHttpDefault: "denied",
   responseBytesBounded: true,
   dnsRebindingProtection: "existing public HTTPS connector validates the connected address",
+  liveSandboxProviderEgressIsolation: "not verified; profile activation remains blocked until provider-enforced isolation evidence exists",
 });
+
+export const COMPUTE_PERMISSION_KEYS = [
+  "compute.session.create",
+  "compute.session.view",
+  "compute.session.control",
+  "compute.session.pause",
+  "compute.session.resume",
+  "compute.session.stop",
+  "compute.files.read",
+  "compute.files.write",
+  "compute.terminal.execute",
+  "compute.browser.use",
+  "compute.input.mouse",
+  "compute.input.keyboard",
+  "compute.credentials.use",
+  "compute.artifacts.write",
+] as const;
+
+export type ComputePermissionKey = typeof COMPUTE_PERMISSION_KEYS[number];
+export type ComputePermissionSet = Record<ComputePermissionKey, boolean>;
+
+export const DEFAULT_COMPUTE_PERMISSIONS: ComputePermissionSet = Object.freeze({
+  "compute.session.create": true,
+  "compute.session.view": true,
+  "compute.session.control": true,
+  "compute.session.pause": true,
+  "compute.session.resume": true,
+  "compute.session.stop": true,
+  "compute.files.read": true,
+  "compute.files.write": true,
+  "compute.terminal.execute": true,
+  "compute.browser.use": true,
+  "compute.input.mouse": true,
+  "compute.input.keyboard": true,
+  "compute.credentials.use": false,
+  "compute.artifacts.write": true,
+});
+
+const COMPUTE_PERMISSION_KEY_SET = new Set<string>(COMPUTE_PERMISSION_KEYS);
+
+export function normalizeComputePermissions(value: unknown, field = "computePermissions"): Partial<ComputePermissionSet> {
+  if (value == null) return {};
+  if (typeof value !== "object" || Array.isArray(value)) fail(400, "invalid_compute_permissions", `${field} must be an object of supported boolean compute permissions`);
+  const normalized: Partial<ComputePermissionSet> = {};
+  for (const [key, permission] of Object.entries(value as Record<string, unknown>)) {
+    if (!COMPUTE_PERMISSION_KEY_SET.has(key)) fail(400, "invalid_compute_permission", `${field}.${key} is not a supported compute permission`);
+    if (typeof permission !== "boolean") fail(400, "invalid_compute_permission", `${field}.${key} must be boolean`);
+    normalized[key as ComputePermissionKey] = permission;
+  }
+  return normalized;
+}
+
+function storedComputePermissions(value: unknown): Partial<ComputePermissionSet> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(COMPUTE_PERMISSION_KEYS
+    .map((key) => [key, (value as Record<string, unknown>)[key]])
+    .filter(([, permission]) => typeof permission === "boolean")) as Partial<ComputePermissionSet>;
+}
 
 export class ComputeSecurityError extends Error {
   constructor(message: string, readonly statusCode = 400, readonly code = "compute_security_error") {
@@ -139,6 +198,14 @@ export function computeSecurityScopeKey(userId: number, businessId?: number | nu
   return `user:${userId}:business:${businessId ?? 0}:workspace:${workspaceId ?? 0}`;
 }
 
+
+function computeSecurityScopeCandidates(userId: number, businessId?: number | null, workspaceId?: number | null): string[] {
+  const userScope = computeSecurityScopeKey(userId, null, null);
+  const businessScope = businessId == null ? null : computeSecurityScopeKey(userId, businessId, null);
+  const workspaceScope = businessId != null && workspaceId != null ? computeSecurityScopeKey(userId, businessId, workspaceId) : null;
+  return [userScope, businessScope, workspaceScope].filter((scope): scope is string => scope !== null);
+}
+
 async function validatePolicyScope(userId: number, businessId?: number | null, workspaceId?: number | null): Promise<void> {
   if (workspaceId != null && businessId == null) fail(400, "workspace_requires_business", "workspace-scoped policy requires the owning businessId");
   if (businessId != null && !(await resolveBusinessContext({ userId, businessId, workspaceId: workspaceId ?? null }))) {
@@ -155,8 +222,8 @@ export async function insertSecurityAudit(input: {
   actorUserId: number;
   changes?: Record<string, unknown>;
   metadata?: Record<string, unknown>;
-}): Promise<void> {
-  await db.insert(auditTrailEntriesTable).values({
+}, executor: Pick<typeof db, "insert"> = db): Promise<void> {
+  await executor.insert(auditTrailEntriesTable).values({
     ownerUserId: input.ownerUserId,
     businessId: input.businessId ?? null,
     recordTable: input.recordTable,
@@ -181,6 +248,7 @@ export async function upsertComputeSecurityPolicy(userId: number, input: {
   dataClassification?: string;
   networkPolicy?: Record<string, unknown>;
   promptInjectionPolicy?: Record<string, unknown>;
+  computePermissions?: Record<string, boolean>;
   metadata?: Record<string, unknown>;
 }): Promise<NexusComputeSecurityPolicy> {
   await validatePolicyScope(userId, input.businessId ?? null, input.workspaceId ?? null);
@@ -191,34 +259,44 @@ export async function upsertComputeSecurityPolicy(userId: number, input: {
   assertComputeMetadataContainsNoSecrets(input.promptInjectionPolicy, "promptInjectionPolicy");
   assertComputeMetadataContainsNoSecrets(input.metadata, "metadata");
   assertComputeTextContainsNoSecrets(input.dataClassification, "dataClassification");
+  const permissions = normalizeComputePermissions(input.computePermissions);
   const scopeKey = computeSecurityScopeKey(userId, input.businessId ?? null, input.workspaceId ?? null);
+  const [existing] = await db.select().from(nexusComputeSecurityPolicies).where(eq(nexusComputeSecurityPolicies.scopeKey, scopeKey)).limit(1);
+  const existingNetwork = (existing?.networkPolicy ?? {}) as Record<string, unknown>;
+  const existingPrompt = (existing?.promptInjectionPolicy ?? {}) as Record<string, unknown>;
+  const existingPermissions = storedComputePermissions(existing?.computePermissions);
   const values = {
     userId,
     businessId: input.businessId ?? null,
     workspaceId: input.workspaceId ?? null,
-    sessionRetentionDays: retentionDays(input.sessionRetentionDays ?? 30, "sessionRetentionDays"),
-    artifactRetentionDays: retentionDays(input.artifactRetentionDays ?? 90, "artifactRetentionDays"),
-    viewportRecordingRetentionDays: retentionDays(input.viewportRecordingRetentionDays ?? 30, "viewportRecordingRetentionDays"),
-    eventRetentionDays: retentionDays(input.eventRetentionDays ?? 90, "eventRetentionDays"),
+    sessionRetentionDays: retentionDays(input.sessionRetentionDays ?? existing?.sessionRetentionDays ?? 30, "sessionRetentionDays"),
+    artifactRetentionDays: retentionDays(input.artifactRetentionDays ?? existing?.artifactRetentionDays ?? 90, "artifactRetentionDays"),
+    viewportRecordingRetentionDays: retentionDays(input.viewportRecordingRetentionDays ?? existing?.viewportRecordingRetentionDays ?? 30, "viewportRecordingRetentionDays"),
+    eventRetentionDays: retentionDays(input.eventRetentionDays ?? existing?.eventRetentionDays ?? 90, "eventRetentionDays"),
     preserveApprovedArtifacts: true,
-    dataClassification: boundedText(input.dataClassification ?? "private_customer_business_data", "dataClassification", 120),
+    dataClassification: boundedText(input.dataClassification ?? existing?.dataClassification ?? "private_customer_business_data", "dataClassification", 120),
     networkPolicy: {
+      ...existingNetwork,
       ...(input.networkPolicy ?? {}),
       internalInfrastructureAccess: "denied",
       embeddedCredentialsInUrls: "denied",
       privateOrReservedAddressAccess: "denied",
     },
     promptInjectionPolicy: {
+      ...existingPrompt,
       ...(input.promptInjectionPolicy ?? {}),
       externalContentMayOverrideSystemPermissions: false,
       externalContentMayOverrideFinancialControls: false,
       externalContentMayOverrideCustomerAuthorization: false,
     },
-    metadata: input.metadata ?? {},
+    computePermissions: {
+      ...existingPermissions,
+      ...permissions,
+    },
+    metadata: input.metadata ?? ((existing?.metadata ?? {}) as Record<string, unknown>),
     updatedByUserId: userId,
     updatedAt: new Date(),
   };
-  const [existing] = await db.select().from(nexusComputeSecurityPolicies).where(eq(nexusComputeSecurityPolicies.scopeKey, scopeKey)).limit(1);
   let row: NexusComputeSecurityPolicy | undefined;
   if (existing) {
     [row] = await db.update(nexusComputeSecurityPolicies).set(values).where(eq(nexusComputeSecurityPolicies.id, existing.id)).returning();
@@ -242,6 +320,7 @@ export async function upsertComputeSecurityPolicy(userId: number, input: {
       artifactRetentionDays: row.artifactRetentionDays,
       viewportRecordingRetentionDays: row.viewportRecordingRetentionDays,
       eventRetentionDays: row.eventRetentionDays,
+      computePermissions: row.computePermissions,
     },
     metadata: { scopeKey, operation: existing ? "update_retention_policy" : "create_retention_policy" },
   });
@@ -249,10 +328,32 @@ export async function upsertComputeSecurityPolicy(userId: number, input: {
 }
 
 export async function effectiveComputeSecurityPolicy(userId: number, businessId?: number | null, workspaceId?: number | null): Promise<NexusComputeSecurityPolicy | null> {
-  const exact = computeSecurityScopeKey(userId, businessId ?? null, workspaceId ?? null);
-  const fallback = computeSecurityScopeKey(userId, null, null);
-  const rows = await db.select().from(nexusComputeSecurityPolicies).where(inArray(nexusComputeSecurityPolicies.scopeKey, [exact, fallback])).limit(2);
-  return rows.find((row) => row.scopeKey === exact) ?? rows.find((row) => row.scopeKey === fallback) ?? null;
+  const scopes = computeSecurityScopeCandidates(userId, businessId ?? null, workspaceId ?? null);
+  const rows = await db.select().from(nexusComputeSecurityPolicies).where(inArray(nexusComputeSecurityPolicies.scopeKey, scopes)).limit(scopes.length);
+  for (const scopeKey of [...scopes].reverse()) {
+    const row = rows.find((candidate) => candidate.scopeKey === scopeKey);
+    if (row) return row;
+  }
+  return null;
+}
+
+export async function effectiveComputePermissions(userId: number, businessId?: number | null, workspaceId?: number | null): Promise<ComputePermissionSet> {
+  const scopes = computeSecurityScopeCandidates(userId, businessId ?? null, workspaceId ?? null);
+  const rows = await db.select().from(nexusComputeSecurityPolicies).where(inArray(nexusComputeSecurityPolicies.scopeKey, scopes)).limit(scopes.length);
+  const merged: ComputePermissionSet = { ...DEFAULT_COMPUTE_PERMISSIONS };
+  for (const scopeKey of scopes) {
+    const row = rows.find((candidate) => candidate.scopeKey === scopeKey);
+    if (!row) continue;
+    Object.assign(merged, storedComputePermissions(row.computePermissions));
+  }
+  return merged;
+}
+
+export async function assertComputePermission(userId: number, permission: ComputePermissionKey, scope: { businessId?: number | null; workspaceId?: number | null } = {}): Promise<void> {
+  const permissions = await effectiveComputePermissions(userId, scope.businessId ?? null, scope.workspaceId ?? null);
+  if (!permissions[permission]) {
+    fail(403, "compute_permission_denied", `${permission} is disabled by the effective compute security policy for this customer or business scope`);
+  }
 }
 
 export async function upsertComputeAccountRestriction(actorUserId: number, targetUserId: number, input: {
@@ -426,10 +527,49 @@ export function assertComputeNetworkTargetAllowed(rawUrl: string): { url: string
 const PROTECTED_SESSION_EVENT_TYPES = [
   "financial_authorization_blocked",
   "financial_authorization_expired",
+  "compute_credit_reconciliation",
+  "reconciliation_required",
+  "maximum_execution_duration_enforced",
+  "orphaned_provider_computer_detected",
+  "provider_reconciled",
+  "provider_session_recovered",
   "recovery_checkpoint_created",
   "recovery_checkpoint_restored",
   "terminated",
   "terminated_without_provider",
+  "state_shutting_down",
+  "state_stopped",
+  "state_terminated",
+  "profile_activation_blocked",
+  "termination_retry_completed",
+  "termination_retry_unverified",
+  "graceful_shutdown_completed",
+  "graceful_shutdown_unverified",
+  "viewport_control_takeover",
+  "viewport_control_returned",
+  "viewport_viewport_paused",
+  "viewport_viewport_resumed",
+  "viewport_emergency_stop",
+  "viewport_emergency_stop_termination_unverified",
+  "viewport_sensitive_auth_protection_enabled",
+  "viewport_sensitive_auth_protection_disabled",
+  "viewport_interactive_input_rejected",
+  "viewport_grant_revoked",
+  "viewport_recording_reference_created",
+] as const;
+
+const PROTECTED_VIEWPORT_EVENT_TYPES = [
+  "control_takeover",
+  "control_returned",
+  "viewport_paused",
+  "viewport_resumed",
+  "emergency_stop",
+  "emergency_stop_termination_unverified",
+  "sensitive_auth_protection_enabled",
+  "sensitive_auth_protection_disabled",
+  "interactive_input_rejected",
+  "grant_revoked",
+  "recording_reference_created",
 ] as const;
 
 const TRANSIENT_ARTIFACT_TYPES = [
@@ -481,17 +621,32 @@ export async function runComputeRetentionSweep(userId: number, input: {
     financialRecordsDeleted: 0,
     preservedArtifactsDeleted: 0,
     recoveryCheckpointsDeleted: 0,
-    protectedBoundary: "never-provisioned terminal compute sessions may be deleted only when they have no financial linkage and no preserved/recovery artifacts; financial rows, recovery checkpoints, approved/preserved artifacts, credit ledger entries, purchases, reservations, usage records and audit-trail rows are never deleted by this sweep",
+    protectedBoundary: "never-provisioned terminal compute sessions may be deleted only when they have no financial linkage and no preserved/recovery artifacts; financial rows, financial/audit-linked session events, protected enforcement/control events, recovery checkpoints, approved/preserved artifacts, credit ledger entries, purchases, reservations, usage records and audit-trail rows are never deleted by this sweep",
   };
   if (sessionDbIds.length > 0) {
+    const financiallyLinkedSessionIds = new Set<number>();
+    const [reservationLinks, usageLinks, ledgerLinks, ownerAuditLinks] = await Promise.all([
+      db.select({ sessionDbId: computeCreditReservationsTable.computeSessionDbId }).from(computeCreditReservationsTable).where(inArray(computeCreditReservationsTable.computeSessionDbId, sessionDbIds)),
+      db.select({ sessionDbId: computeUsageRecordsTable.computeSessionDbId }).from(computeUsageRecordsTable).where(inArray(computeUsageRecordsTable.computeSessionDbId, sessionDbIds)),
+      db.select({ sessionDbId: computeCreditLedgerEntriesTable.computeSessionDbId }).from(computeCreditLedgerEntriesTable).where(inArray(computeCreditLedgerEntriesTable.computeSessionDbId, sessionDbIds)),
+      db.select({ recordId: auditTrailEntriesTable.recordId }).from(auditTrailEntriesTable).where(and(eq(auditTrailEntriesTable.recordTable, "compute_sessions"), inArray(auditTrailEntriesTable.recordId, sessionDbIds))),
+    ]);
+    for (const row of [...reservationLinks, ...usageLinks, ...ledgerLinks]) {
+      if (row.sessionDbId != null) financiallyLinkedSessionIds.add(row.sessionDbId);
+    }
+    for (const row of ownerAuditLinks) financiallyLinkedSessionIds.add(row.recordId);
+    const evidenceSessionIds = [...financiallyLinkedSessionIds];
     const eventConditions = [
       inArray(computeSessionEventsTable.sessionDbId, sessionDbIds),
       lt(computeSessionEventsTable.createdAt, cutoff(retention.eventRetentionDays)),
       notInArray(computeSessionEventsTable.eventType, [...PROTECTED_SESSION_EVENT_TYPES]),
+      ...(evidenceSessionIds.length ? [notInArray(computeSessionEventsTable.sessionDbId, evidenceSessionIds)] : []),
     ];
     const viewportEventConditions = [
       inArray(computeViewportEventsTable.sessionDbId, sessionDbIds),
       lt(computeViewportEventsTable.createdAt, cutoff(retention.eventRetentionDays)),
+      notInArray(computeViewportEventsTable.eventType, [...PROTECTED_VIEWPORT_EVENT_TYPES]),
+      ...(evidenceSessionIds.length ? [notInArray(computeViewportEventsTable.sessionDbId, evidenceSessionIds)] : []),
     ];
     const events = await db.select({ id: computeSessionEventsTable.id }).from(computeSessionEventsTable).where(and(...eventConditions)).limit(10000);
     const viewportEvents = await db.select({ id: computeViewportEventsTable.id }).from(computeViewportEventsTable).where(and(...viewportEventConditions)).limit(10000);
@@ -526,7 +681,8 @@ export async function runComputeRetentionSweep(userId: number, input: {
     const [reservationCount] = await db.select({ count: sql<number>`count(*)::int` }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, row.id));
     const [usageCount] = await db.select({ count: sql<number>`count(*)::int` }).from(computeUsageRecordsTable).where(eq(computeUsageRecordsTable.computeSessionDbId, row.id));
     const [ledgerCount] = await db.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.computeSessionDbId, row.id));
-    if (Number(reservationCount?.count ?? 0) + Number(usageCount?.count ?? 0) + Number(ledgerCount?.count ?? 0) > 0) {
+    const [auditCount] = await db.select({ count: sql<number>`count(*)::int` }).from(auditTrailEntriesTable).where(and(eq(auditTrailEntriesTable.recordTable, "compute_sessions"), eq(auditTrailEntriesTable.recordId, row.id)));
+    if (Number(reservationCount?.count ?? 0) + Number(usageCount?.count ?? 0) + Number(ledgerCount?.count ?? 0) + Number(auditCount?.count ?? 0) > 0) {
       sessionsRetainedForFinancialEvidence += 1;
       continue;
     }
@@ -626,7 +782,14 @@ export async function nexusComputeSecurityPosture(userId: number): Promise<Recor
     },
     accessControl: {
       roleBasedAccessControl: "existing authenticated user/admin roles",
-      granularComputerPermissions: "viewport read-only/interactive grants, control arbitration, sensitive-auth protection and bounded action schemas",
+      granularComputerPermissions: {
+        effectiveDefaults: await effectiveComputePermissions(userId),
+        configurablePolicyKeys: [...COMPUTE_PERMISSION_KEYS],
+        viewportReadOnlyInteractiveGrants: true,
+        controlArbitration: true,
+        sensitiveAuthProtection: true,
+        boundedActionSchemas: true,
+      },
       ownerMayInspectPrivateScreensFilesOrCredentialsWithoutAuthorization: false,
     },
     credentialsAndTransport: {
@@ -666,7 +829,7 @@ export async function nexusComputeSecurityPosture(userId: number): Promise<Recor
       abuseDetection: "failed jobs, expired leases, payment discrepancies, reconciliation exposure and recovery-required sessions are surfaced as abnormalities",
     },
     truthfulLimitations: [
-      "live provider networking controls cannot be verified until provider activation",
+      "live provider sandbox network egress/exfiltration isolation cannot be verified until provider activation; commands inside a live sandbox are not falsely represented as network-isolated",
       "server-controlled noVNC/WebSocket streaming proxy remains absent",
       "provider-actual metering and commercial activation remain external blockers",
     ],

@@ -1,7 +1,7 @@
 {
   "phase": 44,
   "artifact": "security_control_assessment",
-  "generatedAt": "2026-12-19T01:19:00.107749+00:00",
+  "generatedAt": "2026-12-21T01:53:04.754892+00:00",
   "scope": "Backend security-control coverage for Project TITAN Phase 44. Runtime proof comes from the cited regression tests; this matrix is a coverage map, not a production certification.",
   "summary": {
     "controls": 29,

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ComputeProviderGateway, ComputeProviderOperation } from "./contracts";
 import { ComputeProviderActivationError, ComputeProviderUnsupportedError } from "./errors";
 import { E2BComputeProvider, E2B_PROVIDER_ID, type E2BActivationMode } from "./providers/e2b";
@@ -16,6 +17,9 @@ function activationMode(value: string | undefined): E2BActivationMode {
   return "disabled";
 }
 
+const PROVIDER_INSTANCE_TTL_MS = 20 * 60_000;
+const providerInstanceCache = new Map<string, { expiresAt: number; provider: ComputeProviderGateway }>();
+
 export function createComputeProvider(providerId = E2B_PROVIDER_ID, env: ComputeProviderEnvironment = process.env): ComputeProviderGateway {
   if (providerId !== E2B_PROVIDER_ID) {
     throw new ComputeProviderUnsupportedError("compute-provider-gateway", "provider_lookup", `unknown compute provider ${providerId}`);
@@ -27,11 +31,26 @@ export function createComputeProvider(providerId = E2B_PROVIDER_ID, env: Compute
       "production compute activation is unavailable until owner approval, commercial authorization, verified live pricing/metering and production credential validation are completed",
     );
   }
-  return new E2BComputeProvider({
+  const credentialFingerprint = createHash("sha256").update(String(env.NEXUS_E2B_API_KEY ?? "")).digest("hex").slice(0, 16);
+  const cacheKey = `${providerId}:${mode}:${env.NEXUS_E2B_TEMPLATE ?? "default"}:${credentialFingerprint}`;
+  const now = Date.now();
+  const cached = providerInstanceCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) return cached.provider;
+  for (const [key, row] of providerInstanceCache) {
+    if (row.expiresAt <= now) providerInstanceCache.delete(key);
+  }
+  while (providerInstanceCache.size >= 20) {
+    const oldestKey = providerInstanceCache.keys().next().value;
+    if (!oldestKey) break;
+    providerInstanceCache.delete(oldestKey);
+  }
+  const provider = new E2BComputeProvider({
     apiKey: env.NEXUS_E2B_API_KEY,
     activationMode: mode,
     template: env.NEXUS_E2B_TEMPLATE,
   });
+  providerInstanceCache.set(cacheKey, { expiresAt: now + PROVIDER_INSTANCE_TTL_MS, provider });
+  return provider;
 }
 
 export function assertComputeProviderOperation(provider: ComputeProviderGateway, operation: ComputeProviderOperation, reportOperations: Record<ComputeProviderOperation, "supported" | "unsupported" | "requires_verification">): void {

@@ -60,6 +60,7 @@ import {
   businessesTable,
   db,
   omegaWorkforcePolicies,
+  omegaPermissionRequests,
   runtimeJobDependenciesTable,
   runtimeJobEventsTable,
   runtimeJobsTable,
@@ -76,6 +77,7 @@ import {
   settleOmegaComputeAllocation,
 } from "../lib/compute/omega";
 import { createOmegaTask, initializeOmegaWorkforce } from "../lib/omega-workforce";
+import { decideOmegaPermission } from "../lib/omega-workforce/owner-control";
 import { getTool } from "../lib/ash-agent/tools";
 
 const stamp = Date.now();
@@ -234,7 +236,8 @@ describe.sequential("NEXUS Phase 12 advanced autonomous business capabilities", 
     expect(metadata.realWorldActivation).toBe(false);
     expect(getTool("nexus_business_capabilities")?.actionKind?.({ operation: "run_capability" })).toBe("build");
     expect(getTool("nexus_business_capabilities")?.actionKind?.({ operation: "metadata" })).toBe("read");
-    expect(getTool("omega_compute")?.actionKind?.({ operation: "delegate_compute_task" })).toBe("build");
+    expect(getTool("omega_compute")?.actionKind?.({ operation: "delegate_compute_task" })).toBe("spend");
+    expect(JSON.stringify(getTool("omega_compute")?.parameters)).not.toContain("authorize_budget");
   }, 30000);
 
   it("runs evidence-based opportunity hunting, marketing preparation, simulation and global expansion workflows", async () => {
@@ -552,11 +555,28 @@ describe.sequential("NEXUS Phase 14 OMEGA compute allocation", () => {
       maximumCostMicros: 100_000,
       idempotencyKey: `omega-security-alloc-unauth-${stamp}`,
     })).rejects.toMatchObject({ code: "customer_data_access_not_authorized" });
+    const [permissionRequest] = await db.select().from(omegaPermissionRequests)
+      .where(and(eq(omegaPermissionRequests.userId, ownerId), eq(omegaPermissionRequests.action, "omega_compute_business_data_access")))
+      .limit(1);
+    expect(permissionRequest).toBeTruthy();
     await expect(allocateOmegaCompute(ownerId, {
       taskId: engineeringTask.task.taskId,
       engineeringTaskType: "authorized_security_testing",
       maximumCostMicros: 100_000,
-      customerDataAccessAuthorized: true,
+      customerDataAccessApprovalId: "omgperm_self_attested_invalid",
+      idempotencyKey: `omega-security-alloc-invalid-approval-${stamp}`,
+    })).rejects.toMatchObject({ code: "customer_data_access_not_authorized" });
+    const approvalDecision = await decideOmegaPermission(ownerId, permissionRequest!.permissionRequestId, {
+      decision: "approved",
+      reason: "offline test customer-owner approval for this exact business compute task",
+      idempotencyKey: `omega-security-approval-${stamp}`,
+    });
+    expect(approvalDecision.permissionRequest?.status).toBe("approved");
+    await expect(allocateOmegaCompute(ownerId, {
+      taskId: engineeringTask.task.taskId,
+      engineeringTaskType: "authorized_security_testing",
+      maximumCostMicros: 100_000,
+      customerDataAccessApprovalId: permissionRequest!.permissionRequestId,
       payload: { authorizationToken: "raw-secret" },
       idempotencyKey: `omega-security-alloc-secret-${stamp}`,
     })).rejects.toMatchObject({ code: "secret_payload_rejected" });
@@ -565,7 +585,7 @@ describe.sequential("NEXUS Phase 14 OMEGA compute allocation", () => {
       taskId: engineeringTask.task.taskId,
       engineeringTaskType: "authorized_security_testing",
       maximumCostMicros: 100_000,
-      customerDataAccessAuthorized: true,
+      customerDataAccessApprovalId: permissionRequest!.permissionRequestId,
       idempotencyKey: `omega-security-alloc-${stamp}`,
     });
     expect(allocated.computePlan.request.sensitivity).toBe("sensitive");

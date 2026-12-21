@@ -127,9 +127,9 @@ import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute
 import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
 import { computeProviderActivationBlockers } from "../compute/provider-gateway";
 import { computeOptimizationAnalytics, queueComputeWorkload, registerComputeDependencyCache, scheduleComputeWorkloadBatch } from "../compute/optimization";
+import { assertComputePermission, effectiveComputePermissions } from "../compute/security";
 import {
   allocateOmegaCompute,
-  authorizeOmegaComputeBudget,
   delegateOmegaComputeTask,
   omegaComputeAccounting,
   omegaComputeMetadata,
@@ -1072,19 +1072,19 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "omega_compute",
-    description: "Authorize and inspect task-based OMEGA engineering compute under the separate owner engineering budget. It never debits customer compute credits, never creates 150 permanent computers, and remains blocked from live provider provisioning until provider-actual owner-budget metering exists.",
+    description: "Inspect, allocate and settle task-based OMEGA engineering compute under the separate owner engineering budget. Owner-only routes authorize or change that budget; ASH cannot raise or override it. Business-scoped compute also requires an approved customer-data permission request. It never debits customer compute credits, never creates 150 permanent computers, and remains blocked from live provider provisioning until provider-actual owner-budget metering exists.",
     parameters: obj({
-      operation: { type: "string", enum: ["metadata", "authorize_budget", "allocate_compute", "settle_allocation", "accounting", "delegate_compute_task"] },
+      operation: { type: "string", enum: ["metadata", "allocate_compute", "settle_allocation", "accounting", "delegate_compute_task"] },
       taskId: str("OMEGA task id for allocation"),
       allocationId: str("OMEGA compute allocation id for settlement"),
       engineeringTaskType: { type: "string", enum: ["software_engineering", "automated_testing", "code_review", "bug_reproduction", "technical_documentation", "dependency_management", "authorized_security_testing", "performance_analysis", "integration_development", "operational_maintenance", "infrastructure_diagnostics", "approved_engineering_improvements"] },
       maximumCostMicros: str("Integer micro-dollar maximum owner engineering compute authorization string"),
-      budgetMicros: str("Integer micro-dollar total owner engineering budget string"),
+      customerDataAccessApprovalId: str("Approved OMEGA permission request id required before business-scoped customer-data compute"),
       idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
       input: { type: "object", description: "Operation input. Raw credentials and secret-bearing keys are rejected." },
     }, ["operation"]),
     kind: "server",
-    actionKind: (a) => ["metadata", "accounting"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    actionKind: (a) => ["allocate_compute", "delegate_compute_task"].includes(String(a["operation"] ?? "")) ? "spend" : ["metadata", "accounting"].includes(String(a["operation"] ?? "")) ? "read" : "build",
     run: async (userId, a) => {
       const operation = String(a["operation"] ?? "");
       const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
@@ -1095,13 +1095,10 @@ const SPECS: ToolSpec[] = [
       if (input["idempotencyKey"] == null) input["idempotencyKey"] = idempotencyKey;
       if (typeof a["engineeringTaskType"] === "string" && input["engineeringTaskType"] == null) input["engineeringTaskType"] = a["engineeringTaskType"];
       if (typeof a["maximumCostMicros"] === "string" && input["maximumCostMicros"] == null) input["maximumCostMicros"] = a["maximumCostMicros"];
+      if (typeof a["customerDataAccessApprovalId"] === "string" && input["customerDataAccessApprovalId"] == null) input["customerDataAccessApprovalId"] = a["customerDataAccessApprovalId"];
       if (taskId && input["taskId"] == null) input["taskId"] = taskId;
       switch (operation) {
         case "metadata": return omegaComputeMetadata();
-        case "authorize_budget": {
-          const budgetMicros = typeof a["budgetMicros"] === "string" ? a["budgetMicros"] : input["budgetMicros"];
-          return authorizeOmegaComputeBudget(userId, { budgetMicros: budgetMicros as never, reason: typeof input["reason"] === "string" ? input["reason"] : undefined });
-        }
         case "allocate_compute": return allocateOmegaCompute(userId, input as never);
         case "settle_allocation": return allocationId ? settleOmegaComputeAllocation(userId, allocationId, input as never) : { error: "allocationId is required", status: 400 };
         case "accounting": return omegaComputeAccounting(userId);
@@ -1145,7 +1142,7 @@ const SPECS: ToolSpec[] = [
       ["operation"],
     ),
     kind: "server",
-    actionKind: (a) => ["capabilities", "status", "list", "actions", "analytics"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    actionKind: (a) => String(a["operation"] ?? "") === "start" ? "spend" : ["capabilities", "status", "list", "actions", "analytics"].includes(String(a["operation"] ?? "")) ? "read" : "build",
     run: async (userId, a) => {
       const operation = String(a["operation"] ?? "");
       const sessionId = typeof a["sessionId"] === "string" ? a["sessionId"] : "";
@@ -1225,28 +1222,85 @@ const SPECS: ToolSpec[] = [
         }
         case "start": {
           if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
-          const started = await startComputeWorkflow(userId, {
-            objective: a["objective"],
+          const objective = a["objective"];
+          const startIdempotencyKey = typeof a["idempotencyKey"] === "string" && a["idempotencyKey"].trim()
+            ? a["idempotencyKey"]
+            : `ash-compute-start:${createHash("sha256").update(JSON.stringify({ userId, objective, businessId: a["businessId"] ?? null, workspaceId: a["workspaceId"] ?? null })).digest("hex").slice(0, 32)}`;
+          const optimization = await queueComputeWorkload(userId, {
             businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
             workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
-            profileKey: typeof a["profileKey"] === "string" ? a["profileKey"] as never : "standard_business_operations",
+            workloadType: "custom",
+            objective,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            requestedProfileKey: typeof a["profileKey"] === "string" ? a["profileKey"] : null,
+            requiresBrowser: a["requiresBrowser"] === true,
+            requiresFilesystem: a["requiresFilesystem"] !== false,
+            requiresTerminal: a["requiresTerminal"] !== false,
+            requiresDesktop: a["requiresDesktop"] === true,
+            sensitivity: a["sensitiveData"] === true ? "sensitive" : "standard",
+            reuseAuthorized: false,
+            batchEligible: false,
+            deferToBatch: false,
+            estimatedRuntimeSeconds: typeof a["estimatedRuntimeSeconds"] === "number" ? a["estimatedRuntimeSeconds"] : 15 * 60,
+            idempotencyKey: `${startIdempotencyKey}:optimization`,
+          });
+          if (["no_compute_required", "unsupported_requirements"].includes(optimization.decision.decision)) {
+            return {
+              error: optimization.decision.decision === "no_compute_required" ? "compute_not_required" : "compute_requirements_unsupported",
+              status: 409,
+              decisionId: optimization.decision.decisionId,
+              decision: optimization.decision.decision,
+              rationale: optimization.decision.rationale,
+              liveProviderProvisioningOccurred: false,
+            };
+          }
+          const started = await startComputeWorkflow(userId, {
+            objective,
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            profileKey: (optimization.decision.recommendedProfileKey ?? (typeof a["profileKey"] === "string" ? a["profileKey"] : "standard_business_operations")) as never,
             maximumAuthorizedCostMicros: typeof a["maximumAuthorizedCostMicros"] === "string" ? a["maximumAuthorizedCostMicros"] : "0",
             shutdownAllowanceMicros: typeof a["shutdownAllowanceMicros"] === "string" ? a["shutdownAllowanceMicros"] : "0",
             maxSteps: typeof a["maxSteps"] === "number" ? a["maxSteps"] : undefined,
             runAfterMs: typeof a["runAfterMs"] === "number" ? a["runAfterMs"] : undefined,
             releaseOnComplete: typeof a["releaseOnComplete"] === "boolean" ? a["releaseOnComplete"] : true,
-            idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : undefined,
+            idempotencyKey: startIdempotencyKey,
           });
-          return { sessionId: started.session.sessionId, state: started.session.state, jobId: started.jobId, deduplicated: started.deduplicated, liveComputeActivated: false };
+          return {
+            sessionId: started.session.sessionId,
+            state: started.session.state,
+            jobId: started.jobId,
+            deduplicated: started.deduplicated,
+            liveComputeActivated: false,
+            optimizationDecisionId: optimization.decision.decisionId,
+            optimizationDecision: optimization.decision.decision,
+            recommendedProfileKey: optimization.decision.recommendedProfileKey,
+            costEstimateIsForecastNotActualCharge: true,
+          };
         }
-        case "list":
-          return (await listComputeSessionsForUser(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined)).map((s) => ({ sessionId: s.sessionId, state: s.state, businessId: s.businessId, workspaceId: s.workspaceId, profileKey: s.profileKey, createdAt: s.createdAt, providerComputerId: s.providerComputerId }));
+        case "list": {
+          const sessions = await listComputeSessionsForUser(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined);
+          const visible: Array<Record<string, unknown>> = [];
+          for (const session of sessions) {
+            if ((await effectiveComputePermissions(userId, session.businessId, session.workspaceId))["compute.session.view"]) {
+              visible.push({ sessionId: session.sessionId, state: session.state, businessId: session.businessId, workspaceId: session.workspaceId, profileKey: session.profileKey, createdAt: session.createdAt, providerComputerId: session.providerComputerId });
+            }
+          }
+          return visible;
+        }
         case "status": {
           const s = await getComputeSessionForUser(userId, sessionId);
-          return s ? { sessionId: s.sessionId, state: s.state, providerState: s.providerState, controlOwner: s.controlOwner, error: s.error, runtimeJobId: s.runtimeJobId } : { error: "Compute session not found", status: 404 };
+          if (!s) return { error: "Compute session not found", status: 404 };
+          await assertComputePermission(userId, "compute.session.view", { businessId: s.businessId, workspaceId: s.workspaceId });
+          return { sessionId: s.sessionId, state: s.state, providerState: s.providerState, controlOwner: s.controlOwner, error: s.error, runtimeJobId: s.runtimeJobId };
         }
-        case "actions":
+        case "actions": {
+          const s = await getComputeSessionForUser(userId, sessionId);
+          if (!s) return { error: "Compute session not found", status: 404 };
+          await assertComputePermission(userId, "compute.session.view", { businessId: s.businessId, workspaceId: s.workspaceId });
           return listComputeSessionActions(userId, sessionId);
+        }
         case "suspend":
         case "resume":
         case "terminate":

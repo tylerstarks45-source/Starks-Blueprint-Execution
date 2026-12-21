@@ -1,0 +1,1 @@
+ALTER TABLE "nexus_compute_security_policies" ADD COLUMN "compute_permissions" jsonb DEFAULT '{}'::jsonb NOT NULL;

@@ -639,6 +639,7 @@ import type {
   PostComputeNexusOptimizationWorkloadsContractBody,
   PostComputeNexusOwnerComputersSessionIdEmergencyShutdownContractBody,
   PostComputeNexusOwnerComputersSessionIdSuspendContractBody,
+  PostComputeNexusOwnerOmegaComputeBudgetContractBody,
   PostComputeNexusOwnerProfileActivationContractBody,
   PostComputeNexusOwnerProviderRateCardsContractBody,
   PostComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody,
@@ -121418,7 +121419,7 @@ export const getPostComputeViewportGrantsGrantIdInputContractUrl = (grantId: str
  * @summary POST /compute/viewport-grants/{grantId}/input
  */
 export const postComputeViewportGrantsGrantIdInputContract = async (grantId: string,
-    postComputeViewportGrantsGrantIdInputContractBody?: PostComputeViewportGrantsGrantIdInputContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+    postComputeViewportGrantsGrantIdInputContractBody: PostComputeViewportGrantsGrantIdInputContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
 
   return customFetch<ContractJsonObject>(getPostComputeViewportGrantsGrantIdInputContractUrl(grantId),
   {
@@ -121434,8 +121435,8 @@ export const postComputeViewportGrantsGrantIdInputContract = async (grantId: str
 
 
 export const getPostComputeViewportGrantsGrantIdInputContractMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext> => {
 
 const mutationKey = ['postComputeViewportGrantsGrantIdInputContract'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -121447,7 +121448,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, {grantId: string;data: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}> = (props) => {
           const {grantId,data} = props ?? {};
 
           return  postComputeViewportGrantsGrantIdInputContract(grantId,data,requestOptions)
@@ -121461,18 +121462,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostComputeViewportGrantsGrantIdInputContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>>
-    export type PostComputeViewportGrantsGrantIdInputContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdInputContractBody> | undefined
+    export type PostComputeViewportGrantsGrantIdInputContractMutationBody = BodyType<PostComputeViewportGrantsGrantIdInputContractBody>
     export type PostComputeViewportGrantsGrantIdInputContractMutationError = ErrorType<ErrorResponse>
 
     /**
  * @summary POST /compute/viewport-grants/{grantId}/input
  */
 export const usePostComputeViewportGrantsGrantIdInputContract = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>, TError,{grantId: string;data: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postComputeViewportGrantsGrantIdInputContract>>,
         TError,
-        {grantId: string;data?: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>},
+        {grantId: string;data: BodyType<PostComputeViewportGrantsGrantIdInputContractBody>},
         TContext
       > => {
       return useMutation(getPostComputeViewportGrantsGrantIdInputContractMutationOptions(options));
@@ -123556,9 +123557,9 @@ export const getPostComputeNexusOwnerProfileActivationContractUrl = () => {
  * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /compute/nexus/owner/profile-activation
  */
-export const postComputeNexusOwnerProfileActivationContract = async (postComputeNexusOwnerProfileActivationContractBody: PostComputeNexusOwnerProfileActivationContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+export const postComputeNexusOwnerProfileActivationContract = async (postComputeNexusOwnerProfileActivationContractBody: PostComputeNexusOwnerProfileActivationContractBody, options?: RequestInit): Promise<ErrorResponse> => {
 
-  return customFetch<ContractJsonObject>(getPostComputeNexusOwnerProfileActivationContractUrl(),
+  return customFetch<ErrorResponse>(getPostComputeNexusOwnerProfileActivationContractUrl(),
   {
     ...options,
     method: 'POST',
@@ -124956,4 +124957,76 @@ export const usePutComputeNexusOwnerProfileConfigContract = <TError = ErrorType<
         TContext
       > => {
       return useMutation(getPutComputeNexusOwnerProfileConfigContractMutationOptions(options));
+    }
+
+export const getPostComputeNexusOwnerOmegaComputeBudgetContractUrl = () => {
+
+
+
+
+  return `/api/compute/nexus/owner/omega-compute-budget`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/nexus/owner/omega-compute-budget
+ */
+export const postComputeNexusOwnerOmegaComputeBudgetContract = async (postComputeNexusOwnerOmegaComputeBudgetContractBody: PostComputeNexusOwnerOmegaComputeBudgetContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeNexusOwnerOmegaComputeBudgetContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeNexusOwnerOmegaComputeBudgetContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeNexusOwnerOmegaComputeBudgetContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>, TError,{data: BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>, TError,{data: BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeNexusOwnerOmegaComputeBudgetContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>, {data: BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postComputeNexusOwnerOmegaComputeBudgetContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeNexusOwnerOmegaComputeBudgetContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>>
+    export type PostComputeNexusOwnerOmegaComputeBudgetContractMutationBody = BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>
+    export type PostComputeNexusOwnerOmegaComputeBudgetContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/nexus/owner/omega-compute-budget
+ */
+export const usePostComputeNexusOwnerOmegaComputeBudgetContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>, TError,{data: BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeNexusOwnerOmegaComputeBudgetContract>>,
+        TError,
+        {data: BodyType<PostComputeNexusOwnerOmegaComputeBudgetContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeNexusOwnerOmegaComputeBudgetContractMutationOptions(options));
     }

@@ -1,0 +1,79 @@
+{
+  "phase": "NEXUS Phases 15-17 enterprise security, recovery, owner command center and frontend integration preparation",
+  "validatedAt": "2026-12-21T02:01:46.430382Z",
+  "validationDatabase": "sbep_nexus_final_validation",
+  "schema": {
+    "migrations": [
+      "lib/db/drizzle/0055_sweet_argent.sql",
+      "lib/db/drizzle/0056_bent_captain_cross.sql",
+      "lib/db/drizzle/0057_brainy_miracleman.sql",
+      "lib/db/drizzle/0058_loud_echo.sql",
+      "lib/db/drizzle/0059_graceful_yellowjacket.sql"
+    ],
+    "freshMigrationCheck": "Verified 60 migration records for this checkout.",
+    "upgradeMigrationCheck": "sbep_nexus_upgrade_final migrated and verified 60 migration records for this checkout.",
+    "integrityControls": "restrictive financial foreign keys, exact positive/non-negative micro checks, global spending-limit partial uniqueness, immutable ledger triggers and granular compute-permission policy JSON are database-enforced or PostgreSQL-verified"
+  },
+  "tests": {
+    "focusedSecurityRecoveryOwnerFrontend": {
+      "filesPassed": 1,
+      "testsPassed": 9,
+      "testsFailed": 0
+    },
+    "focusedPhase18Remediation": {
+      "filesPassed": 1,
+      "testsPassed": 16,
+      "testsFailed": 0
+    },
+    "focusedOmegaBusinessCapabilities": {
+      "filesPassed": 1,
+      "testsPassed": 9,
+      "testsFailed": 0
+    },
+    "focusedComputeCredits": {
+      "filesPassed": 1,
+      "testsPassed": 51,
+      "testsFailed": 0
+    },
+    "fullBackendRegression": {
+      "filesPassed": 124,
+      "filesSkipped": 2,
+      "testsPassed": 813,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 187.08
+    },
+    "skipMeaning": "skips are intentional externally gated live-provider/live-service tests, not disabled security, financial, owner, recovery or frontend controls"
+  },
+  "staticValidation": {
+    "apiTypecheck": "passed",
+    "apiProductionBuild": "passed; dist/index.mjs, worker and supporting bundles built in 1.928s",
+    "phase43ContractRegeneration": "passed; 1,612 operations and 1,448 OpenAPI path entries",
+    "phase43ContractVerification": "passed",
+    "phase23ArchitectureVerification": "passed",
+    "frontendIntegrationSpec": "58 unique endpoint references; generated JSON includes granular compute permissions and truthful streaming/connection-ticket boundaries",
+    "securityAssessment": "29/29 controls covered; 0 evidence gaps",
+    "staticAnalysis": "1,655 files scanned; 0 unresolved findings; 23 reviewed controlled uses",
+    "dependencyAudit": "0 critical, 0 high, 4 moderate accepted dev-build-toolchain residuals"
+  },
+  "coveredEvidence": [
+    "compute sessions and viewport operations are ownership, business/workspace scope and granular-permission enforced",
+    "permission inheritance is user fallback, then business override, then workspace override",
+    "credential-shaped input, credential-store paths, cloud metadata targets, host escape/privilege/persistence/pivot commands and private-network targets fail closed",
+    "retention sweeps preserve financial, audit, enforcement, emergency, control, recovery and approved artifact evidence",
+    "recovery checkpoints use sha256 verification, ownership validation and existing runtime-job recovery composition",
+    "owner monitoring is operational metadata only and does not expose private screens, workspace file contents or credentials",
+    "owner emergency controls remain audited and safety termination cannot be revoked by ordinary compute permissions",
+    "provider maintenance, account restrictions, global limits, structured rate cards and inactive profile controls fail closed",
+    "business-scoped OMEGA compute requires approved exact-task customer-data permission evidence and never uses customer compute credits",
+    "frontend integration preparation uses truthful endpoint/event/permission contracts without frontend redesign or fabricated websocket streaming"
+  ],
+  "externalBlockersAndNonClaims": [
+    "no live E2B sandbox, provider-actual billing, commercial activation or provider-enforced network-isolation evidence exists",
+    "server-controlled viewport streaming is absent; websocket/live desktop streaming remains false",
+    "no real Stripe charge, live credit purchase, public launch, production deployment or Replit production mutation occurred",
+    "compute profile activation remains blocked pending provider support, verified effective rates, commercial authorization, network-isolation evidence and owner activation approval",
+    "partial taxed refunds require manual accounting review when exact tax allocation is unavailable",
+    "privacy-preserving anonymization for immutable financial evidence remains unresolved"
+  ]
+}

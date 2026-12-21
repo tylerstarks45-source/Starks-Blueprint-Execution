@@ -8,9 +8,9 @@
 
 export type PostComputeSessionsSessionIdViewportRecordingsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  consentConfirmed: string;
+  consentConfirmed: true;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  grantId?: unknown;
+  grantId: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   reason?: string;
   [key: string]: unknown;

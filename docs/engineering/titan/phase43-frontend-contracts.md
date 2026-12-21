@@ -81,8 +81,8 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `clients` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `command_center` | Main Dashboard | 2 | `mission_control` (ash_intelligence_pathway) |
 | `commerce_lifecycle` | Business Operations | 15 | `commerce_operations` (governed_ash_tool) |
-| `compute_credits` | Financial Missions | 15 | `mission_control` (ash_intelligence_pathway) |
-| `compute_viewport` | ASH Device Control Center | 10 | `mission_control` (ash_intelligence_pathway) |
+| `compute_credits` | Financial Missions | 15 | `compute` (governed_ash_tool) |
+| `compute_viewport` | ASH Device Control Center | 10 | `compute` (governed_ash_tool) |
 | `connections_hub` | Universal Connections Hub | 10 | `assist_connection` (governed_ash_tool) |
 | `connectors` | Universal Connections Hub | 3 | `connector_action` (governed_ash_tool) |
 | `contact` | Public website/account shell | 1 | `mission_control` (ash_intelligence_pathway) |
@@ -188,7 +188,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `workflow_execution` | Business Operations | 9 | `business_operations` (governed_ash_tool) |
 | `compute_nexus_frontend` | Main Dashboard | 2 | `compute` (governed_ash_tool) |
 | `compute_nexus_optimization` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
-| `compute_nexus_owner` | Owner Administration | 12 | `compute` (governed_ash_tool) |
+| `compute_nexus_owner` | Owner Administration | 13 | `compute` (governed_ash_tool) |
 | `compute_nexus_recovery` | ASH Device Control Center | 5 | `compute` (governed_ash_tool) |
 | `compute_nexus_security` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
 | `compute_nexus_sessions` | ASH Device Control Center | 2 | `compute` (governed_ash_tool) |

@@ -11,6 +11,7 @@ import {
   listOwnerComputeSessions,
   ownerActivateComputeProfile,
   ownerAuditReview,
+  ownerAuthorizeOmegaComputeBudget,
   ownerComputeOverview,
   ownerComputeProfileCatalog,
   ownerConfigureComputeProfile,
@@ -33,9 +34,28 @@ import {
   scheduleComputeWorkloadBatch,
 } from "../lib/compute/optimization";
 import { ComputeSessionError } from "../lib/compute/sessions";
+import { ComputeCreditError } from "../lib/compute/credits";
+import { ComputeProviderError, sanitizeComputeProviderError } from "../lib/compute/errors";
 import { lifecycleComputeSession, startComputeWorkflow } from "../lib/compute/orchestrator";
 
 const router: IRouter = Router();
+
+const computePermissionsSchema = z.object({
+  "compute.session.create": z.boolean().optional(),
+  "compute.session.view": z.boolean().optional(),
+  "compute.session.control": z.boolean().optional(),
+  "compute.session.pause": z.boolean().optional(),
+  "compute.session.resume": z.boolean().optional(),
+  "compute.session.stop": z.boolean().optional(),
+  "compute.files.read": z.boolean().optional(),
+  "compute.files.write": z.boolean().optional(),
+  "compute.terminal.execute": z.boolean().optional(),
+  "compute.browser.use": z.boolean().optional(),
+  "compute.input.mouse": z.boolean().optional(),
+  "compute.input.keyboard": z.boolean().optional(),
+  "compute.credentials.use": z.boolean().optional(),
+  "compute.artifacts.write": z.boolean().optional(),
+}).strict();
 
 const retentionSchema = z.object({
   businessId: z.number().int().positive().nullable().optional(),
@@ -48,6 +68,7 @@ const retentionSchema = z.object({
   dataClassification: z.string().trim().min(1).max(120).optional(),
   networkPolicy: z.record(z.string(), z.unknown()).optional(),
   promptInjectionPolicy: z.record(z.string(), z.unknown()).optional(),
+  computePermissions: computePermissionsSchema.optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -72,6 +93,13 @@ const spendingLimitSchema = z.object({
 const maintenanceSchema = z.object({
   enabled: z.boolean(),
   providerId: z.string().trim().min(1).max(80).nullable().optional(),
+  reason: z.string().trim().min(1).max(500).optional(),
+});
+
+
+const omegaComputeBudgetSchema = z.object({
+  targetUserId: z.number().int().positive().optional(),
+  budgetMicros: z.number().int().positive(),
   reason: z.string().trim().min(1).max(500).optional(),
 });
 
@@ -201,8 +229,12 @@ function validationError(res: Response, parsed: { error: z.ZodError }): void {
 }
 
 function serviceError(error: unknown): { status: number; error: string; code: string } | null {
-  if (error instanceof ComputeSecurityError || error instanceof ComputeSessionError) return { status: error.statusCode, error: error.message, code: error.code };
+  if (error instanceof ComputeSecurityError || error instanceof ComputeSessionError || error instanceof ComputeCreditError) return { status: error.statusCode, error: error.message, code: error.code };
   if (error instanceof ComputeOptimizationError) return { status: error.status, error: error.message, code: error.code };
+  if (error instanceof ComputeProviderError) {
+    const status = error.code === "provider_activation_required" ? 503 : error.code === "provider_operation_unsupported" ? 409 : 400;
+    return { status, error: sanitizeComputeProviderError(error), code: error.code };
+  }
   return null;
 }
 
@@ -445,7 +477,11 @@ router.put("/nexus/owner/global-spending-limit", async (req, res): Promise<void>
   if (!admin) return;
   const parsed = spendingLimitSchema.safeParse(req.body);
   if (!parsed.success) return validationError(res, parsed);
-  res.json(serialize(await ownerConfigureGlobalComputeSpendingLimit(admin.id, parsed.data)));
+  try {
+    res.json(serialize(await ownerConfigureGlobalComputeSpendingLimit(admin.id, parsed.data)));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
 });
 
 router.put("/nexus/owner/provider-maintenance", async (req, res): Promise<void> => {
@@ -453,7 +489,11 @@ router.put("/nexus/owner/provider-maintenance", async (req, res): Promise<void> 
   if (!admin) return;
   const parsed = maintenanceSchema.safeParse(req.body);
   if (!parsed.success) return validationError(res, parsed);
-  res.json(serialize(await setComputeProviderMaintenanceMode(admin.id, parsed.data)));
+  try {
+    res.json(serialize(await setComputeProviderMaintenanceMode(admin.id, parsed.data)));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
 });
 
 router.put("/nexus/owner/account-restriction", async (req, res): Promise<void> => {
@@ -485,6 +525,20 @@ router.get("/nexus/owner/profile-catalog", async (req, res): Promise<void> => {
   const admin = await requireAdmin(req, res);
   if (!admin) return;
   res.json(serialize(await ownerComputeProfileCatalog()));
+});
+
+
+router.post("/nexus/owner/omega-compute-budget", async (req, res): Promise<void> => {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  const parsed = omegaComputeBudgetSchema.safeParse(req.body);
+  if (!parsed.success) return validationError(res, parsed);
+  try {
+    const result = await ownerAuthorizeOmegaComputeBudget(admin.id, parsed.data);
+    res.status(200).json(serialize(result));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
 });
 
 router.put("/nexus/owner/profile-config", async (req, res): Promise<void> => {

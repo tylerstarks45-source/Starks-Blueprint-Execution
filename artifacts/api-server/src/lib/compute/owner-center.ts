@@ -13,6 +13,7 @@ import {
   type ComputeSession,
 } from "@workspace/db";
 import { computeCreditOwnerReport, upsertComputeSpendingLimit } from "./credits";
+import { authorizeOmegaComputeBudget } from "./omega";
 import { lifecycleComputeSession, type ComputeOrchestratorDeps } from "./orchestrator";
 import { DEFAULT_COMPUTE_PROFILES } from "./profiles";
 import {
@@ -211,10 +212,30 @@ export async function listOwnerComputeSessions(limit = 100): Promise<Array<Recor
     .orderBy(desc(computeSessionsTable.createdAt))
     .limit(Math.max(1, Math.min(500, limit)));
   return rows.map((row) => ({
-    ...row,
-    providerReference: redactSensitiveAuditValue(row.providerReference),
+    sessionId: row.sessionId,
+    userId: row.userId,
+    businessId: row.businessId,
+    workspaceId: row.workspaceId,
+    missionId: row.missionId,
+    runtimeJobId: row.runtimeJobId,
+    profileKey: row.profileKey,
+    state: row.state,
+    controlOwner: row.controlOwner,
+    viewportState: row.viewportState,
+    sensitiveAuthProtected: row.sensitiveAuthProtected,
+    providerId: row.providerId,
+    providerState: row.providerState,
     resourceSpec: redactSensitiveAuditValue(row.resourceSpec),
+    maximumAuthorizedCostMicros: row.maximumAuthorizedCostMicros,
+    shutdownAllowanceMicros: row.shutdownAllowanceMicros,
+    authorizationExpiresAt: row.authorizationExpiresAt,
+    lastProviderObservedAt: row.lastProviderObservedAt,
     error: redactSensitiveText(row.error),
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    terminatedAt: row.terminatedAt,
+    providerComputerIdentifierIncluded: false,
+    taskOrIdempotencyKeysIncluded: false,
     privateScreenOrFileContentsIncluded: false,
     externalAccountCredentialsIncluded: false,
   }));
@@ -242,7 +263,7 @@ async function auditOwnerComputeAction(actorUserId: number, operation: string, s
 export async function ownerSuspendComputeSession(actorUserId: number, sessionId: string, deps: ComputeOrchestratorDeps = {}): Promise<ComputeSession> {
   const existing = await loadSessionByPublicId(sessionId);
   try {
-    const updated = await lifecycleComputeSession(existing.userId, sessionId, "suspend", deps);
+    const updated = await lifecycleComputeSession(existing.userId, sessionId, "suspend", { ...deps, skipPermissionEnforcement: true });
     await auditOwnerComputeAction(actorUserId, "owner_suspend_compute_session", updated, { privacyBoundaryPreserved: true });
     return updated;
   } catch (error) {
@@ -256,7 +277,7 @@ export async function ownerSuspendComputeSession(actorUserId: number, sessionId:
 export async function ownerEmergencyShutdownComputeSession(actorUserId: number, sessionId: string, reason: string, deps: ComputeOrchestratorDeps = {}): Promise<ComputeSession> {
   const existing = await loadSessionByPublicId(sessionId);
   try {
-    const updated = await lifecycleComputeSession(existing.userId, sessionId, "terminate", deps);
+    const updated = await lifecycleComputeSession(existing.userId, sessionId, "terminate", { ...deps, skipPermissionEnforcement: true });
     await auditOwnerComputeAction(actorUserId, "owner_emergency_shutdown_compute_session", updated, { reason: reason.slice(0, 500), privacyBoundaryPreserved: true });
     return updated;
   } catch (error) {
@@ -282,15 +303,6 @@ export async function ownerConfigureGlobalComputeSpendingLimit(actorUserId: numb
     limitMicros: input.limitMicros,
     active: input.active,
     ownerUserId: null,
-  });
-  await insertSecurityAudit({
-    ownerUserId: actorUserId,
-    recordTable: "compute_spending_limits",
-    recordId: limit.id,
-    action: "update",
-    actorUserId,
-    changes: { scopeKey: limit.scopeKey, limitMicros: limit.limitMicros, active: limit.active },
-    metadata: { operation: "owner_configure_global_compute_spending_limit" },
   });
   return limit;
 }
@@ -360,6 +372,9 @@ export async function ownerConfigureProviderRateCard(actorUserId: number, input:
     .limit(1);
   let row: ComputeProviderRateCard | undefined;
   if (existing) {
+    if (existing.status === "verified") {
+      fail(409, "verified_rate_card_immutable", "verified provider rate-card versions are immutable; create a new rateCardVersion for corrections");
+    }
     [row] = await db.update(computeProviderRateCardsTable).set(values).where(eq(computeProviderRateCardsTable.id, existing.id)).returning();
   } else {
     [row] = await db.insert(computeProviderRateCardsTable).values(values).returning();
@@ -431,6 +446,27 @@ export async function ownerConfigureComputeProfile(actorUserId: number, input: {
     metadata: { key, operation: "owner_configure_compute_profile" },
   });
   return config;
+}
+
+
+export async function ownerAuthorizeOmegaComputeBudget(actorUserId: number, input: {
+  targetUserId?: number;
+  budgetMicros: number | string;
+  reason?: string;
+}) {
+  const targetUserId = input.targetUserId ?? actorUserId;
+  if (!Number.isSafeInteger(targetUserId) || targetUserId <= 0) fail(400, "invalid_user", "targetUserId must be a positive integer");
+  const result = await authorizeOmegaComputeBudget(targetUserId, { budgetMicros: input.budgetMicros, reason: input.reason });
+  await insertSecurityAudit({
+    ownerUserId: targetUserId,
+    recordTable: "omega_workforce_policies",
+    recordId: result.policy.id,
+    action: "update",
+    actorUserId,
+    changes: { computeBudgetMicros: result.policy.computeBudgetMicros },
+    metadata: { operation: "owner_authorize_omega_compute_budget", duplicate: result.duplicate, customerBilling: false, targetUserId },
+  });
+  return result;
 }
 
 export async function ownerComputeProfileCatalog(): Promise<Metadata> {

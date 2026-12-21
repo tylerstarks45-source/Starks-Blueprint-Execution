@@ -7199,6 +7199,8 @@ paths:
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "integrationDiscovery":
+                  type: object
+                  additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "metadata":
                   type: object
@@ -12169,6 +12171,8 @@ paths:
                   items: {}
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "data":
+                  type: object
+                  additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "inventory":
                   type: array
@@ -12349,6 +12353,8 @@ paths:
                   items: {}
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "data":
+                  type: object
+                  additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "inventory":
                   type: array
@@ -12495,16 +12501,19 @@ paths:
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "live":
-                  type: string
+                  type: boolean
+                  enum: [false]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "objective":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "production":
-                  type: string
+                  type: boolean
+                  enum: [false]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "sandbox":
-                  type: string
+                  type: boolean
+                  enum: [true]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
               required: ["businessId","objective"]
               additionalProperties: true
@@ -12646,13 +12655,16 @@ paths:
               type: object
               properties:
                 "dispatchLive":
-                  type: string
+                  type: boolean
+                  enum: [false]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "live":
-                  type: string
+                  type: boolean
+                  enum: [false]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "production":
-                  type: string
+                  type: boolean
+                  enum: [false]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "retry":
                   type: boolean
@@ -14778,6 +14790,8 @@ paths:
               type: object
               properties:
                 "attribution":
+                  type: object
+                  additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "businessId":
                   type: integer
@@ -44685,8 +44699,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/sessions/{sessionId}/sensitive-auth-protection:
     post:
       operationId: postComputeSessionsSessionIdSensitiveAuthProtectionContract
@@ -44833,14 +44845,16 @@ paths:
               type: object
               properties:
                 "consentConfirmed":
-                  type: string
+                  type: boolean
+                  enum: [true]
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "grantId":
+                  type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "reason":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
-              required: ["consentConfirmed"]
+              required: ["consentConfirmed","grantId"]
               additionalProperties: true
       responses:
         "202":
@@ -44957,12 +44971,119 @@ paths:
           schema:
             type: string
       requestBody:
-        required: false
+        required: true
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: true
+              oneOf:
+              - type: object
+                properties:
+                  "type":
+                    type: string
+                    enum: ["mouse"]
+                  "action":
+                    oneOf:
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["move"]
+                                    "x":
+                                      type: integer
+                                      minimum: 0
+                                    "y":
+                                      type: integer
+                                      minimum: 0
+                                  required: ["kind","x","y"]
+                                  additionalProperties: false
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["click"]
+                                    "x":
+                                      type: integer
+                                      minimum: 0
+                                    "y":
+                                      type: integer
+                                      minimum: 0
+                                    "button":
+                                      type: string
+                                      enum: ["left","right","middle"]
+                                    "clickCount":
+                                      type: integer
+                                      enum: [1,2]
+                                  required: ["kind","x","y","button","clickCount"]
+                                  additionalProperties: false
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["drag"]
+                                    "fromX":
+                                      type: integer
+                                      minimum: 0
+                                    "fromY":
+                                      type: integer
+                                      minimum: 0
+                                    "toX":
+                                      type: integer
+                                      minimum: 0
+                                    "toY":
+                                      type: integer
+                                      minimum: 0
+                                  required: ["kind","fromX","fromY","toX","toY"]
+                                  additionalProperties: false
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["scroll"]
+                                    "deltaX":
+                                      type: integer
+                                    "deltaY":
+                                      type: integer
+                                  required: ["kind","deltaX","deltaY"]
+                                  additionalProperties: false
+                required: ["type","action"]
+                additionalProperties: true
+              - type: object
+                properties:
+                  "type":
+                    type: string
+                    enum: ["keyboard"]
+                  "action":
+                    oneOf:
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["type"]
+                                    "text":
+                                      type: string
+                                      minLength: 1
+                                      maxLength: 10000
+                                  required: ["kind","text"]
+                                  additionalProperties: false
+                                - type: object
+                                  properties:
+                                    "kind":
+                                      type: string
+                                      enum: ["key"]
+                                    "key":
+                                      type: string
+                                      minLength: 1
+                                      maxLength: 100
+                                    "modifiers":
+                                      type: array
+                                      maxItems: 4
+                                      items:
+                                        type: string
+                                        enum: ["ctrl","alt","shift","meta"]
+                                  required: ["kind","key"]
+                                  additionalProperties: false
+                required: ["type","action"]
+                additionalProperties: true
       responses:
         "200":
           description: Successful JSON response
@@ -45008,8 +45129,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/sessions:
     post:
       operationId: postComputeSessionsContract
@@ -45105,8 +45224,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/credits/account:
     get:
       operationId: getComputeCreditsAccountContract
@@ -45537,8 +45654,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/nexus/frontend-integration:
     get:
       operationId: getComputeNexusFrontendIntegrationContract
@@ -45831,12 +45946,18 @@ paths:
               required: ["profileKey"]
               additionalProperties: true
       responses:
-        "200":
-          description: Successful JSON response
+        "404":
+          description: Compute profile not found
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContractJsonObject"
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Compute profile activation is blocked until provider support, verified rates, commercial authorization and owner activation approval exist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         default:
           description: Error response
           content:
@@ -46172,6 +46293,53 @@ paths:
                 "businessId":
                   type: integer
                   description: "Statically inferred field/type; server-side validation remains authoritative"
+                "computePermissions":
+                  type: object
+                  properties:
+                    "compute.session.create":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.session.view":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.session.control":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.session.pause":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.session.resume":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.session.stop":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.files.read":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.files.write":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.terminal.execute":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.browser.use":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.input.mouse":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.input.keyboard":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.credentials.use":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                    "compute.artifacts.write":
+                      type: boolean
+                      description: "Optional granular compute permission override; omitted keys inherit the effective scope default"
+                  additionalProperties: false
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "dataClassification":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
@@ -46253,8 +46421,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/nexus/security/retention-sweep:
     post:
       operationId: postComputeNexusSecurityRetentionSweepContract
@@ -46291,8 +46457,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/nexus/optimization/analytics:
     get:
       operationId: getComputeNexusOptimizationAnalyticsContract
@@ -46490,6 +46654,8 @@ paths:
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "requiredResources":
+                  type: object
+                  additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
                 "requiresBrowser":
                   type: boolean
@@ -46518,7 +46684,7 @@ paths:
                 "workspaceId":
                   type: integer
                   description: "Statically inferred field/type; server-side validation remains authoritative"
-              required: ["estimatedRuntimeSeconds","idempotencyKey","objective","requiredResources","workloadType"]
+              required: ["estimatedRuntimeSeconds","idempotencyKey","objective","workloadType"]
               additionalProperties: true
       responses:
         "201":
@@ -46533,8 +46699,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/nexus/owner/profile-config:
     put:
       operationId: putComputeNexusOwnerProfileConfigContract
@@ -46565,6 +46729,43 @@ paths:
                   additionalProperties: true
                   description: "Statically inferred field/type; server-side validation remains authoritative"
               required: ["profileKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /compute/nexus/owner/omega-compute-budget:
+    post:
+      operationId: postComputeNexusOwnerOmegaComputeBudgetContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/omega-compute-budget"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "budgetMicros":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "targetUserId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["budgetMicros"]
               additionalProperties: true
       responses:
         "200":

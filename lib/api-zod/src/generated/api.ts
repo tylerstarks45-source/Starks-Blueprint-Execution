@@ -5322,7 +5322,7 @@ export const PostApexCyclesContractBody = zod.object({
   "businessName": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "businessTypeKey": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "idempotencyKey": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "integrationDiscovery": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "integrationDiscovery": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "metadata": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "notes": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "objective": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
@@ -7343,7 +7343,7 @@ export const PostBusinessImportsImportRefDiscoverContractParams = zod.object({
 
 export const PostBusinessImportsImportRefDiscoverContractBody = zod.object({
   "connections": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "data": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "data": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "inventory": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
@@ -7416,7 +7416,7 @@ export const PostBusinessImportsImportRefSyncContractParams = zod.object({
 
 export const PostBusinessImportsImportRefSyncContractBody = zod.object({
   "connections": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "data": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "data": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "inventory": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
@@ -7475,10 +7475,10 @@ export const PostBusinessLifecycleRunsContractBody = zod.object({
   "businessId": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "businessModel": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "idempotencyKey": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "live": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "live": zod.literal(false).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "objective": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "production": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "sandbox": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+  "production": zod.literal(false).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "sandbox": zod.literal(true).optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
 export const PostBusinessLifecycleRunsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
@@ -7536,9 +7536,9 @@ export const PostBusinessLifecycleRunsLifecycleRefRunContractParams = zod.object
 })
 
 export const PostBusinessLifecycleRunsLifecycleRefRunContractBody = zod.object({
-  "dispatchLive": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "live": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "production": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "dispatchLive": zod.literal(false).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "live": zod.literal(false).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "production": zod.literal(false).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "retry": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
@@ -8396,7 +8396,7 @@ export const PostCommerceCatalogsContractResponse = zod.record(zod.string(), zod
  * @summary POST /commerce/checkout-sessions
  */
 export const PostCommerceCheckoutSessionsContractBody = zod.object({
-  "attribution": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "attribution": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "businessId": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "currency": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "customerId": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
@@ -20457,8 +20457,8 @@ export const PostComputeSessionsSessionIdViewportRecordingsContractParams = zod.
 })
 
 export const PostComputeSessionsSessionIdViewportRecordingsContractBody = zod.object({
-  "consentConfirmed": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "grantId": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "consentConfirmed": zod.literal(true).describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "grantId": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
@@ -20510,7 +20510,64 @@ export const PostComputeViewportGrantsGrantIdInputContractParams = zod.object({
   "grantId": zod.coerce.string()
 })
 
-export const PostComputeViewportGrantsGrantIdInputContractBody = zod.record(zod.string(), zod.unknown())
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionOneXMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionOneYMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionTwoXMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionTwoYMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeFromXMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeFromYMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeToXMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeToYMin = 0;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyTwoActionOneTextMax = 10000;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyTwoActionTwoKeyMax = 100;
+
+export const postComputeViewportGrantsGrantIdInputContractBodyTwoActionTwoModifiersMax = 4;
+
+
+
+export const PostComputeViewportGrantsGrantIdInputContractBody = zod.union([zod.object({
+  "type": zod.enum(['mouse']),
+  "action": zod.union([zod.object({
+  "kind": zod.enum(['move']),
+  "x": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionOneXMin),
+  "y": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionOneYMin)
+}),zod.object({
+  "kind": zod.enum(['click']),
+  "x": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionTwoXMin),
+  "y": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionTwoYMin),
+  "button": zod.enum(['left', 'right', 'middle']),
+  "clickCount": zod.union([zod.literal(1),zod.literal(2)])
+}),zod.object({
+  "kind": zod.enum(['drag']),
+  "fromX": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeFromXMin),
+  "fromY": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeFromYMin),
+  "toX": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeToXMin),
+  "toY": zod.number().min(postComputeViewportGrantsGrantIdInputContractBodyOneActionThreeToYMin)
+}),zod.object({
+  "kind": zod.enum(['scroll']),
+  "deltaX": zod.number(),
+  "deltaY": zod.number()
+})])
+}),zod.object({
+  "type": zod.enum(['keyboard']),
+  "action": zod.union([zod.object({
+  "kind": zod.enum(['type']),
+  "text": zod.string().min(1).max(postComputeViewportGrantsGrantIdInputContractBodyTwoActionOneTextMax)
+}),zod.object({
+  "kind": zod.enum(['key']),
+  "key": zod.string().min(1).max(postComputeViewportGrantsGrantIdInputContractBodyTwoActionTwoKeyMax),
+  "modifiers": zod.array(zod.enum(['ctrl', 'alt', 'shift', 'meta'])).max(postComputeViewportGrantsGrantIdInputContractBodyTwoActionTwoModifiersMax).optional()
+})])
+})])
 
 export const PostComputeViewportGrantsGrantIdInputContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
@@ -20837,7 +20894,7 @@ export const PostComputeNexusOwnerProfileActivationContractBody = zod.object({
   "profileKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
-export const PostComputeNexusOwnerProfileActivationContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+export const PostComputeNexusOwnerProfileActivationContractResponse = zod.void()
 
 
 /**
@@ -20962,6 +21019,22 @@ export const GetComputeNexusSecurityPostureContractResponse = zod.record(zod.str
 export const PutComputeNexusSecurityRetentionPolicyContractBody = zod.object({
   "artifactRetentionDays": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "businessId": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "computePermissions": zod.object({
+  "compute.session.create": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.session.view": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.session.control": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.session.pause": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.session.resume": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.session.stop": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.files.read": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.files.write": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.terminal.execute": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.browser.use": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.input.mouse": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.input.keyboard": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.credentials.use": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default'),
+  "compute.artifacts.write": zod.boolean().optional().describe('Optional granular compute permission override; omitted keys inherit the effective scope default')
+}).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "dataClassification": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "eventRetentionDays": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "metadata": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
@@ -21075,7 +21148,7 @@ export const PostComputeNexusOptimizationWorkloadsContractBody = zod.object({
   "payload": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "providerId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "requestedProfileKey": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "requiredResources": zod.unknown().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "requiredResources": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "requiresBrowser": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "requiresDesktop": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "requiresFilesystem": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
@@ -21103,3 +21176,16 @@ export const PutComputeNexusOwnerProfileConfigContractBody = zod.object({
 })
 
 export const PutComputeNexusOwnerProfileConfigContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/nexus/owner/omega-compute-budget
+ */
+export const PostComputeNexusOwnerOmegaComputeBudgetContractBody = zod.object({
+  "budgetMicros": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "targetUserId": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeNexusOwnerOmegaComputeBudgetContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

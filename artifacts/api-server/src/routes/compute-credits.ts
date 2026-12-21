@@ -171,7 +171,7 @@ computeCreditsRouter.post("/credits/global-emergency-spend-block", async (req, r
   }
   const parsed = z.object({ blocked: z.boolean() }).safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
-  res.json({ success: true, ...(await setGlobalComputeEmergencySpendBlocked(parsed.data.blocked)) });
+  res.json({ success: true, ...(await setGlobalComputeEmergencySpendBlocked(parsed.data.blocked, userId)) });
 });
 
 computeCreditsRouter.post("/credits/spending-limits", async (req, res) => {

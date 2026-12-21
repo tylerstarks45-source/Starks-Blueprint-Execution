@@ -96,7 +96,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Existing credits are integer AI credits with subscription allotments and marked-up wallet tiers; they lack compute reservations, fixed-precision USD accounting and provider reconciliation.",
+      "evidence": "The compute credit/metering/reconciliation boundary is implemented offline, but provider-actual usage and commercial activation remain externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/credits.ts",
         "lib/db/src/schema/credit_transactions.ts",
@@ -107,7 +107,7 @@
       "integrationPoint": "Extend the existing financial architecture with a compute-specific fixed-precision ledger and usage/reconciliation tables; do not silently reuse the AI credit wallet as compliant computing credits.",
       "phase": 2,
       "requirement": "Computing Credit Engine, Usage Metering Engine and Cost Reconciliation Engine",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
       "evidence": "Strong auth/approval primitives exist, but no compute permission model exists.",
@@ -124,7 +124,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "No provider resource telemetry, orphan cleanup, cost forecasting or compute scheduling exists.",
+      "evidence": "Compute scheduling, recovery and optimization composition is implemented offline, but live provider telemetry/activation remain externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/runtime/jobs.ts",
         "artifacts/api-server/src/lib/runtime/scheduler.ts",
@@ -135,7 +135,7 @@
       "integrationPoint": "Extend durable jobs, scheduler state, monitoring and recovery primitives with compute-specific telemetry, leases, cleanup and optimization decisions.",
       "phase": 2,
       "requirement": "Activity Intelligence, Resource Scheduler, Recovery Engine and Computing Intelligence/Optimization Engine",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
       "evidence": "Server-side centralized adapter exists and is inactive by default. Customer-independent environments cannot be activated until owner credentials, commercial authorization, rate verification, credits and spending enforcement exist.",
@@ -154,7 +154,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "No provider-hosted environment provisioning exists.",
+      "evidence": "Provider-independent session ownership, business/workspace binding, isolation tests and central server-side credential boundaries are implemented offline; live provider-hosted independent environments remain externally blocked pending activation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/business-context.ts",
         "artifacts/api-server/src/lib/runtime/jobs.ts"
@@ -163,7 +163,7 @@
       "integrationPoint": "Provider adapter plus compute session ownership mapping can enforce one central provider organization with isolated customer/business environments.",
       "phase": 3,
       "requirement": "Independent customer and business-specific compute environments without customer E2B accounts",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
       "evidence": "Six profile templates exist as inactive configurable catalog entries with desired resources/runtime/eligibility/authorization fields. Estimated costs and activation are deliberately null/inactive pending verified provider rates and capabilities.",
@@ -410,7 +410,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Prepaid compute-dollar credits are enforced before paid provisioning through atomic reservations. Offline focused tests cover exact reservation, exhausted credits and concurrent overspend prevention; commercial purchase activation remains separately externally blocked.",
+      "evidence": "Offline authorization, reservation and overspend controls are implemented and tested; live commercial purchase/provider activation remains externally blocked, so end-to-end production use is not verified. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/routes/credits.ts",
         "artifacts/api-server/src/lib/credits.ts",
@@ -423,10 +423,10 @@
       "integrationPoint": "Introduce compute-credit balances and policies using fixed-precision cost pass-through; preserve the existing AI credit system without reinterpreting it as compute purchasing power.",
       "phase": 8,
       "requirement": "Customers must prepay computing credits before accessing paid computing; zero markup and customer-paid usage",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
-      "evidence": "Compute accounts, immutable ledger entries, reservations, usage records, purchases, payment events, receipts and owner reports now exist in migration 0052 and are covered by offline financial lifecycle tests.",
+      "evidence": "Ledger, reservation and reconciliation structures are implemented and offline-tested; provider-actual live usage reconciliation remains externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "lib/db/src/schema/credit_transactions.ts",
         "lib/db/src/schema/credit_usage_events.ts",
@@ -440,10 +440,10 @@
       "integrationPoint": "Add compute ledger tables with reservation state machine and immutable compensating entries; owner analytics extend existing admin reporting.",
       "phase": 8,
       "requirement": "Available, reserved, consumed, pending, verified, usage, reconciliation, refund, dispute, adjustment, business/computer/task-specific and receipt/owner-report records",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
-      "evidence": "Authoritative compute accounting uses integer micro-dollars. Ledger corrections are compensating entries, per-user idempotency is enforced transactionally, and database triggers reject ledger update/delete mutation.",
+      "evidence": "Fixed-precision immutable ledger semantics are implemented and offline-tested; this does not certify live commercial settlement because payment/provider activation remains external. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "lib/db/src/schema/credit_transactions.ts",
         "lib/db/src/schema/omega_workforce.ts",
@@ -456,10 +456,10 @@
       "integrationPoint": "Use integer minor units or numeric fixed-precision database columns and transaction invariants; OMEGA exact-cent patterns are precedent but internal only.",
       "phase": 8,
       "requirement": "Fixed-precision monetary accounting and immutable ledger; no floating-point authoritative finance",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
-      "evidence": "Compute credit tables/routes are separate from AI credits, subscriptions, business finance, marketplace and OMEGA funds. Owner-report separation and nontransferable/nonwithdrawable API semantics are offline-tested.",
+      "evidence": "Fund separation is implemented and offline-tested; live commercial flow remains externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/financial-growth/index.ts",
         "artifacts/api-server/src/lib/sgg-exchange/index.ts",
@@ -474,7 +474,7 @@
       "integrationPoint": "Define compute ledger ownership/transaction types that cannot transfer into or spend unrelated funds; explicitly link OMEGA compute to owner engineering budget, not customer credits.",
       "phase": 8,
       "requirement": "Computing credits fully separate from subscription, advertising, business, marketplace, revenue, OMEGA and SGG company funds",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
       "evidence": "Backend purchase execution is commercially inactive by default. Legal, accounting, payment-provider and owner commercial review remain required before enabling COMPUTE_CREDIT_PURCHASES_ENABLED.",
@@ -510,7 +510,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Compute payment handling reuses raw-signature/replay protection and adds deterministic provider idempotency keys plus duplicate, delayed, pending, failed, out-of-order, strict-linkage and race-condition coverage in offline webhook tests.",
+      "evidence": "Webhook idempotency/replay handling is implemented and offline-tested; live Stripe end-to-end verification is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/routes/subscriptions.ts",
         "lib/db/src/schema/processed_stripe_events.ts",
@@ -525,10 +525,10 @@
       "integrationPoint": "Reuse the single-transaction processed-event claim and reversal patterns; add compute-credit event handlers and reconciliation tests.",
       "phase": 9,
       "requirement": "Webhook signature validation, idempotency, replay protection, duplicate/delayed/out-of-order handling and reconciliation",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
-      "evidence": "Compute low-balance notifications, receipts, failed-payment state, partial refunds, disputes, chargebacks, processing-fee/tax records, transaction history and membership isolation are implemented and offline-tested.",
+      "evidence": "Receipt/refund/dispute/chargeback accounting is implemented and offline-tested; live Stripe processing is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/routes/subscriptions.ts",
         "artifacts/api-server/src/lib/notify.ts",
@@ -542,7 +542,7 @@
       "integrationPoint": "Extend existing reversal and notification mechanisms with compute-specific compensating entries and receipts.",
       "phase": 9,
       "requirement": "Low-credit notifications, receipts, failed payments, refunds, disputes, chargebacks and transaction history",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
       "evidence": "Automatic replenishment is disabled by default and requires explicit customer authorization, thresholds, amount/monthly caps and conservative unresolved-charge blocking. Offline off-session payment contracts are implemented, but commercial/live activation remains disabled and externally reviewed.",
@@ -575,7 +575,7 @@
       "status": "externally_blocked"
     },
     {
-      "evidence": "Compute spending enforcement is deterministic backend authorization independent of ASH/OMEGA model output. Advisory locks, exact integer accounting and fail-closed provider/rate checks are offline-tested.",
+      "evidence": "Deterministic backend spend enforcement is implemented and offline-tested; live provider verification is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/credits.ts",
         "artifacts/api-server/src/lib/openrouter.ts",
@@ -590,10 +590,10 @@
       "integrationPoint": "Implement compute spend authorization in the compute ledger/orchestrator before provider provisioning, independent of model output; reuse atomic budget and inference-precheck patterns.",
       "phase": 10,
       "requirement": "Deterministic backend spending protection that ASH/OMEGA cannot override",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
-      "evidence": "The implemented provisioning sequence verifies profile/resources, rates, maximum cost, shutdown allowance, credits, limits, concurrency, atomic reservation, expiry and provider identifier ordering before usage monitoring.",
+      "evidence": "Pre-provisioning ordering and fail-closed authorization are implemented and offline-tested; live provider creation is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/auth.ts",
         "artifacts/api-server/src/lib/business-context.ts",
@@ -607,7 +607,7 @@
       "integrationPoint": "Implement as a single compute provisioning service transaction with durable execution intents and provider id reconciliation.",
       "phase": 10,
       "requirement": "Pre-provisioning sequence: authenticate, permissions, customer/business, configuration, verified rates, max cost, shutdown allowance, credits, spending limits, global provider limit, atomic reservation, time-limited authorization, provisioning, provider id, monitoring",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
       "evidence": "Customer/business/task/session/global monthly/total limits, maximum specs/duration, concurrency, expiration, emergency controls, duplicate prevention, orphan detection, crash recovery, residual-exposure reporting and delayed-metering reconciliation are implemented/offline-tested. Provider-side expiration and live orphan cleanup remain provider-verification dependent.",
@@ -628,7 +628,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Unresolved provider usage reconciliation and missing verified rates/global provider limits fail closed and block additional paid compute creation in offline tests.",
+      "evidence": "Fail-closed reconciliation behavior is implemented and offline-tested; provider-actual live telemetry is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/health-monitor.ts",
         "artifacts/api-server/src/routes/monitoring.ts",
@@ -641,7 +641,7 @@
       "integrationPoint": "Add provider trust/reconciliation status to compute orchestration and owner monitoring; fail closed for new paid provisioning.",
       "phase": 10,
       "requirement": "If provider state/pricing/usage cannot be determined reliably, block additional paid resource creation",
-      "status": "verified_complete"
+      "status": "partially_complete"
     },
     {
       "evidence": "Compute necessity decisions are implemented in artifacts/api-server/src/lib/compute/optimization.ts and exposed through the existing governed ASH compute tool. Workloads with no browser/filesystem/terminal/desktop surface become no_compute_required before any session intent or provisioning. Live provider use remains externally blocked by credits/commercial/provider activation.",
@@ -966,10 +966,10 @@
       ],
       "id": "NX-SEC-01",
       "integrationPoint": "Reuse existing auth, encryption, SSRF/network policy and tenant isolation patterns inside compute adapters and viewport/control routes.",
+      "lastValidatedPhase": "15-17",
       "phase": 15,
       "requirement": "Customer/business isolation, RBAC, granular compute permissions, short-lived credentials, encrypted communications, secure credential storage, network restrictions, internal-infrastructure protection, file security and external account authorization",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Security posture now explicitly documents and enforces the untrusted-data boundary for websites/documents/terminal/application output. OpenRouter decisions remain schema-bounded and cannot alter permissions, financial controls or customer authorization; live provider/browser prompt-injection acceptance remains unavailable.",
@@ -986,10 +986,10 @@
       ],
       "id": "NX-SEC-02",
       "integrationPoint": "Apply existing content/action validation and policy gates to compute observations; add explicit untrusted-compute-output sanitization and tests.",
+      "lastValidatedPhase": "15-17",
       "phase": 15,
       "requirement": "Prompt-injection defenses: websites, documents, terminal output and connected applications are untrusted and cannot override permissions, financial controls or authorization",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Recovery checkpoint artifacts are preserved outside compute with sha256 verification, runtime-job recovery is composed through existing lease/dead-letter/self-healing primitives, financial evidence is preserved, and tampered checkpoints fail closed. Live provider recovery, interrupted production deployment recovery and streaming reconnection remain externally blocked.",
@@ -1007,10 +1007,10 @@
       ],
       "id": "NX-SEC-03",
       "integrationPoint": "Extend durable checkpoint/artifact patterns to compute sessions and provider reconciliation; store critical artifacts in platform-controlled storage.",
+      "lastValidatedPhase": "15-17",
       "phase": 15,
       "requirement": "Recovery from worker/provider/network/browser/application/credit/build/deployment/session/database interruptions with task state and artifacts preserved outside temporary compute environments",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Focused offline tests now cover tenant isolation, objective idempotency conflicts, retention preservation/deletion boundaries, network blocking, raw-secret rejection, account restrictions and serialized concurrency races, maintenance mode, checkpoint tampering/idempotent concurrent creation, sensitive redaction, bounded failed-job recovery, owner privacy/abnormality detection, emergency shutdown and frontend contracts. Complete live provider failure injection cannot run until owner-authorized provider activation.",
@@ -1027,10 +1027,10 @@
       ],
       "id": "NX-SEC-04",
       "integrationPoint": "Add compute-specific suites mirroring existing tenant/security/recovery patterns once the domain exists.",
+      "lastValidatedPhase": "15-17",
       "phase": 15,
       "requirement": "Tenant isolation, security, authorization, abuse prevention, failure-injection and recovery tests for NEXUS",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Owner overview now aggregates active computers/customers/workspaces, exact compute-credit state, usage statuses, payment discrepancies, OMEGA consumption, failed jobs, idle environments, capacity metrics, efficiency estimates, restrictions and abnormalities. Provider account limits and provider-actual expenditure remain externally unavailable.",
@@ -1047,10 +1047,10 @@
       ],
       "id": "NX-OWNER-01",
       "integrationPoint": "Extend existing admin analytics/monitoring with compute control-plane read models; do not expose private screens/files/credentials by default.",
+      "lastValidatedPhase": "15-17",
       "phase": 16,
       "requirement": "Owner monitoring for active computers/customers/workspaces, expenditure, provider limits, consumption, credit states, reconciliation, discrepancies, OMEGA usage, failed jobs, abnormal activity, idle environments, capacity, health and efficiency",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Audited owner controls now include global spending limits, provider maintenance, account restrictions, computer suspension/emergency shutdown, structured provider rate-card configuration, bounded inactive compute-profile configuration/catalog review and audit review. Compute-profile activation intentionally fails closed pending provider/commercial/owner activation evidence.",
@@ -1067,10 +1067,10 @@
       ],
       "id": "NX-OWNER-02",
       "integrationPoint": "Add compute admin controls through existing permissioned admin route and audit conventions.",
+      "lastValidatedPhase": "15-17",
       "phase": 16,
       "requirement": "Owner controls for global spending, profiles, concurrency, rates, maintenance mode, suspension, emergency shutdown, restrictions, audit review and health monitoring",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Machine-readable ASH Computer Center contracts now enumerate compute session/viewport/security/optimization/recovery endpoints, explicit authenticated polling endpoints, permissions, response boundaries and behavior. Live video/event push transport remains contract-only because server-controlled streaming is not implemented.",
@@ -1086,10 +1086,10 @@
       ],
       "id": "NX-FE-01",
       "integrationPoint": "Add compute center endpoints/contracts to OpenAPI and capability map after implementing backend; do not redesign frontend now.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Complete backend API/event/schema/permission documentation for future ASH Computer Center",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Next-generation Builder contract now references existing Phase 43 Builder operations plus compute decision/session integration and no automatic production deployment. Full live compute editor/terminal execution remains dependent on provider activation.",
@@ -1106,10 +1106,10 @@
       ],
       "id": "NX-FE-02",
       "integrationPoint": "Extend Builder runtime contracts with compute viewport/terminal/file/usage state; preserve current signed-in frontend.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Next-generation Builder backend preparation for communication, live viewport, editor, terminal, files, activity, previews, tests, deployment, consumption and business context",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Business Workspace contract now covers isolated canonical business context and preserved artifact manifests while excluding private file contents from owner monitoring.",
@@ -1126,10 +1126,10 @@
       ],
       "id": "NX-FE-03",
       "integrationPoint": "Expose compute session/resource/cost read models through workspace APIs.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Business Workspaces backend integration for individual computing environments, tools, files, projects, tasks, costs, performance and business-specific ASH knowledge",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Credits and Billing Center contract now references compute account/ledger/purchase/receipt/reservation/spending-limit/emergency-block APIs and exact integer micros. Commercial purchase availability and provider-actual charge reconciliation remain externally gated.",
@@ -1145,10 +1145,10 @@
       ],
       "id": "NX-FE-04",
       "integrationPoint": "Add compute billing read models and settings endpoints alongside existing AI credit APIs without mixing denominations.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Credits and Billing Center contracts for compute balances, purchases, usage, transactions, warnings, limits, replenishment and estimated/actual charges",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Connection Hub contract now exposes compute security posture and untrusted connected-application boundaries alongside the existing hub inventory. No raw credentials are exposed.",
@@ -1166,10 +1166,10 @@
       ],
       "id": "NX-FE-05",
       "integrationPoint": "Expose compute capability availability and any approved dynamically developed compute adapters through existing hub metadata where appropriate.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Connection Hub integration for tools, connections, assignments, status, permissions, manual/ASH-assisted integration and dynamically developed approved capabilities",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Permissions Center contract now exposes customer retention policy/security posture APIs and immutable preservation constraints. Full unified compute permission UX remains future frontend work.",
@@ -1186,10 +1186,10 @@
       ],
       "id": "NX-FE-06",
       "integrationPoint": "Unify compute grant/spend/viewport permissions into existing ASH Control/approvals surfaces while preserving device-control distinctions.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Permissions Center contracts for compute privileges, external access, business permissions, spending authority, approvals, personal-device permissions, revocation and emergency stop",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Owner Command Center contract now enumerates admin-only overview/control/audit endpoints, exact response boundaries and privacy constraints.",
@@ -1206,10 +1206,10 @@
       ],
       "id": "NX-FE-07",
       "integrationPoint": "Add compute monitoring/control contracts to admin and command-center read models; command-center remains grounded in owner data.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Owner Command Center frontend integration contracts",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
       "evidence": "Visualization contract now names all twelve required states and requires genuine backend state/fallback. Compute-specific push/stream vocabulary remains contract-only until operational event transport exists.",
@@ -1226,13 +1226,13 @@
       ],
       "id": "NX-FE-08",
       "integrationPoint": "Extend visualization event vocabulary with genuine compute operational states emitted by compute orchestration.",
+      "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Unreal/ASH visualization consumes genuine operational compute states without making visualization required for core functionality",
-      "status": "partially_complete",
-      "lastValidatedPhase": "15-17"
+      "status": "partially_complete"
     },
     {
-      "evidence": "This is a future NEXUS phase and cannot be verified before implementation.",
+      "evidence": "Phase 18 second engineering review completed in docs/engineering/nexus/phase18-second-engineering-review.md using independent review, source/diff inspection, corrected-defect evidence, migration/contract/security/dependency validation and full regression.",
       "existingComponents": [
         "docs/engineering/titan/phase45-validation.json",
         "docs/engineering/titan/phase44-security-assessment.json",
@@ -1242,10 +1242,10 @@
       "integrationPoint": "Perform after NEXUS implementation using independent review where available and compare against this Phase 1 baseline.",
       "phase": 18,
       "requirement": "Comprehensive second engineering review of source, architecture, dependencies, migrations, security, finance, APIs, provider integration, ASH, OMEGA, isolation, permissions, lifecycle, recovery, performance, docs, frontend compatibility, backward compatibility, regression and production readiness",
-      "status": "missing"
+      "status": "verified_complete"
     },
     {
-      "evidence": "Reusable test patterns exist; the mandatory NEXUS scenarios cannot pass before implementation.",
+      "evidence": "Mandatory financial/security/recovery scenario matrix is implemented and offline-validated; provider-actual expense reconciliation and live outage behavior remain externally blocked and fail closed rather than verified live.",
       "existingComponents": [
         "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts",
         "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
@@ -1256,7 +1256,7 @@
       "integrationPoint": "Implement NEXUS-specific acceptance tests after compute/credit/payment/viewport subsystems exist.",
       "phase": 18,
       "requirement": "Mandatory financial/security/recovery acceptance scenarios including no unpaid compute, cross-customer denial, concurrency overspend prevention, no AI override/purchase, duplicate payment prevention, viewport control denial, crash containment, duplicate creation reconciliation, low-credit suspension, provider outage controls, OMEGA budget separation, platform continuity, payment/budget/tool preservation, expense reconciliation and zero markup",
-      "status": "missing"
+      "status": "partially_complete"
     },
     {
       "evidence": "Future phase; no NEXUS final audit exists.",

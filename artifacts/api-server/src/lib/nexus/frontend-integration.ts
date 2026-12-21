@@ -48,7 +48,7 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
     eventContracts: {
       computeSessionChanged: { sourceTable: "compute_session_events", pollingEndpoint: "GET /api/compute/sessions/:sessionId/viewport-state", ...pollingEvents, payloadSchema: { sessionId: "string", state: "ComputeSessionState", eventType: "string", metadata: "object" } },
       computeViewportChanged: { sourceTable: "compute_viewport_events", pollingEndpoint: "GET /api/compute/sessions/:sessionId/viewport-state", ...pollingEvents, payloadSchema: { grantId: "string", sessionId: "string", controlOwner: "string", viewportState: "string" } },
-      computeCreditLedgerChanged: { sourceTable: "compute_credit_ledger_entries", pollingEndpoint: "GET /api/compute/credits/ledger", ...pollingEvents, payloadSchema: { entryId: "string", entryType: "string", deltaMicros: "integer", resultingAvailableMicros: "integer" } },
+      computeCreditLedgerChanged: { sourceTable: "compute_credit_ledger_entries", pollingEndpoint: "GET /api/compute/credits/ledger", ...pollingEvents, payloadSchema: { entryId: "string", entryType: "string", availableDeltaMicros: "integer", reservedDeltaMicros: "integer", consumedDeltaMicros: "integer", availableAfterMicros: "integer", reservedAfterMicros: "integer", consumedAfterMicros: "integer" } },
       recoveryCheckpointChanged: { sourceTable: "compute_session_artifacts", pollingEndpoint: "GET /api/compute/nexus/recovery/sessions/:sessionId/checkpoints", ...pollingEvents, payloadSchema: { artifactId: "string", artifactType: "recovery_checkpoint", sha256: "64 lowercase hex characters" } },
       ownerComputeAbnormalityDetected: { sourceTables: ["runtime_jobs", "compute_sessions", "compute_credit_reservations"], pollingEndpoint: "GET /api/compute/nexus/owner/overview", ...pollingEvents, payloadSchema: { category: "string", severity: "string", count: "integer" }, implementationStatus: "derived backend monitoring contract; no push transport" },
     },
@@ -85,6 +85,8 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
           "POST /api/compute/nexus/optimization/batches/:batchId/schedule",
           "GET /api/compute/nexus/optimization/analytics",
           "POST /api/compute/nexus/optimization/cache",
+          "GET /api/compute/nexus/recovery/metadata",
+          "POST /api/compute/nexus/security/network-target-check",
           "POST /api/compute/nexus/recovery/checkpoints",
           "GET /api/compute/nexus/recovery/sessions/:sessionId/checkpoints",
           "GET /api/compute/nexus/recovery/checkpoints/:artifactId/verify",
@@ -93,7 +95,7 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
         permissions: ["authenticated_customer_owner_of_session", "viewport_grant_connect_token", "interactive_control_only_after_explicit_grant"],
         responseSchemas: {
           session: "ComputeSession without provider credentials or private workspace content",
-          viewportGrant: "redacted grant; connectToken returned only at creation",
+          viewportGrant: "redacted grant; connectionTicket plus connectionTicketExpiresAt are returned only by the connect endpoint and never expose raw provider stream credentials",
           recoveryCheckpoint: "artifact metadata plus sha256 integrity result; no file contents",
         },
         operationalBehavior: [
@@ -106,8 +108,8 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
       next_generation_builder: {
         purpose: "existing Builder with optional compute-backed implementation/test workflows",
         requiredEndpoints: [
-          "existing Builder/project endpoints from the Phase 43 capability inventory",
           "GET /api/compute/nexus/frontend-integration",
+          "GET /api/compute/nexus/frontend-integration/pages/:pageKey",
           "POST /api/compute/sessions",
         ],
         permissions: ["authenticated_customer", "workspace_project_ownership"],
@@ -117,7 +119,6 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
       business_workspaces: {
         purpose: "isolated business context and approved artifact visibility",
         requiredEndpoints: [
-          "existing business/workspace endpoints from the Phase 43 capability inventory",
           "GET /api/compute/nexus/security/posture",
         ],
         permissions: ["authenticated_customer", "canonical_business_context_owner"],
@@ -131,6 +132,7 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
           "GET /api/compute/credits/ledger",
           "GET /api/compute/credits/purchases",
           "GET /api/compute/credits/purchases/:purchaseId/receipt",
+          "GET /api/compute/credits/rate-cards",
           "GET /api/compute/credits/reservations",
           "POST /api/compute/credits/checkout",
           "POST /api/compute/credits/spending-limits",
@@ -147,7 +149,6 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
       connection_hub: {
         purpose: "existing external account/connection management with untrusted-output boundary",
         requiredEndpoints: [
-          "existing Universal Connections Hub endpoints from the Phase 43 capability inventory",
           "GET /api/compute/nexus/security/posture",
         ],
         permissions: ["authenticated_customer", "external_account_authorization_scopes"],
@@ -162,8 +163,16 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
           "POST /api/compute/nexus/security/retention-sweep",
         ],
         permissions: ["authenticated_customer", "own_business_or_workspace_scope"],
-        responseSchemas: { retentionPolicy: "bounded integer retention days plus immutable safety constraints" },
-        operationalBehavior: ["approved artifact preservation cannot be disabled", "no permission may permit owner bypass of financial controls or customer authorization"],
+        responseSchemas: {
+          retentionPolicy: "bounded integer retention days plus immutable safety constraints",
+          computePermissions: "supported boolean granular compute permission map; omitted keys inherit effective scope defaults",
+        },
+        operationalBehavior: [
+          "approved artifact preservation cannot be disabled",
+          "granular compute permissions are enforced at session creation, workload admission, terminal/file/input control, viewport access and manual lifecycle operations",
+          "emergency stop and provider-cost safety termination remain non-revocable protective controls",
+          "no permission may permit owner bypass of financial controls or customer authorization",
+        ],
       },
       owner_command_center: {
         purpose: "aggregate operational monitoring and auditable owner controls",
@@ -179,11 +188,18 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
           "GET /api/compute/nexus/owner/profile-catalog",
           "PUT /api/compute/nexus/owner/profile-config",
           "POST /api/compute/nexus/owner/profile-activation",
+          "POST /api/compute/nexus/owner/omega-compute-budget",
           "GET /api/compute/nexus/owner/audit-review",
+          "GET /api/compute/credits/owner-report",
+          "POST /api/compute/credits/corrections",
+          "POST /api/compute/credits/global-emergency-spend-block",
         ],
         permissions: ["admin_role_required", "every_owner_control_is_audited"],
-        responseSchemas: { overview: "aggregate counts/exact micros/status metadata; no private screen/file/credential data" },
-        operationalBehavior: ["owner controls cannot bypass customer privacy, prepaid financial enforcement or provider activation blockers", "provider maintenance blocks new provisioning", "account restrictions are enforced before compute intent creation"],
+        responseSchemas: {
+          overview: "aggregate counts/exact micros/status metadata; no private screen/file/credential data",
+          omegaComputeBudget: "targetUserId-scoped owner engineering budget authorization; customer compute credits are never used",
+        },
+        operationalBehavior: ["owner controls cannot bypass customer privacy, prepaid financial enforcement or provider activation blockers", "provider maintenance blocks new provisioning", "account restrictions are enforced before compute intent creation", "business-scoped OMEGA compute requires approved customer-data permission evidence bound to the exact task"],
       },
       unreal_ash_visualization: {
         purpose: "visual operational state projection only",

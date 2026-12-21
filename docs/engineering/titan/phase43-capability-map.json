@@ -2633,7 +2633,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2688,7 +2688,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2740,7 +2740,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2788,7 +2788,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2838,7 +2838,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2888,7 +2888,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2943,7 +2943,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -2991,7 +2991,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3041,7 +3041,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3091,7 +3091,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3148,7 +3148,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3196,7 +3196,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3246,7 +3246,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3301,7 +3301,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3351,7 +3351,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3414,7 +3414,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3462,7 +3462,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3514,7 +3514,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3571,7 +3571,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3628,7 +3628,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3687,7 +3687,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3750,7 +3750,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3804,7 +3804,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3854,7 +3854,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3904,7 +3904,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -3984,7 +3984,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4034,7 +4034,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4084,7 +4084,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4132,7 +4132,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4187,7 +4187,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4237,7 +4237,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4285,7 +4285,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4340,7 +4340,7 @@
             "knowledge-graph-auth.test.ts",
             "launch-hardening-admin.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -4402,7 +4402,7 @@
           "knowledge-graph-auth.test.ts",
           "launch-hardening-admin.test.ts",
           "nexus-compute-credits.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -6219,6 +6219,9 @@
                 },
                 "idempotencyKey": {
                   "type": "string"
+                },
+                "integrationDiscovery": {
+                  "type": "object"
                 },
                 "metadata": {
                   "type": "object"
@@ -18819,6 +18822,9 @@
                 "connections": {
                   "type": "array"
                 },
+                "data": {
+                  "type": "object"
+                },
                 "inventory": {
                   "type": "array"
                 }
@@ -19094,6 +19100,9 @@
               "fieldTypes": {
                 "connections": {
                   "type": "array"
+                },
+                "data": {
+                  "type": "object"
                 },
                 "inventory": {
                   "type": "array"
@@ -20148,16 +20157,25 @@
                   "type": "string"
                 },
                 "live": {
-                  "type": "string"
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
                 },
                 "objective": {
                   "type": "string"
                 },
                 "production": {
-                  "type": "string"
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
                 },
                 "sandbox": {
-                  "type": "string"
+                  "enum": [
+                    true
+                  ],
+                  "type": "boolean"
                 }
               },
               "optional": [
@@ -20387,13 +20405,22 @@
               "additionalProperties": true,
               "fieldTypes": {
                 "dispatchLive": {
-                  "type": "string"
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
                 },
                 "live": {
-                  "type": "string"
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
                 },
                 "production": {
-                  "type": "string"
+                  "enum": [
+                    false
+                  ],
+                  "type": "boolean"
                 },
                 "retry": {
                   "type": "boolean"
@@ -23975,6 +24002,9 @@
             "body": {
               "additionalProperties": true,
               "fieldTypes": {
+                "attribution": {
+                  "type": "object"
+                },
                 "businessId": {
                   "type": "integer"
                 },
@@ -25132,7 +25162,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25197,7 +25227,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25278,7 +25308,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25341,7 +25371,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25404,7 +25434,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25456,7 +25486,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25504,7 +25534,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25571,7 +25601,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25623,7 +25653,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25675,7 +25705,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25725,7 +25755,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25805,7 +25835,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25855,7 +25885,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25905,7 +25935,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25985,7 +26015,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25993,9 +26023,13 @@
       ],
       "approvalRequirements": "owner approval required for sensitive/financial/legal/publishing/deployment mutations; exact endpoint-level static classification is included on each endpoint",
       "ashExecutionPathway": {
-        "path": "ASH Executive Brain/mission pathway with domain-specific read models and approval-gated mutations",
-        "tool": "mission_control",
-        "type": "ash_intelligence_pathway"
+        "path": "Existing ASH native tool pathway centered on compute; sensitive mutations remain policy/owner-approval gated",
+        "supportingTools": [
+          "compute",
+          "business_lifecycle"
+        ],
+        "tool": "compute",
+        "type": "governed_ash_tool"
       },
       "businessContext": "capabilities expose owner-scoped business context where endpoint metadata records businessId or owned business resources",
       "cancellationSupport": "explicit cancellation/rollback/stop/revoke endpoints are marked per endpoint; unrelated read-only operations are not cancellable",
@@ -26047,7 +26081,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -26092,7 +26126,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 114
+            "line": 116
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26102,7 +26136,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26164,7 +26198,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 145
+            "line": 147
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26174,7 +26208,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26236,7 +26270,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 134
+            "line": 136
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26246,7 +26280,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26315,7 +26349,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 70
+            "line": 72
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26325,7 +26359,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26357,6 +26391,12 @@
               "additionalProperties": true,
               "fieldTypes": {
                 "consentConfirmed": {
+                  "enum": [
+                    true
+                  ],
+                  "type": "boolean"
+                },
+                "grantId": {
                   "type": "string"
                 },
                 "reason": {
@@ -26364,12 +26404,12 @@
                 }
               },
               "optional": [
-                "grantId",
                 "reason"
               ],
               "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
               "required": [
-                "consentConfirmed"
+                "consentConfirmed",
+                "grantId"
               ],
               "type": "object"
             },
@@ -26387,7 +26427,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 167
+            "line": 169
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26397,7 +26437,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26439,7 +26479,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 125
+            "line": 127
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26449,7 +26489,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26498,7 +26538,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 81
+            "line": 83
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26508,7 +26548,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26557,7 +26597,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 96
+            "line": 98
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26567,7 +26607,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26594,10 +26634,20 @@
           "requestSchema": {
             "body": {
               "additionalProperties": true,
-              "fieldTypes": {},
+              "fieldTypes": {
+                "action": {
+                  "type": "object"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
               "optional": [],
               "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
-              "required": [],
+              "required": [
+                "action",
+                "type"
+              ],
               "type": "object"
             },
             "pathParameters": [
@@ -26616,7 +26666,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 156
+            "line": 158
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26626,7 +26676,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26675,7 +26725,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-viewport.ts",
-            "line": 105
+            "line": 107
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26685,7 +26735,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26693,9 +26743,13 @@
       ],
       "approvalRequirements": "owner approval required for sensitive/financial/legal/publishing/deployment mutations; exact endpoint-level static classification is included on each endpoint",
       "ashExecutionPathway": {
-        "path": "ASH Executive Brain/mission pathway with domain-specific read models and approval-gated mutations",
-        "tool": "mission_control",
-        "type": "ash_intelligence_pathway"
+        "path": "Existing ASH native tool pathway centered on compute; sensitive mutations remain policy/owner-approval gated",
+        "supportingTools": [
+          "compute",
+          "device_control"
+        ],
+        "tool": "compute",
+        "type": "governed_ash_tool"
       },
       "businessContext": "capabilities expose owner-scoped business context where endpoint metadata records businessId or owned business resources",
       "cancellationSupport": "explicit cancellation/rollback/stop/revoke endpoints are marked per endpoint; unrelated read-only operations are not cancellable",
@@ -26750,7 +26804,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -56174,6 +56228,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56226,6 +56281,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56278,6 +56334,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56330,6 +56387,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56382,6 +56440,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56434,6 +56493,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56486,6 +56546,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56538,6 +56599,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56586,6 +56648,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56631,6 +56694,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56680,6 +56744,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56727,6 +56792,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56781,6 +56847,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56835,6 +56902,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56882,6 +56950,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56929,6 +56998,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -56976,6 +57046,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57023,6 +57094,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57077,6 +57149,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57125,6 +57198,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57182,6 +57256,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57229,6 +57304,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57274,6 +57350,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57323,6 +57400,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57368,6 +57446,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57413,6 +57492,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57467,6 +57547,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57512,6 +57593,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57559,6 +57641,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57604,6 +57687,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57651,6 +57735,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57698,6 +57783,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57745,6 +57831,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57792,6 +57879,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57844,6 +57932,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57891,6 +57980,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57945,6 +58035,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -57999,6 +58090,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58044,6 +58136,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58091,6 +58184,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58138,6 +58232,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58190,6 +58285,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58248,6 +58344,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58306,6 +58403,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58372,6 +58470,7 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "nexus-business-capabilities-omega-compute.test.ts",
+          "nexus-security-recovery-owner-frontend.test.ts",
           "phase38-omega-workforce.test.ts",
           "phase39-ash-omega-communication.test.ts",
           "phase40-sgg-exchange.test.ts",
@@ -58424,6 +58523,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58489,6 +58589,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58534,6 +58635,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58586,6 +58688,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58631,6 +58734,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58694,6 +58798,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58744,6 +58849,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58867,6 +58973,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58914,6 +59021,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -58979,6 +59087,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -59039,6 +59148,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -59084,6 +59194,7 @@
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-security-recovery-owner-frontend.test.ts",
             "phase38-omega-workforce.test.ts",
             "phase39-ash-omega-communication.test.ts",
             "phase40-sgg-exchange.test.ts",
@@ -59147,6 +59258,7 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "nexus-business-capabilities-omega-compute.test.ts",
+          "nexus-security-recovery-owner-frontend.test.ts",
           "phase38-omega-workforce.test.ts",
           "phase39-ash-omega-communication.test.ts",
           "phase40-sgg-exchange.test.ts",
@@ -71331,7 +71443,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 411
+            "line": 412
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -71341,7 +71453,7 @@
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
             "nexus-compute-credits.test.ts",
-            "phase14-regression.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Subscriptions backend capability"
@@ -71394,7 +71506,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 91
+            "line": 92
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -71443,7 +71555,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 83
+            "line": 84
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -71499,7 +71611,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 942
+            "line": 947
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -71548,7 +71660,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/subscriptions.ts",
-            "line": 978
+            "line": 983
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
@@ -71619,11 +71731,11 @@
           "genesis-mission-connections.test.ts",
           "launch.test.ts",
           "nexus-compute-credits.test.ts",
+          "nexus-phase18-remediation.test.ts",
           "phase14-regression.test.ts",
           "phase32-business-import.test.ts",
           "phase42-visualization-contracts.test.ts",
-          "phase8-commerce.test.ts",
-          "rollout-gate.test.ts"
+          "phase8-commerce.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -79922,7 +80034,8 @@
             "line": 198
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -79967,7 +80080,8 @@
             "line": 88
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80010,7 +80124,8 @@
             "line": 128
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80055,7 +80170,8 @@
             "line": 177
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80100,7 +80216,8 @@
             "line": 219
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80145,7 +80262,8 @@
             "line": 107
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80188,7 +80306,8 @@
             "line": 240
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80238,7 +80357,8 @@
             "line": 61
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80291,7 +80411,8 @@
             "line": 34
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80336,7 +80457,8 @@
             "line": 152
           },
           "testEvidence": [
-            "nexus-compute-core.test.ts"
+            "nexus-compute-core.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80394,7 +80516,8 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
-          "nexus-compute-core.test.ts"
+          "nexus-compute-core.test.ts",
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -91499,7 +91622,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 390
+            "line": 422
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91509,7 +91632,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91551,7 +91674,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 396
+            "line": 428
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91561,7 +91684,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91627,7 +91750,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -91670,7 +91793,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 312
+            "line": 344
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91680,7 +91803,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91741,7 +91864,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 300
+            "line": 332
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91751,7 +91874,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91844,7 +91967,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 327
+            "line": 359
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91854,7 +91977,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91933,6 +92056,9 @@
                 "requestedProfileKey": {
                   "type": "string"
                 },
+                "requiredResources": {
+                  "type": "object"
+                },
                 "requiresBrowser": {
                   "type": "boolean"
                 },
@@ -91976,6 +92102,7 @@
                 "payload",
                 "providerId",
                 "requestedProfileKey",
+                "requiredResources",
                 "requiresBrowser",
                 "requiresDesktop",
                 "requiresFilesystem",
@@ -91990,7 +92117,6 @@
                 "estimatedRuntimeSeconds",
                 "idempotencyKey",
                 "objective",
-                "requiredResources",
                 "workloadType"
               ],
               "type": "object"
@@ -92007,7 +92133,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 287
+            "line": 319
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92017,7 +92143,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92083,7 +92209,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -92163,7 +92289,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 459
+            "line": 499
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92173,7 +92299,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92213,7 +92339,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 514
+            "line": 568
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92223,7 +92349,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92263,7 +92389,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 414
+            "line": 446
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92273,7 +92399,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92329,7 +92455,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 431
+            "line": 463
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92339,7 +92465,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92389,7 +92515,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 421
+            "line": 453
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92399,7 +92525,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92463,7 +92589,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 443
+            "line": 475
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92473,7 +92599,77 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/nexus/owner/omega-compute-budget",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeNexusOwnerOmegaComputeBudgetContract",
+          "path": "/compute/nexus/owner/omega-compute-budget",
+          "permissions": {
+            "activeAccountRequired": false,
+            "adminRequired": true,
+            "authenticated": false,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": true
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "budgetMicros": {
+                  "type": "integer"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "targetUserId": {
+                  "type": "integer"
+                }
+              },
+              "optional": [
+                "reason",
+                "targetUserId"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "budgetMicros"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 531
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92511,7 +92707,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 408
+            "line": 440
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92521,7 +92717,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92572,7 +92768,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 502
+            "line": 556
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92582,7 +92778,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92620,7 +92816,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 484
+            "line": 524
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92630,7 +92826,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92698,7 +92894,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 490
+            "line": 544
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92708,7 +92904,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92768,7 +92964,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 451
+            "line": 487
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92778,7 +92974,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92864,7 +93060,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 472
+            "line": 512
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92874,7 +93070,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92908,7 +93104,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 8,
+        "mutatingOperations": 9,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -92943,7 +93139,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93006,7 +93202,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 339
+            "line": 371
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93016,7 +93212,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93073,7 +93269,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 378
+            "line": 410
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93083,7 +93279,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93123,7 +93319,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 368
+            "line": 400
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93133,7 +93329,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93171,7 +93367,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 352
+            "line": 384
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93181,7 +93377,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93221,7 +93417,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 358
+            "line": 390
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93231,7 +93427,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93297,7 +93493,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93353,7 +93549,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 275
+            "line": 307
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93363,7 +93559,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93401,7 +93597,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 241
+            "line": 273
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93411,7 +93607,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93445,6 +93641,9 @@
                 "businessId": {
                   "type": "integer"
                 },
+                "computePermissions": {
+                  "type": "object"
+                },
                 "dataClassification": {
                   "type": "string"
                 },
@@ -93476,6 +93675,7 @@
               "optional": [
                 "artifactRetentionDays",
                 "businessId",
+                "computePermissions",
                 "dataClassification",
                 "eventRetentionDays",
                 "metadata",
@@ -93502,7 +93702,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 247
+            "line": 279
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93512,7 +93712,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93571,7 +93771,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 259
+            "line": 291
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93581,7 +93781,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93647,7 +93847,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93757,7 +93957,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 216
+            "line": 248
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93767,7 +93967,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93823,7 +94023,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 229
+            "line": 261
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93833,7 +94033,7 @@
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
             "nexus-e2b-provider.test.ts",
-            "nexus-security-recovery-owner-frontend.test.ts"
+            "nexus-phase18-remediation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93902,7 +94102,7 @@
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
           "nexus-e2b-provider.test.ts",
-          "nexus-security-recovery-owner-frontend.test.ts"
+          "nexus-phase18-remediation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -94142,7 +94342,7 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-20T23:32:31.317834Z",
+  "generatedAtUtc": "2026-12-21T02:00:55.776035Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
@@ -94154,14 +94354,15 @@
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1611,
-        "pathEntries": 1447
+        "operations": 1612,
+        "pathEntries": 1448
       },
       "before": {
-        "coveredScannedOperations": 1611,
-        "operations": 1611,
-        "pathEntries": 1447
+        "coveredScannedOperations": 1612,
+        "operations": 1612,
+        "pathEntries": 1448
       },
+      "generatedOperationsRefreshed": 1441,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",
@@ -94179,11 +94380,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 152,
-    "operations": 1611,
+    "operations": 1612,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 152,
     "signedInCapabilities": 148,
-    "uniquePaths": 1447
+    "uniquePaths": 1448
   }
 }

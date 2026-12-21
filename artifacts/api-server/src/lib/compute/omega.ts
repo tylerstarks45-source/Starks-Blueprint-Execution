@@ -13,12 +13,14 @@ import {
   omegaWorkforceEvents,
   omegaWorkforcePolicies,
   omegaWorkforceTasks,
+  omegaPermissionRequests,
   type OmegaComputeAllocation,
 } from "@workspace/db";
 import { queueComputeWorkload } from "./optimization";
 import { resolveBusinessContext } from "../business-context";
 import { initializeOmegaWorkforce } from "../omega-workforce";
 import { delegateAshTask } from "../omega-workforce/communication";
+import { requestOmegaPermission } from "../omega-workforce/communication-shared";
 import { omegaDepartment } from "../omega-workforce/catalog";
 
 export const OMEGA_COMPUTE_CONTRACT_VERSION = "nexus-omega-compute/v1";
@@ -128,6 +130,42 @@ function engineeringPlan(taskType: OmegaEngineeringTaskType): {
   }
 }
 
+
+const CUSTOMER_DATA_ACCESS_SCOPE = "customer_data_access";
+const CUSTOMER_DATA_ACCESS_ACTION = "omega_compute_business_data_access";
+
+function customerDataAccessIdempotency(userId: number, businessId: number, taskId: string): string {
+  return `omega-compute-data-access:${userId}:${businessId}:${taskId}`;
+}
+
+async function ensureCustomerDataAccessApproval(userId: number, businessId: number, taskId: string, approvalId?: string): Promise<string> {
+  if (!approvalId?.trim()) {
+    const requested = await requestOmegaPermission({
+      userId,
+      permissionScope: CUSTOMER_DATA_ACCESS_SCOPE,
+      action: CUSTOMER_DATA_ACCESS_ACTION,
+      reason: "OMEGA compute requested access to business-scoped customer data; explicit customer-owner approval is required before compute allocation",
+      payload: { businessId, taskId, access: "business_scoped_compute_data", customerComputeCreditsUsed: false },
+      idempotencyKey: customerDataAccessIdempotency(userId, businessId, taskId),
+    });
+    fail(403, "customer_data_access_not_authorized", `business-scoped OMEGA compute requires approved customer-data permission request ${requested.permissionRequest.permissionRequestId}`);
+  }
+  const [approval] = await db.select().from(omegaPermissionRequests)
+    .where(and(eq(omegaPermissionRequests.userId, userId), eq(omegaPermissionRequests.permissionRequestId, approvalId.trim())))
+    .limit(1);
+  const payload = objectValue(approval?.payload);
+  const valid = approval
+    && approval.status === "approved"
+    && approval.decision === "approved"
+    && approval.permissionScope === CUSTOMER_DATA_ACCESS_SCOPE
+    && approval.action === CUSTOMER_DATA_ACCESS_ACTION
+    && Number(payload.businessId) === businessId
+    && String(payload.taskId ?? "") === taskId
+    && (!approval.expiresAt || approval.expiresAt.getTime() > Date.now());
+  if (!valid) fail(403, "customer_data_access_not_authorized", "business-scoped OMEGA compute approval is missing, expired, denied or bound to a different business");
+  return approval!.permissionRequestId;
+}
+
 async function audit(userId: number, eventType: string, payload: Metadata, refs: { taskDbId?: number | null; agentDbId?: number | null } = {}) {
   await db.insert(omegaWorkforceEvents).values({
     userId,
@@ -234,7 +272,7 @@ export async function allocateOmegaCompute(userId: number, input: {
   requestedProfileKey?: string;
   reuseAuthorized?: boolean;
   batchEligible?: boolean;
-  customerDataAccessAuthorized?: boolean;
+  customerDataAccessApprovalId?: string;
   objective?: string;
   payload?: Metadata;
   metadata?: Metadata;
@@ -255,9 +293,7 @@ export async function allocateOmegaCompute(userId: number, input: {
   if (!department || department.toolClass !== "engineering") fail(403, "department_not_compute_eligible", "OMEGA compute allocation is limited to engineering departments and task-based engineering work");
   const businessId = input.businessId ?? task.businessId ?? null;
   if (businessId != null && !(await resolveBusinessContext({ userId, businessId }))) fail(404, "business_not_found", "business does not belong to the authenticated user");
-  if (businessId != null && input.customerDataAccessAuthorized !== true) {
-    fail(403, "customer_data_access_not_authorized", "business-scoped OMEGA compute requires explicit owner authorization for that business scope");
-  }
+  const customerDataAccessApprovalId = businessId == null ? null : await ensureCustomerDataAccessApproval(userId, businessId, task.taskId, input.customerDataAccessApprovalId);
 
   const payloadHash = hash({
     taskId: task.taskId,
@@ -283,7 +319,8 @@ export async function allocateOmegaCompute(userId: number, input: {
     metadata: {
       ...(input.metadata ?? {}),
       contractVersion: OMEGA_COMPUTE_CONTRACT_VERSION,
-      customerDataAccessAuthorized: input.customerDataAccessAuthorized === true,
+      customerDataAccessApprovalId,
+      customerDataAccessAuthorizedByApprovalId: customerDataAccessApprovalId,
       liveProviderProvisioningOccurred: false,
       provisioningBlockedUntilOwnerBudgetProviderMetering: true,
       computeCreditsMayNotBeUsed: true,
@@ -489,7 +526,7 @@ export async function delegateOmegaComputeTask(userId: number, input: {
   engineeringTaskType: OmegaEngineeringTaskType;
   maximumCostMicros: number | string;
   businessId?: number | null;
-  customerDataAccessAuthorized?: boolean;
+  customerDataAccessApprovalId?: string;
   input?: Metadata;
   metadata?: Metadata;
   idempotencyKey: string;
@@ -516,7 +553,7 @@ export async function delegateOmegaComputeTask(userId: number, input: {
     engineeringTaskType: input.engineeringTaskType,
     maximumCostMicros: input.maximumCostMicros,
     businessId: input.businessId ?? task.businessId ?? null,
-    customerDataAccessAuthorized: input.customerDataAccessAuthorized === true,
+    customerDataAccessApprovalId: input.customerDataAccessApprovalId,
     objective: input.title,
     payload: input.input ?? {},
     metadata: {

@@ -179,3 +179,12 @@ The focused test `artifacts/api-server/src/__tests__/nexus-security-recovery-own
 - Phase 23 architecture verifier: passed.
 - Phase 43 contract regeneration/verification: passed with 152 capabilities, 1,611 operations and 1,447 OpenAPI path entries.
 - Frontend integration export validation: 58 concrete endpoints referenced, 58/58 resolved in the capability inventory, 0 missing.
+
+
+## Phase 18 security remediation addendum
+
+- Granular compute permissions are now explicit customer/business/workspace-scoped policy data. User policy is the fallback, business policy overrides it, and workspace policy overrides both. Permission checks are enforced before session creation, workload admission, terminal/file/input control, viewport visibility/control, recording and manual lifecycle operations.
+- `compute.credentials.use` defaults to false. Emergency stop and provider-cost safety termination remain non-revocable protective controls; they do not expose private screens, files or credentials and do not bypass financial authorization.
+- Commands and file operations fail closed for credential stores, browser secret databases, private keys, cloud metadata endpoints, private network infrastructure, host privilege escalation, persistence, network pivoting and container escape attempts. This is application-layer containment, not proof of live provider network isolation.
+- Compute profile activation additionally requires provider-enforced network egress/data-exfiltration isolation evidence. Live sandbox egress isolation remains externally unverified, so activation remains blocked.
+- Business-scoped OMEGA compute no longer accepts self-attested `customerDataAccessAuthorized` input. It requires an approved OMEGA permission request whose scope, action, business and exact task are verified server-side. ASH can surface the approval requirement but cannot approve it.

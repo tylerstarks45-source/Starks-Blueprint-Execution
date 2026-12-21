@@ -25,6 +25,7 @@ import { ComputeProviderError, sanitizeComputeProviderError } from "./errors";
 import { executeComputeAction, listComputeSessionActions, redactSecretPatterns } from "./control";
 import { lifecycleComputeSession } from "./orchestrator";
 import { ComputeSessionError, getComputeSessionForUser, listComputeSessionsForUser, recordComputeEvent } from "./sessions";
+import { assertComputePermission, effectiveComputePermissions } from "./security";
 
 export const COMPUTE_VIEWPORT_VERSION = "nexus-compute-viewport/v1";
 const DEFAULT_GRANT_SECONDS = 300;
@@ -195,6 +196,7 @@ export async function createComputeViewportGrant(userId: number, sessionId: stri
   validateGrantInput(input);
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session) throw new ComputeViewportError("Compute session not found", 404, "not_found");
+  await assertComputePermission(userId, input.mode === "interactive" ? "compute.session.control" : "compute.session.view", { businessId: session.businessId, workspaceId: session.workspaceId });
   const [existing] = await db.select().from(computeViewportGrantsTable)
     .where(and(
       eq(computeViewportGrantsTable.sessionDbId, session.id),
@@ -265,7 +267,9 @@ export async function createComputeViewportGrant(userId: number, sessionId: stri
 export async function connectComputeViewportGrant(userId: number, grantId: string, deps: ComputeViewportDeps = {}): Promise<{ grant: ComputeViewportGrant; connectionTicket: string; connectionTicketExpiresAt: string; transport: string }> {
   const grant = await requireActiveGrant(userId, grantId, deps);
   const [session] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, grant.sessionDbId)).limit(1);
-  if (session?.sensitiveAuthProtected) throw new ComputeViewportError("sensitive authentication protection is active; viewport streaming connection is suspended", 403, "sensitive_auth_protected");
+  if (!session) throw new ComputeViewportError("Compute session not found for viewport grant", 404, "not_found");
+  await assertComputePermission(userId, grant.mode === "interactive" ? "compute.session.control" : "compute.session.view", { businessId: session.businessId, workspaceId: session.workspaceId });
+  if (session.sensitiveAuthProtected) throw new ComputeViewportError("sensitive authentication protection is active; viewport streaming connection is suspended", 403, "sensitive_auth_protected");
   const current = now(deps);
   const ticket = `cvpt-${randomUUID()}${randomUUID().replace(/-/g, "")}`;
   const expiry = new Date(Math.min(current.getTime() + CONNECTION_TICKET_SECONDS * 1000, grant.grantExpiresAt.getTime()));
@@ -340,6 +344,9 @@ export async function arbitrateComputeViewportControl(userId: number, sessionId:
   const grant = await requireActiveGrant(userId, grantId, deps);
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session || session.id !== grant.sessionDbId) throw new ComputeViewportError("Compute session not found for viewport grant", 404, "not_found");
+  if (["takeover", "pause", "resume"].includes(operation)) {
+    await assertComputePermission(userId, "compute.session.control", { businessId: session.businessId, workspaceId: session.workspaceId });
+  }
   const current = now(deps);
 
   if (operation === "takeover") {
@@ -387,7 +394,7 @@ export async function arbitrateComputeViewportControl(userId: number, sessionId:
   }).where(and(eq(computeViewportGrantsTable.sessionDbId, session.id), eq(computeViewportGrantsTable.status, "active")));
   await recordViewportEvent(session.id, grant.id, "emergency_stop", "Emergency stop revoked viewport access and requested provider termination", {}, "user");
   const provider = deps.provider ?? defaultProvider();
-  return lifecycleComputeSession(userId, sessionId, "terminate", { provider }).catch(async (error) => {
+  return lifecycleComputeSession(userId, sessionId, "terminate", { provider, skipPermissionEnforcement: true }).catch(async (error) => {
     await recordViewportEvent(session.id, grant.id, "emergency_stop_termination_unverified", `Emergency stop termination could not be verified: ${sanitizeComputeProviderError(error)}`, {}, "system");
     return stopped!;
   });
@@ -398,6 +405,7 @@ export async function setComputeViewportSensitiveAuthProtection(userId: number, 
   if (grant.mode !== "interactive") throw new ComputeViewportError("sensitive authentication protection requires an interactive grant", 403, "interactive_required");
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session || session.id !== grant.sessionDbId) throw new ComputeViewportError("Compute session not found for viewport grant", 404, "not_found");
+  await assertComputePermission(userId, "compute.session.control", { businessId: session.businessId, workspaceId: session.workspaceId });
   if (!enabled && session.controlOwner !== "user") throw new ComputeViewportError("only the controlling customer may end sensitive authentication protection", 403, "customer_control_required");
   const current = now(deps);
   const conditions = [eq(computeSessionsTable.id, session.id)];
@@ -444,6 +452,7 @@ export async function requestComputeViewportRecording(userId: number, sessionId:
   const grant = await requireActiveGrant(userId, grantId, deps);
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session || session.id !== grant.sessionDbId) throw new ComputeViewportError("Compute session not found for viewport grant", 404, "not_found");
+  await assertComputePermission(userId, "compute.session.view", { businessId: session.businessId, workspaceId: session.workspaceId });
   if (!input.consentConfirmed) throw new ComputeViewportError("recording requires explicit owner consent", 403, "consent_required");
   const [recording] = await db.insert(computeViewportRecordingsTable).values({
     recordingId: `cvrec-${randomUUID()}`,
@@ -461,7 +470,10 @@ export async function requestComputeViewportRecording(userId: number, sessionId:
 
 export async function listComputeViewportSessions(userId: number, businessId?: number): Promise<Array<Record<string, unknown>>> {
   const sessions = await listComputeSessionsForUser(userId, businessId);
-  return sessions.map((session) => ({
+  const visibleSessions = (await Promise.all(sessions.map(async (session) => (
+    (await effectiveComputePermissions(userId, session.businessId, session.workspaceId))["compute.session.view"] ? session : null
+  )))).filter((session): session is ComputeSession => session !== null);
+  return visibleSessions.map((session) => ({
     sessionId: session.sessionId,
     state: session.state,
     businessId: session.businessId,
@@ -485,6 +497,7 @@ export async function listComputeViewportSessions(userId: number, businessId?: n
 export async function getComputeViewportSessionState(userId: number, sessionId: string): Promise<Record<string, unknown>> {
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session) throw new ComputeViewportError("Compute session not found", 404, "not_found");
+  await assertComputePermission(userId, "compute.session.view", { businessId: session.businessId, workspaceId: session.workspaceId });
   const grants = await db.select().from(computeViewportGrantsTable).where(eq(computeViewportGrantsTable.sessionDbId, session.id)).orderBy(desc(computeViewportGrantsTable.createdAt)).limit(100);
   const events = await db.select().from(computeViewportEventsTable).where(eq(computeViewportEventsTable.sessionDbId, session.id)).orderBy(desc(computeViewportEventsTable.createdAt)).limit(200);
   const recordings = await db.select().from(computeViewportRecordingsTable).where(eq(computeViewportRecordingsTable.sessionDbId, session.id)).orderBy(desc(computeViewportRecordingsTable.createdAt)).limit(100);

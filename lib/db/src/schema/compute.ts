@@ -1,4 +1,5 @@
-import { pgTable, serial, text, integer, bigint, timestamp, jsonb, index, uniqueIndex, boolean } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { pgTable, serial, text, integer, bigint, timestamp, jsonb, index, uniqueIndex, boolean, check } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -168,7 +169,7 @@ export const computeViewportRecordingsTable = pgTable("compute_viewport_recordin
 
 export const computeCreditAccountsTable = pgTable("compute_credit_accounts", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
   availableMicros: bigint("available_micros", { mode: "number" }).notNull().default(0),
   reservedMicros: bigint("reserved_micros", { mode: "number" }).notNull().default(0),
   consumedMicros: bigint("consumed_micros", { mode: "number" }).notNull().default(0),
@@ -187,15 +188,16 @@ export const computeCreditAccountsTable = pgTable("compute_credit_accounts", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex("compute_credit_accounts_user_uidx").on(t.userId),
+  check("compute_credit_accounts_nonnegative_ck", sql`"reserved_micros" >= 0 AND "consumed_micros" >= 0 AND "lifetime_purchased_micros" >= 0 AND "lifetime_refunded_micros" >= 0 AND "lifetime_disputed_micros" >= 0`),
 ]);
 
 export const computeCreditLedgerEntriesTable = pgTable("compute_credit_ledger_entries", {
   id: serial("id").primaryKey(),
   entryId: text("entry_id").notNull(),
-  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
-  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
-  reservationDbId: integer("reservation_db_id"),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "restrict" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "restrict" }),
+  reservationDbId: integer("reservation_db_id").references(() => computeCreditReservationsTable.id, { onDelete: "restrict" }),
   entryType: text("entry_type").notNull(),
   amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
   availableDeltaMicros: bigint("available_delta_micros", { mode: "number" }).notNull(),
@@ -211,7 +213,7 @@ export const computeCreditLedgerEntriesTable = pgTable("compute_credit_ledger_en
   stripeCheckoutSessionId: text("stripe_checkout_session_id"),
   stripePaymentIntentId: text("stripe_payment_intent_id"),
   actorType: text("actor_type").notNull().default("system"),
-  actorUserId: integer("actor_user_id"),
+  actorUserId: integer("actor_user_id").references(() => usersTable.id, { onDelete: "restrict" }),
   reason: text("reason").notNull().default(""),
   correctionOfEntryId: text("correction_of_entry_id"),
   metadata: jsonb("metadata").notNull().default({}),
@@ -229,9 +231,9 @@ export const computeCreditLedgerEntriesTable = pgTable("compute_credit_ledger_en
 export const computeCreditReservationsTable = pgTable("compute_credit_reservations", {
   id: serial("id").primaryKey(),
   reservationId: text("reservation_id").notNull(),
-  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
-  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "restrict" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "restrict" }),
   providerId: text("provider_id").notNull(),
   taskKey: text("task_key"),
   status: text("status").notNull().default("active"),
@@ -254,6 +256,7 @@ export const computeCreditReservationsTable = pgTable("compute_credit_reservatio
   index("compute_credit_reservations_session_idx").on(t.computeSessionDbId, t.status),
   index("compute_credit_reservations_expiry_idx").on(t.status, t.expiresAt),
   index("compute_credit_reservations_provider_idx").on(t.providerId, t.status, t.createdAt),
+  check("compute_credit_reservations_amounts_ck", sql`"amount_micros" > 0 AND "consumed_micros" >= 0 AND "released_micros" >= 0 AND "consumed_micros" + "released_micros" <= "amount_micros"`),
 ]);
 
 export const computeProviderRateCardsTable = pgTable("compute_provider_rate_cards", {
@@ -273,6 +276,7 @@ export const computeProviderRateCardsTable = pgTable("compute_provider_rate_card
 }, (t) => [
   uniqueIndex("compute_provider_rate_cards_uidx").on(t.providerId, t.profileKey, t.rateCardVersion),
   index("compute_provider_rate_cards_active_idx").on(t.providerId, t.profileKey, t.status, t.effectiveFrom),
+  check("compute_provider_rate_cards_positive_ck", sql`"micros_per_hour" > 0`),
 ]);
 
 export const computeSpendingLimitsTable = pgTable("compute_spending_limits", {
@@ -283,18 +287,20 @@ export const computeSpendingLimitsTable = pgTable("compute_spending_limits", {
   window: text("window").notNull().default("monthly"),
   limitMicros: bigint("limit_micros", { mode: "number" }).notNull(),
   active: boolean("active").notNull().default(true),
-  createdByUserId: integer("created_by_user_id"),
+  createdByUserId: integer("created_by_user_id").references(() => usersTable.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
   uniqueIndex("compute_spending_limits_scope_uidx").on(t.userId, t.scopeType, t.scopeKey, t.window),
   index("compute_spending_limits_lookup_idx").on(t.scopeType, t.scopeKey, t.window, t.active),
+  uniqueIndex("compute_spending_limits_global_scope_uidx").on(t.scopeType, t.scopeKey, t.window).where(sql`${t.userId} is null`),
+  check("compute_spending_limits_positive_ck", sql`"limit_micros" > 0`),
 ]);
 
 export const computeCreditPurchasesTable = pgTable("compute_credit_purchases", {
   id: serial("id").primaryKey(),
   purchaseId: text("purchase_id").notNull(),
-  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
   amountMicros: bigint("amount_micros", { mode: "number" }).notNull(),
   currency: text("currency").notNull().default("usd"),
   status: text("status").notNull().default("pending"),
@@ -320,6 +326,7 @@ export const computeCreditPurchasesTable = pgTable("compute_credit_purchases", {
   uniqueIndex("compute_credit_purchases_checkout_uidx").on(t.stripeCheckoutSessionId),
   index("compute_credit_purchases_user_idx").on(t.userId, t.status, t.createdAt),
   index("compute_credit_purchases_payment_intent_idx").on(t.stripePaymentIntentId),
+  check("compute_credit_purchases_amounts_ck", sql`"amount_micros" > 0 AND "issued_micros" >= 0 AND "reversed_micros" >= 0 AND "held_micros" >= 0 AND "debited_micros" >= 0`),
 ]);
 
 export const computeCreditPaymentEventsTable = pgTable("compute_credit_payment_events", {
@@ -340,10 +347,10 @@ export const computeCreditPaymentEventsTable = pgTable("compute_credit_payment_e
 export const computeUsageRecordsTable = pgTable("compute_usage_records", {
   id: serial("id").primaryKey(),
   usageRecordId: text("usage_record_id").notNull(),
-  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
-  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
-  reservationDbId: integer("reservation_db_id").references(() => computeCreditReservationsTable.id, { onDelete: "set null" }),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "restrict" }),
+  computeSessionDbId: integer("compute_session_db_id").references(() => computeSessionsTable.id, { onDelete: "restrict" }),
+  reservationDbId: integer("reservation_db_id").references(() => computeCreditReservationsTable.id, { onDelete: "restrict" }),
   providerId: text("provider_id").notNull(),
   providerComputerId: text("provider_computer_id"),
   taskKey: text("task_key"),
@@ -364,6 +371,7 @@ export const computeUsageRecordsTable = pgTable("compute_usage_records", {
   index("compute_usage_records_session_idx").on(t.computeSessionDbId, t.usageEndedAt),
   index("compute_usage_records_reservation_idx").on(t.reservationDbId, t.usageEndedAt),
   index("compute_usage_records_provider_idx").on(t.providerId, t.usageEndedAt),
+  check("compute_usage_records_amount_positive_ck", sql`"amount_micros" > 0`),
 ]);
 
 export const computeOptimizationDecisionsTable = pgTable("compute_optimization_decisions", {
@@ -382,8 +390,8 @@ export const computeOptimizationDecisionsTable = pgTable("compute_optimization_d
   requestedProfileKey: text("requested_profile_key"),
   recommendedProfileKey: text("recommended_profile_key"),
   baselineProfileKey: text("baseline_profile_key"),
-  reuseSessionDbId: integer("reuse_session_db_id"),
-  batchDbId: integer("batch_db_id"),
+  reuseSessionDbId: integer("reuse_session_db_id").references(() => computeSessionsTable.id, { onDelete: "set null" }),
+  batchDbId: integer("batch_db_id").references(() => computeWorkloadBatchesTable.id, { onDelete: "set null" }),
   estimatedRuntimeSeconds: integer("estimated_runtime_seconds").notNull(),
   estimatedCostMicros: bigint("estimated_cost_micros", { mode: "number" }),
   baselineCostMicros: bigint("baseline_cost_micros", { mode: "number" }),

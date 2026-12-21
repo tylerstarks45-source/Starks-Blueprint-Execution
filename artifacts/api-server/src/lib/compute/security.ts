@@ -695,10 +695,7 @@ export async function runComputeRetentionSweep(userId: number, input: {
       eq(computeViewportEventsTable.sessionDbId, row.id),
       inArray(computeViewportEventsTable.eventType, [...PROTECTED_VIEWPORT_EVENT_TYPES]),
     ));
-    if (Number(protectedSessionEventCount?.count ?? 0) + Number(protectedViewportEventCount?.count ?? 0) > 0) {
-      sessionsRetainedForProtectedEvidence += 1;
-      continue;
-    }
+    const hasProtectedEvidence = Number(protectedSessionEventCount?.count ?? 0) + Number(protectedViewportEventCount?.count ?? 0) > 0;
     const preservedArtifacts = await db.select({ id: computeSessionArtifactsTable.id }).from(computeSessionArtifactsTable).where(and(
       eq(computeSessionArtifactsTable.sessionDbId, row.id),
       inArray(computeSessionArtifactsTable.artifactType, ["recovery_checkpoint"]),
@@ -709,6 +706,10 @@ export async function runComputeRetentionSweep(userId: number, input: {
     )).limit(1);
     if (preservedArtifacts.length > 0 || preservedRows.length > 0) {
       sessionsRetainedForPreservedArtifacts += 1;
+      continue;
+    }
+    if (hasProtectedEvidence) {
+      sessionsRetainedForProtectedEvidence += 1;
       continue;
     }
     deletableSessionIds.push(row.id);

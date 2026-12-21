@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import app from "../app";
 import {
   auditTrailEntriesTable,
@@ -22,6 +22,7 @@ import {
 } from "@workspace/db";
 import {
   computePurchaseExistsForPaymentRefTx,
+  computeCreditOwnerReport,
   configureComputeCreditProtection,
   getComputeCreditAccount,
   configureComputeReplenishment,
@@ -119,6 +120,8 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
       thresholdMicros: 100_000,
       amountMicros: 5_000_000,
       monthlyCapMicros: 10_000_000,
+      stripeCustomerId: "cus_phase18_auto",
+      paymentMethodId: "pm_phase18_auto",
       customerAuthorized: true,
     });
     await configureComputeCreditProtection(userId, { monthlySpendLimitMicros: 2_000_000, lowBalanceThresholdMicros: 50_000 });
@@ -176,6 +179,21 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
     expect(purchase!.reversedMicros).toBe(700_000);
     const account = await getComputeCreditAccount(userId);
     expect(account.availableMicros).toBe(300_000);
+  });
+
+  it("fails closed exactly when owner compute aggregates exceed JavaScript safe integer range", async () => {
+    const rollback = nextId("rollback-overflow-test");
+    await expect(db.transaction(async (tx) => {
+      const users = await tx.insert(usersTable).values([
+        { email: `${nextId("overflow-a")}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+        { email: `${nextId("overflow-b")}@test.internal`, role: "USER", membershipStatus: "active", membershipTier: "starter" },
+      ]).returning({ id: usersTable.id });
+      for (const user of users) {
+        await tx.execute(sql`insert into compute_credit_accounts (user_id, available_micros) values (${user!.id}, 4500000000000000000::bigint)`);
+      }
+      await expect(computeCreditOwnerReport(tx)).rejects.toThrow(/exceeded exact integer range/);
+      throw new Error(rollback);
+    })).rejects.toThrow(rollback);
   });
 
   it("matches amount-only compute refund fallbacks within the same Stripe customer only", async () => {

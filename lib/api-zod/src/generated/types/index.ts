@@ -757,6 +757,8 @@ export * from './postComputeNexusOwnerProfileActivationContractBody';
 export * from './postComputeNexusOwnerProviderRateCardsContractBody';
 export * from './postComputeNexusOwnerProviderRateCardsContractBodyResourceSpec';
 export * from './postComputeNexusOwnerProviderRateCardsContractBodyVerificationEvidence';
+export * from './postComputeNexusOwnerReconciliationReservationIdResolveContractBody';
+export * from './postComputeNexusOwnerReconciliationReservationIdResolveContractBodyEvidence';
 export * from './postComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody';
 export * from './postComputeNexusRecoveryCheckpointsContractBody';
 export * from './postComputeNexusSecurityNetworkTargetCheckContractBody';

@@ -8760,6 +8760,10 @@ export type PutComputeCreditsReplenishmentContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   monthlyCapMicros?: number;
   /** Statically inferred field/type; server-side validation remains authoritative */
+  paymentMethodId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stripeCustomerId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   thresholdMicros?: number;
   [key: string]: unknown;
  };
@@ -9138,6 +9142,31 @@ export type PostComputeNexusOwnerOmegaComputeBudgetContractBody = {
   reason?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   targetUserId?: number;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputeNexusOwnerReconciliationReservationIdResolveContractBodyEvidence = { [key: string]: unknown };
+
+export type PostComputeNexusOwnerReconciliationReservationIdResolveContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  evidence?: PostComputeNexusOwnerReconciliationReservationIdResolveContractBodyEvidence;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  evidenceReference: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  ownerAbsorbExcess?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  providerActualAmountMicros: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  usageEndedAt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  usageStartedAt: string;
   [key: string]: unknown;
  };
 

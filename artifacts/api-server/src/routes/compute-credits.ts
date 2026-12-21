@@ -54,6 +54,8 @@ const ReplenishmentSchema = z.object({
   thresholdMicros: z.number().int().positive().optional(),
   amountMicros: z.number().int().positive().optional(),
   monthlyCapMicros: z.number().int().positive().optional(),
+  stripeCustomerId: z.string().trim().min(4).max(160).nullable().optional(),
+  paymentMethodId: z.string().trim().min(4).max(160).nullable().optional(),
   customerAuthorized: z.boolean().optional(),
 });
 
@@ -146,7 +148,7 @@ computeCreditsRouter.put("/credits/replenishment", async (req, res) => {
   if (!parsed.success) { res.status(400).json({ error: "Invalid request", details: parsed.error.flatten() }); return; }
   try {
     const account = await configureComputeReplenishment(userId, parsed.data);
-    res.json({ success: true, account: serialize(account), automaticChargingImplemented: true, automaticChargingCommerciallyOperational: process.env.COMPUTE_CREDIT_PURCHASES_ENABLED === "true", externalReviewRequired: true });
+    res.json({ success: true, account: serialize(account), automaticChargingImplemented: true, automaticChargingCommerciallyOperational: process.env.COMPUTE_CREDIT_PURCHASES_ENABLED === "true", explicitPaymentMethodSelectionRequired: true, paymentMethodAttachmentVerifiedBeforeCharge: true, externalReviewRequired: true });
   } catch (error) { sendServiceError(res, error); }
 });
 

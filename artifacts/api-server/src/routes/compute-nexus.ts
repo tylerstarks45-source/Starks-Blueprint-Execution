@@ -34,7 +34,7 @@ import {
   scheduleComputeWorkloadBatch,
 } from "../lib/compute/optimization";
 import { ComputeSessionError } from "../lib/compute/sessions";
-import { ComputeCreditError } from "../lib/compute/credits";
+import { ComputeCreditError, resolveComputeReservationManually } from "../lib/compute/credits";
 import { ComputeProviderError, sanitizeComputeProviderError } from "../lib/compute/errors";
 import { lifecycleComputeSession, startComputeWorkflow } from "../lib/compute/orchestrator";
 
@@ -102,6 +102,17 @@ const omegaComputeBudgetSchema = z.object({
   budgetMicros: z.number().int().positive(),
   reason: z.string().trim().min(1).max(500).optional(),
 });
+
+const manualReconciliationResolutionSchema = z.object({
+  providerActualAmountMicros: z.string().regex(/^\d{1,16}$/),
+  usageStartedAt: z.string().datetime(),
+  usageEndedAt: z.string().datetime(),
+  ownerAbsorbExcess: z.boolean().optional(),
+  evidenceReference: z.string().trim().min(4).max(1000),
+  reason: z.string().trim().min(4).max(1000),
+  idempotencyKey: z.string().trim().min(8).max(200),
+  evidence: z.record(z.string(), z.unknown()).optional(),
+}).strict();
 
 const restrictionSchema = z.object({
   targetUserId: z.number().int().positive(),
@@ -560,6 +571,22 @@ router.post("/nexus/owner/profile-activation", async (req, res): Promise<void> =
   if (!parsed.success) return validationError(res, parsed);
   try {
     ownerActivateComputeProfile(parsed.data.profileKey);
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
+});
+
+router.post("/nexus/owner/reconciliation/:reservationId/resolve", async (req, res): Promise<void> => {
+  const admin = await requireAdmin(req, res);
+  if (!admin) return;
+  const parsed = manualReconciliationResolutionSchema.safeParse(req.body);
+  if (!parsed.success) return validationError(res, parsed);
+  try {
+    const result = await resolveComputeReservationManually(admin.id, {
+      ...parsed.data,
+      reservationId: req.params.reservationId,
+    });
+    res.status(result.deduplicated ? 200 : 201).json(serialize(result));
   } catch (error) {
     if (!sendKnown(error, res)) throw error;
   }

@@ -251,6 +251,7 @@ export {
   PostComputeNexusOwnerOmegaComputeBudgetContractBody,
   PostComputeNexusOwnerProfileActivationContractBody,
   PostComputeNexusOwnerProviderRateCardsContractBody,
+  PostComputeNexusOwnerReconciliationReservationIdResolveContractBody,
   PostComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody,
   PostComputeNexusRecoveryCheckpointsContractBody,
   PostComputeNexusSecurityNetworkTargetCheckContractBody,

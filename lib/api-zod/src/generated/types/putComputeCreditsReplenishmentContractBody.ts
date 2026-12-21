@@ -16,6 +16,10 @@ export type PutComputeCreditsReplenishmentContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   monthlyCapMicros?: number;
   /** Statically inferred field/type; server-side validation remains authoritative */
+  paymentMethodId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  stripeCustomerId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   thresholdMicros?: number;
   [key: string]: unknown;
  };

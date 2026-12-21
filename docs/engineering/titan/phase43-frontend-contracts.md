@@ -188,7 +188,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `workflow_execution` | Business Operations | 9 | `business_operations` (governed_ash_tool) |
 | `compute_nexus_frontend` | Main Dashboard | 2 | `compute` (governed_ash_tool) |
 | `compute_nexus_optimization` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
-| `compute_nexus_owner` | Owner Administration | 13 | `compute` (governed_ash_tool) |
+| `compute_nexus_owner` | Owner Administration | 14 | `compute` (governed_ash_tool) |
 | `compute_nexus_recovery` | ASH Device Control Center | 5 | `compute` (governed_ash_tool) |
 | `compute_nexus_security` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
 | `compute_nexus_sessions` | ASH Device Control Center | 2 | `compute` (governed_ash_tool) |

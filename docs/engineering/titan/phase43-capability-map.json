@@ -25152,7 +25152,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 73
+            "line": 75
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25217,7 +25217,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 205
+            "line": 207
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25298,7 +25298,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 235
+            "line": 237
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25361,7 +25361,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 153
+            "line": 155
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25424,7 +25424,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 165
+            "line": 167
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25476,7 +25476,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 89
+            "line": 91
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25524,7 +25524,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 265
+            "line": 267
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25591,7 +25591,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 131
+            "line": 133
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25643,7 +25643,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 96
+            "line": 98
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25695,7 +25695,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 103
+            "line": 105
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25745,7 +25745,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 121
+            "line": 123
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25795,6 +25795,12 @@
                 "monthlyCapMicros": {
                   "type": "integer"
                 },
+                "paymentMethodId": {
+                  "type": "string"
+                },
+                "stripeCustomerId": {
+                  "type": "string"
+                },
                 "thresholdMicros": {
                   "type": "integer"
                 }
@@ -25803,6 +25809,8 @@
                 "amountMicros",
                 "customerAuthorized",
                 "monthlyCapMicros",
+                "paymentMethodId",
+                "stripeCustomerId",
                 "thresholdMicros"
               ],
               "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
@@ -25825,7 +25833,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 142
+            "line": 144
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25875,7 +25883,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 111
+            "line": 113
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -25925,7 +25933,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 195
+            "line": 197
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -26005,7 +26013,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-credits.ts",
-            "line": 177
+            "line": 179
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -64654,14 +64662,14 @@
             "line": 336
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -64706,14 +64714,14 @@
             "line": 171
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -64770,14 +64778,14 @@
             "line": 275
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -64820,14 +64828,14 @@
             "line": 249
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -64882,14 +64890,14 @@
             "line": 257
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -64944,14 +64952,14 @@
             "line": 266
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65006,14 +65014,14 @@
             "line": 217
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65056,14 +65064,14 @@
             "line": 292
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65111,14 +65119,14 @@
             "line": 87
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65161,14 +65169,14 @@
             "line": 133
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65223,14 +65231,14 @@
             "line": 33
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65273,14 +65281,14 @@
             "line": 123
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65335,14 +65343,14 @@
             "line": 51
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65397,14 +65405,14 @@
             "line": 69
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65449,14 +65457,14 @@
             "line": 101
           },
           "testEvidence": [
+            "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
             "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts",
-            "phase27-empire-isolation.test.ts"
+            "phase21-device-control.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -65514,14 +65522,14 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ash-live.test.ts",
           "builder-runtime-isolation.test.ts",
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-core.test.ts",
           "nexus-e2b-provider.test.ts",
           "nexus-security-recovery-owner-frontend.test.ts",
           "phase16-launch-hardening.test.ts",
-          "phase21-device-control.test.ts",
-          "phase27-empire-isolation.test.ts"
+          "phase21-device-control.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -89336,7 +89344,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 19
+            "line": 49
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89391,7 +89399,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 60
+            "line": 90
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89443,7 +89451,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 148
+            "line": 178
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89493,7 +89501,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 33
+            "line": 63
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89550,7 +89558,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 101
+            "line": 131
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -91622,7 +91630,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 422
+            "line": 433
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91674,7 +91682,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 428
+            "line": 439
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91793,7 +91801,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 344
+            "line": 355
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91864,7 +91872,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 332
+            "line": 343
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -91967,7 +91975,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 359
+            "line": 370
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92133,7 +92141,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 319
+            "line": 330
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92289,7 +92297,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 499
+            "line": 510
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92339,7 +92347,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 568
+            "line": 595
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92389,7 +92397,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 446
+            "line": 457
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92455,7 +92463,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 463
+            "line": 474
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92515,7 +92523,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 453
+            "line": 464
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92589,7 +92597,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 475
+            "line": 486
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92659,7 +92667,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 531
+            "line": 542
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92707,7 +92715,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 440
+            "line": 451
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92768,7 +92776,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 556
+            "line": 567
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92816,7 +92824,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 524
+            "line": 535
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92894,7 +92902,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 544
+            "line": 555
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -92964,7 +92972,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 487
+            "line": 498
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93060,7 +93068,99 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 512
+            "line": 523
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts",
+            "nexus-phase18-remediation.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/nexus/owner/reconciliation/{reservationId}/resolve",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeNexusOwnerReconciliationReservationIdResolveContract",
+          "path": "/compute/nexus/owner/reconciliation/{reservationId}/resolve",
+          "permissions": {
+            "activeAccountRequired": false,
+            "adminRequired": true,
+            "authenticated": false,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": true
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "evidence": {
+                  "type": "object"
+                },
+                "evidenceReference": {
+                  "type": "string"
+                },
+                "idempotencyKey": {
+                  "type": "string"
+                },
+                "ownerAbsorbExcess": {
+                  "type": "boolean"
+                },
+                "providerActualAmountMicros": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "usageEndedAt": {
+                  "type": "string"
+                },
+                "usageStartedAt": {
+                  "type": "string"
+                }
+              },
+              "optional": [
+                "evidence",
+                "ownerAbsorbExcess"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "evidenceReference",
+                "idempotencyKey",
+                "providerActualAmountMicros",
+                "reason",
+                "usageEndedAt",
+                "usageStartedAt"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [
+              "reservationId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 579
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93104,7 +93204,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 9,
+        "mutatingOperations": 10,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -93202,7 +93302,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 371
+            "line": 382
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93269,7 +93369,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 410
+            "line": 421
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93319,7 +93419,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 400
+            "line": 411
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93367,7 +93467,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 384
+            "line": 395
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93417,7 +93517,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 390
+            "line": 401
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93549,7 +93649,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 307
+            "line": 318
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93597,7 +93697,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 273
+            "line": 284
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93702,7 +93802,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 279
+            "line": 290
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93771,7 +93871,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 291
+            "line": 302
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -93957,7 +94057,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 248
+            "line": 259
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -94023,7 +94123,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 261
+            "line": 272
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
@@ -94342,20 +94442,20 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-21T02:00:55.776035Z",
+  "generatedAtUtc": "2026-12-21T17:42:36.826655Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 0,
-        "pathEntries": 0
+        "operations": 1,
+        "pathEntries": 1
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1612,
-        "pathEntries": 1448
+        "operations": 1613,
+        "pathEntries": 1449
       },
       "before": {
         "coveredScannedOperations": 1612,
@@ -94380,11 +94480,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 152,
-    "operations": 1612,
+    "operations": 1613,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 152,
     "signedInCapabilities": 148,
-    "uniquePaths": 1448
+    "uniquePaths": 1449
   }
 }

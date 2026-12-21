@@ -7,6 +7,8 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage, Server } from "node:http";
 import type { Duplex } from "node:stream";
 import { WebSocketServer, WebSocket } from "ws";
+import { desc, eq, inArray } from "drizzle-orm";
+import { computeSessionActionsTable, computeSessionsTable, db, runtimeJobsTable } from "@workspace/db";
 import { runAshTurn } from "../ash-agent";
 import { ASH_TOOLS, getTool } from "../ash-agent/tools";
 import { buildAshSystemPrompt } from "../ash-agent/context";
@@ -44,6 +46,50 @@ function errorCode(err: unknown): { code: string; message: string } {
   return { code: "unavailable", message: "ASH is unavailable right now" };
 }
 
+async function listComputeProgress(userId: number): Promise<Array<Record<string, unknown>>> {
+  const sessions = await db.select().from(computeSessionsTable)
+    .where(eq(computeSessionsTable.userId, userId))
+    .orderBy(desc(computeSessionsTable.updatedAt))
+    .limit(20);
+  if (!sessions.length) return [];
+  const runtimeJobIds = [...new Set(sessions.map((session) => session.runtimeJobId).filter((value): value is string => Boolean(value)))];
+  const runtimeJobs = runtimeJobIds.length
+    ? await db.select().from(runtimeJobsTable).where(inArray(runtimeJobsTable.jobId, runtimeJobIds))
+    : [];
+  const runtimeByJobId = new Map(runtimeJobs.map((job) => [job.jobId, job]));
+  const sessionDbIds = sessions.map((session) => session.id);
+  const actions = await db.select({
+    sessionDbId: computeSessionActionsTable.sessionDbId,
+    status: computeSessionActionsTable.status,
+  }).from(computeSessionActionsTable).where(inArray(computeSessionActionsTable.sessionDbId, sessionDbIds));
+  return sessions.map((session) => {
+    const runtimeJob = session.runtimeJobId ? runtimeByJobId.get(session.runtimeJobId) : undefined;
+    const sessionActions = actions.filter((action) => action.sessionDbId === session.id);
+    const payload = (runtimeJob?.payload ?? {}) as Record<string, unknown>;
+    return {
+      computeSessionId: session.sessionId,
+      missionId: session.missionId,
+      businessId: session.businessId,
+      workspaceId: session.workspaceId,
+      taskKey: session.taskKey,
+      state: session.state,
+      controlOwner: session.controlOwner,
+      viewportState: session.viewportState,
+      providerState: session.providerState,
+      runtimeJobId: session.runtimeJobId,
+      runtimeStatus: runtimeJob?.status ?? null,
+      runtimeProgress: runtimeJob?.progress ?? null,
+      progressBasis: "durable_runtime_progress_provider_state_and_action_counts",
+      actionsTotal: sessionActions.length,
+      actionsCompleted: sessionActions.filter((action) => ["completed", "succeeded"].includes(action.status)).length,
+      actionsFailed: sessionActions.filter((action) => action.status === "failed").length,
+      maxSteps: typeof payload.maxSteps === "number" ? payload.maxSteps : null,
+      error: session.error,
+      updatedAt: session.updatedAt.toISOString(),
+    };
+  });
+}
+
 class LiveSession {
   readonly id = randomUUID();
   private polling = false;
@@ -54,6 +100,7 @@ class LiveSession {
   turn: Turn | null = null;
   turnTimes: number[] = [];
   progress = new Map<number, string>();
+  computeProgress = new Map<string, string>();
   timers: NodeJS.Timeout[] = [];
   alive = true;
   deviceSessionId: string | null = null;
@@ -476,11 +523,18 @@ class LiveSession {
         currentStep: m.steps.find((s) => s.status === "pending")?.title ?? null, waitingFor: m.waitingFor,
         updatedAt: m.updatedAt.toISOString(),
       }));
-      if (initial) this.send("tasks.snapshot", { tasks });
+      const computeJobs = await listComputeProgress(this.userId);
+      if (initial) this.send("tasks.snapshot", { tasks, computeJobs });
       for (const t of tasks) {
         const sig = JSON.stringify(t);
         if (!initial && this.progress.get(t.missionId) !== sig) this.send("task.progress", t);
         this.progress.set(t.missionId, sig);
+      }
+      for (const job of computeJobs) {
+        const key = String(job.computeSessionId);
+        const sig = JSON.stringify(job);
+        if (!initial && this.computeProgress.get(key) !== sig) this.send("compute.progress", { job });
+        this.computeProgress.set(key, sig);
       }
     } catch (err) {
       logger.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH Live progress poll failed");

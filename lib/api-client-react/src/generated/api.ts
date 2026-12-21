@@ -642,6 +642,7 @@ import type {
   PostComputeNexusOwnerOmegaComputeBudgetContractBody,
   PostComputeNexusOwnerProfileActivationContractBody,
   PostComputeNexusOwnerProviderRateCardsContractBody,
+  PostComputeNexusOwnerReconciliationReservationIdResolveContractBody,
   PostComputeNexusRecoveryCheckpointsArtifactIdRestoreContractBody,
   PostComputeNexusRecoveryCheckpointsContractBody,
   PostComputeNexusSecurityNetworkTargetCheckContractBody,
@@ -125029,4 +125030,77 @@ export const usePostComputeNexusOwnerOmegaComputeBudgetContract = <TError = Erro
         TContext
       > => {
       return useMutation(getPostComputeNexusOwnerOmegaComputeBudgetContractMutationOptions(options));
+    }
+
+export const getPostComputeNexusOwnerReconciliationReservationIdResolveContractUrl = (reservationId: string,) => {
+
+
+
+
+  return `/api/compute/nexus/owner/reconciliation/${reservationId}/resolve`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/nexus/owner/reconciliation/{reservationId}/resolve
+ */
+export const postComputeNexusOwnerReconciliationReservationIdResolveContract = async (reservationId: string,
+    postComputeNexusOwnerReconciliationReservationIdResolveContractBody: PostComputeNexusOwnerReconciliationReservationIdResolveContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeNexusOwnerReconciliationReservationIdResolveContractUrl(reservationId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeNexusOwnerReconciliationReservationIdResolveContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeNexusOwnerReconciliationReservationIdResolveContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>, TError,{reservationId: string;data: BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>, TError,{reservationId: string;data: BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeNexusOwnerReconciliationReservationIdResolveContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>, {reservationId: string;data: BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>}> = (props) => {
+          const {reservationId,data} = props ?? {};
+
+          return  postComputeNexusOwnerReconciliationReservationIdResolveContract(reservationId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeNexusOwnerReconciliationReservationIdResolveContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>>
+    export type PostComputeNexusOwnerReconciliationReservationIdResolveContractMutationBody = BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>
+    export type PostComputeNexusOwnerReconciliationReservationIdResolveContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/nexus/owner/reconciliation/{reservationId}/resolve
+ */
+export const usePostComputeNexusOwnerReconciliationReservationIdResolveContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>, TError,{reservationId: string;data: BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeNexusOwnerReconciliationReservationIdResolveContract>>,
+        TError,
+        {reservationId: string;data: BodyType<PostComputeNexusOwnerReconciliationReservationIdResolveContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeNexusOwnerReconciliationReservationIdResolveContractMutationOptions(options));
     }

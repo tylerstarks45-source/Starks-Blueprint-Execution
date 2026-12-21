@@ -45556,6 +45556,12 @@ paths:
                 "monthlyCapMicros":
                   type: integer
                   description: "Statically inferred field/type; server-side validation remains authoritative"
+                "paymentMethodId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "stripeCustomerId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "thresholdMicros":
                   type: integer
                   description: "Statically inferred field/type; server-side validation remains authoritative"
@@ -46769,6 +46775,67 @@ paths:
               additionalProperties: true
       responses:
         "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/nexus/owner/reconciliation/{reservationId}/resolve:
+    post:
+      operationId: postComputeNexusOwnerReconciliationReservationIdResolveContract
+      tags: [phase43-contracts]
+      summary: "POST /compute/nexus/owner/reconciliation/{reservationId}/resolve"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "reservationId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "evidence":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "evidenceReference":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "ownerAbsorbExcess":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "providerActualAmountMicros":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "usageEndedAt":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "usageStartedAt":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["evidenceReference","idempotencyKey","providerActualAmountMicros","reason","usageEndedAt","usageStartedAt"]
+              additionalProperties: true
+      responses:
+        "201":
           description: Successful JSON response
           content:
             application/json:

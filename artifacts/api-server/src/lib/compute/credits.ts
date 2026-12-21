@@ -20,6 +20,7 @@ import {
   type ComputeCreditReservation,
   type ComputeProviderRateCard,
   type ComputeSession,
+  type ComputeUsageRecord,
 } from "@workspace/db";
 import { assertComputeMicros, computeMicrosFromCents, type ComputeProviderGateway } from "./contracts";
 import { getComputeProfile } from "./profiles";
@@ -70,7 +71,13 @@ function fail(statusCode: number, code: string, message: string): never {
 }
 
 function micros(value: unknown, field: string): number {
-  const amount: unknown = typeof value === "string" ? Number(value) : value;
+  let amount: unknown = value;
+  if (typeof value === "string") {
+    if (!/^\d+$/.test(value.trim())) fail(400, "invalid_micros", `${field} must be a non-negative safe integer number of micro-dollars`);
+    const exact = BigInt(value.trim());
+    if (exact > BigInt(Number.MAX_SAFE_INTEGER)) fail(400, "invalid_micros", `${field} must be a non-negative safe integer number of micro-dollars`);
+    amount = Number(exact);
+  }
   try {
     assertComputeMicros(amount as number, field);
   } catch {
@@ -371,6 +378,8 @@ export async function configureComputeReplenishment(userId: number, input: {
   thresholdMicros?: number;
   amountMicros?: number;
   monthlyCapMicros?: number;
+  stripeCustomerId?: string | null;
+  paymentMethodId?: string | null;
   customerAuthorized?: boolean;
 }): Promise<ComputeCreditAccount> {
   if (input.enabled && input.customerAuthorized !== true) {
@@ -383,6 +392,8 @@ export async function configureComputeReplenishment(userId: number, input: {
     if (!threshold || !amount || !cap) fail(400, "invalid_replenishment_limits", "enabled replenishment requires positive threshold, amount, and monthly cap");
     if (amount < COMPUTE_MIN_PURCHASE_MICROS || amount > COMPUTE_MAX_PURCHASE_MICROS) fail(400, "invalid_replenishment_limits", "replenishment amount is outside permitted compute purchase bounds");
     if (amount > cap) fail(400, "invalid_replenishment_limits", "replenishment amount cannot exceed the monthly cap");
+    if (!input.stripeCustomerId?.trim() || !input.paymentMethodId?.trim()) fail(400, "explicit_payment_method_required", "enabled replenishment requires an explicitly selected Stripe customer and payment method");
+    if (!input.stripeCustomerId.trim().startsWith("cus_") || !input.paymentMethodId.trim().startsWith("pm_")) fail(400, "invalid_payment_method_binding", "replenishment payment method binding must use Stripe customer and payment method identifiers");
   }
   return db.transaction(async (tx) => {
     await lockComputeCreditUser(tx, userId);
@@ -395,6 +406,8 @@ export async function configureComputeReplenishment(userId: number, input: {
         autoReplenishThresholdMicros: input.enabled ? threshold : 0,
         autoReplenishAmountMicros: input.enabled ? amount : 0,
         autoReplenishMonthlyCapMicros: input.enabled ? cap : 0,
+        autoReplenishStripeCustomerId: input.enabled ? input.stripeCustomerId!.trim() : null,
+        autoReplenishPaymentMethodId: input.enabled ? input.paymentMethodId!.trim() : null,
         autoReplenishAuthorizedAt: input.enabled ? new Date() : null,
         updatedAt: new Date(),
       })
@@ -413,12 +426,16 @@ export async function configureComputeReplenishment(userId: number, input: {
           autoReplenishThresholdMicros: before?.autoReplenishThresholdMicros ?? 0,
           autoReplenishAmountMicros: before?.autoReplenishAmountMicros ?? 0,
           autoReplenishMonthlyCapMicros: before?.autoReplenishMonthlyCapMicros ?? 0,
+          autoReplenishStripeCustomerId: before?.autoReplenishStripeCustomerId ?? null,
+          autoReplenishPaymentMethodId: before?.autoReplenishPaymentMethodId ?? null,
         },
         after: {
           autoReplenishEnabled: updated.autoReplenishEnabled,
           autoReplenishThresholdMicros: updated.autoReplenishThresholdMicros,
           autoReplenishAmountMicros: updated.autoReplenishAmountMicros,
           autoReplenishMonthlyCapMicros: updated.autoReplenishMonthlyCapMicros,
+          autoReplenishStripeCustomerId: updated.autoReplenishStripeCustomerId,
+          autoReplenishPaymentMethodId: updated.autoReplenishPaymentMethodId,
         },
       },
       metadata: { operation: "configure_compute_replenishment" },
@@ -1138,6 +1155,250 @@ export async function reconcileComputeSessionCredits(input: {
   }
 }
 
+export async function resolveComputeReservationManually(adminUserId: number, input: {
+  reservationId: string;
+  providerActualAmountMicros: number | string;
+  usageStartedAt: Date | string;
+  usageEndedAt: Date | string;
+  ownerAbsorbExcess?: boolean;
+  evidenceReference: string;
+  reason: string;
+  idempotencyKey: string;
+  evidence?: Record<string, unknown>;
+}): Promise<{
+  reservation: ComputeCreditReservation;
+  usageRecord: ComputeUsageRecord | null;
+  ledgerEntries: ComputeCreditLedgerEntry[];
+  billedMicros: number;
+  releasedMicros: number;
+  ownerAbsorbedUnbilledMicros: number;
+  deduplicated: boolean;
+}> {
+  const actualAmount = micros(input.providerActualAmountMicros, "provider actual usage amount");
+  const startedAt = asDate(input.usageStartedAt);
+  const endedAt = asDate(input.usageEndedAt);
+  if (!(startedAt < endedAt)) fail(400, "invalid_usage_window", "usage start must precede usage end");
+  if (!input.evidenceReference.trim()) fail(400, "evidence_reference_required", "manual reconciliation resolution requires external evidence reference");
+  if (!input.reason.trim()) fail(400, "resolution_reason_required", "manual reconciliation resolution requires a reason");
+  if (!input.idempotencyKey.trim()) fail(400, "idempotency_key_required", "manual reconciliation resolution requires an idempotency key");
+
+  return db.transaction(async (tx) => {
+    const [initial] = await tx.select().from(computeCreditReservationsTable)
+      .where(eq(computeCreditReservationsTable.reservationId, input.reservationId))
+      .limit(1);
+    if (!initial) fail(404, "reservation_not_found", "compute credit reservation not found");
+    await lockComputeCreditUser(tx, initial.userId);
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.reservationId, input.reservationId), eq(computeCreditReservationsTable.userId, initial.userId)))
+      .for("update")
+      .limit(1);
+    if (!reservation) fail(404, "reservation_not_found", "compute credit reservation not found");
+
+    const metadata = (reservation.metadata ?? {}) as Record<string, unknown>;
+    const priorResolution = metadata.manualResolution as Record<string, unknown> | undefined;
+    if (priorResolution) {
+      const sameResolution = priorResolution.idempotencyKey === input.idempotencyKey
+        && String(priorResolution.providerActualAmountMicrosExact ?? priorResolution.providerActualAmountMicros) === String(actualAmount)
+        && String(priorResolution.evidenceReference) === input.evidenceReference;
+      if (!sameResolution) fail(409, "reservation_already_resolved", "compute credit reservation already has a different manual reconciliation resolution");
+      const usageRows = await tx.select().from(computeUsageRecordsTable)
+        .where(and(eq(computeUsageRecordsTable.userId, reservation.userId), eq(computeUsageRecordsTable.idempotencyKey, `${input.idempotencyKey}:usage`)))
+        .limit(1);
+      const ledgerRows = await tx.select().from(computeCreditLedgerEntriesTable)
+        .where(and(eq(computeCreditLedgerEntriesTable.userId, reservation.userId), eq(computeCreditLedgerEntriesTable.reservationDbId, reservation.id)))
+        .orderBy(asc(computeCreditLedgerEntriesTable.createdAt));
+      return {
+        reservation,
+        usageRecord: usageRows[0] ?? null,
+        ledgerEntries: ledgerRows.filter((entry) => String(entry.idempotencyKey).startsWith(`${input.idempotencyKey}:`)),
+        billedMicros: Number(priorResolution.billedMicros ?? 0),
+        releasedMicros: Number(priorResolution.releasedMicros ?? 0),
+        ownerAbsorbedUnbilledMicros: Number(priorResolution.ownerAbsorbedUnbilledMicros ?? 0),
+        deduplicated: true,
+      };
+    }
+    if (reservation.status !== "reconciliation_required") {
+      fail(409, "reservation_not_reconciliation_required", `compute credit reservation is ${reservation.status}; manual resolution is only available for reconciliation_required reservations`);
+    }
+    if (!reservation.computeSessionDbId) fail(409, "reservation_session_missing", "compute credit reservation is not bound to a compute session");
+    const [session] = await tx.select().from(computeSessionsTable)
+      .where(eq(computeSessionsTable.id, reservation.computeSessionDbId))
+      .limit(1);
+    if (!session) fail(404, "compute_session_not_found", "compute session for reservation was not found");
+    if (session.providerComputerId && !["terminated", "failed", "cancelled"].includes(session.state)) {
+      fail(409, "terminate_before_manual_resolution", "provider computer must be terminated or verifiably absent before manual financial resolution");
+    }
+
+    const outstandingBefore = reservationOutstanding(reservation);
+    const billedMicros = Math.min(actualAmount, outstandingBefore);
+    const ownerAbsorbedUnbilledMicros = actualAmount - billedMicros;
+    if (ownerAbsorbedUnbilledMicros > 0 && input.ownerAbsorbExcess !== true) {
+      fail(409, "owner_absorption_required", "verified provider usage exceeds the customer reservation; explicit owner absorption is required because the customer cannot be overcharged");
+    }
+    const releaseMicros = outstandingBefore - billedMicros;
+    const now = new Date();
+    const ledgerEntries: ComputeCreditLedgerEntry[] = [];
+    let usageRecord: ComputeUsageRecord | null = null;
+
+    if (billedMicros > 0) {
+      const [insertedUsage] = await tx.insert(computeUsageRecordsTable).values({
+        usageRecordId: id("cur"),
+        userId: reservation.userId,
+        businessId: reservation.businessId,
+        computeSessionDbId: reservation.computeSessionDbId,
+        reservationDbId: reservation.id,
+        providerId: reservation.providerId,
+        providerComputerId: session.providerComputerId,
+        taskKey: reservation.taskKey,
+        status: "final",
+        amountMicros: billedMicros,
+        usageStartedAt: startedAt,
+        usageEndedAt: endedAt,
+        meteredAt: now,
+        evidence: {
+          usageSource: "owner_verified_manual_provider_evidence",
+          evidenceReference: input.evidenceReference,
+          providerActualAmountMicros: actualAmount,
+          customerBilledAmountMicros: billedMicros,
+          ownerAbsorbedUnbilledMicros,
+          evidence: input.evidence ?? {},
+        },
+        idempotencyKey: `${input.idempotencyKey}:usage`,
+      }).returning();
+      if (!insertedUsage) fail(500, "usage_insert_failed", "manual compute usage record insert failed");
+      usageRecord = insertedUsage;
+      const usageLedger = await appendLedgerTx(tx, {
+        userId: reservation.userId,
+        businessId: reservation.businessId,
+        computeSessionDbId: reservation.computeSessionDbId,
+        reservationDbId: reservation.id,
+        entryType: "usage",
+        amountMicros: billedMicros,
+        availableDeltaMicros: 0,
+        reservedDeltaMicros: -billedMicros,
+        consumedDeltaMicros: billedMicros,
+        idempotencyKey: `${input.idempotencyKey}:usage`,
+        referenceType: "compute_usage_record",
+        referenceId: insertedUsage.usageRecordId,
+        actorType: "admin",
+        actorUserId: adminUserId,
+        reason: input.reason,
+        metadata: {
+          manualResolution: true,
+          evidenceReference: input.evidenceReference,
+          usageSource: "owner_verified_manual_provider_evidence",
+          providerActualAmountMicros: actualAmount,
+        },
+      });
+      ledgerEntries.push(usageLedger.entry);
+    }
+
+    if (releaseMicros > 0) {
+      const releaseLedger = await appendLedgerTx(tx, {
+        userId: reservation.userId,
+        businessId: reservation.businessId,
+        computeSessionDbId: reservation.computeSessionDbId,
+        reservationDbId: reservation.id,
+        entryType: "reservation_release",
+        amountMicros: releaseMicros,
+        availableDeltaMicros: releaseMicros,
+        reservedDeltaMicros: -releaseMicros,
+        consumedDeltaMicros: 0,
+        idempotencyKey: `${input.idempotencyKey}:release`,
+        referenceType: "compute_credit_reservation",
+        referenceId: reservation.reservationId,
+        actorType: "admin",
+        actorUserId: adminUserId,
+        reason: input.reason,
+        metadata: { manualResolution: true, evidenceReference: input.evidenceReference },
+      });
+      ledgerEntries.push(releaseLedger.entry);
+    }
+
+    if (ownerAbsorbedUnbilledMicros > 0) {
+      const exposureLedger = await appendLedgerTx(tx, {
+        userId: reservation.userId,
+        businessId: reservation.businessId,
+        computeSessionDbId: reservation.computeSessionDbId,
+        reservationDbId: reservation.id,
+        entryType: "manual_resolution_owner_absorbed_exposure",
+        amountMicros: ownerAbsorbedUnbilledMicros,
+        availableDeltaMicros: 0,
+        reservedDeltaMicros: 0,
+        consumedDeltaMicros: 0,
+        idempotencyKey: `${input.idempotencyKey}:exposure`,
+        referenceType: "compute_credit_reservation",
+        referenceId: reservation.reservationId,
+        actorType: "admin",
+        actorUserId: adminUserId,
+        reason: input.reason,
+        correctionOfEntryId: null,
+        recordEvenWithoutDelta: true,
+        metadata: {
+          manualResolution: true,
+          evidenceReference: input.evidenceReference,
+          exposureBearer: "sgg_company_owner_absorption",
+          customerOverchargePrevented: true,
+        },
+      });
+      ledgerEntries.push(exposureLedger.entry);
+    }
+
+    const manualResolution = {
+      operation: "manual_reconciliation_resolution",
+      idempotencyKey: input.idempotencyKey,
+      evidenceReference: input.evidenceReference,
+      reason: input.reason,
+      providerActualAmountMicros: actualAmount,
+      providerActualAmountMicrosExact: String(actualAmount),
+      billedMicros,
+      releasedMicros: releaseMicros,
+      ownerAbsorbedUnbilledMicros,
+      resolvedByUserId: adminUserId,
+      resolvedAt: now.toISOString(),
+    };
+    const [updatedReservation] = await tx.update(computeCreditReservationsTable).set({
+      consumedMicros: reservation.consumedMicros + billedMicros,
+      releasedMicros: reservation.releasedMicros + releaseMicros,
+      status: billedMicros > 0 ? "settled" : "released",
+      lastReconciledAt: now,
+      settledAt: now,
+      updatedAt: now,
+      metadata: { ...metadata, manualResolution },
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+    if (!updatedReservation) fail(500, "reservation_update_failed", "compute credit reservation update failed");
+
+    await insertSecurityAudit({
+      ownerUserId: reservation.userId,
+      businessId: reservation.businessId,
+      recordTable: "compute_credit_reservations",
+      recordId: reservation.id,
+      action: "update",
+      actorUserId: adminUserId,
+      changes: { status: { before: reservation.status, after: updatedReservation.status } },
+      metadata: {
+        operation: "manual_reconciliation_resolution",
+        reservationId: reservation.reservationId,
+        evidenceReference: input.evidenceReference,
+        providerActualAmountMicros: actualAmount,
+        billedMicros,
+        releasedMicros: releaseMicros,
+        ownerAbsorbedUnbilledMicros,
+      },
+    }, tx);
+
+    return {
+      reservation: updatedReservation,
+      usageRecord,
+      ledgerEntries,
+      billedMicros,
+      releasedMicros: releaseMicros,
+      ownerAbsorbedUnbilledMicros,
+      deduplicated: false,
+    };
+  });
+}
+
 export async function runComputeCreditProtectionSweep(options: {
   now?: Date;
   limit?: number;
@@ -1290,11 +1551,16 @@ export async function runComputeCreditProtectionSweep(options: {
 export async function runComputeUsageReconciliationSweep(options: {
   now?: Date;
   limit?: number;
+  reservationDbId?: number;
+  computeSessionDbId?: number;
   providerFactory: (providerId: string) => ComputeProviderGateway;
 }): Promise<{ scanned: number; reconciled: number; stillUnverifiable: number; providerErrors: number; terminationRetries: number; terminationRetryFailures: number }> {
   const limit = options.limit ?? 25;
+  const filters = [eq(computeCreditReservationsTable.status, "reconciliation_required")];
+  if (options.reservationDbId != null) filters.push(eq(computeCreditReservationsTable.id, options.reservationDbId));
+  if (options.computeSessionDbId != null) filters.push(eq(computeCreditReservationsTable.computeSessionDbId, options.computeSessionDbId));
   const rows = await db.select().from(computeCreditReservationsTable)
-    .where(eq(computeCreditReservationsTable.status, "reconciliation_required"))
+    .where(and(...filters))
     .orderBy(asc(computeCreditReservationsTable.updatedAt))
     .limit(limit);
   let reconciled = 0;
@@ -1370,9 +1636,22 @@ function purchaseAmountCents(amountMicros: number): number {
 }
 
 type ComputeAutoReplenishmentStripe = {
-  paymentMethods: { list(input: { customer: string; type: "card"; limit: number }): Promise<{ data?: Array<{ id?: string }> }> };
+  paymentMethods: {
+    list(input: { customer: string; type: "card"; limit: number }): Promise<{ data?: Array<{ id?: string }> }>;
+    retrieve?(input: string): Promise<{ id?: string; customer?: string | { id?: string } | null }>;
+  };
   paymentIntents: { create(input: Record<string, unknown>, options?: { idempotencyKey?: string }): Promise<{ id?: string; status?: string; amount?: number; metadata?: Record<string, unknown> | null }> };
 };
+
+async function verifySelectedReplenishmentPaymentMethod(stripe: ComputeAutoReplenishmentStripe, stripeCustomerId: string, paymentMethodId: string): Promise<boolean> {
+  if (stripe.paymentMethods.retrieve) {
+    const method = await stripe.paymentMethods.retrieve(paymentMethodId);
+    const attachedCustomer = typeof method.customer === "string" ? method.customer : method.customer?.id;
+    return method.id === paymentMethodId && attachedCustomer === stripeCustomerId;
+  }
+  const methods = await stripe.paymentMethods.list({ customer: stripeCustomerId, type: "card", limit: 100 });
+  return Boolean(methods.data?.some((method) => method.id === paymentMethodId));
+}
 
 function currentMonthStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -1425,12 +1704,8 @@ export async function evaluateComputeAutoReplenishment(userId: number, input: {
     if (amountMicros < COMPUTE_MIN_PURCHASE_MICROS || amountMicros > COMPUTE_MAX_PURCHASE_MICROS) {
       return { status: "invalid_configuration" as const, reason: "automatic replenishment amount is outside permitted purchase bounds" };
     }
-    const [paymentSource] = await tx.select().from(computeCreditPurchasesTable)
-      .where(and(eq(computeCreditPurchasesTable.userId, userId), sql`${computeCreditPurchasesTable.stripeCustomerId} is not null`))
-      .orderBy(desc(computeCreditPurchasesTable.createdAt))
-      .limit(1);
-    if (!paymentSource?.stripeCustomerId) {
-      return { status: "missing_payment_method" as const, reason: "no verified saved Stripe customer payment method is available" };
+    if (!account.autoReplenishStripeCustomerId || !account.autoReplenishPaymentMethodId) {
+      return { status: "explicit_payment_method_missing" as const, reason: "automatic replenishment requires an explicitly selected Stripe customer payment method" };
     }
     const idempotencyKey = `auto-replenish:${userId}:${now.toISOString().slice(0, 10)}`;
     const [existing] = await tx.select().from(computeCreditPurchasesTable)
@@ -1444,7 +1719,7 @@ export async function evaluateComputeAutoReplenishment(userId: number, input: {
       amountMicros,
       currency: "usd",
       status: "auto_charge_pending",
-      stripeCustomerId: paymentSource.stripeCustomerId,
+      stripeCustomerId: account.autoReplenishStripeCustomerId,
       idempotencyKey,
       metadata: {
         zeroMarkup: true,
@@ -1453,7 +1728,7 @@ export async function evaluateComputeAutoReplenishment(userId: number, input: {
         customerMonthlyCapMicros: account.autoReplenishMonthlyCapMicros,
       },
     }).returning();
-    return { status: "prepared" as const, purchase: purchase!, stripeCustomerId: paymentSource.stripeCustomerId };
+    return { status: "prepared" as const, purchase: purchase!, stripeCustomerId: account.autoReplenishStripeCustomerId, paymentMethodId: account.autoReplenishPaymentMethodId };
   });
 
   if (prepared.status !== "prepared") return prepared;
@@ -1461,12 +1736,19 @@ export async function evaluateComputeAutoReplenishment(userId: number, input: {
   const purchase = prepared.purchase!;
   const cents = purchaseAmountCents(purchase.amountMicros);
 
-  const methods = await input.stripe.paymentMethods.list({ customer: prepared.stripeCustomerId, type: "card", limit: 1 });
-  const paymentMethodId = methods.data?.[0]?.id;
-  if (!paymentMethodId) {
-    const [updated] = await db.update(computeCreditPurchasesTable).set({ status: "payment_failed", failureReason: "no saved card payment method available for explicitly authorized automatic replenishment", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
-    await notifyComputeCreditUser(userId, "compute_auto_replenishment_failed", "Automatic compute credit replenishment failed", "No saved card payment method was available. No compute credits were issued.", { purchaseId: purchase.purchaseId });
-    return { status: "missing_payment_method", purchase: updated, reason: "no saved card payment method available" };
+  const paymentMethodId = "paymentMethodId" in prepared ? prepared.paymentMethodId : null;
+  let paymentMethodVerified = false;
+  if (paymentMethodId) {
+    try {
+      paymentMethodVerified = await verifySelectedReplenishmentPaymentMethod(input.stripe, prepared.stripeCustomerId, paymentMethodId);
+    } catch {
+      paymentMethodVerified = false;
+    }
+  }
+  if (!paymentMethodId || !paymentMethodVerified) {
+    const [updated] = await db.update(computeCreditPurchasesTable).set({ status: "payment_failed", failureReason: "explicitly selected payment method was unavailable, detached, or not verified as belonging to the Stripe customer; no credits issued", updatedAt: new Date() }).where(eq(computeCreditPurchasesTable.id, purchase.id)).returning();
+    await notifyComputeCreditUser(userId, "compute_auto_replenishment_failed", "Automatic compute credit replenishment failed", "The explicitly selected payment method could not be verified. No compute credits were issued.", { purchaseId: purchase.purchaseId });
+    return { status: "payment_method_unverified", purchase: updated, reason: "explicitly selected payment method was unavailable or no longer attached to the customer" };
   }
 
   let paymentIntent: { id?: string; status?: string; amount?: number; metadata?: Record<string, unknown> | null };
@@ -2307,32 +2589,37 @@ export async function getComputeCreditReceipt(userId: number, purchaseId: string
   return { purchase, ledgerEntries };
 }
 
-export async function computeCreditOwnerReport(): Promise<{
+export async function computeCreditOwnerReport(executor: DbExecutor = db): Promise<{
   generatedAt: string;
   totals: Record<string, number>;
   separation: Record<string, string>;
 }> {
   const exactSqlNumber = (value: unknown, label: string): number => {
-    const numeric = typeof value === "bigint" ? Number(value) : typeof value === "string" ? Number(value) : typeof value === "number" ? value : NaN;
-    if (!Number.isSafeInteger(numeric)) throw new Error(`${label} exceeded exact integer range`);
-    return numeric;
+    let exact: bigint;
+    try {
+      exact = BigInt(String(value ?? 0));
+    } catch {
+      throw new Error(`${label} was not an exact integer`);
+    }
+    if (exact > BigInt(Number.MAX_SAFE_INTEGER) || exact < BigInt(-Number.MAX_SAFE_INTEGER)) throw new Error(`${label} exceeded exact integer range`);
+    return Number(exact);
   };
-  const [accounts] = await db.select({
-    availableMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.availableMicros}), 0)::bigint`,
-    reservedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.reservedMicros}), 0)::bigint`,
-    consumedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.consumedMicros}), 0)::bigint`,
-    lifetimePurchasedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimePurchasedMicros}), 0)::bigint`,
-    lifetimeRefundedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimeRefundedMicros}), 0)::bigint`,
-    lifetimeDisputedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimeDisputedMicros}), 0)::bigint`,
-    negativeAvailableLiabilityMicros: sql<unknown>`coalesce(sum(greatest(-${computeCreditAccountsTable.availableMicros}, 0)), 0)::bigint`,
+  const [accounts] = await executor.select({
+    availableMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.availableMicros}), 0)::text`,
+    reservedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.reservedMicros}), 0)::text`,
+    consumedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.consumedMicros}), 0)::text`,
+    lifetimePurchasedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimePurchasedMicros}), 0)::text`,
+    lifetimeRefundedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimeRefundedMicros}), 0)::text`,
+    lifetimeDisputedMicros: sql<unknown>`coalesce(sum(${computeCreditAccountsTable.lifetimeDisputedMicros}), 0)::text`,
+    negativeAvailableLiabilityMicros: sql<unknown>`coalesce(sum(greatest(-${computeCreditAccountsTable.availableMicros}, 0)), 0)::text`,
   }).from(computeCreditAccountsTable);
-  const [paymentCosts] = await db.select({
-    processorFeeMicros: sql<unknown>`coalesce(sum(${computeCreditPurchasesTable.processorFeeMicros}), 0)::bigint`,
-    taxMicros: sql<unknown>`coalesce(sum(${computeCreditPurchasesTable.taxMicros}), 0)::bigint`,
+  const [paymentCosts] = await executor.select({
+    processorFeeMicros: sql<unknown>`coalesce(sum(${computeCreditPurchasesTable.processorFeeMicros}), 0)::text`,
+    taxMicros: sql<unknown>`coalesce(sum(${computeCreditPurchasesTable.taxMicros}), 0)::text`,
   }).from(computeCreditPurchasesTable);
-  const [reconciliation] = await db.select({
-    unreconciledReservationCount: sql<unknown>`count(*)::bigint`,
-    unreconciledReservationExposureMicros: sql<unknown>`coalesce(sum(greatest(${computeCreditReservationsTable.amountMicros} - ${computeCreditReservationsTable.consumedMicros} - ${computeCreditReservationsTable.releasedMicros}, 0)), 0)::bigint`,
+  const [reconciliation] = await executor.select({
+    unreconciledReservationCount: sql<unknown>`count(*)::text`,
+    unreconciledReservationExposureMicros: sql<unknown>`coalesce(sum(greatest(${computeCreditReservationsTable.amountMicros} - ${computeCreditReservationsTable.consumedMicros} - ${computeCreditReservationsTable.releasedMicros}, 0)), 0)::text`,
   }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.status, "reconciliation_required"));
   const totals = {
     availableMicros: exactSqlNumber(accounts?.availableMicros, "available compute credit total"),

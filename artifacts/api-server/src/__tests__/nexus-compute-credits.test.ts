@@ -42,6 +42,7 @@ import {
   ensureComputeCreditAccount,
   evaluateComputeAutoReplenishment,
   getComputeCreditAccount,
+  markComputeReservationReconciliationRequired,
   prepareComputeChargeEvidence,
   processComputeCheckoutSessionTx,
   recordComputeUsage,
@@ -76,8 +77,8 @@ async function makeUser(role = "USER"): Promise<number> {
   return user!.id;
 }
 
-function auth(userId: number): { Authorization: string } {
-  return { Authorization: `Bearer ${jwt.sign({ sub: userId, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
+function auth(userId: number, role = "USER"): { Authorization: string } {
+  return { Authorization: `Bearer ${jwt.sign({ sub: userId, email: "", role, tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
 }
 
 async function issueCredits(userId: number, amountMicros: number): Promise<{ purchaseId: string; checkoutSessionId: string; paymentIntentId: string }> {
@@ -219,15 +220,26 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       amountMicros: 5_000_000,
       monthlyCapMicros: 10_000_000,
     })).rejects.toMatchObject({ code: "explicit_customer_authorization_required" });
-    const configured = await configureComputeReplenishment(userId, {
+    await expect(configureComputeReplenishment(userId, {
       enabled: true,
       thresholdMicros: 1_000_000,
       amountMicros: 5_000_000,
       monthlyCapMicros: 10_000_000,
       customerAuthorized: true,
+    })).rejects.toMatchObject({ code: "explicit_payment_method_required" });
+    const configured = await configureComputeReplenishment(userId, {
+      enabled: true,
+      thresholdMicros: 1_000_000,
+      amountMicros: 5_000_000,
+      monthlyCapMicros: 10_000_000,
+      stripeCustomerId: "cus_compute_configured",
+      paymentMethodId: "pm_compute_configured",
+      customerAuthorized: true,
     });
     expect(configured.autoReplenishEnabled).toBe(true);
     expect(configured.autoReplenishMonthlyCapMicros).toBe(10_000_000);
+    expect(configured.autoReplenishStripeCustomerId).toBe("cus_compute_configured");
+    expect(configured.autoReplenishPaymentMethodId).toBe("pm_compute_configured");
   });
 
   it("exposes authenticated account state, keeps checkout commercially inactive by default, and rejects unauthenticated access", async () => {
@@ -902,6 +914,105 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     });
   });
 
+  it("manually resolves reconciliation-required reservations with exact evidence, immutable entries and idempotent replay", async () => {
+    const userId = await fundedUser(2_000_000);
+    const adminId = await makeUser("SUPER_ADMIN");
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "manual-reconciliation");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    expect(reservation).toBeTruthy();
+    await markComputeReservationReconciliationRequired({
+      userId,
+      sessionDbId: session.id,
+      reason: "offline test provider usage API unavailable",
+    });
+    const actualMicros = reservation!.amountMicros - 200_000;
+    const payload = {
+      providerActualAmountMicros: String(actualMicros),
+      usageStartedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+      usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      evidenceReference: `provider-console-evidence-${tag}`,
+      reason: "owner verified final provider console usage after API retrieval failure",
+      idempotencyKey: nextId("manual-resolution"),
+      evidence: { offlineTest: true },
+    };
+    const path = `/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`;
+    const denied = await request(app).post(path).set(auth(userId)).send(payload);
+    expect(denied.status).not.toBe(201);
+    const resolved = await request(app).post(path).set(auth(adminId, "SUPER_ADMIN")).send(payload);
+    expect(resolved.status).toBe(201);
+    expect(resolved.body.billedMicros).toBe(actualMicros);
+    expect(resolved.body.releasedMicros).toBe(200_000);
+    expect(resolved.body.ownerAbsorbedUnbilledMicros).toBe(0);
+    expect(resolved.body.usageRecord.status).toBe("final");
+    expect(resolved.body.usageRecord.evidence.usageSource).toBe("owner_verified_manual_provider_evidence");
+    const account = await getComputeCreditAccount(userId);
+    expect(account).toMatchObject({ availableMicros: 2_000_000 - actualMicros, reservedMicros: 0, consumedMicros: actualMicros });
+    const [updatedReservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.id, reservation!.id));
+    expect(updatedReservation!.status).toBe("settled");
+    expect(updatedReservation!.consumedMicros + updatedReservation!.releasedMicros).toBe(updatedReservation!.amountMicros);
+    const ledgerEntries = await db.select().from(computeCreditLedgerEntriesTable)
+      .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.reservationDbId, reservation!.id)));
+    expect(ledgerEntries.map((entry) => entry.entryType)).toEqual(expect.arrayContaining(["usage", "reservation_release"]));
+    const replay = await request(app).post(path).set(auth(adminId, "SUPER_ADMIN")).send(payload);
+    expect(replay.status).toBe(200);
+    expect(replay.body.deduplicated).toBe(true);
+    const replayLedgerEntries = await db.select().from(computeCreditLedgerEntriesTable)
+      .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.reservationDbId, reservation!.id)));
+    expect(replayLedgerEntries).toHaveLength(ledgerEntries.length);
+    const conflicting = await request(app).post(path).set(auth(adminId, "SUPER_ADMIN")).send({ ...payload, providerActualAmountMicros: String(actualMicros - 1) });
+    expect(conflicting.status).toBe(409);
+  });
+
+  it("requires explicit owner absorption before manual resolution of provider usage above the reservation", async () => {
+    const userId = await fundedUser(2_000_000);
+    const adminId = await makeUser("SUPER_ADMIN");
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "manual-overage");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    await markComputeReservationReconciliationRequired({
+      userId,
+      sessionDbId: session.id,
+      reason: "offline overage test",
+    });
+    const actualMicros = reservation!.amountMicros + 200_000;
+    const payload = {
+      providerActualAmountMicros: String(actualMicros),
+      usageStartedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+      usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+      evidenceReference: `provider-console-overage-${tag}`,
+      reason: "owner verified provider overage caused by enforcement failure",
+      idempotencyKey: nextId("manual-overage-resolution"),
+    };
+    const path = `/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`;
+    const before = await getComputeCreditAccount(userId);
+    const rejected = await request(app).post(path).set(auth(adminId, "SUPER_ADMIN")).send(payload);
+    expect(rejected.status).toBe(409);
+    expect(rejected.body.code).toBe("owner_absorption_required");
+    expect(await getComputeCreditAccount(userId)).toMatchObject({
+      availableMicros: before.availableMicros,
+      reservedMicros: before.reservedMicros,
+      consumedMicros: before.consumedMicros,
+    });
+    const resolved = await request(app).post(path).set(auth(adminId, "SUPER_ADMIN")).send({ ...payload, ownerAbsorbExcess: true });
+    expect(resolved.status).toBe(201);
+    expect(resolved.body.billedMicros).toBe(reservation!.amountMicros);
+    expect(resolved.body.releasedMicros).toBe(0);
+    expect(resolved.body.ownerAbsorbedUnbilledMicros).toBe(200_000);
+    expect(await getComputeCreditAccount(userId)).toMatchObject({
+      availableMicros: 2_000_000 - reservation!.amountMicros,
+      reservedMicros: 0,
+      consumedMicros: reservation!.amountMicros,
+    });
+    const exposure = await db.select().from(computeCreditLedgerEntriesTable)
+      .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.entryType, "manual_resolution_owner_absorbed_exposure")));
+    expect(exposure.some((entry) => entry.amountMicros === 200_000 && entry.availableDeltaMicros === 0 && entry.reservedDeltaMicros === 0 && entry.consumedDeltaMicros === 0)).toBe(true);
+  });
+
   it("releases expired unprovisioned reservations independently after worker interruption", async () => {
     const userId = await fundedUser(2_000_000);
     const providerId = nextId("provider");
@@ -1079,7 +1190,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
         providerEvidence: { delayed: true },
       }),
     };
-    const sweep = await runComputeUsageReconciliationSweep({ providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
+    const sweep = await runComputeUsageReconciliationSweep({ computeSessionDbId: session.id, providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
     expect(sweep).toMatchObject({ scanned: expect.any(Number), reconciled: expect.any(Number) });
     expect(sweep.reconciled).toBeGreaterThanOrEqual(1);
     const account = await getComputeCreditAccount(userId);
@@ -1108,7 +1219,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const base = tinyProvider(providerId).provider;
     const terminateComputer = vi.fn(base.terminateComputer);
     const provider: ComputeProviderGateway = { ...base, terminateComputer };
-    const sweep = await runComputeUsageReconciliationSweep({ providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
+    const sweep = await runComputeUsageReconciliationSweep({ computeSessionDbId: session.id, providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
     expect(sweep.terminationRetries).toBeGreaterThanOrEqual(1);
     expect(terminateComputer).toHaveBeenCalled();
     const [updated] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, session.id));
@@ -1152,7 +1263,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
         providerEvidence: { estimateOnly: true },
       }),
     };
-    const sweep = await runComputeUsageReconciliationSweep({ providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
+    const sweep = await runComputeUsageReconciliationSweep({ computeSessionDbId: session.id, providerFactory: (id) => id === providerId ? provider : tinyProvider(id).provider });
     expect(sweep.stillUnverifiable).toBeGreaterThanOrEqual(1);
     const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
     expect(reservation!.status).toBe("reconciliation_required");
@@ -1179,8 +1290,8 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const userId = await fundedUser(5_000_000);
     const [sourcePurchase] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)).limit(1);
     await db.update(computeCreditPurchasesTable).set({ stripeCustomerId: "cus_compute_auto" }).where(eq(computeCreditPurchasesTable.id, sourcePurchase!.id));
-    await configureComputeReplenishment(userId, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000 });
-    const paymentMethodsList = vi.fn().mockResolvedValue({ data: [{ id: "pm_compute_auto" }] });
+    await configureComputeReplenishment(userId, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000, stripeCustomerId: "cus_compute_auto", paymentMethodId: "pm_compute_auto" });
+    const paymentMethodsList = vi.fn().mockResolvedValue({ data: [{ id: "pm_unselected_first" }, { id: "pm_compute_auto" }] });
     const paymentIntentsCreate = vi.fn().mockResolvedValue({ id: nextId("pi_auto"), status: "succeeded", amount: 500 });
     const result = await evaluateComputeAutoReplenishment(userId, {
       allowInactiveTest: true,
@@ -1188,7 +1299,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       stripe: { paymentMethods: { list: paymentMethodsList }, paymentIntents: { create: paymentIntentsCreate } },
     });
     expect(result.status).toBe("issued");
-    expect(paymentMethodsList).toHaveBeenCalledWith({ customer: "cus_compute_auto", type: "card", limit: 1 });
+    expect(paymentMethodsList).toHaveBeenCalledWith({ customer: "cus_compute_auto", type: "card", limit: 100 });
     expect(paymentIntentsCreate).toHaveBeenCalledWith(expect.objectContaining({
       amount: 500,
       currency: "usd",
@@ -1211,6 +1322,32 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     expect(paymentIntentsCreate).toHaveBeenCalledTimes(1);
   });
 
+  it("fails closed without charging when the explicitly selected replenishment payment method is not attached", async () => {
+    const userId = await fundedUser(5_000_000);
+    await configureComputeReplenishment(userId, {
+      enabled: true,
+      customerAuthorized: true,
+      thresholdMicros: 6_000_000,
+      amountMicros: 5_000_000,
+      monthlyCapMicros: 10_000_000,
+      stripeCustomerId: "cus_compute_detached",
+      paymentMethodId: "pm_selected_but_detached",
+    });
+    const paymentIntentsCreate = vi.fn();
+    const result = await evaluateComputeAutoReplenishment(userId, {
+      allowInactiveTest: true,
+      stripe: {
+        paymentMethods: { list: vi.fn().mockResolvedValue({ data: [{ id: "pm_different_card" }] }) },
+        paymentIntents: { create: paymentIntentsCreate },
+      },
+    });
+    expect(result.status).toBe("payment_method_unverified");
+    expect(paymentIntentsCreate).not.toHaveBeenCalled();
+    expect((await getComputeCreditAccount(userId)).availableMicros).toBe(5_000_000);
+    const failedPurchases = await db.select().from(computeCreditPurchasesTable).where(and(eq(computeCreditPurchasesTable.userId, userId), eq(computeCreditPurchasesTable.status, "payment_failed")));
+    expect(failedPurchases.some((row) => String(row.failureReason).includes("explicitly selected payment method"))).toBe(true);
+  });
+
   it("never creates unauthorized or over-cap automatic replenishment charges", async () => {
     const unauthorizedUser = await fundedUser(5_000_000);
     const paymentIntentsCreate = vi.fn();
@@ -1224,7 +1361,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const cappedUser = await fundedUser(5_000_000);
     const [sourcePurchase] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, cappedUser)).limit(1);
     await db.update(computeCreditPurchasesTable).set({ stripeCustomerId: "cus_compute_cap" }).where(eq(computeCreditPurchasesTable.id, sourcePurchase!.id));
-    await configureComputeReplenishment(cappedUser, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 5_000_000 });
+    await configureComputeReplenishment(cappedUser, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 5_000_000, stripeCustomerId: "cus_compute_cap", paymentMethodId: "pm_cap" });
     const firstCreate = vi.fn().mockResolvedValue({ id: nextId("pi_cap_first"), status: "succeeded", amount: 500 });
     const first = await evaluateComputeAutoReplenishment(cappedUser, {
       allowInactiveTest: true,
@@ -1252,7 +1389,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const emergencyUser = await fundedUser(5_000_000);
     const [emergencySource] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, emergencyUser)).limit(1);
     await db.update(computeCreditPurchasesTable).set({ stripeCustomerId: "cus_compute_emergency" }).where(eq(computeCreditPurchasesTable.id, emergencySource!.id));
-    await configureComputeReplenishment(emergencyUser, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000 });
+    await configureComputeReplenishment(emergencyUser, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000, stripeCustomerId: "cus_compute_emergency", paymentMethodId: "pm_emergency" });
     await setComputeEmergencySpendBlocked(emergencyUser, true);
     const emergencyCreate = vi.fn();
     const emergency = await evaluateComputeAutoReplenishment(emergencyUser, {
@@ -1267,7 +1404,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const userId = await fundedUser(5_000_000);
     const [sourcePurchase] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)).limit(1);
     await db.update(computeCreditPurchasesTable).set({ stripeCustomerId: "cus_compute_delayed" }).where(eq(computeCreditPurchasesTable.id, sourcePurchase!.id));
-    await configureComputeReplenishment(userId, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000 });
+    await configureComputeReplenishment(userId, { enabled: true, customerAuthorized: true, thresholdMicros: 6_000_000, amountMicros: 5_000_000, monthlyCapMicros: 10_000_000, stripeCustomerId: "cus_compute_delayed", paymentMethodId: "pm_delayed" });
     const paymentIntentId = nextId("pi_delayed");
     const paymentIntentsCreate = vi.fn().mockResolvedValue({ id: paymentIntentId, status: "processing", amount: 500 });
     const result = await evaluateComputeAutoReplenishment(userId, {

@@ -182,6 +182,8 @@ export const computeCreditAccountsTable = pgTable("compute_credit_accounts", {
   autoReplenishThresholdMicros: bigint("auto_replenish_threshold_micros", { mode: "number" }).notNull().default(0),
   autoReplenishAmountMicros: bigint("auto_replenish_amount_micros", { mode: "number" }).notNull().default(0),
   autoReplenishMonthlyCapMicros: bigint("auto_replenish_monthly_cap_micros", { mode: "number" }).notNull().default(0),
+  autoReplenishStripeCustomerId: text("auto_replenish_stripe_customer_id"),
+  autoReplenishPaymentMethodId: text("auto_replenish_payment_method_id"),
   autoReplenishAuthorizedAt: timestamp("auto_replenish_authorized_at", { withTimezone: true }),
   emergencySpendBlocked: boolean("emergency_spend_blocked").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

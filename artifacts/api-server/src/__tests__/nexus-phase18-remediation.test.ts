@@ -1,10 +1,14 @@
 /** NEXUS Phase 18 regression coverage for validated second-review remediations. */
 import { describe, expect, it, vi } from "vitest";
+import request from "supertest";
+import jwt from "jsonwebtoken";
 import { and, eq, inArray } from "drizzle-orm";
+import app from "../app";
 import {
   auditTrailEntriesTable,
   businessesTable,
   businessWorkspaces,
+  computeCreditAccountsTable,
   computeCreditLedgerEntriesTable,
   computeCreditPurchasesTable,
   computeCreditReservationsTable,
@@ -19,10 +23,12 @@ import {
 import {
   computePurchaseExistsForPaymentRefTx,
   configureComputeCreditProtection,
+  getComputeCreditAccount,
   configureComputeReplenishment,
   prepareComputeChargeEvidence,
   processComputeChargeSucceededTx,
   processComputeCheckoutSessionTx,
+  reverseComputePurchaseChargeTx,
   setComputeEmergencySpendBlocked,
   setGlobalComputeEmergencySpendBlocked,
   upsertComputeSpendingLimit,
@@ -43,6 +49,10 @@ let sequence = 0;
 function nextId(prefix: string): string {
   sequence += 1;
   return `${tag}-${prefix}-${sequence}`;
+}
+
+function authHeader(userId: number, role = "USER"): { Authorization: string } {
+  return { Authorization: `Bearer ${jwt.sign({ sub: userId, email: "", role, tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
 }
 
 async function makeUser(role = "USER"): Promise<number> {
@@ -134,6 +144,38 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
     await expect(db.delete(usersTable).where(eq(usersTable.id, userId))).rejects.toThrow();
     const ledgerRows = await db.select().from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.userId, userId));
     expect(ledgerRows.length).toBeGreaterThan(0);
+  });
+
+  it("allows account deletion after a balance-only compute account lookup", async () => {
+    const userId = await makeUser();
+    await getComputeCreditAccount(userId);
+    expect((await db.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId))).length).toBe(1);
+    const response = await request(app).delete(`/api/users/${userId}`).set(authHeader(userId));
+    expect(response.status).toBe(200);
+    expect((await db.select().from(usersTable).where(eq(usersTable.id, userId))).length).toBe(0);
+    expect((await db.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId))).length).toBe(0);
+  });
+
+  it("serializes overlapping cumulative refunds without restoring refunded credits", async () => {
+    const userId = await makeUser();
+    const { paymentIntentId } = await issueCredits(userId, 1_000_000);
+    const chargeId = nextId("charge");
+    await Promise.all([
+      db.transaction(async (tx) => reverseComputePurchaseChargeTx(tx, {
+        charge: { id: chargeId, amount: 100, amount_refunded: 70, payment_intent: paymentIntentId },
+        eventId: nextId("large-refund"),
+        why: "refund",
+      })),
+      db.transaction(async (tx) => reverseComputePurchaseChargeTx(tx, {
+        charge: { id: chargeId, amount: 100, amount_refunded: 40, payment_intent: paymentIntentId },
+        eventId: nextId("small-refund"),
+        why: "refund",
+      })),
+    ]);
+    const [purchase] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripePaymentIntentId, paymentIntentId));
+    expect(purchase!.reversedMicros).toBe(700_000);
+    const account = await getComputeCreditAccount(userId);
+    expect(account.availableMicros).toBe(300_000);
   });
 
   it("matches amount-only compute refund fallbacks within the same Stripe customer only", async () => {
@@ -267,7 +309,7 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
     const auditSession = await createSession(userId, "audit-retention");
     const deletableSession = await createSession(userId, "deletable-retention");
     const controlSession = await createSession(userId, "control-retention");
-    for (const session of [financialSession, auditSession, deletableSession]) {
+    for (const session of [financialSession, auditSession, deletableSession, controlSession]) {
       await db.update(computeSessionsTable).set({ state: "terminated", terminatedAt: old, updatedAt: old }).where(eq(computeSessionsTable.id, session.id));
       await db.insert(computeSessionEventsTable).values({
         sessionDbId: session.id,
@@ -333,8 +375,10 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
 
     const result = await runComputeRetentionSweep(userId, { dryRun: false });
     expect(result.sessionsRetainedForFinancialEvidence).toBeGreaterThanOrEqual(2);
+    expect(result.sessionsRetainedForProtectedEvidence).toBeGreaterThanOrEqual(1);
     expect((await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, financialSession.id)))).toHaveLength(1);
     expect((await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, auditSession.id)))).toHaveLength(1);
+    expect((await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, controlSession.id)))).toHaveLength(1);
     expect((await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, deletableSession.id)))).toHaveLength(0);
     expect((await db.select().from(computeSessionEventsTable).where(eq(computeSessionEventsTable.sessionDbId, financialSession.id))).length).toBeGreaterThan(0);
     expect((await db.select().from(computeSessionEventsTable).where(eq(computeSessionEventsTable.sessionDbId, auditSession.id))).length).toBeGreaterThan(0);

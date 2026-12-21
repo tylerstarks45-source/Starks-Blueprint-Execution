@@ -669,6 +669,7 @@ export async function runComputeRetentionSweep(userId: number, input: {
   let sessionsRetainedForFinancialEvidence = 0;
   let sessionsRetainedForPreservedArtifacts = 0;
   let sessionsRetainedForActiveRuntimeJob = 0;
+  let sessionsRetainedForProtectedEvidence = 0;
   const deletableSessionIds: number[] = [];
   for (const row of terminalSessionRows) {
     if (row.runtimeJobId) {
@@ -686,6 +687,18 @@ export async function runComputeRetentionSweep(userId: number, input: {
       sessionsRetainedForFinancialEvidence += 1;
       continue;
     }
+    const [protectedSessionEventCount] = await db.select({ count: sql<number>`count(*)::int` }).from(computeSessionEventsTable).where(and(
+      eq(computeSessionEventsTable.sessionDbId, row.id),
+      inArray(computeSessionEventsTable.eventType, [...PROTECTED_SESSION_EVENT_TYPES]),
+    ));
+    const [protectedViewportEventCount] = await db.select({ count: sql<number>`count(*)::int` }).from(computeViewportEventsTable).where(and(
+      eq(computeViewportEventsTable.sessionDbId, row.id),
+      inArray(computeViewportEventsTable.eventType, [...PROTECTED_VIEWPORT_EVENT_TYPES]),
+    ));
+    if (Number(protectedSessionEventCount?.count ?? 0) + Number(protectedViewportEventCount?.count ?? 0) > 0) {
+      sessionsRetainedForProtectedEvidence += 1;
+      continue;
+    }
     const preservedArtifacts = await db.select({ id: computeSessionArtifactsTable.id }).from(computeSessionArtifactsTable).where(and(
       eq(computeSessionArtifactsTable.sessionDbId, row.id),
       inArray(computeSessionArtifactsTable.artifactType, ["recovery_checkpoint"]),
@@ -701,7 +714,7 @@ export async function runComputeRetentionSweep(userId: number, input: {
     deletableSessionIds.push(row.id);
   }
   result.sessionsDeleted = deletableSessionIds.length;
-  Object.assign(result, { sessionsRetainedForFinancialEvidence, sessionsRetainedForPreservedArtifacts, sessionsRetainedForActiveRuntimeJob });
+  Object.assign(result, { sessionsRetainedForFinancialEvidence, sessionsRetainedForPreservedArtifacts, sessionsRetainedForActiveRuntimeJob, sessionsRetainedForProtectedEvidence });
   const recordingConditions = [
     eq(computeViewportRecordingsTable.userId, userId),
     lt(computeViewportRecordingsTable.createdAt, cutoff(retention.viewportRecordingRetentionDays)),

@@ -3,6 +3,7 @@ import { Cpu, ShieldCheck, WalletCards } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, Stat, btn } from '@/components/empire/ui.jsx';
 import ComputeViewportViewer from '@/components/compute/ComputeViewportViewer.jsx';
+import { useAuth } from '@/contexts/AuthContext.jsx';
 import {
   ActionForm,
   DataStatus,
@@ -69,6 +70,7 @@ function SessionRows({ sessions, onLifecycle }) {
 }
 
 export default function ComputePage() {
+  const { currentUser } = useAuth();
   const sessionsState = useApi('/api/compute/sessions', []);
   const accountState = useApi('/api/compute/credits/account', []);
   const ledgerState = useApi('/api/compute/credits/ledger?limit=30', []);
@@ -565,10 +567,10 @@ export default function ComputePage() {
         <ActionForm
           title="Scoped spending limit"
           description="Adds deterministic spend protection for a customer, business, task, session, or provider scope."
-          initialValues={{ scopeType: 'customer', scopeKey: 'self', window: 'monthly', active: true }}
+          initialValues={{ scopeType: 'customer', scopeKey: String(currentUser?.id ?? ''), window: 'monthly', active: true }}
           fields={[
             { name: 'scopeType', label: 'Scope type', type: 'select', required: true, options: ['customer', 'business', 'task', 'session', 'global_provider'] },
-            { name: 'scopeKey', label: 'Scope key', required: true },
+            { name: 'scopeKey', label: 'Scope key', required: true, hint: 'Customer scope must be your numeric user ID; business/task/session scopes use their exact backend keys.' },
             { name: 'window', label: 'Window', type: 'select', options: ['monthly', 'total'] },
             { name: 'limitDollars', label: 'Limit (USD)', type: 'number', required: true },
             { name: 'active', label: 'Active', type: 'checkbox' },

@@ -98,9 +98,9 @@ export default function OwnerComputePage() {
         <ActionForm
           title="Global compute spending limit"
           description="Owner-controlled global provider exposure cap in exact micro-dollars."
-          initialValues={{ scopeKey: 'global', window: 'monthly', active: true }}
+          initialValues={{ scopeKey: 'e2b', window: 'monthly', active: true }}
           fields={[
-            { name: 'scopeKey', label: 'Scope key', required: true },
+            { name: 'scopeKey', label: 'Scope key (provider ID)', required: true, hint: 'Use the exact provider ID enforced by the reservation engine, currently e2b.' },
             { name: 'limitMicros', label: 'Limit micros', type: 'number', required: true },
             { name: 'window', label: 'Window', type: 'select', options: ['monthly', 'total'] },
             { name: 'active', label: 'Active', type: 'checkbox' },

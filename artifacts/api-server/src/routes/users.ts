@@ -1,7 +1,15 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
-import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+import {
+  computeCreditAccountsTable,
+  computeCreditLedgerEntriesTable,
+  computeCreditPurchasesTable,
+  computeCreditReservationsTable,
+  computeUsageRecordsTable,
+  db,
+  usersTable,
+} from "@workspace/db";
 import { getActiveCallerPayload, isAdminRole } from "../lib/auth";
 import {
   ListUsersResponse,
@@ -10,6 +18,28 @@ import {
   GetUserParams,
   UpdateUserParams,
 } from "@workspace/api-zod";
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promise<boolean> {
+  const [account] = await tx.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1).for("update");
+  if (!account) return true;
+  const hasAccountState = account.availableMicros !== 0
+    || account.reservedMicros !== 0
+    || account.consumedMicros !== 0
+    || account.lifetimePurchasedMicros !== 0
+    || account.lifetimeRefundedMicros !== 0
+    || account.lifetimeDisputedMicros !== 0;
+  if (hasAccountState) return false;
+  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
+  const evidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.userId, userId)))
+    + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)))
+    + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.userId, userId)))
+    + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeUsageRecordsTable).where(eq(computeUsageRecordsTable.userId, userId)));
+  if (evidenceCount > 0) return false;
+  await tx.delete(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.id, account.id));
+  return true;
+}
 
 const router: IRouter = Router();
 
@@ -176,7 +206,19 @@ router.delete("/users/:id", async (req, res): Promise<void> => {
     }
   }
 
-  const [deleted] = await db.delete(usersTable).where(eq(usersTable.id, numericId)).returning();
+  let computeFinancialEvidenceRetained = false;
+  const deleted = await db.transaction(async (tx) => {
+    if (!await deleteUnusedComputeCreditAccountTx(tx, numericId)) {
+      computeFinancialEvidenceRetained = true;
+      return null;
+    }
+    const [row] = await tx.delete(usersTable).where(eq(usersTable.id, numericId)).returning();
+    return row ?? null;
+  });
+  if (computeFinancialEvidenceRetained) {
+    res.status(409).json({ error: "Account deletion blocked because immutable compute financial evidence exists" });
+    return;
+  }
   if (!deleted) {
     res.status(404).json({ error: "User not found" });
     return;

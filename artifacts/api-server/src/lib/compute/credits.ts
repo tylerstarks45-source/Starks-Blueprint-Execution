@@ -1782,15 +1782,15 @@ async function purchaseBySessionOrPaymentTx(tx: Tx, input: {
   paymentIntentId?: string | null;
 }): Promise<ComputeCreditPurchase | null> {
   if (input.purchaseId) {
-    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, input.purchaseId)).limit(1);
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.purchaseId, input.purchaseId)).limit(1).for("update");
     if (row) return row;
   }
   if (input.checkoutSessionId) {
-    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripeCheckoutSessionId, input.checkoutSessionId)).limit(1);
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripeCheckoutSessionId, input.checkoutSessionId)).limit(1).for("update");
     if (row) return row;
   }
   if (input.paymentIntentId) {
-    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripePaymentIntentId, input.paymentIntentId)).limit(1);
+    const [row] = await tx.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.stripePaymentIntentId, input.paymentIntentId)).limit(1).for("update");
     if (row) return row;
   }
   return null;

@@ -8,6 +8,8 @@ import {
   computeCreditReservationsTable,
   computeUsageRecordsTable,
   db,
+  userCredentialsTable,
+  userMemoryTable,
   usersTable,
 } from "@workspace/db";
 import { getActiveCallerPayload, isAdminRole } from "../lib/auth";
@@ -38,6 +40,41 @@ async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promi
     + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeUsageRecordsTable).where(eq(computeUsageRecordsTable.userId, userId)));
   if (evidenceCount > 0) return false;
   await tx.delete(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.id, account.id));
+  return true;
+}
+
+
+async function pseudonymizeUserWithFinancialEvidenceTx(tx: Tx, userId: number): Promise<boolean> {
+  const tombstoneEmail = `deleted-user-${userId}@anonymized.invalid`;
+  const [updated] = await tx.update(usersTable).set({
+    externalId: null,
+    email: tombstoneEmail,
+    name: null,
+    passwordHash: null,
+    active: false,
+    membershipStatus: "inactive",
+    resetToken: null,
+    resetTokenExpiry: null,
+    emailVerified: false,
+    emailVerifyToken: null,
+    emailVerifyExpiry: null,
+    socialProofConsent: false,
+    notifyRevenue: false,
+    notifyMilestone: false,
+    notifyBuild: false,
+    notifyPlatform: false,
+    expoPushToken: null,
+    tokenVersion: sql`${usersTable.tokenVersion} + 1`,
+    updatedAt: new Date(),
+  }).where(eq(usersTable.id, userId)).returning({ id: usersTable.id });
+  if (!updated) return false;
+  await tx.update(computeCreditAccountsTable).set({
+    autoReplenishEnabled: false,
+    autoReplenishStripeCustomerId: null,
+    autoReplenishPaymentMethodId: null,
+  }).where(eq(computeCreditAccountsTable.userId, userId));
+  await tx.delete(userCredentialsTable).where(eq(userCredentialsTable.userId, userId));
+  await tx.delete(userMemoryTable).where(eq(userMemoryTable.userId, userId));
   return true;
 }
 
@@ -207,25 +244,28 @@ router.delete("/users/:id", async (req, res): Promise<void> => {
   }
 
   let computeFinancialEvidenceRetained = false;
-  const deleted = await db.transaction(async (tx) => {
+  const outcome = await db.transaction(async (tx) => {
     if (!await deleteUnusedComputeCreditAccountTx(tx, numericId)) {
       computeFinancialEvidenceRetained = true;
-      return null;
+      return await pseudonymizeUserWithFinancialEvidenceTx(tx, numericId) ? "anonymized" : "missing";
     }
     const [row] = await tx.delete(usersTable).where(eq(usersTable.id, numericId)).returning();
-    return row ?? null;
+    return row ? "deleted" : "missing";
   });
-  if (computeFinancialEvidenceRetained) {
-    res.status(409).json({ error: "Account deletion blocked because immutable compute financial evidence exists" });
-    return;
-  }
-  if (!deleted) {
+  if (outcome === "missing") {
     res.status(404).json({ error: "User not found" });
     return;
   }
 
-  req.log.info({ deletedUserId: numericId, callerUserId: caller.id }, "User account deleted");
-  res.json({ success: true, message: "Account deleted." });
+  req.log.info({ deletedUserId: numericId, callerUserId: caller.id, outcome }, "User account deletion completed");
+  res.json({
+    success: true,
+    outcome,
+    message: outcome === "anonymized"
+      ? "Account access and personal profile identifiers were removed; immutable financial evidence was retained in pseudonymized form."
+      : "Account deleted.",
+    immutableFinancialEvidenceRetained: computeFinancialEvidenceRetained,
+  });
 });
 
 export default router;

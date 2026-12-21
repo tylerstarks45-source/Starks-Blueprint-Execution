@@ -12,6 +12,8 @@ Audit scope: Project NEXUS Phases 1–19 and affected existing SGG/ASH systems.
 
 `c61bbf05e4af12746f6a9238fa7fa36596f4e55d` was the final implementation/review commit at audit generation time. This audit is an additional documentation commit on the same branch and does not change runtime behavior.
 
+Post-audit remediation addendum: automated PR review job `pr-review-job-86bbb14a9d054237b7d7cfc75e30ca48` subsequently found five valid in-scope defects. They were corrected in `e261d77e`, `304bee79`, `4ee59c80`, `dc7d9003`, `2a40fef2` and `7af65490`; `7af65490` is the final runtime-remediation commit covered by the updated 817-test regression evidence. The detailed dispositions are recorded in `phase18-second-engineering-review.md`. These fixes do not change the production-readiness verdict or remove any external activation blocker.
+
 ## 3. Current branch and pull request status
 
 Branch: `devin/1797784600-nexus-phase1`. Pull request: [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116), open against `main` at audit generation time. CI/review status is external mutable evidence and must be green before merge. The branch has not been merged, deployed, published, or copied into production/Replit production by this audit.
@@ -46,7 +48,7 @@ The machine-readable matrix is `docs/engineering/nexus/phase1-requirements-trace
 
 ## 6. Existing functionality preserved
 
-Final regression evidence shows existing SGG functionality was not removed, disconnected, or downgraded: subscriptions, ASH, APEX, OMEGA, SGG Exchange, secure transfers, device/browser permissions, business lifecycle, Builder backend, runtime jobs, connections, marketplace, payments, visualization contracts, and existing route contract inventories remained covered. Full result: 124 files passed, 2 skipped; 813 tests passed, 6 intentionally externally gated skipped, 0 failed.
+Final regression evidence shows existing SGG functionality was not removed, disconnected, or downgraded: subscriptions, ASH, APEX, OMEGA, SGG Exchange, secure transfers, device/browser permissions, business lifecycle, Builder backend, runtime jobs, connections, marketplace, payments, visualization contracts, and existing route contract inventories remained covered. Full result: 124 files passed, 2 skipped; 817 tests passed, 6 intentionally externally gated skipped, 0 failed.
 
 ## 7. Existing functionality reused
 
@@ -164,8 +166,8 @@ node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check
 
 | Suite/check | Result |
 |---|---|
-| Full backend regression | 124 files passed, 2 skipped; 813 tests passed, 6 intentionally externally gated skipped, 0 failed; 187.08s |
-| Phase 18 remediation | 16/16 passed |
+| Full backend regression | 124 files passed, 2 skipped; 817 tests passed, 6 intentionally externally gated skipped, 0 failed; 179.97s |
+| Phase 18 remediation | 20/20 passed |
 | Security/recovery/owner/frontend | 9/9 passed |
 | OMEGA/business capabilities | 9/9 passed |
 | Compute credits | 51/51 passed |
@@ -260,7 +262,7 @@ Phase 18 completed an evidence-based second engineering review using actual sour
 | Question | Evidence-based answer |
 |---|---|
 | 1. Does NEXUS integrate directly with ASH's existing intelligence? | YES for backend integration: native ASH compute/capability/OMEGA tools exist and enforce existing approval/spend boundaries. |
-| 2. Does it preserve all previously completed SGG capabilities? | YES in final offline regression: 813 passed / 0 failed across the existing backend surface; no evidence of removed/downgraded features. |
+| 2. Does it preserve all previously completed SGG capabilities? | YES in final offline regression: 817 passed / 0 failed across the existing backend surface; no evidence of removed/downgraded features. |
 | 3. Does it reuse existing infrastructure wherever possible? | YES: runtime jobs, ASH, OpenRouter, Stripe, lifecycle, audit, business/workspace and contract infrastructure are reused. |
 | 4. Are all new systems correctly connected? | YES for offline backend workflows and contracts; live provider/streaming connections remain externally pending. |
 | 5. Can ASH successfully control genuine authorized virtual computers? | NOT YET LIVE: control abstractions and offline contracts are implemented/tested, but genuine provider-hosted control requires activation and verification. |

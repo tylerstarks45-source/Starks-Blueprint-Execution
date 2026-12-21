@@ -22,7 +22,7 @@
     },
     "focusedPhase18Remediation": {
       "filesPassed": 1,
-      "testsPassed": 16,
+      "testsPassed": 20,
       "testsFailed": 0
     },
     "focusedOmegaBusinessCapabilities": {
@@ -38,10 +38,10 @@
     "fullBackendRegression": {
       "filesPassed": 124,
       "filesSkipped": 2,
-      "testsPassed": 813,
+      "testsPassed": 817,
       "testsSkipped": 6,
       "testsFailed": 0,
-      "durationSeconds": 187.08
+      "durationSeconds": 179.97
     },
     "skipMeaning": "skips are intentional externally gated live-provider/live-service tests, not disabled security, financial, owner, recovery or frontend controls"
   },

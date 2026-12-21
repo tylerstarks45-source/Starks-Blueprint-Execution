@@ -34,11 +34,11 @@ This was not a documentation-only review. In-scope defects were corrected and re
 | Security control assessment | 29/29 covered; 0 evidence gaps | `python scripts/audit/phase44_security_assessment.py` |
 | Static analysis | 1,655 files scanned; 0 unresolved findings; 23 reviewed controlled uses | `python scripts/audit/phase44_static_analysis.py` |
 | Dependency audit | 0 critical, 0 high, 4 moderate dev-build-toolchain residuals | fresh `corepack pnpm audit --json` |
-| Focused Phase 18 remediation tests | 16/16 passed | `nexus-phase18-remediation.test.ts` |
+| Focused Phase 18 remediation tests | 20/20 passed | `nexus-phase18-remediation.test.ts` |
 | Focused security/recovery/owner/frontend tests | 9/9 passed | `nexus-security-recovery-owner-frontend.test.ts` |
 | Focused OMEGA/business capability tests | 9/9 passed | `nexus-business-capabilities-omega-compute.test.ts` |
 | Focused compute-credit tests | 51/51 passed | `nexus-compute-credits.test.ts` |
-| Full backend regression | 124 files passed, 2 skipped; 813 tests passed, 6 intentionally externally gated skipped, 0 failed; 187.08s | `vitest run --pool=forks --maxWorkers=3` |
+| Full backend regression | 124 files passed, 2 skipped; 817 tests passed, 6 intentionally externally gated skipped, 0 failed; 179.97s | `vitest run --pool=forks --maxWorkers=3` |
 | API production build | passed (`dist/index.mjs`, worker and supporting bundles built in 1.928s) | `cd artifacts/api-server && node build.mjs` |
 
 ## Independent review findings and dispositions
@@ -90,6 +90,20 @@ This was not a documentation-only review. In-scope defects were corrected and re
 5. **Workspace/business binding could treat an unbound workspace as valid.** Canonical scope validation now rejects a workspace whose business does not match the requested business.
 6. **Taxed partial Stripe refunds could be imprecisely reversed.** They now enter `payment_review_required` without writing an imprecise immutable reversal; full gross refunds still reverse the full credit basis exactly. Regression passed 51/51 in the compute-credit suite.
 7. **Owner OMEGA budget targeting was ambiguous.** The admin-only budget endpoint now accepts an explicit positive `targetUserId`, audits actor/target/customer-billing separation, and generated contracts were refreshed.
+
+## Post-review automated PR findings and dispositions
+
+Devin Review job `pr-review-job-86bbb14a9d054237b7d7cfc75e30ca48` examined the PR after the initial Phase 18/19 documentation. All five open findings were validated as real in-scope defects and corrected; none were rejected or escalated.
+
+| Finding | Disposition | Correction/evidence |
+|---|---|---|
+| Reconciliation/recovery lifecycle operations bypassed compute permissions | fixed in `e261d77e` | `reconcile` and `recover` now require both `compute.session.view` and `compute.session.control` before reading or mutating session state. |
+| Recovery checkpoint creation bypassed compute permissions | fixed in `304bee79` | Checkpoint creation now requires `compute.session.view` and `compute.artifacts.write` before returning or writing checkpoint state. |
+| Balance-only compute account creation blocked user deletion | fixed in `4ee59c80` | Account deletion transactionally removes only zero-state compute accounts with no ledger, purchase, reservation or usage evidence; immutable financial evidence remains restrictive. |
+| Overlapping cumulative Stripe refunds could restore refunded credits | fixed in `dc7d9003` | Purchase rows are locked with `SELECT ... FOR UPDATE` inside payment webhook transactions before reversal targets are calculated. Concurrent cumulative-refund regression passes. |
+| Retention cascade could erase protected termination/control evidence | fixed in `2a40fef2` and `7af65490` | Terminal unprovisioned sessions with protected session/viewport evidence are retained rather than cascade-deleted, without weakening financial/artifact/runtime classification. |
+
+Post-remediation validation: focused remediation/security suites passed 29/29 combined, compute credits passed 51/51, API typecheck passed, and the full backend regression passed 124 files with 817 tests passed, 6 intentionally externally gated skipped and 0 failed.
 
 ## Mandatory acceptance scenario matrix
 

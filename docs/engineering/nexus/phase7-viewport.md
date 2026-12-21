@@ -24,7 +24,7 @@ The server-controlled media transport is:
 - `WS /api/compute/viewport-proxy/:grantId`
 - required subprotocols: `compute-viewport.v1` and `auth.<connectionTicket>`
 
-All HTTP routes use `requireAuthActive`. WebSocket upgrades validate the short-lived connection ticket with a constant-time hash comparison, validate browser Origin when present, recheck grant/session/permission/restriction state, and reject missing/invalid tickets before opening any provider connection. Session and grant ownership are rechecked server-side. Cross-customer access returns not-found semantics rather than leaking existence.
+All HTTP routes use `requireAuthActive`. WebSocket upgrades atomically consume the short-lived connection ticket after validating browser Origin when present and rechecking grant/session/permission/restriction state; missing, invalid, expired or previously used tickets are rejected before opening any provider connection. Session and grant ownership are rechecked server-side. Cross-customer access returns not-found semantics rather than leaking existence.
 
 ## Durable schema
 
@@ -47,7 +47,7 @@ The schema records grant mode, status, connection state, client instance, idempo
 3. Provider stream descriptors are created through the provider contract only.
 4. Provider stream URLs and authentication material are server-held; authentication material is encrypted through the existing crypto helper and neither URLs nor authentication material are returned in API-facing sanitized grant objects.
 5. Client connection tickets are opaque random values returned once; only SHA-256 hashes are stored.
-6. Ticket validation uses constant-time comparison and enforces ticket/grant expiry and active grant status.
+6. Ticket validation enforces ticket/grant expiry and active grant status; proxy upgrade consumption is atomic and single-use, so replaying an accepted ticket is rejected even before expiry.
 7. Grant expiry is bounded to 900 seconds; connection tickets are bounded to 60 seconds and never outlive the grant.
 8. Grant revocation clears ticket hashes and encrypted credential references.
 9. Disconnecting or closing a viewport only disconnects the grant; it does not terminate the compute session or valid background work.
@@ -64,7 +64,7 @@ The schema records grant mode, status, connection state, client instance, idempo
 RFB client messages are parsed across arbitrary WebSocket fragmentation. Unsupported extension message types fail closed rather than being relayed without interpretation.
 
 - Read-only grants drop keyboard, pointer and clipboard input.
-- Interactive grants forward keyboard/pointer/clipboard input only while `controlOwner=user`, viewport control is active, sensitive protection is off, the compute session is live-ready, the account is not suspended/spend-blocked, and the corresponding `compute.input.keyboard` or `compute.input.mouse` permission remains enabled.
+- Interactive grants forward keyboard/pointer/clipboard input only while `controlOwner=user`, viewport control is active, sensitive protection is off, the compute session is live-ready, the account is not suspended/spend-blocked, and the corresponding keyboard or mouse permission remains enabled; clipboard input uses the keyboard-input permission because the current compute permission model has no separate clipboard-control permission.
 - Input authorization is cached for at most 100 ms per input class to avoid a database query for every high-frequency pointer movement.
 - Forwarded and dropped input is written as one-second aggregate viewport audit events. Exact keys, pointer positions and clipboard contents are intentionally not written.
 - Pause drops input but does not terminate video. Sensitive-authentication protection terminates/suspends the stream path because pixels themselves are restricted.

@@ -133,6 +133,17 @@ async function fundedUser(amountMicros = 2_000_000): Promise<number> {
   return userId;
 }
 
+async function bindVerifiedStripeCustomer(userId: number, stripeCustomerId: string): Promise<void> {
+  await db.insert(computeCreditPurchasesTable).values({
+    purchaseId: nextId("binding-purchase"),
+    userId,
+    amountMicros: 5_000_000,
+    status: "issued",
+    stripeCustomerId,
+    idempotencyKey: nextId("binding-purchase"),
+  });
+}
+
 async function createSession(userId: number, key: string, maximumAuthorizedCostMicros = "1200000", shutdownAllowanceMicros = "100000") {
   return createComputeSessionIntent(userId, {
     profileKey: "standard_business_operations",
@@ -227,6 +238,16 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       monthlyCapMicros: 10_000_000,
       customerAuthorized: true,
     })).rejects.toMatchObject({ code: "explicit_payment_method_required" });
+    await expect(configureComputeReplenishment(userId, {
+      enabled: true,
+      thresholdMicros: 1_000_000,
+      amountMicros: 5_000_000,
+      monthlyCapMicros: 10_000_000,
+      stripeCustomerId: "cus_not_bound_to_user",
+      paymentMethodId: "pm_compute_configured",
+      customerAuthorized: true,
+    })).rejects.toMatchObject({ code: "stripe_customer_binding_unverified" });
+    await bindVerifiedStripeCustomer(userId, "cus_compute_configured");
     const configured = await configureComputeReplenishment(userId, {
       enabled: true,
       thresholdMicros: 1_000_000,
@@ -936,7 +957,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       evidenceReference: `provider-console-evidence-${tag}`,
       reason: "owner verified final provider console usage after API retrieval failure",
       idempotencyKey: nextId("manual-resolution"),
-      evidence: { offlineTest: true },
+      evidence: { offlineTest: true, providerComputerTerminated: true, providerComputerState: "terminated" },
     };
     const path = `/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`;
     const denied = await request(app).post(path).set(auth(userId)).send(payload);
@@ -987,6 +1008,7 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
       evidenceReference: `provider-console-overage-${tag}`,
       reason: "owner verified provider overage caused by enforcement failure",
       idempotencyKey: nextId("manual-overage-resolution"),
+      evidence: { providerComputerTerminated: true, providerComputerState: "terminated" },
     };
     const path = `/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`;
     const before = await getComputeCreditAccount(userId);
@@ -1011,6 +1033,100 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     const exposure = await db.select().from(computeCreditLedgerEntriesTable)
       .where(and(eq(computeCreditLedgerEntriesTable.userId, userId), eq(computeCreditLedgerEntriesTable.entryType, "manual_resolution_owner_absorbed_exposure")));
     expect(exposure.some((entry) => entry.amountMicros === 200_000 && entry.availableDeltaMicros === 0 && entry.reservedDeltaMicros === 0 && entry.consumedDeltaMicros === 0)).toBe(true);
+  });
+
+
+  it("manual reconciliation bills only the unbilled remainder after partial automated settlement", async () => {
+    const userId = await fundedUser(2_000_000);
+    const adminId = await makeUser("SUPER_ADMIN");
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "manual-partial-settlement");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    await recordComputeUsage({
+      userId,
+      sessionDbId: session.id,
+      amountMicros: 400_000,
+      usageStartedAt: new Date(Date.now() - 40 * 60_000),
+      usageEndedAt: new Date(Date.now() - 30 * 60_000),
+      idempotencyKey: nextId("partial-usage"),
+    });
+    await markComputeReservationReconciliationRequired({ userId, sessionDbId: session.id, reason: "offline partial reconciliation test" });
+    const actualTotalMicros = 900_000;
+    const response = await request(app)
+      .post(`/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`)
+      .set(auth(adminId, "SUPER_ADMIN"))
+      .send({
+        providerActualAmountMicros: String(actualTotalMicros),
+        usageStartedAt: new Date(Date.now() - 40 * 60_000).toISOString(),
+        usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+        evidenceReference: `provider-console-partial-${tag}`,
+        reason: "owner verified final cumulative provider usage",
+        idempotencyKey: nextId("manual-partial-resolution"),
+        evidence: { providerComputerTerminated: true, providerComputerState: "terminated" },
+      });
+    expect(response.status).toBe(201);
+    expect(response.body.billedMicros).toBe(500_000);
+    expect(response.body.releasedMicros).toBe(reservation!.amountMicros - actualTotalMicros);
+    expect(response.body.ownerAbsorbedUnbilledMicros).toBe(0);
+    expect(await getComputeCreditAccount(userId)).toMatchObject({ consumedMicros: actualTotalMicros, reservedMicros: 0 });
+  });
+
+  it("manual reconciliation settles reserved usage even when dispute debt made available credits negative", async () => {
+    const userId = await fundedUser(2_000_000);
+    const adminId = await makeUser("SUPER_ADMIN");
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "manual-negative-available");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    await markComputeReservationReconciliationRequired({ userId, sessionDbId: session.id, reason: "offline negative-balance reconciliation test" });
+    await db.update(computeCreditAccountsTable).set({ availableMicros: -2_000_000 }).where(eq(computeCreditAccountsTable.userId, userId));
+    const actualTotalMicros = reservation!.amountMicros - 200_000;
+    const response = await request(app)
+      .post(`/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`)
+      .set(auth(adminId, "SUPER_ADMIN"))
+      .send({
+        providerActualAmountMicros: String(actualTotalMicros),
+        usageStartedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+        usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+        evidenceReference: `provider-console-negative-${tag}`,
+        reason: "owner verified usage while dispute debt remained outstanding",
+        idempotencyKey: nextId("manual-negative-resolution"),
+        evidence: { providerComputerTerminated: true, providerComputerState: "terminated" },
+      });
+    expect(response.status).toBe(201);
+    expect(response.body.billedMicros).toBe(actualTotalMicros);
+    const account = await getComputeCreditAccount(userId);
+    expect(account).toMatchObject({ availableMicros: -1_800_000, reservedMicros: 0, consumedMicros: actualTotalMicros });
+  });
+
+  it("manual reconciliation requires explicit terminal evidence when the provider computer reference is missing", async () => {
+    const userId = await fundedUser(2_000_000);
+    const adminId = await makeUser("SUPER_ADMIN");
+    const providerId = nextId("provider");
+    await seedRateAndGlobalLimit(providerId);
+    const { session } = await createSession(userId, "manual-missing-provider-ref");
+    expect((await reserveComputeCreditsForSession(session, { providerId })).authorized).toBe(true);
+    const [reservation] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.computeSessionDbId, session.id));
+    await markComputeReservationReconciliationRequired({ userId, sessionDbId: session.id, reason: "offline missing provider reference test" });
+    const response = await request(app)
+      .post(`/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`)
+      .set(auth(adminId, "SUPER_ADMIN"))
+      .send({
+        providerActualAmountMicros: "100000",
+        usageStartedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+        usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+        evidenceReference: `provider-console-missing-ref-${tag}`,
+        reason: "owner verified usage but did not evidence computer termination",
+        idempotencyKey: nextId("manual-missing-ref-resolution"),
+        evidence: { offlineTest: true },
+      });
+    expect(response.status).toBe(409);
+    expect(response.body.code).toBe("provider_termination_evidence_required");
+    const [unchanged] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.id, reservation!.id));
+    expect(unchanged!.status).toBe("reconciliation_required");
   });
 
   it("releases expired unprovisioned reservations independently after worker interruption", async () => {
@@ -1324,6 +1440,8 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
 
   it("fails closed without charging when the explicitly selected replenishment payment method is not attached", async () => {
     const userId = await fundedUser(5_000_000);
+    const [bindingSource] = await db.select().from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)).limit(1);
+    await db.update(computeCreditPurchasesTable).set({ stripeCustomerId: "cus_compute_detached" }).where(eq(computeCreditPurchasesTable.id, bindingSource!.id));
     await configureComputeReplenishment(userId, {
       enabled: true,
       customerAuthorized: true,

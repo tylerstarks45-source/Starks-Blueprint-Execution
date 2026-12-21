@@ -115,6 +115,14 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
   it("audits customer and global compute spend-control mutations transactionally", async () => {
     const userId = await makeUser();
     const adminId = await makeUser("SUPER_ADMIN");
+    await db.insert(computeCreditPurchasesTable).values({
+      purchaseId: `binding-${tag}-phase18-auto`,
+      userId,
+      amountMicros: 5_000_000,
+      status: "issued",
+      stripeCustomerId: "cus_phase18_auto",
+      idempotencyKey: `binding-${tag}-phase18-auto`,
+    });
     await configureComputeReplenishment(userId, {
       enabled: true,
       thresholdMicros: 100_000,

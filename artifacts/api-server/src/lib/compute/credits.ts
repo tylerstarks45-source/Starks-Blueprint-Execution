@@ -14,6 +14,7 @@ import {
   db,
   notificationsTable,
   platformSettingsTable,
+  subscriptionsTable,
   type ComputeCreditAccount,
   type ComputeCreditLedgerEntry,
   type ComputeCreditPurchase,
@@ -373,6 +374,28 @@ async function globalComputeEmergencyBlockedTx(tx: Tx): Promise<boolean> {
   return row?.value === "true";
 }
 
+
+const VERIFIED_COMPUTE_PAYMENT_BINDING_STATUSES = ["issued", "partially_refunded", "refunded", "disputed", "charged_back", "payment_review_required"];
+
+async function hasVerifiedStripeCustomerBindingTx(tx: Tx, userId: number, stripeCustomerId: string): Promise<boolean> {
+  const [purchaseBinding] = await tx.select({ id: computeCreditPurchasesTable.id }).from(computeCreditPurchasesTable)
+    .where(and(
+      eq(computeCreditPurchasesTable.userId, userId),
+      eq(computeCreditPurchasesTable.stripeCustomerId, stripeCustomerId),
+      inArray(computeCreditPurchasesTable.status, VERIFIED_COMPUTE_PAYMENT_BINDING_STATUSES),
+    ))
+    .limit(1);
+  if (purchaseBinding) return true;
+  const [subscriptionBinding] = await tx.select({ id: subscriptionsTable.id }).from(subscriptionsTable)
+    .where(and(
+      eq(subscriptionsTable.userId, userId),
+      eq(subscriptionsTable.stripeCustomerId, stripeCustomerId),
+      inArray(subscriptionsTable.status, ["active", "trialing", "past_due"]),
+    ))
+    .limit(1);
+  return Boolean(subscriptionBinding);
+}
+
 export async function configureComputeReplenishment(userId: number, input: {
   enabled: boolean;
   thresholdMicros?: number;
@@ -399,6 +422,9 @@ export async function configureComputeReplenishment(userId: number, input: {
     await lockComputeCreditUser(tx, userId);
     await ensureAccountTx(tx, userId);
     const [before] = await tx.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1);
+    if (input.enabled && !await hasVerifiedStripeCustomerBindingTx(tx, userId, input.stripeCustomerId!.trim())) {
+      fail(403, "stripe_customer_binding_unverified", "automatic replenishment requires a Stripe customer already bound to this user by verified platform payment evidence");
+    }
     const [updated] = await tx
       .update(computeCreditAccountsTable)
       .set({
@@ -1228,10 +1254,22 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
     if (session.providerComputerId && !["terminated", "failed", "cancelled"].includes(session.state)) {
       fail(409, "terminate_before_manual_resolution", "provider computer must be terminated or verifiably absent before manual financial resolution");
     }
+    if (!session.providerComputerId) {
+      const manualEvidence = (input.evidence ?? {}) as Record<string, unknown>;
+      const providerState = String(manualEvidence.providerComputerState ?? "").toLowerCase();
+      const terminalEvidence = manualEvidence.providerComputerTerminated === true || ["terminated", "stopped", "deleted", "not_found", "absent"].includes(providerState);
+      if (!terminalEvidence) {
+        fail(409, "provider_termination_evidence_required", "manual resolution for a missing provider computer reference requires explicit owner-verified evidence that the provider computer terminated or never existed");
+      }
+    }
 
+    if (actualAmount < reservation.consumedMicros) {
+      fail(409, "manual_amount_below_existing_billing", "verified provider usage is lower than usage already billed; use a financial correction workflow instead of manual settlement");
+    }
     const outstandingBefore = reservationOutstanding(reservation);
-    const billedMicros = Math.min(actualAmount, outstandingBefore);
-    const ownerAbsorbedUnbilledMicros = actualAmount - billedMicros;
+    const unbilledVerifiedMicros = actualAmount - reservation.consumedMicros;
+    const billedMicros = Math.min(unbilledVerifiedMicros, outstandingBefore);
+    const ownerAbsorbedUnbilledMicros = unbilledVerifiedMicros - billedMicros;
     if (ownerAbsorbedUnbilledMicros > 0 && input.ownerAbsorbExcess !== true) {
       fail(409, "owner_absorption_required", "verified provider usage exceeds the customer reservation; explicit owner absorption is required because the customer cannot be overcharged");
     }
@@ -1283,6 +1321,7 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
         actorType: "admin",
         actorUserId: adminUserId,
         reason: input.reason,
+        allowNegativeAvailable: true,
         metadata: {
           manualResolution: true,
           evidenceReference: input.evidenceReference,
@@ -1310,6 +1349,7 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
         actorType: "admin",
         actorUserId: adminUserId,
         reason: input.reason,
+        allowNegativeAvailable: true,
         metadata: { manualResolution: true, evidenceReference: input.evidenceReference },
       });
       ledgerEntries.push(releaseLedger.entry);

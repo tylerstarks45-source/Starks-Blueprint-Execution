@@ -197,6 +197,18 @@ export default function OwnerComputePage() {
         title="Resolve reconciliation manually"
         description="Owner-only settlement path for provider-actual usage when automated provider retrieval is unavailable. Requires explicit evidence; missing provider computers require terminal-state attestation."
         initialValues={{ ownerAbsorbExcess: false, providerComputerTerminated: false, idempotencyKey: key('manual-reconciliation') }}
+        resetOnChange={{
+          reservationId: {
+            providerActualAmountMicros: undefined,
+            usageStartedAt: undefined,
+            usageEndedAt: undefined,
+            ownerAbsorbExcess: false,
+            providerComputerTerminated: false,
+            evidenceReference: undefined,
+            reason: undefined,
+            evidence: undefined,
+          },
+        }}
         fields={[
           { name: 'reservationId', label: 'Reservation ID', required: true },
           { name: 'providerActualAmountMicros', label: 'Provider actual micros', required: true },

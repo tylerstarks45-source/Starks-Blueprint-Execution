@@ -1,6 +1,6 @@
 // NEXUS Phase 17 frontend integration preparation. This is a machine-readable
-// backend contract specification only; it intentionally performs no frontend
-// redesign and does not claim unavailable live streaming is operational.
+// backend contract specification consumed by the implemented compute frontend;
+// it does not claim unavailable live streaming is operational.
 export const NEXUS_FRONTEND_INTEGRATION_VERSION = "nexus-frontend-integration/v1";
 
 const pollingEvents = {
@@ -37,13 +37,13 @@ export type NexusFrontendPageKey =
 export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
   return {
     contractVersion: NEXUS_FRONTEND_INTEGRATION_VERSION,
-    purpose: "backend API, event, permission, response-schema and behavior preparation for the future Replit frontend upgrade",
-    frontendModificationPerformed: false,
+    purpose: "backend API, event, permission, response-schema and behavior contract consumed by the compute frontend surfaces",
+    frontendModificationPerformed: true,
     comprehensiveCapabilityInventory: {
       source: "docs/engineering/titan/phase43-capability-map.json",
       openapiSource: "lib/api-spec/openapi.yaml",
       generatedClientSource: "lib/api-client-react/src/generated and lib/api-zod/src/generated",
-      note: "Phase 43 supplies the complete backend operation inventory; this NEXUS specification identifies the compute/owner additions and the pages that consume them.",
+      note: "Phase 43 supplies the complete backend operation inventory; the React /compute and /owner/compute surfaces consume the NEXUS compute/owner additions without exposing private screens, files or credentials.",
     },
     eventContracts: {
       computeSessionChanged: { sourceTable: "compute_session_events", pollingEndpoint: "GET /api/compute/sessions/:sessionId/viewport-state", ...pollingEvents, payloadSchema: { sessionId: "string", state: "ComputeSessionState", eventType: "string", metadata: "object" } },

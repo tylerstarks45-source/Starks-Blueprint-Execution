@@ -14,6 +14,7 @@ export const lifecycleLinks = [
   ['Operations', '/operations'],
   ['Learning', '/learning'],
   ['Devices', '/devices'],
+  ['Compute', '/compute'],
 ];
 
 export function authHeaders() {

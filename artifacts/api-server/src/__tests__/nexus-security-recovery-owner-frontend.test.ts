@@ -652,7 +652,7 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
 
     const response = await request(app).get("/api/compute/nexus/frontend-integration").set(auth(userId));
     expect(response.status).toBe(200);
-    expect(response.body.frontendModificationPerformed).toBe(false);
+    expect(response.body.frontendModificationPerformed).toBe(true);
     expect(response.body.comprehensiveCapabilityInventory.source).toContain("phase43-capability-map");
     const pages = response.body.pages;
     expect(Object.keys(pages).sort()).toEqual([

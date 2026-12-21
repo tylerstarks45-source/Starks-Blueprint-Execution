@@ -9,3 +9,7 @@ docs/engineering/titan/phase43-*.json linguist-generated
 docs/engineering/titan/phase43-frontend-contracts.md linguist-generated
 docs/engineering/nexus/phase17-frontend-integration-spec.json linguist-generated
 pnpm-lock.yaml linguist-generated
+docs/engineering/nexus/*-validation.json linguist-generated
+docs/engineering/nexus/phase1-requirements-traceability.json linguist-generated
+docs/engineering/nexus/phase2-architecture-contract.json linguist-generated
+docs/engineering/titan/phase44-*.json linguist-generated

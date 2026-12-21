@@ -35,6 +35,7 @@ import { createComputeProvider } from "../lib/compute/provider-gateway";
 import { executeComputeAction } from "../lib/compute/control";
 import { getComputeViewportSessionState, listComputeViewportSessions } from "../lib/compute/viewport";
 import { queueComputeWorkload } from "../lib/compute/optimization";
+import { createComputeRecoveryCheckpoint } from "../lib/compute/resilience";
 import type { ComputeProviderGateway, ComputeStatusReport } from "../lib/compute/contracts";
 
 const tag = `nxp18${Date.now()}`;
@@ -486,6 +487,19 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
       computePermissions: { "compute.session.view": true, "compute.session.control": false } as Record<string, boolean>,
     });
     await expect(lifecycleComputeSession(userId, session.sessionId, "recover", { provider: {} as ComputeProviderGateway })).rejects.toMatchObject({ code: "compute_permission_denied" });
+  });
+
+  it("enforces view and artifact-write permissions before recovery checkpoint creation", async () => {
+    const userId = await makeUser();
+    const session = await createSession(userId, "checkpoint-permission");
+    await upsertComputeSecurityPolicy(userId, {
+      computePermissions: { "compute.artifacts.write": false } as Record<string, boolean>,
+    });
+    await expect(createComputeRecoveryCheckpoint(userId, { sessionId: session.sessionId, reason: "permission validation" })).rejects.toMatchObject({ code: "compute_permission_denied" });
+    await upsertComputeSecurityPolicy(userId, {
+      computePermissions: { "compute.session.view": false, "compute.artifacts.write": true } as Record<string, boolean>,
+    });
+    await expect(createComputeRecoveryCheckpoint(userId, { sessionId: session.sessionId, reason: "permission validation" })).rejects.toMatchObject({ code: "compute_permission_denied" });
   });
 
   it("applies compute view permission to viewport state and session visibility", async () => {

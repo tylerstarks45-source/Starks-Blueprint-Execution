@@ -16,6 +16,7 @@ import {
 import { ComputeSessionError, getComputeSessionForUser, recordComputeEvent } from "./sessions";
 import { lifecycleComputeSession, type ComputeOrchestratorDeps } from "./orchestrator";
 import { reclaimExpiredJobLeases } from "../runtime/jobs";
+import { assertComputePermission } from "./security";
 
 export const NEXUS_COMPUTE_RECOVERY_VERSION = "nexus-compute-recovery/v1";
 
@@ -84,6 +85,9 @@ export async function createComputeRecoveryCheckpoint(userId: number, input: {
 }): Promise<{ artifact: ComputeSessionArtifact; checkpoint: Metadata; duplicate: boolean }> {
   const session = await getComputeSessionForUser(userId, input.sessionId);
   if (!session) fail(404, "not_found", "Compute session not found");
+  const scope = { businessId: session.businessId, workspaceId: session.workspaceId };
+  await assertComputePermission(userId, "compute.session.view", scope);
+  await assertComputePermission(userId, "compute.artifacts.write", scope);
   const artifactId = input.idempotencyKey
     ? `ckpt_${sha256({ userId, sessionId: session.sessionId, idempotencyKey: input.idempotencyKey }).slice(0, 40)}`
     : `ckpt_${randomUUID()}`;

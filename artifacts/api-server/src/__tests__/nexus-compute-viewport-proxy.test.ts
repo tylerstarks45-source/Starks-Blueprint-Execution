@@ -170,7 +170,16 @@ describe("compute viewport server-controlled proxy", () => {
     return `ws://127.0.0.1:${proxyPort}/api/compute/viewport-proxy/${encodeURIComponent(grantId)}`;
   }
 
-  async function connectProxy(): Promise<{ ws: WebSocket; seen: Buffer[] }> {
+  async function issueTicket(): Promise<void> {
+    ticket = `cvpt-test-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    await db.update(computeViewportGrantsTable).set({
+      connectionTicketHash: sha256(ticket),
+      connectionTicketExpiresAt: new Date(Date.now() + 30_000),
+    }).where(eq(computeViewportGrantsTable.grantId, grantId));
+  }
+
+  async function connectProxy(options: { refreshTicket?: boolean } = {}): Promise<{ ws: WebSocket; seen: Buffer[] }> {
+    if (options.refreshTicket !== false) await issueTicket();
     const ws = new WebSocket(proxyUrl(), [COMPUTE_VIEWPORT_PROXY_PROTOCOL, `auth.${ticket}`]);
     const seen: Buffer[] = [];
     ws.on("message", (data) => seen.push(Buffer.isBuffer(data) ? data : Buffer.from(data as ArrayBuffer)));
@@ -276,6 +285,17 @@ describe("compute viewport server-controlled proxy", () => {
     expect(counts.forwardedKeyboard).toBeGreaterThanOrEqual(1);
     expect(counts.droppedKeyboard).toBeGreaterThanOrEqual(2);
     expect(JSON.stringify(auditRows.map((row) => row.payload))).not.toContain("66");
+  });
+
+  it("consumes connection tickets once and rejects their reuse before expiry", async () => {
+    await issueTicket();
+    const first = await connectProxy({ refreshTicket: false });
+    first.ws.close();
+    const reused = new WebSocket(proxyUrl(), [COMPUTE_VIEWPORT_PROXY_PROTOCOL, `auth.${ticket}`]);
+    await expect(new Promise((resolve, reject) => {
+      reused.on("open", resolve);
+      reused.on("error", reject);
+    })).rejects.toThrow(/401/);
   });
 
   it("drops input on a read-only grant even when the customer holds compute control", async () => {

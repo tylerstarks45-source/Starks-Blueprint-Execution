@@ -4,7 +4,7 @@
 // streaming auth material remains encrypted server-side and is used only by
 // the server-controlled streaming proxy.
 import { createHash, randomUUID, timingSafeEqual } from "crypto";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
 import {
   computeSessionEventsTable,
@@ -316,6 +316,26 @@ export async function validateComputeViewportConnectionTicket(grantId: string, t
   const left = Buffer.from(grant.connectionTicketHash, "hex");
   const right = Buffer.from(sha256(ticket), "hex");
   return left.length === right.length && timingSafeEqual(left, right);
+}
+
+export async function consumeComputeViewportConnectionTicket(grantId: string, ticket: string, deps: ComputeViewportDeps = {}): Promise<boolean> {
+  const current = now(deps);
+  const [grant] = await db.select().from(computeViewportGrantsTable).where(eq(computeViewportGrantsTable.grantId, grantId)).limit(1);
+  if (!grant || grant.status !== "active" || !grant.connectionTicketHash || !grant.connectionTicketExpiresAt) return false;
+  if (grant.connectionTicketExpiresAt.getTime() <= current.getTime()) return false;
+  const [session] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, grant.sessionDbId)).limit(1);
+  if (session?.sensitiveAuthProtected) return false;
+  const [consumed] = await db.update(computeViewportGrantsTable).set({
+    connectionTicketHash: null,
+    connectionTicketExpiresAt: null,
+    updatedAt: current,
+  }).where(and(
+    eq(computeViewportGrantsTable.id, grant.id),
+    eq(computeViewportGrantsTable.status, "active"),
+    eq(computeViewportGrantsTable.connectionTicketHash, sha256(ticket)),
+    gt(computeViewportGrantsTable.connectionTicketExpiresAt, current),
+  )).returning({ id: computeViewportGrantsTable.id });
+  return Boolean(consumed);
 }
 
 export async function disconnectComputeViewportGrant(userId: number, grantId: string, deps: ComputeViewportDeps = {}): Promise<ComputeViewportGrant> {

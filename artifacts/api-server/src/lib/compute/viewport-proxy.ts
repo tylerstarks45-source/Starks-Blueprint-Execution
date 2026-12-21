@@ -10,7 +10,7 @@ import { and, eq } from "drizzle-orm";
 import { WebSocket, WebSocketServer, type RawData } from "ws";
 import { computeSessionsTable, computeViewportEventsTable, computeViewportGrantsTable, db } from "@workspace/db";
 import { decrypt } from "../crypto";
-import { validateComputeViewportConnectionTicket } from "./viewport";
+import { consumeComputeViewportConnectionTicket } from "./viewport";
 import { effectiveComputePermissions, getComputeAccountRestriction } from "./security";
 import {
   COMPUTE_VIEWPORT_PROXY_PATH_PREFIX,
@@ -330,10 +330,10 @@ export function attachComputeViewportProxy(server: Server, opts: { isAllowedOrig
     const offered = (req.headers["sec-websocket-protocol"] ?? "").split(",").map((part) => part.trim());
     const ticket = offered.find((part) => part.startsWith("auth."))?.slice(5);
     if (!offered.includes(COMPUTE_VIEWPORT_PROXY_PROTOCOL) || !grantId || !ticket || ticket.length > 4096) { reject(socket, "401 Unauthorized"); return; }
-    if (!(await validateComputeViewportConnectionTicket(grantId, ticket))) { reject(socket, "401 Unauthorized"); return; }
     if (shuttingDown || connectionCount >= MAX_CONNECTIONS) { reject(socket, "503 Service Unavailable"); return; }
     const target = await proxyTarget(grantId);
     if (!target || !(await proxyTargetStillAllowed(grantId))) { reject(socket, "409 Conflict"); return; }
+    if (!(await consumeComputeViewportConnectionTicket(grantId, ticket))) { reject(socket, "401 Unauthorized"); return; }
     if (socket.destroyed) return;
     wss.handleUpgrade(req, socket, head, (client) => {
       void runProxy(client, grantId, target).catch(() => client.close(1011, "viewport proxy failed"));

@@ -236,9 +236,9 @@ class RfbClientMessageParser {
     if (type === 6) { // ClientCutText
       if (this.buffer.length < 8) return null;
       const length = this.buffer.readInt32BE(4);
-      if (length < 0) throw new Error("extended clipboard messages are not enabled for proxied compute viewports");
-      if (length > MAX_CLIENT_CUT_TEXT_BYTES) throw new Error("RFB clipboard message exceeds the bounded size");
-      return 8 + length;
+      const byteLength = length < 0 ? -length : length;
+      if (byteLength > MAX_CLIENT_CUT_TEXT_BYTES) throw new Error("RFB clipboard message exceeds the bounded size");
+      return 8 + byteLength;
     }
     if (type === 150) return 10; // EnableContinuousUpdates
     if (type === 248) { // ClientFence

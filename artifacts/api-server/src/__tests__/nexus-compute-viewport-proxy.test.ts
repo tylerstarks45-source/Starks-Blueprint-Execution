@@ -321,14 +321,21 @@ describe("compute viewport server-controlled proxy", () => {
       readOnlyKey[0] = 4;
       readOnlyKey[4] = 1;
       readOnlyKey.writeUInt32BE(68, 4);
+      const extendedClipboardCaps = Buffer.alloc(12);
+      extendedClipboardCaps[0] = 6;
+      extendedClipboardCaps.writeInt32BE(-4, 4);
+      extendedClipboardCaps.writeUInt32BE(1, 8);
       const framebufferRequest = Buffer.alloc(10);
       framebufferRequest[0] = 3;
       framebufferRequest.writeUInt16BE(641, 6);
       ws.send(readOnlyKey);
+      ws.send(extendedClipboardCaps);
       ws.send(framebufferRequest);
       await waitMessage(ws, (data) => data.subarray(5).equals(framebufferRequest), 5000, seen);
       expect(postAuthMessages.some((data) => data.equals(readOnlyKey))).toBe(false);
+      expect(postAuthMessages.some((data) => data.equals(extendedClipboardCaps))).toBe(false);
       expect(postAuthMessages.some((data) => data.equals(framebufferRequest))).toBe(true);
+      expect(ws.readyState).toBe(WebSocket.OPEN);
     } finally {
       ws.close();
       await db.update(computeViewportGrantsTable).set({ mode: "interactive" }).where(eq(computeViewportGrantsTable.grantId, grantId));

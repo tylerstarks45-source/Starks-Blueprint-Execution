@@ -2,7 +2,7 @@
 
 Current controlling checklist for the post-Project-TITAN backend. The historical pre-TITAN checklist is preserved below only as evidence; its old PR numbers and open/merged labels are not current launch state.
 
-Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). Do not treat that SHA as a fixed final candidate if later commits land; use current reviewed `origin/main` at integration time and record the actual SHA in the Replit acceptance record.
+Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). The NEXUS continuation is currently on [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116), not `main`; use the exact reviewed green PR head at integration time and record that SHA in the Replit acceptance record. Do not treat any historical SHA as a fixed final candidate.
 
 ## 1. Verified complete
 
@@ -15,16 +15,20 @@ Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (
 | Release integration directive | `docs/engineering/titan/phase45-replit-transfer-instructions.md` |
 | Recovery/security/performance evidence | `docs/engineering/titan/phase44-*` artifacts |
 | Capability/API inventory | `docs/engineering/titan/phase43-capability-map.json` |
+| Project NEXUS backend/frontend launch-readiness continuation | PR #116 branch evidence in `docs/engineering/nexus/launch-readiness-final-evidence-2026-12-21.md`; full backend regression 835 passed / 6 intentional external skips / 0 failed on the final local validation head |
+| Server-controlled compute viewport proxy | Implemented/offline-tested; provider stream credentials stay server-side; live provider activation still external |
+| Compute customer/owner frontend surfaces | `/compute` and `/owner/compute` implemented without private screen/file/credential exposure; live provider end-to-end validation still external |
 
 No production deployment, live provider spend, real-money activation, custody/settlement, domain migration, signed-installer release, or public launch is claimed by the items above.
 
 ## 2. Source to move into Replit
 
-Use current reviewed `origin/main`; do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before integration run:
+Use the exact reviewed green head of the integration branch chosen for launch. Until PR #116 is merged, that is the green head of `devin/1797784600-nexus-phase1`; after merge, use current reviewed `origin/main`. Do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before integration run:
 
 ```bash
 git fetch origin
 git rev-parse origin/main
+git ls-remote origin devin/1797784600-nexus-phase1
 ```
 
 Record the printed SHA in the Replit integration acceptance record. Preserve Replit-managed values in the target workspace. In particular compare before overwriting `.replit`, `replit.nix`, `.replitignore`, secrets, object-storage bucket IDs, port mappings, deployment settings, Stripe price IDs and any Replit-owned workflow metadata.
@@ -92,7 +96,10 @@ These are not complete and must not be represented as complete:
 9. Mobile release: owner-controlled Expo/Apple/Google credentials, signing assets, physical-device or approved emulator validation, and store review. Expo static bundles are not native store builds.
 10. Owner-supplied dashboard-only Unreal asset/project integration and validation.
 11. Live third-party provider OAuth/API connections with owner-approved scopes.
-12. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
+12. Owner-authorized E2B/provider credentials, verified pricing/metering, commercial approval, network-isolation evidence and compute activation for NEXUS.
+13. Live provider end-to-end compute viewport verification, including cursor, keyboard, browser, applications, terminal, file and software-development activity. The offline-tested proxy must not be represented as live production proof.
+14. Compute-credit commercial activation review, including Stripe live webhook/payment-method/refund/dispute validation, legal/accounting review and explicit enablement.
+15. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
 
 ## 5. Launch decision rule
 

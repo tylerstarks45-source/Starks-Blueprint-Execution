@@ -312,11 +312,12 @@ describe("centralized OpenRouter infrastructure", () => {
       await vi.waitFor(() => expect(resolvers).toHaveLength(1));
       const rejectedRequestId = `infra-spend-recheck-${stamp}`;
       const second = complete({ prompt: "second", model: "test/model", userId: limitedUserId, requestId: rejectedRequestId });
+      const secondRejection = expect(second).rejects.toMatchObject({ code: "out_of_credits" });
       await new Promise((resolve) => setImmediate(resolve));
 
       resolvers[0]!(jsonResponse(completionPayload("first")));
       await first;
-      await expect(second).rejects.toMatchObject({ code: "out_of_credits" });
+      await secondRejection;
       expect(fetchSpy).toHaveBeenCalledTimes(1);
       const row = await db.select().from(openrouterUsageTable).where(eq(openrouterUsageTable.requestId, rejectedRequestId));
       expect(row).toHaveLength(1);

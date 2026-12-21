@@ -196,23 +196,32 @@ export default function OwnerComputePage() {
       <ActionForm
         title="Resolve reconciliation manually"
         description="Owner-only settlement path for provider-actual usage when automated provider retrieval is unavailable. Requires explicit evidence; missing provider computers require terminal-state attestation."
-        initialValues={{ ownerAbsorbExcess: false, idempotencyKey: key('manual-reconciliation'), evidence: '{"providerComputerTerminated":true,"providerComputerState":"terminated"}' }}
+        initialValues={{ ownerAbsorbExcess: false, providerComputerTerminated: false, idempotencyKey: key('manual-reconciliation') }}
         fields={[
           { name: 'reservationId', label: 'Reservation ID', required: true },
           { name: 'providerActualAmountMicros', label: 'Provider actual micros', required: true },
           { name: 'usageStartedAt', label: 'Usage started ISO timestamp', required: true },
           { name: 'usageEndedAt', label: 'Usage ended ISO timestamp', required: true },
           { name: 'ownerAbsorbExcess', label: 'Owner absorbs unbilled excess', type: 'checkbox' },
+          { name: 'providerComputerTerminated', label: 'I explicitly verify the provider computer terminated or never existed', type: 'checkbox' },
           { name: 'evidenceReference', label: 'Evidence reference', required: true },
           { name: 'reason', label: 'Reason', required: true },
           { name: 'idempotencyKey', label: 'Idempotency key', required: true },
-          { name: 'evidence', label: 'Evidence JSON', type: 'json' },
+          { name: 'evidence', label: 'Evidence JSON', type: 'json', hint: 'Optional additional owner-verified provider evidence; the termination checkbox is never prefilled.' },
         ]}
         submitLabel="Resolve reconciliation"
         confirm="Apply this immutable manual financial reconciliation?"
         onSubmit={async (payload) => {
-          const { reservationId, ...body } = payload;
-          const result = await apiFetch(`/api/compute/nexus/owner/reconciliation/${encodeURIComponent(reservationId)}/resolve`, { method: 'POST', body });
+          const { reservationId, providerComputerTerminated, evidence, ...body } = payload;
+          const evidenceJson = { ...(evidence ?? {}) };
+          if (providerComputerTerminated) {
+            evidenceJson.providerComputerTerminated = true;
+            evidenceJson.providerComputerState = evidenceJson.providerComputerState ?? 'terminated';
+          }
+          const result = await apiFetch(`/api/compute/nexus/owner/reconciliation/${encodeURIComponent(reservationId)}/resolve`, {
+            method: 'POST',
+            body: { ...body, ...(Object.keys(evidenceJson).length ? { evidence: evidenceJson } : {}) },
+          });
           reloadAll();
           return result;
         }}

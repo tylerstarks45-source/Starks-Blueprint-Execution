@@ -1391,6 +1391,10 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
       reason: input.reason,
       providerActualAmountMicros: actualAmount,
       providerActualAmountMicrosExact: String(actualAmount),
+      terminationEvidence: {
+        providerComputerTerminated: input.evidence?.providerComputerTerminated === true,
+        providerComputerState: typeof input.evidence?.providerComputerState === "string" ? input.evidence.providerComputerState.slice(0, 120) : null,
+      },
       billedMicros,
       releasedMicros: releaseMicros,
       ownerAbsorbedUnbilledMicros,

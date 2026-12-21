@@ -1127,6 +1127,25 @@ describe.sequential("NEXUS compute credits and deterministic spending protection
     expect(response.body.code).toBe("provider_termination_evidence_required");
     const [unchanged] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.id, reservation!.id));
     expect(unchanged!.status).toBe("reconciliation_required");
+
+    const zeroBilling = await request(app)
+      .post(`/api/compute/nexus/owner/reconciliation/${reservation!.reservationId}/resolve`)
+      .set(auth(adminId, "SUPER_ADMIN"))
+      .send({
+        providerActualAmountMicros: "0",
+        usageStartedAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+        usageEndedAt: new Date(Date.now() - 5 * 60_000).toISOString(),
+        evidenceReference: `provider-console-zero-${tag}`,
+        reason: "owner verified no billable usage and terminal computer state",
+        idempotencyKey: nextId("manual-zero-resolution"),
+        evidence: { providerComputerTerminated: true, providerComputerState: "terminated" },
+      });
+    expect(zeroBilling.status).toBe(201);
+    expect(zeroBilling.body.billedMicros).toBe(0);
+    const [resolved] = await db.select().from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.id, reservation!.id));
+    expect((resolved!.metadata as Record<string, unknown>).manualResolution).toMatchObject({
+      terminationEvidence: { providerComputerTerminated: true, providerComputerState: "terminated" },
+    });
   });
 
   it("releases expired unprovisioned reservations independently after worker interruption", async () => {

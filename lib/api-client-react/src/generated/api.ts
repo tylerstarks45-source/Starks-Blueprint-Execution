@@ -629,6 +629,8 @@ import type {
   PostComponentsRegisterContractBody,
   PostComponentsThemesContractBody,
   PostComponentsVariantsContractBody,
+  PostComputeCredentialGrantsGrantIdExecuteCommandContractBody,
+  PostComputeCredentialGrantsGrantIdRevokeContractBody,
   PostComputeCreditsCheckoutContractBody,
   PostComputeCreditsCorrectionsContractBody,
   PostComputeCreditsEmergencySpendBlockContractBody,
@@ -648,6 +650,7 @@ import type {
   PostComputeNexusSecurityNetworkTargetCheckContractBody,
   PostComputeNexusSecurityRetentionSweepContractBody,
   PostComputeSessionsContractBody,
+  PostComputeSessionsSessionIdCredentialGrantsContractBody,
   PostComputeSessionsSessionIdLifecycleContractBody,
   PostComputeSessionsSessionIdSensitiveAuthProtectionContractBody,
   PostComputeSessionsSessionIdViewportControlContractBody,
@@ -125103,4 +125106,301 @@ export const usePostComputeNexusOwnerReconciliationReservationIdResolveContract 
         TContext
       > => {
       return useMutation(getPostComputeNexusOwnerReconciliationReservationIdResolveContractMutationOptions(options));
+    }
+
+export const getPostComputeCredentialGrantsGrantIdExecuteCommandContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/credential-grants/${grantId}/execute-command`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credential-grants/{grantId}/execute-command
+ */
+export const postComputeCredentialGrantsGrantIdExecuteCommandContract = async (grantId: string,
+    postComputeCredentialGrantsGrantIdExecuteCommandContractBody: PostComputeCredentialGrantsGrantIdExecuteCommandContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeCredentialGrantsGrantIdExecuteCommandContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeCredentialGrantsGrantIdExecuteCommandContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeCredentialGrantsGrantIdExecuteCommandContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>, TError,{grantId: string;data: BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>, TError,{grantId: string;data: BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeCredentialGrantsGrantIdExecuteCommandContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>, {grantId: string;data: BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeCredentialGrantsGrantIdExecuteCommandContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeCredentialGrantsGrantIdExecuteCommandContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>>
+    export type PostComputeCredentialGrantsGrantIdExecuteCommandContractMutationBody = BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>
+    export type PostComputeCredentialGrantsGrantIdExecuteCommandContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/credential-grants/{grantId}/execute-command
+ */
+export const usePostComputeCredentialGrantsGrantIdExecuteCommandContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>, TError,{grantId: string;data: BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdExecuteCommandContract>>,
+        TError,
+        {grantId: string;data: BodyType<PostComputeCredentialGrantsGrantIdExecuteCommandContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeCredentialGrantsGrantIdExecuteCommandContractMutationOptions(options));
+    }
+
+export const getPostComputeCredentialGrantsGrantIdRevokeContractUrl = (grantId: string,) => {
+
+
+
+
+  return `/api/compute/credential-grants/${grantId}/revoke`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credential-grants/{grantId}/revoke
+ */
+export const postComputeCredentialGrantsGrantIdRevokeContract = async (grantId: string,
+    postComputeCredentialGrantsGrantIdRevokeContractBody?: PostComputeCredentialGrantsGrantIdRevokeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeCredentialGrantsGrantIdRevokeContractUrl(grantId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeCredentialGrantsGrantIdRevokeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeCredentialGrantsGrantIdRevokeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeCredentialGrantsGrantIdRevokeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>, {grantId: string;data?: BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody>}> = (props) => {
+          const {grantId,data} = props ?? {};
+
+          return  postComputeCredentialGrantsGrantIdRevokeContract(grantId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeCredentialGrantsGrantIdRevokeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>>
+    export type PostComputeCredentialGrantsGrantIdRevokeContractMutationBody = BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody> | undefined
+    export type PostComputeCredentialGrantsGrantIdRevokeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/credential-grants/{grantId}/revoke
+ */
+export const usePostComputeCredentialGrantsGrantIdRevokeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>, TError,{grantId: string;data?: BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeCredentialGrantsGrantIdRevokeContract>>,
+        TError,
+        {grantId: string;data?: BodyType<PostComputeCredentialGrantsGrantIdRevokeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeCredentialGrantsGrantIdRevokeContractMutationOptions(options));
+    }
+
+export const getGetComputeSessionsSessionIdCredentialGrantsContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/credential-grants`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/sessions/{sessionId}/credential-grants
+ */
+export const getComputeSessionsSessionIdCredentialGrantsContract = async (sessionId: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputeSessionsSessionIdCredentialGrantsContractUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputeSessionsSessionIdCredentialGrantsContractQueryKey = (sessionId: string,) => {
+    return [
+    `/api/compute/sessions/${sessionId}/credential-grants`
+    ] as const;
+    }
+
+
+export const getGetComputeSessionsSessionIdCredentialGrantsContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>, TError = ErrorType<ErrorResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputeSessionsSessionIdCredentialGrantsContractQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>> = ({ signal }) => getComputeSessionsSessionIdCredentialGrantsContract(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sessionId !== null && sessionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputeSessionsSessionIdCredentialGrantsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>>
+export type GetComputeSessionsSessionIdCredentialGrantsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /compute/sessions/{sessionId}/credential-grants
+ */
+
+export function useGetComputeSessionsSessionIdCredentialGrantsContract<TData = Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>, TError = ErrorType<ErrorResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeSessionsSessionIdCredentialGrantsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputeSessionsSessionIdCredentialGrantsContractQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostComputeSessionsSessionIdCredentialGrantsContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/compute/sessions/${sessionId}/credential-grants`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/credential-grants
+ */
+export const postComputeSessionsSessionIdCredentialGrantsContract = async (sessionId: string,
+    postComputeSessionsSessionIdCredentialGrantsContractBody: PostComputeSessionsSessionIdCredentialGrantsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputeSessionsSessionIdCredentialGrantsContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputeSessionsSessionIdCredentialGrantsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputeSessionsSessionIdCredentialGrantsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>}, TContext> => {
+
+const mutationKey = ['postComputeSessionsSessionIdCredentialGrantsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>, {sessionId: string;data: BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputeSessionsSessionIdCredentialGrantsContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputeSessionsSessionIdCredentialGrantsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>>
+    export type PostComputeSessionsSessionIdCredentialGrantsContractMutationBody = BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>
+    export type PostComputeSessionsSessionIdCredentialGrantsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /compute/sessions/{sessionId}/credential-grants
+ */
+export const usePostComputeSessionsSessionIdCredentialGrantsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>, TError,{sessionId: string;data: BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputeSessionsSessionIdCredentialGrantsContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputeSessionsSessionIdCredentialGrantsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputeSessionsSessionIdCredentialGrantsContractMutationOptions(options));
     }

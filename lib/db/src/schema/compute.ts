@@ -131,6 +131,31 @@ export const computeViewportGrantsTable = pgTable("compute_viewport_grants", {
   index("compute_viewport_grants_expiry_idx").on(t.status, t.grantExpiresAt),
 ]);
 
+export const computeCredentialGrantsTable = pgTable("compute_credential_grants", {
+  id: serial("id").primaryKey(),
+  grantId: text("grant_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  sessionDbId: integer("session_db_id").notNull().references(() => computeSessionsTable.id, { onDelete: "cascade" }),
+  businessId: integer("business_id").references(() => businessesTable.id, { onDelete: "set null" }),
+  workspaceId: integer("workspace_id").references(() => businessWorkspaces.id, { onDelete: "set null" }),
+  credentialKey: text("credential_key").notNull(),
+  status: text("status").notNull().default("active"),
+  idempotencyKey: text("idempotency_key").notNull(),
+  useCount: integer("use_count").notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  metadata: jsonb("metadata").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("compute_credential_grants_grant_uidx").on(t.grantId),
+  uniqueIndex("compute_credential_grants_idem_uidx").on(t.sessionDbId, t.userId, t.idempotencyKey),
+  index("compute_credential_grants_user_idx").on(t.userId, t.status, t.createdAt),
+  index("compute_credential_grants_session_idx").on(t.sessionDbId, t.status, t.createdAt),
+  index("compute_credential_grants_expiry_idx").on(t.status, t.expiresAt),
+]);
+
 export const computeViewportEventsTable = pgTable("compute_viewport_events", {
   id: serial("id").primaryKey(),
   sessionDbId: integer("session_db_id").notNull().references(() => computeSessionsTable.id, { onDelete: "cascade" }),
@@ -540,6 +565,7 @@ export type ComputeSessionEvent = typeof computeSessionEventsTable.$inferSelect;
 export type ComputeSessionAction = typeof computeSessionActionsTable.$inferSelect;
 export type ComputeSessionArtifact = typeof computeSessionArtifactsTable.$inferSelect;
 export type ComputeViewportGrant = typeof computeViewportGrantsTable.$inferSelect;
+export type ComputeCredentialGrant = typeof computeCredentialGrantsTable.$inferSelect;
 export type ComputeViewportEvent = typeof computeViewportEventsTable.$inferSelect;
 export type ComputeViewportRecording = typeof computeViewportRecordingsTable.$inferSelect;
 export type ComputeCreditAccount = typeof computeCreditAccountsTable.$inferSelect;

@@ -122,6 +122,7 @@ import {
   verifyTransferPayment,
 } from "../secure-transfers";
 import { startComputeWorkflow, lifecycleComputeSession } from "../compute/orchestrator";
+import { createComputeCredentialGrant, executeComputeCommandWithCredential, listComputeCredentialGrants, revokeComputeCredentialGrant, sanitizeComputeCredentialGrant } from "../compute/credentials";
 import { listComputeSessionActions } from "../compute/control";
 import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute/sessions";
 import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
@@ -1112,7 +1113,7 @@ const SPECS: ToolSpec[] = [
     description: "Governed NEXUS virtual-computer execution. Computes are inactive until prepaid compute credits and provider authorization exist; ASH can create bounded execution intents, inspect truthfully reported state, and lifecycle them without bypassing financial controls.",
     parameters: obj(
       {
-        operation: { type: "string", enum: ["capabilities", "optimize", "schedule_batch", "analytics", "cache", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover"], description: "Compute operation" },
+        operation: { type: "string", enum: ["capabilities", "optimize", "schedule_batch", "analytics", "cache", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover", "credential_grant_create", "credential_grant_list", "credential_grant_revoke", "credential_execute"], description: "Compute operation" },
         sessionId: str("Compute session id for session-specific operations"),
         objective: str("Bounded business objective for start"),
         businessId: int("Canonical business id; call list_businesses first"),
@@ -1138,11 +1139,20 @@ const SPECS: ToolSpec[] = [
         batchId: str("Compute workload batch id for scheduling"),
         cacheKey: str("Dependency cache key"),
         artifactReference: str("Workspace artifact reference for dependency cache registration"),
+        credentialKey: str("Connected credential key identifier only; never provide a credential value"),
+        grantId: str("Scoped compute credential grant id"),
+        expiresInSeconds: int("Credential grant lifetime, 60-3600 seconds"),
+        command: str("Credential-brokered command; use $SGG_COMPUTE_CREDENTIAL_SECRET and never paste the credential value"),
+        args: { type: "array", description: "Credential-brokered command argument strings" },
+        cwd: str("Credential-brokered command working directory"),
+        timeoutMs: int("Credential-brokered command timeout in milliseconds"),
+        captureOutput: { type: "boolean", description: "Capture bounded command output with exact credential redaction" },
+        actionId: str("Credential-brokered command action idempotency key"),
       },
       ["operation"],
     ),
     kind: "server",
-    actionKind: (a) => String(a["operation"] ?? "") === "start" ? "spend" : ["capabilities", "status", "list", "actions", "analytics"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    actionKind: (a) => String(a["operation"] ?? "") === "start" ? "spend" : ["credential_grant_create", "credential_grant_revoke", "credential_execute"].includes(String(a["operation"] ?? "")) ? "connect_service" : ["capabilities", "status", "list", "actions", "analytics", "credential_grant_list"].includes(String(a["operation"] ?? "")) ? "read" : "build",
     run: async (userId, a) => {
       const operation = String(a["operation"] ?? "");
       const sessionId = typeof a["sessionId"] === "string" ? a["sessionId"] : "";
@@ -1300,6 +1310,43 @@ const SPECS: ToolSpec[] = [
           if (!s) return { error: "Compute session not found", status: 404 };
           await assertComputePermission(userId, "compute.session.view", { businessId: s.businessId, workspaceId: s.workspaceId });
           return listComputeSessionActions(userId, sessionId);
+        }
+        case "credential_grant_create": {
+          if (!sessionId) return { error: "sessionId is required", status: 400 };
+          if (typeof a["credentialKey"] !== "string" || !a["credentialKey"].trim()) return { error: "credentialKey is required", status: 400 };
+          const credentialKey = a["credentialKey"];
+          const idempotencyKey = typeof a["idempotencyKey"] === "string" && a["idempotencyKey"].trim()
+            ? a["idempotencyKey"]
+            : `ash-credential-grant:${createHash("sha256").update(JSON.stringify({ userId, sessionId, credentialKey })).digest("hex").slice(0, 32)}`;
+          const created = await createComputeCredentialGrant(userId, sessionId, {
+            credentialKey,
+            expiresInSeconds: typeof a["expiresInSeconds"] === "number" ? a["expiresInSeconds"] : undefined,
+            idempotencyKey,
+          });
+          return { grant: sanitizeComputeCredentialGrant(created.grant, sessionId), deduplicated: created.deduplicated, credentialValueIncluded: false };
+        }
+        case "credential_grant_list": {
+          if (!sessionId) return { error: "sessionId is required", status: 400 };
+          return { grants: await listComputeCredentialGrants(userId, sessionId), credentialValueIncluded: false };
+        }
+        case "credential_grant_revoke": {
+          if (typeof a["grantId"] !== "string" || !a["grantId"].trim()) return { error: "grantId is required", status: 400 };
+          return { grant: await revokeComputeCredentialGrant(userId, a["grantId"]), credentialValueIncluded: false };
+        }
+        case "credential_execute": {
+          if (typeof a["grantId"] !== "string" || !a["grantId"].trim()) return { error: "grantId is required", status: 400 };
+          if (typeof a["command"] !== "string" || !a["command"].trim()) return { error: "command is required", status: 400 };
+          const result = await executeComputeCommandWithCredential(userId, a["grantId"], {
+            command: a["command"],
+            args: Array.isArray(a["args"]) ? a["args"].map(String).slice(0, 100) : undefined,
+            cwd: typeof a["cwd"] === "string" ? a["cwd"] : undefined,
+            timeoutMs: typeof a["timeoutMs"] === "number" ? a["timeoutMs"] : 30_000,
+            captureOutput: typeof a["captureOutput"] === "boolean" ? a["captureOutput"] : true,
+            actionId: typeof a["actionId"] === "string" && a["actionId"].trim()
+              ? a["actionId"]
+              : `ash-credential-action:${createHash("sha256").update(JSON.stringify({ userId, grantId: a["grantId"], command: a["command"], args: a["args"] ?? [], cwd: a["cwd"] ?? null, timeoutMs: a["timeoutMs"] ?? 30_000, captureOutput: a["captureOutput"] ?? true })).digest("hex").slice(0, 32)}`,
+          });
+          return { result, credentialValueIncluded: false, exactCredentialOutputRedacted: true };
         }
         case "suspend":
         case "resume":

@@ -37,6 +37,7 @@ import { ComputeSessionError } from "../lib/compute/sessions";
 import { ComputeCreditError, resolveComputeReservationManually } from "../lib/compute/credits";
 import { ComputeProviderError, sanitizeComputeProviderError } from "../lib/compute/errors";
 import { lifecycleComputeSession, startComputeWorkflow } from "../lib/compute/orchestrator";
+import { createComputeCredentialGrant, executeComputeCommandWithCredential, listComputeCredentialGrants, revokeComputeCredentialGrant, sanitizeComputeCredentialGrant } from "../lib/compute/credentials";
 
 const router: IRouter = Router();
 
@@ -101,6 +102,21 @@ const omegaComputeBudgetSchema = z.object({
   targetUserId: z.number().int().positive().optional(),
   budgetMicros: z.number().int().positive(),
   reason: z.string().trim().min(1).max(500).optional(),
+});
+
+const credentialGrantCreateSchema = z.object({
+  credentialKey: z.string().trim().regex(/^\S{1,160}$/, "credential key must be non-empty bounded text without whitespace"),
+  expiresInSeconds: z.number().int().min(60).max(3600).optional(),
+  idempotencyKey: z.string().trim().min(4).max(160),
+});
+
+const credentialCommandSchema = z.object({
+  command: z.string().trim().min(1).max(10_000),
+  args: z.array(z.string().max(4_000)).max(100).optional(),
+  cwd: z.string().trim().min(1).max(2_000).optional(),
+  timeoutMs: z.number().int().min(1).max(600_000),
+  captureOutput: z.boolean().optional(),
+  actionId: z.string().trim().min(4).max(180).optional(),
 });
 
 const manualReconciliationResolutionSchema = z.object({
@@ -294,6 +310,54 @@ router.put("/nexus/security/retention-policy", async (req, res): Promise<void> =
   if (!parsed.success) return validationError(res, parsed);
   try {
     res.json(serialize(await upsertComputeSecurityPolicy(userId, parsed.data)));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
+});
+
+router.post("/sessions/:sessionId/credential-grants", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const parsed = credentialGrantCreateSchema.safeParse(req.body);
+  if (!parsed.success) return validationError(res, parsed);
+  try {
+    const result = await createComputeCredentialGrant(userId, req.params.sessionId, parsed.data);
+    res.status(result.deduplicated ? 200 : 201).json(serialize({
+      deduplicated: result.deduplicated,
+      grant: sanitizeComputeCredentialGrant(result.grant, result.sessionId),
+    }));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
+});
+
+router.get("/sessions/:sessionId/credential-grants", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  try {
+    res.json(serialize({ grants: await listComputeCredentialGrants(userId, req.params.sessionId) }));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
+});
+
+router.post("/credential-grants/:grantId/revoke", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  try {
+    res.json(serialize({ grant: await revokeComputeCredentialGrant(userId, req.params.grantId) }));
+  } catch (error) {
+    if (!sendKnown(error, res)) throw error;
+  }
+});
+
+router.post("/credential-grants/:grantId/execute-command", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const parsed = credentialCommandSchema.safeParse(req.body);
+  if (!parsed.success) return validationError(res, parsed);
+  try {
+    res.json(serialize({ result: await executeComputeCommandWithCredential(userId, req.params.grantId, parsed.data) }));
   } catch (error) {
     if (!sendKnown(error, res)) throw error;
   }

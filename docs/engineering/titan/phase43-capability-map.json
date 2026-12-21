@@ -25158,11 +25158,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25223,11 +25223,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25304,11 +25304,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25367,11 +25367,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25430,11 +25430,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25482,11 +25482,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25530,11 +25530,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25597,11 +25597,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25649,11 +25649,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25701,11 +25701,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25751,11 +25751,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25839,11 +25839,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25889,11 +25889,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -25939,11 +25939,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -26019,11 +26019,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Credits backend capability"
@@ -26085,11 +26085,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -26140,11 +26140,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26212,11 +26212,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26284,11 +26284,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26363,11 +26363,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26441,11 +26441,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26493,11 +26493,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26552,11 +26552,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26611,11 +26611,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26680,11 +26680,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26739,11 +26739,11 @@
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Viewport backend capability"
@@ -26808,11 +26808,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -71461,7 +71461,7 @@
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
             "nexus-compute-credits.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-financial-privacy.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Subscriptions backend capability"
@@ -71518,6 +71518,7 @@
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
+            "nexus-financial-privacy.test.ts",
             "phase14-regression.test.ts",
             "phase32-business-import.test.ts",
             "phase42-visualization-contracts.test.ts",
@@ -71567,6 +71568,7 @@
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
+            "nexus-financial-privacy.test.ts",
             "phase14-regression.test.ts",
             "phase32-business-import.test.ts",
             "phase42-visualization-contracts.test.ts",
@@ -71623,6 +71625,7 @@
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
+            "nexus-financial-privacy.test.ts",
             "phase14-regression.test.ts",
             "phase32-business-import.test.ts",
             "phase42-visualization-contracts.test.ts",
@@ -71672,6 +71675,7 @@
           },
           "testEvidence": [
             "ash-control-missions.test.ts",
+            "nexus-financial-privacy.test.ts",
             "phase14-regression.test.ts",
             "phase32-business-import.test.ts",
             "phase42-visualization-contracts.test.ts",
@@ -71739,7 +71743,7 @@
           "genesis-mission-connections.test.ts",
           "launch.test.ts",
           "nexus-compute-credits.test.ts",
-          "nexus-phase18-remediation.test.ts",
+          "nexus-financial-privacy.test.ts",
           "phase14-regression.test.ts",
           "phase32-business-import.test.ts",
           "phase42-visualization-contracts.test.ts",
@@ -83421,13 +83425,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83474,13 +83478,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83562,13 +83566,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83614,13 +83618,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83707,13 +83711,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83783,13 +83787,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83862,13 +83866,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83914,13 +83918,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -83966,13 +83970,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84046,13 +84050,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84098,13 +84102,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84150,13 +84154,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84200,13 +84204,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84259,13 +84263,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84316,13 +84320,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84375,13 +84379,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84434,13 +84438,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84484,13 +84488,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84537,13 +84541,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84629,13 +84633,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84681,13 +84685,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84731,13 +84735,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84785,13 +84789,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84837,13 +84841,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84887,13 +84891,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -84944,13 +84948,13 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-e2b-provider.test.ts",
             "phase14-regression.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase29-software-engineering.test.ts",
             "phase44-performance-scalability.test.ts",
-            "phase6-workspace.test.ts",
-            "phase7-factory.test.ts"
+            "phase6-workspace.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 047: Unified Workspace & Project System \u2014 REST API"
@@ -85006,13 +85010,13 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-e2b-provider.test.ts",
           "phase14-regression.test.ts",
           "phase27-empire-isolation.test.ts",
           "phase29-software-engineering.test.ts",
           "phase44-performance-scalability.test.ts",
-          "phase6-workspace.test.ts",
-          "phase7-factory.test.ts"
+          "phase6-workspace.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -89344,7 +89348,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 49
+            "line": 98
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89399,7 +89403,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 90
+            "line": 139
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89451,7 +89455,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 178
+            "line": 227
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89501,7 +89505,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 63
+            "line": 112
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -89558,7 +89562,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 131
+            "line": 180
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -91630,17 +91634,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 433
+            "line": 497
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91682,17 +91686,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 439
+            "line": 503
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91754,11 +91758,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -91801,17 +91805,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 355
+            "line": 419
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91872,17 +91876,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 343
+            "line": 407
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -91975,17 +91979,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 370
+            "line": 434
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92141,17 +92145,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 330
+            "line": 394
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92213,11 +92217,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -92297,17 +92301,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 510
+            "line": 574
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92347,17 +92351,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 595
+            "line": 659
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92397,17 +92401,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 457
+            "line": 521
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92463,17 +92467,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 474
+            "line": 538
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92523,17 +92527,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 464
+            "line": 528
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92597,17 +92601,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 486
+            "line": 550
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92667,17 +92671,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 542
+            "line": 606
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92715,17 +92719,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 451
+            "line": 515
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92776,17 +92780,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 567
+            "line": 631
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92824,17 +92828,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 535
+            "line": 599
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92902,17 +92906,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 555
+            "line": 619
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -92972,17 +92976,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 498
+            "line": 562
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93068,17 +93072,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 523
+            "line": 587
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93160,17 +93164,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 579
+            "line": 643
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93235,11 +93239,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93302,17 +93306,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 382
+            "line": 446
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93369,17 +93373,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 421
+            "line": 485
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93419,17 +93423,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 411
+            "line": 475
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93467,17 +93471,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 395
+            "line": 459
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93517,17 +93521,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 401
+            "line": 465
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93589,11 +93593,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93601,6 +93605,151 @@
     },
     {
       "apiEndpoints": [
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/credential-grants/{grantId}/execute-command",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCredentialGrantsGrantIdExecuteCommandContract",
+          "path": "/compute/credential-grants/{grantId}/execute-command",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "actionId": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "array"
+                },
+                "captureOutput": {
+                  "type": "boolean"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "cwd": {
+                  "type": "string"
+                },
+                "timeoutMs": {
+                  "type": "integer"
+                }
+              },
+              "optional": [
+                "actionId",
+                "args",
+                "captureOutput",
+                "cwd"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "command",
+                "timeoutMs"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [
+              "grantId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "result"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 354
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "explicit_endpoint_or_lifecycle_action",
+          "endpointId": "POST /compute/credential-grants/{grantId}/revoke",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeCredentialGrantsGrantIdRevokeContract",
+          "path": "/compute/credential-grants/{grantId}/revoke",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "grantId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "grant"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 344
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
         {
           "approvalRequirements": "no_additional_approval_detected_statically",
           "businessContext": "not_required",
@@ -93649,17 +93798,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 318
+            "line": 382
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93697,17 +93846,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 284
+            "line": 300
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93802,17 +93951,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 290
+            "line": 306
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93871,17 +94020,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 302
+            "line": 366
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -93915,7 +94064,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 3,
+        "mutatingOperations": 5,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -93943,11 +94092,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -94057,17 +94206,144 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 259
+            "line": 275
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /compute/sessions/{sessionId}/credential-grants",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getComputeSessionsSessionIdCredentialGrantsContract",
+          "path": "/compute/sessions/{sessionId}/credential-grants",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "sessionId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "grants"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 334
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Compute Nexus backend capability"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /compute/sessions/{sessionId}/credential-grants",
+          "executionStatus": "durable_or_audited_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postComputeSessionsSessionIdCredentialGrantsContract",
+          "path": "/compute/sessions/{sessionId}/credential-grants",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [
+            "durable status polling",
+            "domain event/activity feed"
+          ],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "credentialKey": {
+                  "type": "string"
+                },
+                "expiresInSeconds": {
+                  "type": "integer"
+                },
+                "idempotencyKey": {
+                  "type": "string"
+                }
+              },
+              "optional": [
+                "expiresInSeconds"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "credentialKey",
+                "idempotencyKey"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [
+              "sessionId"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/compute-nexus.ts",
+            "line": 318
+          },
+          "testEvidence": [
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "nexus-compute-architecture.test.ts",
+            "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
+            "nexus-compute-credits.test.ts",
+            "nexus-compute-optimization.test.ts",
+            "nexus-compute-viewport.test.ts",
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -94123,17 +94399,17 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/compute-nexus.ts",
-            "line": 272
+            "line": 288
           },
           "testEvidence": [
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-architecture.test.ts",
             "nexus-compute-core.test.ts",
+            "nexus-compute-credentials.test.ts",
             "nexus-compute-credits.test.ts",
             "nexus-compute-optimization.test.ts",
             "nexus-compute-viewport.test.ts",
-            "nexus-e2b-provider.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-e2b-provider.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Compute Nexus backend capability"
@@ -94167,8 +94443,8 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 2,
-        "readOperations": false,
+        "mutatingOperations": 3,
+        "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
       "futurePages": [
@@ -94198,11 +94474,11 @@
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-architecture.test.ts",
           "nexus-compute-core.test.ts",
+          "nexus-compute-credentials.test.ts",
           "nexus-compute-credits.test.ts",
           "nexus-compute-optimization.test.ts",
           "nexus-compute-viewport.test.ts",
-          "nexus-e2b-provider.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-e2b-provider.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -94442,27 +94718,27 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-21T17:42:36.826655Z",
+  "generatedAtUtc": "2026-12-21T18:28:47.689336Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 1,
-        "pathEntries": 1
+        "operations": 4,
+        "pathEntries": 3
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
+        "operations": 1617,
+        "pathEntries": 1452
+      },
+      "before": {
+        "coveredScannedOperations": 1613,
         "operations": 1613,
         "pathEntries": 1449
       },
-      "before": {
-        "coveredScannedOperations": 1612,
-        "operations": 1612,
-        "pathEntries": 1448
-      },
-      "generatedOperationsRefreshed": 1441,
+      "generatedOperationsRefreshed": 1442,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",
@@ -94480,11 +94756,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 152,
-    "operations": 1613,
+    "operations": 1617,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 152,
     "signedInCapabilities": 148,
-    "uniquePaths": 1449
+    "uniquePaths": 1452
   }
 }

@@ -674,6 +674,9 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
     }
     expect(pages.owner_command_center.requiredEndpoints).toContain("GET /api/compute/nexus/owner/overview");
     expect(pages.ash_computer_center.requiredEndpoints).toContain("POST /api/compute/nexus/recovery/checkpoints");
+    expect(pages.ash_computer_center.requiredEndpoints).toContain("POST /api/compute/sessions/:sessionId/credential-grants");
+    expect(pages.ash_computer_center.requiredEndpoints).toContain("POST /api/compute/credential-grants/:grantId/execute-command");
+    expect(pages.ash_computer_center.responseSchemas.credentialGrant).toContain("never returned");
     expect(response.body.eventContracts.computeSessionChanged.websocketOperational).toBe(false);
     for (const contract of Object.values(response.body.eventContracts) as Array<Record<string, unknown>>) expect(String(contract.pollingEndpoint)).toMatch(/^GET \/api\//);
     expect(response.body.visualization.states).toHaveLength(12);

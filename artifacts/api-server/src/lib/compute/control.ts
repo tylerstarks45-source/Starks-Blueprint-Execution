@@ -55,6 +55,20 @@ function redactValue(key: string, value: unknown): unknown {
   return value;
 }
 
+
+function redactExactValues(value: unknown, sensitiveValues: string[] = []): unknown {
+  const secrets = sensitiveValues.filter((entry) => entry.length > 0);
+  if (!secrets.length) return value;
+  if (typeof value === "string") {
+    let redacted = value;
+    for (const secret of secrets) redacted = redacted.split(secret).join("[redacted]");
+    return redacted;
+  }
+  if (Array.isArray(value)) return value.map((entry) => redactExactValues(entry, secrets));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([key, entry]) => [key, redactExactValues(entry, secrets)]));
+  return value;
+}
+
 function redactedForStorage(value: unknown): unknown {
   return redactValue("", value);
 }
@@ -209,7 +223,7 @@ export async function executeComputeAction(
   userId: number,
   sessionId: string,
   action: ComputeControlAction,
-  deps: { provider: ComputeProviderGateway; actor?: ComputeControlActor },
+  deps: { provider: ComputeProviderGateway; actor?: ComputeControlActor; sensitiveValues?: string[] },
 ): Promise<unknown> {
   const initial = await getComputeSessionForUser(userId, sessionId);
   if (!initial) throw new ComputeSessionError("Compute session not found", 404, "not_found");
@@ -275,17 +289,18 @@ export async function executeComputeAction(
         result = await registerComputeArtifact({ session: controlled, ...action.input });
         break;
     }
-    const storedResult = action.kind === "screenshot_capture" && result && typeof result === "object"
-      ? { ...(result as Record<string, unknown>), imageBase64: `[omitted ${(result as { imageBase64?: string }).imageBase64?.length ?? 0} base64 chars]` }
-      : boundedText(result);
+    const redactedResult = redactExactValues(result, deps.sensitiveValues);
+    const storedResult = action.kind === "screenshot_capture" && redactedResult && typeof redactedResult === "object"
+      ? { ...(redactedResult as Record<string, unknown>), imageBase64: `[omitted ${(redactedResult as { imageBase64?: string }).imageBase64?.length ?? 0} base64 chars]` }
+      : boundedText(redactedResult);
     await db.update(computeSessionActionsTable)
       .set({ status: "succeeded", result: storedResult as Record<string, unknown>, completedAt: new Date() })
       .where(eq(computeSessionActionsTable.id, actionRow.id));
     await recordComputeEvent(controlled.id, "action_succeeded", `${action.kind} succeeded`, { actionId, kind: action.kind }, actor);
     await finishControl(controlled.id, true);
-    return result;
+    return redactedResult;
   } catch (error) {
-    const message = sanitizeComputeProviderError(error);
+    const message = String(redactExactValues(sanitizeComputeProviderError(error), deps.sensitiveValues));
     await db.update(computeSessionActionsTable)
       .set({ status: "failed", error: message, completedAt: new Date() })
       .where(eq(computeSessionActionsTable.id, actionRow.id));

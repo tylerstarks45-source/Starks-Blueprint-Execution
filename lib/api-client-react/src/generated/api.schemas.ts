@@ -9170,3 +9170,31 @@ export type PostComputeNexusOwnerReconciliationReservationIdResolveContractBody 
   [key: string]: unknown;
  };
 
+export type PostComputeCredentialGrantsGrantIdExecuteCommandContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  args?: unknown[];
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  captureOutput?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  command: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  cwd?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  timeoutMs: number;
+  [key: string]: unknown;
+ };
+
+export type PostComputeCredentialGrantsGrantIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostComputeSessionsSessionIdCredentialGrantsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  credentialKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresInSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  [key: string]: unknown;
+ };
+

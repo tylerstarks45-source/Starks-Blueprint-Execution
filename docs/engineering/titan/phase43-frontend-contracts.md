@@ -190,8 +190,8 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `compute_nexus_optimization` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
 | `compute_nexus_owner` | Owner Administration | 14 | `compute` (governed_ash_tool) |
 | `compute_nexus_recovery` | ASH Device Control Center | 5 | `compute` (governed_ash_tool) |
-| `compute_nexus_security` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
-| `compute_nexus_sessions` | ASH Device Control Center | 2 | `compute` (governed_ash_tool) |
+| `compute_nexus_security` | ASH Device Control Center | 6 | `compute` (governed_ash_tool) |
+| `compute_nexus_sessions` | ASH Device Control Center | 4 | `compute` (governed_ash_tool) |
 
 ## Frontend implementation rules for Replit
 

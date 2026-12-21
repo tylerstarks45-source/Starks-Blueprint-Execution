@@ -85,6 +85,7 @@ export default function ComputePage() {
   const [selectedSessionId, setSelectedSessionId] = useState('');
   const selectedSession = sessions.find((session) => session.sessionId === selectedSessionId) ?? sessions[0];
   const viewportState = useApi(selectedSession?.sessionId ? `/api/compute/sessions/${encodeURIComponent(selectedSession.sessionId)}/viewport-state` : null, [selectedSession?.sessionId]);
+  const credentialGrantsState = useApi(selectedSession?.sessionId ? `/api/compute/sessions/${encodeURIComponent(selectedSession.sessionId)}/credential-grants` : null, [selectedSession?.sessionId]);
   const [instanceId] = useState(clientInstanceId);
   const [latestGrant, setLatestGrant] = useState(null);
   const account = accountState.data?.account;
@@ -103,6 +104,7 @@ export default function ComputePage() {
     integrationSpecState.reload();
     computerSpecState.reload();
     viewportState.reload();
+    credentialGrantsState.reload();
   };
 
   const lifecycle = async (sessionId, operation) => {
@@ -118,6 +120,8 @@ export default function ComputePage() {
 
   const sessionOptions = useMemo(() => sessions.map((session) => ({ value: session.sessionId, label: `${session.sessionId.slice(0, 18)}… (${session.state})` })), [sessions]);
   const businessOptions = useMemo(() => businessesResult.businesses.map((business) => ({ value: business.id, label: business.name ?? `Business ${business.id}` })), [businessesResult.businesses]);
+  const credentialGrants = asArray(credentialGrantsState.data, 'grants');
+  const credentialGrantOptions = useMemo(() => credentialGrants.filter((grant) => grant.status === 'active').map((grant) => ({ value: grant.grantId, label: `${grant.credentialKey} · expires ${fmtDate(grant.expiresAt)}` })), [credentialGrants]);
 
   return (
     <LifecycleShell title="Compute" icon={Cpu} subtitle="NEXUS compute sessions, prepaid compute credits, viewport grants and security controls. Live provider activation and server-controlled desktop streaming remain externally gated; this page never displays simulated frames as live desktop output.">
@@ -256,6 +260,79 @@ export default function ComputePage() {
           submitLabel="Send input"
           confirm="Send this input to the remote compute session?"
           onSubmit={async (payload) => apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(payload.grantId)}/input`, { method: 'POST', body: payload.inputJson })}
+        />
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ActionForm
+          title="Create scoped credential grant"
+          description="Binds one already-connected credential key to the exact selected compute session, business and workspace for a maximum of one hour. The secret value is never displayed or returned."
+          resetKey={selectedSession?.sessionId}
+          initialValues={{ sessionId: selectedSession?.sessionId ?? '', expiresInSeconds: 900, idempotencyKey: key('credential-grant') }}
+          fields={[
+            { name: 'sessionId', label: 'Compute session', type: 'select', required: true, options: sessionOptions },
+            { name: 'credentialKey', label: 'Connected credential key', required: true, hint: 'Use the key shown in Connections Hub; never paste the credential value.' },
+            { name: 'expiresInSeconds', label: 'Expires in seconds', type: 'number' },
+            { name: 'idempotencyKey', label: 'Idempotency key', required: true },
+          ]}
+          submitLabel="Create credential grant"
+          confirm="Bind this credential to the selected compute session?"
+          onSubmit={async (payload) => {
+            const { sessionId, ...body } = payload;
+            const result = await apiFetch(`/api/compute/sessions/${encodeURIComponent(sessionId)}/credential-grants`, { method: 'POST', body });
+            setSelectedSessionId(sessionId);
+            credentialGrantsState.reload();
+            return result;
+          }}
+        />
+
+        <Card title="Scoped credential grants" action={<button type="button" className={btn} onClick={credentialGrantsState.reload}>Refresh</button>}>
+          <DataStatus state={credentialGrantsState} empty="No grants for the selected compute session.">
+            <div className="space-y-3">
+              {credentialGrants.map((grant) => (
+                <div key={grant.grantId} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2"><code className="text-xs text-cyan-200">{grant.credentialKey}</code><StateBadge>{grant.status}</StateBadge></div>
+                      <p className="mt-1 text-xs text-white/40">expires {fmtDate(grant.expiresAt)} · used {grant.useCount ?? 0} times</p>
+                    </div>
+                    {grant.status === 'active' && <button type="button" className={btn} onClick={async () => {
+                      try {
+                        await apiFetch(`/api/compute/credential-grants/${encodeURIComponent(grant.grantId)}/revoke`, { method: 'POST', body: {} });
+                        toast.success('Credential grant revoked');
+                        credentialGrantsState.reload();
+                      } catch (error) { toast.error(error.message); }
+                    }}>Revoke</button>}
+                  </div>
+                </div>
+              ))}
+              {!credentialGrants.length && <p className="text-sm text-white/45">No scoped credential grants.</p>}
+            </div>
+          </DataStatus>
+        </Card>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ActionForm
+          title="Run credential-brokered command"
+          description="Injects the approved credential only into the fixed SGG_COMPUTE_CREDENTIAL_SECRET environment variable for one bounded command. Stored action input and exact leaked output are redacted."
+          initialValues={{ timeoutMs: 30000, captureOutput: true, args: [], actionId: key('credential-command') }}
+          fields={[
+            { name: 'grantId', label: 'Active credential grant', type: 'select', required: true, options: credentialGrantOptions },
+            { name: 'command', label: 'Command', required: true, hint: 'Use $SGG_COMPUTE_CREDENTIAL_SECRET inside the command; never paste the secret value.' },
+            { name: 'args', label: 'Arguments JSON array', type: 'json' },
+            { name: 'timeoutMs', label: 'Timeout milliseconds', type: 'number' },
+            { name: 'captureOutput', label: 'Capture output', type: 'checkbox' },
+            { name: 'actionId', label: 'Action idempotency key', required: true },
+          ]}
+          submitLabel="Run brokered command"
+          confirm="Run this command with the scoped credential grant?"
+          onSubmit={async (payload) => {
+            const { grantId, ...body } = payload;
+            const result = await apiFetch(`/api/compute/credential-grants/${encodeURIComponent(grantId)}/execute-command`, { method: 'POST', body });
+            credentialGrantsState.reload();
+            return result;
+          }}
         />
       </div>
 

@@ -21213,3 +21213,64 @@ export const PostComputeNexusOwnerReconciliationReservationIdResolveContractBody
 })
 
 export const PostComputeNexusOwnerReconciliationReservationIdResolveContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credential-grants/{grantId}/execute-command
+ */
+export const PostComputeCredentialGrantsGrantIdExecuteCommandContractParams = zod.object({
+  "grantId": zod.coerce.string()
+})
+
+export const PostComputeCredentialGrantsGrantIdExecuteCommandContractBody = zod.object({
+  "actionId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "args": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "captureOutput": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "command": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "cwd": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "timeoutMs": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeCredentialGrantsGrantIdExecuteCommandContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/credential-grants/{grantId}/revoke
+ */
+export const PostComputeCredentialGrantsGrantIdRevokeContractParams = zod.object({
+  "grantId": zod.coerce.string()
+})
+
+export const PostComputeCredentialGrantsGrantIdRevokeContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostComputeCredentialGrantsGrantIdRevokeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/sessions/{sessionId}/credential-grants
+ */
+export const GetComputeSessionsSessionIdCredentialGrantsContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const GetComputeSessionsSessionIdCredentialGrantsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-nexus.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /compute/sessions/{sessionId}/credential-grants
+ */
+export const PostComputeSessionsSessionIdCredentialGrantsContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputeSessionsSessionIdCredentialGrantsContractBody = zod.object({
+  "credentialKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "expiresInSeconds": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputeSessionsSessionIdCredentialGrantsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

@@ -475,6 +475,19 @@ describe.sequential("NEXUS Phase 18 remediation regressions", () => {
     expect((await effectiveComputePermissions(userId, business!.id, workspace!.id))["compute.files.read"]).toBe(true);
   });
 
+  it("enforces view and control permissions for reconciliation and recovery lifecycle operations", async () => {
+    const userId = await makeUser();
+    const session = await createSession(userId, "lifecycle-recovery-permission");
+    await upsertComputeSecurityPolicy(userId, {
+      computePermissions: { "compute.session.view": false } as Record<string, boolean>,
+    });
+    await expect(lifecycleComputeSession(userId, session.sessionId, "reconcile", { provider: {} as ComputeProviderGateway })).rejects.toMatchObject({ code: "compute_permission_denied" });
+    await upsertComputeSecurityPolicy(userId, {
+      computePermissions: { "compute.session.view": true, "compute.session.control": false } as Record<string, boolean>,
+    });
+    await expect(lifecycleComputeSession(userId, session.sessionId, "recover", { provider: {} as ComputeProviderGateway })).rejects.toMatchObject({ code: "compute_permission_denied" });
+  });
+
   it("applies compute view permission to viewport state and session visibility", async () => {
     const userId = await makeUser();
     const visible = await createSession(userId, "before-view-disabled");

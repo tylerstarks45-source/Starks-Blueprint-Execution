@@ -155,14 +155,14 @@ export async function lifecycleComputeSession(userId: number, sessionId: string,
   const session = await getComputeSessionForUser(userId, sessionId);
   if (!session) throw new ComputeSessionError("Compute session not found", 404, "not_found");
   if (deps.skipPermissionEnforcement !== true) {
-    const permission: ComputePermissionKey | null = operation === "suspend"
-      ? "compute.session.pause"
+    const permissions: ComputePermissionKey[] = operation === "suspend"
+      ? ["compute.session.pause"]
       : operation === "resume"
-        ? "compute.session.resume"
+        ? ["compute.session.resume"]
         : operation === "terminate"
-          ? "compute.session.stop"
-          : null;
-    if (permission) await assertComputePermission(userId, permission, { businessId: session.businessId, workspaceId: session.workspaceId });
+          ? ["compute.session.stop"]
+          : ["compute.session.view", "compute.session.control"];
+    for (const permission of permissions) await assertComputePermission(userId, permission, { businessId: session.businessId, workspaceId: session.workspaceId });
   }
   if (operation === "terminate" && session.state === "terminated") return session;
   const reference = session.providerId && session.providerComputerId

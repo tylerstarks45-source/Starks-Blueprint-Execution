@@ -4,7 +4,7 @@
 
 This evidence record covers the autonomous launch-readiness continuation requested after the Project NEXUS Phases 1-19 audit. It closes the remaining implementable backend/frontend gaps that did not require owner credentials, provider spending, production deployment, signing assets, physical devices, domain authority, or public-launch approval.
 
-Current implementation commit: `0cd43a5706a1f00cda084ae1ffa13cdff8832701` (`Require explicit reconciliation termination evidence`), with review remediation commits `a80d9154`, `ca24eb24`, `2988b279`, `c00604df` and `0cd43a57` closing the final automated-review findings.
+Current implementation commit: `4dc252bedfeb6d97bf90a6faeef29aafe0b6727e` (`Reset reconciliation evidence across reservations`), with review remediation commits `a80d9154`, `ca24eb24`, `2988b279`, `c00604df`, `0cd43a57`, `fc151070` and `4dc252be` closing the automated-review findings.
 
 The platform is now ready for the next authorized integration step: review/merge the NEXUS branch and transfer that exact reviewed commit chain into the owner-controlled Replit backend workspace. It is **not** publicly launch-ready yet because the owner-controlled activation items below remain external.
 
@@ -26,8 +26,10 @@ The platform is now ready for the next authorized integration step: review/merge
 | Credential workspace binding | `a80d9154` | execution fails closed if the session business/workspace binding changes after grant issuance |
 | Single-use viewport tickets | `ca24eb24` | proxy upgrade atomically consumes each ticket; replay before expiry is rejected |
 | Correct RFB frame negotiation | `2988b279` | standard noVNC SetEncodings and FramebufferUpdateRequest messages use correct RFB type/length parsing and reach the upstream provider |
+| Extended clipboard framing | `fc151070` | bounded negative-length extended clipboard messages are framed without disconnecting viewports; read-only mode drops the automatic capability message |
 | Enforceable spending-cap defaults | `c00604df` | customer defaults to the numeric user ID and owner provider cap defaults to exact provider ID `e2b` |
 | Explicit reconciliation attestation | `0cd43a57` | termination evidence is never prefilled; the owner must explicitly check or type the attestation |
+| Reservation-scoped reconciliation evidence | `4dc252be` | changing the reservation ID clears reservation-specific financial, usage, evidence and termination-attestation inputs before submission |
 
 ## Validation evidence
 
@@ -35,8 +37,8 @@ Validation database: `sbep_nexus_final_validation`.
 
 | Gate | Result |
 |---|---|
-| Full backend regression | **127 test files passed, 2 skipped; 838 tests passed, 6 intentionally externally gated skipped, 0 failed**; duration 185.49s |
-| Focused credential/viewport regression | 26/26 passed after the final review remediation; included in the full regression |
+| Full backend regression | **127 test files passed, 2 skipped; 838 tests passed, 6 intentionally externally gated skipped, 0 failed**; duration 203.98s |
+| Focused credential/viewport regression | 26/26 passed after the first final-review remediation; viewport proxy regression is 7/7 after extended clipboard remediation; included in the full regression |
 | Database migration check | 62 migration records verified for this checkout |
 | API typecheck | passed |
 | API production bundle | passed |
@@ -53,7 +55,7 @@ Validation database: `sbep_nexus_final_validation`.
 1. Invalid/missing/expired/previously used connection tickets are rejected before any provider connection; accepted tickets are atomically consumed.
 2. The browser receives only `/api/compute/viewport-proxy/:grantId`, `compute-viewport.v1` and a short-lived ticket.
 3. The provider `/websockify` target is derived server-side and provider query/credential material is not exposed.
-4. Upstream RFB 3.8/VNC authentication is performed server-side; the public VNC challenge-response vector passes, and standard noVNC SetEncodings/FramebufferUpdateRequest messages are correctly framed and relayed upstream.
+4. Upstream RFB 3.8/VNC authentication is performed server-side; the public VNC challenge-response vector passes, and standard noVNC SetEncodings/FramebufferUpdateRequest messages are correctly framed and relayed upstream; bounded extended-clipboard frames are parsed without disconnecting read-only sessions.
 5. The downstream browser session uses no RFB password after WebSocket ticket authentication.
 6. Input is dropped while ASH controls the computer, forwarded only after explicit customer takeover with permission, dropped while paused, and dropped on read-only grants.
 7. Framebuffer/update messages still flow while input is paused; video is not falsely represented as input control.

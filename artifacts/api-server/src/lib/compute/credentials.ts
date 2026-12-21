@@ -4,10 +4,9 @@ import {
   computeCredentialGrantsTable,
   computeSessionsTable,
   db,
-  userCredentialsTable,
   type ComputeCredentialGrant,
 } from "@workspace/db";
-import { decrypt } from "../crypto";
+import { businessConnectorScope, loadConnectorCredentials } from "../connector-actions";
 import { executeComputeAction, newComputeActionId } from "./control";
 import type { ComputeCommandRequest, ComputeProviderGateway } from "./contracts";
 import { createComputeProvider } from "./provider-gateway";
@@ -48,19 +47,13 @@ async function requireGrantSession(userId: number, sessionId: string) {
   return session;
 }
 
-async function requireUsableCredential(userId: number, credentialKey: string): Promise<string> {
-  const [credential] = await db.select().from(userCredentialsTable)
-    .where(and(eq(userCredentialsTable.userId, userId), eq(userCredentialsTable.credentialKey, credentialKey)))
-    .limit(1);
-  if (!credential) fail(404, "credential_not_found", "credential not found for this customer");
-  if (credential.status !== "connected") fail(409, "credential_not_connected", "credential must be connected before compute use");
-  try {
-    const plaintext = decrypt(credential.encryptedValue);
-    if (!plaintext) fail(409, "credential_empty", "stored credential decrypted to an empty value");
-    return plaintext;
-  } catch {
-    fail(409, "credential_decrypt_failed", "stored credential could not be decrypted with the platform key");
-  }
+async function requireUsableCredential(userId: number, credentialKey: string, businessId: number | null): Promise<string> {
+  const scope = await businessConnectorScope(userId, businessId);
+  if (!scope) fail(409, "credential_scope_unavailable", "compute session business workspace or system scope is unavailable");
+  const credentials = await loadConnectorCredentials(scope, [credentialKey]);
+  const plaintext = credentials[credentialKey];
+  if (!plaintext) fail(409, "credential_out_of_scope", "credential is not connected within the exact business workspace and system scope");
+  return plaintext;
 }
 
 export async function createComputeCredentialGrant(userId: number, sessionId: string, input: {
@@ -71,7 +64,7 @@ export async function createComputeCredentialGrant(userId: number, sessionId: st
   const session = await requireGrantSession(userId, sessionId);
   await assertComputePermission(userId, "compute.credentials.use", { businessId: session.businessId, workspaceId: session.workspaceId });
   if (["terminated", "failed", "emergency_stopped"].includes(session.state)) fail(409, "session_terminal", "credential grants cannot be created for terminal compute sessions");
-  await requireUsableCredential(userId, input.credentialKey);
+  await requireUsableCredential(userId, input.credentialKey, session.businessId);
   const expiresInSeconds = input.expiresInSeconds ?? 900;
   if (!Number.isInteger(expiresInSeconds) || expiresInSeconds < 60 || expiresInSeconds > MAX_GRANT_SECONDS) {
     fail(400, "invalid_grant_expiry", "credential grant expiry must be between 60 and 3600 seconds");
@@ -154,7 +147,10 @@ export async function executeComputeCommandWithCredential(userId: number, grantI
   if (!session) fail(404, "not_found", "compute session for credential grant not found");
   if (session.userId !== userId) fail(403, "forbidden", "credential grant does not belong to this customer");
   await assertComputePermission(userId, "compute.credentials.use", { businessId: session.businessId, workspaceId: session.workspaceId });
-  const plaintext = await requireUsableCredential(userId, grant.credentialKey);
+  if (grant.businessId !== session.businessId || grant.workspaceId !== session.workspaceId) {
+    fail(409, "credential_grant_scope_changed", "credential grant session business/workspace binding changed; create a new explicitly scoped grant");
+  }
+  const plaintext = await requireUsableCredential(userId, grant.credentialKey, session.businessId);
   const provider = deps.provider ?? createComputeProvider();
   const request: ComputeCommandRequest = {
     command: input.command,

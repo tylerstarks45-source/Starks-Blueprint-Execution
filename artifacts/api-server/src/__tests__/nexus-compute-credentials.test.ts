@@ -7,9 +7,12 @@ import app from "../app";
 import {
   businessWorkspaces,
   businessesTable,
+  clientWorkspacesTable,
   computeCredentialGrantsTable,
   computeSessionActionsTable,
+  computeSessionsTable,
   db,
+  systemInstancesTable,
   userCredentialsTable,
   usersTable,
 } from "@workspace/db";
@@ -123,7 +126,7 @@ async function fixture(enableCredentialPermission = true) {
   return { userId, attackerId, credentialKey, plaintext, businessId: business!.id, workspaceId: workspace!.id };
 }
 
-async function createIntent(userId: number, businessId: number, workspaceId: number, key: string) {
+async function createIntent(userId: number, businessId: number, workspaceId: number | null, key: string) {
   const created = await createComputeSessionIntent(userId, {
     businessId,
     workspaceId,
@@ -219,5 +222,71 @@ describe.sequential("NEXUS scoped compute credential synchronization", () => {
     expect(revoked.status).toBe(200);
     expect(revoked.body.grant.status).toBe("revoked");
     await expect(executeComputeCommandWithCredential(f.userId, grantId, { command: "echo", timeoutMs: 1000 }, { provider })).rejects.toMatchObject({ code: "credential_grant_not_active" });
+  });
+
+
+  it("enforces the connector credential workspace and system scope instead of accepting same-user keys globally", async () => {
+    const userId = await makeUser();
+    await upsertComputeSecurityPolicy(userId, { computePermissions: { "compute.credentials.use": true } });
+    const [clientWorkspace] = await db.insert(clientWorkspacesTable).values({
+      agencyUserId: userId,
+      name: nextId("client-workspace"),
+      portalToken: nextId("portal"),
+    }).returning({ id: clientWorkspacesTable.id });
+    const [system] = await db.insert(systemInstancesTable).values({
+      userId,
+      name: nextId("system"),
+      clientWorkspaceId: clientWorkspace!.id,
+    }).returning({ id: systemInstancesTable.id });
+    const credentialKey = nextId("scoped-credential");
+    const plaintext = `scoped-secret-${nextId("value")}`;
+    await db.insert(userCredentialsTable).values({
+      userId,
+      credentialKey,
+      encryptedValue: encrypt(plaintext),
+      status: "connected",
+      connectedAt: new Date(),
+      clientWorkspaceId: clientWorkspace!.id,
+      systemInstanceId: system!.id,
+    });
+    const [business] = await db.insert(businessesTable).values({ ownerId: userId, name: "scoped credential fixture", businessType: "saas" }).returning({ id: businessesTable.id });
+    const [workspace] = await db.insert(businessWorkspaces).values({ userId, businessId: business!.id, workspaceName: "compute workspace", workspaceType: "business" }).returning({ id: businessWorkspaces.id });
+    const session = await createIntent(userId, business!.id, workspace!.id, "scoped-credential");
+
+    const denied = await request(app).post(`/api/compute/sessions/${session.sessionId}/credential-grants`).set(auth(userId)).send({
+      credentialKey,
+      expiresInSeconds: 600,
+      idempotencyKey: nextId("scoped-denied"),
+    });
+    expect(denied.status).toBe(409);
+    expect(denied.body.code).toBe("credential_out_of_scope");
+    expect(JSON.stringify(denied.body)).not.toContain(plaintext);
+
+    await db.update(businessesTable).set({ systemInstanceId: system!.id, clientWorkspaceId: clientWorkspace!.id }).where(eq(businessesTable.id, business!.id));
+    const allowed = await request(app).post(`/api/compute/sessions/${session.sessionId}/credential-grants`).set(auth(userId)).send({
+      credentialKey,
+      expiresInSeconds: 600,
+      idempotencyKey: nextId("scoped-allowed"),
+    });
+    expect(allowed.status).toBe(201);
+    expect(JSON.stringify(allowed.body)).not.toContain(plaintext);
+  });
+
+  it("fails closed when a compute session workspace binding changes after credential grant issuance", async () => {
+    const f = await fixture();
+    const session = await createIntent(f.userId, f.businessId, null, "workspace-change");
+    const created = await request(app).post(`/api/compute/sessions/${session.sessionId}/credential-grants`).set(auth(f.userId)).send({
+      credentialKey: f.credentialKey,
+      expiresInSeconds: 600,
+      idempotencyKey: nextId("workspace-change-grant"),
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.grant.workspaceId).toBeNull();
+    await db.update(computeSessionsTable).set({ workspaceId: f.workspaceId, updatedAt: new Date() }).where(eq(computeSessionsTable.sessionId, session.sessionId));
+    const { provider } = credentialProvider("never executed");
+    await expect(executeComputeCommandWithCredential(f.userId, created.body.grant.grantId, {
+      command: "echo",
+      timeoutMs: 1000,
+    }, { provider })).rejects.toMatchObject({ code: "credential_grant_scope_changed" });
   });
 });

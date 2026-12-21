@@ -202,7 +202,7 @@ export async function ownerComputeOverview(): Promise<Metadata> {
     externalBlockers: [
       "live provider account limits and provider-actual expenditure require owner-authorized provider activation",
       "commercial credit purchases remain inactive unless separately authorized",
-      "server-controlled streaming proxy is not operational",
+      "live provider end-to-end viewport activation remains externally pending",
     ],
   };
 }

@@ -4,6 +4,8 @@
 
 This phase adds backend-only enterprise controls and integration contracts for NEXUS compute. It does not redesign frontend pages, deploy production, activate a provider, charge customers, create unrestricted owner access, or claim live desktop streaming exists.
 
+Post-phase launch-readiness update (2026-12-21): later work implemented the `/compute` and `/owner/compute` surfaces plus the server-controlled authenticated RFB/noVNC viewport proxy and offline integration tests. Statements below about absent streaming/frontend modification describe the original Phase 15-17 scope only; current live-provider end-to-end activation remains externally pending.
+
 ## Implemented security controls
 
 ### Tenant, business and permission boundaries

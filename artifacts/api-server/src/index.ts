@@ -1,5 +1,6 @@
 import app, { isAllowedOrigin } from "./app";
 import { attachAshLive } from "./lib/ash-live/server";
+import { attachComputeViewportProxy } from "./lib/compute/viewport-proxy";
 import { logger } from "./lib/logger";
 import { db, platformSettingsTable, encryptionKeyRotationsTable } from "@workspace/db";
 import { desc, eq } from "drizzle-orm";
@@ -118,6 +119,9 @@ backfillBuiltBusinesses().catch((err: unknown) => logger.error({ err }, "backfil
 
   // ASH Live realtime sessions (web simulator, Unreal, desktop, mobile) at /api/ash-live.
   const closeAshLive = attachAshLive(server, { isAllowedOrigin });
+  // Server-controlled compute viewport streaming proxy. Provider stream URLs
+  // and VNC credentials never reach the browser.
+  const closeComputeViewportProxy = attachComputeViewportProxy(server, { isAllowedOrigin });
 
   // Graceful shutdown: stop accepting requests, let the background tick in
   // progress finish (so nothing is left half-done, e.g. a post stuck in
@@ -132,6 +136,7 @@ backfillBuiltBusinesses().catch((err: unknown) => logger.error({ err }, "backfil
       process.exit(1);
     }, 25_000).unref();
     closeAshLive();
+    closeComputeViewportProxy();
     const httpClosed = new Promise<void>((resolve) => server.close(() => resolve()));
     Promise.all([httpClosed, stopWorker(), stopScheduler(), stopRevenueSync(), stopMissionRunner()])
       .then(() => Promise.all([pool.end(), missionLockPool.end()]))

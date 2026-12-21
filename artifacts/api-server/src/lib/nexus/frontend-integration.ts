@@ -1,12 +1,12 @@
 // NEXUS Phase 17 frontend integration preparation. This is a machine-readable
 // backend contract specification consumed by the implemented compute frontend;
-// it does not claim unavailable live streaming is operational.
+// it distinguishes the implemented server-controlled proxy from externally gated live provider activation.
 export const NEXUS_FRONTEND_INTEGRATION_VERSION = "nexus-frontend-integration/v1";
 
 const pollingEvents = {
   transport: "authenticated_polling_contract_only",
   websocketOperational: false,
-  truthfulBoundary: "a server-controlled viewport/event streaming transport is not yet implemented or verified",
+  truthfulBoundary: "the server-controlled viewport media proxy is implemented, but general event push streaming is not implemented; live provider end-to-end activation remains externally gated",
 } as const;
 
 const visualizationStates = [
@@ -99,7 +99,7 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
         permissions: ["authenticated_customer_owner_of_session", "viewport_grant_connect_token", "interactive_control_only_after_explicit_grant", "compute.credentials.use_with_exact_session_business_workspace_bound_grant"],
         responseSchemas: {
           session: "ComputeSession without provider credentials or private workspace content",
-          viewportGrant: "redacted grant; connectionTicket plus connectionTicketExpiresAt are returned only by the connect endpoint and never expose raw provider stream credentials",
+          viewportGrant: "redacted grant; connectionTicket, expiry and server-controlled proxy path/protocol are returned only by the connect endpoint and never expose raw provider stream credentials",
           recoveryCheckpoint: "artifact metadata plus sha256 integrity result; no file contents",
           credentialGrant: "grant id, credential key, exact session/business/workspace binding, expiry, use count and status only; encrypted and plaintext credential values are never returned",
         },
@@ -107,7 +107,8 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
           "creation remains subject to exact prepaid authorization, provider maintenance and account restrictions",
           "emergency stop is immediate intent but provider termination outcome is truthful/unverified if provider access fails",
           "sensitive authentication interaction requires protected mode",
-          "live video is unavailable until server-controlled streaming transport is verified",
+          "live video is rendered only through the server-controlled RFB proxy after provider activation; no simulated frames are shown",
+          "raw stream keyboard, pointer and clipboard input is dropped unless the customer exclusively holds control and the input-specific compute permission remains enabled",
           "credential-brokered commands use only the fixed SGG_COMPUTE_CREDENTIAL_SECRET environment variable, re-check compute.credentials.use at execution time, expire within one hour and redact exact leaked credential output",
         ],
       },

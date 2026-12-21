@@ -81,19 +81,22 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Authenticated viewport grant/control/state contracts, encrypted server-side stream credential storage, short-lived ticket contracts and visualization state-consumer metadata now exist. The actual server-controlled live streaming proxy is still absent, so this remains incomplete.",
+      "evidence": "Authenticated viewport grant/control/state contracts, encrypted server-side stream credential storage, short-lived tickets and a server-controlled authenticated RFB/noVNC streaming proxy are implemented and offline-tested. Live provider end-to-end streaming remains externally blocked pending owner-authorized provider activation.",
       "existingComponents": [
         "artifacts/api-server/src/lib/ash-live/server.ts",
         "artifacts/api-server/src/routes/visualization-contracts.ts",
         "artifacts/api-server/src/lib/compute/viewport.ts",
         "artifacts/api-server/src/routes/compute-viewport.ts",
-        "artifacts/api-server/src/lib/visualization-contracts/index.ts"
+        "artifacts/api-server/src/lib/visualization-contracts/index.ts",
+        "artifacts/api-server/src/lib/compute/viewport-proxy.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport-proxy.test.ts",
+        "artifacts/web/src/components/compute/ComputeViewportViewer.jsx"
       ],
       "id": "NX-ARCH-06",
       "integrationPoint": "Add authenticated streaming/control contracts in the compute domain; ASH Live and visualization contracts may consume genuine compute state but must not fabricate viewport frames.",
       "phase": 2,
       "requirement": "Live Viewport Gateway",
-      "status": "partially_complete"
+      "status": "externally_blocked"
     },
     {
       "evidence": "The compute credit/metering/reconciliation boundary is implemented offline, but provider-actual usage and commercial activation remain externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
@@ -395,19 +398,21 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Short-lived ticket hashes, encrypted provider stream auth material, grant revocation, owner scoping, no public stream route and sensitive-auth ticket/ASH-control suspension are implemented and offline-tested. Actual pixel suspension requires the future server-controlled proxy.",
+      "evidence": "Short-lived ticket hashes, encrypted provider stream auth material, grant revocation, owner scoping, no public stream route, sensitive-auth stream suspension, exact input permission enforcement and aggregate input auditing are implemented and offline-tested through the server-controlled proxy.",
       "existingComponents": [
         "artifacts/api-server/src/lib/auth.ts",
         "artifacts/api-server/src/lib/device-control/index.ts",
         "artifacts/api-server/src/lib/compute/viewport.ts",
         "artifacts/api-server/src/routes/compute-viewport.ts",
-        "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts"
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts",
+        "artifacts/api-server/src/lib/compute/viewport-proxy.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport-proxy.test.ts"
       ],
       "id": "NX-VIEW-03",
       "integrationPoint": "Issue compute-specific short-lived stream/control grants validated server-side; suspend/restrict capture around credential handoff.",
       "phase": 7,
       "requirement": "Short-lived viewport credentials, session revocation, server-enforced permissions, no public streams and sensitive-auth protection",
-      "status": "partially_complete"
+      "status": "verified_complete"
     },
     {
       "evidence": "Offline authorization, reservation and overspend controls are implemented and tested; live commercial purchase/provider activation remains externally blocked, so end-to-end production use is not verified. See phase-specific validation artifacts and external-blocker documentation.",
@@ -1073,7 +1078,7 @@
       "status": "partially_complete"
     },
     {
-      "evidence": "Machine-readable ASH Computer Center contracts now enumerate compute session/viewport/security/optimization/recovery endpoints, explicit authenticated polling endpoints, permissions, response boundaries and behavior. Live video/event push transport remains contract-only because server-controlled streaming is not implemented.",
+      "evidence": "Machine-readable ASH Computer Center contracts enumerate compute session/viewport/security/optimization/recovery endpoints, permissions, response boundaries and behavior. The server-controlled viewport media proxy is implemented; general event push streaming remains truthfully unimplemented and live provider activation remains external.",
       "existingComponents": [
         "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
         "artifacts/api-server/src/lib/compute/owner-center.ts",
@@ -1089,7 +1094,7 @@
       "lastValidatedPhase": "15-17",
       "phase": 17,
       "requirement": "Complete backend API/event/schema/permission documentation for future ASH Computer Center",
-      "status": "partially_complete"
+      "status": "verified_complete"
     },
     {
       "evidence": "Next-generation Builder contract now references existing Phase 43 Builder operations plus compute decision/session integration and no automatic production deployment. Full live compute editor/terminal execution remains dependent on provider activation.",

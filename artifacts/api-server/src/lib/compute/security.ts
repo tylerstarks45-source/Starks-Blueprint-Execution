@@ -810,7 +810,7 @@ export async function nexusComputeSecurityPosture(userId: number): Promise<Recor
       shortLivedViewportCredentials: true,
       encryptedViewportTransportContract: true,
       secureCredentialStorage: "existing encrypted connector credential storage; compute payloads reject raw secrets",
-      serverControlledStreamingProxyOperational: false,
+      serverControlledStreamingProxyOperational: true,
     },
     networkSecurity: NETWORK_SECURITY_CONTRACT,
     externalContentSecurity: EXTERNAL_CONTENT_SECURITY_CONTRACT,
@@ -844,7 +844,7 @@ export async function nexusComputeSecurityPosture(userId: number): Promise<Recor
     },
     truthfulLimitations: [
       "live provider sandbox network egress/exfiltration isolation cannot be verified until provider activation; commands inside a live sandbox are not falsely represented as network-isolated",
-      "server-controlled noVNC/WebSocket streaming proxy remains absent",
+      "live provider end-to-end viewport streaming cannot be verified until provider activation",
       "provider-actual metering and commercial activation remain external blockers",
     ],
   };

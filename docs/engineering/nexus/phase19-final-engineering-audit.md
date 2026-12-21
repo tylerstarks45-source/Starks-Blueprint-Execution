@@ -2,7 +2,7 @@
 
 Audit scope: Project NEXUS Phases 1–19 and affected existing SGG/ASH systems.
 
-**Final verdict:** the NEXUS backend implementation and second engineering review are complete for offline/backend validation, and the branch is prepared for authorized review/transfer workflows. NEXUS is **not production-ready for live computing, paid credits, real-time viewport streaming, public launch, or autonomous provider expenditure** because owner credentials, commercial authorization, live provider verification, live Stripe validation, production deployment approval, and the server-controlled streaming transport remain unavailable or incomplete. No production readiness claim is made for unverified functionality.
+**Final verdict:** the NEXUS backend implementation and second engineering review are complete for offline/backend validation, and the branch is prepared for authorized review/transfer workflows. NEXUS is **not production-ready for live computing, paid credits, real-time viewport streaming, public launch, or autonomous provider expenditure** because owner credentials, commercial authorization, live provider verification, live Stripe validation, production deployment approval, domain/signing/device validation, and public-launch authorization remain external or incomplete. The server-controlled streaming transport has since been implemented and offline-tested, but live provider end-to-end viewport activation remains externally pending. No production readiness claim is made for unverified functionality.
 
 ## 1. Starting repository commit
 
@@ -12,7 +12,7 @@ Audit scope: Project NEXUS Phases 1–19 and affected existing SGG/ASH systems.
 
 `c61bbf05e4af12746f6a9238fa7fa36596f4e55d` was the final implementation/review commit at audit generation time. This audit is an additional documentation commit on the same branch and does not change runtime behavior.
 
-Post-audit remediation addendum: automated PR review job `pr-review-job-86bbb14a9d054237b7d7cfc75e30ca48` subsequently found five valid in-scope defects. They were corrected in `e261d77e`, `304bee79`, `4ee59c80`, `dc7d9003`, `2a40fef2` and `7af65490`; `7af65490` is the final runtime-remediation commit covered by the updated 817-test regression evidence. The detailed dispositions are recorded in `phase18-second-engineering-review.md`. These fixes do not change the production-readiness verdict or remove any external activation blocker.
+Post-audit remediation addendum: automated PR review job `pr-review-job-86bbb14a9d054237b7d7cfc75e30ca48` subsequently found five valid in-scope defects. They were corrected in `e261d77e`, `304bee79`, `4ee59c80`, `dc7d9003`, `2a40fef2` and `7af65490`; detailed dispositions are recorded in `phase18-second-engineering-review.md`. A later launch-readiness continuation added the server-controlled viewport proxy, noVNC frontend viewer, compute/owner frontend surfaces, scoped credential brokering, manual reconciliation resolution, explicit replenishment payment-method selection, exact owner-report totals, financial privacy pseudonymization and genuine ASH Live compute progress. The final commit/regression evidence for that continuation is recorded in `launch-readiness-final-evidence-2026-12-21.md` when complete; those changes do not remove owner/external activation blockers.
 
 ## 3. Current branch and pull request status
 
@@ -28,7 +28,7 @@ Branch: `devin/1797784600-nexus-phase1`. Pull request: [PR #116](https://github.
 | 4 Compute sessions/control core | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | `compute/orchestrator.ts`, `compute/sessions.ts`, `compute/control.ts`, offline tests |
 | 5 ASH integration | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | native `compute` tool in `ash-agent/tools.ts`; provider creation remains gated |
 | 6 Business workspace binding | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | workspace/business binding tests in NEXUS regression suites |
-| 7 Viewport backend contracts | PARTIALLY COMPLETE | grants/control/state/recording contracts exist; server-controlled streaming transport is absent |
+| 7 Viewport backend contracts and proxy | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | grants/control/state/recording contracts plus server-controlled authenticated RFB/noVNC proxy are offline-tested; live provider end-to-end streaming remains externally gated |
 | 8 Prepaid compute credits | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | `compute/credits.ts`, `compute-credits` routes, 51/51 focused tests; commercial activation disabled |
 | 9 Stripe purchase integration | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | deterministic webhook/checkout tests; no live Stripe verification or real charge |
 | 10 Spending protection | VERIFIED COMPLETE for offline controls | atomic reservations, scope/global limits, emergency blocks, concurrent overspend tests |
@@ -38,7 +38,7 @@ Branch: `devin/1797784600-nexus-phase1`. Pull request: [PR #116](https://github.
 | 14 OMEGA compute integration | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | owner budget separated; exact customer-data approval evidence enforced; no customer debit |
 | 15 Enterprise security | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | isolation/permission/command/file/retention controls tested offline; live sandbox isolation unverified |
 | 16 Recovery | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | checkpoint/orphan/crash/runtime-job recovery tested offline; physical failover not injected |
-| 17 Owner/frontend preparation | VERIFIED COMPLETE as contracts only | `phase17-frontend-integration-spec.json`; no frontend redesign or websocket claim |
+| 17 Owner/frontend preparation and surfaces | IMPLEMENTED AND TESTED, EXTERNAL ACTIVATION PENDING | `phase17-frontend-integration-spec.json`, `/compute` and `/owner/compute`; no visual redesign or live-provider operation claim |
 | 18 Second engineering review | VERIFIED COMPLETE | `phase18-second-engineering-review.md`, independent reviews, remediated defects, final regression |
 | 19 Final X-ray/handoff | VERIFIED COMPLETE with this document | this report and linked evidence; no deployment performed |
 
@@ -60,12 +60,12 @@ NEXUS reuses the existing runtime job queue, ASH tool/orchestration system, Open
 - Inactive-by-default E2B provider adapter/gateway with bounded cached clients.
 - Immutable prepaid compute-credit ledger, reservations, spending limits, emergency controls, refunds/disputes/corrections and reconciliation states.
 - ASH `compute`, `nexus_business_capabilities` and `omega_compute` tools.
-- Viewport grant/control/state/recording backend contracts without fabricated streaming.
+- Viewport grant/control/state/recording backend contracts and a server-controlled authenticated RFB/noVNC streaming proxy without fabricated streaming.
 - Granular compute permission hierarchy and command/file/network containment controls.
 - Recovery checkpoint metadata, checksum validation, orphan-provider cleanup, termination retry and runtime-job composition.
 - Owner compute monitoring/control contracts using aggregate operational metadata only.
 - Business capability workflow adapters and task-based OMEGA compute allocation under a separate owner engineering budget.
-- Frontend integration specification and regenerated OpenAPI/zod/React contracts.
+- Frontend integration specification, `/compute` customer surface, `/owner/compute` owner surface, noVNC viewport viewer, scoped credential brokering and regenerated OpenAPI/zod/React contracts.
 
 ## 9. Previously incomplete functionality repaired
 
@@ -77,19 +77,19 @@ The exact authoritative list is the PR diff (`git diff --name-only origin/main..
 
 ## 11. Added dependencies
 
-One direct dependency was added for the preferred provider boundary: `@e2b/desktop@2.5.1` in `artifacts/api-server/package.json`, reflected in `pnpm-lock.yaml`. It is used only through the centralized provider gateway/adapter and does not activate live provider use by itself.
+Direct dependencies added for the preferred provider boundary and viewport client are `@e2b/desktop@2.5.1` in `artifacts/api-server/package.json` and `@novnc/novnc@1.7.0` in `artifacts/web/package.json`, reflected in `pnpm-lock.yaml`. They do not activate live provider use by themselves.
 
 ## 12. Database migrations
 
-NEXUS/remediation migrations include `0053` through `0059` in `lib/db/drizzle`, including compute sessions/control/viewport/credit/optimization/security/recovery tables and Phase 18 restrictive financial foreign keys, exact positive/non-negative micro checks, global spending-limit partial uniqueness, missing references, and granular compute-permission policy storage. Fresh and upgrade isolated databases each verified 60 migration records. Compute ledger update/delete triggers are PostgreSQL-verified.
+NEXUS/remediation migrations include `0053` through `0061` in `lib/db/drizzle`, including compute sessions/control/viewport/credit/optimization/security/recovery tables and Phase 18 restrictive financial foreign keys, exact positive/non-negative micro checks, global spending-limit partial uniqueness, missing references, and granular compute-permission policy storage. Fresh and upgrade isolated databases verified the migration chain; the current final checkout verifies 62 migration records. Compute ledger update/delete triggers are PostgreSQL-verified.
 
 ## 13. API endpoints
 
-NEXUS-specific backend route registrations cover compute sessions/lifecycle, security posture/retention/network checks, optimization workloads/batches/analytics/cache, recovery checkpoints/metadata/verification/restore, frontend integration, owner overview/computers/spending/provider/profile/OMEGA/audit controls, viewport grants/connect/disconnect/revoke/state/control/input/recordings, credit account/ledger/purchases/receipts/reservations/rate-cards/protection/replenishment/emergency controls/limits/checkout/corrections/owner reporting. Appendix B materializes the statically identified endpoint registrations. Generated Phase 43 inventory contains 1,612 operations and 1,448 OpenAPI path entries. Endpoint existence is not proof of live provider operation.
+NEXUS-specific backend route registrations cover compute sessions/lifecycle, security posture/retention/network checks, optimization workloads/batches/analytics/cache, recovery checkpoints/metadata/verification/restore, frontend integration, owner overview/computers/spending/provider/profile/OMEGA/audit controls, viewport grants/connect/disconnect/revoke/state/control/input/recordings, credit account/ledger/purchases/receipts/reservations/rate-cards/protection/replenishment/emergency controls/limits/checkout/corrections/owner reporting. Appendix B materializes the statically identified endpoint registrations. Generated Phase 43 inventory currently contains 1,617 operations and 1,452 OpenAPI path entries. Endpoint existence is not proof of live provider operation.
 
 ## 14. Event contracts
 
-Documented compute event contracts in `phase17-frontend-integration-spec.json` are `computeSessionChanged`, `computeViewportChanged`, `computeCreditLedgerChanged`, `recoveryCheckpointChanged`, and `ownerComputeAbnormalityDetected`. Transport truth: authenticated polling/backend state contracts exist; websocket/server-controlled viewport streaming is **not operational**.
+Documented compute event contracts in `phase17-frontend-integration-spec.json` are `computeSessionChanged`, `computeViewportChanged`, `computeCreditLedgerChanged`, `recoveryCheckpointChanged`, and `ownerComputeAbnormalityDetected`. Transport truth: authenticated polling/backend state contracts exist for general events; the server-controlled RFB/noVNC viewport media proxy is implemented and offline-tested, while general event push streaming is not implemented and live provider end-to-end activation remains externally gated.
 
 ## 15. Native ASH tools
 
@@ -109,7 +109,7 @@ States and transitions are explicit and guarded, including creation, provisionin
 
 ## 19. Viewport architecture
 
-Authenticated viewport grants, connection tickets, disconnect/revoke, read-only versus interactive permission enforcement, sensitive-auth protection, control arbitration, state polling and recording metadata exist. A server-controlled noVNC/WebSocket streaming proxy does **not** exist; therefore live viewport observation is not operational and must not be represented as such.
+Authenticated viewport grants, connection tickets, disconnect/revoke, read-only versus interactive permission enforcement, sensitive-auth protection, control arbitration, state polling and recording metadata exist. The server-controlled noVNC/WebSocket proxy now performs upstream RFB 3.8/VNC authentication with server-held credentials, keeps provider URLs/passwords out of the browser, filters raw keyboard/pointer/clipboard input by exclusive user control and exact permissions, records aggregate input audit events, and closes streams on authorization/sensitive/emergency/session-state loss. Offline integration tests validate these behaviors. Live viewport observation is still not production-operational because owner-authorized live provider activation/end-to-end validation is pending and must not be represented as complete.
 
 ## 20. Business workspace architecture
 
@@ -266,7 +266,7 @@ Phase 18 completed an evidence-based second engineering review using actual sour
 | 3. Does it reuse existing infrastructure wherever possible? | YES: runtime jobs, ASH, OpenRouter, Stripe, lifecycle, audit, business/workspace and contract infrastructure are reused. |
 | 4. Are all new systems correctly connected? | YES for offline backend workflows and contracts; live provider/streaming connections remain externally pending. |
 | 5. Can ASH successfully control genuine authorized virtual computers? | NOT YET LIVE: control abstractions and offline contracts are implemented/tested, but genuine provider-hosted control requires activation and verification. |
-| 6. Can customers securely observe ASH through a real-time viewport? | NO: secure grant/control contracts exist, but server-controlled real-time streaming transport is absent. |
+| 6. Can customers securely observe ASH through a real-time viewport? | NOT YET LIVE: secure grant/control contracts and the server-controlled streaming proxy are implemented/offline-tested, but live provider activation and end-to-end production verification remain pending. |
 | 7. Are individual customers and businesses completely isolated? | YES for implemented offline backend controls/tests; live provider sandbox network isolation is not yet externally verified. |
 | 8. Are computing costs accurately accounted for? | YES for internal prepaid ledger/reservation/reconciliation accounting; provider-actual expenses remain externally unverified and fail closed. |
 | 9. Can detached or failed background tasks create uncontrolled provider expenditure? | Offline controls/tests say NO for implemented paths; live provider behavior still requires activation verification. |

@@ -233,6 +233,7 @@ export function getVisualizationContract() {
       separateViewportIntelligence: false,
       fabricatedFramesOrProgressForbidden: true,
       liveDesktopStreamingOperational: false,
+      serverControlledProxyOperational: true,
       serverControlledProxyRequired: true,
       genuineStateSources: ["compute_sessions", "compute_viewport_grants", "compute_viewport_events", "compute_session_events", "runtime_jobs"],
       endpoints: {

@@ -20,6 +20,7 @@ import { verifyActiveToken } from "../auth";
 import { freezeBusinessContext, resolveBusinessContext, storedBusinessId } from "../business-context";
 import { bindLiveDeviceConversationBusiness, recordLiveDeviceEvent, validateLiveDeviceSession } from "../device-lifecycle";
 import { logger } from "../logger";
+import { isComputeViewportProxyPath } from "../compute/viewport-proxy";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
   FACIAL_EXPRESSIONS, MORPH_COMMANDS, SUPPORTED_VISEMES, VISUAL_FORMS, VISUAL_STATES,
@@ -583,7 +584,12 @@ export function attachAshLive(server: Server, opts: { isAllowedOrigin: (origin: 
   }
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer) => {
-    if ((req.url ?? "").split("?")[0] !== ASH_LIVE_PATH) { socket.destroy(); return; }
+    const pathname = (req.url ?? "").split("?")[0];
+    if (pathname !== ASH_LIVE_PATH) {
+      if (isComputeViewportProxyPath(pathname)) return;
+      socket.destroy();
+      return;
+    }
     const onError = () => socket.destroy();
     socket.on("error", onError);
     const timer = setTimeout(() => socket.destroy(), 5000);

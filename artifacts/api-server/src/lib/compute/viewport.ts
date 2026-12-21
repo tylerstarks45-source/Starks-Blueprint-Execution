@@ -1,8 +1,8 @@
 // Project NEXUS Phase 7 viewport backend contracts and control arbitration.
 // This module never fabricates desktop frames. It records authenticated grant,
 // connection, control, protection and recording-reference state only; provider
-// streaming auth material remains encrypted server-side for a future
-// server-controlled streaming proxy.
+// streaming auth material remains encrypted server-side and is used only by
+// the server-controlled streaming proxy.
 import { createHash, randomUUID, timingSafeEqual } from "crypto";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -26,6 +26,7 @@ import { executeComputeAction, listComputeSessionActions, redactSecretPatterns }
 import { lifecycleComputeSession } from "./orchestrator";
 import { ComputeSessionError, getComputeSessionForUser, listComputeSessionsForUser, recordComputeEvent } from "./sessions";
 import { assertComputePermission, effectiveComputePermissions } from "./security";
+import { COMPUTE_VIEWPORT_PROXY_PATH_PREFIX, COMPUTE_VIEWPORT_PROXY_PROTOCOL, COMPUTE_VIEWPORT_PROXY_TRANSPORT } from "./viewport-proxy-contract";
 
 export const COMPUTE_VIEWPORT_VERSION = "nexus-compute-viewport/v1";
 const DEFAULT_GRANT_SECONDS = 300;
@@ -112,7 +113,7 @@ export function sanitizeComputeViewportGrant(grant: ComputeViewportGrant): Recor
       protocol: grant.streamProtocol,
       urlExposedToClient: false,
       expiresAt: grant.streamExpiresAt?.toISOString() ?? null,
-      transport: "server_controlled_proxy_required",
+      transport: COMPUTE_VIEWPORT_PROXY_TRANSPORT,
       providerStreamUrlAndAuthMaterialServerHeld: true,
       providerAuthMaterialExposed: false,
       controlArbitrationRequired: true,
@@ -264,7 +265,7 @@ export async function createComputeViewportGrant(userId: number, sessionId: stri
   return { grant, deduplicated: false };
 }
 
-export async function connectComputeViewportGrant(userId: number, grantId: string, deps: ComputeViewportDeps = {}): Promise<{ grant: ComputeViewportGrant; connectionTicket: string; connectionTicketExpiresAt: string; transport: string }> {
+export async function connectComputeViewportGrant(userId: number, grantId: string, deps: ComputeViewportDeps = {}): Promise<{ grant: ComputeViewportGrant; connectionTicket: string; connectionTicketExpiresAt: string; transport: { operational: true; kind: string; protocol: string; path: string; ticketTransport: "websocket_subprotocol"; providerStreamUrlExposed: false; providerAuthMaterialExposed: false } }> {
   const grant = await requireActiveGrant(userId, grantId, deps);
   const [session] = await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, grant.sessionDbId)).limit(1);
   if (!session) throw new ComputeViewportError("Compute session not found for viewport grant", 404, "not_found");
@@ -294,7 +295,15 @@ export async function connectComputeViewportGrant(userId: number, grantId: strin
     grant: updated,
     connectionTicket: ticket,
     connectionTicketExpiresAt: expiry.toISOString(),
-    transport: "server_controlled_viewport_proxy_required",
+    transport: {
+      operational: true,
+      kind: COMPUTE_VIEWPORT_PROXY_TRANSPORT,
+      protocol: COMPUTE_VIEWPORT_PROXY_PROTOCOL,
+      path: `${COMPUTE_VIEWPORT_PROXY_PATH_PREFIX}${encodeURIComponent(grantId)}`,
+      ticketTransport: "websocket_subprotocol",
+      providerStreamUrlExposed: false,
+      providerAuthMaterialExposed: false,
+    },
   };
 }
 
@@ -506,7 +515,9 @@ export async function getComputeViewportSessionState(userId: number, sessionId: 
   return {
     contract: COMPUTE_VIEWPORT_VERSION,
     liveDesktopStreamingOperational: false,
-    authenticStreamingPolicy: "provider frames only; no simulated/prerecorded/fabricated viewport content",
+    serverControlledStreamingProxyOperational: true,
+    liveProviderEndToEndActivationVerified: false,
+    authenticStreamingPolicy: "provider frames relayed only through the server-controlled proxy; no simulated/prerecorded/fabricated viewport content",
     session: {
       sessionId: session.sessionId,
       state: session.state,
@@ -558,7 +569,11 @@ export async function getComputeViewportSessionState(userId: number, sessionId: 
       publicStreamsAllowed: false,
       providerAuthMaterialExposedToClients: false,
       serverControlledProxyRequired: true,
-      liveProxyImplemented: false,
+      liveProxyImplemented: true,
+      proxyTransport: COMPUTE_VIEWPORT_PROXY_TRANSPORT,
+      proxyProtocol: COMPUTE_VIEWPORT_PROXY_PROTOCOL,
+      proxyPathTemplate: `${COMPUTE_VIEWPORT_PROXY_PATH_PREFIX}:grantId`,
+      liveProviderActivationPending: true,
     },
   };
 }

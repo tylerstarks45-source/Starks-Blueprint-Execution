@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Cpu, ShieldCheck, WalletCards } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card, Stat, btn } from '@/components/empire/ui.jsx';
+import ComputeViewportViewer from '@/components/compute/ComputeViewportViewer.jsx';
 import {
   ActionForm,
   DataStatus,
@@ -86,8 +87,10 @@ export default function ComputePage() {
   const selectedSession = sessions.find((session) => session.sessionId === selectedSessionId) ?? sessions[0];
   const viewportState = useApi(selectedSession?.sessionId ? `/api/compute/sessions/${encodeURIComponent(selectedSession.sessionId)}/viewport-state` : null, [selectedSession?.sessionId]);
   const credentialGrantsState = useApi(selectedSession?.sessionId ? `/api/compute/sessions/${encodeURIComponent(selectedSession.sessionId)}/credential-grants` : null, [selectedSession?.sessionId]);
+  const viewportData = viewportState.data?.state ?? viewportState.data;
   const [instanceId] = useState(clientInstanceId);
   const [latestGrant, setLatestGrant] = useState(null);
+  const [viewportConnection, setViewportConnection] = useState(null);
   const account = accountState.data?.account;
 
   const reloadAll = () => {
@@ -124,12 +127,12 @@ export default function ComputePage() {
   const credentialGrantOptions = useMemo(() => credentialGrants.filter((grant) => grant.status === 'active').map((grant) => ({ value: grant.grantId, label: `${grant.credentialKey} · expires ${fmtDate(grant.expiresAt)}` })), [credentialGrants]);
 
   return (
-    <LifecycleShell title="Compute" icon={Cpu} subtitle="NEXUS compute sessions, prepaid compute credits, viewport grants and security controls. Live provider activation and server-controlled desktop streaming remain externally gated; this page never displays simulated frames as live desktop output.">
+    <LifecycleShell title="Compute" icon={Cpu} subtitle="NEXUS compute sessions, prepaid compute credits, viewport grants and security controls. Desktop streaming uses the server-controlled proxy; live provider activation remains externally gated and this page never displays simulated frames as live desktop output.">
       <div className="grid gap-4 md:grid-cols-4">
         <Stat icon={WalletCards} label="Available" value={microsToDollars(account?.availableMicros)} hint="prepaid compute purchasing power" />
         <Stat label="Reserved" value={microsToDollars(account?.reservedMicros)} hint="authorized but not final-billed" />
         <Stat label="Consumed" value={microsToDollars(account?.consumedMicros)} hint="provider-actual usage" />
-        <Stat icon={ShieldCheck} label="Live streaming" value={postureState.data?.credentialsAndTransport?.serverControlledStreamingProxyOperational ? 'operational' : 'inactive'} hint="server-controlled proxy pending" tone="text-amber-300" />
+        <Stat icon={ShieldCheck} label="Live streaming" value={postureState.data?.credentialsAndTransport?.serverControlledStreamingProxyOperational ? 'operational' : 'inactive'} hint="server-controlled RFB proxy" tone="text-amber-300" />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
@@ -168,7 +171,7 @@ export default function ComputePage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
           title="Create viewport grant"
-          description="Creates a short-lived authenticated viewport grant. Connecting may return only contracts and state until the server-controlled streaming proxy and provider activation are operational."
+          description="Creates a short-lived authenticated viewport grant. Connecting authorizes the server-controlled streaming proxy; genuine live frames still depend on external provider activation."
           resetKey={selectedSession?.sessionId}
           initialValues={{ sessionId: selectedSession?.sessionId ?? '', mode: 'read_only', clientInstanceId: instanceId, expiresInSeconds: 300, idempotencyKey: key('viewport-grant') }}
           fields={[
@@ -193,7 +196,8 @@ export default function ComputePage() {
                 <button type="button" className={btn} onClick={async () => {
                   try {
                     const connected = await apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(result.grant.grantId)}/connect`, { method: 'POST', body: {} });
-                    toast.success(connected?.transport?.operational ? 'Viewport stream connected' : 'Viewport grant connected; live streaming is not operational yet');
+                    setViewportConnection(connected);
+                    toast.success(connected?.transport?.operational ? 'Viewport stream connection authorized' : 'Viewport grant connected; live streaming is not operational yet');
                     viewportState.reload();
                   } catch (error) { toast.error(error.message); }
                 }}>Connect grant</button>
@@ -208,20 +212,26 @@ export default function ComputePage() {
             {viewportState.data ? (
               <div className="space-y-3">
                 <div className="grid gap-3 md:grid-cols-3">
-                  <KeyValue label="Session" value={viewportState.data.session?.sessionId} />
-                  <KeyValue label="Control owner" value={<StateBadge>{viewportState.data.control?.controlOwner}</StateBadge>} />
-                  <KeyValue label="Viewport" value={<StateBadge>{viewportState.data.control?.viewportState}</StateBadge>} />
-                  <KeyValue label="Live streaming" value={<StateBadge>{viewportState.data.liveDesktopStreamingOperational ? 'operational' : 'not operational'}</StateBadge>} />
-                  <KeyValue label="Provider" value={viewportState.data.session?.providerId ?? 'inactive'} />
-                  <KeyValue label="Sensitive auth protected" value={String(viewportState.data.control?.sensitiveAuthProtected ?? false)} />
+                  <KeyValue label="Session" value={viewportData.session?.sessionId} />
+                  <KeyValue label="Control owner" value={<StateBadge>{viewportData.control?.controlOwner}</StateBadge>} />
+                  <KeyValue label="Viewport" value={<StateBadge>{viewportData.control?.viewportState}</StateBadge>} />
+                  <KeyValue label="Live streaming" value={<StateBadge>{viewportData.liveDesktopStreamingOperational ? 'operational' : 'provider activation pending'}</StateBadge>} />
+                  <KeyValue label="Provider" value={viewportData.session?.providerId ?? 'inactive'} />
+                  <KeyValue label="Sensitive auth protected" value={String(viewportData.control?.sensitiveAuthProtected ?? false)} />
                 </div>
                 {latestGrant && <KeyValue label="Latest grant" value={latestGrant.grantId} />}
-                <JsonBlock value={viewportState.data} />
+                <JsonBlock value={viewportData} />
               </div>
             ) : null}
           </DataStatus>
         </Card>
       </div>
+
+      {viewportConnection ? (
+        <Card title="Live compute viewport">
+          <ComputeViewportViewer connection={viewportConnection} onClose={() => setViewportConnection(null)} />
+        </Card>
+      ) : null}
 
       <div className="grid gap-5 xl:grid-cols-2">
         <ActionForm
@@ -237,8 +247,8 @@ export default function ComputePage() {
           submitLabel="Apply viewport control"
           confirm="Apply this viewport control operation?"
           footer={latestGrant?.grantId ? <div className="flex gap-2">
-            <button type="button" className={btn} onClick={async () => { await apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(latestGrant.grantId)}/disconnect`, { method: 'POST', body: {} }); viewportState.reload(); }}>Disconnect latest</button>
-            <button type="button" className={btn} onClick={async () => { if (!window.confirm('Revoke the latest viewport grant?')) return; await apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(latestGrant.grantId)}/revoke`, { method: 'POST', body: {} }); viewportState.reload(); }}>Revoke latest</button>
+            <button type="button" className={btn} onClick={async () => { await apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(latestGrant.grantId)}/disconnect`, { method: 'POST', body: {} }); setViewportConnection(null); viewportState.reload(); }}>Disconnect latest</button>
+            <button type="button" className={btn} onClick={async () => { if (!window.confirm('Revoke the latest viewport grant?')) return; await apiFetch(`/api/compute/viewport-grants/${encodeURIComponent(latestGrant.grantId)}/revoke`, { method: 'POST', body: {} }); setViewportConnection(null); viewportState.reload(); }}>Revoke latest</button>
           </div> : null}
           onSubmit={async (payload) => {
             const { sessionId, ...body } = payload;

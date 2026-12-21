@@ -206,7 +206,10 @@ describe.sequential("NEXUS compute viewport grants and control arbitration", () 
     });
     const state = await getComputeViewportSessionState(ownerId, session.sessionId);
     expect(state.liveDesktopStreamingOperational).toBe(false);
+    expect(state.serverControlledStreamingProxyOperational).toBe(true);
+    expect(state.liveProviderEndToEndActivationVerified).toBe(false);
     expect((state.streamingTransport as Record<string, unknown>).serverControlledProxyRequired).toBe(true);
+    expect((state.streamingTransport as Record<string, unknown>).liveProxyImplemented).toBe(true);
     expect((state.activity as Array<Record<string, unknown>>).some((event) => event.eventType === "grant_created")).toBe(true);
     const viewportEvents = await db.select().from(computeViewportEventsTable).where(eq(computeViewportEventsTable.sessionDbId, session.id));
     expect(viewportEvents.some((event) => event.eventType === "grant_created")).toBe(true);
@@ -219,6 +222,8 @@ describe.sequential("NEXUS compute viewport grants and control arbitration", () 
     const first = await connectComputeViewportGrant(ownerId, grant.grantId, { provider });
     expect(first.grant.connectionState).toBe("connected");
     expect(first.connectionTicket).toMatch(/^cvpt-/);
+    expect(first.transport).toMatchObject({ operational: true, kind: "server_controlled_websocket_rfb_proxy", protocol: "compute-viewport.v1", providerStreamUrlExposed: false, providerAuthMaterialExposed: false });
+    expect(first.transport.path).toBe(`/api/compute/viewport-proxy/${encodeURIComponent(grant.grantId)}`);
     await expect(validateComputeViewportConnectionTicket(grant.grantId, first.connectionTicket, { provider })).resolves.toBe(true);
     const disconnected = await disconnectComputeViewportGrant(ownerId, grant.grantId, { provider });
     expect(disconnected.connectionState).toBe("disconnected");

@@ -1,4 +1,11 @@
 *.sh text eol=lf
 *.sql text eol=lf
-lib/api-client-react/src/generated/** text eol=lf
-lib/api-zod/src/generated/** text eol=lf
+lib/api-client-react/src/generated/** text eol=lf linguist-generated
+lib/api-zod/src/generated/** text eol=lf linguist-generated
+lib/api-spec/openapi.yaml linguist-generated
+lib/db/drizzle/meta/*_snapshot.json linguist-generated
+docs/engineering/titan/phase23-domain-map.json linguist-generated
+docs/engineering/titan/phase43-*.json linguist-generated
+docs/engineering/titan/phase43-frontend-contracts.md linguist-generated
+docs/engineering/nexus/phase17-frontend-integration-spec.json linguist-generated
+pnpm-lock.yaml linguist-generated

@@ -71,7 +71,7 @@ Phase 18 corrected retention evidence deletion, unaudited spend controls, immuta
 
 ## 10. Modified files
 
-The exact authoritative list is the PR diff (`git diff --name-only origin/main..HEAD`) and the file list in [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116). At final audit completion it contains 175 files across backend compute libraries, routes, tests, migrations, generated contracts, architecture/security evidence, and NEXUS documentation. Appendix A below materializes that list for durable review even if the PR page is unavailable.
+The exact authoritative list is the PR diff (`git diff --name-only origin/main..HEAD`) and the file list in [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116). At final audit completion it contains 167 files across backend compute libraries, routes, tests, migrations, generated contracts, architecture/security evidence, and NEXUS documentation. Appendix A below materializes that list for durable review even if the PR page is unavailable.
 
 ## 11. Added dependencies
 
@@ -286,6 +286,7 @@ Project NEXUS is a unified backend extension, not a collection of disconnected f
 
 ## Appendix A — Modified file list at audit generation
 
+- `.gitattributes`
 - `artifacts/api-server/package.json`
 - `artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts`
 - `artifacts/api-server/src/__tests__/nexus-compute-architecture.test.ts`
@@ -345,6 +346,7 @@ Project NEXUS is a unified backend extension, not a collection of disconnected f
 - `docs/engineering/nexus/phase15-17-validation.json`
 - `docs/engineering/nexus/phase17-frontend-integration-spec.json`
 - `docs/engineering/nexus/phase18-second-engineering-review.md`
+- `docs/engineering/nexus/phase19-final-engineering-audit.md`
 - `docs/engineering/nexus/phase2-architecture-contract.json`
 - `docs/engineering/nexus/phase2-computing-architecture.md`
 - `docs/engineering/nexus/phase3-e2b-provider-integration.md`
@@ -441,15 +443,6 @@ Project NEXUS is a unified backend extension, not a collection of disconnected f
 - `lib/db/drizzle/0057_brainy_miracleman.sql`
 - `lib/db/drizzle/0058_loud_echo.sql`
 - `lib/db/drizzle/0059_graceful_yellowjacket.sql`
-- `lib/db/drizzle/meta/0050_snapshot.json`
-- `lib/db/drizzle/meta/0051_snapshot.json`
-- `lib/db/drizzle/meta/0052_snapshot.json`
-- `lib/db/drizzle/meta/0053_snapshot.json`
-- `lib/db/drizzle/meta/0054_snapshot.json`
-- `lib/db/drizzle/meta/0055_snapshot.json`
-- `lib/db/drizzle/meta/0056_snapshot.json`
-- `lib/db/drizzle/meta/0057_snapshot.json`
-- `lib/db/drizzle/meta/0058_snapshot.json`
 - `lib/db/drizzle/meta/0059_snapshot.json`
 - `lib/db/drizzle/meta/_journal.json`
 - `lib/db/src/schema/compute.ts`
@@ -460,8 +453,6 @@ Project NEXUS is a unified backend extension, not a collection of disconnected f
 - `pnpm-lock.yaml`
 - `scripts/audit/phase43_contract_map.py`
 - `scripts/audit/phase43_resolve_zod_export_collisions.mjs`
-
-- `docs/engineering/nexus/phase19-final-engineering-audit.md`
 
 ## Appendix B — Statically identified NEXUS endpoint registrations
 

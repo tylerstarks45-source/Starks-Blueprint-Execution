@@ -1,12 +1,20 @@
 /** NEXUS privacy boundary: immutable compute financial evidence is retained while direct account identifiers are pseudonymized. */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import jwt from "jsonwebtoken";
+
+const { stripeSubscriptionCancel } = vi.hoisted(() => ({ stripeSubscriptionCancel: vi.fn() }));
+vi.mock("../lib/stripe", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/stripe")>()),
+  getUncachableStripeClient: async () => ({ subscriptions: { cancel: stripeSubscriptionCancel } }),
+}));
 import request from "supertest";
 import { eq } from "drizzle-orm";
 import app from "../app";
 import {
   computeCreditAccountsTable,
   db,
+  landingPagesTable,
+  subscriptionsTable,
   userCredentialsTable,
   userMemoryTable,
   usersTable,
@@ -34,6 +42,9 @@ describe("NEXUS financial privacy pseudonymization", () => {
     });
     await db.insert(userCredentialsTable).values({ userId: user!.id, credentialKey: "privacy_test", encryptedValue: "encrypted" });
     await db.insert(userMemoryTable).values({ userId: user!.id, memoryKey: "private fact", memoryValue: "must be removed" });
+    await db.insert(landingPagesTable).values({ userId: user!.id, title: "Privacy public page", slug: `privacy-public-${stamp}`, isPublished: true });
+    await db.insert(subscriptionsTable).values({ userId: user!.id, stripeCustomerId: "cus_privacy_sub", stripeSubscriptionId: `sub_privacy_${stamp}`, tier: "pro", status: "active" });
+    stripeSubscriptionCancel.mockClear();
 
     const response = await request(app)
       .delete(`/api/users/${user!.id}`)
@@ -44,7 +55,6 @@ describe("NEXUS financial privacy pseudonymization", () => {
 
     const [retained] = await db.select().from(usersTable).where(eq(usersTable.id, user!.id));
     expect(retained).toMatchObject({
-      email: `deleted-user-${user!.id}@anonymized.invalid`,
       externalId: null,
       name: null,
       passwordHash: null,
@@ -55,6 +65,13 @@ describe("NEXUS financial privacy pseudonymization", () => {
     });
     expect(retained!.tokenVersion).toBeGreaterThan(1);
     expect(retained!.email).not.toBe(originalEmail);
+    expect(retained!.email).toMatch(new RegExp(`^deleted-user-${user!.id}-[0-9a-f-]+@anonymized\.invalid$`));
+
+    const [page] = await db.select().from(landingPagesTable).where(eq(landingPagesTable.userId, user!.id));
+    expect(page!.isPublished).toBe(false);
+    const [subscription] = await db.select().from(subscriptionsTable).where(eq(subscriptionsTable.userId, user!.id));
+    expect(subscription).toMatchObject({ status: "inactive", tier: "free" });
+    expect(stripeSubscriptionCancel).toHaveBeenCalledWith(`sub_privacy_${stamp}`);
 
     const [account] = await db.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, user!.id));
     expect(account).toMatchObject({
@@ -74,4 +91,27 @@ describe("NEXUS financial privacy pseudonymization", () => {
     await db.delete(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, user!.id));
     await db.delete(usersTable).where(eq(usersTable.id, user!.id));
   });
+  it("blocks deletion instead of stranding usable prepaid compute credits", async () => {
+    const stamp = Date.now();
+    const [user] = await db.insert(usersTable).values({
+      email: `privacy_blocked_${stamp}@test.internal`,
+      role: "USER",
+      membershipStatus: "active",
+      membershipTier: "starter",
+    }).returning();
+    await db.insert(computeCreditAccountsTable).values({ userId: user!.id, availableMicros: 100_000, consumedMicros: 1 });
+
+    const response = await request(app)
+      .delete(`/api/users/${user!.id}`)
+      .set("Authorization", `Bearer ${tokenFor(user!.id)}`);
+
+    expect(response.status).toBe(409);
+    expect(response.body).toMatchObject({ code: "usable_compute_credits_remain", automaticRefundPerformed: false });
+    const [retained] = await db.select().from(usersTable).where(eq(usersTable.id, user!.id));
+    expect(retained).toMatchObject({ active: true, email: `privacy_blocked_${stamp}@test.internal` });
+
+    await db.delete(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, user!.id));
+    await db.delete(usersTable).where(eq(usersTable.id, user!.id));
+  });
+
 });

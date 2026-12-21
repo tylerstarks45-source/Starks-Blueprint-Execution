@@ -212,8 +212,14 @@ describe("compute viewport server-controlled proxy", () => {
       ws.send(Buffer.from([1]));
       await waitMessage(ws, (data) => data.toString() === "SERVERINIT", 5000, seen);
 
+      const setEncodings = Buffer.alloc(8);
+      setEncodings[0] = 2;
+      setEncodings.writeUInt16BE(1, 2);
+      ws.send(setEncodings);
+      await waitMessage(ws, (data) => data.subarray(5).equals(setEncodings), 5000, seen);
+
       const framebufferRequest = Buffer.alloc(10);
-      framebufferRequest[0] = 2;
+      framebufferRequest[0] = 3;
       framebufferRequest.writeUInt16BE(640, 6);
       ws.send(framebufferRequest);
       const echo = await waitMessage(ws, (data) => data.subarray(5).equals(framebufferRequest), 5000, seen);
@@ -221,7 +227,7 @@ describe("compute viewport server-controlled proxy", () => {
 
       // ASH initially holds control, so raw keyboard input is dropped even on an interactive grant.
       const droppedKey = Buffer.alloc(8);
-      droppedKey[0] = 3;
+      droppedKey[0] = 4;
       droppedKey.writeUInt32BE(65, 4);
       ws.send(droppedKey);
       const afterDropRequest = Buffer.from(framebufferRequest);
@@ -235,7 +241,7 @@ describe("compute viewport server-controlled proxy", () => {
       await db.update(computeSessionsTable).set({ controlOwner: "user" }).where(eq(computeSessionsTable.id, sessionDbId));
       await new Promise((resolve) => setTimeout(resolve, 125));
       const acceptedKey = Buffer.alloc(8);
-      acceptedKey[0] = 3;
+      acceptedKey[0] = 4;
       acceptedKey[4] = 1;
       acceptedKey.writeUInt32BE(66, 4);
       ws.send(acceptedKey);
@@ -245,7 +251,7 @@ describe("compute viewport server-controlled proxy", () => {
       await db.update(computeSessionsTable).set({ viewportState: "paused" }).where(eq(computeSessionsTable.id, sessionDbId));
       await new Promise((resolve) => setTimeout(resolve, 125));
       const pausedKey = Buffer.alloc(8);
-      pausedKey[0] = 3;
+      pausedKey[0] = 4;
       pausedKey[4] = 1;
       pausedKey.writeUInt32BE(67, 4);
       ws.send(pausedKey);
@@ -312,11 +318,11 @@ describe("compute viewport server-controlled proxy", () => {
       await waitMessage(ws, (data) => data.toString() === "SERVERINIT", 5000, seen);
 
       const readOnlyKey = Buffer.alloc(8);
-      readOnlyKey[0] = 3;
+      readOnlyKey[0] = 4;
       readOnlyKey[4] = 1;
       readOnlyKey.writeUInt32BE(68, 4);
       const framebufferRequest = Buffer.alloc(10);
-      framebufferRequest[0] = 2;
+      framebufferRequest[0] = 3;
       framebufferRequest.writeUInt16BE(641, 6);
       ws.send(readOnlyKey);
       ws.send(framebufferRequest);

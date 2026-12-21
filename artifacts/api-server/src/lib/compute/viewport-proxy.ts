@@ -189,7 +189,7 @@ class DownstreamRfbHandshake {
 }
 
 const MAX_CLIENT_CUT_TEXT_BYTES = 1024 * 1024;
-const INPUT_MESSAGE_TYPES = new Set([3, 4, 5]);
+const INPUT_MESSAGE_TYPES = new Set([4, 5, 6, 255]);
 
 type RfbClientMessage = { type: number; bytes: Buffer };
 
@@ -215,21 +215,39 @@ class RfbClientMessageParser {
     if (!this.buffer.length) return null;
     const type = this.buffer[0]!;
     if (type === 0) return 20; // SetPixelFormat
-    if (type === 1) { // SetEncodings
+    if (type === 1) { // FixColourMapEntries (obsolete but standard)
+      if (this.buffer.length < 6) return null;
+      const count = this.buffer.readUInt16BE(4);
+      if (count > 256) throw new Error("unbounded RFB colour map");
+      return 6 + count * 6;
+    }
+    if (type === 2) { // SetEncodings
       if (this.buffer.length < 4) return null;
       const count = this.buffer.readUInt16BE(2);
       if (count > 256) throw new Error("unbounded RFB encoding list");
       return 4 + count * 4;
     }
-    if (type === 2) return 10; // FramebufferUpdateRequest
-    if (type === 3) return 8; // KeyEvent
-    if (type === 4) return 6; // PointerEvent
-    if (type === 5) { // ClientCutText
+    if (type === 3) return 10; // FramebufferUpdateRequest
+    if (type === 4) return 8; // KeyEvent
+    if (type === 5) { // PointerEvent; high marker bit means extended pointer buttons add one byte
+      if (this.buffer.length < 2) return null;
+      return (this.buffer[1]! & 0x80) ? 7 : 6;
+    }
+    if (type === 6) { // ClientCutText
       if (this.buffer.length < 8) return null;
-      const length = this.buffer.readUInt32BE(4);
+      const length = this.buffer.readInt32BE(4);
+      if (length < 0) throw new Error("extended clipboard messages are not enabled for proxied compute viewports");
       if (length > MAX_CLIENT_CUT_TEXT_BYTES) throw new Error("RFB clipboard message exceeds the bounded size");
       return 8 + length;
     }
+    if (type === 150) return 10; // EnableContinuousUpdates
+    if (type === 248) { // ClientFence
+      if (this.buffer.length < 9) return null;
+      const length = this.buffer[8]!;
+      if (length > 64) throw new Error("RFB fence payload exceeds the protocol bound");
+      return 9 + length;
+    }
+    if (type === 255) return 12; // QEMU extended key event
     throw new Error(`unsupported RFB client message type ${type}`);
   }
 }
@@ -260,7 +278,7 @@ async function proxyTargetStillAllowed(grantId: string): Promise<boolean> {
 }
 
 function inputPermissionKey(type: number): "compute.input.keyboard" | "compute.input.mouse" {
-  return type === 4 ? "compute.input.mouse" : "compute.input.keyboard";
+  return type === 5 ? "compute.input.mouse" : "compute.input.keyboard";
 }
 
 /** Interactive raw-stream input is allowed only while the customer exclusively holds control and the input-specific permission remains enabled. */
@@ -283,7 +301,7 @@ type ProxiedInputCounts = { forwardedKeyboard: number; forwardedMouse: number; f
 const emptyInputCounts = (): ProxiedInputCounts => ({ forwardedKeyboard: 0, forwardedMouse: 0, forwardedClipboard: 0, droppedKeyboard: 0, droppedMouse: 0, droppedClipboard: 0 });
 
 function countInput(counts: ProxiedInputCounts, type: number, forwarded: boolean): void {
-  const device = type === 4 ? "Mouse" : type === 5 ? "Clipboard" : "Keyboard";
+  const device = type === 5 ? "Mouse" : type === 6 ? "Clipboard" : "Keyboard";
   const key = `${forwarded ? "forwarded" : "dropped"}${device}` as keyof ProxiedInputCounts;
   counts[key] += 1;
 }

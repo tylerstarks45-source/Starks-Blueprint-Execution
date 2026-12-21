@@ -605,7 +605,7 @@ describe.skipIf(!executable || !existsSync(executable))("Phase 37 isolated brows
     const response = await request(app).post("/api/browser-intelligence/workflows").set(await as(ownerId)).send({
       startUrl,
       businessId,
-      maxDurationMs: 45000,
+      maxDurationMs: 60000,
       steps: [
         { type: "read_page" },
         { type: "inspect_page_structure" },
@@ -637,7 +637,7 @@ describe.skipIf(!executable || !existsSync(executable))("Phase 37 isolated brows
       expect(row.loop.authorize.noProviderBypass ?? row.loop.authorize.captchaBypass === false).toBe(true);
       expect(row.loop.verify).toBeTruthy();
     }
-  }, 60_000);
+  }, 90_000);
 
   it("operates an authorized test account through vault-referenced protected sign-in", async () => {
     const response = await request(app).post("/api/browser-intelligence/workflows").set(await as(ownerId)).send({

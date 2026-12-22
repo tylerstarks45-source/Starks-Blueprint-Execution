@@ -2,7 +2,7 @@
 
 Current controlling checklist for the post-Project-TITAN backend. The historical pre-TITAN checklist is preserved below only as evidence; its old PR numbers and open/merged labels are not current launch state.
 
-Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). Do not treat that SHA as a fixed final candidate if later commits land; use current reviewed `origin/main` at integration time and record the actual SHA in the Replit acceptance record.
+Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). The NEXUS continuation is currently on [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116), not `main`; the green reviewed PR head `6282ced3490cbadd001182036dfe8197ab80cbcd` has already been transferred into the original owner-controlled Replit backend workspace and validated there. Do not treat any historical SHA as a fixed final candidate for future transfers.
 
 ## 1. Verified complete
 
@@ -15,16 +15,21 @@ Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (
 | Release integration directive | `docs/engineering/titan/phase45-replit-transfer-instructions.md` |
 | Recovery/security/performance evidence | `docs/engineering/titan/phase44-*` artifacts |
 | Capability/API inventory | `docs/engineering/titan/phase43-capability-map.json` |
+| Project NEXUS backend/frontend launch-readiness continuation | PR #116 branch evidence in `docs/engineering/nexus/launch-readiness-final-evidence-2026-12-21.md`; full backend regression 838 passed / 6 intentional external skips / 0 failed on final runtime validation; final evidence head `6282ced3490cbadd001182036dfe8197ab80cbcd` |
+| Server-controlled compute viewport proxy | Implemented/offline-tested; provider stream credentials stay server-side; live provider activation still external |
+| Compute customer/owner frontend surfaces | `/compute` and `/owner/compute` implemented without private screen/file/credential exposure; live provider end-to-end validation still external |
+| Original Replit backend transfer | Completed in the original owner-controlled Replit workspace using merge-preserving transfer; merge commit `8fc0795c13048777553c0117b3f9f5aa994b5b5d`, acceptance commit `c4bc910720793fe874d4f2d90e8305a3afad9c48`, evidence in `docs/engineering/nexus/replit-backend-acceptance-2026-12-21.json` |
 
 No production deployment, live provider spend, real-money activation, custody/settlement, domain migration, signed-installer release, or public launch is claimed by the items above.
 
 ## 2. Source to move into Replit
 
-Use current reviewed `origin/main`; do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before integration run:
+The original owner-controlled Replit backend transfer has already been performed and validated with reviewed source head `6282ced3490cbadd001182036dfe8197ab80cbcd`. For any future migration into the separate launch account, use the exact reviewed green head of the integration branch chosen at that time. Until PR #116 is merged, that means the current green head of `devin/1797784600-nexus-phase1`; after merge, use current reviewed `origin/main`. Do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before a new integration run:
 
 ```bash
 git fetch origin
 git rev-parse origin/main
+git ls-remote origin devin/1797784600-nexus-phase1
 ```
 
 Record the printed SHA in the Replit integration acceptance record. Preserve Replit-managed values in the target workspace. In particular compare before overwriting `.replit`, `replit.nix`, `.replitignore`, secrets, object-storage bucket IDs, port mappings, deployment settings, Stripe price IDs and any Replit-owned workflow metadata.
@@ -56,11 +61,13 @@ Record the printed SHA in the Replit integration acceptance record. Preserve Rep
    node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check
    ```
 
-8. Run the backend gates:
+8. Run the backend gates. In the original Replit workspace, use serialized typechecks and targeted deployable-artifact builds because recursive root typecheck can exhaust memory and root recursive build reaches the desktop Tauri artifact without `cargo`:
 
    ```bash
-   node scripts/pnpm-shim.cjs run typecheck
-   node scripts/pnpm-shim.cjs run build
+   NODE_OPTIONS='--max-old-space-size=3072' node scripts/pnpm-shim.cjs run typecheck:libs
+   NODE_OPTIONS='--max-old-space-size=3072' node scripts/pnpm-shim.cjs --workspace-concurrency=1 -r --filter "./artifacts/**" --filter "./scripts" --if-present run typecheck
+   node scripts/pnpm-shim.cjs --filter @workspace/api-server run build
+   node scripts/pnpm-shim.cjs --filter @workspace/web run build
    ```
 
 9. Start the existing artifact services; do not invent a replacement architecture:
@@ -81,7 +88,7 @@ Optional staging-only smoke scripts are `scripts/phase19-runtime-smoke.mjs` and 
 
 These are not complete and must not be represented as complete:
 
-1. Replit workspace access/sign-in and target workspace selection.
+1. New launch/migration Replit account access/sign-in and final target workspace selection. The original development backend transfer itself has already been verified.
 2. Production PostgreSQL backup, migration rehearsal, monitoring and rollback confirmation.
 3. Live OpenRouter credit/spend approval and production model routing verification.
 4. Stripe/payment provider live keys, webhook secret/events, payout/connect review, refund/dispute handling and financial/legal review.
@@ -92,7 +99,10 @@ These are not complete and must not be represented as complete:
 9. Mobile release: owner-controlled Expo/Apple/Google credentials, signing assets, physical-device or approved emulator validation, and store review. Expo static bundles are not native store builds.
 10. Owner-supplied dashboard-only Unreal asset/project integration and validation.
 11. Live third-party provider OAuth/API connections with owner-approved scopes.
-12. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
+12. Owner-authorized E2B/provider credentials, verified pricing/metering, commercial approval, network-isolation evidence and compute activation for NEXUS.
+13. Live provider end-to-end compute viewport verification, including cursor, keyboard, browser, applications, terminal, file and software-development activity. The offline-tested proxy must not be represented as live production proof.
+14. Compute-credit commercial activation review, including Stripe live webhook/payment-method/refund/dispute validation, legal/accounting review and explicit enablement.
+15. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
 
 ## 5. Launch decision rule
 

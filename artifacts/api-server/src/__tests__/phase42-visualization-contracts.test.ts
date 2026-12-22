@@ -153,10 +153,18 @@ describe("Phase 42 visualization contracts", () => {
     for (const eventType of ["session.ready", "session.history", "ash.text", "ash.speech", "avatar.state", "avatar.cue", "tasks.snapshot", "task.progress", "ash.turn.end"]) {
       expect(response.body.events.serverToClient.map((row: any) => row.type)).toContain(eventType);
     }
-    for (const channel of ["thinkingState", "researchState", "engineeringState", "browserExecutionState", "computerExecutionState", "businessOperations", "agentActivity", "missionProgress", "revenue", "financialStatistics", "analytics", "charts", "alerts"]) {
+    for (const channel of ["thinkingState", "researchState", "engineeringState", "browserExecutionState", "computerExecutionState", "computeViewportState", "businessOperations", "agentActivity", "missionProgress", "revenue", "financialStatistics", "analytics", "charts", "alerts"]) {
       expect(response.body.stateChannels[channel]).toBeTruthy();
     }
     expect(response.body.userRequestedForms).toMatchObject({ supportedAsFutureVisualForms: true, requiresOwnerAuthorization: true, authorizationEvidenceRequired: true });
+    expect(response.body.computeViewport).toMatchObject({
+      stateConsumerOnly: true,
+      separateViewportIntelligence: false,
+      fabricatedFramesOrProgressForbidden: true,
+      liveDesktopStreamingOperational: false,
+      serverControlledProxyRequired: true,
+    });
+    expect(response.body.computeViewport.endpoints.state).toBe("GET /api/compute/sessions/:sessionId/viewport-state");
     expect(response.body.splineAdapter).toMatchObject({ supportedAsFutureVisualAdapter: true, separateIntelligenceForbidden: true });
     expect(response.body.resilience).toMatchObject({ visualizationOutageInterruptsAsh: false, voiceOutageInterruptsTextAsh: false });
     expect(response.body.ownerSuppliedValidationGaps.realUnrealAssetsVerified).toBe(false);

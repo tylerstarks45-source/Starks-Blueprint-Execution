@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "artifact": "project_nexus_phase4_6_validation",
+  "status": "offline_backend_core_validated_live_compute_externally_blocked",
+  "implementation": {
+    "schema": "lib/db/src/schema/compute.ts",
+    "migration": "lib/db/drizzle/0050_nexus_compute_sessions.sql",
+    "sessions": "artifacts/api-server/src/lib/compute/sessions.ts",
+    "control": "artifacts/api-server/src/lib/compute/control.ts",
+    "reasoning": "artifacts/api-server/src/lib/compute/reasoning.ts",
+    "orchestrator": "artifacts/api-server/src/lib/compute/orchestrator.ts",
+    "ashToolIntegration": "artifacts/api-server/src/lib/ash-agent/tools.ts",
+    "runtimeIntegration": [
+      "artifacts/api-server/src/lib/runtime/jobs.ts",
+      "artifacts/api-server/src/lib/runtime/worker.ts"
+    ],
+    "openrouterImageMimeSupport": "artifacts/api-server/src/lib/openrouter.ts",
+    "tests": "artifacts/api-server/src/__tests__/nexus-compute-core.test.ts",
+    "documentation": "docs/engineering/nexus/phase4-6-compute-core.md"
+  },
+  "validation": [
+    {
+      "name": "NEXUS compute/E2B architecture and OpenRouter focused regression",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__/nexus-compute-core.test.ts src/__tests__/nexus-e2b-provider.test.ts src/__tests__/nexus-compute-architecture.test.ts src/__tests__/openrouter-infrastructure.test.ts --pool=forks",
+      "result": "PASS",
+      "testsPassed": 41,
+      "testsSkipped": 1,
+      "testsFailed": 0,
+      "note": "The skipped test is the explicit owner-authorized live E2B test. Contract-test provider behavior is not represented as live E2B execution."
+    },
+    {
+      "name": "Fresh database migration application and verification",
+      "database": "nexus_phase456_fresh",
+      "command": "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/nexus_phase456_fresh node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/nexus_phase456_fresh node scripts/pnpm-shim.cjs --filter ./scripts run db:migrate:check",
+      "result": "PASS",
+      "migrationRecordsVerified": 51
+    },
+    {
+      "name": "Root typecheck",
+      "command": "node scripts/pnpm-shim.cjs run typecheck",
+      "result": "PASS"
+    },
+    {
+      "name": "API production build",
+      "command": "cd artifacts/api-server && node build.mjs",
+      "result": "PASS"
+    },
+    {
+      "name": "Phase 23 architecture boundary verification",
+      "command": "python scripts/audit/verify_phase23_architecture.py",
+      "result": "PASS"
+    },
+    {
+      "name": "Full backend regression",
+      "command": "cd artifacts/api-server && DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/sbep_phase28_validation ./node_modules/.bin/vitest run src/__tests__ --pool=forks --maxWorkers=3",
+      "result": "PASS",
+      "testFilesPassed": 118,
+      "testFilesSkipped": 2,
+      "testsPassed": 701,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 173.05,
+      "note": "Existing exact ASH tool-registry assertions were updated from 63/64 to 64/65 because the intentional governed compute tool is now present; the assertions remain exact and were not removed or weakened."
+    }
+  ],
+  "offlineCoverage": [
+    "canonical business/workspace ownership binding",
+    "idempotent session creation",
+    "non-owner business binding rejection",
+    "integer micro-dollar validation including exact safe-integer precision",
+    "financial authorization unavailable by default before provider creation",
+    "positive maximum authorized cost enforcement",
+    "time-limited authorization expiry enforcement",
+    "interrupted provisioning recovery without intentional duplicate provider creation",
+    "serialized terminal/file/screenshot/mouse/keyboard control contracts",
+    "explicit per-session action idempotency",
+    "credential/token redaction in action history",
+    "durable runtime job registration and delayed enqueueing",
+    "bounded observe-decide-act-verify execution with failure escalation",
+    "artifact delivery into generated files, project assets and workspace activity",
+    "business-scoped verified outcome memory",
+    "suspend/resume/recover/reconcile/terminate lifecycle contracts",
+    "automatic temporary resource termination after completion",
+    "concurrent independent sessions for separate businesses",
+    "cross-customer control denial",
+    "truthful inactive ASH capabilities reporting",
+    "strict schema rejection of unsupported model actions"
+  ],
+  "externalBlockers": [
+    "owner-controlled provider credentials absent",
+    "commercial embedded/customer-facing provider authorization unverified",
+    "verified owner-account provider resource eligibility and rate card absent",
+    "compute credits/reservations/spending enforcement not implemented yet",
+    "authoritative compute usage/billing reconciliation unavailable",
+    "viewport grant/control arbitration not implemented yet",
+    "business credential/browser-profile synchronization not implemented yet",
+    "owner live-compute activation approval absent"
+  ],
+  "nonClaims": [
+    "no live E2B sandbox was created",
+    "no provider spending occurred",
+    "no compute credits were purchased or charged",
+    "no production environment or Replit state was changed",
+    "no customer can currently launch a live virtual computer",
+    "no provider-hosted browser/software-development end-to-end acceptance workflow is claimed",
+    "desktop streaming was not simulated or falsely represented as operational"
+  ]
+}

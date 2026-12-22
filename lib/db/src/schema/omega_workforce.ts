@@ -1,4 +1,4 @@
-import { pgTable, serial, integer, text, timestamp, jsonb, boolean, real, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, serial, integer, bigint, text, timestamp, jsonb, boolean, real, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 import { businessesTable } from "./businesses";
 
@@ -22,6 +22,9 @@ export const omegaWorkforcePolicies = pgTable("omega_workforce_policies", {
   totalBudgetCents: integer("total_budget_cents").notNull().default(1000),
   spentCents: integer("spent_cents").notNull().default(0),
   reservedCents: integer("reserved_cents").notNull().default(0),
+  computeBudgetMicros: bigint("compute_budget_micros", { mode: "number" }).notNull().default(0),
+  computeReservedMicros: bigint("compute_reserved_micros", { mode: "number" }).notNull().default(0),
+  computeSpentMicros: bigint("compute_spent_micros", { mode: "number" }).notNull().default(0),
   modelPolicy: jsonb("model_policy").notNull().default({}),
   repositoryPolicy: jsonb("repository_policy").notNull().default({}),
   metadata: jsonb("metadata").notNull().default({}),

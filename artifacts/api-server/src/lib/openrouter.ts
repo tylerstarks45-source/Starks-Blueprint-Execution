@@ -55,6 +55,7 @@ export interface CompletionRequest {
   parentRequestId?: string;
   priority?: InferencePriority;
   imageBase64?: string;
+  imageMimeType?: "image/png" | "image/jpeg";
   signal?: AbortSignal;
   reasoning?: Record<string, unknown>;
   responseFormat?: Record<string, unknown>;
@@ -279,7 +280,7 @@ function prepareMessages(request: CompletionRequest): { messages: Array<Record<s
       role: "user",
       content: [
         { type: "text", text: request.prompt },
-        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${request.imageBase64}` } },
+        { type: "image_url", image_url: { url: `data:${request.imageMimeType ?? "image/jpeg"};base64,${request.imageBase64}` } },
       ],
     });
   } else {

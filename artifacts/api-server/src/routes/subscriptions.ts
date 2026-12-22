@@ -12,6 +12,18 @@ import { requireAuthActive } from "../lib/auth";
 import { requireCheckoutOpen } from "../lib/rollout";
 import { notifyUser } from "../lib/notify";
 import { hasOperationsModeAccess } from "../lib/operations-gate";
+import {
+  applyComputeDisputeTx,
+  computePurchaseExistsForPaymentRefTx,
+  computePurchaseLinkedToPaymentIntentTx,
+  prepareComputeChargeEvidence,
+  processComputeChargeSucceededTx,
+  processComputeCheckoutFailureTx,
+  processComputeCheckoutSessionTx,
+  processComputePaymentIntentFailureTx,
+  processComputePaymentIntentSucceededTx,
+  reverseComputePurchaseChargeTx,
+} from "../lib/compute/credits";
 
 const router: IRouter = Router();
 
@@ -163,6 +175,7 @@ router.post("/subscriptions/checkout", async (req, res): Promise<void> => {
 // POST /api/stripe/webhook — raw body captured in app.ts before JSON parser
 type StripeClient = Awaited<ReturnType<typeof getUncachableStripeClient>>;
 type AfterCommit = Array<() => Promise<unknown>>;
+type StripeWebhookTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const usd = (cents: number) => `$${((cents ?? 0) / 100).toFixed(2)}`;
 
 /** Take back up to `credits` without driving the balance negative. Returns what was taken. */
@@ -181,9 +194,9 @@ async function takeBackCredits(
 }
 
 /** Who paid, and for what: the Checkout Session behind a one-off charge, else the subscription customer. */
-async function chargeOwner(tx: DbExecutor, stripe: StripeClient, charge: any): Promise<{ userId: number; session: any }> {
-  let session: any = null;
-  if (charge.payment_intent) {
+async function chargeOwner(tx: DbExecutor, stripe: StripeClient, charge: any, prefetchedSession?: any): Promise<{ userId: number; session: any }> {
+  let session: any = prefetchedSession ?? null;
+  if (!prefetchedSession && charge.payment_intent) {
     const list = await stripe.checkout.sessions.list({ payment_intent: String(charge.payment_intent), limit: 1 });
     session = list.data?.[0] ?? null;
   }
@@ -292,11 +305,24 @@ async function fulfillBlueprintCheckout(
  * end the plan (back to free), take back that period's credits and cancel the Stripe subscription.
  */
 async function reverseCharge(
-  tx: DbExecutor, stripe: StripeClient, charge: any, why: "refund" | "chargeback", afterCommit: AfterCommit, log: any,
+  tx: StripeWebhookTx, stripe: StripeClient, charge: any, why: "refund" | "chargeback", afterCommit: AfterCommit, log: any, eventId?: string, reversalAmountCents?: number, prefetchedSession?: any,
 ): Promise<void> {
   const label = why === "refund" ? "Refund" : "Chargeback";
-  const { userId, session } = await chargeOwner(tx, stripe, charge);
+  const { userId, session } = await chargeOwner(tx, stripe, charge, prefetchedSession);
   const meta = session?.metadata ?? {};
+  const computePurchaseLinked = await computePurchaseLinkedToPaymentIntentTx(tx, charge.payment_intent ? String(charge.payment_intent) : null);
+  if (meta.kind === "compute_credit_purchase" || computePurchaseLinked) {
+    const computeReversal = await reverseComputePurchaseChargeTx(tx, { charge, session, why, eventId, reversalAmountCents });
+    const detail = computeReversal.detail ?? "compute credit reversal recorded";
+    log.info({ userId, chargeId: charge.id, why, detail }, "Stripe charge reversed");
+    afterCommit.push(() => notifyAdmins({
+      title: `Stripe ${why}: ${usd(charge.amount)}`,
+      message: `${label} on charge ${charge.id}${userId ? ` for user #${userId}` : ""}: ${detail}.`,
+      dedupeKey: `${why}_${charge.id}`, linkUrl: "/admin/stripe",
+      metadata: { chargeId: charge.id, userId: userId || null },
+    }));
+    return;
+  }
   if (!userId) {
     afterCommit.push(() => notifyAdmins({
       title: `Stripe ${why} for an unknown customer`,
@@ -436,6 +462,9 @@ router.post("/stripe/webhook", async (req, res): Promise<void> => {
     // the transaction commits. A failed statement inside the transaction aborts
     // it, so nothing that may fail non-fatally is allowed to run on `tx`.
     const afterCommit: Array<() => Promise<unknown>> = [];
+    const computeChargeEvidence = event.type === "charge.succeeded" || event.type === "charge.refunded"
+      ? await prepareComputeChargeEvidence(event.data.object as any, stripe as never, { includeProcessorFee: event.type === "charge.succeeded" })
+      : null;
     const duplicate = await db.transaction(async (tx) => {
       if (event.id) {
         const [inserted] = await tx
@@ -530,7 +559,9 @@ router.post("/stripe/webhook", async (req, res): Promise<void> => {
           });
         }
 
-        if (session.metadata?.kind === "blueprint_purchase") {
+        if (session.metadata?.kind === "compute_credit_purchase") {
+          await processComputeCheckoutSessionTx(tx, event, session);
+        } else if (session.metadata?.kind === "blueprint_purchase") {
           await fulfillBlueprintCheckout(tx, stripe, session, userId, afterCommit);
         } else if (session.metadata?.kind === "wallet_purchase") {
           const credits = Number(session.metadata?.credits);
@@ -624,6 +655,14 @@ router.post("/stripe/webhook", async (req, res): Promise<void> => {
             }
           });
         }
+      }
+
+      if (event.type === "checkout.session.async_payment_succeeded") {
+        await processComputeCheckoutSessionTx(tx, event, event.data.object as any);
+      }
+
+      if (event.type === "checkout.session.async_payment_failed" || event.type === "checkout.session.expired") {
+        await processComputeCheckoutFailureTx(tx, event, event.data.object as any);
       }
 
       if (event.type === "customer.subscription.deleted" || event.type === "customer.subscription.paused") {
@@ -747,10 +786,36 @@ router.post("/stripe/webhook", async (req, res): Promise<void> => {
         }
       }
 
+
+
+      if (event.type === "payment_intent.succeeded") {
+        await processComputePaymentIntentSucceededTx(tx, event, event.data.object as any);
+      }
+      if (event.type === "payment_intent.payment_failed") {
+        await processComputePaymentIntentFailureTx(tx, event, event.data.object as any);
+      }
+
+      if (event.type === "charge.succeeded") {
+        await processComputeChargeSucceededTx(tx, event, event.data.object as any, computeChargeEvidence);
+      }
+
       if (event.type === "charge.refunded") {
         const charge = event.data.object as any;
-        if ((charge.amount_refunded ?? 0) >= (charge.amount ?? 0)) {
-          await reverseCharge(tx, stripe, charge, "refund", afterCommit, req.log);
+        const chargeMicros = Number.isInteger(charge.amount) ? charge.amount * 10_000 : 0;
+        const computePurchaseCandidate = await computePurchaseExistsForPaymentRefTx(
+          tx,
+          charge.payment_intent ? String(charge.payment_intent) : null,
+          chargeMicros,
+          charge.customer ? String(charge.customer) : null,
+        );
+        const fullRefund = (charge.amount_refunded ?? 0) >= (charge.amount ?? 0);
+        let computePartialRefund = false;
+        if (!fullRefund && computePurchaseCandidate && charge.payment_intent) {
+          computePartialRefund = computeChargeEvidence != null
+            || await computePurchaseLinkedToPaymentIntentTx(tx, String(charge.payment_intent));
+        }
+        if (fullRefund || computePartialRefund || (computePurchaseCandidate && charge.amount_refunded >= charge.amount)) {
+          await reverseCharge(tx, stripe, charge, "refund", afterCommit, req.log, event.id ? String(event.id) : undefined, undefined, computeChargeEvidence?.checkoutSession ?? undefined);
         } else {
           // Partial refunds are a judgement call (goodwill, pro-rating), so a person decides.
           afterCommit.push(() => notifyAdmins({
@@ -773,24 +838,36 @@ router.post("/stripe/webhook", async (req, res): Promise<void> => {
         if (event.type === "charge.dispute.closed" && dispute.status === "lost") {
           // Lift the pause from when the dispute opened; reverseCharge then takes back only what
           // the disputed charge paid for (it downgrades the plan if that was the current subscription).
-          const { userId } = await chargeOwner(tx, stripe, charge);
-          if (userId) await restoreMembership(tx, userId);
-          await reverseCharge(tx, stripe, charge, "chargeback", afterCommit, req.log);
+          const { userId, session } = await chargeOwner(tx, stripe, charge);
+          const computePurchaseLinked = await computePurchaseLinkedToPaymentIntentTx(
+            tx,
+            charge?.payment_intent ? String(charge.payment_intent) : null,
+          );
+          const computeDispute = computePurchaseLinked || session?.metadata?.kind === "compute_credit_purchase";
+          if (userId && !computeDispute) await restoreMembership(tx, userId);
+          await reverseCharge(tx, stripe, charge, "chargeback", afterCommit, req.log, event.id ? String(event.id) : undefined, typeof dispute.amount === "number" ? dispute.amount : undefined);
         } else {
           const { userId, session } = await chargeOwner(tx, stripe, charge);
           const opened = event.type === "charge.dispute.created";
           const won = dispute.status === "won";
-          if (userId && won && session?.metadata?.kind === "blueprint_purchase") {
+          const computeDisputeHandled = (await applyComputeDisputeTx(tx, {
+            dispute,
+            charge,
+            session,
+            eventId: event.id ? String(event.id) : undefined,
+            opened,
+          })).handled;
+          if (userId && won && !computeDisputeHandled && session?.metadata?.kind === "blueprint_purchase") {
             await fulfillBlueprintCheckout(tx, stripe, session, userId, afterCommit, charge?.id);
           }
           // Creator earnings from a disputed sale can't be withdrawn until the dispute resolves.
           const refs = [charge?.payment_intent, session?.id].filter(Boolean).map(String);
           if (opened || won) await holdCardSaleEarning(tx, refs, opened);
-          if (userId && opened) {
-            // Disputed accounts lose paid access until the dispute resolves. The plan stays on the
-            // subscription row so winning the dispute can restore it.
+          if (userId && opened && !computeDisputeHandled) {
+            // Disputed memberships lose paid access until the dispute resolves. Compute-credit
+            // disputes do not pause subscription membership; they hold only the disputed prepaid credits.
             await tx.update(usersTable).set({ membershipTier: "free", membershipStatus: "inactive" }).where(eq(usersTable.id, userId));
-          } else if (userId && won) {
+          } else if (userId && won && !computeDisputeHandled) {
             await restoreMembership(tx, userId);
           }
           afterCommit.push(() => notifyAdmins({

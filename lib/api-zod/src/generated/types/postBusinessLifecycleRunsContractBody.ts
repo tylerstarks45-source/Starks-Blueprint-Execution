@@ -14,12 +14,12 @@ export type PostBusinessLifecycleRunsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   idempotencyKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  live?: string;
+  live?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
   objective: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  production?: string;
+  production?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  sandbox?: string;
+  sandbox?: true;
   [key: string]: unknown;
  };

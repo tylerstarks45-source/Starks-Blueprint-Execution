@@ -69,6 +69,7 @@ function AshSession({ ownerId, available, path, children }) {
   const [avatar, setAvatar] = useState({ state: 'idle', emotion: 'neutral', gesture: 'none' });
   const [log, setLog] = useState(() => restoreLog(ownerId));
   const [tasks, setTasks] = useState([]);
+  const [computeJobs, setComputeJobs] = useState([]);
   const [text, setText] = useState('');
   const [pendingText, setPendingText] = useState(null);
   const pendingTextRef = useRef(null);
@@ -304,7 +305,17 @@ function AshSession({ ownerId, available, path, children }) {
             }
             else if (audioRef.current || queueRef.current.length) setAvatar((a) => ({ ...a, state: 'speaking' }));
             break;
-          case 'tasks.snapshot': setTasks(m.tasks); break;
+          case 'tasks.snapshot':
+            setTasks(Array.isArray(m.tasks) ? m.tasks : []);
+            setComputeJobs(Array.isArray(m.computeJobs) ? m.computeJobs : []);
+            break;
+          case 'compute.progress': {
+            const job = m.job;
+            if (!job?.computeSessionId) break;
+            setComputeJobs((jobs) => [job, ...jobs.filter((x) => x.computeSessionId !== job.computeSessionId)]);
+            add({ role: 'system', text: `Compute ${job.computeSessionId}: ${String(job.state ?? 'unknown').replace(/_/g, ' ')}${job.actionsTotal ? ` (${job.actionsCompleted}/${job.actionsTotal} actions)` : ''}` });
+            break;
+          }
           case 'task.progress':
             setTasks((t) => [m, ...t.filter((x) => x.missionId !== m.missionId)]);
             add({ role: 'system', text: `Mission "${m.goal}": ${m.status.replace(/_/g, ' ')} (${m.stepsDone}/${m.stepsTotal} steps)${m.waitingFor ? ` · needs: ${m.waitingFor}` : ''}` });
@@ -324,6 +335,7 @@ function AshSession({ ownerId, available, path, children }) {
         stopPlayback();
         setHandsFree(false);
         setTasks([]);
+        setComputeJobs([]);
         setAvatar({ state: 'idle', emotion: 'neutral', gesture: 'none' });
         if (ev.code === 4401 || !canAttemptConnection(localStorage.getItem('sbep_auth_token'))) { setStatus('signed out'); return; }
         if (ev.code === 4403) {
@@ -572,7 +584,7 @@ function AshSession({ ownerId, available, path, children }) {
   return (
     <AshConversationContext.Provider value={{
       available, enabled: active, enable, disable, dockOpen, openDock, closeDock, pauseMic,
-      status, retry: () => setConnectionAttempt((n) => n + 1), avatar, speech, log, tasks,
+      status, retry: () => setConnectionAttempt((n) => n + 1), avatar, speech, log, tasks, computeJobs,
       text, setText, submitText, pendingText, clear, speak, setSpeak, voice, setVoice,
       handsFree, setHandsFree, recording, sensitivity, setSensitivity, level, error, pushToTalk, interrupt,
     }}>

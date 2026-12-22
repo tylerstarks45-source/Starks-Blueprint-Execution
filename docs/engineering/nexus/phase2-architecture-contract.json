@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "artifact": "project_nexus_phase2_computing_architecture_contract",
+  "generatedAtUtc": "2026-12-20T00:00:00Z",
+  "status": "architecture_contract_designed_not_live_operational",
+  "architectureVersion": "nexus-compute-architecture/v1",
+  "sourceContract": "artifacts/api-server/src/lib/compute/contracts.ts",
+  "designDocument": "docs/engineering/nexus/phase2-computing-architecture.md",
+  "providerIndependentOperations": [
+    "computer_create",
+    "computer_start",
+    "computer_shutdown",
+    "computer_terminate",
+    "computer_suspend",
+    "computer_resume",
+    "computer_status",
+    "resource_configure",
+    "command_execute",
+    "file_operate",
+    "screenshot_capture",
+    "mouse_control",
+    "keyboard_control",
+    "desktop_stream",
+    "usage_retrieve",
+    "session_recover",
+    "state_preserve"
+  ],
+  "logicalResponsibilities": [
+    "compute-orchestrator",
+    "cloud-provider-gateway",
+    "virtual-computer-session-manager",
+    "computer-control-engine",
+    "business-workspace-integration",
+    "live-viewport-gateway",
+    "computing-credit-engine",
+    "usage-metering-engine",
+    "cost-reconciliation-engine",
+    "security-permissions-gateway",
+    "activity-intelligence",
+    "resource-scheduler",
+    "recovery-engine",
+    "computing-optimization-engine"
+  ],
+  "reuseBoundaries": {
+    "ashIntelligence": "existing ash-agent tool registry and orchestration",
+    "inference": "existing OpenRouter gateway only",
+    "backgroundExecution": "existing runtime jobs/workers/scheduler",
+    "businessScoping": "existing canonical business context and workspaces",
+    "payments": "existing Stripe infrastructure extended, not duplicated",
+    "personalDeviceControl": "reuse scoped action/audit patterns but preserve separate trust model",
+    "serverBrowserAutomation": "reuse for lightweight eligible browser work; not a cloud-computer substitute",
+    "omega": "existing workforce jobs/communication controls with task-based compute allocation"
+  },
+  "financialRules": {
+    "creditDenomination": "1 computing credit = 1 USD prepaid computing purchasing power",
+    "authoritativeUnit": "integer micro-dollars",
+    "microsPerDollar": 1000000,
+    "microsPerCent": 10000,
+    "floatingPointAuthoritative": false,
+    "zeroMarkupRequired": true,
+    "correctionMechanism": "traceable compensating ledger entries",
+    "separateFrom": ["AI credits", "subscriptions", "advertising budgets", "business capital", "marketplace proceeds", "customer revenue", "OMEGA funds", "SGG company funds"]
+  },
+  "securityInvariants": [
+    "provider_credentials_server_side_only",
+    "no_provider_keys_in_frontend_or_virtual_computer",
+    "unsupported_capabilities_are_explicit",
+    "no_fabricated_desktop_streaming",
+    "untrusted_external_output_cannot_change_permissions_or_financial_controls",
+    "financial_authorization_before_provider_provisioning",
+    "owner_metadata_access_is_not_private_content_access",
+    "viewport_close_does_not_terminate_background_task"
+  ],
+  "states": [
+    "intent_created",
+    "authorization_pending",
+    "authorized",
+    "provisioning",
+    "starting",
+    "ready",
+    "executing",
+    "idle",
+    "suspending",
+    "suspended",
+    "resuming",
+    "shutting_down",
+    "stopped",
+    "terminating",
+    "terminated",
+    "recovery_required",
+    "reconciling",
+    "failed"
+  ],
+  "computeProfiles": [
+    "lightweight_research",
+    "standard_business_operations",
+    "software_engineering",
+    "advanced_development",
+    "high_performance",
+    "enterprise"
+  ],
+  "plannedRuntimeJobTypes": [
+    "compute_provision",
+    "compute_execute_task",
+    "compute_monitor_session",
+    "compute_reconcile_usage",
+    "compute_cleanup_orphans",
+    "compute_expire_reservations",
+    "compute_optimize_resources"
+  ],
+  "externalProviderCandidate": {
+    "provider": "E2B",
+    "preferred": true,
+    "status": "candidate_pending_current_terms_pricing_sdk_capability_and_commercial_authorization_verification",
+    "references": [
+      "https://docs.e2b.dev/",
+      "https://github.com/e2b-dev/desktop",
+      "https://e2b.dev/pricing",
+      "https://e2b.dev/terms"
+    ],
+    "activationBlockers": ["owner-controlled account/API credential", "commercial/terms review", "authorization to incur provider usage cost"]
+  },
+  "nonOperationalClaims": [
+    "This contract does not provision computers.",
+    "This contract does not stream desktops.",
+    "This contract does not issue computing credits.",
+    "This contract does not prove E2B capabilities or terms.",
+    "This contract does not authorize production deployment or provider spending."
+  ]
+}

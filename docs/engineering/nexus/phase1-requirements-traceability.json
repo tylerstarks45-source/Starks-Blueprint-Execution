@@ -1,0 +1,1281 @@
+{
+  "artifact": "project_nexus_phase1_requirements_traceability",
+  "baselineBranch": "devin/1797784600-nexus-phase1",
+  "baselineCommit": "c37cda31408106cdf88758f0bb7f94350c32283f",
+  "baselineOrigin": "origin/main at PR #115 merge",
+  "classificationValues": [
+    "verified_complete",
+    "partially_complete",
+    "implemented_not_integrated",
+    "implemented_failing_verification",
+    "missing",
+    "externally_blocked"
+  ],
+  "method": "Actual source, schema, tests and merged TITAN evidence were inspected. This matrix is a reconciliation map, not a claim that NEXUS is implemented.",
+  "requirements": [
+    {
+      "evidence": "Compute orchestration now exists under artifacts/api-server/src/lib/compute and compute_provision/compute_execute_task/compute_monitor_session are registered in the existing runtime worker. Offline tests verify durable enqueueing; live provider execution remains credit/commercial/owner blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/runtime/worker.ts",
+        "docs/engineering/titan/phase23-architecture.md"
+      ],
+      "id": "NX-ARCH-01",
+      "integrationPoint": "Add a compute orchestration domain under artifacts/api-server/src/lib/compute and register compute job types in the existing runtime job substrate; do not create a competing queue.",
+      "phase": 2,
+      "requirement": "Compute Orchestrator as a modular computing domain inside the existing backend",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute-specific provider gateway and E2B adapter implement the Phase 2 interface and are now called by compute session provisioning/lifecycle orchestration. Offline contract tests pass. Production activation remains blocked by commercial authorization, provider rates, credits/reservations, spending limits and owner approval.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/provider-gateway/contracts.ts",
+        "artifacts/api-server/src/lib/provider-gateway/execution.ts",
+        "artifacts/api-server/src/lib/compute/provider-gateway.ts",
+        "artifacts/api-server/src/lib/compute/providers/e2b.ts",
+        "artifacts/api-server/src/lib/compute/contracts.ts"
+      ],
+      "id": "NX-ARCH-02",
+      "integrationPoint": "Reuse the contract/evidence discipline of the external-connector provider gateway, but implement a compute-specific provider adapter boundary because customer business connectors are not cloud-computer providers.",
+      "phase": 2,
+      "requirement": "Cloud Provider Gateway with provider-independent computer lifecycle interface",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Durable compute_sessions now bind user/business/workspace/mission/runtime job/provider references and support intent creation, provisioning, suspension, resumption, termination and reconciliation boundaries. Graceful shutdown and verified state preservation remain provider-unverified; live activation remains blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts"
+      ],
+      "id": "NX-ARCH-03",
+      "integrationPoint": "Create durable compute session records linked to runtime jobs and business context; reuse lifecycle/job recovery patterns but do not confuse user-owned physical devices with provider-hosted computers.",
+      "phase": 2,
+      "requirement": "Virtual Computer Session Manager supporting creation, startup, shutdown, termination, suspension, resumption, recovery and approved state preservation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The compute control engine now supports command execution, file operations, genuine screenshot capture contracts, mouse/keyboard input, serialized control, expiration checks, redaction and per-session action idempotency. Offline contract tests pass; no live provider computer has been activated.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/desktop/control-agent/agent.mjs",
+        "artifacts/api-server/src/lib/browser/agent.ts"
+      ],
+      "id": "NX-ARCH-04",
+      "integrationPoint": "Reuse scoped action taxonomy, consent and audit patterns; implement provider-computer adapters for terminal/files/input rather than treating personal-device actions as cloud execution.",
+      "phase": 2,
+      "requirement": "Computer Control Engine supporting command execution, file operations, screenshot capture, mouse control and keyboard control in cloud computers",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute sessions, actions, events and artifacts now bind to canonical user/business/workspace context and artifact delivery uses existing workspace project asset/activity records. Compute cost binding does not exist because the credit ledger is a later phase.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-context.ts",
+        "lib/db/src/schema/businesses.ts",
+        "lib/db/src/schema/business_workspaces.ts",
+        "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts"
+      ],
+      "id": "NX-ARCH-05",
+      "integrationPoint": "Attach compute sessions, files, costs and artifacts to canonical FrozenBusinessContext and business workspace records.",
+      "phase": 2,
+      "requirement": "Business Workspace Integration for computing resources",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Authenticated viewport grant/control/state contracts, encrypted server-side stream credential storage, short-lived tickets and a server-controlled authenticated RFB/noVNC streaming proxy are implemented and offline-tested. Live provider end-to-end streaming remains externally blocked pending owner-authorized provider activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-live/server.ts",
+        "artifacts/api-server/src/routes/visualization-contracts.ts",
+        "artifacts/api-server/src/lib/compute/viewport.ts",
+        "artifacts/api-server/src/routes/compute-viewport.ts",
+        "artifacts/api-server/src/lib/visualization-contracts/index.ts",
+        "artifacts/api-server/src/lib/compute/viewport-proxy.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport-proxy.test.ts",
+        "artifacts/web/src/components/compute/ComputeViewportViewer.jsx"
+      ],
+      "id": "NX-ARCH-06",
+      "integrationPoint": "Add authenticated streaming/control contracts in the compute domain; ASH Live and visualization contracts may consume genuine compute state but must not fabricate viewport frames.",
+      "phase": 2,
+      "requirement": "Live Viewport Gateway",
+      "status": "externally_blocked"
+    },
+    {
+      "evidence": "The compute credit/metering/reconciliation boundary is implemented offline, but provider-actual usage and commercial activation remain externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/credits.ts",
+        "lib/db/src/schema/credit_transactions.ts",
+        "lib/db/src/schema/credit_usage_events.ts",
+        "artifacts/api-server/src/lib/openrouter.ts"
+      ],
+      "id": "NX-ARCH-07",
+      "integrationPoint": "Extend the existing financial architecture with a compute-specific fixed-precision ledger and usage/reconciliation tables; do not silently reuse the AI credit wallet as compliant computing credits.",
+      "phase": 2,
+      "requirement": "Computing Credit Engine, Usage Metering Engine and Cost Reconciliation Engine",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Strong auth/approval primitives exist, but no compute permission model exists.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/lib/governance/ownership.ts"
+      ],
+      "id": "NX-ARCH-08",
+      "integrationPoint": "Reuse authentication, owner scoping, ASH Control approvals and device-permission concepts; add compute-specific capability grants, viewport/control arbitration and network/file policy enforcement.",
+      "phase": 2,
+      "requirement": "Security and Permissions Gateway for computing",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute scheduling, recovery and optimization composition is implemented offline, but live provider telemetry/activation remain externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/runtime/scheduler.ts",
+        "artifacts/api-server/src/lib/health-monitor.ts",
+        "artifacts/api-server/src/lib/self-healing.ts"
+      ],
+      "id": "NX-ARCH-09",
+      "integrationPoint": "Extend durable jobs, scheduler state, monitoring and recovery primitives with compute-specific telemetry, leases, cleanup and optimization decisions.",
+      "phase": 2,
+      "requirement": "Activity Intelligence, Resource Scheduler, Recovery Engine and Computing Intelligence/Optimization Engine",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Server-side centralized adapter exists and is inactive by default. Customer-independent environments cannot be activated until owner credentials, commercial authorization, rate verification, credits and spending enforcement exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/stripe.ts",
+        "artifacts/api-server/src/lib/connectors/openrouter-connector.ts",
+        "artifacts/api-server/src/lib/compute/provider-gateway.ts",
+        "artifacts/api-server/src/lib/compute/providers/e2b.ts",
+        "docs/engineering/nexus/phase3-e2b-provider-integration.md"
+      ],
+      "externalBlocker": "Owner-controlled E2B account, API key, commercial/terms review and authorization to incur provider usage cost.",
+      "id": "NX-E2B-01",
+      "integrationPoint": "Implement an E2B compute adapter behind the compute provider gateway; store provider credentials server-side using existing secret/environment conventions.",
+      "phase": 3,
+      "requirement": "Centralized E2B provider integration using centralized server-side credentials",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Provider-independent session ownership, business/workspace binding, isolation tests and central server-side credential boundaries are implemented offline; live provider-hosted independent environments remain externally blocked pending activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-context.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts"
+      ],
+      "id": "NX-E2B-02",
+      "integrationPoint": "Provider adapter plus compute session ownership mapping can enforce one central provider organization with isolated customer/business environments.",
+      "phase": 3,
+      "requirement": "Independent customer and business-specific compute environments without customer E2B accounts",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Six profile templates exist as inactive configurable catalog entries with desired resources/runtime/eligibility/authorization fields. Estimated costs and activation are deliberately null/inactive pending verified provider rates and capabilities.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/admin.ts",
+        "lib/db/src/schema/platform_settings.ts",
+        "artifacts/api-server/src/lib/compute/profiles.ts"
+      ],
+      "id": "NX-E2B-03",
+      "integrationPoint": "Store versioned compute profiles in the database and expose owner-controlled administration; never hardcode unsupported machine specifications or pricing as permanent truth.",
+      "phase": 3,
+      "requirement": "Six configurable computing profiles with resource specifications, runtime limits, estimated costs, eligibility and authorization requirements",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Offline contract tests pass 10/10 with the owner-authorized live test explicitly skipped. Live provider verification remains externally blocked pending credentials and small-spend authorization.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/provider-gateway.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts",
+        "artifacts/api-server/src/__tests__/nexus-e2b-provider.test.ts",
+        "docs/engineering/nexus/phase3-e2b-provider-integration.md"
+      ],
+      "externalBlocker": "E2B credentials/terms and owner spending authorization.",
+      "id": "NX-E2B-04",
+      "integrationPoint": "Add mock/provider-contract tests locally and optional credential-gated live tests only when E2B credentials and spending authorization exist.",
+      "phase": 3,
+      "requirement": "Provider contract tests and authorized live tests",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "ASH now has governed compute workflow access and provider-independent terminal/file/screenshot/input/artifact abstractions. Offline bounded workflow tests pass, but genuine live desktop application/browser/software execution cannot be claimed until provider activation and compute credits exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/desktop/control-agent/agent.mjs",
+        "artifacts/api-server/src/lib/browser/agent.ts",
+        "artifacts/api-server/src/lib/ash-agent/tools.ts"
+      ],
+      "id": "NX-VCOS-01",
+      "integrationPoint": "Expose provider-computer operations as governed ASH tools that select API/browser/terminal/GUI execution based on reliability and policy; reuse scoped-action validation and audit patterns.",
+      "phase": 4,
+      "requirement": "ASH can perform authorized desktop application, browser, mouse, keyboard, file, terminal, software engineering, testing, reporting and artifact workflows on genuine virtual computers",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "A bounded observe-decide-act-verify cycle now captures real provider screenshot bytes, uses OpenRouter image input only, validates one strict action at a time and stops at 20 steps. It is offline-tested with an injected decision/provider contract, not live-verified.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/browser/agent.ts",
+        "artifacts/api-server/src/lib/openrouter.ts",
+        "artifacts/api-server/src/lib/device-control/index.ts"
+      ],
+      "id": "NX-VCOS-02",
+      "integrationPoint": "Implement a compute control loop in the ASH/NEXUS domain using screenshots and computer actions; reuse OpenRouter decision loops and bounded retry patterns.",
+      "phase": 4,
+      "requirement": "Observe screen, determine next authorized action, execute it, verify result and continue through bounded cycles",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The compute tool is now one governed option inside the existing ASH tool registry, so native/API tools remain available and preferred by ASH tool selection. There is still no deterministic compute-versus-native cost/capability comparison because provider rates are unverified.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/lib/provider-gateway/contracts.ts"
+      ],
+      "id": "NX-VCOS-03",
+      "integrationPoint": "Extend ASH tool routing with a compute mechanism-selection policy; existing native/API tools already form the preferred execution surface.",
+      "phase": 4,
+      "requirement": "Intelligent execution-mechanism selection prioritizing native tools and APIs over graphical interaction",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Offline artifact delivery and file management are implemented and tested, but the required genuine provider-hosted browser activity, software development, testing and artifact workflow remains impossible to verify until owner-authorized provider activation and deterministic compute credits exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/browser-agent-authority.test.ts",
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+        "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts"
+      ],
+      "id": "NX-VCOS-04",
+      "integrationPoint": "Add NEXUS acceptance tests once compute sessions exist; preserve existing Builder/Software Factory artifacts as delivery targets.",
+      "phase": 4,
+      "requirement": "End-to-end authorized browser activity, file management, software development, testing and artifact delivery",
+      "status": "externally_blocked"
+    },
+    {
+      "evidence": "NEXUS compute is registered as a governed tool inside the existing ASH tool registry and uses the existing runtime/business context/memory paths rather than a separate brain. Live compute operation remains inactive pending credits/provider authorization.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-agent/index.ts",
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/lib/ash-agent/context.ts"
+      ],
+      "id": "NX-ASH-01",
+      "integrationPoint": "Add compute tools to ASH_TOOLS and gate them through existing ASH Control, business context, memory and mission journaling; do not create a competing agent loop.",
+      "phase": 5,
+      "requirement": "NEXUS integrated directly into existing ASH brain/orchestration without a separate computer-control AI",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "OpenRouter is the central inference path with usage attribution, queueing, rate-limit recovery and OMEGA metadata explicitly stating OpenRouter only. No live provider activation is implied.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/openrouter.ts",
+        "artifacts/api-server/src/lib/models.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts"
+      ],
+      "id": "NX-ASH-02",
+      "integrationPoint": "Reuse complete/streamCompletion and centralized capability chains for screenshot interpretation, GUI reasoning, engineering and planning.",
+      "phase": 5,
+      "requirement": "Use existing OpenRouter exclusively for ASH and OMEGA model inference",
+      "status": "verified_complete"
+    },
+    {
+      "evidence": "Compute screenshot reasoning uses the existing OpenRouter completion path with imageBase64 and strict schema validation. Broader compute-specific routing for cost optimization/troubleshooting remains dependent on provider rates and later optimization work.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/models.ts",
+        "artifacts/api-server/src/lib/openrouter.ts"
+      ],
+      "id": "NX-ASH-03",
+      "integrationPoint": "Add compute-specific capabilities/chains only where existing conversation/deep_reasoning/code_generation/research/vision/classification/long_context chains do not suffice.",
+      "phase": 5,
+      "requirement": "Capability-aware model routing for screenshots, GUI reasoning, software engineering, research, planning, tool selection, troubleshooting, error recovery and cost optimization",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute orchestration now implements canonical context, permission/business validation, positive-cost/time-limited authorization checks, durable execution, observation, artifact persistence, memory update and default resource release. Research/planning/cost estimation/credit reservation/usage reconciliation remain incomplete because compute credits and verified rates do not exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-context.ts",
+        "artifacts/api-server/src/lib/ash-missions/action-journal.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/credits.ts"
+      ],
+      "id": "NX-ASH-04",
+      "integrationPoint": "Implement the sequence as deterministic compute mission orchestration using existing business context and durable jobs; ASH reports through existing chat/live surfaces.",
+      "phase": 5,
+      "requirement": "20-step computing execution sequence including context, research, plan, cost estimate, permission validation, credit reservation, execution, verification, artifact persistence, memory update, reporting, resource release and reconciliation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute execution now runs through durable runtime jobs that can continue while ASH communicates. Existing ASH Live progress infrastructure is not yet attached to compute session progress events.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-live/server.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/ash-missions/index.ts"
+      ],
+      "id": "NX-ASH-05",
+      "integrationPoint": "Attach compute mission progress events to existing mission/live progress reporting.",
+      "phase": 5,
+      "requirement": "ASH can communicate while authorized computing continues in durable background execution",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "OpenRouter usage is separately attributed; virtual computer cost accounting does not exist.",
+      "existingComponents": [
+        "lib/db/src/schema/openrouter_usage.ts",
+        "lib/db/src/schema/credit_usage_events.ts",
+        "artifacts/api-server/src/lib/openrouter.ts"
+      ],
+      "id": "NX-ASH-06",
+      "integrationPoint": "Keep inference usage in existing tables and add separate compute usage tables linked by mission/task ids without conflating provider cost types.",
+      "phase": 5,
+      "requirement": "Separate accounting for OpenRouter inference costs and virtual computer costs",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute sessions now enforce canonical customer/business/workspace ownership and concurrent-business isolation tests pass for separate virtual computer file state. Browser profiles, credentials and financial usage isolation remain incomplete.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-context.ts",
+        "lib/db/src/schema/businesses.ts",
+        "artifacts/api-server/src/lib/empire/assets.ts",
+        "artifacts/api-server/src/__tests__/phase27-empire-isolation.test.ts"
+      ],
+      "id": "NX-WS-01",
+      "integrationPoint": "Bind compute sessions and artifacts to business/workspace records and enforce the same ownership isolation already used by jobs and tools.",
+      "phase": 6,
+      "requirement": "Up to 20 businesses or revenue streams per customer with independent scoped operating environments",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute artifacts are preserved through generated_files, project_assets, project_activity and compute_session_artifacts in the canonical workspace, and verified outcomes write business-scoped memory. Source control, credentials, browser profiles, schedules, reports and financial usage integration remain partial.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts",
+        "artifacts/api-server/src/lib/business-intelligence/context.ts",
+        "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts",
+        "lib/db/src/schema/business_workspaces.ts"
+      ],
+      "id": "NX-WS-02",
+      "integrationPoint": "Reuse workspace/project/asset and memory tables; compute artifact delivery should write into existing workspace/asset registries rather than a parallel file cabinet.",
+      "phase": 6,
+      "requirement": "Business-specific files, source code, artifacts, browser profiles, credentials, research, history, schedules, usage, reports, memory, engineering, workflows and performance data",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Offline concurrent tests verify independent compute sessions and file state for two businesses plus cross-customer control denial. Credential, memory, compute-usage and financial-record isolation require the later credit/security phases.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/memory-engine-business-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/engine-tenant-isolation.test.ts"
+      ],
+      "id": "NX-WS-03",
+      "integrationPoint": "Extend these tenant-isolation test patterns to compute sessions, files, usage and reservations.",
+      "phase": 6,
+      "requirement": "Multiple businesses operate independently and concurrently without mixing files, credentials, memory, computing resources or financial records",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Backend contracts create provider-backed desktop stream descriptors only when the provider reports streaming support, without fabricating frames. Live desktop pixels/input visibility remain unverified because the streaming proxy, owner-approved live provider activation and commercial/spending authorization do not exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-live/server.ts",
+        "artifacts/api-server/src/routes/browser-agent.ts",
+        "artifacts/api-server/src/lib/compute/viewport.ts",
+        "lib/db/drizzle/0051_nexus_compute_viewport.sql"
+      ],
+      "id": "NX-VIEW-01",
+      "integrationPoint": "Implement provider-supported desktop stream transport and signed compute viewport session contracts; ASH Live may surface status but cannot substitute for actual video/input.",
+      "phase": 7,
+      "requirement": "Authentic live desktop streaming with cursor, keyboard, browser, application, terminal, file and development activity",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Offline tests verify read-only restrictions, interactive takeover, return control, pause/resume, emergency stop, disconnect persistence and serialized conflicting customer input. Live control end-to-end remains unverified until provider activation and streaming/control proxy exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/device-control.ts",
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/lib/compute/viewport.ts",
+        "artifacts/api-server/src/lib/compute/control.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts"
+      ],
+      "id": "NX-VIEW-02",
+      "integrationPoint": "Reuse control-session pause/resume/emergency-stop concepts and audit trails; implement compute viewport control arbitration server-side.",
+      "phase": 7,
+      "requirement": "Secure observation, authorized interactive control, user takeover, return control to ASH, pause/resume/emergency stop and prevention of conflicting inputs",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Short-lived ticket hashes, encrypted provider stream auth material, grant revocation, owner scoping, no public stream route, sensitive-auth stream suspension, exact input permission enforcement and aggregate input auditing are implemented and offline-tested through the server-controlled proxy.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/lib/device-control/index.ts",
+        "artifacts/api-server/src/lib/compute/viewport.ts",
+        "artifacts/api-server/src/routes/compute-viewport.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport.test.ts",
+        "artifacts/api-server/src/lib/compute/viewport-proxy.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-viewport-proxy.test.ts"
+      ],
+      "id": "NX-VIEW-03",
+      "integrationPoint": "Issue compute-specific short-lived stream/control grants validated server-side; suspend/restrict capture around credential handoff.",
+      "phase": 7,
+      "requirement": "Short-lived viewport credentials, session revocation, server-enforced permissions, no public streams and sensitive-auth protection",
+      "status": "verified_complete"
+    },
+    {
+      "evidence": "Offline authorization, reservation and overspend controls are implemented and tested; live commercial purchase/provider activation remains externally blocked, so end-to-end production use is not verified. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/credits.ts",
+        "artifacts/api-server/src/lib/credits.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-CREDIT-01",
+      "integrationPoint": "Introduce compute-credit balances and policies using fixed-precision cost pass-through; preserve the existing AI credit system without reinterpreting it as compute purchasing power.",
+      "phase": 8,
+      "requirement": "Customers must prepay computing credits before accessing paid computing; zero markup and customer-paid usage",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Ledger, reservation and reconciliation structures are implemented and offline-tested; provider-actual live usage reconciliation remains externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "lib/db/src/schema/credit_transactions.ts",
+        "lib/db/src/schema/credit_usage_events.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-CREDIT-02",
+      "integrationPoint": "Add compute ledger tables with reservation state machine and immutable compensating entries; owner analytics extend existing admin reporting.",
+      "phase": 8,
+      "requirement": "Available, reserved, consumed, pending, verified, usage, reconciliation, refund, dispute, adjustment, business/computer/task-specific and receipt/owner-report records",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Fixed-precision immutable ledger semantics are implemented and offline-tested; this does not certify live commercial settlement because payment/provider activation remains external. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "lib/db/src/schema/credit_transactions.ts",
+        "lib/db/src/schema/omega_workforce.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-CREDIT-03",
+      "integrationPoint": "Use integer minor units or numeric fixed-precision database columns and transaction invariants; OMEGA exact-cent patterns are precedent but internal only.",
+      "phase": 8,
+      "requirement": "Fixed-precision monetary accounting and immutable ledger; no floating-point authoritative finance",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Fund separation is implemented and offline-tested; live commercial flow remains externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/financial-growth/index.ts",
+        "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/credits.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-CREDIT-04",
+      "integrationPoint": "Define compute ledger ownership/transaction types that cannot transfer into or spend unrelated funds; explicitly link OMEGA compute to owner engineering budget, not customer credits.",
+      "phase": 8,
+      "requirement": "Computing credits fully separate from subscription, advertising, business, marketplace, revenue, OMEGA and SGG company funds",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Backend purchase execution is commercially inactive by default. Legal, accounting, payment-provider and owner commercial review remain required before enabling COMPUTE_CREDIT_PURCHASES_ENABLED.",
+      "existingComponents": [
+        "docs/engineering/launch-checklist.md",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "externalBlocker": "Owner-controlled legal, accounting, payment-provider and commercial activation review.",
+      "id": "NX-CREDIT-05",
+      "integrationPoint": "Document as production activation blocker; backend can be implemented/tested in sandbox but commercial enablement must stay off.",
+      "phase": 8,
+      "requirement": "Commercial credit policies reviewed by legal, accounting and payment-provider before activation",
+      "status": "externally_blocked"
+    },
+    {
+      "evidence": "Zero-markup compute Checkout creation, exact metadata, saved-payment-method setup and verified server-side issuance are implemented and offline-tested. Live Stripe test-environment activation has not occurred.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/credits.ts",
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "artifacts/api-server/src/lib/stripe.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-PAY-01",
+      "integrationPoint": "Extend the existing Stripe checkout and webhook handling with a compute-credit purchase kind rather than adding a second payment platform.",
+      "phase": 9,
+      "requirement": "Stripe-based computing credit purchases using secure checkout and verified payment confirmation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Webhook idempotency/replay handling is implemented and offline-tested; live Stripe end-to-end verification is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "lib/db/src/schema/processed_stripe_events.ts",
+        "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-payment-lifecycle.test.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-PAY-02",
+      "integrationPoint": "Reuse the single-transaction processed-event claim and reversal patterns; add compute-credit event handlers and reconciliation tests.",
+      "phase": 9,
+      "requirement": "Webhook signature validation, idempotency, replay protection, duplicate/delayed/out-of-order handling and reconciliation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Receipt/refund/dispute/chargeback accounting is implemented and offline-tested; live Stripe processing is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "artifacts/api-server/src/lib/notify.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-PAY-03",
+      "integrationPoint": "Extend existing reversal and notification mechanisms with compute-specific compensating entries and receipts.",
+      "phase": 9,
+      "requirement": "Low-credit notifications, receipts, failed payments, refunds, disputes, chargebacks and transaction history",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Automatic replenishment is disabled by default and requires explicit customer authorization, thresholds, amount/monthly caps and conservative unresolved-charge blocking. Offline off-session payment contracts are implemented, but commercial/live activation remains disabled and externally reviewed.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-PAY-04",
+      "integrationPoint": "Add customer-controlled compute replenishment settings outside ASH authority, with approval/financial controls enforced server-side.",
+      "phase": 9,
+      "requirement": "Optional automatic replenishment disabled by default, explicit customer authorization, thresholds, maximum amounts and monthly spending limits; ASH cannot initiate purchases or change payment methods",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Existing local Stripe lifecycle tests are strong precedent, but compute-specific external test activation has not run.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/stripe-payment-lifecycle.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-revenue-refunds.test.ts",
+        "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts"
+      ],
+      "externalBlocker": "Owner-controlled Stripe test credentials/webhook configuration for external verification.",
+      "id": "NX-PAY-05",
+      "integrationPoint": "Add compute-specific test harness; real Stripe test-mode verification requires owner-controlled Stripe test environment/webhook secrets.",
+      "phase": 9,
+      "requirement": "Payment-provider test-environment verification for success, duplicate, failure, pending, refund, dispute and unauthorized replenishment attempts",
+      "status": "externally_blocked"
+    },
+    {
+      "evidence": "Deterministic backend spend enforcement is implemented and offline-tested; live provider verification is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/credits.ts",
+        "artifacts/api-server/src/lib/openrouter.ts",
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-SPEND-01",
+      "integrationPoint": "Implement compute spend authorization in the compute ledger/orchestrator before provider provisioning, independent of model output; reuse atomic budget and inference-precheck patterns.",
+      "phase": 10,
+      "requirement": "Deterministic backend spending protection that ASH/OMEGA cannot override",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Pre-provisioning ordering and fail-closed authorization are implemented and offline-tested; live provider creation is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/lib/business-context.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-SPEND-02",
+      "integrationPoint": "Implement as a single compute provisioning service transaction with durable execution intents and provider id reconciliation.",
+      "phase": 10,
+      "requirement": "Pre-provisioning sequence: authenticate, permissions, customer/business, configuration, verified rates, max cost, shutdown allowance, credits, spending limits, global provider limit, atomic reservation, time-limited authorization, provisioning, provider id, monitoring",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Customer/business/task/session/global monthly/total limits, maximum specs/duration, concurrency, expiration, emergency controls, duplicate prevention, orphan detection, crash recovery, residual-exposure reporting and delayed-metering reconciliation are implemented/offline-tested. Provider-side expiration and live orphan cleanup remain provider-verification dependent.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/runtime/workers.ts",
+        "artifacts/api-server/src/lib/runtime/single-runner.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-SPEND-03",
+      "integrationPoint": "Reuse leases, idempotency, cancellation and recovery primitives; add compute-specific limit tables, cleanup worker and provider reconciliation jobs.",
+      "phase": 10,
+      "requirement": "Customer/business/task/session/global limits, machine spec and duration limits, concurrency restrictions, reservation expiration/reconciliation, low-balance controls, emergency controls, provider expiration, orphan cleanup, crash recovery, duplicate prevention and usage reconciliation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Fail-closed reconciliation behavior is implemented and offline-tested; provider-actual live telemetry is externally blocked. See phase-specific validation artifacts and external-blocker documentation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/health-monitor.ts",
+        "artifacts/api-server/src/routes/monitoring.ts",
+        "artifacts/api-server/src/lib/compute/credits.ts",
+        "artifacts/api-server/src/routes/compute-credits.ts",
+        "artifacts/api-server/src/__tests__/nexus-compute-credits.test.ts",
+        "docs/engineering/nexus/phase8-10-compute-credits.md"
+      ],
+      "id": "NX-SPEND-04",
+      "integrationPoint": "Add provider trust/reconciliation status to compute orchestration and owner monitoring; fail closed for new paid provisioning.",
+      "phase": 10,
+      "requirement": "If provider state/pricing/usage cannot be determined reliably, block additional paid resource creation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Compute necessity decisions are implemented in artifacts/api-server/src/lib/compute/optimization.ts and exposed through the existing governed ASH compute tool. Workloads with no browser/filesystem/terminal/desktop surface become no_compute_required before any session intent or provisioning. Live provider use remains externally blocked by credits/commercial/provider activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/lib/provider-gateway/contracts.ts",
+        "artifacts/api-server/src/lib/models.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
+      ],
+      "id": "NX-OPT-01",
+      "integrationPoint": "Implement deterministic task classification plus ASH planning input that prefers existing native/API/browser tools where sufficient.",
+      "phase": 11,
+      "requirement": "ASH decides whether a virtual computer is necessary before provisioning one",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Cost-aware planning, least-capable right-sizing, batching, explicit active-session reuse, scoped dependency-cache records, performance metric records, scheduler-driven idle suspension/termination, parallel-limit deferral and efficiency analytics are implemented and covered by offline tests. Live provider operations and progressive provider metering remain externally unverified.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/runtime/scheduler.ts",
+        "artifacts/api-server/src/lib/openrouter.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
+      ],
+      "id": "NX-OPT-02",
+      "integrationPoint": "Build compute optimization service atop compute usage/session telemetry; OpenRouter queueing and OMEGA scheduling patterns are reusable precedents.",
+      "phase": 11,
+      "requirement": "Cost-aware scheduling, right-sizing, idle detection, suspension/termination, session reuse, batching, templates, caching, performance monitoring, forecasting, parallel execution, lifecycle optimization and efficiency analytics",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Versioned effective-dated provider rate cards are now consumed by optimization forecasts and batch scheduling; exact integer forecast savings are distinct from provider-actual reconciled charges. Commercial/live provider rates remain externally unverified.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/provider-gateway/contracts.ts",
+        "lib/db/src/schema/openrouter_usage.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
+      ],
+      "id": "NX-OPT-03",
+      "integrationPoint": "Create provider rate card/version tables and compute usage actual/estimated fields; reuse usage attribution patterns.",
+      "phase": 11,
+      "requirement": "Versioned provider pricing/resource records and distinction between estimates and reconciled actuals",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Continuous research, business analysis, deterministic opportunity discovery and compute necessity planning are composed in the Global Opportunity Hunter offline workflow. Live browser/provider evidence gathering remains externally blocked and no market or revenue outcome is guaranteed.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/research-engine/opportunity-scan.ts",
+        "artifacts/api-server/src/lib/continuous-intelligence/index.ts",
+        "artifacts/api-server/src/lib/apex/index.ts",
+        "artifacts/api-server/src/__tests__/opportunity-scan.test.ts",
+        "artifacts/api-server/src/lib/business-analysis/analysis-orchestrator.ts",
+        "artifacts/api-server/src/lib/opportunity-discovery/opportunity-orchestrator.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-01",
+      "integrationPoint": "Connect existing opportunity research to NEXUS execution/cost estimation; do not create another research brain.",
+      "phase": 12.1,
+      "requirement": "Global Opportunity Hunter researches markets, demand, underserved industries, digital products, e-commerce, SaaS, affiliate, acquisition, revenue models and competitive advantages with evidence/cost/risk/execution evaluation",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The Autonomous Business Factory now runs the existing sandbox 23-stage unified business lifecycle and requires the relevant research/planning/creation/build/connect/test/launch/market/operate/monitor/maintain/learn/optimize stages to complete. Production launch remains disabled; live compute execution remains externally blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/apex/index.ts",
+        "artifacts/api-server/src/lib/builder-runtime/index.ts",
+        "artifacts/api-server/src/__tests__/phase36-business-lifecycle.test.ts",
+        "artifacts/api-server/src/lib/builder-backend/index.ts",
+        "artifacts/api-server/src/lib/software-factory/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-02",
+      "integrationPoint": "Use NEXUS compute as an execution resource inside the existing lifecycle/factory, not as a parallel factory.",
+      "phase": 12.2,
+      "requirement": "Autonomous Business Factory coordinates research, planning, branding, website, software, product, integrations, setup, testing, launch, monitoring and continuous improvement",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The Autonomous Marketing Agency composes organic campaign, typed sandbox media, creative and draft-only scheduling workflows with separate paid-budget/external-publishing blockers. Live ad spend, external publishing and compute-hosted browser operation remain unauthorized/unverified.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/publishing.ts",
+        "artifacts/api-server/src/lib/connectors/meta-connector.ts",
+        "artifacts/api-server/src/lib/ab-testing/index.ts",
+        "artifacts/api-server/src/lib/financial-growth/index.ts",
+        "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-03",
+      "integrationPoint": "Use compute for authorized research/content/SEO workflows while keeping advertising spend in separate authorized budgets.",
+      "phase": 12.3,
+      "requirement": "Autonomous Marketing Agency manages authorized research, campaigns, advertising preparation, content, SEO, conversion, creative testing, monitoring, optimization and reports",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The simulation laboratory composes analysis, opportunity discovery, future simulation and exact integer pricing/cost/break-even/scenario calculations with hypothetical labeling. Migration 0054 also repairs pre-existing simulation aggregate persistence drift. Measured live performance remains separate and unclaimed.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/financial-growth/index.ts",
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/research-engine/index.ts",
+        "artifacts/api-server/src/lib/future-simulation/simulation-orchestrator.ts",
+        "lib/db/drizzle/0054_unique_justice.sql",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-04",
+      "integrationPoint": "Add compute-backed simulation runs and explicit hypothetical labeling to existing financial/business analysis.",
+      "phase": 12.4,
+      "requirement": "Digital Business Simulation Laboratory evaluates projections, costs, pricing, break-even, revenue/growth scenarios, risks and alternatives, clearly marked hypothetical",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Business rescue now combines analysis, durable operations execution and a representative loopback sandbox deployment restart/maintenance verification with cleanup. Production repair and external account mutation remain blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/health-monitor.ts",
+        "artifacts/api-server/src/lib/self-healing.ts",
+        "artifacts/api-server/src/lib/business-import/index.ts",
+        "artifacts/api-server/src/lib/strategy-reviews/index.ts",
+        "artifacts/api-server/src/lib/operations-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/software-factory/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-05",
+      "integrationPoint": "Use compute environments for deeper investigation/repair when APIs and native tools are insufficient; keep corrective execution approval-gated.",
+      "phase": 12.5,
+      "requirement": "Autonomous Business Rescue diagnoses and corrects technical, integration, performance, conversion, operational, expense, automation, decline and product problems",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Digital Asset Manufacturing creates Builder/Software Factory assets, runs generated sandbox tests and registers canonical asset evidence. It reuses existing manufacturing infrastructure rather than creating a competing asset factory; commercial IP/distribution approval remains external.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/builder-runtime/index.ts",
+        "artifacts/api-server/src/lib/custom-integrations/index.ts",
+        "artifacts/api-server/src/lib/software-factory/index.ts",
+        "artifacts/api-server/src/__tests__/phase29-software-engineering.test.ts",
+        "artifacts/api-server/src/lib/builder-backend/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-06",
+      "integrationPoint": "Compute sessions should become a governed execution backend for the existing Builder/Software Factory rather than a competing asset factory.",
+      "phase": 12.6,
+      "requirement": "Digital Asset Manufacturing creates websites, applications, SaaS, tools, templates, educational material, automation, marketing material, reports and custom integrations",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Acquisition workflows use SGG Exchange valuation and acquisition intelligence while preserving due-diligence/legal/transfer/funds gates. No purchase, ownership transfer or real-world activation occurred.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+        "artifacts/api-server/src/lib/secure-transfers/index.ts",
+        "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+        "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-07",
+      "integrationPoint": "Use compute environments for due diligence/research where authorized; preserve sandbox/legal boundaries for real purchase/ownership transfer.",
+      "phase": 12.7,
+      "requirement": "Autonomous Business Acquisition integrates with SGG Exchange for research, valuation, financial analysis, cost review, technical diligence, recommendations, growth strategy and authorized integration",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Capability creation now fetches official documentation, generates a constrained adapter through existing integration infrastructure, verifies a read-only sandbox test and requires owner approval. Permissions are not broadened and production modification is not deployed.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/capabilities/index.ts",
+        "artifacts/api-server/src/lib/custom-integrations/index.ts",
+        "artifacts/api-server/src/lib/apex/index.ts",
+        "artifacts/api-server/src/__tests__/phase33-apex-intelligence.test.ts",
+        "artifacts/api-server/src/lib/universal-connections/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-08",
+      "integrationPoint": "Use NEXUS isolated computers as the test/development sandbox for generated adapters while preserving approval and security controls.",
+      "phase": 12.8,
+      "requirement": "Autonomous Capability Creation identifies missing capability, researches docs, develops adapter/code, tests isolated, evaluates risks, submits approval, registers and reuses approved capability",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Global expansion composes continuous research with deterministic regional pricing/localization/compliance-identification planning. Jurisdiction-specific legal, tax, privacy and regulated-activity review remains an external approval requirement.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/research-engine/index.ts",
+        "artifacts/api-server/src/lib/continuous-intelligence/index.ts",
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-09",
+      "integrationPoint": "Connect expansion research to compute-backed localization/market validation tasks and regulated-review approvals.",
+      "phase": 12.9,
+      "requirement": "Global Business Expansion researches and prepares localization, regional marketing, currency/pricing, distribution, adaptation, compliance identification and expansion planning",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Empire replication requires explicit approved-template and individual authorization, enforces the 20-business architecture, creates independent workspace/memory/ledger structures, copies no credentials or verified history, and attributes compute planning to the replicated business.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/empire/overview.ts",
+        "artifacts/api-server/src/lib/empire/business-types.ts",
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/unified-workspace/project-lifecycle-engine.ts",
+        "artifacts/api-server/src/lib/empire/actions.ts",
+        "artifacts/api-server/src/lib/ventures/index.ts",
+        "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-CAP-10",
+      "integrationPoint": "Use business templates/lifecycle repetition plus compute cost attribution and independent workspace enforcement.",
+      "phase": 12.1,
+      "requirement": "Autonomous Empire Replication identifies reproducible successful processes and uses approved templates for additional isolated businesses with independent finances, credentials, history, IP, authorization, compute attribution and limits",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The existing 23-stage TITAN lifecycle now records compute optimization decisions in test/operate and efficiency analytics in optimize without replacing the lifecycle. Offline lifecycle acceptance passes. Live compute execution remains blocked by provider/credit activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+        "artifacts/api-server/src/lib/apex/index.ts",
+        "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+        "artifacts/api-server/src/lib/secure-transfers/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
+      ],
+      "id": "NX-LIFE-01",
+      "integrationPoint": "Insert NEXUS compute execution into lifecycle stages rather than replacing lifecycle orchestration.",
+      "phase": 13,
+      "requirement": "Unified ASH autonomous business lifecycle Understand through Repeat plus acquisition/valuation/listing/sale/transfer/service paths where authorized",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "The lifecycle optimize stage now includes measured compute-efficiency decision analytics. Corrective execution still uses existing governed systems; live compute-backed corrective execution remains unavailable until provider activation and owner-authorized credits exist.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/health-monitor.ts",
+        "artifacts/api-server/src/lib/self-healing.ts",
+        "artifacts/api-server/src/lib/strategy-reviews/index.ts",
+        "artifacts/api-server/src/lib/recommendation-outcomes/index.ts",
+        "artifacts/api-server/src/lib/compute/optimization.ts",
+        "docs/engineering/nexus/phase11-13-compute-optimization-lifecycle.md"
+      ],
+      "id": "NX-LIFE-02",
+      "integrationPoint": "Add compute repair/verification resources and close the lifecycle loop with measured outcome evidence.",
+      "phase": 13,
+      "requirement": "Declining performance triggers investigation, research, diagnosis, corrective planning, authorized execution, verification and monitoring",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Task-based OMEGA engineering compute allocation exists for the twelve required engineering task classes with concurrency restrictions and no permanent 150-computer fleet. Live provider-hosted execution remains externally blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "lib/db/src/schema/nexus_capabilities.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts",
+        "docs/engineering/nexus/phase12-14-business-capabilities-omega-compute.md"
+      ],
+      "id": "NX-OMEGA-01",
+      "integrationPoint": "Allocate compute sessions task-by-task through existing OMEGA runtime jobs and role permissions; do not provision one computer per agent.",
+      "phase": 14,
+      "requirement": "OMEGA agents receive appropriate compute environments for engineering, testing, review, reproduction, documentation, dependencies, security testing, performance, integration, maintenance and diagnostics",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "OMEGA compute uses separate exact micro-dollar owner engineering budget/reservation/spend columns and immutable task allocations; customer compute credits are never used and customer_billable=false is database-enforced. Provider-actual owner-budget metering remains unavailable, so non-zero actual spend cannot yet be recorded.",
+      "existingComponents": [
+        "lib/db/src/schema/omega_workforce.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "lib/db/src/schema/nexus_capabilities.ts",
+        "lib/db/drizzle/0054_unique_justice.sql",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts"
+      ],
+      "id": "NX-OMEGA-02",
+      "integrationPoint": "Extend OMEGA exact-cent budget enforcement to compute usage and label it owner engineering spend, separate from customer compute credits.",
+      "phase": 14,
+      "requirement": "OMEGA computing uses separate owner-authorized engineering budget; customers must not pay for SGG internal workforce",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Coordinated ASH-to-OMEGA compute delegation reuses the established delegateAshTask communication path, deterministic task allocation, budget controls, sensitive-scope authorization and OMEGA department restrictions. Production deployment, protected merge, credential access and customer billing remain prohibited.",
+      "existingComponents": [
+        "artifacts/api-server/src/lib/omega-workforce/communication.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/__tests__/phase39-ash-omega-communication.test.ts",
+        "artifacts/api-server/src/lib/compute/omega.ts",
+        "artifacts/api-server/src/lib/ash-agent/tools.ts",
+        "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts"
+      ],
+      "id": "NX-OMEGA-03",
+      "integrationPoint": "Add compute allocation requests/results to the existing communication contracts and keep enforcement deterministic.",
+      "phase": 14,
+      "requirement": "Two-way ASH/OMEGA communication through established orchestration, resource scheduling, concurrency restrictions and no security/financial/production bypass",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Offline backend controls now add durable bounded retention policies/sweeps, account restrictions, provider maintenance fail-closed enforcement, network target validation, compute-session execution-parameter/objective idempotency fingerprints, audited owner boundaries and explicit privacy limitations. Existing tenant/business isolation, short-lived viewport grants, encrypted connector credentials and bounded actions remain reused. Live provider network enforcement and streaming transport remain externally unverified.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/auth.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/connectors/ssrf-guard.ts",
+        "artifacts/api-server/src/lib/credentials.ts",
+        "artifacts/api-server/src/lib/governance/ownership.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md",
+        "docs/engineering/titan/phase44-security-assessment.json"
+      ],
+      "id": "NX-SEC-01",
+      "integrationPoint": "Reuse existing auth, encryption, SSRF/network policy and tenant isolation patterns inside compute adapters and viewport/control routes.",
+      "lastValidatedPhase": "15-17",
+      "phase": 15,
+      "requirement": "Customer/business isolation, RBAC, granular compute permissions, short-lived credentials, encrypted communications, secure credential storage, network restrictions, internal-infrastructure protection, file security and external account authorization",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Security posture now explicitly documents and enforces the untrusted-data boundary for websites/documents/terminal/application output. OpenRouter decisions remain schema-bounded and cannot alter permissions, financial controls or customer authorization; live provider/browser prompt-injection acceptance remains unavailable.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/lib/browser/agent.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/omega-workforce/index.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-SEC-02",
+      "integrationPoint": "Apply existing content/action validation and policy gates to compute observations; add explicit untrusted-compute-output sanitization and tests.",
+      "lastValidatedPhase": "15-17",
+      "phase": 15,
+      "requirement": "Prompt-injection defenses: websites, documents, terminal output and connected applications are untrusted and cannot override permissions, financial controls or authorization",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Recovery checkpoint artifacts are preserved outside compute with sha256 verification, runtime-job recovery is composed through existing lease/dead-letter/self-healing primitives, financial evidence is preserved, and tampered checkpoints fail closed. Live provider recovery, interrupted production deployment recovery and streaming reconnection remain externally blocked.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/runtime/jobs.ts",
+        "artifacts/api-server/src/lib/runtime/worker.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/backup-restore.md",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-SEC-03",
+      "integrationPoint": "Extend durable checkpoint/artifact patterns to compute sessions and provider reconciliation; store critical artifacts in platform-controlled storage.",
+      "lastValidatedPhase": "15-17",
+      "phase": 15,
+      "requirement": "Recovery from worker/provider/network/browser/application/credit/build/deployment/session/database interruptions with task state and artifacts preserved outside temporary compute environments",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Focused offline tests now cover tenant isolation, objective idempotency conflicts, retention preservation/deletion boundaries, network blocking, raw-secret rejection, account restrictions and serialized concurrency races, maintenance mode, checkpoint tampering/idempotent concurrent creation, sensitive redaction, bounded failed-job recovery, owner privacy/abnormality detection, emergency shutdown and frontend contracts. Complete live provider failure injection cannot run until owner-authorized provider activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+        "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-SEC-04",
+      "integrationPoint": "Add compute-specific suites mirroring existing tenant/security/recovery patterns once the domain exists.",
+      "lastValidatedPhase": "15-17",
+      "phase": 15,
+      "requirement": "Tenant isolation, security, authorization, abuse prevention, failure-injection and recovery tests for NEXUS",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Owner overview now aggregates active computers/customers/workspaces, exact compute-credit state, usage statuses, payment discrepancies, OMEGA consumption, failed jobs, idle environments, capacity metrics, efficiency estimates, restrictions and abnormalities. Provider account limits and provider-actual expenditure remain externally unavailable.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/health-monitor.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/monitoring.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-OWNER-01",
+      "integrationPoint": "Extend existing admin analytics/monitoring with compute control-plane read models; do not expose private screens/files/credentials by default.",
+      "lastValidatedPhase": "15-17",
+      "phase": 16,
+      "requirement": "Owner monitoring for active computers/customers/workspaces, expenditure, provider limits, consumption, credit states, reconciliation, discrepancies, OMEGA usage, failed jobs, abnormal activity, idle environments, capacity, health and efficiency",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Audited owner controls now include global spending limits, provider maintenance, account restrictions, computer suspension/emergency shutdown, structured provider rate-card configuration, bounded inactive compute-profile configuration/catalog review and audit review. Compute-profile activation intentionally fails closed pending provider/commercial/owner activation evidence.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/admin-alerts.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/omega-workforce/owner-control.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-OWNER-02",
+      "integrationPoint": "Add compute admin controls through existing permissioned admin route and audit conventions.",
+      "lastValidatedPhase": "15-17",
+      "phase": 16,
+      "requirement": "Owner controls for global spending, profiles, concurrency, rates, maintenance mode, suspension, emergency shutdown, restrictions, audit review and health monitoring",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Machine-readable ASH Computer Center contracts enumerate compute session/viewport/security/optimization/recovery endpoints, permissions, response boundaries and behavior. The server-controlled viewport media proxy is implemented; general event push streaming remains truthfully unimplemented and live provider activation remains external.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md",
+        "docs/engineering/titan/phase43-capability-map.json",
+        "lib/api-spec/openapi.yaml"
+      ],
+      "id": "NX-FE-01",
+      "integrationPoint": "Add compute center endpoints/contracts to OpenAPI and capability map after implementing backend; do not redesign frontend now.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Complete backend API/event/schema/permission documentation for future ASH Computer Center",
+      "status": "verified_complete"
+    },
+    {
+      "evidence": "Next-generation Builder contract now references existing Phase 43 Builder operations plus compute decision/session integration and no automatic production deployment. Full live compute editor/terminal execution remains dependent on provider activation.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+        "artifacts/api-server/src/lib/builder-runtime/index.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/builder-runtime.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-02",
+      "integrationPoint": "Extend Builder runtime contracts with compute viewport/terminal/file/usage state; preserve current signed-in frontend.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Next-generation Builder backend preparation for communication, live viewport, editor, terminal, files, activity, previews, tests, deployment, consumption and business context",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Business Workspace contract now covers isolated canonical business context and preserved artifact manifests while excluding private file contents from owner monitoring.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/business-context.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts",
+        "artifacts/api-server/src/lib/unified-workspace/uwps-orchestrator.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-03",
+      "integrationPoint": "Expose compute session/resource/cost read models through workspace APIs.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Business Workspaces backend integration for individual computing environments, tools, files, projects, tasks, costs, performance and business-specific ASH knowledge",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Credits and Billing Center contract now references compute account/ledger/purchase/receipt/reservation/spending-limit/emergency-block APIs and exact integer micros. Commercial purchase availability and provider-actual charge reconciliation remain externally gated.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/credits.ts",
+        "artifacts/api-server/src/routes/subscriptions.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-04",
+      "integrationPoint": "Add compute billing read models and settings endpoints alongside existing AI credit APIs without mixing denominations.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Credits and Billing Center contracts for compute balances, purchases, usage, transactions, warnings, limits, replenishment and estimated/actual charges",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Connection Hub contract now exposes compute security posture and untrusted connected-application boundaries alongside the existing hub inventory. No raw credentials are exposed.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/__tests__/phase31-universal-connections.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/connectors/registry.ts",
+        "artifacts/api-server/src/lib/custom-integrations/index.ts",
+        "artifacts/api-server/src/lib/universal-connections/index.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-05",
+      "integrationPoint": "Expose compute capability availability and any approved dynamically developed compute adapters through existing hub metadata where appropriate.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Connection Hub integration for tools, connections, assignments, status, permissions, manual/ASH-assisted integration and dynamically developed approved capabilities",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Permissions Center contract now exposes customer retention policy/security posture APIs and immutable preservation constraints. Full unified compute permission UX remains future frontend work.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/approvals.ts",
+        "artifacts/api-server/src/lib/ash-control/policy.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/device-control.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-06",
+      "integrationPoint": "Unify compute grant/spend/viewport permissions into existing ASH Control/approvals surfaces while preserving device-control distinctions.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Permissions Center contracts for compute privileges, external access, business permissions, spending authority, approvals, personal-device permissions, revocation and emergency stop",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Owner Command Center contract now enumerates admin-only overview/control/audit endpoints, exact response boundaries and privacy constraints.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/routes/admin.ts",
+        "artifacts/api-server/src/routes/command-center.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/monitoring.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-07",
+      "integrationPoint": "Add compute monitoring/control contracts to admin and command-center read models; command-center remains grounded in owner data.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Owner Command Center frontend integration contracts",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Visualization contract now names all twelve required states and requires genuine backend state/fallback. Compute-specific push/stream vocabulary remains contract-only until operational event transport exists.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts",
+        "artifacts/api-server/src/lib/ash-live/protocol.ts",
+        "artifacts/api-server/src/lib/compute/owner-center.ts",
+        "artifacts/api-server/src/lib/compute/resilience.ts",
+        "artifacts/api-server/src/lib/compute/security.ts",
+        "artifacts/api-server/src/lib/visualization-contracts/index.ts",
+        "artifacts/api-server/src/routes/compute-nexus.ts",
+        "artifacts/api-server/src/routes/visualization-contracts.ts",
+        "docs/engineering/nexus/phase15-17-security-recovery-owner-frontend.md"
+      ],
+      "id": "NX-FE-08",
+      "integrationPoint": "Extend visualization event vocabulary with genuine compute operational states emitted by compute orchestration.",
+      "lastValidatedPhase": "15-17",
+      "phase": 17,
+      "requirement": "Unreal/ASH visualization consumes genuine operational compute states without making visualization required for core functionality",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Phase 18 second engineering review completed in docs/engineering/nexus/phase18-second-engineering-review.md using independent review, source/diff inspection, corrected-defect evidence, migration/contract/security/dependency validation and full regression.",
+      "existingComponents": [
+        "docs/engineering/titan/phase45-validation.json",
+        "docs/engineering/titan/phase44-security-assessment.json",
+        "artifacts/api-server/src/__tests__"
+      ],
+      "id": "NX-TEST-01",
+      "integrationPoint": "Perform after NEXUS implementation using independent review where available and compare against this Phase 1 baseline.",
+      "phase": 18,
+      "requirement": "Comprehensive second engineering review of source, architecture, dependencies, migrations, security, finance, APIs, provider integration, ASH, OMEGA, isolation, permissions, lifecycle, recovery, performance, docs, frontend compatibility, backward compatibility, regression and production readiness",
+      "status": "verified_complete"
+    },
+    {
+      "evidence": "Mandatory financial/security/recovery scenario matrix is implemented and offline-validated; provider-actual expense reconciliation and live outage behavior remain externally blocked and fail closed rather than verified live.",
+      "existingComponents": [
+        "artifacts/api-server/src/__tests__/stripe-webhook-retry.test.ts",
+        "artifacts/api-server/src/__tests__/workspace-isolation.test.ts",
+        "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+        "artifacts/api-server/src/__tests__/openrouter-infrastructure.test.ts"
+      ],
+      "id": "NX-TEST-02",
+      "integrationPoint": "Implement NEXUS-specific acceptance tests after compute/credit/payment/viewport subsystems exist.",
+      "phase": 18,
+      "requirement": "Mandatory financial/security/recovery acceptance scenarios including no unpaid compute, cross-customer denial, concurrency overspend prevention, no AI override/purchase, duplicate payment prevention, viewport control denial, crash containment, duplicate creation reconciliation, low-credit suspension, provider outage controls, OMEGA budget separation, platform continuity, payment/budget/tool preservation, expense reconciliation and zero markup",
+      "status": "partially_complete"
+    },
+    {
+      "evidence": "Final full-platform X-ray, acceptance audit and authorized handoff package completed in docs/engineering/nexus/phase19-final-engineering-audit.md; it explicitly preserves external activation blockers and does not deploy or claim unverified production readiness.",
+      "existingComponents": [
+        "docs/engineering/titan/phase45-release-package.md",
+        "docs/engineering/titan/phase45-replit-transfer-instructions.md",
+        "docs/engineering/launch-checklist.md"
+      ],
+      "id": "NX-FINAL-01",
+      "integrationPoint": "Produce a NEXUS-specific final audit modeled on TITAN handoff only after implementation and Phase 18 review.",
+      "phase": 19,
+      "requirement": "Final full-platform X-ray, evidence-based production readiness audit, Replit handoff, deployment instructions, rollback procedures, activation requirements and financial exposure assessment",
+      "status": "verified_complete"
+    }
+  ],
+  "schemaVersion": 1
+}

@@ -1,9 +1,9 @@
 {
   "phase": 44,
   "artifact": "dependency_security_scan",
-  "generatedAt": "2026-12-19T00:44:46.188803+00:00",
-  "tool": "pnpm audit --json (pnpm 10.25.0)",
-  "scanFileEvidence": "Fresh dependency install followed by pnpm audit in the repository root.",
+  "generatedAt": "2026-12-21T01:53:41.350850+00:00",
+  "tool": "pnpm audit --json (corepack pnpm, NEXUS final validation rerun)",
+  "scanFileEvidence": "Fresh corepack pnpm audit in repository root on the final NEXUS remediation working tree; existing moderate dev-build-toolchain residuals remained, with zero high/critical findings.",
   "summary": {
     "info": 0,
     "low": 0,

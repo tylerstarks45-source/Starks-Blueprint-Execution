@@ -1,0 +1,54 @@
+{
+  "phase": "NEXUS Phases 8-10 compute credits, payments and spending protection",
+  "validatedAt": "2026-12-20T20:58:07Z",
+  "validationDatabase": "sbep_phase28_validation",
+  "schema": {
+    "migration": "lib/db/drizzle/0052_past_maverick.sql",
+    "migrationCheck": "Verified 53 migration records for this checkout.",
+    "immutableLedger": "database triggers reject UPDATE and DELETE; corrections are compensating entries"
+  },
+  "tests": {
+    "focusedComputeCredits": {
+      "filesPassed": 1,
+      "testsPassed": 48,
+      "testsFailed": 0,
+      "durationSeconds": 21.1
+    },
+    "fullBackendRegression": {
+      "filesPassed": 120,
+      "filesSkipped": 2,
+      "testsPassed": 763,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 157.24
+    },
+    "skipMeaning": "skips are pre-existing/intentional externally gated tests, not disabled financial controls"
+  },
+  "staticValidation": {
+    "rootTypecheck": "passed",
+    "apiProductionBuild": "passed",
+    "phase43ContractVerification": "passed",
+    "phase23ArchitectureVerification": "passed",
+    "gitDiffCheck": "passed with line-ending warnings only"
+  },
+  "coveredEvidence": [
+    "fixed-precision micro-dollar accounting with exact integer arithmetic and no authoritative floating point",
+    "transaction-scoped duplicate prevention and conflicting idempotency-key rejection",
+    "concurrent reservation overspend protection with serialized global/user/provider advisory controls",
+    "zero-markup purchase issuance, receipts, payment events and transaction history",
+    "refunds, partial refunds, disputes, exact lost-dispute chargebacks and out-of-order event handling",
+    "automatic replenishment disabled by default, explicit authorization, limits, deterministic provider idempotency and emergency blocking",
+    "pre-provisioning reservation, active-reservation revalidation, maximum-duration expiration, orphan recovery and fail-closed reconciliation",
+    "monthly and total spending-limit windows plus owner residual-exposure reporting",
+    "reauthorization through a new audited reservation cycle after release or settlement"
+  ],
+  "externalBlockersAndNonClaims": [
+    "no real Stripe charge, live payment-provider test activation or production webhook verification was performed",
+    "commercial compute credit purchases remain inactive unless explicitly enabled after legal, accounting, payment-provider and owner review",
+    "no live E2B spend, commercial embedding authorization, verified live pricing or verified live metering exists",
+    "E2B programmatic financial usage retrieval remains unverified, so expired provisioned usage reconciles fail-closed rather than estimating",
+    "progressive in-flight provider metering/checkpoint-before-suspension is not truthfully verified; offline bounds are reservation caps, provider expiration and independent termination",
+    "automatic replenishment currently selects the first saved card returned by Stripe and has no customer-selected payment-method identifier",
+    "these controls reduce and expose financial risk but cannot eliminate every infrastructure, provider or payment-processing loss"
+  ]
+}

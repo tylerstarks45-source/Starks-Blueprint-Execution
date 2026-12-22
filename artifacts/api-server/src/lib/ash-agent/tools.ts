@@ -121,6 +121,26 @@ import {
   verifySecureTransfer,
   verifyTransferPayment,
 } from "../secure-transfers";
+import { startComputeWorkflow, lifecycleComputeSession } from "../compute/orchestrator";
+import { createComputeCredentialGrant, executeComputeCommandWithCredential, listComputeCredentialGrants, revokeComputeCredentialGrant, sanitizeComputeCredentialGrant } from "../compute/credentials";
+import { listComputeSessionActions } from "../compute/control";
+import { getComputeSessionForUser, listComputeSessionsForUser } from "../compute/sessions";
+import { DEFAULT_COMPUTE_PROFILES } from "../compute/profiles";
+import { computeProviderActivationBlockers } from "../compute/provider-gateway";
+import { computeOptimizationAnalytics, queueComputeWorkload, registerComputeDependencyCache, scheduleComputeWorkloadBatch } from "../compute/optimization";
+import { assertComputePermission, effectiveComputePermissions } from "../compute/security";
+import {
+  allocateOmegaCompute,
+  delegateOmegaComputeTask,
+  omegaComputeAccounting,
+  omegaComputeMetadata,
+  settleOmegaComputeAllocation,
+} from "../compute/omega";
+import {
+  listAdvancedBusinessCapabilityWorkflows,
+  nexusBusinessCapabilitiesMetadata,
+  runAdvancedBusinessCapability,
+} from "../nexus/business-capabilities";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -1022,6 +1042,325 @@ const SPECS: ToolSpec[] = [
     },
   },
   ...(LIFECYCLE_TOOL_SPECS as ToolSpec[]),
+  {
+    name: "nexus_business_capabilities",
+    description: "Run the ten NEXUS advanced autonomous business capabilities as representative sandbox workflows composed from existing APEX/research/lifecycle/marketing/simulation/rescue/asset/acquisition/capability/expansion/empire systems. Results are evidence-backed, idempotent and never guaranteed-profit or production activation claims.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "run_capability", "list_workflows"] },
+      capabilityKey: { type: "string", enum: ["global_opportunity_hunter", "autonomous_business_factory", "autonomous_marketing_agency", "digital_business_simulation_laboratory", "autonomous_business_rescue", "digital_asset_manufacturing", "autonomous_business_acquisition", "autonomous_capability_creation", "global_business_expansion", "autonomous_empire_replication"] },
+      businessId: int("Owned business id; call list_businesses first"),
+      objective: str("Bounded objective for the capability workflow"),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Capability-specific sandbox input and optional compute requirements. Raw credentials and secret-bearing keys are rejected." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list_workflows"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      const capabilityKey = typeof a["capabilityKey"] === "string" ? a["capabilityKey"] : "";
+      const businessId = typeof a["businessId"] === "number" ? a["businessId"] : Number(input["businessId"] ?? NaN);
+      const objective = typeof a["objective"] === "string" ? a["objective"] : String(input["objective"] ?? "");
+      const stable = JSON.stringify({ operation, capabilityKey, businessId, objective, input });
+      const idempotencyKey = typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : typeof input["idempotencyKey"] === "string" ? String(input["idempotencyKey"]) : `ash-capability-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      switch (operation) {
+        case "metadata": return nexusBusinessCapabilitiesMetadata();
+        case "run_capability": return runAdvancedBusinessCapability(userId, { capabilityKey: capabilityKey as never, businessId, objective, input, idempotencyKey });
+        case "list_workflows": return { workflows: await listAdvancedBusinessCapabilityWorkflows(userId, Number.isInteger(businessId) ? businessId : undefined) };
+        default: return { error: "Unsupported nexus_business_capabilities operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "omega_compute",
+    description: "Inspect, allocate and settle task-based OMEGA engineering compute under the separate owner engineering budget. Owner-only routes authorize or change that budget; ASH cannot raise or override it. Business-scoped compute also requires an approved customer-data permission request. It never debits customer compute credits, never creates 150 permanent computers, and remains blocked from live provider provisioning until provider-actual owner-budget metering exists.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "allocate_compute", "settle_allocation", "accounting", "delegate_compute_task"] },
+      taskId: str("OMEGA task id for allocation"),
+      allocationId: str("OMEGA compute allocation id for settlement"),
+      engineeringTaskType: { type: "string", enum: ["software_engineering", "automated_testing", "code_review", "bug_reproduction", "technical_documentation", "dependency_management", "authorized_security_testing", "performance_analysis", "integration_development", "operational_maintenance", "infrastructure_diagnostics", "approved_engineering_improvements"] },
+      maximumCostMicros: str("Integer micro-dollar maximum owner engineering compute authorization string"),
+      customerDataAccessApprovalId: str("Approved OMEGA permission request id required before business-scoped customer-data compute"),
+      idempotencyKey: str("Optional idempotency key; a deterministic key is derived when omitted"),
+      input: { type: "object", description: "Operation input. Raw credentials and secret-bearing keys are rejected." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["allocate_compute", "delegate_compute_task"].includes(String(a["operation"] ?? "")) ? "spend" : ["metadata", "accounting"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      const taskId = typeof a["taskId"] === "string" ? a["taskId"] : String(input["taskId"] ?? "");
+      const allocationId = typeof a["allocationId"] === "string" ? a["allocationId"] : String(input["allocationId"] ?? "");
+      const stable = JSON.stringify({ operation, input, taskId, allocationId, engineeringTaskType: a["engineeringTaskType"] ?? null });
+      const idempotencyKey = typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : typeof input["idempotencyKey"] === "string" ? String(input["idempotencyKey"]) : `ash-omega-compute-${createHash("sha256").update(stable).digest("hex").slice(0, 40)}`;
+      if (input["idempotencyKey"] == null) input["idempotencyKey"] = idempotencyKey;
+      if (typeof a["engineeringTaskType"] === "string" && input["engineeringTaskType"] == null) input["engineeringTaskType"] = a["engineeringTaskType"];
+      if (typeof a["maximumCostMicros"] === "string" && input["maximumCostMicros"] == null) input["maximumCostMicros"] = a["maximumCostMicros"];
+      if (typeof a["customerDataAccessApprovalId"] === "string" && input["customerDataAccessApprovalId"] == null) input["customerDataAccessApprovalId"] = a["customerDataAccessApprovalId"];
+      if (taskId && input["taskId"] == null) input["taskId"] = taskId;
+      switch (operation) {
+        case "metadata": return omegaComputeMetadata();
+        case "allocate_compute": return allocateOmegaCompute(userId, input as never);
+        case "settle_allocation": return allocationId ? settleOmegaComputeAllocation(userId, allocationId, input as never) : { error: "allocationId is required", status: 400 };
+        case "accounting": return omegaComputeAccounting(userId);
+        case "delegate_compute_task": return delegateOmegaComputeTask(userId, input as never);
+        default: return { error: "Unsupported omega_compute operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "compute",
+    description: "Governed NEXUS virtual-computer execution. Computes are inactive until prepaid compute credits and provider authorization exist; ASH can create bounded execution intents, inspect truthfully reported state, and lifecycle them without bypassing financial controls.",
+    parameters: obj(
+      {
+        operation: { type: "string", enum: ["capabilities", "optimize", "schedule_batch", "analytics", "cache", "start", "status", "list", "actions", "suspend", "resume", "terminate", "reconcile", "recover", "credential_grant_create", "credential_grant_list", "credential_grant_revoke", "credential_execute"], description: "Compute operation" },
+        sessionId: str("Compute session id for session-specific operations"),
+        objective: str("Bounded business objective for start"),
+        businessId: int("Canonical business id; call list_businesses first"),
+        workspaceId: int("Optional canonical workspace id"),
+        profileKey: { type: "string", enum: ["lightweight_research", "standard_business_operations", "software_engineering", "advanced_development", "high_performance", "enterprise"], description: "Inactive compute profile template" },
+        providerId: str("Compute provider id for versioned rate lookup; defaults to e2b"),
+        maximumAuthorizedCostMicros: str("Integer micro-dollar maximum authorization string"),
+        shutdownAllowanceMicros: str("Integer micro-dollar conservative shutdown allowance string"),
+        maxSteps: int("Maximum bounded execution steps, capped at 20"),
+        runAfterMs: int("Optional delay before the durable compute job may start"),
+        releaseOnComplete: { type: "boolean", description: "Terminate the temporary computer after the bounded workflow; defaults true" },
+        idempotencyKey: str("Optional idempotency key"),
+        workloadType: { type: "string", enum: ["research", "browser_research", "business_operations", "file_processing", "software_testing", "software_engineering", "advanced_engineering", "performance_analysis", "terminal_task", "custom"], description: "Workload class for necessity/right-sizing analysis" },
+        requiresBrowser: { type: "boolean", description: "Whether the workload genuinely requires a browser execution surface" },
+        requiresFilesystem: { type: "boolean", description: "Whether the workload genuinely requires filesystem access" },
+        requiresTerminal: { type: "boolean", description: "Whether the workload genuinely requires terminal execution" },
+        requiresDesktop: { type: "boolean", description: "Whether the workload genuinely requires graphical desktop control" },
+        sensitiveData: { type: "boolean", description: "Whether sensitive or regulated data prevents shared batching" },
+        reuseAuthorized: { type: "boolean", description: "Whether reuse of a compatible active computer has been explicitly authorized" },
+        batchEligible: { type: "boolean", description: "Whether task-compatible batching is authorized" },
+        estimatedRuntimeSeconds: int("Forecast runtime in seconds for cost-aware planning"),
+        taskKey: str("Stable authorized task key for reuse or task-scoped caching"),
+        batchId: str("Compute workload batch id for scheduling"),
+        cacheKey: str("Dependency cache key"),
+        artifactReference: str("Workspace artifact reference for dependency cache registration"),
+        credentialKey: str("Connected credential key identifier only; never provide a credential value"),
+        grantId: str("Scoped compute credential grant id"),
+        expiresInSeconds: int("Credential grant lifetime, 60-3600 seconds"),
+        command: str("Credential-brokered command; use $SGG_COMPUTE_CREDENTIAL_SECRET and never paste the credential value"),
+        args: { type: "array", description: "Credential-brokered command argument strings" },
+        cwd: str("Credential-brokered command working directory"),
+        timeoutMs: int("Credential-brokered command timeout in milliseconds"),
+        captureOutput: { type: "boolean", description: "Capture bounded command output with exact credential redaction" },
+        actionId: str("Credential-brokered command action idempotency key"),
+      },
+      ["operation"],
+    ),
+    kind: "server",
+    actionKind: (a) => String(a["operation"] ?? "") === "start" ? "spend" : ["credential_grant_create", "credential_grant_revoke", "credential_execute"].includes(String(a["operation"] ?? "")) ? "connect_service" : ["capabilities", "status", "list", "actions", "analytics", "credential_grant_list"].includes(String(a["operation"] ?? "")) ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const sessionId = typeof a["sessionId"] === "string" ? a["sessionId"] : "";
+      switch (operation) {
+        case "capabilities":
+          return {
+            contract: "nexus-compute/v1",
+            liveComputeActivated: false,
+            providerActivationBlockers: computeProviderActivationBlockers(),
+            profiles: DEFAULT_COMPUTE_PROFILES.map((p) => ({ profileKey: p.profileKey, active: p.active, activationStatus: p.activationStatus, resources: p.supportedResources })),
+            importantBoundary: "No live virtual computer is operational yet; paid provisioning is blocked until deterministic prepaid compute credits, provider rates and owner authorization exist.",
+          };
+        case "optimize": {
+          if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
+          const objective = a["objective"];
+          const optimized = await queueComputeWorkload(userId, {
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            workloadType: typeof a["workloadType"] === "string" ? a["workloadType"] as never : "custom",
+            objective,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            requestedProfileKey: typeof a["profileKey"] === "string" ? a["profileKey"] : null,
+            providerId: typeof a["providerId"] === "string" ? a["providerId"] : undefined,
+            requiresBrowser: a["requiresBrowser"] === true,
+            requiresFilesystem: a["requiresFilesystem"] === true,
+            requiresTerminal: a["requiresTerminal"] === true,
+            requiresDesktop: a["requiresDesktop"] === true,
+            sensitivity: a["sensitiveData"] === true ? "sensitive" : "standard",
+            reuseAuthorized: a["reuseAuthorized"] === true,
+            batchEligible: a["batchEligible"] !== false,
+            estimatedRuntimeSeconds: typeof a["estimatedRuntimeSeconds"] === "number" ? a["estimatedRuntimeSeconds"] : 15 * 60,
+            idempotencyKey: typeof a["idempotencyKey"] === "string" ? a["idempotencyKey"] : `ash-compute-opt:${createHash("sha256").update(JSON.stringify({ userId, objective, businessId: a["businessId"] ?? null, taskKey: a["taskKey"] ?? null })).digest("hex").slice(0, 32)}`,
+          });
+          return {
+            contract: "nexus-compute-optimization/v1",
+            decisionId: optimized.decision.decisionId,
+            workloadId: optimized.request.workloadId,
+            batchId: optimized.batch?.batchId ?? null,
+            decision: optimized.decision.decision,
+            recommendedProfileKey: optimized.decision.recommendedProfileKey,
+            estimatedCostMicros: optimized.decision.estimatedCostMicros,
+            baselineCostMicros: optimized.decision.baselineCostMicros,
+            estimatedSavingsMicros: optimized.decision.estimatedSavingsMicros,
+            costEstimateIsForecastNotActualCharge: true,
+            deduplicated: optimized.deduplicated,
+            liveProviderProvisioningOccurred: false,
+            provisioningStillRequiresComputeCreditAuthorization: true,
+          };
+        }
+        case "schedule_batch": {
+          if (typeof a["batchId"] !== "string" || !a["batchId"].trim()) return { error: "batchId is required", status: 400 };
+          const scheduled = await scheduleComputeWorkloadBatch(userId, a["batchId"]);
+          return {
+            status: scheduled.status,
+            reason: scheduled.reason ?? null,
+            sessionId: scheduled.session?.sessionId ?? null,
+            sessionState: scheduled.session?.state ?? null,
+            maximumAuthorizedCostMicros: scheduled.session?.maximumAuthorizedCostMicros ?? null,
+            liveProviderProvisioningOccurred: false,
+            provisioningStillRequiresComputeCreditAuthorization: true,
+          };
+        }
+        case "analytics":
+          return computeOptimizationAnalytics(userId, { businessId: typeof a["businessId"] === "number" ? a["businessId"] : null });
+        case "cache": {
+          if (typeof a["cacheKey"] !== "string" || !a["cacheKey"].trim()) return { error: "cacheKey is required", status: 400 };
+          if (typeof a["artifactReference"] !== "string" || !a["artifactReference"].trim()) return { error: "artifactReference is required", status: 400 };
+          const cache = await registerComputeDependencyCache(userId, {
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            profileKey: typeof a["profileKey"] === "string" ? a["profileKey"] as never : "standard_business_operations",
+            cacheKey: a["cacheKey"],
+            artifactReference: a["artifactReference"],
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+          });
+          return { cacheId: cache.cacheId, status: cache.status, cacheScopeKey: cache.scopeKey, isolationVerified: true };
+        }
+        case "start": {
+          if (typeof a["objective"] !== "string" || !a["objective"].trim()) return { error: "objective is required", status: 400 };
+          const objective = a["objective"];
+          const startIdempotencyKey = typeof a["idempotencyKey"] === "string" && a["idempotencyKey"].trim()
+            ? a["idempotencyKey"]
+            : `ash-compute-start:${createHash("sha256").update(JSON.stringify({ userId, objective, businessId: a["businessId"] ?? null, workspaceId: a["workspaceId"] ?? null })).digest("hex").slice(0, 32)}`;
+          const optimization = await queueComputeWorkload(userId, {
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            workloadType: "custom",
+            objective,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            requestedProfileKey: typeof a["profileKey"] === "string" ? a["profileKey"] : null,
+            requiresBrowser: a["requiresBrowser"] === true,
+            requiresFilesystem: a["requiresFilesystem"] !== false,
+            requiresTerminal: a["requiresTerminal"] !== false,
+            requiresDesktop: a["requiresDesktop"] === true,
+            sensitivity: a["sensitiveData"] === true ? "sensitive" : "standard",
+            reuseAuthorized: false,
+            batchEligible: false,
+            deferToBatch: false,
+            estimatedRuntimeSeconds: typeof a["estimatedRuntimeSeconds"] === "number" ? a["estimatedRuntimeSeconds"] : 15 * 60,
+            idempotencyKey: `${startIdempotencyKey}:optimization`,
+          });
+          if (["no_compute_required", "unsupported_requirements"].includes(optimization.decision.decision)) {
+            return {
+              error: optimization.decision.decision === "no_compute_required" ? "compute_not_required" : "compute_requirements_unsupported",
+              status: 409,
+              decisionId: optimization.decision.decisionId,
+              decision: optimization.decision.decision,
+              rationale: optimization.decision.rationale,
+              liveProviderProvisioningOccurred: false,
+            };
+          }
+          const started = await startComputeWorkflow(userId, {
+            objective,
+            businessId: typeof a["businessId"] === "number" ? a["businessId"] : null,
+            workspaceId: typeof a["workspaceId"] === "number" ? a["workspaceId"] : null,
+            taskKey: typeof a["taskKey"] === "string" ? a["taskKey"] : null,
+            profileKey: (optimization.decision.recommendedProfileKey ?? (typeof a["profileKey"] === "string" ? a["profileKey"] : "standard_business_operations")) as never,
+            maximumAuthorizedCostMicros: typeof a["maximumAuthorizedCostMicros"] === "string" ? a["maximumAuthorizedCostMicros"] : "0",
+            shutdownAllowanceMicros: typeof a["shutdownAllowanceMicros"] === "string" ? a["shutdownAllowanceMicros"] : "0",
+            maxSteps: typeof a["maxSteps"] === "number" ? a["maxSteps"] : undefined,
+            runAfterMs: typeof a["runAfterMs"] === "number" ? a["runAfterMs"] : undefined,
+            releaseOnComplete: typeof a["releaseOnComplete"] === "boolean" ? a["releaseOnComplete"] : true,
+            idempotencyKey: startIdempotencyKey,
+          });
+          return {
+            sessionId: started.session.sessionId,
+            state: started.session.state,
+            jobId: started.jobId,
+            deduplicated: started.deduplicated,
+            liveComputeActivated: false,
+            optimizationDecisionId: optimization.decision.decisionId,
+            optimizationDecision: optimization.decision.decision,
+            recommendedProfileKey: optimization.decision.recommendedProfileKey,
+            costEstimateIsForecastNotActualCharge: true,
+          };
+        }
+        case "list": {
+          const sessions = await listComputeSessionsForUser(userId, typeof a["businessId"] === "number" ? a["businessId"] : undefined);
+          const visible: Array<Record<string, unknown>> = [];
+          for (const session of sessions) {
+            if ((await effectiveComputePermissions(userId, session.businessId, session.workspaceId))["compute.session.view"]) {
+              visible.push({ sessionId: session.sessionId, state: session.state, businessId: session.businessId, workspaceId: session.workspaceId, profileKey: session.profileKey, createdAt: session.createdAt, providerComputerId: session.providerComputerId });
+            }
+          }
+          return visible;
+        }
+        case "status": {
+          const s = await getComputeSessionForUser(userId, sessionId);
+          if (!s) return { error: "Compute session not found", status: 404 };
+          await assertComputePermission(userId, "compute.session.view", { businessId: s.businessId, workspaceId: s.workspaceId });
+          return { sessionId: s.sessionId, state: s.state, providerState: s.providerState, controlOwner: s.controlOwner, error: s.error, runtimeJobId: s.runtimeJobId };
+        }
+        case "actions": {
+          const s = await getComputeSessionForUser(userId, sessionId);
+          if (!s) return { error: "Compute session not found", status: 404 };
+          await assertComputePermission(userId, "compute.session.view", { businessId: s.businessId, workspaceId: s.workspaceId });
+          return listComputeSessionActions(userId, sessionId);
+        }
+        case "credential_grant_create": {
+          if (!sessionId) return { error: "sessionId is required", status: 400 };
+          if (typeof a["credentialKey"] !== "string" || !a["credentialKey"].trim()) return { error: "credentialKey is required", status: 400 };
+          const credentialKey = a["credentialKey"];
+          const idempotencyKey = typeof a["idempotencyKey"] === "string" && a["idempotencyKey"].trim()
+            ? a["idempotencyKey"]
+            : `ash-credential-grant:${createHash("sha256").update(JSON.stringify({ userId, sessionId, credentialKey })).digest("hex").slice(0, 32)}`;
+          const created = await createComputeCredentialGrant(userId, sessionId, {
+            credentialKey,
+            expiresInSeconds: typeof a["expiresInSeconds"] === "number" ? a["expiresInSeconds"] : undefined,
+            idempotencyKey,
+          });
+          return { grant: sanitizeComputeCredentialGrant(created.grant, sessionId), deduplicated: created.deduplicated, credentialValueIncluded: false };
+        }
+        case "credential_grant_list": {
+          if (!sessionId) return { error: "sessionId is required", status: 400 };
+          return { grants: await listComputeCredentialGrants(userId, sessionId), credentialValueIncluded: false };
+        }
+        case "credential_grant_revoke": {
+          if (typeof a["grantId"] !== "string" || !a["grantId"].trim()) return { error: "grantId is required", status: 400 };
+          return { grant: await revokeComputeCredentialGrant(userId, a["grantId"]), credentialValueIncluded: false };
+        }
+        case "credential_execute": {
+          if (typeof a["grantId"] !== "string" || !a["grantId"].trim()) return { error: "grantId is required", status: 400 };
+          if (typeof a["command"] !== "string" || !a["command"].trim()) return { error: "command is required", status: 400 };
+          const result = await executeComputeCommandWithCredential(userId, a["grantId"], {
+            command: a["command"],
+            args: Array.isArray(a["args"]) ? a["args"].map(String).slice(0, 100) : undefined,
+            cwd: typeof a["cwd"] === "string" ? a["cwd"] : undefined,
+            timeoutMs: typeof a["timeoutMs"] === "number" ? a["timeoutMs"] : 30_000,
+            captureOutput: typeof a["captureOutput"] === "boolean" ? a["captureOutput"] : true,
+            actionId: typeof a["actionId"] === "string" && a["actionId"].trim()
+              ? a["actionId"]
+              : `ash-credential-action:${createHash("sha256").update(JSON.stringify({ userId, grantId: a["grantId"], command: a["command"], args: a["args"] ?? [], cwd: a["cwd"] ?? null, timeoutMs: a["timeoutMs"] ?? 30_000, captureOutput: a["captureOutput"] ?? true })).digest("hex").slice(0, 32)}`,
+          });
+          return { result, credentialValueIncluded: false, exactCredentialOutputRedacted: true };
+        }
+        case "suspend":
+        case "resume":
+        case "terminate":
+        case "reconcile":
+        case "recover": {
+          const s = await lifecycleComputeSession(userId, sessionId, operation);
+          return { sessionId: s.sessionId, state: s.state, providerState: s.providerState };
+        }
+        default:
+          return { error: "Unsupported compute operation", status: 400 };
+      }
+    },
+  },
   {
     name: "schedule_post",
     description: "Add a social post to the user's Content Calendar.",

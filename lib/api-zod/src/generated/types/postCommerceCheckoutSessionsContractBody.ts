@@ -5,10 +5,11 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { PostCommerceCheckoutSessionsContractBodyAttribution } from './postCommerceCheckoutSessionsContractBodyAttribution';
 
 export type PostCommerceCheckoutSessionsContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  attribution?: unknown;
+  attribution?: PostCommerceCheckoutSessionsContractBodyAttribution;
   /** Statically inferred field/type; server-side validation remains authoritative */
   businessId: number;
   /** Statically inferred field/type; server-side validation remains authoritative */

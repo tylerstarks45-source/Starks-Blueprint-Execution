@@ -164,3 +164,7 @@ export * from "./omega_communication";
 export * from "./sgg_exchange";
 
 export * from "./secure_transfers";
+
+export * from "./compute";
+export * from "./nexus_capabilities";
+export * from "./nexus_operations";

@@ -1,0 +1,75 @@
+{
+  "phase": "NEXUS Phases 11 and 13 compute optimization and unified lifecycle integration",
+  "validatedAt": "2026-12-20T21:30:11Z",
+  "validationDatabase": "sbep_phase28_validation",
+  "schema": {
+    "migration": "lib/db/drizzle/0053_nosy_scarlet_witch.sql",
+    "migrationCheck": "Verified 54 migration records for this checkout.",
+    "freshDatabaseValidation": "fresh sbep_nexus53_fresh migration and verification passed; dependency-cache scope uniqueness includes profile_key",
+    "integrityControls": "non-negative exact micro amounts, positive runtime estimates, batch capacity, percentage bounds, active/idle bounds and cache-size bounds are database-enforced"
+  },
+  "tests": {
+    "focusedComputeOptimization": {
+      "filesPassed": 1,
+      "testsPassed": 12,
+      "testsFailed": 0,
+      "durationSeconds": 8.75
+    },
+    "focusedBusinessLifecycle": {
+      "filesPassed": 1,
+      "testsPassed": 7,
+      "testsFailed": 0,
+      "durationSeconds": 23.57
+    },
+    "fullBackendRegression": {
+      "filesPassed": 121,
+      "filesSkipped": 2,
+      "testsPassed": 775,
+      "testsSkipped": 6,
+      "testsFailed": 0,
+      "durationSeconds": 175.3
+    },
+    "skipMeaning": "skips are pre-existing/intentional externally gated tests, not disabled optimization, financial, lifecycle or security controls"
+  },
+  "staticValidation": {
+    "rootTypecheck": "passed",
+    "apiProductionBuild": "passed",
+    "phase43ContractVerification": "passed",
+    "phase23ArchitectureVerification": "passed",
+    "orvalClientGeneration": "passed with generated EOF normalization",
+    "drizzleGenerateCheck": "No schema changes, nothing to migrate",
+    "gitDiffCheck": "passed"
+  },
+  "coveredEvidence": [
+    "ASH records a necessity decision before compute provisioning and ordinary workloads with no execution surface become no_compute_required",
+    "exact integer micro-dollar forecasts use bigint ceiling division and verified effective-dated rate cards; forecasts are never represented as actual charges",
+    "least-cost capable profile selection compares all capable profiles, including non-monotonic provider pricing, and incomplete rate coverage prevents an unqualified least-cost claim",
+    "unnecessary high-performance requests are rejected without measured performance need; unsupported GPU/custom resource requirements fail closed",
+    "compatible standard-sensitivity workloads batch by business/workspace/isolation/resource affinity; sensitive or credentialled workloads do not share batch capacity",
+    "batch scheduling creates only a governed session intent with exact maximum-runtime plus shutdown-grace authorization and defers when the parallel execution limit is allocated",
+    "explicitly authorized same-scope active sessions can be reused without duplicate computer creation; suspended sessions are not falsely treated as active capacity",
+    "dependency-cache entries are scoped by business, workspace, isolation, task and profile with ownership validation, digest validation and expiration",
+    "performance metrics validate percentage/source bounds and are not treated as billing evidence",
+    "idle compute sweep verifies suspension or termination through the provider boundary and records truthful recommendations when provider evidence is unavailable",
+    "idle termination invokes compute-credit reconciliation instead of bypassing financial settlement",
+    "analytics include only reconciled/final provider_actual usage in actualReconciledCostMicros and separately count excluded estimated/unverified usage",
+    "cross-user business planning is rejected, workspace/business mismatches fail, exact retries deduplicate, and conflicting idempotency keys fail closed",
+    "the existing 23-stage business lifecycle remains intact while test, operate and optimize stages now carry compute decision, necessity and efficiency evidence"
+  ],
+  "representativeEfficiencyEvidence": {
+    "highPerformanceBaselineMicros": 666667,
+    "rightSizedForecastMicros": 41667,
+    "exactForecastSavingsMicros": 625000,
+    "measuredRepresentativeSavingPercent": "approximately 93.74 percent forecast savings for the lightweight browser-research fixture",
+    "batchingEvidence": "two compatible software-testing workloads share one batch/session intent and a third is deferred when the parallel limit is allocated",
+    "actualCostBoundary": "representative savings are forecasts, not verified financial outcomes; no live provider spend occurred"
+  },
+  "externalBlockersAndNonClaims": [
+    "no live E2B computer creation, suspension, termination, streaming, commercial embedding or provider billing was performed",
+    "commercial provider rates, provider-actual live metering and progressive in-flight metering remain externally unverified",
+    "batch scheduling does not provision a computer or bypass compute-credit authorization",
+    "no real Stripe charge, production deployment, public launch, domain migration or Replit migration occurred",
+    "performance utilization metrics are operational evidence only and are not provider billing evidence",
+    "the owner command-center frontend, enterprise recovery controls and later NEXUS phases remain pending"
+  ]
+}

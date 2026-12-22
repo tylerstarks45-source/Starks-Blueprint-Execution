@@ -21,7 +21,7 @@ import { attachAshLive } from "../lib/ash-live/server";
 import { ClientMessage, MAX_LIVE_HISTORY, cueForReply, toSpokenText } from "../lib/ash-live/protocol";
 import { getTool } from "../lib/ash-agent/tools";
 import { toolActionKind } from "../lib/ash-control/policy";
-import { db, usersTable, userMemoryTable, ashMissionsTable, businessesTable, deviceConversations } from "@workspace/db";
+import { db, usersTable, userMemoryTable, ashMissionsTable, businessesTable, deviceConversations, computeSessionsTable } from "@workspace/db";
 import { and, eq, inArray } from "drizzle-orm";
 
 let server: http.Server;
@@ -82,6 +82,17 @@ beforeAll(async () => {
   const [m] = await db.insert(ashMissionsTable).values({ userId: ownerId, businessId: liveBusinessId, goal: "Launch the pet store", status: "running", steps: [{ title: "Build the store", status: "pending" }] }).returning();
   missionId = m!.id;
   await db.insert(ashMissionsTable).values({ userId: otherId, goal: "Other user's mission", status: "running" });
+  await db.insert(computeSessionsTable).values({
+    sessionId: `live-compute-${stamp}`,
+    userId: ownerId,
+    businessId: liveBusinessId,
+    missionId,
+    taskKey: "live_compute_progress_test",
+    profileKey: "standard_business_operations",
+    state: "executing",
+    maximumAuthorizedCostMicros: 1_000_000,
+    idempotencyKey: `live-compute-${stamp}`,
+  });
   server = http.createServer(app);
   close = attachAshLive(server, { isAllowedOrigin });
   await new Promise<void>((resolve) => server.listen(0, resolve));
@@ -131,6 +142,13 @@ describe("ASH Live sessions", () => {
     expect((ready?.vocabulary as { morphCommands?: string[] }).morphCommands).toContain("show_thinking_brain");
     const snapshot = await c.next((m) => m.type === "tasks.snapshot");
     expect((snapshot.tasks as Array<{ goal: string }>).map((t) => t.goal)).toEqual(["Launch the pet store"]);
+    expect(snapshot.computeJobs).toEqual([expect.objectContaining({
+      computeSessionId: expect.stringContaining("live-compute-"),
+      missionId,
+      businessId: liveBusinessId,
+      state: "executing",
+      progressBasis: "durable_runtime_progress_provider_state_and_action_counts",
+    })]);
 
     c.send({ type: "user.text", text: "how is my pet niche going?", turnId: "t1" });
     await c.next((m) => m.type === "ash.turn.end" && m.turnId === "t1");

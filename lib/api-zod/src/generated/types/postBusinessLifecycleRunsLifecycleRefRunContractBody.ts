@@ -8,11 +8,11 @@
 
 export type PostBusinessLifecycleRunsLifecycleRefRunContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
-  dispatchLive?: string;
+  dispatchLive?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  live?: string;
+  live?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  production?: string;
+  production?: false;
   /** Statically inferred field/type; server-side validation remains authoritative */
   retry?: boolean;
   [key: string]: unknown;

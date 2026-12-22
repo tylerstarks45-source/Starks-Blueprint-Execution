@@ -14,6 +14,7 @@ export const lifecycleLinks = [
   ['Operations', '/operations'],
   ['Learning', '/learning'],
   ['Devices', '/devices'],
+  ['Compute', '/compute'],
 ];
 
 export function authHeaders() {
@@ -145,7 +146,7 @@ function parseFieldValue(field, value) {
 
 const OPERATION_KEY_NAMES = new Set(['idempotencyKey', 'operationKey', 'importKey', 'executionKey', 'activationKey']);
 
-export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult, resetKey }) {
+export function ActionForm({ title, description, fields, initialValues = {}, submitLabel = 'Submit', confirm, onSubmit, footer, renderResult, resetKey, resetOnChange = {} }) {
   const initial = useMemo(() => ({ ...initialValues }), [initialValues]);
   const initialSignature = JSON.stringify([resetKey ?? null, Object.fromEntries(Object.entries(initialValues ?? {}).filter(([name]) => !OPERATION_KEY_NAMES.has(name)))]);
   const [values, setValues] = useState(initial);
@@ -164,6 +165,10 @@ export function ActionForm({ title, description, fields, initialValues = {}, sub
   };
   const setField = (name, value) => setValues((current) => {
     const next = { ...current, [name]: value };
+    for (const [dependent, resetValue] of Object.entries(resetOnChange[name] ?? {})) {
+      if (resetValue === undefined) delete next[dependent];
+      else next[dependent] = resetValue;
+    }
     return submittedRef.current && !OPERATION_KEY_NAMES.has(name) ? rotateOperationKeys(next) : next;
   });
   const submit = async (event) => {

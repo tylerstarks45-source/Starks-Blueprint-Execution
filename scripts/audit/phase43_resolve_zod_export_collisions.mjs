@@ -10,6 +10,7 @@ const ZOD = path.join(ROOT, "lib", "api-zod", "src");
 const API = path.join(ZOD, "generated", "api.ts");
 const TYPES = path.join(ZOD, "generated", "types");
 const INDEX = path.join(ZOD, "index.ts");
+const REACT_API = path.join(ROOT, "lib", "api-client-react", "src", "generated", "api.ts");
 
 const apiText = fs.readFileSync(API, "utf8");
 const zodNames = new Set([...apiText.matchAll(/export const ([A-Za-z0-9_]+)\s*=/g)].map((match) => match[1]));
@@ -52,4 +53,11 @@ if (allNames.length) {
 }
 lines.push('');
 fs.writeFileSync(INDEX, `${lines.join("\n")}`, "utf8");
+for (const generatedFile of [REACT_API, API]) {
+  if (!fs.existsSync(generatedFile)) continue;
+  const text = fs.readFileSync(generatedFile, "utf8");
+  const normalized = `${text.replace(/\s+$/u, "")}
+`;
+  if (normalized !== text) fs.writeFileSync(generatedFile, normalized, "utf8");
+}
 console.log(`resolved ${allNames.length} export preferences (${collisions.length} generated collisions)`);

@@ -81,6 +81,8 @@ const AcquisitionPage       = lazy(() => import('@/pages/AcquisitionPage.jsx'));
 const OperationsPage        = lazy(() => import('@/pages/OperationsPage.jsx'));
 const LearningPage          = lazy(() => import('@/pages/LearningPage.jsx'));
 const DevicesPage           = lazy(() => import('@/pages/DevicesPage.jsx'));
+const ComputePage           = lazy(() => import('@/pages/ComputePage.jsx'));
+const OwnerComputePage      = lazy(() => import('@/pages/OwnerComputePage.jsx'));
 const MemoryPage            = lazy(() => import('@/pages/MemoryPage.jsx'));
 const AshIntelligencePage   = lazy(() => import('@/pages/AshIntelligencePage.jsx'));
 const AshBrainPage          = lazy(() => import('@/pages/AshBrainPage.jsx'));
@@ -341,6 +343,15 @@ const App = () => {
               } />
               <Route path="/devices" element={
                 <ProtectedRoute><DevicesPage /></ProtectedRoute>
+              } />
+              <Route path="/compute" element={
+                <ProtectedRoute><ComputePage /></ProtectedRoute>
+              } />
+              <Route path="/compute/credits" element={
+                <ProtectedRoute><ComputePage /></ProtectedRoute>
+              } />
+              <Route path="/owner/compute" element={
+                <ProtectedAdminRoute><OwnerComputePage /></ProtectedAdminRoute>
               } />
               <Route path="/media" element={
                 <ProtectedRoute><MediaGenPage /></ProtectedRoute>

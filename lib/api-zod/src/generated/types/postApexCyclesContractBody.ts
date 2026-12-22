@@ -5,6 +5,7 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { PostApexCyclesContractBodyIntegrationDiscovery } from './postApexCyclesContractBodyIntegrationDiscovery';
 import type { PostApexCyclesContractBodyMetadata } from './postApexCyclesContractBodyMetadata';
 import type { PostApexCyclesContractBodyReinvestment } from './postApexCyclesContractBodyReinvestment';
 import type { PostApexCyclesContractBodySandbox } from './postApexCyclesContractBodySandbox';
@@ -19,7 +20,7 @@ export type PostApexCyclesContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   idempotencyKey?: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
-  integrationDiscovery?: unknown;
+  integrationDiscovery?: PostApexCyclesContractBodyIntegrationDiscovery;
   /** Statically inferred field/type; server-side validation remains authoritative */
   metadata?: PostApexCyclesContractBodyMetadata;
   /** Statically inferred field/type; server-side validation remains authoritative */

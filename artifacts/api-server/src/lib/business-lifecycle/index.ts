@@ -57,6 +57,7 @@ import { createOperationsWorkflow } from "../operations-lifecycle";
 import { createLearningResearchCycle } from "../learning-lifecycle";
 import { saveNode } from "../business-graph/business-registry";
 import { completeCheckoutSession, createCheckoutSession } from "../commerce-lifecycle";
+import { computeOptimizationAnalytics, queueComputeWorkload } from "../compute/optimization";
 
 export { BUSINESS_LIFECYCLE_CONTRACT_VERSION, BUSINESS_LIFECYCLE_STAGE_KEYS, BUSINESS_LIFECYCLE_BRANCH_TYPES };
 
@@ -785,12 +786,43 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
       if (!tested.report.ok) fail(409, "Sandbox factory tests failed");
       artifacts["testReportArtifactId"] = tested.artifact.id;
       artifactRefs["testReportArtifactId"] = tested.artifact.id;
+      const computePlan = await queueComputeWorkload(userId, {
+        businessId,
+        lifecycleDbId: lifecycle.id,
+        lifecycleStage: "test",
+        taskKey: `lifecycle-test:${lifecycle.lifecycleId}:${cycle}`,
+        workloadType: "software_testing",
+        objective: `Validate sandbox build ${buildId} for lifecycle ${lifecycle.lifecycleId} in an isolated compute environment only if a computer is necessary`,
+        requiresFilesystem: true,
+        requiresTerminal: true,
+        isolationClass: "business_isolated",
+        reuseAuthorized: true,
+        batchEligible: true,
+        estimatedRuntimeSeconds: 15 * 60,
+        dependencyCacheKey: `factory-build-dependencies:${model}`,
+        payload: { lifecycleId: lifecycle.lifecycleId, cycleNumber: cycle, buildId },
+        metadata: { sandboxOnly: true, noProductionDeployment: true },
+        idempotencyKey: scopedIdempotencyKey("blc-compute-test", key, cycle),
+      });
+      artifacts["computeOptimizationDecisionId"] = computePlan.decision.decisionId;
+      artifactRefs["computeOptimizationDecisionId"] = computePlan.decision.decisionId;
+      artifactRefs["computeWorkloadId"] = computePlan.request.workloadId;
       return {
         evidence: {
           testsPassed: true,
           testFileCount: tested.report.testFileCount,
           sourceDigest: tested.report.sourceDigest,
           sandboxTestingOnly: true,
+          computeExecutionBinding: {
+            decisionId: computePlan.decision.decisionId,
+            workloadId: computePlan.request.workloadId,
+            decision: computePlan.decision.decision,
+            recommendedProfileKey: computePlan.decision.recommendedProfileKey,
+            estimatedCostMicros: computePlan.decision.estimatedCostMicros,
+            costEstimateIsForecastNotActualCharge: true,
+            liveProviderProvisioningOccurred: false,
+            provisioningStillRequiresComputeCreditAuthorization: true,
+          },
         },
         artifactRefs,
       };
@@ -994,12 +1026,34 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
       const row = objectValue(workflow).workflow as any;
       artifacts["operationsWorkflowId"] = row.workflowId;
       artifactRefs["operationsWorkflowId"] = row.workflowId;
+      const operationsComputePlan = await queueComputeWorkload(userId, {
+        businessId,
+        lifecycleDbId: lifecycle.id,
+        lifecycleStage: "operate",
+        taskKey: `lifecycle-operate:${lifecycle.lifecycleId}:${cycle}`,
+        workloadType: "business_operations",
+        objective: `Determine whether ordinary sandbox operations for lifecycle ${lifecycle.lifecycleId} require a virtual computer`,
+        isolationClass: "business_isolated",
+        reuseAuthorized: true,
+        batchEligible: true,
+        estimatedRuntimeSeconds: 10 * 60,
+        payload: { lifecycleId: lifecycle.lifecycleId, cycleNumber: cycle, operationsWorkflowId: row.workflowId },
+        metadata: { sandboxOnly: true },
+        idempotencyKey: scopedIdempotencyKey("blc-compute-operate", key, cycle),
+      });
+      artifactRefs["operationsComputeDecisionId"] = operationsComputePlan.decision.decisionId;
       return {
         evidence: {
           operationsWorkflowId: row.workflowId,
           customerOperationsComposed: true,
           durableMissionId: row.missionDbId ?? null,
           productionCustomerSideEffects: false,
+          computeNecessityDecision: {
+            decisionId: operationsComputePlan.decision.decisionId,
+            decision: operationsComputePlan.decision.decision,
+            rationale: operationsComputePlan.decision.rationale,
+            avoidedUnnecessaryComputer: operationsComputePlan.decision.decision === "no_compute_required",
+          },
         },
         artifactRefs,
       };
@@ -1096,14 +1150,26 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
         idempotencyKey: scopedIdempotencyKey("blc-evaluate", key, cycle),
       }) as any);
       const evaluation = objectValue(objectValue(evaluated).evaluation);
+      const computeEfficiency = await computeOptimizationAnalytics(userId, { businessId });
       artifacts["growthEvaluation"] = evaluation;
+      artifacts["computeEfficiency"] = computeEfficiency;
       artifactRefs["growthEvaluation"] = evaluation;
+      artifactRefs["computeEfficiency"] = computeEfficiency;
       return {
         evidence: {
           verdict: evaluation.verdict ?? null,
           allocationCents: evaluation.allocationCents ?? 0,
           measuredEvidenceBased: true,
           optimizationNotGuaranteed: true,
+          computeEfficiency: {
+            decisionCount: computeEfficiency.decisionCount,
+            estimatedSavingsMicros: computeEfficiency.estimatedSavingsMicros,
+            estimatedSavingsPercent: computeEfficiency.estimatedSavingsPercent,
+            noComputeAvoidedCount: computeEfficiency.noComputeAvoidedCount,
+            reuseAvoidedProvisioningCount: computeEfficiency.reuseAvoidedProvisioningCount,
+            batchedWorkloadCount: computeEfficiency.batchedWorkloadCount,
+            estimatesAreForecastsNotActualCharges: true,
+          },
         },
         artifactRefs,
       };

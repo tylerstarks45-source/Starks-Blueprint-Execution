@@ -1,0 +1,2 @@
+ALTER TABLE "compute_credit_accounts" ADD COLUMN "auto_replenish_stripe_customer_id" text;--> statement-breakpoint
+ALTER TABLE "compute_credit_accounts" ADD COLUMN "auto_replenish_payment_method_id" text;

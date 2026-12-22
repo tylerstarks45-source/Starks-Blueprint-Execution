@@ -5,12 +5,13 @@
  * Starks Global Group Platform API
  * OpenAPI spec version: 0.1.0
  */
+import type { PostBusinessImportsImportRefSyncContractBodyData } from './postBusinessImportsImportRefSyncContractBodyData';
 
 export type PostBusinessImportsImportRefSyncContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   connections?: unknown[];
   /** Statically inferred field/type; server-side validation remains authoritative */
-  data?: unknown;
+  data?: PostBusinessImportsImportRefSyncContractBodyData;
   /** Statically inferred field/type; server-side validation remains authoritative */
   inventory?: unknown[];
   [key: string]: unknown;

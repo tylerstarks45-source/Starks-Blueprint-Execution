@@ -5,7 +5,7 @@ import {
   ShoppingBag, BookOpen, CreditCard, ShieldCheck, ChevronLeft, ChevronRight,
   LogOut, X, Settings, Globe2, Zap, Users, Calendar, Building2, ScrollText,
   Brain, TrendingUp, Sparkles, BarChart3, GraduationCap, Crown, Coins, Archive,
-  Shapes, Film, LineChart, Database, FlaskConical, ChevronDown, Target, Inbox, SlidersHorizontal, Banknote, Radio } from 'lucide-react';
+  Shapes, Film, LineChart, Database, FlaskConical, ChevronDown, Target, Inbox, SlidersHorizontal, Banknote, Radio, Cpu, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import { useClient } from '@/contexts/ClientContext.jsx';
 import NotificationBell from '@/components/NotificationBell.jsx';
@@ -30,6 +30,7 @@ const NAV_GROUPS = [
       { label: 'My Businesses',  path: '/business-portfolio', icon: Building2 },
       { label: 'Income Streams', path: '/income-streams',     icon: Coins },
       { label: 'My Systems',     path: '/systems',            icon: Layers },
+      { label: 'Compute',        path: '/compute',            icon: Cpu },
       { label: 'Activity Logs',  path: '/logs',               icon: ScrollText },
     ],
   },
@@ -343,6 +344,21 @@ export default function AppSidebar({ collapsed, onToggle, mobileOpen, onMobileCl
             >
               <ShieldCheck className={`shrink-0 ${collapsed ? 'w-5 h-5' : 'w-4 h-4'} ${isActive('/admin') ? 'text-amber-400' : 'text-white/40 group-hover:text-amber-400/70'} transition-colors`} />
               {!collapsed && <span className="font-medium truncate leading-none">Admin Panel</span>}
+            </Link>
+            <Link
+              to="/owner/compute"
+              onClick={handleNavClick}
+              title={collapsed ? 'Owner Compute' : undefined}
+              className={[
+                'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-150',
+                collapsed ? 'justify-center px-2' : '',
+                isActive('/owner/compute')
+                  ? 'bg-amber-500/10 border border-amber-500/20 text-amber-300'
+                  : 'text-white/45 hover:text-white/85 hover:bg-white/5 border border-transparent',
+              ].join(' ')}
+            >
+              <ShieldAlert className={`shrink-0 ${collapsed ? 'w-5 h-5' : 'w-4 h-4'} ${isActive('/owner/compute') ? 'text-amber-400' : 'text-white/40 group-hover:text-amber-400/70'} transition-colors`} />
+              {!collapsed && <span className="font-medium truncate leading-none">Owner Compute</span>}
             </Link>
           </>
         )}

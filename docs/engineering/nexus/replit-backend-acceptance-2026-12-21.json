@@ -1,0 +1,170 @@
+{
+  "recordType": "project-nexus-replit-backend-acceptance",
+  "generatedAt": "2026-12-21T20:45:00Z",
+  "classification": "IMPLEMENTED AND TESTED IN THE ORIGINAL REPLIT WORKSPACE; EXTERNAL ACTIVATION PENDING",
+  "workspace": {
+    "name": "Starks-Blueprint-Execution",
+    "url": "https://replit.com/@ronaldbrandon25/Starks-Blueprint-Execution",
+    "accountObserved": "Ronaldbrandon250",
+    "branch": "main",
+    "mergeCommit": "8fc0795c13048777553c0117b3f9f5aa994b5b5d",
+    "sourceCommitTransferred": "6282ced3490cbadd001182036dfe8197ab80cbcd",
+    "sourceBranch": "devin/1797784600-nexus-phase1",
+    "preTransferHead": "0ab35b788e00261a9f76f15841a9e3f084f78eb6",
+    "worktreeWasCleanBeforeAcceptanceCommit": true
+  },
+  "preservation": {
+    "method": "merge-preserving transfer, not overwrite or piecemeal copy",
+    "existingReplitOnlyOrbitalDashboardCommitsPreserved": 12,
+    "replitConfigurationAndSecretsPreserved": true,
+    "backupBranchCreatedBeforeMerge": true,
+    "conflictResolution": "artifacts/web/package.json retained both @playcanvas/react 0.12.0 and @novnc/novnc 1.7.0; incoming lockfile was used as the base and regenerated with pnpm"
+  },
+  "preTransferSourceValidation": {
+    "gitHubPullRequest": 116,
+    "gitHubHead": "6282ced3490cbadd001182036dfe8197ab80cbcd",
+    "ci": "passed",
+    "devinReview": "passed",
+    "fullBackendRegression": {
+      "passed": 838,
+      "skipped": 6,
+      "failed": 0,
+      "skipReason": "intentionally externally gated live-provider/live-payment scenarios"
+    },
+    "migrationRecordsVerifiedLocally": 62,
+    "typecheckBuildContractSecurityStaticEvidence": "passed in final source evidence"
+  },
+  "replitValidation": {
+    "dependencyInstall": {
+      "status": "passed",
+      "mode": "frozen lockfile",
+      "exitCode": 0,
+      "packagesAdded": 15
+    },
+    "database": {
+      "backupStatus": "passed",
+      "backupPath": "backups/pre-nexus-upgrade-20261221T202053Z.dump",
+      "backupSize": "5.3M",
+      "migrationApplyExitCode": 0,
+      "migrationCheckExitCode": 0,
+      "migrationRecordsVerified": 62
+    },
+    "typecheck": {
+      "librariesExitCode": 0,
+      "artifactsAndScriptsExitCode": 0,
+      "mode": "serialized with NODE_OPTIONS=--max-old-space-size=3072"
+    },
+    "builds": {
+      "apiProductionBuildExitCode": 0,
+      "webProductionBuildExitCode": 0,
+      "webPrerenderedRouteFiles": 113,
+      "rootRecursiveBuild": "not accepted as a blocker because artifacts/desktop invokes missing cargo metadata in this Replit workspace; targeted API and web production builds passed"
+    },
+    "productionSmoke": {
+      "apiPort": 18117,
+      "webPort": 22334,
+      "apiHealthz": {
+        "httpStatus": 200,
+        "bodyStatus": "ok"
+      },
+      "apiReadyz": {
+        "httpStatus": 200,
+        "database": "ok",
+        "latencyMs": 23
+      },
+      "webHome": {
+        "httpStatus": 200,
+        "brandMarkerPresent": true
+      },
+      "webLogin": {
+        "httpStatus": 200
+      },
+      "startupWarning": "APP_URL is not set; startup continued because APP_URL is recommended rather than required"
+    },
+    "authenticatedSmoke": {
+      "status": "passed",
+      "checksPassed": [
+        "api_ready",
+        "register",
+        "temporary_admin_marked_verified",
+        "login",
+        "auth_me",
+        "device_registered",
+        "active_web_device_listed",
+        "shared_conversation_created",
+        "active_web_session_connected",
+        "user_text_event_persisted",
+        "page_change_event_persisted",
+        "same_conversation_reconnected_across_pages",
+        "shared_conversation_replay_complete",
+        "device_control_metadata_available",
+        "compute_credit_account_available",
+        "nexus_frontend_integration_available",
+        "compute_security_posture_available",
+        "owner_compute_overview_available",
+        "temporary_user_removed_or_disabled"
+      ],
+      "continuityEventsVerified": [
+        "session.start",
+        "user.text",
+        "page.change",
+        "session.reconnect"
+      ],
+      "nexusFrontendIntegrationPageCount": 8,
+      "aiInferencePromptSent": false,
+      "openRouterSpend": 0,
+      "providerSpend": 0,
+      "realPaymentActivity": 0,
+      "temporaryAccessCleanup": {
+        "userDeleted": false,
+        "userDisabled": true,
+        "passwordRemoved": true,
+        "roleResetToUser": true,
+        "activeDevicesAfterCleanup": 0,
+        "activeSessionsAfterCleanup": 0,
+        "deletionConstraintObserved": "compute_credit_accounts_user_id_users_id_fk; the compute-credit account row was preserved rather than deleting financial/accounting state"
+      }
+    },
+    "temporaryProcessCleanup": {
+      "apiPort18117Closed": true,
+      "authApiPort18118Closed": true,
+      "verificationWebPort22334Closed": true,
+      "preExistingWorkspaceProcessesPreserved": true,
+      "note": "Only verification PIDs started for this acceptance run were stopped. A pre-existing workspace API process and pre-existing development web processes were not killed."
+    }
+  },
+  "notPerformed": [
+    "production deployment",
+    "public launch",
+    "domain or DNS migration",
+    "live E2B provider activation",
+    "live compute credit purchase",
+    "real Stripe charge",
+    "commercial credit policy activation",
+    "provider-backed live browser or desktop streaming",
+    "physical mobile-device validation",
+    "desktop installer signing",
+    "Unreal asset integration",
+    "owner personal production login",
+    "merge of GitHub PR #116"
+  ],
+  "remainingExternalBlockers": [
+    "owner must explicitly approve and merge or supersede GitHub PR #116 before GitHub main is authoritative",
+    "APP_URL must be configured in Replit before production links and media use the public domain",
+    "live E2B activation requires owner commercial authorization, provider credentials, spending limits, rate evidence and network-isolation validation",
+    "live Stripe activation requires owner payment credentials, webhook verification, legal/accounting review and explicit commercial credit purchase enablement",
+    "live provider viewport streaming requires an activated provider sandbox and end-to-end validation; offline proxy implementation and tests are not live streaming proof",
+    "network egress and exfiltration isolation cannot be finally verified until a live provider sandbox exists",
+    "provider-actual usage retrieval is unsupported in current provider integration, so final settlement can remain reconciliation_required until provider support or manual owner resolution exists",
+    "desktop/mobile signing credentials, physical devices, domain/DNS authority, production deployment approval, Unreal assets and explicit public-launch approval remain owner-controlled"
+  ],
+  "financialExposureAssessment": {
+    "computeCreditPurchasesEnabled": false,
+    "commercialSpendAuthorizedByThisRecord": false,
+    "providerSpendDuringValidation": 0,
+    "stripeChargesDuringValidation": 0,
+    "inferenceSpendDuringAuthenticatedSmoke": 0,
+    "customerFundsAltered": false
+  },
+  "acceptanceConclusion": "The exact reviewed NEXUS source commit was merged into the original owner-controlled Replit backend workspace without deleting existing Replit-only work. Dependencies, database migrations, serialized typechecks, targeted production builds, production health/readiness, production web responses, authenticated shared-conversation continuity, device metadata, compute-credit account access, NEXUS frontend integration metadata, compute security posture and owner compute overview were verified in Replit. This is not production-launch approval and not live provider/payment operational proof."
+}

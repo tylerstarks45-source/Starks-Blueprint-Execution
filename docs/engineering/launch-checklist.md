@@ -2,7 +2,7 @@
 
 Current controlling checklist for the post-Project-TITAN backend. The historical pre-TITAN checklist is preserved below only as evidence; its old PR numbers and open/merged labels are not current launch state.
 
-Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (`Harden client release validation and scoped desktop control (#114)`). The NEXUS continuation is currently on [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116), not `main`; the green reviewed PR head `6282ced3490cbadd001182036dfe8197ab80cbcd` has already been transferred into the original owner-controlled Replit backend workspace and validated there. Do not treat any historical SHA as a fixed final candidate for future transfers.
+Prepared after Project NEXUS merged into `origin/main` through [PR #116](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/116) at merge commit `c218edff3395e23b6f6d3f2c99ac7f73b5e8db72`; post-merge GitHub CI passed. The original owner-controlled Replit backend workspace was reconciled with that authoritative main state at local Replit merge commit `d3dd9649d27e9e54e646e0e496bd4d33b5f60143`, while preserving Replit-only orbital/dashboard work. Do not treat any historical SHA as a fixed final candidate for future transfers.
 
 ## 1. Verified complete
 
@@ -15,21 +15,24 @@ Prepared after `origin/main` commit `f048408c6bfca42a15f6d6e71cbe7f9dcd5177dc` (
 | Release integration directive | `docs/engineering/titan/phase45-replit-transfer-instructions.md` |
 | Recovery/security/performance evidence | `docs/engineering/titan/phase44-*` artifacts |
 | Capability/API inventory | `docs/engineering/titan/phase43-capability-map.json` |
-| Project NEXUS backend/frontend launch-readiness continuation | PR #116 branch evidence in `docs/engineering/nexus/launch-readiness-final-evidence-2026-12-21.md`; full backend regression 838 passed / 6 intentional external skips / 0 failed on final runtime validation; final evidence head `6282ced3490cbadd001182036dfe8197ab80cbcd` |
+| Project NEXUS backend/frontend launch-readiness continuation | Merged through PR #116; evidence in `docs/engineering/nexus/launch-readiness-final-evidence-2026-12-21.md`; full backend regression 838 passed / 6 intentional external skips / 0 failed on final runtime validation; final evidence head `6282ced3490cbadd001182036dfe8197ab80cbcd` |
 | Server-controlled compute viewport proxy | Implemented/offline-tested; provider stream credentials stay server-side; live provider activation still external |
 | Compute customer/owner frontend surfaces | `/compute` and `/owner/compute` implemented without private screen/file/credential exposure; live provider end-to-end validation still external |
 | Original Replit backend transfer | Completed in the original owner-controlled Replit workspace using merge-preserving transfer; merge commit `8fc0795c13048777553c0117b3f9f5aa994b5b5d`, acceptance commit `c4bc910720793fe874d4f2d90e8305a3afad9c48`, evidence in `docs/engineering/nexus/replit-backend-acceptance-2026-12-21.json` |
+| Post-merge Replit reconciliation | Original Replit workspace reconciled with merged GitHub main at `d3dd9649d27e9e54e646e0e496bd4d33b5f60143`; backend/NEXUS/docs diff against GitHub main was zero and Replit-only orbital/dashboard work remained preserved |
+| Current Replit runtime smoke | Current workspace audit showed API `/api/healthz` 200, `/api/readyz` 200, web development preview 200, database/session/encryption/OpenRouter/Stripe/Resend environment values present, and no unexpected runtime diff |
+| Read-only external integration audit | Stripe live account reachable with charges/payouts enabled; Builder/Operator/Empire prices active in live mode at 2900/9900/49900 USD cents monthly; OpenRouter key valid; Resend domain `starksglobalgroup.net` verified |
+| Stripe production webhook event coverage | Production endpoint `starksglobalgroup.net/api/stripe/webhook` was repaired on 2026-12-22 to enable all 16 backend-handled payment lifecycle events; post-update API response showed 16 events enabled and 0 required events missing. No charge, refund, payout, credit purchase, or payment-method mutation was performed |
 
 No production deployment, live provider spend, real-money activation, custody/settlement, domain migration, signed-installer release, or public launch is claimed by the items above.
 
 ## 2. Source to move into Replit
 
-The original owner-controlled Replit backend transfer has already been performed and validated with reviewed source head `6282ced3490cbadd001182036dfe8197ab80cbcd`. For any future migration into the separate launch account, use the exact reviewed green head of the integration branch chosen at that time. Until PR #116 is merged, that means the current green head of `devin/1797784600-nexus-phase1`; after merge, use current reviewed `origin/main`. Do not use the historical `devin/final-integration-candidate` branch or old hard-coded Phase 17 SHAs. Before a new integration run:
+The original owner-controlled Replit backend workspace is already reconciled with merged GitHub main. For any future migration into the separate launch account, use the exact reviewed green `origin/main` commit at that time. Do not use the historical `devin/final-integration-candidate` branch, the now-merged NEXUS branch, or old hard-coded Phase 17 SHAs. Before a new integration run:
 
 ```bash
 git fetch origin
 git rev-parse origin/main
-git ls-remote origin devin/1797784600-nexus-phase1
 ```
 
 Record the printed SHA in the Replit integration acceptance record. Preserve Replit-managed values in the target workspace. In particular compare before overwriting `.replit`, `replit.nix`, `.replitignore`, secrets, object-storage bucket IDs, port mappings, deployment settings, Stripe price IDs and any Replit-owned workflow metadata.
@@ -88,12 +91,12 @@ Optional staging-only smoke scripts are `scripts/phase19-runtime-smoke.mjs` and 
 
 These are not complete and must not be represented as complete:
 
-1. New launch/migration Replit account access/sign-in and final target workspace selection. The original development backend transfer itself has already been verified.
+1. Final production Replit account/workspace decision. The owner chose to continue in the current original workspace for now; any separate launch-account migration still requires owner access/sign-in.
 2. Production PostgreSQL backup, migration rehearsal, monitoring and rollback confirmation.
-3. Live OpenRouter credit/spend approval and production model routing verification.
-4. Stripe/payment provider live keys, webhook secret/events, payout/connect review, refund/dispute handling and financial/legal review.
+3. Live OpenRouter credit/spend approval and production model routing verification. The configured key was validated read-only, but no inference spend or live model-call acceptance was performed.
+4. Stripe/payment provider payout/connect review, live webhook delivery validation, refund/dispute handling and financial/legal review. Live keys, active live prices and complete webhook event coverage are configured, but no charge/refund/payout/payment-method validation was performed.
 5. Live marketplace custody/settlement/licensing/compliance review.
-6. Domain/DNS/TLS migration in the separate owner-controlled launch account. The currently observed `starksglobalgroup.net` TLS failure must be retested and fixed there before launch.
+6. Domain/DNS/TLS migration in the owner-controlled launch account. `starksglobalgroup.net` currently resolves to `34.111.179.208`, but HTTPS/TLS handshake failed in the 2026-12-22 audit; `APP_URL` therefore remains unset in the current workspace rather than pointing users at a broken public URL.
 7. Production deployment approval in Replit, including autoscale/replica behavior and environment separation.
 8. Signed desktop releases: Windows signing, macOS signing/notarization, Linux packaging acceptance, owner-controlled release hosting, and target-OS device-permission tests. Unsigned CI bundles are compile evidence only.
 9. Mobile release: owner-controlled Expo/Apple/Google credentials, signing assets, physical-device or approved emulator validation, and store review. Expo static bundles are not native store builds.
@@ -101,8 +104,8 @@ These are not complete and must not be represented as complete:
 11. Live third-party provider OAuth/API connections with owner-approved scopes.
 12. Owner-authorized E2B/provider credentials, verified pricing/metering, commercial approval, network-isolation evidence and compute activation for NEXUS.
 13. Live provider end-to-end compute viewport verification, including cursor, keyboard, browser, applications, terminal, file and software-development activity. The offline-tested proxy must not be represented as live production proof.
-14. Compute-credit commercial activation review, including Stripe live webhook/payment-method/refund/dispute validation, legal/accounting review and explicit enablement.
-15. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval.
+14. Compute-credit commercial activation review, including live webhook delivery, payment-method/refund/dispute validation, legal/accounting review and explicit enablement. `COMPUTE_CREDIT_PURCHASES_ENABLED` remains disabled.
+15. Final production smoke, backup/restore drill, monitoring alert test, rollback rehearsal, security review and explicit public-launch approval. `PUBLIC_ROLLOUT_OPEN` remains disabled.
 
 ## 5. Launch decision rule
 

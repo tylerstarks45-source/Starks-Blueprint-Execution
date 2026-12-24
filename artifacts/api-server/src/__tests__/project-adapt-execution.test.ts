@@ -177,6 +177,11 @@ describe("Project ADAPT local-device, compute and software execution composition
     expect(meta(outcome.execution.result).deviceJobStatus).toBe("awaiting_approval");
     expect(meta(outcome.execution.evidence).deviceExecutionQueuedNotCompleted).toBe(true);
     expect(deviceCreateMock).toHaveBeenCalledWith(ownerId, expect.objectContaining({ actionType: "execute_terminal", deviceId: "device-test-1" }));
+    const followUpOperation = await requireAdaptOperation(ownerId, outcome.operation!.id);
+    expect(meta(followUpOperation.evidence).automaticExecutionFollowUpCount).toBe(1);
+    expect(followUpOperation.runtimeJobDbId).toBeGreaterThan(0);
+    const [followUpJob] = await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.id, followUpOperation.runtimeJobDbId!)).limit(1);
+    expect(followUpJob?.jobType).toBe("adapt_operation");
   });
 
   it("links remote execution to NEXUS compute without representing live provider activation as verified", async () => {

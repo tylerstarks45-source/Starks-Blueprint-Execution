@@ -599,6 +599,7 @@ export async function createAndExecuteAdaptExecution(userId: number, input: Adap
   }
   const execution = await executeAdaptExecutionRequest(userId, created.execution.id, input);
   if (operation && ["running", "waiting_authorization"].includes(execution.status)) {
+    operation = await requireAdaptOperation(userId, operation.id);
     await scheduleAdaptExecutionFollowUp(userId, operation);
   }
   return { execution, duplicate: false, operation };

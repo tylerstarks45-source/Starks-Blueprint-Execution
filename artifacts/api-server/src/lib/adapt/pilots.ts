@@ -149,7 +149,12 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
   const registrationCostInput = input.registrationCostMicros == null ? null : exactNonNegativeMicros(input.registrationCostMicros, "registrationCostMicros");
   const renewalCostInput = input.renewalCostMicros == null ? null : exactNonNegativeMicros(input.renewalCostMicros, "renewalCostMicros");
   const commissionBasisPoints = optionalCommissionBasisPoints(input.commissionBasisPoints);
-  const evaluationInput = { domainName, registrationCostMicros: registrationCostInput, renewalCostMicros: renewalCostInput, commissionBasisPoints };
+  const evaluationInput = {
+    domainName,
+    registrationCostMicros: registrationCostInput,
+    renewalCostMicros: renewalCostInput,
+    ...(commissionBasisPoints == null ? {} : { commissionBasisPoints }),
+  };
   const operation = existingOperation ?? (await createAdaptOperation(userId, {
     operationType: "domain_pilot",
     objective,

@@ -107,6 +107,7 @@ describe("Project ADAPT domain pilot", () => {
       idempotencyKey: key,
     });
     expect(first.operation.status).toBe("completed");
+    expect(meta(first.operation.input)).not.toHaveProperty("commissionBasisPoints");
     const second = await evaluateAdaptDomainAsset(ownerId, {
       domainName: "adaptpilotretry.com",
       businessId,

@@ -593,14 +593,15 @@ function fingerprintIntegrationSnapshot(integ: CustomIntegration, scope: unknown
   });
 }
 
-async function adaptQuarantineError(userId: number, integrationId: number): Promise<string | null> {
-  const rows = await db.select({ status: adaptIntegrationRuns.status, quarantineReason: adaptIntegrationRuns.quarantineReason })
+async function adaptQuarantineError(userId: number, integ: CustomIntegration): Promise<string | null> {
+  const rows = await db.select({ version: adaptIntegrationRuns.version, packageDigest: adaptIntegrationRuns.packageDigest, quarantineReason: adaptIntegrationRuns.quarantineReason })
     .from(adaptIntegrationRuns)
-    .where(and(eq(adaptIntegrationRuns.userId, userId), eq(adaptIntegrationRuns.customIntegrationDbId, integrationId), eq(adaptIntegrationRuns.status, "quarantined")))
-    .limit(1);
-  const held = rows[0];
+    .where(and(eq(adaptIntegrationRuns.userId, userId), eq(adaptIntegrationRuns.customIntegrationDbId, integ.id), eq(adaptIntegrationRuns.status, "quarantined")))
+    .limit(20);
+  const currentDigest = integ.packageDigest ?? "";
+  const held = rows.find((row) => row.version === integ.version && row.packageDigest === currentDigest);
   if (!held) return null;
-  return `This integration is quarantined by Project ADAPT security review${held.quarantineReason ? `: ${held.quarantineReason}` : ""}`;
+  return `This integration revision is quarantined by Project ADAPT security review${held.quarantineReason ? `: ${held.quarantineReason}` : ""}`;
 }
 
 /** Runs an action on an approved integration (ASH tool and approvals). When an
@@ -624,7 +625,7 @@ export async function runIntegrationAction(
   if (integ.packageDigest && integrationPackageDigest(integrationDefinitionSnapshot(integ)) !== integ.packageDigest) {
     return { actionAttempted: false, error: "The installed integration package changed after versioning and cannot run." };
   }
-  const quarantineError = await adaptQuarantineError(userId, integ.id);
+  const quarantineError = await adaptQuarantineError(userId, integ);
   if (quarantineError) return { actionAttempted: false, error: quarantineError };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);

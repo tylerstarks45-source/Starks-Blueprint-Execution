@@ -20,7 +20,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
-import { callAction, defineIntegration, runIntegrationAction, transport } from "../lib/custom-integrations";
+import { callAction, defineIntegration, runIntegrationAction, setIntegrationStatus, testIntegration, transport } from "../lib/custom-integrations";
 import { rollbackAdaptIntegrationRun } from "../lib/adapt";
 import { runResearchEngine } from "../lib/research-engine";
 
@@ -355,6 +355,22 @@ describe("Project ADAPT discovery and integration factory", () => {
     const directAfterQuarantine = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
     expect(directAfterQuarantine.error).toContain("quarantined by Project ADAPT security review");
     expect(directAfterQuarantine.actionAttempted).toBe(false);
+
+    const replacement = await defineIntegration(ownerId, {
+      ...generatedDefinition,
+      businessId,
+      description: "Replacement reporting integration revision reviewed after the security hold",
+    });
+    if ("error" in replacement) throw new Error(replacement.error);
+    expect(replacement.integration.version).toBeGreaterThan(1);
+    const replacementTest = await testIntegration(ownerId, replacement.integration.id, undefined, {}, true);
+    expect(replacementTest?.result.ok).toBe(true);
+    const replacementApproval = await setIntegrationStatus(ownerId, replacement.integration.id, "approved");
+    expect("integration" in replacementApproval && replacementApproval.integration.status).toBe("approved");
+    const directReplacement = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
+    expect(directReplacement.error).toBeUndefined();
+    expect((directReplacement.data as any).reports).toEqual([{ id: "r1" }]);
+    expect((directReplacement.data as any).limit).toBe("1");
   });
 
   it("generates account-scoped integrations when businessId is omitted", async () => {

@@ -2,6 +2,8 @@ import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { eq, and, desc, sql } from "drizzle-orm";
 import {
+  adaptFinancialEntries,
+  adaptLearningEvents,
   db,
   businessesTable,
   businessConnectionsTable,
@@ -211,14 +213,31 @@ router.delete("/businesses/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  await db.transaction(async (tx) => {
+  const outcome = await db.transaction(async (tx) => {
     // revenue_streams and canonical_assets have no FK to businesses: drop the
     // business's streams and move its assets to "unassigned" in the vault.
     await tx.delete(revenueStreams).where(and(eq(revenueStreams.businessId, params.data.id), eq(revenueStreams.userId, caller.id)));
     await tx.update(canonicalAssets).set({ businessId: null, updatedAt: new Date() })
       .where(and(eq(canonicalAssets.businessId, params.data.id), eq(canonicalAssets.userId, caller.id)));
+    const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
+    const adaptEvidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptFinancialEntries).where(eq(adaptFinancialEntries.businessId, params.data.id)))
+      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptLearningEvents).where(eq(adaptLearningEvents.businessId, params.data.id)));
+    if (adaptEvidenceCount > 0) {
+      await tx.update(businessesTable).set({ status: "archived", updatedAt: new Date() }).where(eq(businessesTable.id, params.data.id));
+      return "archived" as const;
+    }
     await tx.delete(businessesTable).where(eq(businessesTable.id, params.data.id));
+    return "deleted" as const;
   });
+  if (outcome === "archived") {
+    res.status(200).json({
+      success: true,
+      outcome,
+      immutableFinancialEvidenceRetained: true,
+      message: "Business was archived because immutable Project ADAPT financial or learning evidence must be retained.",
+    });
+    return;
+  }
   res.sendStatus(204);
 });
 

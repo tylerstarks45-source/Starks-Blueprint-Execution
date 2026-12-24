@@ -44,6 +44,12 @@ describe("Project ADAPT immutable evidence deletion boundaries", () => {
     expect(deleted.body.immutableFinancialEvidenceRetained).toBe(true);
     const [retained] = await db.select().from(businessesTable).where(eq(businessesTable.id, business!.id)).limit(1);
     expect(retained?.status).toBe("archived");
+    const portfolio = await request(app).get("/api/businesses").set(as(owner.id));
+    expect(portfolio.status).toBe(200);
+    expect(portfolio.body.some((row: any) => row.id === business!.id)).toBe(false);
+    const withArchived = await request(app).get("/api/businesses?includeArchived=true").set(as(owner.id));
+    expect(withArchived.status).toBe(200);
+    expect(withArchived.body.some((row: any) => row.id === business!.id)).toBe(true);
   });
 
   it("archives a business instead of hard-deleting immutable compute-credit evidence", async () => {

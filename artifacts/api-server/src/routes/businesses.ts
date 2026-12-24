@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, ne, sql } from "drizzle-orm";
 import {
   adaptFinancialEntries,
   adaptLearningEvents,
@@ -60,6 +60,7 @@ router.get("/businesses", async (req, res): Promise<void> => {
   if (!caller) return;
 
   const conditions = [eq(businessesTable.ownerId, caller.id)];
+  if (req.query.includeArchived !== "true") conditions.push(ne(businessesTable.status, "archived"));
 
   const workspaceId = await validateClientWorkspaceId(req, caller.id);
   if (workspaceId !== null) {

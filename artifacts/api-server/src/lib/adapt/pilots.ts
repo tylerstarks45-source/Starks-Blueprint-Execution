@@ -227,8 +227,9 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
     if (estimatedMin != null && estimatedMax != null && estimatedMax < estimatedMin) {
       fail(502, "valuation_invalid", "Domain valuation model returned inconsistent min/max estimates");
     }
-    const registrationCost = registrationCostInput ?? 0;
-    const renewalCost = renewalCostInput ?? 0;
+    const registrationCost = registrationCostInput ?? asset.acquisitionCostMicros ?? 0;
+    const renewalCost = renewalCostInput ?? asset.renewalCostMicros ?? 0;
+    const registrationCostKnown = registrationCostInput != null || asset.acquisitionCostMicros != null;
     const confidenceBasisPoints = Math.max(0, Math.min(10_000, Math.round(Number(extraction["confidence"] ?? 0) <= 1 ? Number(extraction["confidence"] ?? 0) * 10_000 : Number(extraction["confidence"] ?? 0) * 100)));
 
     const [evaluation] = await db.insert(adaptDomainEvaluations).values({
@@ -251,8 +252,8 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
         renewalRisk: extraction["renewalRisk"] ?? "unknown",
         renewalCostMicros: renewalCost,
         modelSuggestedExpenseMicrosNotUsedAsExactCost: exactOptionalMicros(extraction["expenseMicros"]),
-        exactRegistrationCostKnown: registrationCostInput != null,
-        exactRegistrarPricingRequiresProviderEvidence: registrationCostInput == null,
+        exactRegistrationCostKnown: registrationCostKnown,
+        exactRegistrarPricingRequiresProviderEvidence: !registrationCostKnown,
         observableSignals,
         commissionBasisPoints,
         limitations: arrayOf(extraction["limitations"]),
@@ -266,8 +267,8 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
 
     await db.update(adaptDomainAssets).set({
       status: "evaluation_pending",
-      acquisitionCostMicros: registrationCost || null,
-      renewalCostMicros: renewalCost || null,
+      acquisitionCostMicros: registrationCostInput ?? asset.acquisitionCostMicros ?? null,
+      renewalCostMicros: renewalCostInput ?? asset.renewalCostMicros ?? null,
       updatedAt: new Date(),
     }).where(eq(adaptDomainAssets.id, asset.id));
     await upsertAdaptOperationStep(op, {

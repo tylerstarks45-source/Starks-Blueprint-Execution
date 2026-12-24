@@ -7,7 +7,7 @@ vi.mock("../lib/research-engine", async (importOriginal) => {
   return { ...actual, runResearchEngine: vi.fn() };
 });
 
-import { adaptDomainEvaluations, adaptFinancialEntries, businessesTable, db, systemInstancesTable, usersTable } from "@workspace/db";
+import { adaptDomainAssets, adaptDomainEvaluations, adaptFinancialEntries, businessesTable, db, systemInstancesTable, usersTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import { complete } from "../lib/openrouter";
 import { runResearchEngine } from "../lib/research-engine";
@@ -167,6 +167,31 @@ describe("Project ADAPT domain pilot", () => {
     expect(meta(differentCommission.evaluation.evidence).commissionBasisPoints).toBe(800);
     expect(researchMock).toHaveBeenCalledTimes(2);
     expect(completeMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("preserves saved exact domain costs when a later evaluation omits them", async () => {
+    mockResearchAndValuation();
+    const domainName = "adaptcostpreservation.com";
+    const first = await evaluateAdaptDomainAsset(ownerId, {
+      domainName,
+      businessId,
+      registrationCostMicros: 12_000_000,
+      renewalCostMicros: 1_500_000,
+    });
+    expect(first.evaluation.expenseMicros).toBe(12_000_000);
+
+    const commissionUpdate = await evaluateAdaptDomainAsset(ownerId, {
+      domainName,
+      businessId,
+      commissionBasisPoints: 700,
+    });
+    expect(commissionUpdate.operation.id).not.toBe(first.operation.id);
+    expect(commissionUpdate.evaluation.expenseMicros).toBe(12_000_000);
+    expect(meta(commissionUpdate.evaluation.evidence).renewalCostMicros).toBe(1_500_000);
+    expect(meta(commissionUpdate.evaluation.evidence).exactRegistrationCostKnown).toBe(true);
+    const [asset] = await db.select().from(adaptDomainAssets).where(eq(adaptDomainAssets.id, first.asset.id)).limit(1);
+    expect(asset?.acquisitionCostMicros).toBe(12_000_000);
+    expect(asset?.renewalCostMicros).toBe(1_500_000);
   });
 
   it("requires exact financial authorization and records only externally referenced transaction outcomes", async () => {

@@ -15,12 +15,13 @@ vi.mock("../lib/research-engine", async (importOriginal) => {
 });
 
 import app from "../app";
-import { adaptCapabilities, adaptFinancialEntries, businessesTable, db, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { adaptCapabilities, adaptFinancialEntries, adaptIntegrationRuns, businessesTable, db, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
-import { runIntegrationAction, transport } from "../lib/custom-integrations";
+import { defineIntegration, runIntegrationAction, transport } from "../lib/custom-integrations";
+import { rollbackAdaptIntegrationRun } from "../lib/adapt";
 import { runResearchEngine } from "../lib/research-engine";
 
 let ownerId = 0;
@@ -464,6 +465,48 @@ describe("Project ADAPT discovery and integration factory", () => {
     expect(recovered.status).toBe(200);
     expect(recovered.body.run.status).toBe("tested");
     expect(recovered.body.result.ok).toBe(true);
+  });
+
+  it("recomputes dangerous-action review when rollback restores a risky package", async () => {
+    const stamp = Date.now();
+    const serviceName = `RollbackGrid${stamp}`;
+    const safeDefinition = {
+      ...generatedDefinition,
+      name: serviceName,
+      businessId,
+      actions: [{ name: "listReports", method: "GET", path: "/reports", description: "List reports", kind: "connect_service" }],
+    };
+    const dangerousRollbackDefinition = {
+      ...safeDefinition,
+      actions: [
+        ...safeDefinition.actions,
+        { name: "buyReportBoost", method: "POST", path: "/reports/{reportId}/boosts", description: "Buy a boost", kind: "spend" },
+      ],
+    };
+    const first = await defineIntegration(ownerId, dangerousRollbackDefinition);
+    if ("error" in first) throw new Error(first.error);
+    const second = await defineIntegration(ownerId, safeDefinition);
+    if ("error" in second) throw new Error(second.error);
+    expect(second.integration.version).toBe(2);
+    const [run] = await db.insert(adaptIntegrationRuns).values({
+      integrationRunId: `air_rollback_test_${stamp}`,
+      userId: ownerId,
+      businessId,
+      serviceName,
+      objective: "Verify rollback security review recomputation",
+      integrationType: "rest",
+      status: "generated",
+      customIntegrationDbId: second.integration.id,
+      version: second.integration.version,
+      packageDigest: second.integration.packageDigest ?? "",
+      securityReview: { passed: true, quarantineRequired: false, findings: [] },
+      payloadHash: `rollback-test-payload-${stamp}`,
+      idempotencyKey: `rollback-test-${stamp}`,
+    }).returning();
+    const rolled = await rollbackAdaptIntegrationRun(ownerId, run!.integrationRunId, 1);
+    expect(rolled.run.status).toBe("quarantined");
+    expect(rolled.run.securityReview).toMatchObject({ quarantineRequired: true, rollbackRecomputedFromRestoredPackage: true });
+    expect((rolled.run.securityReview as Record<string, unknown>)["dangerousActions"]).toContain("/reports/{reportId}/boosts");
   });
 
   it("truthfully marks unsupported protocol executors instead of representing them as operational", async () => {

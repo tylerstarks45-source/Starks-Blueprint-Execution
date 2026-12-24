@@ -443,12 +443,22 @@ export async function rollbackAdaptIntegrationRun(userId: number, runRef: string
   if (!run.customIntegrationDbId) fail(409, "integration_not_generated", "Only generated integrations can be rolled back");
   const rolled = await rollbackIntegration(userId, run.customIntegrationDbId, targetVersion);
   if ("error" in rolled) fail(rolled.status ?? 409, "integration_rollback_failed", rolled.error ?? "Integration rollback failed");
+  const priorSecurityReview = objectOf(run.securityReview);
+  const manuallyQuarantined = priorSecurityReview["manuallyQuarantined"] === true;
+  const recomputedReview = {
+    ...generatedSecurityReview(rolled.integration),
+    rollbackRecomputedFromRestoredPackage: true,
+    rollbackOfVersion: targetVersion,
+    ...(manuallyQuarantined ? { manuallyQuarantined: true, priorManualQuarantineReason: run.quarantineReason || "manual quarantine before rollback" } : {}),
+  };
+  const rollbackQuarantineRequired = recomputedReview.quarantineRequired === true || manuallyQuarantined;
   await updateGeneratedCapabilityVerification(run, "unverified", { active: true, metadata: { rollbackRequiresNewTestAndApproval: true } });
   run = await updateRun(run, {
-    status: "generated",
+    status: rollbackQuarantineRequired ? "quarantined" : "generated",
     version: rolled.integration.version,
     packageDigest: rolled.integration.packageDigest ?? "",
-    quarantineReason: "",
+    quarantineReason: rollbackQuarantineRequired ? "Rolled-back package requires explicit owner security review before testing or approval" : "",
+    securityReview: sanitizeMetadata(recomputedReview),
     lastError: null,
     mergeValidationResults: { rollbackToVersion: targetVersion, resultingVersion: rolled.integration.version, requiresNewTestAndApproval: true },
   });

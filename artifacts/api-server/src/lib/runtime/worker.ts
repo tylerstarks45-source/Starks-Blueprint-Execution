@@ -45,6 +45,7 @@ import { actorFor, type GovernedWriteContext } from "../governance/types";
 import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { executeOmegaRuntimeTask } from "../omega-workforce";
 import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProvisionJob } from "../compute/orchestrator";
+import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -141,6 +142,7 @@ const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
   compute_provision:          4 * 60_000,
   compute_execute_task:      14 * 60_000,
   compute_monitor_session:    90_000,
+  adapt_operation:           14 * 60_000,
   media_gen_audio:            4 * 60_000, // ElevenLabs generation (watchdog fires at 5 min)
 };
 
@@ -174,6 +176,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>, contex
     case "compute_provision":         return handleComputeProvisionJob(payload);
     case "compute_execute_task":      return handleComputeExecuteTaskJob(payload);
     case "compute_monitor_session":   return handleComputeMonitorJob(payload);
+    case "adapt_operation":          return adaptOperationRuntimeHandler(payload);
     case "media_gen_audio":         return handleMediaGenAudio(payload, context);
     default: return Promise.reject(new Error(`Unknown job type: ${jobType}`));
   }

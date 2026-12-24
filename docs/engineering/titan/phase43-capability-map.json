@@ -1613,6 +1613,2674 @@
           "approvalRequirements": "no_additional_approval_detected_statically",
           "businessContext": "not_required",
           "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/autonomy-metrics",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptAutonomyMetricsContract",
+          "path": "/adapt/autonomy-metrics",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 401
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "optional",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/business-operations",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptBusinessOperationsContract",
+          "path": "/adapt/business-operations",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 145
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/capabilities",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptCapabilitiesContract",
+          "path": "/adapt/capabilities",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "active",
+              "businessId",
+              "capabilityType",
+              "limit"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 208
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/capabilities/sync",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptCapabilitiesSyncContract",
+          "path": "/adapt/capabilities/sync",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [
+                "businessId"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 214
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/capabilities/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptCapabilitiesIdContract",
+          "path": "/adapt/capabilities/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 220
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/discovery",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDiscoveryContract",
+          "path": "/adapt/discovery",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 172
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/discovery/candidates",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDiscoveryCandidatesContract",
+          "path": "/adapt/discovery/candidates",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 152
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/domain-transactions/{id}/authorize",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDomainTransactionsIdAuthorizeContract",
+          "path": "/adapt/domain-transactions/{id}/authorize",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 443
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/domain-transactions/{id}/outcome",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDomainTransactionsIdOutcomeContract",
+          "path": "/adapt/domain-transactions/{id}/outcome",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 449
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/domains",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptDomainsContract",
+          "path": "/adapt/domains",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "status"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 407
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/domains/evaluate",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDomainsEvaluateContract",
+          "path": "/adapt/domains/evaluate",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 413
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/domains/summary",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptDomainsSummaryContract",
+          "path": "/adapt/domains/summary",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 419
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/domains/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptDomainsIdContract",
+          "path": "/adapt/domains/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 425
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/domains/{id}/evaluations",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptDomainsIdEvaluationsContract",
+          "path": "/adapt/domains/{id}/evaluations",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 431
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/domains/{id}/transactions",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptDomainsIdTransactionsContract",
+          "path": "/adapt/domains/{id}/transactions",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 437
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/execution-requests",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptExecutionRequestsContract",
+          "path": "/adapt/execution-requests",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "executionKind",
+              "limit",
+              "status"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 297
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/execution-requests",
+          "executionStatus": "durable_or_audited_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptExecutionRequestsContract",
+          "path": "/adapt/execution-requests",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [
+            "durable status polling",
+            "domain event/activity feed"
+          ],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 303
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/execution-requests/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptExecutionRequestsIdContract",
+          "path": "/adapt/execution-requests/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 309
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/execution-requests/{id}/execute",
+          "executionStatus": "durable_or_audited_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptExecutionRequestsIdExecuteContract",
+          "path": "/adapt/execution-requests/{id}/execute",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [
+            "durable status polling",
+            "domain event/activity feed"
+          ],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 315
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/execution-requests/{id}/refresh",
+          "executionStatus": "durable_or_audited_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptExecutionRequestsIdRefreshContract",
+          "path": "/adapt/execution-requests/{id}/refresh",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [
+            "durable status polling",
+            "domain event/activity feed"
+          ],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 321
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/financial-entries",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptFinancialEntriesContract",
+          "path": "/adapt/financial-entries",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "operationDbId"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 379
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/financial-entries",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptFinancialEntriesContract",
+          "path": "/adapt/financial-entries",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 385
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/financial-policies",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptFinancialPoliciesContract",
+          "path": "/adapt/financial-policies",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 367
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "PUT /adapt/financial-policies",
+          "executionStatus": "synchronous_mutation",
+          "method": "PUT",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "putAdaptFinancialPoliciesContract",
+          "path": "/adapt/financial-policies",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 373
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/financial-summary",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptFinancialSummaryContract",
+          "path": "/adapt/financial-summary",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 395
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/integrations",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptIntegrationsContract",
+          "path": "/adapt/integrations",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "status"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 230
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/acquire",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsAcquireContract",
+          "path": "/adapt/integrations/acquire",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 236
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/integrations/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptIntegrationsIdContract",
+          "path": "/adapt/integrations/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 254
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/{id}/approve",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdApproveContract",
+          "path": "/adapt/integrations/{id}/approve",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 266
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/{id}/execute",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdExecuteContract",
+          "path": "/adapt/integrations/{id}/execute",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 291
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/{id}/quarantine",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdQuarantineContract",
+          "path": "/adapt/integrations/{id}/quarantine",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [
+                "reason"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 272
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/{id}/repair",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdRepairContract",
+          "path": "/adapt/integrations/{id}/repair",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 279
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "explicit_endpoint_or_lifecycle_action",
+          "endpointId": "POST /adapt/integrations/{id}/rollback",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdRollbackContract",
+          "path": "/adapt/integrations/{id}/rollback",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [
+                "targetVersion"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 285
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/integrations/{id}/test",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptIntegrationsIdTestContract",
+          "path": "/adapt/integrations/{id}/test",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 260
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/learning-events",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptLearningEventsContract",
+          "path": "/adapt/learning-events",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "eventType",
+              "limit",
+              "operationDbId"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 361
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/metadata",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptMetadataContract",
+          "path": "/adapt/metadata",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "contractVersion"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 93
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/operations",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptOperationsContract",
+          "path": "/adapt/operations",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "operationType",
+              "status"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 112
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/operations/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptOperationsIdContract",
+          "path": "/adapt/operations/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 123
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/operations/{id}/process",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptOperationsIdProcessContract",
+          "path": "/adapt/operations/{id}/process",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 139
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/operations/{id}/run",
+          "executionStatus": "durable_or_audited_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptOperationsIdRunContract",
+          "path": "/adapt/operations/{id}/run",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [
+            "durable status polling",
+            "domain event/activity feed"
+          ],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [
+                "runAfterMs"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 202,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 133
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/pilots/ecommerce",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptPilotsEcommerceContract",
+          "path": "/adapt/pilots/ecommerce",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 455
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/platforms",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptPlatformsContract",
+          "path": "/adapt/platforms",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "verificationStatus"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 192
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/platforms/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptPlatformsIdContract",
+          "path": "/adapt/platforms/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 198
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/procedures",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptProceduresContract",
+          "path": "/adapt/procedures",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": [
+              "businessId",
+              "limit",
+              "status"
+            ]
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 327
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/procedures",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptProceduresContract",
+          "path": "/adapt/procedures",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 333
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /adapt/procedures/{id}",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getAdaptProceduresIdContract",
+          "path": "/adapt/procedures/{id}",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 339
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/procedures/{id}/outcome",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptProceduresIdOutcomeContract",
+          "path": "/adapt/procedures/{id}/outcome",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 349
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /adapt/procedures/{id}/revalidate",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postAdaptProceduresIdRevalidateContract",
+          "path": "/adapt/procedures/{id}/revalidate",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/adapt.ts",
+            "line": 355
+          },
+          "testEvidence": [
+            "admin-operational-routes.test.ts",
+            "nexus-business-capabilities-omega-compute.test.ts",
+            "phase13-devices.test.ts",
+            "phase14-regression.test.ts",
+            "phase28-ash-capabilities.test.ts",
+            "phase30-builder-backend.test.ts",
+            "phase31-universal-connections.test.ts",
+            "phase33-apex-intelligence.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Adapt backend capability"
+        }
+      ],
+      "approvalRequirements": "owner approval required for sensitive/financial/legal/publishing/deployment mutations; exact endpoint-level static classification is included on each endpoint",
+      "ashExecutionPathway": {
+        "path": "ASH Executive Brain/mission pathway with domain-specific read models and approval-gated mutations",
+        "tool": "mission_control",
+        "type": "ash_intelligence_pathway"
+      },
+      "businessContext": "capabilities expose owner-scoped business context where endpoint metadata records businessId or owned business resources",
+      "cancellationSupport": "explicit cancellation/rollback/stop/revoke endpoints are marked per endpoint; unrelated read-only operations are not cancellable",
+      "capabilityId": "adapt",
+      "emptyStates": [
+        "no_records",
+        "no_business_selected",
+        "no_permission",
+        "not_configured"
+      ],
+      "errorStates": [
+        "validation_error",
+        "unauthenticated",
+        "forbidden_or_not_found",
+        "conflict",
+        "provider_or_execution_failure",
+        "timeout_uncertain"
+      ],
+      "executionStatus": {
+        "mutatingOperations": 26,
+        "readOperations": true,
+        "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
+      },
+      "futurePages": [
+        "Main Dashboard"
+      ],
+      "loadingStates": [
+        "idle",
+        "loading",
+        "submitting",
+        "refreshing",
+        "streaming_or_polling_when_durable"
+      ],
+      "permissions": {
+        "authentication": "active owner session unless explicitly public",
+        "authorization": "owner/tenant scoping or admin checks as recorded per endpoint",
+        "sensitiveActions": "financial, credential, permission, deployment, publishing, legal and transfer actions require owner-controlled approval boundaries"
+      },
+      "progressEvents": [
+        "domain event/activity feed",
+        "durable status polling"
+      ],
+      "recommendedFrontendIntegration": "Implement this capability in the Main Dashboard through the generated React Query client; keep domain state in server-backed queries, show loading/empty/error states, use business context selectors where required, poll or subscribe to durable progress records for asynchronous mutations, and route sensitive actions through the approval UI instead of optimistic success.",
+      "surface": "signed_in_experience",
+      "testEvidence": {
+        "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
+        "endpointSpecificStaticMatches": [
+          "admin-operational-routes.test.ts",
+          "nexus-business-capabilities-omega-compute.test.ts",
+          "phase13-devices.test.ts",
+          "phase14-regression.test.ts",
+          "phase28-ash-capabilities.test.ts",
+          "phase30-builder-backend.test.ts",
+          "phase31-universal-connections.test.ts",
+          "phase33-apex-intelligence.test.ts"
+        ],
+        "regressionEvidence": "full backend regression recorded in phase43-validation.json"
+      },
+      "userFacingPurpose": "Adapt backend capability"
+    },
+    {
+      "apiEndpoints": [
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
           "endpointId": "GET /adapter-framework/adapters",
           "executionStatus": "read_model",
           "method": "GET",
@@ -6180,7 +8848,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6280,7 +8949,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6324,7 +8994,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6368,7 +9039,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6419,7 +9091,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6461,7 +9134,8 @@
           },
           "testEvidence": [
             "phase33-apex-intelligence.test.ts",
-            "phase36-business-lifecycle.test.ts"
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Apex backend capability"
@@ -6522,7 +9196,8 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "phase33-apex-intelligence.test.ts",
-          "phase36-business-lifecycle.test.ts"
+          "phase36-business-lifecycle.test.ts",
+          "project-adapt-orchestration.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -29019,7 +31694,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29070,7 +31747,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29121,7 +31800,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29167,7 +31848,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29220,7 +31903,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29275,7 +31960,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29330,7 +32017,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29376,7 +32065,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29430,7 +32121,9 @@
             "custom-integrations.test.ts",
             "phase31-universal-connections.test.ts",
             "phase33-apex-intelligence.test.ts",
-            "phase5-extension-system.test.ts"
+            "phase5-extension-system.test.ts",
+            "project-adapt-discovery-integration.test.ts",
+            "project-adapt-unfamiliar-platform-e2e.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Custom Integrations backend capability"
@@ -29495,7 +32188,9 @@
           "custom-integrations.test.ts",
           "phase31-universal-connections.test.ts",
           "phase33-apex-intelligence.test.ts",
-          "phase5-extension-system.test.ts"
+          "phase5-extension-system.test.ts",
+          "project-adapt-discovery-integration.test.ts",
+          "project-adapt-unfamiliar-platform-e2e.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -30445,7 +33140,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 79
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         },
@@ -30493,7 +33190,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 33
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         },
@@ -30536,7 +33235,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 112
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         },
@@ -30584,7 +33285,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 147
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         },
@@ -30625,7 +33328,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 298
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         },
@@ -30666,7 +33371,9 @@
             "file": "artifacts/api-server/src/routes/developer.ts",
             "line": 211
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "project-adapt-discovery-integration.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Developer backend capability"
         }
@@ -30719,7 +33426,9 @@
       "surface": "signed_in_experience",
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
-        "endpointSpecificStaticMatches": [],
+        "endpointSpecificStaticMatches": [
+          "project-adapt-discovery-integration.test.ts"
+        ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
       "userFacingPurpose": "Developer backend capability"
@@ -33760,7 +36469,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -33838,7 +36548,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -33893,7 +36604,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -33941,7 +36653,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -33989,7 +36702,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -34039,7 +36753,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -34100,7 +36815,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -34157,7 +36873,8 @@
             "engine-tenant-isolation.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase32-business-import.test.ts",
-            "phase7-factory.test.ts"
+            "phase7-factory.test.ts",
+            "project-adapt-pilots.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Integrates with Namecheap API for domain search, purchase, and DNS management."
@@ -34217,7 +36934,8 @@
           "engine-tenant-isolation.test.ts",
           "phase16-launch-hardening.test.ts",
           "phase32-business-import.test.ts",
-          "phase7-factory.test.ts"
+          "phase7-factory.test.ts",
+          "project-adapt-pilots.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -80056,7 +82774,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80102,7 +82821,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80146,7 +82866,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80192,7 +82913,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80238,7 +82960,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80284,7 +83007,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80328,7 +83052,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80379,7 +83104,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80433,7 +83159,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80479,7 +83206,8 @@
           },
           "testEvidence": [
             "nexus-compute-core.test.ts",
-            "nexus-phase18-remediation.test.ts"
+            "nexus-phase18-remediation.test.ts",
+            "project-adapt-execution.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Unified Orchestration backend capability"
@@ -80538,7 +83266,8 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "nexus-compute-core.test.ts",
-          "nexus-phase18-remediation.test.ts"
+          "nexus-phase18-remediation.test.ts",
+          "project-adapt-execution.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -80588,6 +83317,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80633,6 +83363,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80756,6 +83487,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80803,6 +83535,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80866,6 +83599,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80911,6 +83645,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -80997,6 +83732,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81112,6 +83848,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81157,6 +83894,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81202,6 +83940,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81257,6 +83996,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81306,6 +84046,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81353,6 +84094,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81440,6 +84182,7 @@
           "testEvidence": [
             "admin-operational-routes.test.ts",
             "ash-platform-tools.test.ts",
+            "project-adapt-discovery-integration.test.ts",
             "workspace-isolation.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -81500,6 +84243,7 @@
         "endpointSpecificStaticMatches": [
           "admin-operational-routes.test.ts",
           "ash-platform-tools.test.ts",
+          "project-adapt-discovery-integration.test.ts",
           "workspace-isolation.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
@@ -94669,8 +97413,9 @@
       "purpose": "Individual Business Workspace"
     },
     "Main Dashboard": {
-      "capabilityCount": 5,
+      "capabilityCount": 6,
       "capabilityIds": [
+        "adapt",
         "command_center",
         "compute_nexus_frontend",
         "dashboard",
@@ -94727,20 +97472,20 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-21T19:01:42.082958Z",
+  "generatedAtUtc": "2026-12-24T18:57:00.806227Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 0,
-        "pathEntries": 0
+        "operations": 48,
+        "pathEntries": 44
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1617,
-        "pathEntries": 1452
+        "operations": 1665,
+        "pathEntries": 1496
       },
       "before": {
         "coveredScannedOperations": 1617,
@@ -94764,12 +97509,12 @@
   },
   "schemaVersion": 1,
   "statistics": {
-    "capabilities": 152,
-    "operations": 1617,
+    "capabilities": 153,
+    "operations": 1665,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
-    "routeFiles": 152,
-    "signedInCapabilities": 148,
-    "uniquePaths": 1452
+    "routeFiles": 153,
+    "signedInCapabilities": 149,
+    "uniquePaths": 1496
   }
 }

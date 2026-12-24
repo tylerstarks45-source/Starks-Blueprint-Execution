@@ -4,6 +4,7 @@
 // the real API succeeded) -> approved (owner) -> usable by ASH. Any edit returns it to draft.
 import { isIP } from "node:net";
 import { z } from "zod";
+import { parse as parseYaml } from "yaml";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
 import { db, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
 import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
@@ -170,6 +171,166 @@ function jsonObjectFromModel(content: string): unknown {
   const end = content.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("The model did not return a JSON object");
   return JSON.parse(content.slice(start, end + 1));
+}
+
+
+function objectRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function safeOperationName(raw: unknown, fallback: string): string {
+  const source = String(raw ?? fallback).replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 48);
+  const candidate = /^[A-Za-z]/.test(source) ? source : `op_${source}`.slice(0, 48);
+  return /^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(candidate) ? candidate : fallback.slice(0, 48);
+}
+
+function actionKindForOpenApi(method: string, operationId: string, path: string): "connect_service" | "publish" | "spend" | "delete" {
+  const text = `${method} ${operationId} ${path}`.toLowerCase();
+  if (method === "DELETE") return "delete";
+  if (/(spend|budget|billing|payment|charge|invoice|purchase|campaign|ad_)/.test(text)) return "spend";
+  return method === "GET" ? "connect_service" : "publish";
+}
+
+function credentialKeyForService(serviceName: string, suffix: "API_KEY" | "TOKEN"): string {
+  const base = serviceName.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "SERVICE";
+  return `${base}_${suffix}`;
+}
+
+function resolveOpenApiComponentRef(spec: Record<string, unknown>, value: Record<string, unknown>, componentType: "parameters" | "securitySchemes"): Record<string, unknown> {
+  const ref = typeof value["$ref"] === "string" ? value["$ref"] : "";
+  if (!ref) return value;
+  const prefix = `#/components/${componentType}/`;
+  if (!ref.startsWith(prefix)) return value;
+  const name = ref.slice(prefix.length).split("/")[0] ?? "";
+  return objectRecord(objectRecord(objectRecord(spec["components"])[componentType])[name]);
+}
+
+function authFromOpenApi(spec: Record<string, unknown>, serviceName: string): Record<string, unknown> {
+  const components = objectRecord(spec["components"]);
+  const schemes = objectRecord(components["securitySchemes"]);
+  for (const schemeValue of Object.values(schemes)) {
+    const scheme = resolveOpenApiComponentRef(spec, objectRecord(schemeValue), "securitySchemes");
+    if (scheme["type"] === "http" && String(scheme["scheme"] ?? "").toLowerCase() === "bearer") {
+      return { type: "bearer", credentialKey: credentialKeyForService(serviceName, "TOKEN") };
+    }
+    if (scheme["type"] === "apiKey" && ["header", "query"].includes(String(scheme["in"] ?? ""))) {
+      const name = String(scheme["name"] ?? "").trim();
+      if (/^[A-Za-z0-9_-]{1,64}$/.test(name)) return { type: scheme["in"], name, credentialKey: credentialKeyForService(serviceName, "API_KEY") };
+    }
+  }
+  return { type: "none" };
+}
+
+/** Deterministically acquire a constrained declarative integration from an OpenAPI 3 JSON/YAML
+ * document. Only the fixed parsed operations can ever execute; unsupported operations are omitted
+ * rather than approximated. The package remains draft until sandbox-tested and owner-approved. */
+export async function generateIntegrationFromOpenApi(userId: number, raw: unknown): Promise<{ integration: CustomIntegration; generation: Record<string, unknown> } | { error: string }> {
+  const parsedInput = DocumentationGenerationInput.safeParse(raw);
+  if (!parsedInput.success) return { error: parsedInput.error.issues.map((i) => `${i.path.join(".") || "request"}: ${i.message}`).join("; ").slice(0, 600) };
+  const input = parsedInput.data;
+  let response: Awaited<ReturnType<typeof publicFetch>>;
+  try {
+    response = await publicFetch(input.docsUrl, {}, { maxResponseBytes: 384_000, timeoutMs: 15_000 });
+  } catch (error) {
+    return { error: `OpenAPI specification fetch failed: ${error instanceof Error ? error.message : "request failed"}`.slice(0, 600) };
+  }
+  if (!response.ok) return { error: `OpenAPI specification fetch returned HTTP ${response.status}` };
+  const documentText = (await response.text()).slice(0, 384_000);
+  let spec: Record<string, unknown>;
+  try {
+    spec = objectRecord(parseYaml(documentText));
+  } catch (error) {
+    return { error: `OpenAPI document could not be parsed as JSON/YAML: ${error instanceof Error ? error.message : "parse failed"}`.slice(0, 600) };
+  }
+  const version = String(spec["openapi"] ?? "");
+  if (!/^3\./.test(version)) return { error: "Only OpenAPI 3.x documents are supported; no operational capability was assumed" };
+  const servers = Array.isArray(spec["servers"]) ? spec["servers"] : [];
+  const serverUrlValue = objectRecord(servers[0])["url"];
+  if (typeof serverUrlValue !== "string" || !serverUrlValue.trim() || serverUrlValue.includes("{")) return { error: "OpenAPI document must declare one concrete server URL; templated or missing servers are not supported" };
+  let base: URL;
+  try {
+    base = new URL(serverUrlValue, input.docsUrl);
+  } catch {
+    return { error: "OpenAPI server URL is invalid" };
+  }
+  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || isBlockedUrl(base.toString())) return { error: "OpenAPI server URL must be a public HTTPS URL without credentials, query or fragment" };
+
+  const actions: Record<string, unknown>[] = [];
+  const omitted: Record<string, unknown>[] = [];
+  const usedNames = new Set<string>();
+  const paths = objectRecord(spec["paths"]);
+  for (const [path, pathValue] of Object.entries(paths)) {
+    if (actions.length >= 25) break;
+    const pathItem = objectRecord(pathValue);
+    const sharedParameters = Array.isArray(pathItem["parameters"]) ? pathItem["parameters"] : [];
+    for (const method of ["get", "post", "put", "patch", "delete"]) {
+      if (actions.length >= 25) break;
+      const operation = objectRecord(pathItem[method]);
+      if (!Object.keys(operation).length) continue;
+      const upperMethod = method.toUpperCase();
+      const operationId = String(operation["operationId"] ?? `${method}_${path.replace(/[^A-Za-z0-9]+/g, "_")}`);
+      const fallback = safeOperationName("", `${method}_${path.replace(/[^A-Za-z0-9]+/g, "_")}`.slice(0, 44));
+      let actionName = safeOperationName(operationId, fallback);
+      let suffix = 2;
+      while (usedNames.has(actionName)) {
+        actionName = `${actionName.slice(0, 44)}_${suffix}`.replace(/^_+/, "");
+        suffix += 1;
+      }
+      const parameters = [...sharedParameters, ...(Array.isArray(operation["parameters"]) ? operation["parameters"] : [])].map(objectRecord).map((parameter) => resolveOpenApiComponentRef(spec, parameter, "parameters"));
+      const unsupportedParameter = parameters.find((parameter) => {
+        return !["path", "query"].includes(String(parameter["in"] ?? ""));
+      });
+      if (unsupportedParameter || !/^\/[A-Za-z0-9._~\-/{}:@]*$/.test(path) || path.includes("..") || path.includes("//")) {
+        omitted.push({ path, method: upperMethod, reason: unsupportedParameter ? "unsupported_parameter_location_or_reference" : "unsupported_path_template" });
+        continue;
+      }
+      const query = [...new Set(parameters.filter((parameter) => parameter["in"] === "query").map((parameter) => String(parameter["name"] ?? "")).filter((name) => /^[A-Za-z0-9_.-]{1,64}$/.test(name)))].slice(0, 20);
+      usedNames.add(actionName);
+      actions.push({
+        name: actionName,
+        method: upperMethod,
+        path,
+        description: String(operation["summary"] ?? operation["description"] ?? "").replace(/[\r\n]+/g, " ").slice(0, 500),
+        ...(query.length ? { query } : {}),
+        kind: actionKindForOpenApi(upperMethod, operationId, path),
+      });
+    }
+  }
+  if (!actions.length) return { error: "OpenAPI document contained no operations that can be represented in the constrained declarative executor" };
+  const definition = {
+    name: input.serviceName,
+    description: `Deterministic OpenAPI integration generated from official specification (${version})`,
+    docsUrl: input.docsUrl,
+    baseUrl: base.toString().replace(/\/+$/, ""),
+    auth: authFromOpenApi(spec, input.serviceName),
+    actions,
+    capabilities: [input.capability ?? input.serviceName],
+    businessId: input.businessId ?? null,
+  };
+  const defined = await defineIntegration(userId, definition, {
+    sourceEvidence: {
+      documentationUrl: input.docsUrl,
+      acquisition: "openapi_specification",
+      deterministicParser: true,
+      openApiVersion: version,
+      operationsDeclared: actions.length,
+      operationsOmitted: omitted,
+      externalContentUntrusted: true,
+    },
+  });
+  if ("error" in defined) return defined;
+  return {
+    integration: defined.integration,
+    generation: {
+      acquisition: "openapi_specification",
+      deterministicParser: true,
+      openApiVersion: version,
+      operationsDeclared: actions.length,
+      operationsOmitted: omitted,
+      readOnlyTestRequiredBeforeApproval: true,
+      externalContentUntrusted: true,
+    },
+  };
 }
 
 /** Acquires a declarative integration from official documentation. The documentation is fetched

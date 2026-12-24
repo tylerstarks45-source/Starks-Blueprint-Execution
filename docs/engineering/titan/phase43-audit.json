@@ -1,5 +1,5 @@
 {
-  "auditedAtUtc": "2026-12-21T19:01:42.082958Z",
+  "auditedAtUtc": "2026-12-24T18:57:00.806227Z",
   "boundaries": [
     "no visual redesign",
     "no production deployment",
@@ -9,9 +9,9 @@
     "no fabricated exact legacy schema claims"
   ],
   "currentContractSnapshot": {
-    "openApiPathEntries": 1452,
-    "resolvedBackendOperations": 1617,
-    "resolvedBackendPaths": 1452
+    "openApiPathEntries": 1496,
+    "resolvedBackendOperations": 1665,
+    "resolvedBackendPaths": 1496
   },
   "dependencyCheckpoint": {
     "mergeSha": "5a35e12ca1ab1aa31e952a07dd51d9761f81964c",

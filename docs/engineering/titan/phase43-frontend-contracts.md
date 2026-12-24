@@ -23,7 +23,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 
 | Future page | Capabilities | Integration rule |
 | --- | ---: | --- |
-| Main Dashboard | 5 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| Main Dashboard | 6 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Empire | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Individual Business Workspace | 12 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Builder | 14 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
@@ -42,6 +42,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | --- | --- | ---: | --- |
 | `ab_tests` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `acquisition_lifecycle` | Business Operations | 15 | `customer_acquisition` (governed_ash_tool) |
+| `adapt` | Main Dashboard | 48 | `mission_control` (ash_intelligence_pathway) |
 | `adapter_framework` | ASH Intelligence | 9 | `mission_control` (ash_intelligence_pathway) |
 | `admin_ai` | Owner Administration | 10 | `mission_control` (owner_controlled_ash_pathway) |
 | `admin` | Owner Administration | 33 | `mission_control` (owner_controlled_ash_pathway) |

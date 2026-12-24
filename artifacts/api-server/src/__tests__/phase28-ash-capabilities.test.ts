@@ -59,14 +59,14 @@ describe("Phase 28 ASH capability registry", () => {
   it("preserves the existing native tools and adds bounded governed capability groups", () => {
     const names = ASH_TOOLS.map((tool) => tool.function.name);
     for (const existing of ["list_businesses", "create_business", "start_mission", "research", "navigate", "file", "connector_action", "schedule_post"]) expect(names).toContain(existing);
-    for (const added of ["account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_intelligence", "browser_task"]) {
+    for (const added of ["account_settings", "business_maintenance", "mission_control", "software_factory", "software_engineering", "commerce_operations", "customer_acquisition", "business_operations", "learning_operations", "business_economy", "device_control", "browser_intelligence", "browser_task", "adapt_operations"]) {
       expect(names).toContain(added);
       expect(getTool(added)?.kind).toBe("server");
     }
     expect(names).not.toContain("invoke_api");
     expect(getTool("assist_connection")?.actionKind?.({})).toBe("connect_service");
-    expect(names.length).toBe(66);
-    expect(ALL_TOOL_DEFS.length).toBe(67);
+    expect(names.length).toBe(67);
+    expect(ALL_TOOL_DEFS.length).toBe(68);
   });
 });
 

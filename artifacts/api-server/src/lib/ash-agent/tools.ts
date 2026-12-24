@@ -141,6 +141,7 @@ import {
   nexusBusinessCapabilitiesMetadata,
   runAdvancedBusinessCapability,
 } from "../nexus/business-capabilities";
+import * as adapt from "../adapt";
 
 // Pages ASH can send the user to (the web app's authenticated routes).
 const APP_PAGES = [
@@ -808,6 +809,87 @@ const SPECS: ToolSpec[] = [
         case "authorization": return typeof ref === "string" || typeof ref === "number" ? authorizeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
         case "resume": return typeof ref === "string" || typeof ref === "number" ? resumeApexCycle(userId, ref) : { error: "cycleRef is required", status: 400 };
         default: return { error: "Unsupported apex_intelligence operation", status: 400 };
+      }
+    },
+  },
+  {
+    name: "adapt_operations",
+    description: "Project ADAPT adaptive autonomous operations. Discovers unfamiliar platforms, interprets official documentation, generates constrained integrations, registers verified capabilities, performs authorized browser/computer/software execution, learns reusable procedures, enforces exact financial governance, and composes APEX/NEXUS/runtime systems. It does not bypass CAPTCHA, MFA, access controls, owner financial authority or production-launch approval.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "list_operations", "operation_status", "run_operation", "discover", "discover_candidates", "acquire_integration", "integration_status", "test_integration", "repair_integration", "execute_integration", "execute", "execution_status", "sync_capabilities", "list_capabilities", "register_procedure", "list_procedures", "procedure_outcome", "revalidate_procedure", "metrics", "business_operation", "domain_evaluate", "domain_portfolio", "ecommerce_pilot", "financial_summary"] },
+      operationRef: str("Project ADAPT operation id or numeric row id"),
+      integrationRef: str("Project ADAPT integration run id or numeric row id"),
+      executionRef: str("Project ADAPT execution request id or numeric row id"),
+      procedureRef: str("Project ADAPT procedure memory id or numeric row id"),
+      serviceName: str("External service/platform name for discovery or integration acquisition"),
+      docsUrl: str("Official HTTPS documentation URL; never include credentials in the URL"),
+      integrationType: { type: "string", enum: ["rest", "graphql", "openapi", "mcp", "webhook", "oauth", "sdk", "browser", "file", "database", "cloud", "custom"] },
+      executionKind: { type: "string", enum: ["browser_navigation", "browser_form", "visual_screen_interpretation", "file_transfer", "terminal_execution", "software_development", "remote_compute", "local_device"] },
+      objective: str("Bounded business, discovery, execution, or pilot objective"),
+      businessId: int("Canonical owned business id; call list_businesses first"),
+      input: { type: "object", description: "Operation-specific input. Raw credentials and secret-bearing values are rejected; use saved credential reference keys only." },
+      idempotencyKey: str("Stable idempotency key for safe retries"),
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => ["metadata", "list_operations", "operation_status", "integration_status", "execution_status", "list_capabilities", "list_procedures", "metrics", "domain_portfolio", "financial_summary"].includes(String(a["operation"] ?? "")) ? "read" : ["execute", "execute_integration", "business_operation", "domain_evaluate", "ecommerce_pilot"].includes(String(a["operation"] ?? "")) ? "spend" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      const businessId = typeof a["businessId"] === "number" ? a["businessId"] : typeof input["businessId"] === "number" ? input["businessId"] as number : null;
+      if (businessId != null && input["businessId"] == null) input["businessId"] = businessId;
+      if (typeof a["objective"] === "string" && input["objective"] == null) input["objective"] = a["objective"];
+      if (typeof a["serviceName"] === "string" && input["serviceName"] == null) input["serviceName"] = a["serviceName"];
+      if (typeof a["docsUrl"] === "string" && input["docsUrl"] == null) input["docsUrl"] = a["docsUrl"];
+      if (typeof a["integrationType"] === "string" && input["integrationType"] == null) input["integrationType"] = a["integrationType"];
+      if (typeof a["executionKind"] === "string" && input["executionKind"] == null) input["executionKind"] = a["executionKind"];
+      if (typeof a["idempotencyKey"] === "string" && input["idempotencyKey"] == null) input["idempotencyKey"] = a["idempotencyKey"];
+      // ASH may use owner-configured financial policy evidence, but must never
+      // self-attest the human authorization reference or mutate the policy ceiling.
+      delete input["authorizationReference"];
+      const refOf = (key: string) => typeof a[key] === "string" || typeof a[key] === "number" ? a[key] as string | number : null;
+      switch (operation) {
+        case "metadata": return {
+          contractVersion: adapt.ADAPT_CONTRACT_VERSION,
+          operationTypes: adapt.ADAPT_OPERATION_TYPES,
+          integrationTypes: adapt.ADAPT_INTEGRATION_TYPES,
+          executionKinds: adapt.ADAPT_EXECUTION_KINDS,
+          usesOpenRouterExclusively: true,
+          noCaptchaMfaOrAccessBypass: true,
+          noProfitabilityGuarantees: true,
+        };
+        case "list_operations": return { operations: await adapt.listAdaptOperations(userId, { businessId: businessId ?? undefined }) };
+        case "operation_status": return refOf("operationRef") == null ? { error: "operationRef is required", status: 400 } : adapt.getAdaptOperationDetail(userId, refOf("operationRef")!);
+        case "run_operation": return refOf("operationRef") == null ? { error: "operationRef is required", status: 400 } : adapt.enqueueAdaptOperation(userId, refOf("operationRef")!);
+        case "discover": return adapt.runAdaptPlatformDiscovery(userId, input as never);
+        case "discover_candidates": return adapt.runAdaptPlatformCandidateDiscovery(userId, input as never);
+        case "acquire_integration": {
+          const started = await adapt.startAdaptIntegrationAcquisition(userId, input as never);
+          if (!started.duplicate || ["discovered", "generation_pending", "failed"].includes(started.run.status)) {
+            return { ...started, processed: await adapt.processAdaptIntegrationAcquisition(userId, started.run.id) };
+          }
+          return started;
+        }
+        case "integration_status": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.requireAdaptIntegrationRun(userId, refOf("integrationRef")!);
+        case "test_integration": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.testAdaptIntegrationRun(userId, refOf("integrationRef")!, input as never, { ownerInitiated: false });
+        case "approve_integration": return { error: "Generated integrations require explicit owner approval outside ASH tool execution", status: 403 };
+        case "repair_integration": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.repairAdaptIntegrationRun(userId, refOf("integrationRef")!);
+        case "execute_integration": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.executeAdaptIntegrationAction(userId, refOf("integrationRef")!, input as never);
+        case "execute": return adapt.createAndExecuteAdaptExecution(userId, input as never);
+        case "execution_status": return refOf("executionRef") == null ? { error: "executionRef is required", status: 400 } : adapt.refreshAdaptExecutionRequest(userId, refOf("executionRef")!);
+        case "sync_capabilities": return adapt.syncAdaptCapabilities(userId, { businessId });
+        case "list_capabilities": return { capabilities: await adapt.listAdaptCapabilities(userId, { businessId: businessId ?? undefined }) };
+        case "register_procedure": return adapt.upsertAdaptProcedure(userId, input as never);
+        case "list_procedures": return { procedures: await adapt.listAdaptProcedures(userId, { businessId: businessId ?? undefined }) };
+        case "procedure_outcome": return refOf("procedureRef") == null ? { error: "procedureRef is required", status: 400 } : adapt.recordAdaptProcedureOutcome(userId, refOf("procedureRef")!, input as never);
+        case "revalidate_procedure": return refOf("procedureRef") == null ? { error: "procedureRef is required", status: 400 } : adapt.revalidateAdaptProcedure(userId, refOf("procedureRef")!, input as never);
+        case "metrics": return adapt.adaptAutonomyMetrics(userId, { businessId: businessId ?? undefined });
+        case "business_operation": return adapt.runAdaptBusinessOperation(userId, input as never);
+        case "domain_evaluate": return adapt.evaluateAdaptDomainAsset(userId, input as never);
+        case "domain_portfolio": return adapt.adaptDomainPortfolioSummary(userId, businessId);
+        case "ecommerce_pilot": return adapt.runAdaptEcommercePilot(userId, input as never);
+        case "financial_policy": return { error: "Financial policies are owner-controlled and cannot be mutated through adapt_operations", status: 403 };
+        case "financial_summary": return adapt.adaptFinancialSummary(userId, businessId);
+        default: return { error: "Unsupported adapt_operations operation", status: 400 };
       }
     },
   },

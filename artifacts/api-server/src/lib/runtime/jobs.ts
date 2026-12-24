@@ -29,7 +29,8 @@ export type JobType =
   | "omega_agent_task"
   | "compute_provision"
   | "compute_execute_task"
-  | "compute_monitor_session";
+  | "compute_monitor_session"
+  | "adapt_operation";
 
 export type JobStatus = "queued" | "active" | "completed" | "failed" | "retrying" | "cancelled" | "paused";
 

@@ -1,13 +1,13 @@
 {
   "phase": 44,
   "artifact": "dependency_security_scan",
-  "generatedAt": "2026-12-21T01:53:41.350850+00:00",
-  "tool": "pnpm audit --json (corepack pnpm, NEXUS final validation rerun)",
-  "scanFileEvidence": "Fresh corepack pnpm audit in repository root on the final NEXUS remediation working tree; existing moderate dev-build-toolchain residuals remained, with zero high/critical findings.",
+  "generatedAt": "2026-12-24T19:45:52.168332+00:00",
+  "tool": "pnpm audit --json (corepack pnpm, Project ADAPT final validation rerun)",
+  "scanFileEvidence": "Fresh corepack pnpm audit in repository root on the final Project ADAPT working tree; existing moderate dev-build-toolchain residuals remained, with zero high/critical findings.",
   "summary": {
     "info": 0,
     "low": 0,
-    "moderate": 4,
+    "moderate": 3,
     "high": 0,
     "critical": 0
   },
@@ -15,14 +15,14 @@
     "vulnerabilities": {
       "info": 0,
       "low": 0,
-      "moderate": 4,
+      "moderate": 3,
       "high": 0,
       "critical": 0
     },
-    "dependencies": 1041,
+    "dependencies": 1055,
     "devDependencies": 0,
     "optionalDependencies": 0,
-    "totalDependencies": 1041
+    "totalDependencies": 1055
   },
   "initialPhase44Findings": {
     "critical": 13,
@@ -90,27 +90,9 @@
         }
       ],
       "disposition": "accepted_dev_build_toolchain_residual"
-    },
-    {
-      "id": "1251594",
-      "module": "glob",
-      "severity": "moderate",
-      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
-      "vulnerableVersions": "<=14.0.5",
-      "patchedVersions": ">=14.0.6",
-      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
-      "findings": [
-        {
-          "version": "11.1.0",
-          "paths": [
-            "artifacts__web>vite-plugin-pwa>workbox-build>glob"
-          ]
-        }
-      ],
-      "disposition": "accepted_dev_build_toolchain_residual"
     }
   ],
-  "residualRiskAssessment": "The only remaining advisories are four moderate findings confined to the vite-plugin-pwa/workbox-build frontend build toolchain chain through glob/minimatch. They are not runtime API dependencies, no critical or high findings remain, and forcing glob 14/minimatch 11 across workbox-build is compatibility-risking rather than a safe mechanical upgrade. These findings are disclosed rather than concealed and must be rechecked before release or when workbox-build publishes a compatible update.",
+  "residualRiskAssessment": "The only remaining advisories are three moderate findings confined to the vite-plugin-pwa/workbox-build frontend build toolchain chain through glob/minimatch. They are not runtime API dependencies, no critical or high findings remain, and forcing glob 14/minimatch 11 across workbox-build is compatibility-risking rather than a safe mechanical upgrade. These findings are disclosed rather than concealed and must be rechecked before release or when workbox-build publishes a compatible update.",
   "supplyChainControls": [
     "Frozen pnpm lockfile install in CI",
     "Generated API client reproducibility check in CI",

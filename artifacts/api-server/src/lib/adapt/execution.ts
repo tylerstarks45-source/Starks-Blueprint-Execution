@@ -131,6 +131,21 @@ function normalizedCredentialRefs(refs: Metadata | undefined): Metadata {
   return Object.fromEntries(entries.map(([placeholder, key]) => [placeholder, String(key)]));
 }
 
+function assertBrowserTargetContainsNoCredentials(executionKind: string, targetRef: unknown): void {
+  if (!["browser_navigation", "browser_form", "visual_screen_interpretation"].includes(executionKind)) return;
+  const value = String(targetRef ?? "").trim();
+  if (!value) return;
+  try {
+    const parsed = new URL(value);
+    if (parsed.username || parsed.password) fail(400, "invalid_url", "targetRef must not contain embedded credentials");
+  } catch (error) {
+    if (error instanceof Error && "code" in error) throw error;
+    if (/^[A-Za-z][A-Za-z0-9+.-]*:\/\/[^/?#\s]+@/.test(value)) {
+      fail(400, "invalid_url", "targetRef must not contain embedded credentials");
+    }
+  }
+}
+
 async function brokerBrowserSecrets(userId: number, businessId: number | null, refs: Metadata | undefined): Promise<Record<string, string> | undefined> {
   if (!refs || Object.keys(refs).length === 0) return undefined;
   const entries = Object.entries(normalizedCredentialRefs(refs));
@@ -163,6 +178,7 @@ function operationForExecution(kind: string): string {
 
 export async function createAdaptExecutionRequest(userId: number, input: AdaptExecutionInput): Promise<{ execution: AdaptExecutionRequest; duplicate: boolean }> {
   const executionKind = validateExecutionKind(boundedText(input.executionKind, "executionKind", 80));
+  assertBrowserTargetContainsNoCredentials(executionKind, input.targetRef);
   const objective = boundedText(input.objective, "objective", 2000);
   const instructions = boundedText(input.instructions ?? input.objective, "instructions", 6000);
   const businessId = optionalPositiveInteger(input.businessId, "businessId");
@@ -556,6 +572,7 @@ export async function executeAdaptExecutionRequest(userId: number, ref: string |
 }
 
 export async function createAndExecuteAdaptExecution(userId: number, input: AdaptExecutionInput) {
+  assertBrowserTargetContainsNoCredentials(String(input.executionKind ?? ""), input.targetRef);
   const existingOperationId = input.operationDbId ?? null;
   let operationDbId = existingOperationId;
   let operation = null as null | Awaited<ReturnType<typeof createAdaptOperation>>["operation"];

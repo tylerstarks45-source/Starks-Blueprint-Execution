@@ -1,6 +1,6 @@
 /** Project ADAPT unified browser/computer/software execution and durable recovery coverage. */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 vi.mock("../lib/browser/agent", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/browser/agent")>();
@@ -15,7 +15,7 @@ vi.mock("../lib/compute/orchestrator", async (importOriginal) => {
   return { ...actual, startComputeWorkflow: vi.fn() };
 });
 
-import { adaptExecutionRequests, adaptFinancialEntries, businessProjects, businessesTable, computeSessionsTable, db, runtimeJobsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
+import { adaptExecutionRequests, adaptFinancialEntries, adaptOperations, businessProjects, businessesTable, computeSessionsTable, db, runtimeJobsTable, systemInstancesTable, userCredentialsTable, usersTable } from "@workspace/db";
 import { encrypt } from "../lib/crypto";
 import { runBrowserAgent } from "../lib/browser/agent";
 import { createDeviceControlJob, getDeviceControlJob } from "../lib/device-control";
@@ -142,6 +142,22 @@ describe("Project ADAPT authorized browser execution", () => {
       params: { password: "raw-secret" },
       idempotencyKey: `adapt-exec-raw-secret-${Date.now()}`,
     })).rejects.toMatchObject({ code: "raw_secret_not_allowed" });
+    expect(browserMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects embedded URL credentials before operation or execution evidence is persisted", async () => {
+    const embeddedSecret = "embedded-url-password-never-persist";
+    await expect(createAndExecuteAdaptExecution(ownerId, {
+      executionKind: "browser_navigation",
+      objective: "Attempt embedded URL credential persistence",
+      targetRef: `https://user:${embeddedSecret}@app.example.test/login`,
+      businessId,
+      idempotencyKey: `adapt-exec-embedded-url-credential-${Date.now()}`,
+    })).rejects.toMatchObject({ code: "invalid_url" });
+    const operations = await db.select().from(adaptOperations).where(eq(adaptOperations.userId, ownerId));
+    const executions = await db.select().from(adaptExecutionRequests).where(eq(adaptExecutionRequests.userId, ownerId));
+    expect(JSON.stringify(operations)).not.toContain(embeddedSecret);
+    expect(JSON.stringify(executions)).not.toContain(embeddedSecret);
     expect(browserMock).not.toHaveBeenCalled();
   });
 });

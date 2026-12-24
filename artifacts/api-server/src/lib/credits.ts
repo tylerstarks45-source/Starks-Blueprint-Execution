@@ -107,9 +107,10 @@ export async function getBalance(userId: number): Promise<{ monthly: number; wal
 // FOUNDER_ADMIN always has credits — usage still tracked, just never blocked.
 export async function hasCredits(userId: number): Promise<boolean> {
   const [row] = await db
-    .select({ monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, role: usersTable.role })
+    .select({ monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, role: usersTable.role, active: usersTable.active })
     .from(usersTable)
     .where(eq(usersTable.id, userId));
+  if (row?.active !== true) return false;
   if (row?.role === "FOUNDER_ADMIN") return true;
   const total = (row?.monthly ?? 0) + (row?.wallet ?? 0);
   return total > 0;
@@ -286,9 +287,10 @@ export async function aiCreditsUsedToday(userId: number, now = new Date()): Prom
 /** Throws OutOfCreditsError / DailyAiLimitError when a user may not start another AI call. Founders are exempt. */
 export async function assertCanSpendAi(userId: number): Promise<void> {
   const [row] = await db
-    .select({ role: usersTable.role, monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance })
+    .select({ role: usersTable.role, monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, active: usersTable.active })
     .from(usersTable)
     .where(eq(usersTable.id, userId));
+  if (row?.active !== true) throw new OutOfCreditsError("This account is inactive and cannot start AI usage.");
   if (row?.role === "FOUNDER_ADMIN") return;
   if ((row?.monthly ?? 0) + (row?.wallet ?? 0) <= 0) throw new OutOfCreditsError();
   const limit = dailyAiCreditLimit();

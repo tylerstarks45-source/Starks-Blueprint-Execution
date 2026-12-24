@@ -4,6 +4,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import app from "../app";
+import { assertCanSpendAi, hasCredits } from "../lib/credits";
 import { adaptFinancialEntries, adaptLearningEvents, businessesTable, computeCreditLedgerEntriesTable, computeCreditReservationsTable, db, usersTable } from "@workspace/db";
 
 const as = (id: number) => ({ Authorization: `Bearer ${jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` });
@@ -14,6 +15,7 @@ async function createUser(label: string) {
     role: "USER",
     membershipStatus: "active",
     membershipTier: "starter",
+    creditsBalance: 10,
   }).returning();
   return user!;
 }
@@ -110,6 +112,7 @@ describe("Project ADAPT immutable evidence deletion boundaries", () => {
       details: { deletionBoundaryTest: true },
     });
 
+    expect(await hasCredits(owner.id)).toBe(true);
     const deleted = await request(app).delete(`/api/users/${owner.id}`).set(as(owner.id));
     expect(deleted.status).toBe(200);
     expect(deleted.body.outcome).toBe("anonymized");
@@ -118,5 +121,7 @@ describe("Project ADAPT immutable evidence deletion boundaries", () => {
     expect(retained?.active).toBe(false);
     expect(retained?.email).toContain("@anonymized.invalid");
     expect(retained?.email).not.toBe(owner.email);
+    expect(await hasCredits(owner.id)).toBe(false);
+    await expect(assertCanSpendAi(owner.id)).rejects.toMatchObject({ code: "out_of_credits" });
   });
 });

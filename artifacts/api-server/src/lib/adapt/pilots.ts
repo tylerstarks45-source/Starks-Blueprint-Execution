@@ -148,12 +148,17 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
   const { asset } = await upsertAdaptDomainAsset(userId, { domainName, businessId });
   if (operation.status === "completed") {
     const completedEvaluationId = objectOf(operation.result)["evaluationId"];
-    const evaluations = await db.select().from(adaptDomainEvaluations)
-      .where(and(eq(adaptDomainEvaluations.domainAssetDbId, asset.id), eq(adaptDomainEvaluations.userId, userId)))
-      .orderBy(desc(adaptDomainEvaluations.createdAt))
-      .limit(10);
-    const evaluation = evaluations.find((row) => row.evaluationId === completedEvaluationId) ?? evaluations[0];
-    if (!evaluation) fail(409, "domain_evaluation_evidence_missing", "Completed domain operation has no evaluation evidence; explicit owner review is required before retrying");
+    if (typeof completedEvaluationId !== "string" || !completedEvaluationId) {
+      fail(409, "domain_evaluation_evidence_missing", "Completed domain operation has no evaluation evidence reference; explicit owner review is required before retrying");
+    }
+    const [evaluation] = await db.select().from(adaptDomainEvaluations)
+      .where(and(
+        eq(adaptDomainEvaluations.domainAssetDbId, asset.id),
+        eq(adaptDomainEvaluations.userId, userId),
+        eq(adaptDomainEvaluations.evaluationId, completedEvaluationId),
+      ))
+      .limit(1);
+    if (!evaluation) fail(409, "domain_evaluation_evidence_missing", "Completed domain operation has no exact evaluation evidence; explicit owner review is required before retrying");
     return { operation, asset, evaluation };
   }
   let op = await updateAdaptOperation(operation, { status: "running", currentStage: "domain_market_research", markStarted: true });

@@ -118,6 +118,25 @@ describe("Project ADAPT domain pilot", () => {
     expect(completeMock).toHaveBeenCalledTimes(1);
     const evaluations = await db.select().from(adaptDomainEvaluations).where(eq(adaptDomainEvaluations.domainAssetDbId, first.asset.id));
     expect(evaluations).toHaveLength(1);
+
+    const stamp = Date.now();
+    await db.insert(adaptDomainEvaluations).values(Array.from({ length: 11 }, (_, index) => ({
+      evaluationId: `ade_newer_unrelated_${stamp}_${index}`,
+      domainAssetDbId: first.asset.id,
+      userId: ownerId,
+      evaluationType: "comparable_sales",
+      evidence: { unrelatedNewerEvaluation: index },
+      createdAt: new Date(Date.now() + index + 1),
+    })));
+    const afterNewerEvaluations = await evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptpilotretry.com",
+      businessId,
+      idempotencyKey: key,
+    });
+    expect(afterNewerEvaluations.operation.id).toBe(first.operation.id);
+    expect(afterNewerEvaluations.evaluation.id).toBe(first.evaluation.id);
+    expect(researchMock).toHaveBeenCalledTimes(1);
+    expect(completeMock).toHaveBeenCalledTimes(1);
   });
 
   it("requires exact financial authorization and records only externally referenced transaction outcomes", async () => {

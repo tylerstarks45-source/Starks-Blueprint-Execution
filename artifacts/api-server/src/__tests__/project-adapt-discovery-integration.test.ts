@@ -278,6 +278,13 @@ describe("Project ADAPT discovery and integration factory", () => {
     await db.update(userCredentialsTable).set({ encryptedValue: encrypt("orbitgrid-secret") }).where(and(eq(userCredentialsTable.userId, ownerId), eq(userCredentialsTable.credentialKey, "ORBITGRID_API_KEY")));
     const restored = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listReports" });
     expect(restored.status).toBe(200);
+
+    const retested = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/test`).send({});
+    expect(retested.status).toBe(200);
+    expect(retested.body.run.status).toBe("approved");
+    expect(retested.body.run.validationResults.lastTest.ok).toBe(true);
+    const stillExecutable = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listReports" });
+    expect(stillExecutable.status).toBe(200);
   });
 
   it("generates account-scoped integrations when businessId is omitted", async () => {

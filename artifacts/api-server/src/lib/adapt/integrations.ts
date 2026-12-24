@@ -336,8 +336,9 @@ export async function testAdaptIntegrationRun(userId: number, runRef: string | n
   const tested = await testIntegration(userId, run.customIntegrationDbId, input.actionName, sanitizeMetadata(input.params ?? {}), options.ownerInitiated !== false);
   if (!tested) fail(404, "integration_not_found", "Generated integration not found");
   const ok = tested.result.ok === true;
+  const preservesApproval = run.status === "approved";
   run = await updateRun(run, {
-    status: ok ? "tested" : "failed",
+    status: preservesApproval ? "approved" : ok ? "tested" : "failed",
     lastError: ok ? null : tested.result.error ?? `HTTP ${tested.result.status ?? "unknown"}`,
     mergeValidationResults: {
       lastTest: {

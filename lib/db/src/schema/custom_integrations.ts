@@ -21,6 +21,8 @@ export interface CustomIntegrationAction {
   query?: string[];
   /** Policy kind for ASH Control; defaults to connect_service for GET and publish otherwise. */
   kind?: "connect_service" | "publish" | "email_customers" | "spend" | "delete" | "build";
+  /** Optional fixed per-action server override under the same declarative package constraints. */
+  baseUrl?: string;
 }
 
 export interface CustomIntegrationTest {

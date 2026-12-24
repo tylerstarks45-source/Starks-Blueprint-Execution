@@ -36,6 +36,7 @@ const authed = (id: number, method: "get" | "post" | "put", url: string) => requ
 
 const docsUrl = "https://docs.orbitgrid.example/api";
 const openApiDocsUrl = "https://docs.openapigrid.example/openapi.yaml";
+const openApiOverrideDocsUrl = "https://docs.openapigrid.example/openapi-overrides.yaml";
 const baseUrl = "https://api.orbitgrid.example/v1";
 const openApiDocument = `openapi: 3.0.3
 info:
@@ -54,6 +55,32 @@ paths:
           required: false
           schema:
             type: integer
+      responses:
+        '200':
+          description: Reports
+`;
+const openApiOverrideDocument = `openapi: 3.0.3
+info:
+  title: OpenAPIGrid Override API
+  version: 1.0.0
+servers:
+  - url: https://api.openapigrid.example/v1
+paths:
+  /path-reports:
+    servers:
+      - url: https://path.openapigrid.example/v2
+    get:
+      operationId: listPathReports
+      summary: List path-server reports
+      responses:
+        '200':
+          description: Reports
+  /operation-reports:
+    get:
+      operationId: listOperationReports
+      summary: List operation-server reports
+      servers:
+        - url: https://operation.openapigrid.example/v3
       responses:
         '200':
           description: Reports
@@ -104,10 +131,13 @@ function mockNetwork() {
     const url = String(input);
     if (url === docsUrl) return response(docs, 200);
     if (url === openApiDocsUrl) return response(openApiDocument, 200);
+    if (url === openApiOverrideDocsUrl) return response(openApiOverrideDocument, 200);
     return response({ error: "unexpected url" }, 404);
   });
   transportSpy.mockImplementation(async (url, init) => {
     if (url.hostname === "api.openapigrid.example" && init.method === "GET" && url.pathname === "/v1/reports") return { status: 200, text: JSON.stringify({ reports: [{ id: "open-r1" }], limit: url.searchParams.get("limit") }) };
+    if (url.hostname === "path.openapigrid.example" && init.method === "GET" && url.pathname === "/v2/path-reports") return { status: 200, text: JSON.stringify({ reports: [{ id: "path-server-r1" }] }) };
+    if (url.hostname === "operation.openapigrid.example" && init.method === "GET" && url.pathname === "/v3/operation-reports") return { status: 200, text: JSON.stringify({ reports: [{ id: "operation-server-r1" }] }) };
     if (url.hostname !== "api.orbitgrid.example") return { status: 404, text: JSON.stringify({ error: "unknown host" }) };
     if ((init.headers["authorization"] ?? "") !== "Bearer orbitgrid-secret") return { status: 401, text: JSON.stringify({ error: "bad token" }) };
     if (init.method === "GET" && url.pathname === "/v1/reports") return { status: 200, text: JSON.stringify({ reports: [{ id: "r1" }], limit: url.searchParams.get("limit") }) };
@@ -371,6 +401,32 @@ describe("Project ADAPT discovery and integration factory", () => {
     const executed = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listOpenReports", params: { limit: 2 }, businessId });
     expect(executed.status).toBe(200);
     expect(executed.body.result.data.reports[0].id).toBe("open-r1");
+  });
+
+  it("honors path-level and operation-level OpenAPI server overrides", async () => {
+    mockNetwork();
+    mockOpenRouter();
+    const acquired = await authed(ownerId, "post", "/api/adapt/integrations/acquire").send({
+      serviceName: "OpenAPIOverrideGrid",
+      objective: "Verify scoped OpenAPI server override execution",
+      integrationType: "openapi",
+      docsUrl: openApiOverrideDocsUrl,
+      businessId,
+      idempotencyKey: `adapt-test-openapi-overrides-${Date.now()}`,
+    });
+    expect(acquired.status).toBe(201);
+    const actions = acquired.body.processed.integration.actions;
+    expect(actions.find((action: any) => action.name === "listPathReports")?.baseUrl).toBe("https://path.openapigrid.example/v2");
+    expect(actions.find((action: any) => action.name === "listOperationReports")?.baseUrl).toBe("https://operation.openapigrid.example/v3");
+    const runId = acquired.body.processed.run.integrationRunId;
+    const tested = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/test`).send({ actionName: "listPathReports" });
+    expect(tested.status).toBe(200);
+    expect(tested.body.result.data.reports[0].id).toBe("path-server-r1");
+    const approved = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/approve`).send({});
+    expect(approved.status).toBe(200);
+    const executed = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listOperationReports", businessId });
+    expect(executed.status).toBe(200);
+    expect(executed.body.result.data.reports[0].id).toBe("operation-server-r1");
   });
 
   it("records intentional integration failures and supports retry recovery without bypassing approval", async () => {

@@ -40,6 +40,8 @@ export const IntegrationInput = z.object({
     description: z.string().max(500).default(""),
     query: z.array(z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/)).max(20).optional(),
     kind: z.enum(KINDS).optional(),
+    baseUrl: z.string().url().max(300).refine((u) => u.startsWith("https://") && !isBlockedUrl(u), "action baseUrl must be a public https URL")
+      .refine((u) => { const p = new URL(u); return !p.username && !p.password && !p.search && !p.hash; }, "action baseUrl can't contain credentials, a query or a fragment").optional(),
   })).min(1).max(25).refine((a) => new Set(a.map((x) => x.name)).size === a.length, "action names must be unique"),
   capabilities: z.array(z.string().max(60)).max(10).default([]),
   businessId: z.number().int().positive().nullish(),
@@ -221,6 +223,17 @@ function authFromOpenApi(spec: Record<string, unknown>, serviceName: string): Re
   return { type: "none" };
 }
 
+function normalizedOpenApiServerUrl(value: unknown, docsUrl: string): string | null {
+  if (typeof value !== "string" || !value.trim() || value.includes("{")) return null;
+  try {
+    const parsed = new URL(value, docsUrl);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash || isBlockedUrl(parsed.toString())) return null;
+    return parsed.toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
 /** Deterministically acquire a constrained declarative integration from an OpenAPI 3 JSON/YAML
  * document. Only the fixed parsed operations can ever execute; unsupported operations are omitted
  * rather than approximated. The package remains draft until sandbox-tested and owner-approved. */
@@ -245,15 +258,9 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
   const version = String(spec["openapi"] ?? "");
   if (!/^3\./.test(version)) return { error: "Only OpenAPI 3.x documents are supported; no operational capability was assumed" };
   const servers = Array.isArray(spec["servers"]) ? spec["servers"] : [];
-  const serverUrlValue = objectRecord(servers[0])["url"];
-  if (typeof serverUrlValue !== "string" || !serverUrlValue.trim() || serverUrlValue.includes("{")) return { error: "OpenAPI document must declare one concrete server URL; templated or missing servers are not supported" };
-  let base: URL;
-  try {
-    base = new URL(serverUrlValue, input.docsUrl);
-  } catch {
-    return { error: "OpenAPI server URL is invalid" };
-  }
-  if (base.protocol !== "https:" || base.username || base.password || base.search || base.hash || isBlockedUrl(base.toString())) return { error: "OpenAPI server URL must be a public HTTPS URL without credentials, query or fragment" };
+  const rootBaseUrl = normalizedOpenApiServerUrl(objectRecord(servers[0])["url"], input.docsUrl);
+  if (!rootBaseUrl) return { error: "OpenAPI document must declare one concrete server URL; templated, credential-bearing, non-public or missing servers are not supported" };
+  const base = new URL(rootBaseUrl);
 
   const actions: Record<string, unknown>[] = [];
   const omitted: Record<string, unknown>[] = [];
@@ -284,6 +291,14 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
         omitted.push({ path, method: upperMethod, reason: unsupportedParameter ? "unsupported_parameter_location_or_reference" : "unsupported_path_template" });
         continue;
       }
+      const operationServers = Array.isArray(operation["servers"]) ? operation["servers"] : [];
+      const pathServers = Array.isArray(pathItem["servers"]) ? pathItem["servers"] : [];
+      const serverSource = operationServers.length ? operationServers : pathServers.length ? pathServers : servers;
+      const actionBaseUrl = normalizedOpenApiServerUrl(objectRecord(serverSource[0])["url"], input.docsUrl);
+      if (!actionBaseUrl) {
+        omitted.push({ path, method: upperMethod, reason: "unsupported_server_override" });
+        continue;
+      }
       const query = [...new Set(parameters.filter((parameter) => parameter["in"] === "query").map((parameter) => String(parameter["name"] ?? "")).filter((name) => /^[A-Za-z0-9_.-]{1,64}$/.test(name)))].slice(0, 20);
       usedNames.add(actionName);
       actions.push({
@@ -292,6 +307,7 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
         path,
         description: String(operation["summary"] ?? operation["description"] ?? "").replace(/[\r\n]+/g, " ").slice(0, 500),
         ...(query.length ? { query } : {}),
+        ...(actionBaseUrl !== rootBaseUrl ? { baseUrl: actionBaseUrl } : {}),
         kind: actionKindForOpenApi(upperMethod, operationId, path),
       });
     }
@@ -422,8 +438,9 @@ export async function callAction(
     return encodeURIComponent(String(v));
   });
   if (missing) return { ok: false, status: null, actionAttempted: false, error: `Missing param "${missing}"` };
-  const url = new URL(integ.baseUrl + path);
-  const base = new URL(integ.baseUrl);
+  const actionBaseUrl = action.baseUrl ?? integ.baseUrl;
+  const url = new URL(actionBaseUrl + path);
+  const base = new URL(actionBaseUrl);
   if (url.origin !== base.origin || url.pathname !== base.pathname.replace(/\/$/, "") + path) {
     return { ok: false, status: null, actionAttempted: false, error: "Params can't change the action's declared path" };
   }

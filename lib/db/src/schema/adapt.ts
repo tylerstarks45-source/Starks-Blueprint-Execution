@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { pgTable, serial, integer, bigint, text, boolean, timestamp, jsonb, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 import { businessesTable } from "./businesses";
@@ -334,7 +335,8 @@ export const adaptDomainAssets = pgTable("adapt_domain_assets", {
   ...timestamps,
 }, (t) => [
   uniqueIndex("adapt_domain_assets_asset_uidx").on(t.domainAssetId),
-  uniqueIndex("adapt_domain_assets_user_domain_uidx").on(t.userId, t.domainName),
+  uniqueIndex("adapt_domain_assets_account_domain_uidx").on(t.userId, t.domainName).where(sql`${t.businessId} is null`),
+  uniqueIndex("adapt_domain_assets_business_domain_uidx").on(t.userId, t.businessId, t.domainName).where(sql`${t.businessId} is not null`),
   index("adapt_domain_assets_user_status_idx").on(t.userId, t.businessId, t.status),
 ]);
 

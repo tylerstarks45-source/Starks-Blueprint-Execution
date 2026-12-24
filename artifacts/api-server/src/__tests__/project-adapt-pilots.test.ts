@@ -194,6 +194,41 @@ describe("Project ADAPT domain pilot", () => {
     expect(asset?.renewalCostMicros).toBe(1_500_000);
   });
 
+  it("keeps domain assets and financial authorization scoped to the requesting business", async () => {
+    mockResearchAndValuation();
+    const stamp = Date.now();
+    const [secondBusiness] = await db.insert(businessesTable).values({ ownerId, name: `ADAPT domain second business ${stamp}`, businessType: "ecommerce" }).returning({ id: businessesTable.id });
+    const domainName = "adaptbusinessscope.com";
+    const first = await evaluateAdaptDomainAsset(ownerId, {
+      domainName,
+      businessId,
+      registrationCostMicros: 12_000_000,
+    });
+    const second = await evaluateAdaptDomainAsset(ownerId, {
+      domainName,
+      businessId: secondBusiness!.id,
+      registrationCostMicros: 20_000_000,
+    });
+    expect(second.asset.id).not.toBe(first.asset.id);
+    expect(first.asset.businessId).toBe(businessId);
+    expect(second.asset.businessId).toBe(secondBusiness!.id);
+    expect(second.evaluation.expenseMicros).toBe(20_000_000);
+
+    await upsertAdaptFinancialPolicy(ownerId, { businessId, dailySpendLimitMicros: 1, maximumBudgetMicros: 1, monthlySpendLimitMicros: 1 });
+    await upsertAdaptFinancialPolicy(ownerId, { businessId: secondBusiness!.id, dailySpendLimitMicros: 30_000_000, maximumBudgetMicros: 30_000_000, monthlySpendLimitMicros: 30_000_000 });
+    const { transaction } = await proposeAdaptDomainTransaction(ownerId, second.asset.id, {
+      transactionType: "acquisition_expense",
+      amountMicros: 100,
+      providerRef: "sandbox-registrar",
+      idempotencyKey: `adapt-business-scope-tx-${stamp}`,
+    });
+    const authorized = await authorizeAdaptDomainTransaction(ownerId, transaction.id, {
+      authorizationReference: "owner-test-approval",
+      idempotencyKey: `adapt-business-scope-auth-${stamp}`,
+    });
+    expect(authorized.transaction.status).toBe("authorized");
+  });
+
   it("requires exact financial authorization and records only externally referenced transaction outcomes", async () => {
     const { transaction } = await proposeAdaptDomainTransaction(ownerId, "adaptpilotexample.com", {
       transactionType: "acquisition_expense",

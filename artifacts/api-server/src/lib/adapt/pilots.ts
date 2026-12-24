@@ -1,5 +1,5 @@
 import { promises as dns } from "node:dns";
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 import {
   adaptDomainAssets,
   adaptDomainEvaluations,
@@ -85,8 +85,12 @@ export async function upsertAdaptDomainAsset(userId: number, input: {
   const businessId = optionalPositiveInteger(input.businessId, "businessId");
   await validateAdaptBusinessScope(userId, businessId);
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('adapt_domain_asset'), hashtext(${`${userId}:${domainName}`}))`);
-    const [existing] = await tx.select().from(adaptDomainAssets).where(and(eq(adaptDomainAssets.userId, userId), eq(adaptDomainAssets.domainName, domainName))).limit(1);
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext('adapt_domain_asset'), hashtext(${`${userId}:${businessId ?? "account"}:${domainName}`}))`);
+    const [existing] = await tx.select().from(adaptDomainAssets).where(and(
+      eq(adaptDomainAssets.userId, userId),
+      eq(adaptDomainAssets.domainName, domainName),
+      businessId == null ? isNull(adaptDomainAssets.businessId) : eq(adaptDomainAssets.businessId, businessId),
+    )).limit(1);
     if (existing) return { asset: existing, duplicate: true };
     const [asset] = await tx.insert(adaptDomainAssets).values({
       domainAssetId: publicId("ada"),

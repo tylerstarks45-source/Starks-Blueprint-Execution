@@ -139,6 +139,35 @@ describe("Project ADAPT domain pilot", () => {
     expect(completeMock).toHaveBeenCalledTimes(1);
   });
 
+  it("treats commission and cost inputs as part of domain evaluation idempotency", async () => {
+    mockResearchAndValuation();
+    const key = `adapt-domain-commission-${Date.now()}`;
+    const first = await evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptcommissionexample.com",
+      businessId,
+      commissionBasisPoints: 500,
+      idempotencyKey: key,
+    });
+    expect(first.operation.status).toBe("completed");
+    expect(meta(first.evaluation.evidence).commissionBasisPoints).toBe(500);
+    await expect(evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptcommissionexample.com",
+      businessId,
+      commissionBasisPoints: 800,
+      idempotencyKey: key,
+    })).rejects.toMatchObject({ code: "idempotency_conflict" });
+
+    const differentCommission = await evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptcommissionexample.com",
+      businessId,
+      commissionBasisPoints: 800,
+    });
+    expect(differentCommission.operation.id).not.toBe(first.operation.id);
+    expect(meta(differentCommission.evaluation.evidence).commissionBasisPoints).toBe(800);
+    expect(researchMock).toHaveBeenCalledTimes(2);
+    expect(completeMock).toHaveBeenCalledTimes(2);
+  });
+
   it("requires exact financial authorization and records only externally referenced transaction outcomes", async () => {
     const { transaction } = await proposeAdaptDomainTransaction(ownerId, "adaptpilotexample.com", {
       transactionType: "acquisition_expense",

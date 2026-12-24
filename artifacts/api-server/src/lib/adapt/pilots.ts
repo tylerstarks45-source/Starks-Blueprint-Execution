@@ -25,6 +25,7 @@ import {
   publicId,
   recordAdaptLearningEvent,
   sanitizeMetadata,
+  sha256Text,
   validateAdaptBusinessScope,
   type Metadata,
 } from "./shared";
@@ -126,6 +127,13 @@ function exactOptionalMicros(value: unknown): number | null {
   return exactNonNegativeMicros(value, "micros");
 }
 
+function optionalCommissionBasisPoints(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 10_000) fail(400, "invalid_input", "commissionBasisPoints must be an integer from 0 through 10000");
+  return parsed;
+}
+
 export async function evaluateAdaptDomainAsset(userId: number, input: {
   domainName: string;
   businessId?: number | null;
@@ -138,12 +146,16 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
   const domainName = validateDomainName(input.domainName);
   const businessId = optionalPositiveInteger(input.businessId, "businessId");
   const objective = boundedText(input.objective ?? `Evaluate ${domainName} for a sandboxed domain-flipping pilot`, "objective", 2000);
+  const registrationCostInput = input.registrationCostMicros == null ? null : exactNonNegativeMicros(input.registrationCostMicros, "registrationCostMicros");
+  const renewalCostInput = input.renewalCostMicros == null ? null : exactNonNegativeMicros(input.renewalCostMicros, "renewalCostMicros");
+  const commissionBasisPoints = optionalCommissionBasisPoints(input.commissionBasisPoints);
+  const evaluationInput = { domainName, registrationCostMicros: registrationCostInput, renewalCostMicros: renewalCostInput, commissionBasisPoints };
   const operation = existingOperation ?? (await createAdaptOperation(userId, {
     operationType: "domain_pilot",
     objective,
     businessId,
-    input: { domainName, registrationCostMicros: input.registrationCostMicros ?? null, renewalCostMicros: input.renewalCostMicros ?? null },
-    idempotencyKey: input.idempotencyKey ?? `adapt-domain-eval:${domainName}`,
+    input: evaluationInput,
+    idempotencyKey: input.idempotencyKey ?? `adapt-domain-eval:${sha256Text(JSON.stringify(evaluationInput)).slice(0, 48)}`,
   })).operation;
   const { asset } = await upsertAdaptDomainAsset(userId, { domainName, businessId });
   if (operation.status === "completed") {
@@ -210,8 +222,8 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
     if (estimatedMin != null && estimatedMax != null && estimatedMax < estimatedMin) {
       fail(502, "valuation_invalid", "Domain valuation model returned inconsistent min/max estimates");
     }
-    const registrationCost = exactNonNegativeMicros(input.registrationCostMicros ?? 0, "registrationCostMicros");
-    const renewalCost = exactNonNegativeMicros(input.renewalCostMicros ?? 0, "renewalCostMicros");
+    const registrationCost = registrationCostInput ?? 0;
+    const renewalCost = renewalCostInput ?? 0;
     const confidenceBasisPoints = Math.max(0, Math.min(10_000, Math.round(Number(extraction["confidence"] ?? 0) <= 1 ? Number(extraction["confidence"] ?? 0) * 10_000 : Number(extraction["confidence"] ?? 0) * 100)));
 
     const [evaluation] = await db.insert(adaptDomainEvaluations).values({
@@ -234,10 +246,10 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
         renewalRisk: extraction["renewalRisk"] ?? "unknown",
         renewalCostMicros: renewalCost,
         modelSuggestedExpenseMicrosNotUsedAsExactCost: exactOptionalMicros(extraction["expenseMicros"]),
-        exactRegistrationCostKnown: input.registrationCostMicros != null,
-        exactRegistrarPricingRequiresProviderEvidence: input.registrationCostMicros == null,
+        exactRegistrationCostKnown: registrationCostInput != null,
+        exactRegistrarPricingRequiresProviderEvidence: registrationCostInput == null,
         observableSignals,
-        commissionBasisPoints: input.commissionBasisPoints ?? null,
+        commissionBasisPoints,
         limitations: arrayOf(extraction["limitations"]),
         researchSessionId: research.sessionId,
         keyFindings: research.keyFindings.slice(0, 15),

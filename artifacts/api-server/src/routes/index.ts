@@ -327,8 +327,10 @@ router.use(visualizationContractsRouter);
 import { computeViewportRouter } from "./compute-viewport";
 import computeNexusRoutes from "./compute-nexus";
 import { computeCreditsRouter } from "./compute-credits";
+import adaptRouter from "./adapt";
 router.use("/compute", computeViewportRouter);
 router.use("/compute", computeNexusRoutes);
 router.use("/compute", computeCreditsRouter);
+router.use(adaptRouter);
 
 export default router;

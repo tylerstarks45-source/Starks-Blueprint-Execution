@@ -21274,3 +21274,561 @@ export const PostComputeSessionsSessionIdCredentialGrantsContractBody = zod.obje
 })
 
 export const PostComputeSessionsSessionIdCredentialGrantsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/autonomy-metrics
+ */
+export const GetAdaptAutonomyMetricsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional()
+})
+
+export const GetAdaptAutonomyMetricsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/business-operations
+ */
+export const PostAdaptBusinessOperationsContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptBusinessOperationsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/capabilities
+ */
+export const GetAdaptCapabilitiesContractQueryParams = zod.object({
+  "active": zod.coerce.string().optional(),
+  "businessId": zod.coerce.string().optional(),
+  "capabilityType": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional()
+})
+
+export const GetAdaptCapabilitiesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/capabilities/sync
+ */
+export const PostAdaptCapabilitiesSyncContractBody = zod.object({
+  "businessId": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostAdaptCapabilitiesSyncContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/capabilities/{id}
+ */
+export const GetAdaptCapabilitiesIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptCapabilitiesIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/discovery
+ */
+export const PostAdaptDiscoveryContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDiscoveryContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/discovery/candidates
+ */
+export const PostAdaptDiscoveryCandidatesContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDiscoveryCandidatesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domain-transactions/{id}/authorize
+ */
+export const PostAdaptDomainTransactionsIdAuthorizeContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptDomainTransactionsIdAuthorizeContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDomainTransactionsIdAuthorizeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domain-transactions/{id}/outcome
+ */
+export const PostAdaptDomainTransactionsIdOutcomeContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptDomainTransactionsIdOutcomeContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDomainTransactionsIdOutcomeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains
+ */
+export const GetAdaptDomainsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdaptDomainsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domains/evaluate
+ */
+export const PostAdaptDomainsEvaluateContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDomainsEvaluateContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/summary
+ */
+export const GetAdaptDomainsSummaryContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional()
+})
+
+export const GetAdaptDomainsSummaryContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/{id}
+ */
+export const GetAdaptDomainsIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptDomainsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/{id}/evaluations
+ */
+export const GetAdaptDomainsIdEvaluationsContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptDomainsIdEvaluationsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domains/{id}/transactions
+ */
+export const PostAdaptDomainsIdTransactionsContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptDomainsIdTransactionsContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptDomainsIdTransactionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/execution-requests
+ */
+export const GetAdaptExecutionRequestsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "executionKind": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdaptExecutionRequestsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests
+ */
+export const PostAdaptExecutionRequestsContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptExecutionRequestsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/execution-requests/{id}
+ */
+export const GetAdaptExecutionRequestsIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptExecutionRequestsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests/{id}/execute
+ */
+export const PostAdaptExecutionRequestsIdExecuteContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptExecutionRequestsIdExecuteContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptExecutionRequestsIdExecuteContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests/{id}/refresh
+ */
+export const PostAdaptExecutionRequestsIdRefreshContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptExecutionRequestsIdRefreshContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptExecutionRequestsIdRefreshContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-entries
+ */
+export const GetAdaptFinancialEntriesContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "operationDbId": zod.coerce.string().optional()
+})
+
+export const GetAdaptFinancialEntriesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/financial-entries
+ */
+export const PostAdaptFinancialEntriesContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptFinancialEntriesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-policies
+ */
+export const GetAdaptFinancialPoliciesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary PUT /adapt/financial-policies
+ */
+export const PutAdaptFinancialPoliciesContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PutAdaptFinancialPoliciesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-summary
+ */
+export const GetAdaptFinancialSummaryContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional()
+})
+
+export const GetAdaptFinancialSummaryContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/integrations
+ */
+export const GetAdaptIntegrationsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdaptIntegrationsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/acquire
+ */
+export const PostAdaptIntegrationsAcquireContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptIntegrationsAcquireContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/integrations/{id}
+ */
+export const GetAdaptIntegrationsIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptIntegrationsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/approve
+ */
+export const PostAdaptIntegrationsIdApproveContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdApproveContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptIntegrationsIdApproveContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/execute
+ */
+export const PostAdaptIntegrationsIdExecuteContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdExecuteContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptIntegrationsIdExecuteContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/quarantine
+ */
+export const PostAdaptIntegrationsIdQuarantineContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdQuarantineContractBody = zod.object({
+  "reason": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostAdaptIntegrationsIdQuarantineContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/repair
+ */
+export const PostAdaptIntegrationsIdRepairContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdRepairContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptIntegrationsIdRepairContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/rollback
+ */
+export const PostAdaptIntegrationsIdRollbackContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdRollbackContractBody = zod.object({
+  "targetVersion": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostAdaptIntegrationsIdRollbackContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/test
+ */
+export const PostAdaptIntegrationsIdTestContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptIntegrationsIdTestContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptIntegrationsIdTestContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/learning-events
+ */
+export const GetAdaptLearningEventsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "eventType": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "operationDbId": zod.coerce.string().optional()
+})
+
+export const GetAdaptLearningEventsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/metadata
+ */
+export const GetAdaptMetadataContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/operations
+ */
+export const GetAdaptOperationsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "operationType": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdaptOperationsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/operations/{id}
+ */
+export const GetAdaptOperationsIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptOperationsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/operations/{id}/process
+ */
+export const PostAdaptOperationsIdProcessContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptOperationsIdProcessContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptOperationsIdProcessContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/operations/{id}/run
+ */
+export const PostAdaptOperationsIdRunContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptOperationsIdRunContractBody = zod.object({
+  "runAfterMs": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostAdaptOperationsIdRunContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/pilots/ecommerce
+ */
+export const PostAdaptPilotsEcommerceContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptPilotsEcommerceContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/platforms
+ */
+export const GetAdaptPlatformsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "verificationStatus": zod.coerce.string().optional()
+})
+
+export const GetAdaptPlatformsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/platforms/{id}
+ */
+export const GetAdaptPlatformsIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptPlatformsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/procedures
+ */
+export const GetAdaptProceduresContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional(),
+  "limit": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const GetAdaptProceduresContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures
+ */
+export const PostAdaptProceduresContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptProceduresContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/procedures/{id}
+ */
+export const GetAdaptProceduresIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetAdaptProceduresIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures/{id}/outcome
+ */
+export const PostAdaptProceduresIdOutcomeContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptProceduresIdOutcomeContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptProceduresIdOutcomeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures/{id}/revalidate
+ */
+export const PostAdaptProceduresIdRevalidateContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostAdaptProceduresIdRevalidateContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostAdaptProceduresIdRevalidateContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

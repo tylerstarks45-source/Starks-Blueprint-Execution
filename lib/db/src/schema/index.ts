@@ -168,3 +168,4 @@ export * from "./secure_transfers";
 export * from "./compute";
 export * from "./nexus_capabilities";
 export * from "./nexus_operations";
+export * from "./adapt";

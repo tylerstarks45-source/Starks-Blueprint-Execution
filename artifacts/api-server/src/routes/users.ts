@@ -3,6 +3,8 @@ import { Router, type IRouter } from "express";
 import { serialize } from "../lib/serialize";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import {
+  adaptFinancialEntries,
+  adaptLearningEvents,
   computeCreditAccountsTable,
   computeCreditLedgerEntriesTable,
   computeCreditPurchasesTable,
@@ -29,6 +31,9 @@ import {
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promise<boolean> {
+  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
+  const actorEvidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.actorUserId, userId)));
+  if (actorEvidenceCount > 0) return false;
   const [account] = await tx.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1).for("update");
   if (!account) return true;
   const hasAccountState = account.availableMicros !== 0
@@ -38,7 +43,6 @@ async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promi
     || account.lifetimeRefundedMicros !== 0
     || account.lifetimeDisputedMicros !== 0;
   if (hasAccountState) return false;
-  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
   const evidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.userId, userId)))
     + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)))
     + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.userId, userId)))
@@ -48,6 +52,13 @@ async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promi
   return true;
 }
 
+
+async function hasAdaptImmutableEvidenceTx(tx: Tx, userId: number): Promise<boolean> {
+  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
+  const count = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptFinancialEntries).where(eq(adaptFinancialEntries.userId, userId)))
+    + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptLearningEvents).where(eq(adaptLearningEvents.userId, userId)));
+  return count > 0;
+}
 
 async function pseudonymizeUserWithFinancialEvidenceTx(tx: Tx, userId: number): Promise<{ anonymized: boolean; stripeSubscriptionIds: string[] }> {
   const tombstoneEmail = `deleted-user-${userId}-${randomUUID()}@anonymized.invalid`;
@@ -258,7 +269,8 @@ router.delete("/users/:id", async (req, res): Promise<void> => {
   let computeFinancialEvidenceRetained = false;
   let stripeSubscriptionIdsToCancel: string[] = [];
   const outcome = await db.transaction(async (tx) => {
-    if (!await deleteUnusedComputeCreditAccountTx(tx, numericId)) {
+    const adaptEvidenceRetained = await hasAdaptImmutableEvidenceTx(tx, numericId);
+    if (adaptEvidenceRetained || !await deleteUnusedComputeCreditAccountTx(tx, numericId)) {
       computeFinancialEvidenceRetained = true;
       const [computeAccount] = await tx.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, numericId)).limit(1);
       if ((computeAccount?.availableMicros ?? 0) > 0 || (computeAccount?.reservedMicros ?? 0) > 0) return "blocked_compute_credits";

@@ -9198,3 +9198,141 @@ export type PostComputeSessionsSessionIdCredentialGrantsContractBody = {
   [key: string]: unknown;
  };
 
+export type GetAdaptAutonomyMetricsContractParams = {
+businessId?: string;
+};
+
+export type PostAdaptBusinessOperationsContractBody = { [key: string]: unknown };
+
+export type GetAdaptCapabilitiesContractParams = {
+active?: string;
+businessId?: string;
+capabilityType?: string;
+limit?: string;
+};
+
+export type PostAdaptCapabilitiesSyncContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAdaptDiscoveryContractBody = { [key: string]: unknown };
+
+export type PostAdaptDiscoveryCandidatesContractBody = { [key: string]: unknown };
+
+export type PostAdaptDomainTransactionsIdAuthorizeContractBody = { [key: string]: unknown };
+
+export type PostAdaptDomainTransactionsIdOutcomeContractBody = { [key: string]: unknown };
+
+export type GetAdaptDomainsContractParams = {
+businessId?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostAdaptDomainsEvaluateContractBody = { [key: string]: unknown };
+
+export type GetAdaptDomainsSummaryContractParams = {
+businessId?: string;
+};
+
+export type PostAdaptDomainsIdTransactionsContractBody = { [key: string]: unknown };
+
+export type GetAdaptExecutionRequestsContractParams = {
+businessId?: string;
+executionKind?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostAdaptExecutionRequestsContractBody = { [key: string]: unknown };
+
+export type PostAdaptExecutionRequestsIdExecuteContractBody = { [key: string]: unknown };
+
+export type PostAdaptExecutionRequestsIdRefreshContractBody = { [key: string]: unknown };
+
+export type GetAdaptFinancialEntriesContractParams = {
+businessId?: string;
+limit?: string;
+operationDbId?: string;
+};
+
+export type PostAdaptFinancialEntriesContractBody = { [key: string]: unknown };
+
+export type PutAdaptFinancialPoliciesContractBody = { [key: string]: unknown };
+
+export type GetAdaptFinancialSummaryContractParams = {
+businessId?: string;
+};
+
+export type GetAdaptIntegrationsContractParams = {
+businessId?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostAdaptIntegrationsAcquireContractBody = { [key: string]: unknown };
+
+export type PostAdaptIntegrationsIdApproveContractBody = { [key: string]: unknown };
+
+export type PostAdaptIntegrationsIdExecuteContractBody = { [key: string]: unknown };
+
+export type PostAdaptIntegrationsIdQuarantineContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAdaptIntegrationsIdRepairContractBody = { [key: string]: unknown };
+
+export type PostAdaptIntegrationsIdRollbackContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  targetVersion?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAdaptIntegrationsIdTestContractBody = { [key: string]: unknown };
+
+export type GetAdaptLearningEventsContractParams = {
+businessId?: string;
+eventType?: string;
+limit?: string;
+operationDbId?: string;
+};
+
+export type GetAdaptOperationsContractParams = {
+businessId?: string;
+limit?: string;
+operationType?: string;
+status?: string;
+};
+
+export type PostAdaptOperationsIdProcessContractBody = { [key: string]: unknown };
+
+export type PostAdaptOperationsIdRunContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  runAfterMs?: unknown;
+  [key: string]: unknown;
+ };
+
+export type PostAdaptPilotsEcommerceContractBody = { [key: string]: unknown };
+
+export type GetAdaptPlatformsContractParams = {
+businessId?: string;
+limit?: string;
+verificationStatus?: string;
+};
+
+export type GetAdaptProceduresContractParams = {
+businessId?: string;
+limit?: string;
+status?: string;
+};
+
+export type PostAdaptProceduresContractBody = { [key: string]: unknown };
+
+export type PostAdaptProceduresIdOutcomeContractBody = { [key: string]: unknown };
+
+export type PostAdaptProceduresIdRevalidateContractBody = { [key: string]: unknown };
+

@@ -109,6 +109,18 @@ import type {
   ErrorResponse,
   GenerateBusinessRecommendationsResponse,
   GetAbTestsContractParams,
+  GetAdaptAutonomyMetricsContractParams,
+  GetAdaptCapabilitiesContractParams,
+  GetAdaptDomainsContractParams,
+  GetAdaptDomainsSummaryContractParams,
+  GetAdaptExecutionRequestsContractParams,
+  GetAdaptFinancialEntriesContractParams,
+  GetAdaptFinancialSummaryContractParams,
+  GetAdaptIntegrationsContractParams,
+  GetAdaptLearningEventsContractParams,
+  GetAdaptOperationsContractParams,
+  GetAdaptPlatformsContractParams,
+  GetAdaptProceduresContractParams,
   GetAdminAiAnalyticsContractParams,
   GetAdminBusinessOpsAnalyticsParams,
   GetAdminLogsParams,
@@ -482,6 +494,31 @@ import type {
   PostAcquisitionPostsContractBody,
   PostAcquisitionPostsPostIdPublishContractBody,
   PostAcquisitionResultsImportContractBody,
+  PostAdaptBusinessOperationsContractBody,
+  PostAdaptCapabilitiesSyncContractBody,
+  PostAdaptDiscoveryCandidatesContractBody,
+  PostAdaptDiscoveryContractBody,
+  PostAdaptDomainTransactionsIdAuthorizeContractBody,
+  PostAdaptDomainTransactionsIdOutcomeContractBody,
+  PostAdaptDomainsEvaluateContractBody,
+  PostAdaptDomainsIdTransactionsContractBody,
+  PostAdaptExecutionRequestsContractBody,
+  PostAdaptExecutionRequestsIdExecuteContractBody,
+  PostAdaptExecutionRequestsIdRefreshContractBody,
+  PostAdaptFinancialEntriesContractBody,
+  PostAdaptIntegrationsAcquireContractBody,
+  PostAdaptIntegrationsIdApproveContractBody,
+  PostAdaptIntegrationsIdExecuteContractBody,
+  PostAdaptIntegrationsIdQuarantineContractBody,
+  PostAdaptIntegrationsIdRepairContractBody,
+  PostAdaptIntegrationsIdRollbackContractBody,
+  PostAdaptIntegrationsIdTestContractBody,
+  PostAdaptOperationsIdProcessContractBody,
+  PostAdaptOperationsIdRunContractBody,
+  PostAdaptPilotsEcommerceContractBody,
+  PostAdaptProceduresContractBody,
+  PostAdaptProceduresIdOutcomeContractBody,
+  PostAdaptProceduresIdRevalidateContractBody,
   PostAdapterFrameworkAdaptersAdapterIdDisableContractBody,
   PostAdapterFrameworkAdaptersAdapterIdEnableContractBody,
   PostAdapterFrameworkRegisterContractBody,
@@ -1041,6 +1078,7 @@ import type {
   PostWorkspaceMigrationsAssetScopesIdRollbackContractBody,
   PostWorkspaceProjectsContractBody,
   PostWorkspaceTemplatesContractBody,
+  PutAdaptFinancialPoliciesContractBody,
   PutAiOrchestratorFilesIdContractBody,
   PutAshControlBusinessesIdContractBody,
   PutAshControlContractBody,
@@ -125403,4 +125441,3691 @@ export const usePostComputeSessionsSessionIdCredentialGrantsContract = <TError =
         TContext
       > => {
       return useMutation(getPostComputeSessionsSessionIdCredentialGrantsContractMutationOptions(options));
+    }
+
+export const getGetAdaptAutonomyMetricsContractUrl = (params?: GetAdaptAutonomyMetricsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/autonomy-metrics?${stringifiedParams}` : `/api/adapt/autonomy-metrics`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/autonomy-metrics
+ */
+export const getAdaptAutonomyMetricsContract = async (params?: GetAdaptAutonomyMetricsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptAutonomyMetricsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptAutonomyMetricsContractQueryKey = (params?: GetAdaptAutonomyMetricsContractParams,) => {
+    return [
+    `/api/adapt/autonomy-metrics`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptAutonomyMetricsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptAutonomyMetricsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptAutonomyMetricsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>> = ({ signal }) => getAdaptAutonomyMetricsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptAutonomyMetricsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>>
+export type GetAdaptAutonomyMetricsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/autonomy-metrics
+ */
+
+export function useGetAdaptAutonomyMetricsContract<TData = Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptAutonomyMetricsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptAutonomyMetricsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptAutonomyMetricsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptBusinessOperationsContractUrl = () => {
+
+
+
+
+  return `/api/adapt/business-operations`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/business-operations
+ */
+export const postAdaptBusinessOperationsContract = async (postAdaptBusinessOperationsContractBody?: PostAdaptBusinessOperationsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptBusinessOperationsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptBusinessOperationsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptBusinessOperationsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>, TError,{data?: BodyType<PostAdaptBusinessOperationsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>, TError,{data?: BodyType<PostAdaptBusinessOperationsContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptBusinessOperationsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>, {data?: BodyType<PostAdaptBusinessOperationsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptBusinessOperationsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptBusinessOperationsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>>
+    export type PostAdaptBusinessOperationsContractMutationBody = BodyType<PostAdaptBusinessOperationsContractBody> | undefined
+    export type PostAdaptBusinessOperationsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/business-operations
+ */
+export const usePostAdaptBusinessOperationsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>, TError,{data?: BodyType<PostAdaptBusinessOperationsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptBusinessOperationsContract>>,
+        TError,
+        {data?: BodyType<PostAdaptBusinessOperationsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptBusinessOperationsContractMutationOptions(options));
+    }
+
+export const getGetAdaptCapabilitiesContractUrl = (params?: GetAdaptCapabilitiesContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/capabilities?${stringifiedParams}` : `/api/adapt/capabilities`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/capabilities
+ */
+export const getAdaptCapabilitiesContract = async (params?: GetAdaptCapabilitiesContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptCapabilitiesContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptCapabilitiesContractQueryKey = (params?: GetAdaptCapabilitiesContractParams,) => {
+    return [
+    `/api/adapt/capabilities`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptCapabilitiesContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptCapabilitiesContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptCapabilitiesContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>> = ({ signal }) => getAdaptCapabilitiesContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptCapabilitiesContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>>
+export type GetAdaptCapabilitiesContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/capabilities
+ */
+
+export function useGetAdaptCapabilitiesContract<TData = Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptCapabilitiesContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptCapabilitiesContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptCapabilitiesSyncContractUrl = () => {
+
+
+
+
+  return `/api/adapt/capabilities/sync`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/capabilities/sync
+ */
+export const postAdaptCapabilitiesSyncContract = async (postAdaptCapabilitiesSyncContractBody?: PostAdaptCapabilitiesSyncContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptCapabilitiesSyncContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptCapabilitiesSyncContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptCapabilitiesSyncContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>, TError,{data?: BodyType<PostAdaptCapabilitiesSyncContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>, TError,{data?: BodyType<PostAdaptCapabilitiesSyncContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptCapabilitiesSyncContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>, {data?: BodyType<PostAdaptCapabilitiesSyncContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptCapabilitiesSyncContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptCapabilitiesSyncContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>>
+    export type PostAdaptCapabilitiesSyncContractMutationBody = BodyType<PostAdaptCapabilitiesSyncContractBody> | undefined
+    export type PostAdaptCapabilitiesSyncContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/capabilities/sync
+ */
+export const usePostAdaptCapabilitiesSyncContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>, TError,{data?: BodyType<PostAdaptCapabilitiesSyncContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptCapabilitiesSyncContract>>,
+        TError,
+        {data?: BodyType<PostAdaptCapabilitiesSyncContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptCapabilitiesSyncContractMutationOptions(options));
+    }
+
+export const getGetAdaptCapabilitiesIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/capabilities/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/capabilities/{id}
+ */
+export const getAdaptCapabilitiesIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptCapabilitiesIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptCapabilitiesIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/capabilities/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptCapabilitiesIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptCapabilitiesIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>> = ({ signal }) => getAdaptCapabilitiesIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptCapabilitiesIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>>
+export type GetAdaptCapabilitiesIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/capabilities/{id}
+ */
+
+export function useGetAdaptCapabilitiesIdContract<TData = Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptCapabilitiesIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptCapabilitiesIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptDiscoveryContractUrl = () => {
+
+
+
+
+  return `/api/adapt/discovery`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/discovery
+ */
+export const postAdaptDiscoveryContract = async (postAdaptDiscoveryContractBody?: PostAdaptDiscoveryContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDiscoveryContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDiscoveryContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDiscoveryContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryContract>>, TError,{data?: BodyType<PostAdaptDiscoveryContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryContract>>, TError,{data?: BodyType<PostAdaptDiscoveryContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDiscoveryContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDiscoveryContract>>, {data?: BodyType<PostAdaptDiscoveryContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptDiscoveryContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDiscoveryContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDiscoveryContract>>>
+    export type PostAdaptDiscoveryContractMutationBody = BodyType<PostAdaptDiscoveryContractBody> | undefined
+    export type PostAdaptDiscoveryContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/discovery
+ */
+export const usePostAdaptDiscoveryContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryContract>>, TError,{data?: BodyType<PostAdaptDiscoveryContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDiscoveryContract>>,
+        TError,
+        {data?: BodyType<PostAdaptDiscoveryContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDiscoveryContractMutationOptions(options));
+    }
+
+export const getPostAdaptDiscoveryCandidatesContractUrl = () => {
+
+
+
+
+  return `/api/adapt/discovery/candidates`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/discovery/candidates
+ */
+export const postAdaptDiscoveryCandidatesContract = async (postAdaptDiscoveryCandidatesContractBody?: PostAdaptDiscoveryCandidatesContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDiscoveryCandidatesContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDiscoveryCandidatesContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDiscoveryCandidatesContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>, TError,{data?: BodyType<PostAdaptDiscoveryCandidatesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>, TError,{data?: BodyType<PostAdaptDiscoveryCandidatesContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDiscoveryCandidatesContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>, {data?: BodyType<PostAdaptDiscoveryCandidatesContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptDiscoveryCandidatesContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDiscoveryCandidatesContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>>
+    export type PostAdaptDiscoveryCandidatesContractMutationBody = BodyType<PostAdaptDiscoveryCandidatesContractBody> | undefined
+    export type PostAdaptDiscoveryCandidatesContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/discovery/candidates
+ */
+export const usePostAdaptDiscoveryCandidatesContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>, TError,{data?: BodyType<PostAdaptDiscoveryCandidatesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDiscoveryCandidatesContract>>,
+        TError,
+        {data?: BodyType<PostAdaptDiscoveryCandidatesContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDiscoveryCandidatesContractMutationOptions(options));
+    }
+
+export const getPostAdaptDomainTransactionsIdAuthorizeContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/domain-transactions/${id}/authorize`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domain-transactions/{id}/authorize
+ */
+export const postAdaptDomainTransactionsIdAuthorizeContract = async (id: string,
+    postAdaptDomainTransactionsIdAuthorizeContractBody?: PostAdaptDomainTransactionsIdAuthorizeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDomainTransactionsIdAuthorizeContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDomainTransactionsIdAuthorizeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDomainTransactionsIdAuthorizeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDomainTransactionsIdAuthorizeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>, {id: string;data?: BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptDomainTransactionsIdAuthorizeContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDomainTransactionsIdAuthorizeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>>
+    export type PostAdaptDomainTransactionsIdAuthorizeContractMutationBody = BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody> | undefined
+    export type PostAdaptDomainTransactionsIdAuthorizeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/domain-transactions/{id}/authorize
+ */
+export const usePostAdaptDomainTransactionsIdAuthorizeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDomainTransactionsIdAuthorizeContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptDomainTransactionsIdAuthorizeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDomainTransactionsIdAuthorizeContractMutationOptions(options));
+    }
+
+export const getPostAdaptDomainTransactionsIdOutcomeContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/domain-transactions/${id}/outcome`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domain-transactions/{id}/outcome
+ */
+export const postAdaptDomainTransactionsIdOutcomeContract = async (id: string,
+    postAdaptDomainTransactionsIdOutcomeContractBody?: PostAdaptDomainTransactionsIdOutcomeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDomainTransactionsIdOutcomeContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDomainTransactionsIdOutcomeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDomainTransactionsIdOutcomeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDomainTransactionsIdOutcomeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>, {id: string;data?: BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptDomainTransactionsIdOutcomeContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDomainTransactionsIdOutcomeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>>
+    export type PostAdaptDomainTransactionsIdOutcomeContractMutationBody = BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody> | undefined
+    export type PostAdaptDomainTransactionsIdOutcomeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/domain-transactions/{id}/outcome
+ */
+export const usePostAdaptDomainTransactionsIdOutcomeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDomainTransactionsIdOutcomeContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptDomainTransactionsIdOutcomeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDomainTransactionsIdOutcomeContractMutationOptions(options));
+    }
+
+export const getGetAdaptDomainsContractUrl = (params?: GetAdaptDomainsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/domains?${stringifiedParams}` : `/api/adapt/domains`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains
+ */
+export const getAdaptDomainsContract = async (params?: GetAdaptDomainsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptDomainsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptDomainsContractQueryKey = (params?: GetAdaptDomainsContractParams,) => {
+    return [
+    `/api/adapt/domains`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptDomainsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptDomainsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptDomainsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptDomainsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptDomainsContract>>> = ({ signal }) => getAdaptDomainsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptDomainsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptDomainsContract>>>
+export type GetAdaptDomainsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/domains
+ */
+
+export function useGetAdaptDomainsContract<TData = Awaited<ReturnType<typeof getAdaptDomainsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptDomainsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptDomainsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptDomainsEvaluateContractUrl = () => {
+
+
+
+
+  return `/api/adapt/domains/evaluate`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domains/evaluate
+ */
+export const postAdaptDomainsEvaluateContract = async (postAdaptDomainsEvaluateContractBody?: PostAdaptDomainsEvaluateContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDomainsEvaluateContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDomainsEvaluateContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDomainsEvaluateContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>, TError,{data?: BodyType<PostAdaptDomainsEvaluateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>, TError,{data?: BodyType<PostAdaptDomainsEvaluateContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDomainsEvaluateContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>, {data?: BodyType<PostAdaptDomainsEvaluateContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptDomainsEvaluateContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDomainsEvaluateContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>>
+    export type PostAdaptDomainsEvaluateContractMutationBody = BodyType<PostAdaptDomainsEvaluateContractBody> | undefined
+    export type PostAdaptDomainsEvaluateContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/domains/evaluate
+ */
+export const usePostAdaptDomainsEvaluateContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>, TError,{data?: BodyType<PostAdaptDomainsEvaluateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDomainsEvaluateContract>>,
+        TError,
+        {data?: BodyType<PostAdaptDomainsEvaluateContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDomainsEvaluateContractMutationOptions(options));
+    }
+
+export const getGetAdaptDomainsSummaryContractUrl = (params?: GetAdaptDomainsSummaryContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/domains/summary?${stringifiedParams}` : `/api/adapt/domains/summary`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/summary
+ */
+export const getAdaptDomainsSummaryContract = async (params?: GetAdaptDomainsSummaryContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptDomainsSummaryContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptDomainsSummaryContractQueryKey = (params?: GetAdaptDomainsSummaryContractParams,) => {
+    return [
+    `/api/adapt/domains/summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptDomainsSummaryContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptDomainsSummaryContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptDomainsSummaryContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>> = ({ signal }) => getAdaptDomainsSummaryContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptDomainsSummaryContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>>
+export type GetAdaptDomainsSummaryContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/domains/summary
+ */
+
+export function useGetAdaptDomainsSummaryContract<TData = Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptDomainsSummaryContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsSummaryContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptDomainsSummaryContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptDomainsIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/domains/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/{id}
+ */
+export const getAdaptDomainsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptDomainsIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptDomainsIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/domains/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptDomainsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptDomainsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptDomainsIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptDomainsIdContract>>> = ({ signal }) => getAdaptDomainsIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptDomainsIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptDomainsIdContract>>>
+export type GetAdaptDomainsIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/domains/{id}
+ */
+
+export function useGetAdaptDomainsIdContract<TData = Awaited<ReturnType<typeof getAdaptDomainsIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptDomainsIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptDomainsIdEvaluationsContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/domains/${id}/evaluations`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/domains/{id}/evaluations
+ */
+export const getAdaptDomainsIdEvaluationsContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptDomainsIdEvaluationsContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptDomainsIdEvaluationsContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/domains/${id}/evaluations`
+    ] as const;
+    }
+
+
+export const getGetAdaptDomainsIdEvaluationsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptDomainsIdEvaluationsContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>> = ({ signal }) => getAdaptDomainsIdEvaluationsContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptDomainsIdEvaluationsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>>
+export type GetAdaptDomainsIdEvaluationsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/domains/{id}/evaluations
+ */
+
+export function useGetAdaptDomainsIdEvaluationsContract<TData = Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptDomainsIdEvaluationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptDomainsIdEvaluationsContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptDomainsIdTransactionsContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/domains/${id}/transactions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/domains/{id}/transactions
+ */
+export const postAdaptDomainsIdTransactionsContract = async (id: string,
+    postAdaptDomainsIdTransactionsContractBody?: PostAdaptDomainsIdTransactionsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptDomainsIdTransactionsContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptDomainsIdTransactionsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptDomainsIdTransactionsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainsIdTransactionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainsIdTransactionsContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptDomainsIdTransactionsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>, {id: string;data?: BodyType<PostAdaptDomainsIdTransactionsContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptDomainsIdTransactionsContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptDomainsIdTransactionsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>>
+    export type PostAdaptDomainsIdTransactionsContractMutationBody = BodyType<PostAdaptDomainsIdTransactionsContractBody> | undefined
+    export type PostAdaptDomainsIdTransactionsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/domains/{id}/transactions
+ */
+export const usePostAdaptDomainsIdTransactionsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>, TError,{id: string;data?: BodyType<PostAdaptDomainsIdTransactionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptDomainsIdTransactionsContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptDomainsIdTransactionsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptDomainsIdTransactionsContractMutationOptions(options));
+    }
+
+export const getGetAdaptExecutionRequestsContractUrl = (params?: GetAdaptExecutionRequestsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/execution-requests?${stringifiedParams}` : `/api/adapt/execution-requests`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/execution-requests
+ */
+export const getAdaptExecutionRequestsContract = async (params?: GetAdaptExecutionRequestsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptExecutionRequestsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptExecutionRequestsContractQueryKey = (params?: GetAdaptExecutionRequestsContractParams,) => {
+    return [
+    `/api/adapt/execution-requests`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptExecutionRequestsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptExecutionRequestsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptExecutionRequestsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>> = ({ signal }) => getAdaptExecutionRequestsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptExecutionRequestsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>>
+export type GetAdaptExecutionRequestsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/execution-requests
+ */
+
+export function useGetAdaptExecutionRequestsContract<TData = Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptExecutionRequestsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptExecutionRequestsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptExecutionRequestsContractUrl = () => {
+
+
+
+
+  return `/api/adapt/execution-requests`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests
+ */
+export const postAdaptExecutionRequestsContract = async (postAdaptExecutionRequestsContractBody?: PostAdaptExecutionRequestsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptExecutionRequestsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptExecutionRequestsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptExecutionRequestsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>, TError,{data?: BodyType<PostAdaptExecutionRequestsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>, TError,{data?: BodyType<PostAdaptExecutionRequestsContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptExecutionRequestsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>, {data?: BodyType<PostAdaptExecutionRequestsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptExecutionRequestsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptExecutionRequestsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>>
+    export type PostAdaptExecutionRequestsContractMutationBody = BodyType<PostAdaptExecutionRequestsContractBody> | undefined
+    export type PostAdaptExecutionRequestsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/execution-requests
+ */
+export const usePostAdaptExecutionRequestsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>, TError,{data?: BodyType<PostAdaptExecutionRequestsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptExecutionRequestsContract>>,
+        TError,
+        {data?: BodyType<PostAdaptExecutionRequestsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptExecutionRequestsContractMutationOptions(options));
+    }
+
+export const getGetAdaptExecutionRequestsIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/execution-requests/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/execution-requests/{id}
+ */
+export const getAdaptExecutionRequestsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptExecutionRequestsIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptExecutionRequestsIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/execution-requests/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptExecutionRequestsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptExecutionRequestsIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>> = ({ signal }) => getAdaptExecutionRequestsIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptExecutionRequestsIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>>
+export type GetAdaptExecutionRequestsIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/execution-requests/{id}
+ */
+
+export function useGetAdaptExecutionRequestsIdContract<TData = Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptExecutionRequestsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptExecutionRequestsIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptExecutionRequestsIdExecuteContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/execution-requests/${id}/execute`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests/{id}/execute
+ */
+export const postAdaptExecutionRequestsIdExecuteContract = async (id: string,
+    postAdaptExecutionRequestsIdExecuteContractBody?: PostAdaptExecutionRequestsIdExecuteContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptExecutionRequestsIdExecuteContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptExecutionRequestsIdExecuteContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptExecutionRequestsIdExecuteContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdExecuteContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptExecutionRequestsIdExecuteContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>, {id: string;data?: BodyType<PostAdaptExecutionRequestsIdExecuteContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptExecutionRequestsIdExecuteContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptExecutionRequestsIdExecuteContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>>
+    export type PostAdaptExecutionRequestsIdExecuteContractMutationBody = BodyType<PostAdaptExecutionRequestsIdExecuteContractBody> | undefined
+    export type PostAdaptExecutionRequestsIdExecuteContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/execution-requests/{id}/execute
+ */
+export const usePostAdaptExecutionRequestsIdExecuteContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptExecutionRequestsIdExecuteContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptExecutionRequestsIdExecuteContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptExecutionRequestsIdExecuteContractMutationOptions(options));
+    }
+
+export const getPostAdaptExecutionRequestsIdRefreshContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/execution-requests/${id}/refresh`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/execution-requests/{id}/refresh
+ */
+export const postAdaptExecutionRequestsIdRefreshContract = async (id: string,
+    postAdaptExecutionRequestsIdRefreshContractBody?: PostAdaptExecutionRequestsIdRefreshContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptExecutionRequestsIdRefreshContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptExecutionRequestsIdRefreshContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptExecutionRequestsIdRefreshContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdRefreshContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdRefreshContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptExecutionRequestsIdRefreshContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>, {id: string;data?: BodyType<PostAdaptExecutionRequestsIdRefreshContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptExecutionRequestsIdRefreshContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptExecutionRequestsIdRefreshContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>>
+    export type PostAdaptExecutionRequestsIdRefreshContractMutationBody = BodyType<PostAdaptExecutionRequestsIdRefreshContractBody> | undefined
+    export type PostAdaptExecutionRequestsIdRefreshContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/execution-requests/{id}/refresh
+ */
+export const usePostAdaptExecutionRequestsIdRefreshContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>, TError,{id: string;data?: BodyType<PostAdaptExecutionRequestsIdRefreshContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptExecutionRequestsIdRefreshContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptExecutionRequestsIdRefreshContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptExecutionRequestsIdRefreshContractMutationOptions(options));
+    }
+
+export const getGetAdaptFinancialEntriesContractUrl = (params?: GetAdaptFinancialEntriesContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/financial-entries?${stringifiedParams}` : `/api/adapt/financial-entries`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-entries
+ */
+export const getAdaptFinancialEntriesContract = async (params?: GetAdaptFinancialEntriesContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptFinancialEntriesContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptFinancialEntriesContractQueryKey = (params?: GetAdaptFinancialEntriesContractParams,) => {
+    return [
+    `/api/adapt/financial-entries`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptFinancialEntriesContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptFinancialEntriesContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptFinancialEntriesContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>> = ({ signal }) => getAdaptFinancialEntriesContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptFinancialEntriesContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>>
+export type GetAdaptFinancialEntriesContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/financial-entries
+ */
+
+export function useGetAdaptFinancialEntriesContract<TData = Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptFinancialEntriesContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialEntriesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptFinancialEntriesContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptFinancialEntriesContractUrl = () => {
+
+
+
+
+  return `/api/adapt/financial-entries`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/financial-entries
+ */
+export const postAdaptFinancialEntriesContract = async (postAdaptFinancialEntriesContractBody?: PostAdaptFinancialEntriesContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptFinancialEntriesContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptFinancialEntriesContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptFinancialEntriesContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>, TError,{data?: BodyType<PostAdaptFinancialEntriesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>, TError,{data?: BodyType<PostAdaptFinancialEntriesContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptFinancialEntriesContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>, {data?: BodyType<PostAdaptFinancialEntriesContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptFinancialEntriesContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptFinancialEntriesContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>>
+    export type PostAdaptFinancialEntriesContractMutationBody = BodyType<PostAdaptFinancialEntriesContractBody> | undefined
+    export type PostAdaptFinancialEntriesContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/financial-entries
+ */
+export const usePostAdaptFinancialEntriesContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>, TError,{data?: BodyType<PostAdaptFinancialEntriesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptFinancialEntriesContract>>,
+        TError,
+        {data?: BodyType<PostAdaptFinancialEntriesContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptFinancialEntriesContractMutationOptions(options));
+    }
+
+export const getGetAdaptFinancialPoliciesContractUrl = () => {
+
+
+
+
+  return `/api/adapt/financial-policies`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-policies
+ */
+export const getAdaptFinancialPoliciesContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptFinancialPoliciesContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptFinancialPoliciesContractQueryKey = () => {
+    return [
+    `/api/adapt/financial-policies`
+    ] as const;
+    }
+
+
+export const getGetAdaptFinancialPoliciesContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptFinancialPoliciesContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>> = ({ signal }) => getAdaptFinancialPoliciesContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptFinancialPoliciesContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>>
+export type GetAdaptFinancialPoliciesContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/financial-policies
+ */
+
+export function useGetAdaptFinancialPoliciesContract<TData = Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialPoliciesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptFinancialPoliciesContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPutAdaptFinancialPoliciesContractUrl = () => {
+
+
+
+
+  return `/api/adapt/financial-policies`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary PUT /adapt/financial-policies
+ */
+export const putAdaptFinancialPoliciesContract = async (putAdaptFinancialPoliciesContractBody?: PutAdaptFinancialPoliciesContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPutAdaptFinancialPoliciesContractUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(putAdaptFinancialPoliciesContractBody)
+  }
+);}
+
+
+
+
+
+export const getPutAdaptFinancialPoliciesContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>, TError,{data?: BodyType<PutAdaptFinancialPoliciesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>, TError,{data?: BodyType<PutAdaptFinancialPoliciesContractBody>}, TContext> => {
+
+const mutationKey = ['putAdaptFinancialPoliciesContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>, {data?: BodyType<PutAdaptFinancialPoliciesContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  putAdaptFinancialPoliciesContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutAdaptFinancialPoliciesContractMutationResult = NonNullable<Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>>
+    export type PutAdaptFinancialPoliciesContractMutationBody = BodyType<PutAdaptFinancialPoliciesContractBody> | undefined
+    export type PutAdaptFinancialPoliciesContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary PUT /adapt/financial-policies
+ */
+export const usePutAdaptFinancialPoliciesContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>, TError,{data?: BodyType<PutAdaptFinancialPoliciesContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof putAdaptFinancialPoliciesContract>>,
+        TError,
+        {data?: BodyType<PutAdaptFinancialPoliciesContractBody>},
+        TContext
+      > => {
+      return useMutation(getPutAdaptFinancialPoliciesContractMutationOptions(options));
+    }
+
+export const getGetAdaptFinancialSummaryContractUrl = (params?: GetAdaptFinancialSummaryContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/financial-summary?${stringifiedParams}` : `/api/adapt/financial-summary`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/financial-summary
+ */
+export const getAdaptFinancialSummaryContract = async (params?: GetAdaptFinancialSummaryContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptFinancialSummaryContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptFinancialSummaryContractQueryKey = (params?: GetAdaptFinancialSummaryContractParams,) => {
+    return [
+    `/api/adapt/financial-summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptFinancialSummaryContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptFinancialSummaryContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptFinancialSummaryContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>> = ({ signal }) => getAdaptFinancialSummaryContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptFinancialSummaryContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>>
+export type GetAdaptFinancialSummaryContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/financial-summary
+ */
+
+export function useGetAdaptFinancialSummaryContract<TData = Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptFinancialSummaryContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptFinancialSummaryContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptFinancialSummaryContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptIntegrationsContractUrl = (params?: GetAdaptIntegrationsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/integrations?${stringifiedParams}` : `/api/adapt/integrations`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/integrations
+ */
+export const getAdaptIntegrationsContract = async (params?: GetAdaptIntegrationsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptIntegrationsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptIntegrationsContractQueryKey = (params?: GetAdaptIntegrationsContractParams,) => {
+    return [
+    `/api/adapt/integrations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptIntegrationsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptIntegrationsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptIntegrationsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptIntegrationsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptIntegrationsContract>>> = ({ signal }) => getAdaptIntegrationsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptIntegrationsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptIntegrationsContract>>>
+export type GetAdaptIntegrationsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/integrations
+ */
+
+export function useGetAdaptIntegrationsContract<TData = Awaited<ReturnType<typeof getAdaptIntegrationsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptIntegrationsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptIntegrationsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptIntegrationsAcquireContractUrl = () => {
+
+
+
+
+  return `/api/adapt/integrations/acquire`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/acquire
+ */
+export const postAdaptIntegrationsAcquireContract = async (postAdaptIntegrationsAcquireContractBody?: PostAdaptIntegrationsAcquireContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsAcquireContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsAcquireContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsAcquireContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>, TError,{data?: BodyType<PostAdaptIntegrationsAcquireContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>, TError,{data?: BodyType<PostAdaptIntegrationsAcquireContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsAcquireContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>, {data?: BodyType<PostAdaptIntegrationsAcquireContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptIntegrationsAcquireContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsAcquireContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>>
+    export type PostAdaptIntegrationsAcquireContractMutationBody = BodyType<PostAdaptIntegrationsAcquireContractBody> | undefined
+    export type PostAdaptIntegrationsAcquireContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/acquire
+ */
+export const usePostAdaptIntegrationsAcquireContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>, TError,{data?: BodyType<PostAdaptIntegrationsAcquireContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsAcquireContract>>,
+        TError,
+        {data?: BodyType<PostAdaptIntegrationsAcquireContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsAcquireContractMutationOptions(options));
+    }
+
+export const getGetAdaptIntegrationsIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/integrations/{id}
+ */
+export const getAdaptIntegrationsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptIntegrationsIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptIntegrationsIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/integrations/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptIntegrationsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptIntegrationsIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>> = ({ signal }) => getAdaptIntegrationsIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptIntegrationsIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>>
+export type GetAdaptIntegrationsIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/integrations/{id}
+ */
+
+export function useGetAdaptIntegrationsIdContract<TData = Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptIntegrationsIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptIntegrationsIdApproveContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/approve`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/approve
+ */
+export const postAdaptIntegrationsIdApproveContract = async (id: string,
+    postAdaptIntegrationsIdApproveContractBody?: PostAdaptIntegrationsIdApproveContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdApproveContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdApproveContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdApproveContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdApproveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdApproveContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdApproveContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdApproveContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdApproveContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdApproveContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>>
+    export type PostAdaptIntegrationsIdApproveContractMutationBody = BodyType<PostAdaptIntegrationsIdApproveContractBody> | undefined
+    export type PostAdaptIntegrationsIdApproveContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/approve
+ */
+export const usePostAdaptIntegrationsIdApproveContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdApproveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdApproveContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdApproveContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdApproveContractMutationOptions(options));
+    }
+
+export const getPostAdaptIntegrationsIdExecuteContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/execute`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/execute
+ */
+export const postAdaptIntegrationsIdExecuteContract = async (id: string,
+    postAdaptIntegrationsIdExecuteContractBody?: PostAdaptIntegrationsIdExecuteContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdExecuteContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdExecuteContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdExecuteContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdExecuteContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdExecuteContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdExecuteContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdExecuteContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdExecuteContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>>
+    export type PostAdaptIntegrationsIdExecuteContractMutationBody = BodyType<PostAdaptIntegrationsIdExecuteContractBody> | undefined
+    export type PostAdaptIntegrationsIdExecuteContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/execute
+ */
+export const usePostAdaptIntegrationsIdExecuteContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdExecuteContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdExecuteContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdExecuteContractMutationOptions(options));
+    }
+
+export const getPostAdaptIntegrationsIdQuarantineContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/quarantine`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/quarantine
+ */
+export const postAdaptIntegrationsIdQuarantineContract = async (id: string,
+    postAdaptIntegrationsIdQuarantineContractBody?: PostAdaptIntegrationsIdQuarantineContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdQuarantineContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdQuarantineContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdQuarantineContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdQuarantineContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdQuarantineContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdQuarantineContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdQuarantineContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdQuarantineContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdQuarantineContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>>
+    export type PostAdaptIntegrationsIdQuarantineContractMutationBody = BodyType<PostAdaptIntegrationsIdQuarantineContractBody> | undefined
+    export type PostAdaptIntegrationsIdQuarantineContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/quarantine
+ */
+export const usePostAdaptIntegrationsIdQuarantineContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdQuarantineContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdQuarantineContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdQuarantineContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdQuarantineContractMutationOptions(options));
+    }
+
+export const getPostAdaptIntegrationsIdRepairContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/repair`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/repair
+ */
+export const postAdaptIntegrationsIdRepairContract = async (id: string,
+    postAdaptIntegrationsIdRepairContractBody?: PostAdaptIntegrationsIdRepairContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdRepairContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdRepairContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdRepairContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRepairContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRepairContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdRepairContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdRepairContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdRepairContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdRepairContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>>
+    export type PostAdaptIntegrationsIdRepairContractMutationBody = BodyType<PostAdaptIntegrationsIdRepairContractBody> | undefined
+    export type PostAdaptIntegrationsIdRepairContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/repair
+ */
+export const usePostAdaptIntegrationsIdRepairContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRepairContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdRepairContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdRepairContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdRepairContractMutationOptions(options));
+    }
+
+export const getPostAdaptIntegrationsIdRollbackContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/rollback`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/rollback
+ */
+export const postAdaptIntegrationsIdRollbackContract = async (id: string,
+    postAdaptIntegrationsIdRollbackContractBody?: PostAdaptIntegrationsIdRollbackContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdRollbackContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdRollbackContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdRollbackContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRollbackContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRollbackContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdRollbackContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdRollbackContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdRollbackContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdRollbackContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>>
+    export type PostAdaptIntegrationsIdRollbackContractMutationBody = BodyType<PostAdaptIntegrationsIdRollbackContractBody> | undefined
+    export type PostAdaptIntegrationsIdRollbackContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/rollback
+ */
+export const usePostAdaptIntegrationsIdRollbackContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdRollbackContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdRollbackContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdRollbackContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdRollbackContractMutationOptions(options));
+    }
+
+export const getPostAdaptIntegrationsIdTestContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/integrations/${id}/test`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/integrations/{id}/test
+ */
+export const postAdaptIntegrationsIdTestContract = async (id: string,
+    postAdaptIntegrationsIdTestContractBody?: PostAdaptIntegrationsIdTestContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptIntegrationsIdTestContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptIntegrationsIdTestContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptIntegrationsIdTestContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdTestContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdTestContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptIntegrationsIdTestContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>, {id: string;data?: BodyType<PostAdaptIntegrationsIdTestContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptIntegrationsIdTestContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptIntegrationsIdTestContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>>
+    export type PostAdaptIntegrationsIdTestContractMutationBody = BodyType<PostAdaptIntegrationsIdTestContractBody> | undefined
+    export type PostAdaptIntegrationsIdTestContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/integrations/{id}/test
+ */
+export const usePostAdaptIntegrationsIdTestContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>, TError,{id: string;data?: BodyType<PostAdaptIntegrationsIdTestContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptIntegrationsIdTestContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptIntegrationsIdTestContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptIntegrationsIdTestContractMutationOptions(options));
+    }
+
+export const getGetAdaptLearningEventsContractUrl = (params?: GetAdaptLearningEventsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/learning-events?${stringifiedParams}` : `/api/adapt/learning-events`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/learning-events
+ */
+export const getAdaptLearningEventsContract = async (params?: GetAdaptLearningEventsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptLearningEventsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptLearningEventsContractQueryKey = (params?: GetAdaptLearningEventsContractParams,) => {
+    return [
+    `/api/adapt/learning-events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptLearningEventsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptLearningEventsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptLearningEventsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptLearningEventsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptLearningEventsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptLearningEventsContract>>> = ({ signal }) => getAdaptLearningEventsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptLearningEventsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptLearningEventsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptLearningEventsContract>>>
+export type GetAdaptLearningEventsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/learning-events
+ */
+
+export function useGetAdaptLearningEventsContract<TData = Awaited<ReturnType<typeof getAdaptLearningEventsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptLearningEventsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptLearningEventsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptLearningEventsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptMetadataContractUrl = () => {
+
+
+
+
+  return `/api/adapt/metadata`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/metadata
+ */
+export const getAdaptMetadataContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptMetadataContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptMetadataContractQueryKey = () => {
+    return [
+    `/api/adapt/metadata`
+    ] as const;
+    }
+
+
+export const getGetAdaptMetadataContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptMetadataContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptMetadataContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptMetadataContract>>> = ({ signal }) => getAdaptMetadataContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptMetadataContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptMetadataContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptMetadataContract>>>
+export type GetAdaptMetadataContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/metadata
+ */
+
+export function useGetAdaptMetadataContract<TData = Awaited<ReturnType<typeof getAdaptMetadataContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptMetadataContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptOperationsContractUrl = (params?: GetAdaptOperationsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/operations?${stringifiedParams}` : `/api/adapt/operations`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/operations
+ */
+export const getAdaptOperationsContract = async (params?: GetAdaptOperationsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptOperationsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptOperationsContractQueryKey = (params?: GetAdaptOperationsContractParams,) => {
+    return [
+    `/api/adapt/operations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptOperationsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptOperationsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptOperationsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptOperationsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptOperationsContract>>> = ({ signal }) => getAdaptOperationsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptOperationsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptOperationsContract>>>
+export type GetAdaptOperationsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/operations
+ */
+
+export function useGetAdaptOperationsContract<TData = Awaited<ReturnType<typeof getAdaptOperationsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptOperationsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptOperationsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptOperationsIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/operations/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/operations/{id}
+ */
+export const getAdaptOperationsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptOperationsIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptOperationsIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/operations/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptOperationsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptOperationsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptOperationsIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptOperationsIdContract>>> = ({ signal }) => getAdaptOperationsIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptOperationsIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptOperationsIdContract>>>
+export type GetAdaptOperationsIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/operations/{id}
+ */
+
+export function useGetAdaptOperationsIdContract<TData = Awaited<ReturnType<typeof getAdaptOperationsIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptOperationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptOperationsIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptOperationsIdProcessContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/operations/${id}/process`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/operations/{id}/process
+ */
+export const postAdaptOperationsIdProcessContract = async (id: string,
+    postAdaptOperationsIdProcessContractBody?: PostAdaptOperationsIdProcessContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptOperationsIdProcessContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptOperationsIdProcessContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptOperationsIdProcessContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdProcessContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdProcessContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptOperationsIdProcessContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>, {id: string;data?: BodyType<PostAdaptOperationsIdProcessContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptOperationsIdProcessContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptOperationsIdProcessContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>>
+    export type PostAdaptOperationsIdProcessContractMutationBody = BodyType<PostAdaptOperationsIdProcessContractBody> | undefined
+    export type PostAdaptOperationsIdProcessContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/operations/{id}/process
+ */
+export const usePostAdaptOperationsIdProcessContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdProcessContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptOperationsIdProcessContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptOperationsIdProcessContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptOperationsIdProcessContractMutationOptions(options));
+    }
+
+export const getPostAdaptOperationsIdRunContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/operations/${id}/run`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/operations/{id}/run
+ */
+export const postAdaptOperationsIdRunContract = async (id: string,
+    postAdaptOperationsIdRunContractBody?: PostAdaptOperationsIdRunContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptOperationsIdRunContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptOperationsIdRunContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptOperationsIdRunContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdRunContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdRunContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptOperationsIdRunContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>, {id: string;data?: BodyType<PostAdaptOperationsIdRunContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptOperationsIdRunContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptOperationsIdRunContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>>
+    export type PostAdaptOperationsIdRunContractMutationBody = BodyType<PostAdaptOperationsIdRunContractBody> | undefined
+    export type PostAdaptOperationsIdRunContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/operations/{id}/run
+ */
+export const usePostAdaptOperationsIdRunContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>, TError,{id: string;data?: BodyType<PostAdaptOperationsIdRunContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptOperationsIdRunContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptOperationsIdRunContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptOperationsIdRunContractMutationOptions(options));
+    }
+
+export const getPostAdaptPilotsEcommerceContractUrl = () => {
+
+
+
+
+  return `/api/adapt/pilots/ecommerce`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/pilots/ecommerce
+ */
+export const postAdaptPilotsEcommerceContract = async (postAdaptPilotsEcommerceContractBody?: PostAdaptPilotsEcommerceContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptPilotsEcommerceContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptPilotsEcommerceContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptPilotsEcommerceContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>, TError,{data?: BodyType<PostAdaptPilotsEcommerceContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>, TError,{data?: BodyType<PostAdaptPilotsEcommerceContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptPilotsEcommerceContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>, {data?: BodyType<PostAdaptPilotsEcommerceContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptPilotsEcommerceContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptPilotsEcommerceContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>>
+    export type PostAdaptPilotsEcommerceContractMutationBody = BodyType<PostAdaptPilotsEcommerceContractBody> | undefined
+    export type PostAdaptPilotsEcommerceContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/pilots/ecommerce
+ */
+export const usePostAdaptPilotsEcommerceContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>, TError,{data?: BodyType<PostAdaptPilotsEcommerceContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptPilotsEcommerceContract>>,
+        TError,
+        {data?: BodyType<PostAdaptPilotsEcommerceContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptPilotsEcommerceContractMutationOptions(options));
+    }
+
+export const getGetAdaptPlatformsContractUrl = (params?: GetAdaptPlatformsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/platforms?${stringifiedParams}` : `/api/adapt/platforms`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/platforms
+ */
+export const getAdaptPlatformsContract = async (params?: GetAdaptPlatformsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptPlatformsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptPlatformsContractQueryKey = (params?: GetAdaptPlatformsContractParams,) => {
+    return [
+    `/api/adapt/platforms`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptPlatformsContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptPlatformsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptPlatformsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptPlatformsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptPlatformsContract>>> = ({ signal }) => getAdaptPlatformsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptPlatformsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptPlatformsContract>>>
+export type GetAdaptPlatformsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/platforms
+ */
+
+export function useGetAdaptPlatformsContract<TData = Awaited<ReturnType<typeof getAdaptPlatformsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptPlatformsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptPlatformsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptPlatformsIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/platforms/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/platforms/{id}
+ */
+export const getAdaptPlatformsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptPlatformsIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptPlatformsIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/platforms/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptPlatformsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptPlatformsIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>> = ({ signal }) => getAdaptPlatformsIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptPlatformsIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>>
+export type GetAdaptPlatformsIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/platforms/{id}
+ */
+
+export function useGetAdaptPlatformsIdContract<TData = Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptPlatformsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptPlatformsIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdaptProceduresContractUrl = (params?: GetAdaptProceduresContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/adapt/procedures?${stringifiedParams}` : `/api/adapt/procedures`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/procedures
+ */
+export const getAdaptProceduresContract = async (params?: GetAdaptProceduresContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptProceduresContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptProceduresContractQueryKey = (params?: GetAdaptProceduresContractParams,) => {
+    return [
+    `/api/adapt/procedures`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAdaptProceduresContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptProceduresContract>>, TError = ErrorType<ErrorResponse>>(params?: GetAdaptProceduresContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptProceduresContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptProceduresContract>>> = ({ signal }) => getAdaptProceduresContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptProceduresContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptProceduresContract>>>
+export type GetAdaptProceduresContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/procedures
+ */
+
+export function useGetAdaptProceduresContract<TData = Awaited<ReturnType<typeof getAdaptProceduresContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetAdaptProceduresContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptProceduresContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptProceduresContractUrl = () => {
+
+
+
+
+  return `/api/adapt/procedures`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures
+ */
+export const postAdaptProceduresContract = async (postAdaptProceduresContractBody?: PostAdaptProceduresContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptProceduresContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptProceduresContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptProceduresContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresContract>>, TError,{data?: BodyType<PostAdaptProceduresContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresContract>>, TError,{data?: BodyType<PostAdaptProceduresContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptProceduresContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptProceduresContract>>, {data?: BodyType<PostAdaptProceduresContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postAdaptProceduresContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptProceduresContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptProceduresContract>>>
+    export type PostAdaptProceduresContractMutationBody = BodyType<PostAdaptProceduresContractBody> | undefined
+    export type PostAdaptProceduresContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/procedures
+ */
+export const usePostAdaptProceduresContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresContract>>, TError,{data?: BodyType<PostAdaptProceduresContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptProceduresContract>>,
+        TError,
+        {data?: BodyType<PostAdaptProceduresContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptProceduresContractMutationOptions(options));
+    }
+
+export const getGetAdaptProceduresIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/procedures/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/procedures/{id}
+ */
+export const getAdaptProceduresIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptProceduresIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptProceduresIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/adapt/procedures/${id}`
+    ] as const;
+    }
+
+
+export const getGetAdaptProceduresIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptProceduresIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptProceduresIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptProceduresIdContract>>> = ({ signal }) => getAdaptProceduresIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptProceduresIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptProceduresIdContract>>>
+export type GetAdaptProceduresIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/procedures/{id}
+ */
+
+export function useGetAdaptProceduresIdContract<TData = Awaited<ReturnType<typeof getAdaptProceduresIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptProceduresIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptProceduresIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostAdaptProceduresIdOutcomeContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/procedures/${id}/outcome`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures/{id}/outcome
+ */
+export const postAdaptProceduresIdOutcomeContract = async (id: string,
+    postAdaptProceduresIdOutcomeContractBody?: PostAdaptProceduresIdOutcomeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptProceduresIdOutcomeContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptProceduresIdOutcomeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptProceduresIdOutcomeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdOutcomeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdOutcomeContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptProceduresIdOutcomeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>, {id: string;data?: BodyType<PostAdaptProceduresIdOutcomeContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptProceduresIdOutcomeContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptProceduresIdOutcomeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>>
+    export type PostAdaptProceduresIdOutcomeContractMutationBody = BodyType<PostAdaptProceduresIdOutcomeContractBody> | undefined
+    export type PostAdaptProceduresIdOutcomeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/procedures/{id}/outcome
+ */
+export const usePostAdaptProceduresIdOutcomeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdOutcomeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptProceduresIdOutcomeContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptProceduresIdOutcomeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptProceduresIdOutcomeContractMutationOptions(options));
+    }
+
+export const getPostAdaptProceduresIdRevalidateContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/adapt/procedures/${id}/revalidate`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /adapt/procedures/{id}/revalidate
+ */
+export const postAdaptProceduresIdRevalidateContract = async (id: string,
+    postAdaptProceduresIdRevalidateContractBody?: PostAdaptProceduresIdRevalidateContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostAdaptProceduresIdRevalidateContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAdaptProceduresIdRevalidateContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostAdaptProceduresIdRevalidateContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdRevalidateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdRevalidateContractBody>}, TContext> => {
+
+const mutationKey = ['postAdaptProceduresIdRevalidateContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>, {id: string;data?: BodyType<PostAdaptProceduresIdRevalidateContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postAdaptProceduresIdRevalidateContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAdaptProceduresIdRevalidateContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>>
+    export type PostAdaptProceduresIdRevalidateContractMutationBody = BodyType<PostAdaptProceduresIdRevalidateContractBody> | undefined
+    export type PostAdaptProceduresIdRevalidateContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /adapt/procedures/{id}/revalidate
+ */
+export const usePostAdaptProceduresIdRevalidateContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>, TError,{id: string;data?: BodyType<PostAdaptProceduresIdRevalidateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAdaptProceduresIdRevalidateContract>>,
+        TError,
+        {id: string;data?: BodyType<PostAdaptProceduresIdRevalidateContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostAdaptProceduresIdRevalidateContractMutationOptions(options));
     }

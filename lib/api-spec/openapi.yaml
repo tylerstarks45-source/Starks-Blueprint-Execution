@@ -46997,6 +46997,1428 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /adapt/autonomy-metrics:
+    get:
+      operationId: getAdaptAutonomyMetricsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/autonomy-metrics"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/business-operations:
+    post:
+      operationId: postAdaptBusinessOperationsContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/business-operations"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/capabilities:
+    get:
+      operationId: getAdaptCapabilitiesContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/capabilities"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "active"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "capabilityType"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/capabilities/sync:
+    post:
+      operationId: postAdaptCapabilitiesSyncContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/capabilities/sync"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "businessId":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/capabilities/{id}:
+    get:
+      operationId: getAdaptCapabilitiesIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/capabilities/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/discovery:
+    post:
+      operationId: postAdaptDiscoveryContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/discovery"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/discovery/candidates:
+    post:
+      operationId: postAdaptDiscoveryCandidatesContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/discovery/candidates"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domain-transactions/{id}/authorize:
+    post:
+      operationId: postAdaptDomainTransactionsIdAuthorizeContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/domain-transactions/{id}/authorize"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domain-transactions/{id}/outcome:
+    post:
+      operationId: postAdaptDomainTransactionsIdOutcomeContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/domain-transactions/{id}/outcome"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains:
+    get:
+      operationId: getAdaptDomainsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/domains"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "status"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains/evaluate:
+    post:
+      operationId: postAdaptDomainsEvaluateContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/domains/evaluate"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains/summary:
+    get:
+      operationId: getAdaptDomainsSummaryContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/domains/summary"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains/{id}:
+    get:
+      operationId: getAdaptDomainsIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/domains/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains/{id}/evaluations:
+    get:
+      operationId: getAdaptDomainsIdEvaluationsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/domains/{id}/evaluations"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/domains/{id}/transactions:
+    post:
+      operationId: postAdaptDomainsIdTransactionsContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/domains/{id}/transactions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/execution-requests:
+    get:
+      operationId: getAdaptExecutionRequestsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/execution-requests"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "executionKind"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "status"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postAdaptExecutionRequestsContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/execution-requests"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/execution-requests/{id}:
+    get:
+      operationId: getAdaptExecutionRequestsIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/execution-requests/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/execution-requests/{id}/execute:
+    post:
+      operationId: postAdaptExecutionRequestsIdExecuteContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/execution-requests/{id}/execute"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/execution-requests/{id}/refresh:
+    post:
+      operationId: postAdaptExecutionRequestsIdRefreshContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/execution-requests/{id}/refresh"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/financial-entries:
+    get:
+      operationId: getAdaptFinancialEntriesContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/financial-entries"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "operationDbId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postAdaptFinancialEntriesContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/financial-entries"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/financial-policies:
+    get:
+      operationId: getAdaptFinancialPoliciesContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/financial-policies"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: putAdaptFinancialPoliciesContract
+      tags: [phase43-contracts]
+      summary: "PUT /adapt/financial-policies"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/financial-summary:
+    get:
+      operationId: getAdaptFinancialSummaryContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/financial-summary"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations:
+    get:
+      operationId: getAdaptIntegrationsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/integrations"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "status"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/acquire:
+    post:
+      operationId: postAdaptIntegrationsAcquireContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/acquire"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}:
+    get:
+      operationId: getAdaptIntegrationsIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/integrations/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/approve:
+    post:
+      operationId: postAdaptIntegrationsIdApproveContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/approve"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/execute:
+    post:
+      operationId: postAdaptIntegrationsIdExecuteContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/execute"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/quarantine:
+    post:
+      operationId: postAdaptIntegrationsIdQuarantineContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/quarantine"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "reason":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/repair:
+    post:
+      operationId: postAdaptIntegrationsIdRepairContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/repair"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/rollback:
+    post:
+      operationId: postAdaptIntegrationsIdRollbackContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/rollback"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "targetVersion":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/integrations/{id}/test:
+    post:
+      operationId: postAdaptIntegrationsIdTestContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/integrations/{id}/test"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/learning-events:
+    get:
+      operationId: getAdaptLearningEventsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/learning-events"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "eventType"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "operationDbId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/metadata:
+    get:
+      operationId: getAdaptMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/operations:
+    get:
+      operationId: getAdaptOperationsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/operations"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "operationType"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "status"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/operations/{id}:
+    get:
+      operationId: getAdaptOperationsIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/operations/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/operations/{id}/process:
+    post:
+      operationId: postAdaptOperationsIdProcessContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/operations/{id}/process"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/operations/{id}/run:
+    post:
+      operationId: postAdaptOperationsIdRunContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/operations/{id}/run"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "runAfterMs":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
+      responses:
+        "202":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/pilots/ecommerce:
+    post:
+      operationId: postAdaptPilotsEcommerceContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/pilots/ecommerce"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/platforms:
+    get:
+      operationId: getAdaptPlatformsContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/platforms"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "verificationStatus"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/platforms/{id}:
+    get:
+      operationId: getAdaptPlatformsIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/platforms/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/procedures:
+    get:
+      operationId: getAdaptProceduresContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/procedures"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: "status"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postAdaptProceduresContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/procedures"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/procedures/{id}:
+    get:
+      operationId: getAdaptProceduresIdContract
+      tags: [phase43-contracts]
+      summary: "GET /adapt/procedures/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/procedures/{id}/outcome:
+    post:
+      operationId: postAdaptProceduresIdOutcomeContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/procedures/{id}/outcome"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /adapt/procedures/{id}/revalidate:
+    post:
+      operationId: postAdaptProceduresIdRevalidateContract
+      tags: [phase43-contracts]
+      summary: "POST /adapt/procedures/{id}/revalidate"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   parameters:
     BusinessId:

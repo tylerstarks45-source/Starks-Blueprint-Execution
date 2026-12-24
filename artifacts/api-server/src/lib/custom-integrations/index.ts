@@ -4,8 +4,9 @@
 // the real API succeeded) -> approved (owner) -> usable by ASH. Any edit returns it to draft.
 import { isIP } from "node:net";
 import { z } from "zod";
+import { parse as parseYaml } from "yaml";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
-import { db, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
+import { db, adaptIntegrationRuns, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
 import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
@@ -39,6 +40,8 @@ export const IntegrationInput = z.object({
     description: z.string().max(500).default(""),
     query: z.array(z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/)).max(20).optional(),
     kind: z.enum(KINDS).optional(),
+    baseUrl: z.string().url().max(300).refine((u) => u.startsWith("https://") && !isBlockedUrl(u), "action baseUrl must be a public https URL")
+      .refine((u) => { const p = new URL(u); return !p.username && !p.password && !p.search && !p.hash; }, "action baseUrl can't contain credentials, a query or a fragment").optional(),
   })).min(1).max(25).refine((a) => new Set(a.map((x) => x.name)).size === a.length, "action names must be unique"),
   capabilities: z.array(z.string().max(60)).max(10).default([]),
   businessId: z.number().int().positive().nullish(),
@@ -172,6 +175,185 @@ function jsonObjectFromModel(content: string): unknown {
   return JSON.parse(content.slice(start, end + 1));
 }
 
+
+function objectRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function safeOperationName(raw: unknown, fallback: string): string {
+  const source = String(raw ?? fallback).replace(/[^A-Za-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 48);
+  const candidate = /^[A-Za-z]/.test(source) ? source : `op_${source}`.slice(0, 48);
+  return /^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(candidate) ? candidate : fallback.slice(0, 48);
+}
+
+function actionKindForOpenApi(method: string, operationId: string, path: string): "connect_service" | "publish" | "spend" | "delete" {
+  const text = `${method} ${operationId} ${path}`.toLowerCase();
+  if (method === "DELETE") return "delete";
+  if (/(spend|budget|billing|payment|charge|invoice|purchase|campaign|ad_)/.test(text)) return "spend";
+  return method === "GET" ? "connect_service" : "publish";
+}
+
+function credentialKeyForService(serviceName: string, suffix: "API_KEY" | "TOKEN"): string {
+  const base = serviceName.toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "SERVICE";
+  return `${base}_${suffix}`;
+}
+
+function resolveOpenApiComponentRef(spec: Record<string, unknown>, value: Record<string, unknown>, componentType: "parameters" | "securitySchemes"): Record<string, unknown> {
+  const ref = typeof value["$ref"] === "string" ? value["$ref"] : "";
+  if (!ref) return value;
+  const prefix = `#/components/${componentType}/`;
+  if (!ref.startsWith(prefix)) return value;
+  const name = ref.slice(prefix.length).split("/")[0] ?? "";
+  return objectRecord(objectRecord(objectRecord(spec["components"])[componentType])[name]);
+}
+
+function authFromOpenApi(spec: Record<string, unknown>, serviceName: string): Record<string, unknown> {
+  const components = objectRecord(spec["components"]);
+  const schemes = objectRecord(components["securitySchemes"]);
+  for (const schemeValue of Object.values(schemes)) {
+    const scheme = resolveOpenApiComponentRef(spec, objectRecord(schemeValue), "securitySchemes");
+    if (scheme["type"] === "http" && String(scheme["scheme"] ?? "").toLowerCase() === "bearer") {
+      return { type: "bearer", credentialKey: credentialKeyForService(serviceName, "TOKEN") };
+    }
+    if (scheme["type"] === "apiKey" && ["header", "query"].includes(String(scheme["in"] ?? ""))) {
+      const name = String(scheme["name"] ?? "").trim();
+      if (/^[A-Za-z0-9_-]{1,64}$/.test(name)) return { type: scheme["in"], name, credentialKey: credentialKeyForService(serviceName, "API_KEY") };
+    }
+  }
+  return { type: "none" };
+}
+
+function normalizedOpenApiServerUrl(value: unknown, docsUrl: string): string | null {
+  if (typeof value !== "string" || !value.trim() || value.includes("{")) return null;
+  try {
+    const parsed = new URL(value, docsUrl);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash || isBlockedUrl(parsed.toString())) return null;
+    return parsed.toString().replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+/** Deterministically acquire a constrained declarative integration from an OpenAPI 3 JSON/YAML
+ * document. Only the fixed parsed operations can ever execute; unsupported operations are omitted
+ * rather than approximated. The package remains draft until sandbox-tested and owner-approved. */
+export async function generateIntegrationFromOpenApi(userId: number, raw: unknown): Promise<{ integration: CustomIntegration; generation: Record<string, unknown> } | { error: string }> {
+  const parsedInput = DocumentationGenerationInput.safeParse(raw);
+  if (!parsedInput.success) return { error: parsedInput.error.issues.map((i) => `${i.path.join(".") || "request"}: ${i.message}`).join("; ").slice(0, 600) };
+  const input = parsedInput.data;
+  let response: Awaited<ReturnType<typeof publicFetch>>;
+  try {
+    response = await publicFetch(input.docsUrl, {}, { maxResponseBytes: 384_000, timeoutMs: 15_000 });
+  } catch (error) {
+    return { error: `OpenAPI specification fetch failed: ${error instanceof Error ? error.message : "request failed"}`.slice(0, 600) };
+  }
+  if (!response.ok) return { error: `OpenAPI specification fetch returned HTTP ${response.status}` };
+  const documentText = (await response.text()).slice(0, 384_000);
+  let spec: Record<string, unknown>;
+  try {
+    spec = objectRecord(parseYaml(documentText));
+  } catch (error) {
+    return { error: `OpenAPI document could not be parsed as JSON/YAML: ${error instanceof Error ? error.message : "parse failed"}`.slice(0, 600) };
+  }
+  const version = String(spec["openapi"] ?? "");
+  if (!/^3\./.test(version)) return { error: "Only OpenAPI 3.x documents are supported; no operational capability was assumed" };
+  const servers = Array.isArray(spec["servers"]) ? spec["servers"] : [];
+  const rootBaseUrl = normalizedOpenApiServerUrl(objectRecord(servers[0])["url"], input.docsUrl);
+  if (!rootBaseUrl) return { error: "OpenAPI document must declare one concrete server URL; templated, credential-bearing, non-public or missing servers are not supported" };
+  const base = new URL(rootBaseUrl);
+  const auth = authFromOpenApi(spec, input.serviceName);
+
+  const actions: Record<string, unknown>[] = [];
+  const omitted: Record<string, unknown>[] = [];
+  const usedNames = new Set<string>();
+  const paths = objectRecord(spec["paths"]);
+  for (const [path, pathValue] of Object.entries(paths)) {
+    if (actions.length >= 25) break;
+    const pathItem = objectRecord(pathValue);
+    const sharedParameters = Array.isArray(pathItem["parameters"]) ? pathItem["parameters"] : [];
+    for (const method of ["get", "post", "put", "patch", "delete"]) {
+      if (actions.length >= 25) break;
+      const operation = objectRecord(pathItem[method]);
+      if (!Object.keys(operation).length) continue;
+      const upperMethod = method.toUpperCase();
+      const operationId = String(operation["operationId"] ?? `${method}_${path.replace(/[^A-Za-z0-9]+/g, "_")}`);
+      const fallback = safeOperationName("", `${method}_${path.replace(/[^A-Za-z0-9]+/g, "_")}`.slice(0, 44));
+      let actionName = safeOperationName(operationId, fallback);
+      let suffix = 2;
+      while (usedNames.has(actionName)) {
+        actionName = `${actionName.slice(0, 44)}_${suffix}`.replace(/^_+/, "");
+        suffix += 1;
+      }
+      const parameters = [...sharedParameters, ...(Array.isArray(operation["parameters"]) ? operation["parameters"] : [])].map(objectRecord).map((parameter) => resolveOpenApiComponentRef(spec, parameter, "parameters"));
+      const unsupportedParameter = parameters.find((parameter) => {
+        return !["path", "query"].includes(String(parameter["in"] ?? ""));
+      });
+      if (unsupportedParameter || !/^\/[A-Za-z0-9._~\-/{}:@]*$/.test(path) || path.includes("..") || path.includes("//")) {
+        omitted.push({ path, method: upperMethod, reason: unsupportedParameter ? "unsupported_parameter_location_or_reference" : "unsupported_path_template" });
+        continue;
+      }
+      const operationServers = Array.isArray(operation["servers"]) ? operation["servers"] : [];
+      const pathServers = Array.isArray(pathItem["servers"]) ? pathItem["servers"] : [];
+      const serverSource = operationServers.length ? operationServers : pathServers.length ? pathServers : servers;
+      const actionBaseUrl = normalizedOpenApiServerUrl(objectRecord(serverSource[0])["url"], input.docsUrl);
+      if (!actionBaseUrl) {
+        omitted.push({ path, method: upperMethod, reason: "unsupported_server_override" });
+        continue;
+      }
+      if (auth.type !== "none" && new URL(actionBaseUrl).origin !== base.origin) {
+        omitted.push({ path, method: upperMethod, reason: "cross_origin_authenticated_server_override" });
+        continue;
+      }
+      const query = [...new Set(parameters.filter((parameter) => parameter["in"] === "query").map((parameter) => String(parameter["name"] ?? "")).filter((name) => /^[A-Za-z0-9_.-]{1,64}$/.test(name)))].slice(0, 20);
+      usedNames.add(actionName);
+      actions.push({
+        name: actionName,
+        method: upperMethod,
+        path,
+        description: String(operation["summary"] ?? operation["description"] ?? "").replace(/[\r\n]+/g, " ").slice(0, 500),
+        ...(query.length ? { query } : {}),
+        ...(actionBaseUrl !== rootBaseUrl ? { baseUrl: actionBaseUrl } : {}),
+        kind: actionKindForOpenApi(upperMethod, operationId, path),
+      });
+    }
+  }
+  if (!actions.length) return { error: "OpenAPI document contained no operations that can be represented in the constrained declarative executor" };
+  const definition = {
+    name: input.serviceName,
+    description: `Deterministic OpenAPI integration generated from official specification (${version})`,
+    docsUrl: input.docsUrl,
+    baseUrl: base.toString().replace(/\/+$/, ""),
+    auth,
+    actions,
+    capabilities: [input.capability ?? input.serviceName],
+    businessId: input.businessId ?? null,
+  };
+  const defined = await defineIntegration(userId, definition, {
+    sourceEvidence: {
+      documentationUrl: input.docsUrl,
+      acquisition: "openapi_specification",
+      deterministicParser: true,
+      openApiVersion: version,
+      operationsDeclared: actions.length,
+      operationsOmitted: omitted,
+      externalContentUntrusted: true,
+    },
+  });
+  if ("error" in defined) return defined;
+  return {
+    integration: defined.integration,
+    generation: {
+      acquisition: "openapi_specification",
+      deterministicParser: true,
+      openApiVersion: version,
+      operationsDeclared: actions.length,
+      operationsOmitted: omitted,
+      readOnlyTestRequiredBeforeApproval: true,
+      externalContentUntrusted: true,
+    },
+  };
+}
+
 /** Acquires a declarative integration from official documentation. The documentation is fetched
  * through the same bounded public-HTTPS guard as provider traffic, the model may only emit the
  * constrained IntegrationInput shape, and the resulting package remains draft until sandbox-tested
@@ -261,8 +443,9 @@ export async function callAction(
     return encodeURIComponent(String(v));
   });
   if (missing) return { ok: false, status: null, actionAttempted: false, error: `Missing param "${missing}"` };
-  const url = new URL(integ.baseUrl + path);
-  const base = new URL(integ.baseUrl);
+  const actionBaseUrl = (action.baseUrl ?? integ.baseUrl).replace(/\/+$/, "");
+  const url = new URL(actionBaseUrl + path);
+  const base = new URL(actionBaseUrl);
   if (url.origin !== base.origin || url.pathname !== base.pathname.replace(/\/$/, "") + path) {
     return { ok: false, status: null, actionAttempted: false, error: "Params can't change the action's declared path" };
   }
@@ -410,6 +593,21 @@ function fingerprintIntegrationSnapshot(integ: CustomIntegration, scope: unknown
   });
 }
 
+async function adaptQuarantineError(userId: number, integ: CustomIntegration): Promise<string | null> {
+  const [held] = await db.select({ quarantineReason: adaptIntegrationRuns.quarantineReason })
+    .from(adaptIntegrationRuns)
+    .where(and(
+      eq(adaptIntegrationRuns.userId, userId),
+      eq(adaptIntegrationRuns.customIntegrationDbId, integ.id),
+      eq(adaptIntegrationRuns.status, "quarantined"),
+      eq(adaptIntegrationRuns.version, integ.version),
+      eq(adaptIntegrationRuns.packageDigest, integ.packageDigest),
+    ))
+    .limit(1);
+  if (!held) return null;
+  return `This integration revision is quarantined by Project ADAPT security review${held.quarantineReason ? `: ${held.quarantineReason}` : ""}`;
+}
+
 /** Runs an action on an approved integration (ASH tool and approvals). When an
  * approval fingerprint is supplied, the integration revision and credential are
  * loaded once, validated as one snapshot, and that same credential snapshot is
@@ -431,6 +629,8 @@ export async function runIntegrationAction(
   if (integ.packageDigest && integrationPackageDigest(integrationDefinitionSnapshot(integ)) !== integ.packageDigest) {
     return { actionAttempted: false, error: "The installed integration package changed after versioning and cannot run." };
   }
+  const quarantineError = await adaptQuarantineError(userId, integ);
+  if (quarantineError) return { actionAttempted: false, error: quarantineError };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
   if (!snapshot) return { actionAttempted: false, error: "The business scope is unavailable." };

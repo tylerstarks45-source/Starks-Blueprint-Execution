@@ -56,6 +56,8 @@ Reused systems:
 - Generated packages reuse the existing custom-integration lifecycle: constrained declarative actions, immutable package versions/digests, read-only sandbox testing, explicit owner approval, quarantine, repair and rollback.
 - Generated network actions remain constrained to the declared HTTPS host; redirects are not followed.
 - Owner approval is now bound to the integration revision and effective credential state through the existing execution fingerprint. If credentials or the package change after approval, execution fails closed.
+- ADAPT quarantine enforcement is bound to the exact installed integration revision/package digest, so an explicitly reviewed replacement revision is not blocked by a quarantined older revision.
+- Deterministic OpenAPI acquisition omits cross-origin authenticated server overrides rather than allowing untrusted documentation to redirect saved credentials; same-origin fixed action server paths are normalized without double slashes.
 - Sandbox test success/failure updates capability verification truthfully (`sandbox_verified`, `degraded`, or rollback/unverified states).
 
 ### Phase 5 — adaptive learning and reusable workflow intelligence
@@ -70,8 +72,10 @@ Reused systems:
 
 - `adapt_financial_policies` and immutable `adapt_financial_entries` use exact integer micros.
 - Spend decisions are transaction-scoped with per-user/business advisory locks and atomic ledger insertion to prevent concurrent budget bypass.
-- Operation, daily and monthly caps are cumulative across debit exposure, not merely per-operation comparisons.
+- Operation, daily and monthly caps are cumulative across debit exposure, not merely per-operation comparisons; rolling exposure is aggregated exactly in SQL rather than bounded by a fixed-size ledger scan.
 - `authorization_reversal` entries compensate authorization/estimated exposure after externally referenced actual outcomes; they are not revenue and must exactly match the original debit amount/scope.
+- Accounts pseudonymized because immutable evidence must be retained cannot start further AI usage merely because credit balances remain.
+- Businesses archived because immutable evidence must be retained are hidden from the default portfolio list while remaining explicitly auditable through `includeArchived=true`.
 - Net-profit metrics use only externally referenced outcomes.
 - Manual revenue entries are rejected because revenue cannot be fabricated.
 - Emergency-stop policy state blocks additional spending.
@@ -92,6 +96,8 @@ Reused systems:
 - DNS resolution is recorded only as an observable signal, not registrar availability proof.
 - Model-suggested expenses are not treated as exact registrar costs; exact cost requires caller/provider evidence.
 - Registration/renewal/acquisition/commission/renewal cost fields use integer micros.
+- Completed domain-operation retries return the exact referenced evaluation evidence; commission and exact cost inputs are bound into operation idempotency so changed assumptions cannot silently reuse stale evidence.
+- Domain portfolio identity and generated evaluation idempotency are scoped to the exact account/business context, and later evaluations inherit saved exact cost evidence when no replacement price is supplied.
 - E-commerce pilot composes the existing sandboxed unified business lifecycle rather than pretending to operate live storefronts.
 - Live acquisition, sale, transfer, payment or profitability is not executed or guaranteed.
 
@@ -122,9 +128,9 @@ Four database triggers protect immutable rows:
 - `adapt_learning_events_no_update`
 - `adapt_learning_events_no_delete`
 
-Immutable financial/learning user/business references use restrictive foreign keys so evidence cannot disappear through cascade deletion.
+Immutable financial/learning user/business references use restrictive foreign keys so evidence cannot disappear through cascade deletion. Domain assets use separate partial unique indexes for account-level and business-scoped portfolio identity.
 
-Validation: a fresh database applied and verified 63 migration records.
+Validation: a fresh database applied and verified 63 migration records, including both domain-scope unique indexes.
 
 ## 5. Backend API endpoints
 
@@ -168,6 +174,7 @@ Created core implementation:
 Created acceptance tests:
 
 - `artifacts/api-server/src/__tests__/project-adapt-core.test.ts`
+- `artifacts/api-server/src/__tests__/project-adapt-deletion.test.ts`
 - `artifacts/api-server/src/__tests__/project-adapt-discovery-integration.test.ts`
 - `artifacts/api-server/src/__tests__/project-adapt-execution.test.ts`
 - `artifacts/api-server/src/__tests__/project-adapt-orchestration.test.ts`
@@ -177,12 +184,16 @@ Created acceptance tests:
 Modified existing backend/contract infrastructure:
 
 - `artifacts/api-server/src/lib/ash-agent/tools.ts`
+- `artifacts/api-server/src/lib/credits.ts`
 - `artifacts/api-server/src/lib/custom-integrations/index.ts`
 - `artifacts/api-server/src/lib/runtime/jobs.ts`
 - `artifacts/api-server/src/lib/runtime/worker.ts`
+- `artifacts/api-server/src/routes/businesses.ts`
 - `artifacts/api-server/src/routes/index.ts`
+- `artifacts/api-server/src/routes/users.ts`
 - `artifacts/api-server/package.json`
 - `pnpm-lock.yaml`
+- `lib/db/src/schema/custom_integrations.ts`
 - `lib/db/src/schema/index.ts`
 - `lib/db/drizzle/meta/_journal.json`
 - `lib/api-spec/openapi.yaml`
@@ -213,7 +224,7 @@ Focused Project ADAPT acceptance coverage:
 
 Regression evidence:
 
-- Focused Project ADAPT suites: 33 passed / 0 failed.
+- Focused Project ADAPT suites: 50 passed / 0 failed across 7 test files.
 - Root typecheck: passed.
 - API production build: passed.
 - Web production build: passed.
@@ -221,7 +232,7 @@ Regression evidence:
 - Focused first-party static security analysis: 1,677 files scanned, 0 unresolved findings, 23 reviewed controlled uses.
 - Phase 44 security-control matrix: 29/29 controls covered, 0 unresolved critical security defects.
 - Dependency audit refreshed: 0 critical / 0 high findings; 3 disclosed moderate vite-plugin-pwa/workbox build-toolchain residuals remain documented.
-- Full backend regression: 875 passed / 2 intentionally externally gated skipped / 0 failed across 135 test files.
+- Full backend regression: 892 passed / 2 intentionally externally gated skipped / 0 failed across 136 test files (135 passed, 1 intentionally skipped).
 
 Intentional negative-path coverage includes integration failure, generated spend-class quarantine, insufficient budget, unauthorized/cross-tenant access, unsupported protocols, interrupted execution recovery, device authorization wait states, raw-secret rejection, emergency-stop reevaluation of duplicate authorization retries and immutable ledger update/delete denial.
 

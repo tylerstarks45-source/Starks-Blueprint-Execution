@@ -356,7 +356,8 @@ CREATE INDEX "adapt_capabilities_lookup_idx" ON "adapt_capabilities" USING btree
 CREATE INDEX "adapt_capabilities_user_idx" ON "adapt_capabilities" USING btree ("user_id","business_id","capability_type");--> statement-breakpoint
 CREATE INDEX "adapt_capabilities_source_idx" ON "adapt_capabilities" USING btree ("source_type","source_ref");--> statement-breakpoint
 CREATE UNIQUE INDEX "adapt_domain_assets_asset_uidx" ON "adapt_domain_assets" USING btree ("domain_asset_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "adapt_domain_assets_user_domain_uidx" ON "adapt_domain_assets" USING btree ("user_id","domain_name");--> statement-breakpoint
+CREATE UNIQUE INDEX "adapt_domain_assets_account_domain_uidx" ON "adapt_domain_assets" USING btree ("user_id","domain_name") WHERE "adapt_domain_assets"."business_id" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "adapt_domain_assets_business_domain_uidx" ON "adapt_domain_assets" USING btree ("user_id","business_id","domain_name") WHERE "adapt_domain_assets"."business_id" is not null;--> statement-breakpoint
 CREATE INDEX "adapt_domain_assets_user_status_idx" ON "adapt_domain_assets" USING btree ("user_id","business_id","status");--> statement-breakpoint
 CREATE UNIQUE INDEX "adapt_domain_evaluations_evaluation_uidx" ON "adapt_domain_evaluations" USING btree ("evaluation_id");--> statement-breakpoint
 CREATE INDEX "adapt_domain_evaluations_asset_idx" ON "adapt_domain_evaluations" USING btree ("domain_asset_db_id","evaluation_type","created_at");--> statement-breakpoint

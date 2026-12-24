@@ -442,13 +442,6 @@
       "when": 1798118733097,
       "tag": "0062_project_adapt",
       "breakpoints": true
-    },
-    {
-      "idx": 63,
-      "version": "7",
-      "when": 1798145573735,
-      "tag": "0063_adapt_domain_business_scope",
-      "breakpoints": true
     }
   ]
 }

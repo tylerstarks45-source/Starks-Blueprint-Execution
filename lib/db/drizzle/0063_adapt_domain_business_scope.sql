@@ -1,3 +1,0 @@
-DROP INDEX "adapt_domain_assets_user_domain_uidx";--> statement-breakpoint
-CREATE UNIQUE INDEX "adapt_domain_assets_account_domain_uidx" ON "adapt_domain_assets" USING btree ("user_id","domain_name") WHERE "adapt_domain_assets"."business_id" is null;--> statement-breakpoint
-CREATE UNIQUE INDEX "adapt_domain_assets_business_domain_uidx" ON "adapt_domain_assets" USING btree ("user_id","business_id","domain_name") WHERE "adapt_domain_assets"."business_id" is not null;

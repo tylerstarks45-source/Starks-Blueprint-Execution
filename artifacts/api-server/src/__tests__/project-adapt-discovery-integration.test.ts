@@ -366,7 +366,8 @@ describe("Project ADAPT discovery and integration factory", () => {
     const replacementTest = await testIntegration(ownerId, replacement.integration.id, undefined, {}, true);
     expect(replacementTest?.result.ok).toBe(true);
     const replacementApproval = await setIntegrationStatus(ownerId, replacement.integration.id, "approved");
-    expect("integration" in replacementApproval && replacementApproval.integration.status).toBe("approved");
+    if (!("integration" in replacementApproval) || !replacementApproval.integration) throw new Error("Replacement integration approval did not return an integration");
+    expect(replacementApproval.integration.status).toBe("approved");
     const directReplacement = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
     expect(directReplacement.error).toBeUndefined();
     expect((directReplacement.data as any).reports).toEqual([{ id: "r1" }]);

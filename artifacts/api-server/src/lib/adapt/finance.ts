@@ -14,13 +14,14 @@ import {
   exactNonNegativeMicros,
   exactPositiveMicros,
   fail,
-  objectOf,
   optionalPositiveInteger,
   publicId,
   sanitizeMetadata,
   validateAdaptBusinessScope,
   type Metadata,
 } from "./shared";
+
+type AdaptFinancialTx = { select: typeof db.select; execute: typeof db.execute };
 
 export interface AdaptFinancialPolicyInput {
   businessId?: number | null;
@@ -80,7 +81,7 @@ export async function listAdaptFinancialPolicies(userId: number) {
   return db.select().from(adaptFinancialPolicies).where(eq(adaptFinancialPolicies.userId, userId)).orderBy(desc(adaptFinancialPolicies.updatedAt)).limit(100);
 }
 
-async function sumDebitEntriesTx(tx: { execute: typeof db.execute }, userId: number, businessId: number | null, since: Date | null): Promise<number> {
+async function sumDebitEntriesTx(tx: AdaptFinancialTx, userId: number, businessId: number | null, since: Date | null): Promise<number> {
   const businessScope = businessId == null ? sql`is null` : sql`= ${businessId}`;
   const entryWindow = since == null ? sql`` : sql`and created_at >= ${since}`;
   const debitWindow = since == null ? sql`` : sql`and debit.created_at >= ${since}`;
@@ -111,7 +112,7 @@ async function sumDebitEntriesTx(tx: { execute: typeof db.execute }, userId: num
   return Math.max(0, Math.trunc(Number((rows[0] as { net?: string | number } | undefined)?.net ?? 0) || 0));
 }
 
-async function getAdaptFinancialPolicyTx(tx: { select: typeof db.select }, userId: number, businessId?: number | null): Promise<AdaptFinancialPolicy | null> {
+async function getAdaptFinancialPolicyTx(tx: AdaptFinancialTx, userId: number, businessId?: number | null): Promise<AdaptFinancialPolicy | null> {
   const scopeKey = scopeKeyFor(userId, businessId ?? null);
   const [row] = await tx.select().from(adaptFinancialPolicies).where(and(eq(adaptFinancialPolicies.scopeKey, scopeKey), eq(adaptFinancialPolicies.userId, userId))).limit(1);
   return row ?? null;
@@ -127,7 +128,7 @@ export interface FinancialAuthorizationDecision {
   monthlySpentMicros: number;
 }
 
-async function evaluateAdaptFinancialAuthorizationTx(tx: { select: typeof db.select }, input: {
+async function evaluateAdaptFinancialAuthorizationTx(tx: AdaptFinancialTx, input: {
   userId: number;
   businessId?: number | null;
   estimatedCostMicros: number;

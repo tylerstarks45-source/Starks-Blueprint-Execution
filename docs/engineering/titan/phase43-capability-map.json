@@ -23517,6 +23517,7 @@
             "body": null,
             "pathParameters": [],
             "query": [
+              "includeArchived",
               "origin"
             ]
           },
@@ -23529,7 +23530,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 53
+            "line": 58
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23584,7 +23585,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 79
+            "line": 85
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23629,12 +23630,12 @@
             "additionalProperties": true,
             "observedEnvelopeKeys": [],
             "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
-            "successStatus": 204,
+            "successStatus": 200,
             "type": "object"
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 194
+            "line": 200
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23684,7 +23685,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 114
+            "line": 120
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23741,7 +23742,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 145
+            "line": 151
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23798,7 +23799,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 312
+            "line": 338
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23848,7 +23849,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 375
+            "line": 401
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23905,7 +23906,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 425
+            "line": 451
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -23955,7 +23956,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/businesses.ts",
-            "line": 230
+            "line": 256
           },
           "testEvidence": [
             "ash-agent-recorded-eval.test.ts",
@@ -92101,7 +92102,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 98
+            "line": 109
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -92156,7 +92157,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 139
+            "line": 150
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -92208,7 +92209,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 227
+            "line": 238
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -92258,7 +92259,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 112
+            "line": 123
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -92315,7 +92316,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/users.ts",
-            "line": 180
+            "line": 191
           },
           "testEvidence": [
             "admin-operational-routes.test.ts",
@@ -97472,14 +97473,14 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-24T18:57:00.806227Z",
+  "generatedAtUtc": "2026-12-24T20:45:12.842134Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 48,
-        "pathEntries": 44
+        "operations": 0,
+        "pathEntries": 0
       },
       "after": {
         "missingExamples": [],
@@ -97488,11 +97489,11 @@
         "pathEntries": 1496
       },
       "before": {
-        "coveredScannedOperations": 1617,
-        "operations": 1617,
-        "pathEntries": 1452
+        "coveredScannedOperations": 1665,
+        "operations": 1665,
+        "pathEntries": 1496
       },
-      "generatedOperationsRefreshed": 1446,
+      "generatedOperationsRefreshed": 1494,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",

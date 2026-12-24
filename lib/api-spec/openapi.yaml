@@ -46997,8 +46997,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /adapt/autonomy-metrics:
     get:
       operationId: getAdaptAutonomyMetricsContract

@@ -160,6 +160,19 @@ describe("Project ADAPT authorized browser execution", () => {
     expect(JSON.stringify(operations)).not.toContain(embeddedSecret);
     expect(JSON.stringify(executions)).not.toContain(embeddedSecret);
     expect(browserMock).not.toHaveBeenCalled();
+
+    const whitespaceEmbeddedSecret = "whitespace-kind-url-password-never-persist";
+    await expect(createAndExecuteAdaptExecution(ownerId, {
+      executionKind: " browser_navigation ",
+      objective: "Attempt embedded URL credential persistence with whitespace execution kind",
+      targetRef: `https://user:${whitespaceEmbeddedSecret}@app.example.test/login`,
+      businessId,
+      idempotencyKey: `adapt-exec-whitespace-embedded-url-credential-${Date.now()}`,
+    })).rejects.toMatchObject({ code: "invalid_url" });
+    const operationsAfterWhitespace = await db.select().from(adaptOperations).where(eq(adaptOperations.userId, ownerId));
+    const executionsAfterWhitespace = await db.select().from(adaptExecutionRequests).where(eq(adaptExecutionRequests.userId, ownerId));
+    expect(JSON.stringify(operationsAfterWhitespace)).not.toContain(whitespaceEmbeddedSecret);
+    expect(JSON.stringify(executionsAfterWhitespace)).not.toContain(whitespaceEmbeddedSecret);
   });
 });
 

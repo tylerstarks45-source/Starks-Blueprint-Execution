@@ -572,7 +572,7 @@ export async function executeAdaptExecutionRequest(userId: number, ref: string |
 }
 
 export async function createAndExecuteAdaptExecution(userId: number, input: AdaptExecutionInput) {
-  assertBrowserTargetContainsNoCredentials(String(input.executionKind ?? ""), input.targetRef);
+  assertBrowserTargetContainsNoCredentials(String(input.executionKind ?? "").trim(), input.targetRef);
   const existingOperationId = input.operationDbId ?? null;
   let operationDbId = existingOperationId;
   let operation = null as null | Awaited<ReturnType<typeof createAdaptOperation>>["operation"];

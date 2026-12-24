@@ -164,7 +164,7 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
     objective,
     businessId,
     input: evaluationInput,
-    idempotencyKey: input.idempotencyKey ?? `adapt-domain-eval:${sha256Text(JSON.stringify(evaluationInput)).slice(0, 48)}`,
+    idempotencyKey: input.idempotencyKey ?? `adapt-domain-eval:${businessId ?? "account"}:${sha256Text(JSON.stringify(evaluationInput)).slice(0, 48)}`,
   })).operation;
   const { asset } = await upsertAdaptDomainAsset(userId, { domainName, businessId });
   if (operation.status === "completed") {

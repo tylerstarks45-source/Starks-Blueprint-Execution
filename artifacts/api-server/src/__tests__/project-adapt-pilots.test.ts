@@ -207,12 +207,13 @@ describe("Project ADAPT domain pilot", () => {
     const second = await evaluateAdaptDomainAsset(ownerId, {
       domainName,
       businessId: secondBusiness!.id,
-      registrationCostMicros: 20_000_000,
+      registrationCostMicros: 12_000_000,
     });
+    expect(second.operation.id).not.toBe(first.operation.id);
     expect(second.asset.id).not.toBe(first.asset.id);
     expect(first.asset.businessId).toBe(businessId);
     expect(second.asset.businessId).toBe(secondBusiness!.id);
-    expect(second.evaluation.expenseMicros).toBe(20_000_000);
+    expect(second.evaluation.expenseMicros).toBe(12_000_000);
 
     await upsertAdaptFinancialPolicy(ownerId, { businessId, dailySpendLimitMicros: 1, maximumBudgetMicros: 1, monthlySpendLimitMicros: 1 });
     await upsertAdaptFinancialPolicy(ownerId, { businessId: secondBusiness!.id, dailySpendLimitMicros: 30_000_000, maximumBudgetMicros: 30_000_000, monthlySpendLimitMicros: 30_000_000 });

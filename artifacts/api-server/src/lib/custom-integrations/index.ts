@@ -261,6 +261,7 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
   const rootBaseUrl = normalizedOpenApiServerUrl(objectRecord(servers[0])["url"], input.docsUrl);
   if (!rootBaseUrl) return { error: "OpenAPI document must declare one concrete server URL; templated, credential-bearing, non-public or missing servers are not supported" };
   const base = new URL(rootBaseUrl);
+  const auth = authFromOpenApi(spec, input.serviceName);
 
   const actions: Record<string, unknown>[] = [];
   const omitted: Record<string, unknown>[] = [];
@@ -299,6 +300,10 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
         omitted.push({ path, method: upperMethod, reason: "unsupported_server_override" });
         continue;
       }
+      if (auth.type !== "none" && new URL(actionBaseUrl).origin !== base.origin) {
+        omitted.push({ path, method: upperMethod, reason: "cross_origin_authenticated_server_override" });
+        continue;
+      }
       const query = [...new Set(parameters.filter((parameter) => parameter["in"] === "query").map((parameter) => String(parameter["name"] ?? "")).filter((name) => /^[A-Za-z0-9_.-]{1,64}$/.test(name)))].slice(0, 20);
       usedNames.add(actionName);
       actions.push({
@@ -318,7 +323,7 @@ export async function generateIntegrationFromOpenApi(userId: number, raw: unknow
     description: `Deterministic OpenAPI integration generated from official specification (${version})`,
     docsUrl: input.docsUrl,
     baseUrl: base.toString().replace(/\/+$/, ""),
-    auth: authFromOpenApi(spec, input.serviceName),
+    auth,
     actions,
     capabilities: [input.capability ?? input.serviceName],
     businessId: input.businessId ?? null,
@@ -438,7 +443,7 @@ export async function callAction(
     return encodeURIComponent(String(v));
   });
   if (missing) return { ok: false, status: null, actionAttempted: false, error: `Missing param "${missing}"` };
-  const actionBaseUrl = action.baseUrl ?? integ.baseUrl;
+  const actionBaseUrl = (action.baseUrl ?? integ.baseUrl).replace(/\/+$/, "");
   const url = new URL(actionBaseUrl + path);
   const base = new URL(actionBaseUrl);
   if (url.origin !== base.origin || url.pathname !== base.pathname.replace(/\/$/, "") + path) {

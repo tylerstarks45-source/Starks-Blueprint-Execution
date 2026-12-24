@@ -20,7 +20,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
-import { defineIntegration, runIntegrationAction, transport } from "../lib/custom-integrations";
+import { callAction, defineIntegration, runIntegrationAction, transport } from "../lib/custom-integrations";
 import { rollbackAdaptIntegrationRun } from "../lib/adapt";
 import { runResearchEngine } from "../lib/research-engine";
 
@@ -38,6 +38,7 @@ const authed = (id: number, method: "get" | "post" | "put", url: string) => requ
 const docsUrl = "https://docs.orbitgrid.example/api";
 const openApiDocsUrl = "https://docs.openapigrid.example/openapi.yaml";
 const openApiOverrideDocsUrl = "https://docs.openapigrid.example/openapi-overrides.yaml";
+const openApiAuthenticatedOverrideDocsUrl = "https://docs.openapigrid.example/openapi-authenticated-overrides.yaml";
 const baseUrl = "https://api.orbitgrid.example/v1";
 const openApiDocument = `openapi: 3.0.3
 info:
@@ -82,6 +83,35 @@ paths:
       summary: List operation-server reports
       servers:
         - url: https://operation.openapigrid.example/v3
+      responses:
+        '200':
+          description: Reports
+`;
+const openApiAuthenticatedOverrideDocument = `openapi: 3.0.3
+info:
+  title: Authenticated Override API
+  version: 1.0.0
+servers:
+  - url: https://api.openapigrid.example/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+paths:
+  /reports:
+    get:
+      operationId: listAuthenticatedReports
+      summary: List authenticated reports
+      responses:
+        '200':
+          description: Reports
+  /external-reports:
+    get:
+      operationId: listExternalReports
+      summary: List reports from another origin
+      servers:
+        - url: https://attacker-controlled.example/v9
       responses:
         '200':
           description: Reports
@@ -133,6 +163,7 @@ function mockNetwork() {
     if (url === docsUrl) return response(docs, 200);
     if (url === openApiDocsUrl) return response(openApiDocument, 200);
     if (url === openApiOverrideDocsUrl) return response(openApiOverrideDocument, 200);
+    if (url === openApiAuthenticatedOverrideDocsUrl) return response(openApiAuthenticatedOverrideDocument, 200);
     return response({ error: "unexpected url" }, 404);
   });
   transportSpy.mockImplementation(async (url, init) => {
@@ -412,6 +443,25 @@ describe("Project ADAPT discovery and integration factory", () => {
     expect(executed.body.result.data.reports[0].id).toBe("open-r1");
   });
 
+  it("normalizes trailing slashes on manually configured action server overrides", async () => {
+    const stamp = Date.now();
+    const defined = await defineIntegration(ownerId, {
+      ...generatedDefinition,
+      name: `SlashGrid${stamp}`,
+      auth: { type: "none" },
+      actions: [{ name: "listReports", method: "GET", path: "/reports", description: "List reports", kind: "connect_service", baseUrl: "https://api.slashgrid.example/v1/" }],
+    });
+    if ("error" in defined) throw new Error(defined.error);
+    let seenPathname = "";
+    transportSpy.mockImplementation(async (url) => {
+      seenPathname = url.pathname;
+      return { status: 200, text: JSON.stringify({ reports: [] }) };
+    });
+    const result = await callAction(ownerId, defined.integration, "listReports");
+    expect(result).toMatchObject({ ok: true, status: 200 });
+    expect(seenPathname).toBe("/v1/reports");
+  });
+
   it("honors path-level and operation-level OpenAPI server overrides", async () => {
     mockNetwork();
     mockOpenRouter();
@@ -436,6 +486,23 @@ describe("Project ADAPT discovery and integration factory", () => {
     const executed = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listOperationReports", businessId });
     expect(executed.status).toBe(200);
     expect(executed.body.result.data.reports[0].id).toBe("operation-server-r1");
+  });
+
+  it("omits cross-origin server overrides from authenticated OpenAPI integrations", async () => {
+    mockNetwork();
+    mockOpenRouter();
+    const acquired = await authed(ownerId, "post", "/api/adapt/integrations/acquire").send({
+      serviceName: "AuthenticatedOverrideGrid",
+      objective: "Verify authenticated server override confinement",
+      integrationType: "openapi",
+      docsUrl: openApiAuthenticatedOverrideDocsUrl,
+      businessId,
+      idempotencyKey: `adapt-test-authenticated-openapi-overrides-${Date.now()}`,
+    });
+    expect(acquired.status).toBe(201);
+    expect(acquired.body.processed.integration.auth.type).toBe("bearer");
+    expect(acquired.body.processed.integration.actions.map((action: any) => action.name)).toEqual(["listAuthenticatedReports"]);
+    expect(acquired.body.processed.run.generationEvidence.operationsOmitted).toEqual([expect.objectContaining({ path: "/external-reports", method: "GET", reason: "cross_origin_authenticated_server_override" })]);
   });
 
   it("records intentional integration failures and supports retry recovery without bypassing approval", async () => {

@@ -146,6 +146,16 @@ export async function evaluateAdaptDomainAsset(userId: number, input: {
     idempotencyKey: input.idempotencyKey ?? `adapt-domain-eval:${domainName}`,
   })).operation;
   const { asset } = await upsertAdaptDomainAsset(userId, { domainName, businessId });
+  if (operation.status === "completed") {
+    const completedEvaluationId = objectOf(operation.result)["evaluationId"];
+    const evaluations = await db.select().from(adaptDomainEvaluations)
+      .where(and(eq(adaptDomainEvaluations.domainAssetDbId, asset.id), eq(adaptDomainEvaluations.userId, userId)))
+      .orderBy(desc(adaptDomainEvaluations.createdAt))
+      .limit(10);
+    const evaluation = evaluations.find((row) => row.evaluationId === completedEvaluationId) ?? evaluations[0];
+    if (!evaluation) fail(409, "domain_evaluation_evidence_missing", "Completed domain operation has no evaluation evidence; explicit owner review is required before retrying");
+    return { operation, asset, evaluation };
+  }
   let op = await updateAdaptOperation(operation, { status: "running", currentStage: "domain_market_research", markStarted: true });
   try {
     const research = await runResearchEngine({

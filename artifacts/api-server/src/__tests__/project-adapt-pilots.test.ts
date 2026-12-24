@@ -7,7 +7,7 @@ vi.mock("../lib/research-engine", async (importOriginal) => {
   return { ...actual, runResearchEngine: vi.fn() };
 });
 
-import { adaptFinancialEntries, businessesTable, db, systemInstancesTable, usersTable } from "@workspace/db";
+import { adaptDomainEvaluations, adaptFinancialEntries, businessesTable, db, systemInstancesTable, usersTable } from "@workspace/db";
 import { and, eq } from "drizzle-orm";
 import { complete } from "../lib/openrouter";
 import { runResearchEngine } from "../lib/research-engine";
@@ -96,6 +96,28 @@ describe("Project ADAPT domain pilot", () => {
     expect(meta(result.operation.result).liveTransactionsExecuted).toBe(false);
     expect(meta(result.operation.evidence).profitabilityNotGuaranteed).toBe(true);
     expect(researchMock).toHaveBeenCalledWith(expect.objectContaining({ researchType: "market", businessId }));
+  });
+
+  it("returns completed domain evaluation evidence for idempotent retries without repeating research", async () => {
+    mockResearchAndValuation();
+    const key = `adapt-domain-eval-retry-${Date.now()}`;
+    const first = await evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptpilotretry.com",
+      businessId,
+      idempotencyKey: key,
+    });
+    expect(first.operation.status).toBe("completed");
+    const second = await evaluateAdaptDomainAsset(ownerId, {
+      domainName: "adaptpilotretry.com",
+      businessId,
+      idempotencyKey: key,
+    });
+    expect(second.operation.id).toBe(first.operation.id);
+    expect(second.evaluation.id).toBe(first.evaluation.id);
+    expect(researchMock).toHaveBeenCalledTimes(1);
+    expect(completeMock).toHaveBeenCalledTimes(1);
+    const evaluations = await db.select().from(adaptDomainEvaluations).where(eq(adaptDomainEvaluations.domainAssetDbId, first.asset.id));
+    expect(evaluations).toHaveLength(1);
   });
 
   it("requires exact financial authorization and records only externally referenced transaction outcomes", async () => {

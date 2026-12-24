@@ -6,7 +6,7 @@ import { isIP } from "node:net";
 import { z } from "zod";
 import { parse as parseYaml } from "yaml";
 import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
-import { db, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
+import { db, adaptIntegrationRuns, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
 import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
@@ -588,6 +588,16 @@ function fingerprintIntegrationSnapshot(integ: CustomIntegration, scope: unknown
   });
 }
 
+async function adaptQuarantineError(userId: number, integrationId: number): Promise<string | null> {
+  const rows = await db.select({ status: adaptIntegrationRuns.status, quarantineReason: adaptIntegrationRuns.quarantineReason })
+    .from(adaptIntegrationRuns)
+    .where(and(eq(adaptIntegrationRuns.userId, userId), eq(adaptIntegrationRuns.customIntegrationDbId, integrationId), eq(adaptIntegrationRuns.status, "quarantined")))
+    .limit(1);
+  const held = rows[0];
+  if (!held) return null;
+  return `This integration is quarantined by Project ADAPT security review${held.quarantineReason ? `: ${held.quarantineReason}` : ""}`;
+}
+
 /** Runs an action on an approved integration (ASH tool and approvals). When an
  * approval fingerprint is supplied, the integration revision and credential are
  * loaded once, validated as one snapshot, and that same credential snapshot is
@@ -609,6 +619,8 @@ export async function runIntegrationAction(
   if (integ.packageDigest && integrationPackageDigest(integrationDefinitionSnapshot(integ)) !== integ.packageDigest) {
     return { actionAttempted: false, error: "The installed integration package changed after versioning and cannot run." };
   }
+  const quarantineError = await adaptQuarantineError(userId, integ.id);
+  if (quarantineError) return { actionAttempted: false, error: quarantineError };
   if (integ.status !== "approved") return { actionAttempted: false, error: `"${integ.name}" isn't approved yet. The owner tests and approves it on the Capabilities page.` };
   const snapshot = await integrationCredentialSnapshot(userId, integ, businessId);
   if (!snapshot) return { actionAttempted: false, error: "The business scope is unavailable." };

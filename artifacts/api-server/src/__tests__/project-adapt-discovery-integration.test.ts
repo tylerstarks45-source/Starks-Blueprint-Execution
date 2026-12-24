@@ -20,7 +20,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { encrypt } from "../lib/crypto";
 import { complete } from "../lib/openrouter";
 import { publicFetch } from "../lib/connectors/public-https";
-import { transport } from "../lib/custom-integrations";
+import { runIntegrationAction, transport } from "../lib/custom-integrations";
 import { runResearchEngine } from "../lib/research-engine";
 
 let ownerId = 0;
@@ -315,6 +315,14 @@ describe("Project ADAPT discovery and integration factory", () => {
     expect(retested.body.run.validationResults.lastTest.ok).toBe(true);
     const stillExecutable = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/execute`).send({ actionName: "listReports" });
     expect(stillExecutable.status).toBe(200);
+
+    const directBeforeQuarantine = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
+    expect(directBeforeQuarantine.error).toBeUndefined();
+    const quarantined = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/quarantine`).send({ reason: "test security hold" });
+    expect(quarantined.status).toBe(200);
+    const directAfterQuarantine = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
+    expect(directAfterQuarantine.error).toContain("quarantined by Project ADAPT security review");
+    expect(directAfterQuarantine.actionAttempted).toBe(false);
   });
 
   it("generates account-scoped integrations when businessId is omitted", async () => {

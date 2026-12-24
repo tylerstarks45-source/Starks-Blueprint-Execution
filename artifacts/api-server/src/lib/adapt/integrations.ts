@@ -276,7 +276,7 @@ export async function processAdaptIntegrationAcquisition(userId: number, runRef:
     serviceName: run.serviceName,
     objective: run.objective,
     docsUrl: run.docsUrl,
-    businessId: run.businessId,
+    ...(run.businessId != null ? { businessId: run.businessId } : {}),
   };
   const generated = run.integrationType === "openapi"
     ? await generateIntegrationFromOpenApi(userId, generationInput)

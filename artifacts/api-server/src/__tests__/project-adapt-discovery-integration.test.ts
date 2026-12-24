@@ -280,6 +280,21 @@ describe("Project ADAPT discovery and integration factory", () => {
     expect(restored.status).toBe(200);
   });
 
+  it("generates account-scoped integrations when businessId is omitted", async () => {
+    mockNetwork();
+    mockOpenRouter();
+    const acquired = await authed(ownerId, "post", "/api/adapt/integrations/acquire").send({
+      serviceName: "OrbitGrid",
+      objective: "Read reporting data without a business scope",
+      integrationType: "rest",
+      docsUrl,
+      idempotencyKey: `adapt-test-account-integration-${Date.now()}`,
+    });
+    expect(acquired.status).toBe(201);
+    expect(acquired.body.processed.run.status).toBe("generated");
+    expect(acquired.body.processed.integration.businessId).toBeNull();
+  });
+
   it("quarantines generated spend-class integrations and requires explicit security confirmation", async () => {
     mockNetwork();
     mockOpenRouter();

@@ -4,7 +4,7 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import app from "../app";
-import { adaptFinancialEntries, adaptLearningEvents, businessesTable, db, usersTable } from "@workspace/db";
+import { adaptFinancialEntries, adaptLearningEvents, businessesTable, computeCreditLedgerEntriesTable, computeCreditReservationsTable, db, usersTable } from "@workspace/db";
 
 const as = (id: number) => ({ Authorization: `Bearer ${jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` });
 
@@ -42,6 +42,60 @@ describe("Project ADAPT immutable evidence deletion boundaries", () => {
     expect(deleted.body.immutableFinancialEvidenceRetained).toBe(true);
     const [retained] = await db.select().from(businessesTable).where(eq(businessesTable.id, business!.id)).limit(1);
     expect(retained?.status).toBe("archived");
+  });
+
+  it("archives a business instead of hard-deleting immutable compute-credit evidence", async () => {
+    const owner = await createUser("compute_business");
+    const [business] = await db.insert(businessesTable).values({ ownerId: owner.id, name: "Compute deletion evidence business", businessType: "ecommerce" }).returning();
+    const stamp = Date.now();
+    await db.insert(computeCreditReservationsTable).values({
+      reservationId: `ccr_delete_boundary_${stamp}`,
+      userId: owner.id,
+      businessId: business!.id,
+      providerId: "e2b",
+      status: "settled",
+      amountMicros: 1,
+      consumedMicros: 1,
+      expiresAt: new Date(Date.now() + 60_000),
+      idempotencyKey: `compute-delete-boundary-${stamp}`,
+      metadata: { deletionBoundaryTest: true },
+    });
+
+    const deleted = await request(app).delete(`/api/businesses/${business!.id}`).set(as(owner.id));
+    expect(deleted.status).toBe(200);
+    expect(deleted.body.outcome).toBe("archived");
+    const [retained] = await db.select().from(businessesTable).where(eq(businessesTable.id, business!.id)).limit(1);
+    expect(retained?.status).toBe("archived");
+  });
+
+  it("pseudonymizes a user who is immutable actor evidence on another user's compute ledger", async () => {
+    const actor = await createUser("ledger_actor");
+    const principal = await createUser("ledger_principal");
+    const stamp = Date.now();
+    await db.insert(computeCreditLedgerEntriesTable).values({
+      entryId: `ccle_actor_delete_boundary_${stamp}`,
+      userId: principal.id,
+      actorUserId: actor.id,
+      actorType: "user",
+      entryType: "manual_adjustment",
+      amountMicros: 1,
+      availableDeltaMicros: 0,
+      reservedDeltaMicros: 0,
+      consumedDeltaMicros: 0,
+      availableAfterMicros: 0,
+      reservedAfterMicros: 0,
+      consumedAfterMicros: 0,
+      idempotencyKey: `actor-delete-boundary-${stamp}`,
+      reason: "deletion boundary regression fixture",
+      metadata: { deletionBoundaryTest: true },
+    });
+
+    const deleted = await request(app).delete(`/api/users/${actor.id}`).set(as(actor.id));
+    expect(deleted.status).toBe(200);
+    expect(deleted.body.outcome).toBe("anonymized");
+    const [retained] = await db.select().from(usersTable).where(eq(usersTable.id, actor.id)).limit(1);
+    expect(retained?.active).toBe(false);
+    expect(retained?.email).toContain("@anonymized.invalid");
   });
 
   it("pseudonymizes a user instead of hard-deleting immutable ADAPT learning evidence", async () => {

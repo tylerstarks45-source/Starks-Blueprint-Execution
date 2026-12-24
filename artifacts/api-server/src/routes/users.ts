@@ -31,6 +31,9 @@ import {
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promise<boolean> {
+  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
+  const actorEvidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.actorUserId, userId)));
+  if (actorEvidenceCount > 0) return false;
   const [account] = await tx.select().from(computeCreditAccountsTable).where(eq(computeCreditAccountsTable.userId, userId)).limit(1).for("update");
   if (!account) return true;
   const hasAccountState = account.availableMicros !== 0
@@ -40,7 +43,6 @@ async function deleteUnusedComputeCreditAccountTx(tx: Tx, userId: number): Promi
     || account.lifetimeRefundedMicros !== 0
     || account.lifetimeDisputedMicros !== 0;
   if (hasAccountState) return false;
-  const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
   const evidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.userId, userId)))
     + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditPurchasesTable).where(eq(computeCreditPurchasesTable.userId, userId)))
     + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.userId, userId)))

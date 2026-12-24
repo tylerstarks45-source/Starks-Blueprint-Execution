@@ -4,6 +4,9 @@ import { eq, and, desc, sql } from "drizzle-orm";
 import {
   adaptFinancialEntries,
   adaptLearningEvents,
+  computeCreditLedgerEntriesTable,
+  computeCreditReservationsTable,
+  computeUsageRecordsTable,
   db,
   businessesTable,
   businessConnectionsTable,
@@ -220,9 +223,12 @@ router.delete("/businesses/:id", async (req, res): Promise<void> => {
     await tx.update(canonicalAssets).set({ businessId: null, updatedAt: new Date() })
       .where(and(eq(canonicalAssets.businessId, params.data.id), eq(canonicalAssets.userId, caller.id)));
     const countRows = async (query: Promise<Array<{ count: number }>>): Promise<number> => Number((await query)[0]?.count ?? 0);
-    const adaptEvidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptFinancialEntries).where(eq(adaptFinancialEntries.businessId, params.data.id)))
-      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptLearningEvents).where(eq(adaptLearningEvents.businessId, params.data.id)));
-    if (adaptEvidenceCount > 0) {
+    const immutableEvidenceCount = await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptFinancialEntries).where(eq(adaptFinancialEntries.businessId, params.data.id)))
+      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(adaptLearningEvents).where(eq(adaptLearningEvents.businessId, params.data.id)))
+      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditLedgerEntriesTable).where(eq(computeCreditLedgerEntriesTable.businessId, params.data.id)))
+      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeCreditReservationsTable).where(eq(computeCreditReservationsTable.businessId, params.data.id)))
+      + await countRows(tx.select({ count: sql<number>`count(*)::int` }).from(computeUsageRecordsTable).where(eq(computeUsageRecordsTable.businessId, params.data.id)));
+    if (immutableEvidenceCount > 0) {
       await tx.update(businessesTable).set({ status: "archived", updatedAt: new Date() }).where(eq(businessesTable.id, params.data.id));
       return "archived" as const;
     }
@@ -234,7 +240,7 @@ router.delete("/businesses/:id", async (req, res): Promise<void> => {
       success: true,
       outcome,
       immutableFinancialEvidenceRetained: true,
-      message: "Business was archived because immutable Project ADAPT financial or learning evidence must be retained.",
+      message: "Business was archived because immutable compute, financial, or learning evidence must be retained.",
     });
     return;
   }

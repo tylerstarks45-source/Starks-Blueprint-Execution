@@ -116,7 +116,18 @@ export async function processAdaptOperation(userId: number, operationRef: string
       const requests = await db.select().from(adaptExecutionRequests).where(and(eq(adaptExecutionRequests.operationDbId, operation.id), eq(adaptExecutionRequests.userId, userId))).limit(20);
       if (!requests.length) fail(404, "execution_request_not_found", "No Project ADAPT execution request is linked to this operation");
       for (const request of requests) {
-        if (request.status === "queued") {
+        if (request.status === "completed") {
+          await upsertAdaptOperationStep(operation, {
+            stepKey: `execution_${request.executionKind}`,
+            status: "completed",
+            output: objectOf(request.result),
+            markCompleted: true,
+          });
+          await updateAdaptOperation(operation, { humanInterventionRequired: false, interventionReason: "" });
+          await completeAdaptOperation(operation, { executionRequestId: request.executionRequestId, recoveredTerminalExecution: true }, { executionEvidence: objectOf(request.evidence) });
+        } else if (["failed", "blocked"].includes(request.status)) {
+          fail(502, "execution_recovery_failed", request.error ?? "Execution failed");
+        } else if (request.status === "queued") {
           await executeAdaptExecutionRequest(userId, request.id, objectOf(request.evidence)["executionInput"] as Metadata ?? {});
         } else if (["running", "waiting_authorization"].includes(request.status)) {
           const result = objectOf(request.result);

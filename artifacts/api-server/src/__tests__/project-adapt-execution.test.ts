@@ -28,6 +28,7 @@ import {
   createAndExecuteAdaptExecution,
   enqueueAdaptOperation,
   executeAdaptExecutionRequest,
+  processAdaptOperation,
   requireAdaptOperation,
 } from "../lib/adapt";
 
@@ -182,6 +183,28 @@ describe("Project ADAPT local-device, compute and software execution composition
     expect(followUpOperation.runtimeJobDbId).toBeGreaterThan(0);
     const [followUpJob] = await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.id, followUpOperation.runtimeJobDbId!)).limit(1);
     expect(followUpJob?.jobType).toBe("adapt_operation");
+  });
+
+  it("completes the parent workflow when a manual refresh already made execution terminal", async () => {
+    deviceCreateMock.mockResolvedValue({ duplicate: false, job: { jobId: "dcj-adapt-terminal", status: "awaiting_approval" } } as never);
+    const created = await createAndExecuteAdaptExecution(ownerId, {
+      executionKind: "terminal_execution",
+      objective: "Recover a manually refreshed terminal device execution",
+      deviceId: "device-test-1",
+      businessId,
+      params: { command: "echo terminal-refresh" },
+      idempotencyKey: `adapt-exec-terminal-refresh-${Date.now()}`,
+    });
+    expect(created.execution.status).toBe("waiting_authorization");
+    await db.update(adaptExecutionRequests).set({
+      status: "completed",
+      completedAt: new Date(),
+      result: { deviceJobStatus: "succeeded", deviceJobResult: { exitCode: 0 } },
+    }).where(eq(adaptExecutionRequests.id, created.execution.id));
+    const recovered = await processAdaptOperation(ownerId, created.operation!.id);
+    expect(recovered.status).toBe("completed");
+    expect(meta(recovered.result).executionRequestId).toBe(created.execution.executionRequestId);
+    expect(meta(recovered.result).recoveredTerminalExecution).toBe(true);
   });
 
   it("links remote execution to NEXUS compute without representing live provider activation as verified", async () => {

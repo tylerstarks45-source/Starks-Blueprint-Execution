@@ -350,6 +350,22 @@ describe("Project ADAPT discovery and integration factory", () => {
 
     const directBeforeQuarantine = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);
     expect(directBeforeQuarantine.error).toBeUndefined();
+    const stamp = Date.now();
+    await db.insert(adaptIntegrationRuns).values(Array.from({ length: 25 }, (_, index) => ({
+      integrationRunId: `air_stale_hold_${stamp}_${index}`,
+      userId: ownerId,
+      businessId,
+      serviceName: "OrbitGrid",
+      objective: "Historical unrelated security hold fixture",
+      integrationType: "rest",
+      status: "quarantined",
+      customIntegrationDbId: approved.body.run.customIntegrationDbId,
+      quarantineReason: "stale unrelated hold",
+      version: 10_000 + index,
+      packageDigest: `stale-digest-${stamp}-${index}`,
+      payloadHash: `stale-payload-${stamp}-${index}`,
+      idempotencyKey: `stale-hold-${stamp}-${index}`,
+    })));
     const quarantined = await authed(ownerId, "post", `/api/adapt/integrations/${runId}/quarantine`).send({ reason: "test security hold" });
     expect(quarantined.status).toBe(200);
     const directAfterQuarantine = await runIntegrationAction(ownerId, "orbitgrid", "listReports", { limit: 1 }, businessId);

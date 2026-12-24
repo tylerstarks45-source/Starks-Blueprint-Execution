@@ -594,12 +594,16 @@ function fingerprintIntegrationSnapshot(integ: CustomIntegration, scope: unknown
 }
 
 async function adaptQuarantineError(userId: number, integ: CustomIntegration): Promise<string | null> {
-  const rows = await db.select({ version: adaptIntegrationRuns.version, packageDigest: adaptIntegrationRuns.packageDigest, quarantineReason: adaptIntegrationRuns.quarantineReason })
+  const [held] = await db.select({ quarantineReason: adaptIntegrationRuns.quarantineReason })
     .from(adaptIntegrationRuns)
-    .where(and(eq(adaptIntegrationRuns.userId, userId), eq(adaptIntegrationRuns.customIntegrationDbId, integ.id), eq(adaptIntegrationRuns.status, "quarantined")))
-    .limit(20);
-  const currentDigest = integ.packageDigest ?? "";
-  const held = rows.find((row) => row.version === integ.version && row.packageDigest === currentDigest);
+    .where(and(
+      eq(adaptIntegrationRuns.userId, userId),
+      eq(adaptIntegrationRuns.customIntegrationDbId, integ.id),
+      eq(adaptIntegrationRuns.status, "quarantined"),
+      eq(adaptIntegrationRuns.version, integ.version),
+      eq(adaptIntegrationRuns.packageDigest, integ.packageDigest),
+    ))
+    .limit(1);
   if (!held) return null;
   return `This integration revision is quarantined by Project ADAPT security review${held.quarantineReason ? `: ${held.quarantineReason}` : ""}`;
 }

@@ -249,6 +249,53 @@ describe("Project ADAPT exact financial governance", () => {
     expect(shouldDeny.decision.dailySpentMicros).toBe(300_000);
   });
 
+  it("aggregates exact rolling spend beyond ten thousand older ledger rows", async () => {
+    const stamp = Date.now();
+    const [ledgerBusiness] = await db.insert(businessesTable).values({ ownerId, name: `ADAPT finance ledger scale ${stamp}`, businessType: "ecommerce" }).returning({ id: businessesTable.id });
+    await upsertAdaptFinancialPolicy(ownerId, {
+      businessId: ledgerBusiness!.id,
+      maximumBudgetMicros: 20_000,
+      dailySpendLimitMicros: 1,
+      monthlySpendLimitMicros: 20_000,
+    });
+    await db.execute(sql`
+      insert into adapt_financial_entries (
+        financial_entry_id, user_id, business_id, entry_type, direction, amount_micros,
+        currency, authorization_reference, external_reference, idempotency_key, evidence, created_at
+      )
+      select
+        ${`afe_scale_${stamp}_`} || gs::text,
+        ${ownerId},
+        ${ledgerBusiness!.id},
+        'authorized_budget',
+        'debit',
+        1,
+        'USD',
+        '',
+        '',
+        ${`adapt-scale-old-${stamp}-`} || gs::text,
+        '{}'::jsonb,
+        now() - interval '2 days'
+      from generate_series(1, 10001) as gs
+    `);
+    const current = await authorizeAdaptOperationSpend({
+      userId: ownerId,
+      businessId: ledgerBusiness!.id,
+      estimatedCostMicros: 1,
+      idempotencyKey: `adapt-scale-current-${stamp}`,
+    });
+    expect(current.decision.allowed).toBe(true);
+    const shouldDeny = await authorizeAdaptOperationSpend({
+      userId: ownerId,
+      businessId: ledgerBusiness!.id,
+      estimatedCostMicros: 1,
+      idempotencyKey: `adapt-scale-deny-${stamp}`,
+    });
+    expect(shouldDeny.decision.allowed).toBe(false);
+    expect(shouldDeny.decision.reason).toBe("estimated_cost_exceeds_daily_spend_limit");
+    expect(shouldDeny.decision.dailySpentMicros).toBe(1);
+  });
+
   it("rejects cross-tenant operation and policy references and conflicting financial idempotency in manual evidence", async () => {
     const [operation] = await db.select().from(adaptOperations).where(eq(adaptOperations.userId, ownerId)).limit(1);
     expect(operation).toBeTruthy();

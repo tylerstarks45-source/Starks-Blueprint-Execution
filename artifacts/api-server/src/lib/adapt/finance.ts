@@ -80,35 +80,35 @@ export async function listAdaptFinancialPolicies(userId: number) {
   return db.select().from(adaptFinancialPolicies).where(eq(adaptFinancialPolicies.userId, userId)).orderBy(desc(adaptFinancialPolicies.updatedAt)).limit(100);
 }
 
-async function sumDebitEntriesTx(tx: { select: typeof db.select }, userId: number, businessId: number | null, since: Date | null): Promise<number> {
-  const clauses = [
-    eq(adaptFinancialEntries.userId, userId),
-  ];
-  if (businessId == null) clauses.push(sql`${adaptFinancialEntries.businessId} is null` as never);
-  else clauses.push(eq(adaptFinancialEntries.businessId, businessId));
-  const rows = await tx.select({
-    amountMicros: adaptFinancialEntries.amountMicros,
-    direction: adaptFinancialEntries.direction,
-    entryType: adaptFinancialEntries.entryType,
-    idempotencyKey: adaptFinancialEntries.idempotencyKey,
-    evidence: adaptFinancialEntries.evidence,
-    createdAt: adaptFinancialEntries.createdAt,
-  }).from(adaptFinancialEntries).where(and(...clauses)).limit(10_000);
-  const inWindow = (createdAt: Date) => since == null || createdAt >= since;
-  const debitKeysInWindow = new Set<string>();
-  let net = 0;
-  for (const row of rows) {
-    if (row.direction !== "debit" || !inWindow(row.createdAt)) continue;
-    net += Math.trunc(Number(row.amountMicros) || 0);
-    debitKeysInWindow.add(row.idempotencyKey);
-  }
-  for (const row of rows) {
-    if (row.direction !== "credit" || row.entryType !== "authorization_reversal") continue;
-    const reversalKey = objectOf(row.evidence)["reconciliationOfAuthorizationIdempotencyKey"];
-    const matchedDebitIsInWindow = typeof reversalKey === "string" && debitKeysInWindow.has(reversalKey);
-    if (since == null || matchedDebitIsInWindow) net -= Math.trunc(Number(row.amountMicros) || 0);
-  }
-  return Math.max(0, net);
+async function sumDebitEntriesTx(tx: { execute: typeof db.execute }, userId: number, businessId: number | null, since: Date | null): Promise<number> {
+  const businessScope = businessId == null ? sql`is null` : sql`= ${businessId}`;
+  const entryWindow = since == null ? sql`` : sql`and created_at >= ${since}`;
+  const debitWindow = since == null ? sql`` : sql`and debit.created_at >= ${since}`;
+  const { rows } = await tx.execute(sql`
+    with debit_total as (
+      select coalesce(sum(amount_micros), 0)::bigint as total
+      from adapt_financial_entries
+      where user_id = ${userId}
+        and business_id ${businessScope}
+        and direction = 'debit'
+        ${entryWindow}
+    ), reversal_total as (
+      select coalesce(sum(reversal.amount_micros), 0)::bigint as total
+      from adapt_financial_entries reversal
+      join adapt_financial_entries debit
+        on debit.user_id = reversal.user_id
+       and debit.idempotency_key = reversal.evidence ->> 'reconciliationOfAuthorizationIdempotencyKey'
+      where reversal.user_id = ${userId}
+        and reversal.business_id ${businessScope}
+        and reversal.direction = 'credit'
+        and reversal.entry_type = 'authorization_reversal'
+        and debit.direction = 'debit'
+        and debit.business_id ${businessScope}
+        ${debitWindow}
+    )
+    select greatest((select total from debit_total) - (select total from reversal_total), 0)::bigint as net
+  `);
+  return Math.max(0, Math.trunc(Number((rows[0] as { net?: string | number } | undefined)?.net ?? 0) || 0));
 }
 
 async function getAdaptFinancialPolicyTx(tx: { select: typeof db.select }, userId: number, businessId?: number | null): Promise<AdaptFinancialPolicy | null> {

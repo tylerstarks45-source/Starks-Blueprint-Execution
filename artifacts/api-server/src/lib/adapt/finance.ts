@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import {
   adaptFinancialEntries,
   adaptFinancialPolicies,
@@ -14,6 +14,7 @@ import {
   exactNonNegativeMicros,
   exactPositiveMicros,
   fail,
+  objectOf,
   optionalPositiveInteger,
   publicId,
   sanitizeMetadata,
@@ -85,14 +86,28 @@ async function sumDebitEntriesTx(tx: { select: typeof db.select }, userId: numbe
   ];
   if (businessId == null) clauses.push(sql`${adaptFinancialEntries.businessId} is null` as never);
   else clauses.push(eq(adaptFinancialEntries.businessId, businessId));
-  if (since) clauses.push(gte(adaptFinancialEntries.createdAt, since));
-  const rows = await tx.select({ amountMicros: adaptFinancialEntries.amountMicros, direction: adaptFinancialEntries.direction, entryType: adaptFinancialEntries.entryType }).from(adaptFinancialEntries).where(and(...clauses)).limit(10_000);
-  const net = rows.reduce((total, row) => {
-    const amount = Math.trunc(Number(row.amountMicros) || 0);
-    if (row.direction === "debit") return total + amount;
-    if (row.direction === "credit" && row.entryType === "authorization_reversal") return total - amount;
-    return total;
-  }, 0);
+  const rows = await tx.select({
+    amountMicros: adaptFinancialEntries.amountMicros,
+    direction: adaptFinancialEntries.direction,
+    entryType: adaptFinancialEntries.entryType,
+    idempotencyKey: adaptFinancialEntries.idempotencyKey,
+    evidence: adaptFinancialEntries.evidence,
+    createdAt: adaptFinancialEntries.createdAt,
+  }).from(adaptFinancialEntries).where(and(...clauses)).limit(10_000);
+  const inWindow = (createdAt: Date) => since == null || createdAt >= since;
+  const debitKeysInWindow = new Set<string>();
+  let net = 0;
+  for (const row of rows) {
+    if (row.direction !== "debit" || !inWindow(row.createdAt)) continue;
+    net += Math.trunc(Number(row.amountMicros) || 0);
+    debitKeysInWindow.add(row.idempotencyKey);
+  }
+  for (const row of rows) {
+    if (row.direction !== "credit" || row.entryType !== "authorization_reversal") continue;
+    const reversalKey = objectOf(row.evidence)["reconciliationOfAuthorizationIdempotencyKey"];
+    const matchedDebitIsInWindow = typeof reversalKey === "string" && debitKeysInWindow.has(reversalKey);
+    if (since == null || matchedDebitIsInWindow) net -= Math.trunc(Number(row.amountMicros) || 0);
+  }
   return Math.max(0, net);
 }
 

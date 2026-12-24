@@ -203,6 +203,52 @@ describe("Project ADAPT exact financial governance", () => {
     expect(debits.reduce((sum, row) => sum + row.amountMicros, 0)).toBe(800_000);
   });
 
+  it("does not let late reversals offset unrelated spending inside a later window", async () => {
+    const stamp = Date.now();
+    const [windowBusiness] = await db.insert(businessesTable).values({ ownerId, name: `ADAPT finance window ${stamp}`, businessType: "ecommerce" }).returning({ id: businessesTable.id });
+    await upsertAdaptFinancialPolicy(ownerId, {
+      businessId: windowBusiness!.id,
+      maximumBudgetMicros: 10_000_000,
+      dailySpendLimitMicros: 500_000,
+      monthlySpendLimitMicros: 10_000_000,
+    });
+    const oldAuthorizationKey = `adapt-old-window-auth-${stamp}`;
+    await db.insert(adaptFinancialEntries).values({
+      financialEntryId: `afe_old_window_${stamp}`,
+      userId: ownerId,
+      businessId: windowBusiness!.id,
+      entryType: "authorized_budget",
+      direction: "debit",
+      amountMicros: 400_000,
+      currency: "USD",
+      idempotencyKey: oldAuthorizationKey,
+      evidence: { testFixture: "old authorization outside rolling window" },
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60_000),
+    });
+    const current = await authorizeAdaptOperationSpend({
+      userId: ownerId,
+      businessId: windowBusiness!.id,
+      estimatedCostMicros: 300_000,
+      idempotencyKey: `adapt-current-window-spend-${stamp}`,
+    });
+    expect(current.decision.allowed).toBe(true);
+    await recordAdaptAuthorizationReversal({
+      userId: ownerId,
+      businessId: windowBusiness!.id,
+      amountMicros: 400_000,
+      authorizationIdempotencyKey: oldAuthorizationKey,
+    });
+    const shouldDeny = await authorizeAdaptOperationSpend({
+      userId: ownerId,
+      businessId: windowBusiness!.id,
+      estimatedCostMicros: 400_000,
+      idempotencyKey: `adapt-window-limit-check-${stamp}`,
+    });
+    expect(shouldDeny.decision.allowed).toBe(false);
+    expect(shouldDeny.decision.reason).toBe("estimated_cost_exceeds_daily_spend_limit");
+    expect(shouldDeny.decision.dailySpentMicros).toBe(300_000);
+  });
+
   it("rejects cross-tenant operation and policy references and conflicting financial idempotency in manual evidence", async () => {
     const [operation] = await db.select().from(adaptOperations).where(eq(adaptOperations.userId, ownerId)).limit(1);
     expect(operation).toBeTruthy();

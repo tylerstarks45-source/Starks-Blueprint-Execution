@@ -348,21 +348,27 @@ export default function OrbitalScene({
 
   useEffect(() => {
     if (!app) return undefined;
-    let appPaused = false;
-    const pauseWhenHidden = () => {
-      if (document.hidden && !appPaused) {
-        app.pause();
-        appPaused = true;
-      } else if (!document.hidden && appPaused && !app.graphicsDevice?._destroyed) {
-        app.resume();
+    let renderingStopped = false;
+    let priorAutoRender = app.autoRender;
+    const stopRenderingWhenHidden = () => {
+      if (document.hidden && !renderingStopped) {
+        priorAutoRender = app.autoRender;
+        app.autoRender = false;
+        renderingStopped = true;
+      } else if (!document.hidden && renderingStopped && !app.graphicsDevice?._destroyed) {
+        app.autoRender = priorAutoRender;
         app.renderNextFrame = true;
-        appPaused = false;
+        renderingStopped = false;
       }
     };
-    document.addEventListener('visibilitychange', pauseWhenHidden);
-    pauseWhenHidden();
+    document.addEventListener('visibilitychange', stopRenderingWhenHidden);
+    stopRenderingWhenHidden();
     return () => {
-      document.removeEventListener('visibilitychange', pauseWhenHidden);
+      document.removeEventListener('visibilitychange', stopRenderingWhenHidden);
+      if (renderingStopped && !app.graphicsDevice?._destroyed) {
+        app.autoRender = priorAutoRender;
+        app.renderNextFrame = true;
+      }
     };
   }, [app]);
 

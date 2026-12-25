@@ -1,77 +1,205 @@
 {
-  "version": 1,
   "skills": {
+    "add-effects": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "70c7bf47bf973aed29434a0de929586cc3dddace00f5ca1f9ad81ae8b77d52f0",
+      "skillPath": "plugins/playcanvas/skills/add-effects/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "apply-conventions": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "bdcacc39b7ca2b488c94ab3eacd868e3340b150d0ccecb4ecd75b7b5db143491",
+      "skillPath": "plugins/playcanvas/skills/apply-conventions/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "assemble-scene": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "8924ffffbdf65e84941a0bb8f8d14adab61b88b01cce3b9f349c960b94970804",
+      "skillPath": "plugins/playcanvas/skills/assemble-scene/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
     "audit-website": {
-      "source": "squirrelscan/skills",
-      "sourceType": "github",
+      "computedHash": "f6edef67c15bb398f7c129721f980d647ceb98425fa469c0283eb93a66aca12a",
       "skillPath": "skills/audit-website/SKILL.md",
-      "computedHash": "1ec7fd69b54e956f12035344ef07e4c9b0d8682e135f69d5d3c35521e2a77e44"
+      "source": "squirrelscan/skills",
+      "sourceType": "github"
+    },
+    "bake-lighting": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "10604300c4f062e2f598aca2a9b9d520212e4ab5194b183b6f599d38b3857d17",
+      "skillPath": "plugins/playcanvas/skills/bake-lighting/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
     },
     "brainstorming": {
-      "source": "obra/superpowers",
-      "sourceType": "github",
+      "computedHash": "ca76048a922aa8d31a79d6658eed048e993ce91de11a600ad2656d7971945440",
       "skillPath": "skills/brainstorming/SKILL.md",
-      "computedHash": "225b53fce53d627d3a1e94bfea84060ccdbf11a58a2d5cf11eefef89d598020e"
+      "source": "obra/superpowers",
+      "sourceType": "github"
     },
     "browser-use": {
-      "source": "browser-use/browser-use",
-      "sourceType": "github",
+      "computedHash": "b198a1b9a2a724f09d454c1b3181856b60412f9a8cdbc68b2d1d8c642b62cc60",
       "skillPath": "skills/browser-use/SKILL.md",
-      "computedHash": "d85101b4c40540c938a1fc98c716a1ec114cd77bf22dfcb384134824b0a0c0b3"
+      "source": "browser-use/browser-use",
+      "sourceType": "github"
+    },
+    "build-app": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "abba09f3f0a6b24900746a4fe20280ade025d2abf64252225e80b802fc8481ba",
+      "skillPath": "plugins/playcanvas/skills/build-app/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "calibrate-model": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "db5b7e3ce17d822fbf27c34ad37e4846ef55d798a620ac791ab7e564d5f06c7e",
+      "skillPath": "plugins/playcanvas/skills/calibrate-model/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "configure-animation": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "bad32ff62a127ca3a4cde219d77549166e0784d44a91d1be7ba3fa413ed2b985",
+      "skillPath": "plugins/playcanvas/skills/configure-animation/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "find-examples": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "8a53d91f116a40e998fd3c1740a701641f506fcc9e979e86e681d3701d805f65",
+      "skillPath": "plugins/playcanvas/skills/find-examples/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
     },
     "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/find-skills/SKILL.md",
-      "computedHash": "b146008599c31057cef1c145774cea5d5afb30e8f43fa802e47a4b461419aaaf"
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "e1481fcd7484d1bc55f2ca7170b788d7357821f5595d27e7132ec7df6841b0cf",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "4eabc66183767153e404b39d1b839b1c37f2d82d86f0a0d7e880a579d8d62336"
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "inspect-glb": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "61f033bc504b390fa538af36af61f2731a38213bc776e817fc2ebdb1c9da58d8",
+      "skillPath": "plugins/playcanvas/skills/inspect-glb/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "inspect-runtime": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "5e387507a6a7eaea16d57c7195ffc2c1251b38377f095e8419532a054e8e078b",
+      "skillPath": "plugins/playcanvas/skills/inspect-runtime/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "light-scene": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "8d583699f938d601103106565b340c17eaccb1ca3c6dea96229b549d14e26add",
+      "skillPath": "plugins/playcanvas/skills/light-scene/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "load-assets": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "ae4e663f83519e144b7c23506dc98ba0eb987f8741e88043b293197a5ca5fa28",
+      "skillPath": "plugins/playcanvas/skills/load-assets/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "override-shader-chunks": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "7e6840ad529cc44c7b50095531be8941fcdb168ec640f93f46f3a29d11da48e2",
+      "skillPath": "plugins/playcanvas/skills/override-shader-chunks/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
+    },
+    "reduce-draw-calls": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "9028692e0768da8275999f1fedad2e2b1e0212cc8b744ad642bb50d7f4ad83bf",
+      "skillPath": "plugins/playcanvas/skills/reduce-draw-calls/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
     },
     "remotion-best-practices": {
-      "source": "remotion-dev/skills",
-      "sourceType": "github",
+      "computedHash": "a1bfe8580c26bf83fa48f620cd73f3abdf93c7c617236b1731f94414b95b0685",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
-      "computedHash": "304c0b44569e6a4f6b91ce83311298ac0364cd0f8ce54832e8b8f1a071bc00ad"
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "reuse-scripts": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "12584072dbbb4e84a531ae968d974c8c7f0c5b6194b94ea54ff2cae912ebb3a6",
+      "skillPath": "plugins/playcanvas/skills/reuse-scripts/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
     },
     "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc",
       "skillPath": "skills/skill-creator/SKILL.md",
-      "computedHash": "5ea13a6d9f0d4bb694405d79acd00cadec0d21bb138c4dd10fcf3c500cb835c2"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
-      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
+      "computedHash": "27d6ff75402b0a2a0b2e5a19d857ba7c0b58e6a363a88fa066da94c665a52776",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
-      "computedHash": "f0916ca326ad6dbde1d0770b46956a213406b8ea4a19ed931bb4f2dc7d04c16d"
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
     },
     "vercel-composition-patterns": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/composition-patterns/SKILL.md",
-      "computedHash": "575757e3e25761c8c562d6e395d29f0b76c98b1273c0bd72d88e6ab1bc9c7d42"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "ca7b0c0c6e5f2750043f7f0cd72d16ac4e2abc48f9b5500d047a4b77a2506212"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "vercel-react-native-skills": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/react-native-skills/SKILL.md",
-      "computedHash": "41d24eafa7c3d82e270439808f7cfbc4d51aeb2d14f2809a2267c16275784d06"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "verify-pixels": {
+      "commit": "252866cbe3b0ce5061e62f8292c84e73a17c2560",
+      "computedHash": "c41884f91d109c96e45c5e249c906e10659b5b6352533251ba8f9914661d96b6",
+      "skillPath": "plugins/playcanvas/skills/verify-pixels/SKILL.md",
+      "source": "https://github.replit.internal/playcanvas/skills.git",
+      "sourceType": "git",
+      "sourceUrl": "https://github.replit.internal/playcanvas/skills.git"
     },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "f3bc47f890f42a44db1007ab390709ec368e4b8c089baee6b0007182236ac474"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

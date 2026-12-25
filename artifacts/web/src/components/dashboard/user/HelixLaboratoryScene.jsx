@@ -194,7 +194,7 @@ function DisplayLink({ to, onNavigate, children }) {
   );
 }
 
-function LabScene({ systems, businesses, credits, systemsState, businessState, creditState, reducedMotion, quality, onOpenAsh, onOpenSystem, onNavigate }) {
+function LabScene({ systems, businesses, credits, systemsState, businessState, creditState, reducedMotion, quality, active, onOpenAsh, onOpenSystem, onNavigate }) {
   const detail = quality === 'Lightweight' || quality === 'Performance' ? 0.45 : quality === 'Balanced' ? 0.72 : 1;
   const controls = useRef(null);
   const mobile = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
@@ -208,7 +208,7 @@ function LabScene({ systems, businesses, credits, systemsState, businessState, c
   };
   return (
     <>
-      <Canvas className="helix-canvas" dpr={quality === 'Ultra' ? [1, 1.6] : [1, 1.15]} shadows={quality === 'Ultra' || quality === 'High'} camera={{ position: [0, 3.2, 14.7], fov: 43, near: 0.1, far: 80 }} gl={{ antialias: quality === 'Ultra' || quality === 'High', alpha: false, powerPreference: 'high-performance' }}>
+      <Canvas className="helix-canvas" frameloop={active ? 'always' : 'never'} dpr={quality === 'Ultra' ? [1, 1.6] : [1, 1.15]} shadows={quality === 'Ultra' || quality === 'High'} camera={{ position: [0, 3.2, 14.7], fov: 43, near: 0.1, far: 80 }} gl={{ antialias: quality === 'Ultra' || quality === 'High', alpha: false, powerPreference: 'high-performance' }}>
         <color attach="background" args={['#080c10']} />
         <fog attach="fog" args={['#080c10', 16, 34]} />
         <ambientLight intensity={0.42} />
@@ -286,6 +286,7 @@ export default function HelixLaboratoryScene({ onOpenAsh, ...sceneProps }) {
   const navigate = useNavigate();
   const [rendererAvailable, setRendererAvailable] = React.useState(null);
   const [contextLost, setContextLost] = React.useState(false);
+  const [sceneActive, setSceneActive] = React.useState(true);
 
   useEffect(() => {
     let context = null;
@@ -297,6 +298,16 @@ export default function HelixLaboratoryScene({ onOpenAsh, ...sceneProps }) {
     setRendererAvailable(Boolean(context));
     context?.getExtension('WEBGL_lose_context')?.loseContext();
   }, []);
+
+  useEffect(() => {
+    const target = host.current;
+    if (!target || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      setSceneActive(Boolean(entry?.isIntersecting && entry.intersectionRatio > 0));
+    });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [rendererAvailable]);
 
   useEffect(() => {
     if (!rendererAvailable) return undefined;
@@ -330,7 +341,7 @@ export default function HelixLaboratoryScene({ onOpenAsh, ...sceneProps }) {
       <SceneErrorBoundary
         fallback={<SceneFallback onOpenAsh={onOpenAsh} />}
       >
-        <LabScene {...sceneProps} onOpenAsh={onOpenAsh} onNavigate={navigate} />
+        <LabScene {...sceneProps} active={sceneActive} onOpenAsh={onOpenAsh} onNavigate={navigate} />
       </SceneErrorBoundary>
       {contextLost && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[#080c10]/90 px-5 text-center text-sm text-white/75" role="status">

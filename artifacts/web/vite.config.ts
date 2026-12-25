@@ -41,6 +41,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico}"],
+        // Exclude only the lazy-loaded PlayCanvas orbital room preview chunk (~2.26 MB)
+        // from SW precache so Workbox's default 2 MiB limit, PWA manifest, and offline
+        // precache/fallback behavior remain intact for all other app assets.
+        globIgnores: ["**/OrbitalRoomPreview-*.js"],
         // No navigateFallback: it registers a NavigationRoute that answers every
         // non-precached navigation (all SPA deep links) with offline.html even when
         // online. Navigations go network-first instead; offline.html is served only

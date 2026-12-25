@@ -1,3 +1,72 @@
 uploads = []
 generated = []
-outputs = []
+
+[[outputs]]
+id = "5gkGFmz4pirCjmG1kwGef"
+uri = "file://attached_assets/testing_screenshot/genesis-room-desktop-high.jpg"
+type = "image"
+title = "Desktop room preview — high tier"
+description = "1440×900 local synthetic harness; SwiftShader/software WebGL, not authenticated E2E."
+logical_id = "850a0357-9e20-425b-8990-54b5f9617004"
+content_hash = "sha256:56a158b06ca35249e0215cd119f6a05c0bd5248464702cdc1939b9e5815068bd"
+size = 167849
+mtime_ms = 1797626810721
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/850a0357-9e20-425b-8990-54b5f9617004/8e92654c-438d-4432-a9ce-00f3f677f446"
+storage_version_token = "1797627288937130"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "H0OpMtUa5RWLvsObD1L3G"
+uri = "file://attached_assets/testing_screenshot/genesis-room-desktop-balanced.jpg"
+type = "image"
+title = "Desktop room preview — balanced tier"
+description = "1440×900 local synthetic harness; SwiftShader/software WebGL, not authenticated E2E."
+logical_id = "fda71777-c2d3-44b8-aee6-60e439469bc8"
+content_hash = "sha256:fc007a9dc1e6ab45a32ff33710dba71fa8f2eb6f1f9bf82c7297a271703fec59"
+size = 156082
+mtime_ms = 1797626831140
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/fda71777-c2d3-44b8-aee6-60e439469bc8/fb25596a-c832-4768-b39f-a1fbbe8e88fd"
+storage_version_token = "1797627289455276"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "OGC94RN-NaRXsHJrjiKNF"
+uri = "file://attached_assets/testing_screenshot/genesis-room-desktop-low.jpg"
+type = "image"
+title = "Desktop room preview — low tier"
+description = "1440×900 local synthetic harness; SwiftShader/software WebGL, not authenticated E2E."
+logical_id = "e68d92cd-65c9-4bee-ae18-3ad40d2762cd"
+content_hash = "sha256:271735abfa307638e19215dd3049bf720e93fa4f662205deaa2a53f92f9e05ef"
+size = 150824
+mtime_ms = 1797626846212
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/e68d92cd-65c9-4bee-ae18-3ad40d2762cd/bbca738c-2692-4ae9-a570-a6f3a05ca01f"
+storage_version_token = "1797627289962699"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "En9B8PFv2xeNd6GCD9zZ9"
+uri = "file://attached_assets/testing_screenshot/genesis-room-mobile-balanced.jpg"
+type = "image"
+title = "Mobile room preview — balanced tier"
+description = "390×844 local synthetic harness; SwiftShader/software WebGL, not authenticated E2E."
+logical_id = "45645318-67d2-4bf6-b5ca-ce5d3076d476"
+content_hash = "sha256:5e05de253dab8f300cfc07c1fde923f6ddad50ba769686aec5dda006a8071366"
+size = 55986
+mtime_ms = 1797626781229
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/45645318-67d2-4bf6-b5ca-ce5d3076d476/20dc34f3-ad52-4fa7-9dd3-2c92f30ef6e1"
+storage_version_token = "1797627290460895"
+content_type = "image/jpeg"
+
+[[outputs]]
+id = "UFh2OGSO1s9eVpupLQJYs"
+uri = "file://attached_assets/testing_screenshot/genesis-preview-unauthenticated-gate.jpg"
+type = "image"
+title = "Preview access gate"
+description = "Unauthenticated visit redirected to the existing sign-in screen; no credentials entered."
+logical_id = "0ed9c3f7-c876-4896-bb27-b1465846ff5e"
+content_hash = "sha256:4b26941e2bb4780f48abfc269d5082c670348d0a42340fa6156adf151a1bd7f8"
+size = 81757
+mtime_ms = 1797627091224
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/0ed9c3f7-c876-4896-bb27-b1465846ff5e/a0f5f87f-b8c6-4721-be2e-2c775b5cb7b5"
+storage_version_token = "1797627290962409"
+content_type = "image/jpeg"

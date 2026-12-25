@@ -15,7 +15,7 @@ const ProtectedRoute = ({ children, requiredRole, fallback }) => {
     if (!isLoading) {
       if (!isAuthenticated || !currentUser) {
         toast.error('Please log in to access this page.');
-        navigate('/login', { state: { from: location.pathname }, replace: true });
+        navigate('/login', { state: { from: `${location.pathname}${location.search}${location.hash}` }, replace: true });
         return;
       }
 

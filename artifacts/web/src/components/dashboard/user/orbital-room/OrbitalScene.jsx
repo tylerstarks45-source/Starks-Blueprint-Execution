@@ -151,6 +151,12 @@ function PrecisionRing({
 function HighResSphere({ name, position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1], material, entityRef }) {
   const app = useApp();
   const localRef = useRef(null);
+  const transformKey = JSON.stringify([position, rotation, scale]);
+  const stableTransform = useMemo(() => ({
+    position: [...position],
+    rotation: [...rotation],
+    scale: [...scale],
+  }), [transformKey]);
 
   useEffect(() => {
     const entity = localRef.current;
@@ -193,9 +199,9 @@ function HighResSphere({ name, position = [0, 0, 0], rotation = [0, 0, 0], scale
   return (
     <Entity
       name={name}
-      position={position}
-      rotation={rotation}
-      scale={scale}
+      position={stableTransform.position}
+      rotation={stableTransform.rotation}
+      scale={stableTransform.scale}
       ref={(node) => {
         localRef.current = node;
         if (entityRef) entityRef.current = node;

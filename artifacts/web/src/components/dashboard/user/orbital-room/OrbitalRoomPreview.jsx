@@ -66,6 +66,7 @@ export default function OrbitalRoomPreview() {
   const [isMobile, setIsMobile] = useState(() => (typeof window !== 'undefined' ? window.innerWidth < 768 : false));
   const [parallaxEnabled, setParallaxEnabled] = useState(true);
   const viewportRef = useRef(null);
+  const rendererBootedRef = useRef(false);
 
   const boundary = useMemo(() => createOrbitalRoomBoundary(), []);
 
@@ -96,7 +97,6 @@ export default function OrbitalRoomPreview() {
       observedCanvas = canvas;
       canvas.addEventListener('webglcontextlost', onLost, false);
       canvas.addEventListener('webglcontextrestored', onRestored, false);
-      if (timer) window.clearTimeout(timer);
       return true;
     };
 
@@ -104,7 +104,7 @@ export default function OrbitalRoomPreview() {
     const observer = new MutationObserver(attach);
     observer.observe(host, { childList: true, subtree: true });
     timer = window.setTimeout(() => {
-      if (!host.querySelector('canvas')) setBootError(true);
+      if (!rendererBootedRef.current) setBootError(true);
     }, 9000);
 
     return () => {
@@ -118,6 +118,7 @@ export default function OrbitalRoomPreview() {
   }, [capabilities.webgl2]);
 
   const handleRendererReady = useCallback((info) => {
+    rendererBootedRef.current = true;
     setRendererInfo(info);
   }, []);
 

@@ -228,6 +228,7 @@ export default function OrbitalScene({
       : null;
   const qualityTestOverrideRef = useRef(qualityTestOverride);
   qualityTestOverrideRef.current = qualityTestOverride;
+  const [qualityTier, setQualityTier] = useState(() => qualityTestOverride || (isMobile ? 'balanced' : 'high'));
 
   const cameraRef = useRef(null);
   const directionalLightRef = useRef(null);
@@ -276,6 +277,7 @@ export default function OrbitalScene({
     if (!app || !qualityTestOverride) return;
     const perf = performanceState.current;
     perf.tier = qualityTestOverride;
+    setQualityTier(qualityTestOverride);
     perf.lastTierChangeAt = performance.now();
     perf.slowWindows = 0;
     perf.fastWindows = 0;
@@ -470,6 +472,7 @@ export default function OrbitalScene({
       tier: qualityTestOverrideRef.current
         || (/swiftshader|llvmpipe|software/i.test(gpuRenderer) ? 'low' : isMobile ? 'balanced' : 'high'),
     };
+    setQualityTier((current) => (current === performanceState.current.tier ? current : performanceState.current.tier));
     const initialQualitySettings = QUALITY_SETTINGS[performanceState.current.tier];
     const initialLight = directionalLightRef.current?.light;
     if (initialLight) {
@@ -573,6 +576,7 @@ export default function OrbitalScene({
 
         if (nextIndex !== index) {
           perf.tier = tiers[nextIndex];
+          setQualityTier(perf.tier);
           perf.lastTierChangeAt = now;
           perf.slowWindows = 0;
           perf.fastWindows = 0;
@@ -818,6 +822,8 @@ export default function OrbitalScene({
     return blocks;
   }, []);
 
+  const activeQualitySettings = QUALITY_SETTINGS[qualityTier] ?? QUALITY_SETTINGS.high;
+
   return (
     <Entity name="genesis-orbital-room-root">
       {/* Eye-level forward camera frames both cockpit consoles, a clear Earth horizon and overhead aperture. */}
@@ -837,9 +843,9 @@ export default function OrbitalScene({
           type="directional"
           color="#ffedd6"
           intensity={2.1}
-          castShadows
+          castShadows={activeQualitySettings.castShadows}
           shadowType={SHADOW_PCF3_32F}
-          shadowResolution={isMobile ? 512 : 1024}
+          shadowResolution={activeQualitySettings.castShadows ? activeQualitySettings.shadowResolution : 512}
           shadowDistance={24}
           shadowBias={0.25}
           normalOffsetBias={0.04}

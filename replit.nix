@@ -1,5 +1,6 @@
 {pkgs}: {
   deps = [
+    pkgs.ktx-tools
     pkgs.gdk-pixbuf
     pkgs.openssl
     pkgs.pkg-config

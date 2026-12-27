@@ -1,12 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { HealthCheckResponse } from "@workspace/api-zod";
-import { probeDatabase } from "@workspace/db";
+import { pool, probeDatabase } from "@workspace/db";
 import { publicRolloutOpen } from "../lib/rollout";
 
 declare const __RELEASE_SHA__: string | null;
 const router: IRouter = Router();
 
-router.use(["/healthz", "/readyz"], (_req, res, next) => {
+router.use(["/healthz", "/readyz", "/diagnostics/runtime"], (_req, res, next) => {
   res.set("Cache-Control", "no-store");
   if (typeof __RELEASE_SHA__ === "string") res.set("X-Starks-Release", __RELEASE_SHA__);
   res.set("X-Starks-Public-Rollout", publicRolloutOpen() ? "open" : "closed");
@@ -32,6 +33,55 @@ router.get("/readyz", async (_req, res) => {
   } catch {
     res.status(503).json({ status: "unavailable", db: "unreachable" });
   }
+});
+
+const runtimeInstanceId = randomUUID();
+const runtimeStartedAt = new Date().toISOString();
+
+function releaseSha(): string | null {
+  if (typeof __RELEASE_SHA__ === "string" && __RELEASE_SHA__) return __RELEASE_SHA__;
+  return process.env.STARKS_RELEASE_SHA || process.env.GIT_COMMIT || process.env.SOURCE_VERSION || null;
+}
+
+async function migrationDiagnostics() {
+  try {
+    const result = await pool.query<{ count: string | number; latestCreatedAt: string | number | null }>(
+      'select count(*)::int as count, max(created_at)::text as "latestCreatedAt" from drizzle.__drizzle_migrations',
+    );
+    const row = result.rows[0];
+    return {
+      available: true,
+      appliedCount: Number(row?.count ?? 0),
+      latestCreatedAt: row?.latestCreatedAt == null ? null : String(row.latestCreatedAt),
+    };
+  } catch {
+    return { available: false, appliedCount: null, latestCreatedAt: null };
+  }
+}
+
+// Non-sensitive runtime identity used to detect stale deployments, duplicate
+// backends, wrong host routing and database/environment mismatches. It never
+// exposes connection strings, secrets, user data or raw environment values.
+router.get("/diagnostics/runtime", async (req, res) => {
+  const started = Date.now();
+  let database: Record<string, unknown>;
+  try {
+    await probeDatabase(1500);
+    database = { reachable: true, latencyMs: Date.now() - started, migrations: await migrationDiagnostics() };
+  } catch {
+    database = { reachable: false, latencyMs: Date.now() - started, migrations: { available: false, appliedCount: null, latestCreatedAt: null } };
+  }
+  res.json({
+    service: "sgg-api-server",
+    runtimeInstanceId,
+    startedAt: runtimeStartedAt,
+    uptimeSeconds: Math.floor(process.uptime()),
+    nodeEnv: process.env.NODE_ENV ?? "development",
+    releaseSha: releaseSha(),
+    publicRollout: publicRolloutOpen() ? "open" : "closed",
+    requestHost: req.get("host") ?? null,
+    database,
+  });
 });
 
 export default router;

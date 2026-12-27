@@ -231,6 +231,16 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     }
     const completed = await executeTask(created.body.task.taskId);
     expect(completed.status).toBe("completed");
+    expect(completed.qualityScore).toBeGreaterThanOrEqual(80);
+    const duplicateCompletion = await executeTask(created.body.task.taskId);
+    expect(duplicateCompletion.status).toBe("completed");
+    expect(duplicateCompletion.skipped).toBe(true);
+    expect(duplicateCompletion.costCents).toBe(completed.costCents);
+    expect(duplicateCompletion.qualityScore).toBe(completed.qualityScore);
+    expect(duplicateCompletion.qualityScore).toBeGreaterThanOrEqual(80);
+    const afterDuplicate = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(afterDuplicate.body.task.status).toBe("completed");
+    expect(afterDuplicate.body.events.filter((row: any) => row.eventType === "task.completed")).toHaveLength(1);
   }, 120_000);
 
   it("supports cancellation, retry recovery, escalation evidence and workforce independence controls", async () => {

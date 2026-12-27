@@ -129129,3 +129129,75 @@ export const usePostAdaptProceduresIdRevalidateContract = <TError = ErrorType<Er
       > => {
       return useMutation(getPostAdaptProceduresIdRevalidateContractMutationOptions(options));
     }
+
+export const getGetDiagnosticsRuntimeContractUrl = () => {
+
+
+
+
+  return `/api/diagnostics/runtime`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/health.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /diagnostics/runtime
+ */
+export const getDiagnosticsRuntimeContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetDiagnosticsRuntimeContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDiagnosticsRuntimeContractQueryKey = () => {
+    return [
+    `/api/diagnostics/runtime`
+    ] as const;
+    }
+
+
+export const getGetDiagnosticsRuntimeContractQueryOptions = <TData = Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDiagnosticsRuntimeContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>> = ({ signal }) => getDiagnosticsRuntimeContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDiagnosticsRuntimeContractQueryResult = NonNullable<Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>>
+export type GetDiagnosticsRuntimeContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /diagnostics/runtime
+ */
+
+export function useGetDiagnosticsRuntimeContract<TData = Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDiagnosticsRuntimeContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDiagnosticsRuntimeContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

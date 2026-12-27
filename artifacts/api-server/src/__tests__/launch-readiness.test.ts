@@ -27,6 +27,18 @@ describe("launch readiness", () => {
     expect(res.body).toMatchObject({ status: "ready", db: "ok" });
   });
 
+  it("runtime diagnostics expose non-sensitive environment identity", async () => {
+    const res = await request(app).get("/api/diagnostics/runtime");
+    expect(res.status).toBe(200);
+    expect(res.body.service).toBe("sgg-api-server");
+    expect(res.body.runtimeInstanceId).toMatch(/[0-9a-f-]{36}/i);
+    expect(res.body.database.reachable).toBe(true);
+    expect(res.body.database.migrations.available).toBe(true);
+    expect(res.body.database.migrations.appliedCount).toBeGreaterThan(0);
+    expect(res.body).not.toHaveProperty("databaseUrl");
+    expect(JSON.stringify(res.body)).not.toMatch(/postgres(?:ql)?:\/\//i);
+  });
+
   it("unknown API routes return JSON 404", async () => {
     const res = await request(app).get("/api/zz-launch-check/does/not/exist/anywhere").set("Authorization", `Bearer ${token}`);
     expect(res.status).toBe(404);

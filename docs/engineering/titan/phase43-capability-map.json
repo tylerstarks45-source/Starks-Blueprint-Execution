@@ -54059,6 +54059,56 @@
           "approvalRequirements": "no_additional_approval_detected_statically",
           "businessContext": "not_required",
           "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /diagnostics/runtime",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getDiagnosticsRuntimeContract",
+          "path": "/diagnostics/runtime",
+          "permissions": {
+            "activeAccountRequired": false,
+            "adminRequired": false,
+            "authenticated": false,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": true
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [
+              "service"
+            ],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/health.ts",
+            "line": 65
+          },
+          "testEvidence": [
+            "application-framework-auth.test.ts",
+            "ash-insights.test.ts",
+            "ash-pipeline.test.ts",
+            "builder-runtime-isolation.test.ts",
+            "component-usage-sql-safety.test.ts",
+            "external-capability-isolation.test.ts",
+            "health-monitor-unmeasured.test.ts",
+            "launch-readiness.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Health backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
           "endpointId": "GET /healthz",
           "executionStatus": "read_model",
           "method": "GET",
@@ -54088,7 +54138,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/health.ts",
-            "line": 16
+            "line": 17
           },
           "testEvidence": [
             "application-framework-auth.test.ts",
@@ -54138,7 +54188,7 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/health.ts",
-            "line": 26
+            "line": 27
           },
           "testEvidence": [
             "application-framework-auth.test.ts",
@@ -54205,6 +54255,7 @@
           "ash-insights.test.ts",
           "ash-pipeline.test.ts",
           "builder-runtime-isolation.test.ts",
+          "component-usage-sql-safety.test.ts",
           "external-capability-isolation.test.ts",
           "health-monitor-unmeasured.test.ts",
           "launch-readiness.test.ts",
@@ -67392,12 +67443,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67444,12 +67495,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67508,12 +67559,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67558,12 +67609,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67620,12 +67671,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67682,12 +67733,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67744,12 +67795,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67794,12 +67845,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67849,12 +67900,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67899,12 +67950,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -67961,12 +68012,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -68011,12 +68062,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -68073,12 +68124,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -68135,12 +68186,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -68187,12 +68238,12 @@
           "testEvidence": [
             "ash-live.test.ts",
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
             "nexus-compute-core.test.ts",
             "nexus-e2b-provider.test.ts",
             "nexus-security-recovery-owner-frontend.test.ts",
-            "phase16-launch-hardening.test.ts",
-            "phase21-device-control.test.ts"
+            "phase16-launch-hardening.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -68252,12 +68303,12 @@
         "endpointSpecificStaticMatches": [
           "ash-live.test.ts",
           "builder-runtime-isolation.test.ts",
+          "launch-readiness.test.ts",
           "nexus-business-capabilities-omega-compute.test.ts",
           "nexus-compute-core.test.ts",
           "nexus-e2b-provider.test.ts",
           "nexus-security-recovery-owner-frontend.test.ts",
-          "phase16-launch-hardening.test.ts",
-          "phase21-device-control.test.ts"
+          "phase16-launch-hardening.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -79276,13 +79327,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79324,13 +79375,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79372,13 +79423,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79423,13 +79474,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79473,13 +79524,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79524,13 +79575,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79572,13 +79623,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79633,13 +79684,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79681,13 +79732,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79741,13 +79792,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79789,13 +79840,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79840,13 +79891,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79908,13 +79959,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -79968,13 +80019,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -80016,13 +80067,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -80076,13 +80127,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -80140,13 +80191,13 @@
           },
           "testEvidence": [
             "builder-runtime-isolation.test.ts",
+            "launch-readiness.test.ts",
             "phase16-launch-hardening.test.ts",
             "phase27-empire-isolation.test.ts",
             "phase44-performance-scalability.test.ts",
             "runtime-durable-execution.test.ts",
             "runtime-job-retry.test.ts",
-            "schedule-time.test.ts",
-            "scheduled-authority.test.ts"
+            "schedule-time.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 049: UBRE REST routes"
@@ -80205,13 +80256,13 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "builder-runtime-isolation.test.ts",
+          "launch-readiness.test.ts",
           "phase16-launch-hardening.test.ts",
           "phase27-empire-isolation.test.ts",
           "phase44-performance-scalability.test.ts",
           "runtime-durable-execution.test.ts",
           "runtime-job-retry.test.ts",
-          "schedule-time.test.ts",
-          "scheduled-authority.test.ts"
+          "schedule-time.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -97473,20 +97524,20 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-24T20:45:12.842134Z",
+  "generatedAtUtc": "2026-12-27T19:50:38.942978Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 0,
-        "pathEntries": 0
+        "operations": 1,
+        "pathEntries": 1
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1665,
-        "pathEntries": 1496
+        "operations": 1666,
+        "pathEntries": 1497
       },
       "before": {
         "coveredScannedOperations": 1665,
@@ -97511,11 +97562,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 153,
-    "operations": 1665,
+    "operations": 1666,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 153,
     "signedInCapabilities": 149,
-    "uniquePaths": 1496
+    "uniquePaths": 1497
   }
 }

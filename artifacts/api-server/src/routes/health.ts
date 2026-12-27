@@ -9,7 +9,8 @@ const router: IRouter = Router();
 
 router.use(["/healthz", "/readyz", "/diagnostics/runtime"], (_req, res, next) => {
   res.set("Cache-Control", "no-store");
-  if (typeof __RELEASE_SHA__ === "string") res.set("X-Starks-Release", __RELEASE_SHA__);
+  const sha = releaseSha();
+  if (sha) res.set("X-Starks-Release", sha);
   res.set("X-Starks-Public-Rollout", publicRolloutOpen() ? "open" : "closed");
   next();
 });
@@ -44,10 +45,18 @@ function releaseSha(): string | null {
 }
 
 async function migrationDiagnostics() {
+  const unavailable = { available: false, appliedCount: null, latestCreatedAt: null };
+  let timeout: NodeJS.Timeout | null = null;
   try {
-    const result = await pool.query<{ count: string | number; latestCreatedAt: string | number | null }>(
+    const query = pool.query<{ count: string | number; latestCreatedAt: string | number | null }>(
       'select count(*)::int as count, max(created_at)::text as "latestCreatedAt" from drizzle.__drizzle_migrations',
     );
+    const bounded = new Promise<null>((resolve) => {
+      timeout = setTimeout(() => resolve(null), 1200);
+      timeout.unref();
+    });
+    const result = await Promise.race([query, bounded]);
+    if (!result) return unavailable;
     const row = result.rows[0];
     return {
       available: true,
@@ -55,22 +64,38 @@ async function migrationDiagnostics() {
       latestCreatedAt: row?.latestCreatedAt == null ? null : String(row.latestCreatedAt),
     };
   } catch {
-    return { available: false, appliedCount: null, latestCreatedAt: null };
+    return unavailable;
+  } finally {
+    if (timeout) clearTimeout(timeout);
   }
+}
+
+let pendingDatabaseDiagnostics: Promise<Record<string, unknown>> | null = null;
+let databaseDiagnosticsCache: { expiresAt: number; value: Record<string, unknown> } | null = null;
+
+async function runtimeDatabaseDiagnostics() {
+  if (databaseDiagnosticsCache && databaseDiagnosticsCache.expiresAt > Date.now()) return databaseDiagnosticsCache.value;
+  pendingDatabaseDiagnostics ??= (async () => {
+    const started = Date.now();
+    try {
+      await probeDatabase(1500);
+      return { reachable: true, latencyMs: Date.now() - started, migrations: await migrationDiagnostics() };
+    } catch {
+      return { reachable: false, latencyMs: Date.now() - started, migrations: { available: false, appliedCount: null, latestCreatedAt: null } };
+    } finally {
+      pendingDatabaseDiagnostics = null;
+    }
+  })();
+  const value = await pendingDatabaseDiagnostics;
+  databaseDiagnosticsCache = { value, expiresAt: Date.now() + 1000 };
+  return value;
 }
 
 // Non-sensitive runtime identity used to detect stale deployments, duplicate
 // backends, wrong host routing and database/environment mismatches. It never
 // exposes connection strings, secrets, user data or raw environment values.
 router.get("/diagnostics/runtime", async (req, res) => {
-  const started = Date.now();
-  let database: Record<string, unknown>;
-  try {
-    await probeDatabase(1500);
-    database = { reachable: true, latencyMs: Date.now() - started, migrations: await migrationDiagnostics() };
-  } catch {
-    database = { reachable: false, latencyMs: Date.now() - started, migrations: { available: false, appliedCount: null, latestCreatedAt: null } };
-  }
+  const database = await runtimeDatabaseDiagnostics();
   res.json({
     service: "sgg-api-server",
     runtimeInstanceId,

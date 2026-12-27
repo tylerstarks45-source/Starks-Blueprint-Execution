@@ -962,11 +962,6 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
   if (!["failed", "escalated", "cancelled"].includes(task.status)) fail(409, `Only failed, escalated or cancelled OMEGA tasks can be retried; current status is ${task.status}`);
   const policy = await requireActivePolicy(userId);
   if (!policy) fail(500, "missing policy");
-  // Retrying an active cancellation before the old inference settles must not
-  // reserve a second amount for the same logical task. The outstanding cancelled
-  // reservation is transferred to the replacement generation; if the owner never
-  // retries, the old executor remains responsible for releasing it.
-  const transferExistingReservation = task.status === "cancelled" && objectValue(task.metadata).budgetReservationOutstanding === true;
   const dependencyRows = task.dependsOn ? await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, strings(task.dependsOn)))) : [];
   let retriedTask: typeof task | null = null;
   const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
@@ -981,6 +976,12 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
       // The retry state transition, reservation, and replacement runtime job must
       // commit atomically. Otherwise a worker can claim the job before the task
       // leaves its terminal state, or a failed retry can leak a second reservation.
+      // Lock and re-read the task before deciding whether an outstanding cancelled
+      // reservation can be transferred; cancellation settlement can race the retry.
+      const lockedRows = await tx.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1).for("update");
+      const lockedTask = lockedRows[0];
+      if (!lockedTask) fail(409, "OMEGA task terminal state changed before retry commit");
+      const transferExistingReservation = lockedTask.status === "cancelled" && objectValue(lockedTask.metadata).budgetReservationOutstanding === true;
       let budgetRows: Array<{ id: number }> = [{ id: policy.id }];
       if (!transferExistingReservation) {
         budgetRows = await tx.update(omegaWorkforcePolicies).set({
@@ -999,11 +1000,12 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
         result: {},
         completedAt: null,
         cancelledAt: null,
-        metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: true },
+        metadata: { ...objectValue(lockedTask.metadata), budgetReservationOutstanding: true },
         updatedAt: new Date(),
       }).where(and(
         eq(omegaWorkforceTasks.id, task.id),
         inArray(omegaWorkforceTasks.status, ["failed", "escalated", "cancelled"]),
+        sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${task.runtimeJobId ?? null}`,
       )).returning();
       if (!updated.length) fail(409, "OMEGA task terminal state changed before retry commit");
       retriedTask = updated[0];

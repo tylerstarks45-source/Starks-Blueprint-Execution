@@ -19,7 +19,8 @@ const configuredBasePath = process.env.BASE_PATH ?? "/__mockup/";
 // Git Bash on Windows rewrites POSIX-looking environment values such as
 // `/__mockup` to `C:/Program Files/Git/__mockup`. Strip that shell artifact;
 // Replit/Linux passes the original value unchanged.
-const shellNormalizedBasePath = configuredBasePath.replace(/^[A-Za-z]:[\\/]Program Files[\\/]Git(?=\/)/i, "");
+const slashNormalizedBasePath = configuredBasePath.replace(/\\/g, "/");
+const shellNormalizedBasePath = slashNormalizedBasePath.replace(/^[A-Za-z]:\/Program Files\/Git(?=\/)/i, "");
 const basePath = shellNormalizedBasePath.endsWith("/") ? shellNormalizedBasePath : `${shellNormalizedBasePath}/`;
 
 export default defineConfig({

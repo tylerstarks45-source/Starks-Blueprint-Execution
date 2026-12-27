@@ -801,6 +801,11 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
   }
 }
 
+export async function getOmegaRuntimeTaskStatus(taskId: string): Promise<string | null> {
+  const [row] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
+  return row?.status ?? null;
+}
+
 function boundedLimit(value: number | undefined, fallback: number, max: number): number {
   if (value == null) return fallback;
   if (!Number.isInteger(value) || value < 1) fail(400, "limit must be a positive integer");

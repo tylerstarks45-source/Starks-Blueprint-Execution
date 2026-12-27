@@ -576,6 +576,46 @@ async function insertDeadLetterWithClient(client: DeadLetterQueryClient, row: Re
   );
 }
 
+/** Return a claimed job to the retry queue without consuming the attempt.
+ * Used when the work itself is still active outside this worker invocation;
+ * treating that wait as a failure can otherwise dead-letter a job whose work
+ * later completes successfully. */
+export async function deferJob(
+  jobId: string,
+  reason: string,
+  delayMs: number,
+  claim?: { workerId: string; claimToken: string; workerDbId?: number | null },
+): Promise<boolean> {
+  const boundedDelay = Math.max(1_000, Math.min(15 * 60_000, Math.round(delayMs)));
+  const ownership = claim ? `AND owner_worker_id = $3 AND claim_token = $4 AND status = 'active'` : "AND status = 'active'";
+  const params = claim ? [jobId, reason.slice(0, 1000), claim.workerId, claim.claimToken, boundedDelay] : [jobId, reason.slice(0, 1000), boundedDelay];
+  const delayParam = claim ? "$5" : "$3";
+  const result = await pool.query<{ id: number }>(
+    `UPDATE runtime_jobs
+     SET status = 'retrying',
+         error = $2,
+         lease_expires_at = NULL,
+         heartbeat_at = NOW(),
+         run_after = NOW() + ${delayParam} * INTERVAL '1 millisecond',
+         attempt = GREATEST(0, attempt - 1),
+         progress = 0,
+         updated_at = NOW()
+     WHERE job_id = $1 ${ownership}
+     RETURNING id`,
+    params,
+  );
+  const jobDbId = result.rows[0]?.id;
+  if (!jobDbId) return false;
+  await recordJobEvent({
+    jobDbId,
+    workerDbId: claim?.workerDbId ?? null,
+    eventType: "retry_deferred",
+    message: "Job retry deferred because work is still active",
+    payload: { reason: reason.slice(0, 500), delayMs: boundedDelay },
+  });
+  return true;
+}
+
 export async function failJob(
   jobId: string,
   error: string,

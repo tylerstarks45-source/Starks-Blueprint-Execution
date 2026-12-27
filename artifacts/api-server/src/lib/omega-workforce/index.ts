@@ -214,13 +214,6 @@ async function routeAgent(userId: number, input: { departmentKey: string; roleKe
   return available[0];
 }
 
-async function reserveBudget(userId: number, budgetCents: number) {
-  const rows = await db.update(omegaWorkforcePolicies).set({ reservedCents: sql`reserved_cents + ${budgetCents}`, updatedAt: new Date() }).where(and(
-    eq(omegaWorkforcePolicies.userId, userId), sql`reserved_cents + ${budgetCents} <= total_budget_cents`,
-  )).returning({ id: omegaWorkforcePolicies.id });
-  if (!rows.length) fail(402, "OMEGA workforce budget reservation would exceed the configured exact-cent budget");
-}
-
 async function releaseReservation(userId: number, budgetCents: number) {
   await db.update(omegaWorkforcePolicies).set({ reservedCents: sql`GREATEST(0, reserved_cents - ${budgetCents})`, updatedAt: new Date() }).where(eq(omegaWorkforcePolicies.userId, userId));
 }
@@ -311,64 +304,87 @@ export async function createOmegaTask(userId: number, input: {
   const agent = await routeAgent(userId, { departmentKey: input.departmentKey, roleKey: input.roleKey, capabilityRequirements });
   const agentMaxCostCents = Number(objectValue(agent.resourceLimits).maxCostCents ?? policy.defaultTaskBudgetCents);
   if (budget > agentMaxCostCents) fail(402, `costBudgetCents exceeds the assigned agent resource limit of ${agentMaxCostCents} cents`);
-  await reserveBudget(userId, budget);
-
   const taskId = publicId("omgt");
   let task: typeof omegaWorkforceTasks.$inferSelect | undefined;
-  try {
-    const inserted = await db.insert(omegaWorkforceTasks).values({
-      taskId,
-      userId,
-      businessId: input.businessId ?? null,
-      agentDbId: agent.id,
-      departmentKey: input.departmentKey,
-      roleKey: agent.roleKey,
-      title,
-      instructions,
-      input: taskInput,
-      status: "queued",
-      priority,
-      dependsOn,
-      capabilityRequirements,
-      triggerType,
-      triggerReference: input.triggerReference?.slice(0, 240) ?? null,
-      costBudgetCents: budget,
-      maxRetries,
-      requiresReview: input.requiresReview !== false,
-      idempotencyKey: input.idempotencyKey,
-      metadata: { ...(objectValue(input.metadata)), catalogFingerprint: objectValue(agent.metadata).catalogFingerprint ?? null, budgetReservationOutstanding: true },
-    }).returning();
-    task = inserted[0];
 
-    const dependencyRuntimeIds: string[] = [];
-    if (dependsOn.length) {
-      if (new Set(dependsOn).size !== dependsOn.length) throw new ServiceException(400, "dependsOn must not contain duplicate OMEGA task ids");
-      const rows = await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, dependsOn)));
-      if (rows.length !== dependsOn.length) throw new ServiceException(400, "One or more OMEGA task dependencies were not found");
-      for (const row of rows) {
-        if (!row.runtimeJobId) throw new ServiceException(409, `OMEGA dependency ${row.taskId} has no runtime job yet`);
-        dependencyRuntimeIds.push(row.runtimeJobId);
-      }
+  const dependencyRuntimeIds: string[] = [];
+  if (dependsOn.length) {
+    if (new Set(dependsOn).size !== dependsOn.length) throw new ServiceException(400, "dependsOn must not contain duplicate OMEGA task ids");
+    const rows = await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, dependsOn)));
+    if (rows.length !== dependsOn.length) throw new ServiceException(400, "One or more OMEGA task dependencies were not found");
+    for (const row of rows) {
+      if (!row.runtimeJobId) throw new ServiceException(409, `OMEGA dependency ${row.taskId} has no runtime job yet`);
+      dependencyRuntimeIds.push(row.runtimeJobId);
     }
-    const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: taskId, userId, businessId: input.businessId ?? null }, {
-      userId,
-      businessId: input.businessId ?? null,
-      priority,
-      maxAttempts: maxRetries + 1,
-      runAfterMs: input.runAfterMs ?? 0,
-      dependsOn: dependencyRuntimeIds,
-      idempotencyKey: `omega-task:${input.idempotencyKey}`,
-      timeoutMs: 120000,
-    });
-    const updated = await db.update(omegaWorkforceTasks).set({ runtimeJobId, updatedAt: new Date() }).where(eq(omegaWorkforceTasks.id, task.id)).returning();
-    task = updated[0] ?? task;
-    await audit(userId, "task.created", { taskId, runtimeJobId, departmentKey: input.departmentKey, roleKey: agent.roleKey, priority, triggerType, budgetCents: budget, capabilityRequirements }, { taskDbId: task.id, agentDbId: agent.id });
-    return { duplicate: false, task, agent };
-  } catch (error) {
-    if (task) await db.update(omegaWorkforceTasks).set({ status: "failed", error: error instanceof Error ? error.message.slice(0, 1000) : "failed", updatedAt: new Date() }).where(eq(omegaWorkforceTasks.id, task.id));
-    await releaseReservation(userId, budget);
-    throw error;
   }
+
+  const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: taskId, userId, businessId: input.businessId ?? null }, {
+    userId,
+    businessId: input.businessId ?? null,
+    priority,
+    maxAttempts: maxRetries + 1,
+    runAfterMs: input.runAfterMs ?? 0,
+    dependsOn: dependencyRuntimeIds,
+    idempotencyKey: `omega-task:${input.idempotencyKey}`,
+    timeoutMs: 120000,
+    afterInsert: async (tx, row) => {
+      // The first runtime claim must never observe a queued task whose runtime
+      // generation is still null or whose reservation is missing. Insert the
+      // task, reserve its exact budget, and attach the runtime job atomically.
+      const budgetRows = await tx.update(omegaWorkforcePolicies).set({
+        reservedCents: sql`reserved_cents + ${budget}`,
+        updatedAt: new Date(),
+      }).where(and(
+        eq(omegaWorkforcePolicies.userId, userId),
+        sql`reserved_cents + ${budget} <= total_budget_cents`,
+      )).returning({ id: omegaWorkforcePolicies.id });
+      if (!budgetRows.length) fail(402, "OMEGA workforce budget reservation would exceed the configured exact-cent budget");
+      const inserted = await tx.insert(omegaWorkforceTasks).values({
+        taskId,
+        userId,
+        businessId: input.businessId ?? null,
+        agentDbId: agent.id,
+        departmentKey: input.departmentKey,
+        roleKey: agent.roleKey,
+        title,
+        instructions,
+        input: taskInput,
+        status: "queued",
+        priority,
+        dependsOn,
+        capabilityRequirements,
+        triggerType,
+        triggerReference: input.triggerReference?.slice(0, 240) ?? null,
+        costBudgetCents: budget,
+        maxRetries,
+        requiresReview: input.requiresReview !== false,
+        idempotencyKey: input.idempotencyKey,
+        runtimeJobId: row.jobId,
+        metadata: { ...(objectValue(input.metadata)), catalogFingerprint: objectValue(agent.metadata).catalogFingerprint ?? null, budgetReservationOutstanding: true },
+      }).returning();
+      if (!inserted.length) throw new Error("OMEGA task insert did not return a row");
+      task = inserted[0];
+    },
+  });
+
+  if (!task) {
+    // A concurrent request with the same idempotency key can win the atomic
+    // enqueue transaction. In that case this request must be a truthful duplicate,
+    // not a second reservation or a partially initialized replacement task.
+    const [existing] = await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), eq(omegaWorkforceTasks.idempotencyKey, input.idempotencyKey))).limit(1);
+    if (existing) {
+      const samePayload = existing.departmentKey === input.departmentKey
+        && existing.title === title
+        && existing.instructions === instructions
+        && (input.costBudgetCents == null || existing.costBudgetCents === costBudgetCents)
+        && stableJson(existing.input ?? {}) === stableJson(taskInput);
+      if (!samePayload) fail(409, "idempotencyKey was already used with a different OMEGA task payload");
+      return { duplicate: true, task: existing };
+    }
+    throw new Error("OMEGA task creation did not commit atomically");
+  }
+  await audit(userId, "task.created", { taskId, runtimeJobId, departmentKey: input.departmentKey, roleKey: agent.roleKey, priority, triggerType, budgetCents: budget, capabilityRequirements }, { taskDbId: task.id, agentDbId: agent.id });
+  return { duplicate: false, task, agent };
 }
 
 function forbiddenActionBoundary(task: typeof omegaWorkforceTasks.$inferSelect) {

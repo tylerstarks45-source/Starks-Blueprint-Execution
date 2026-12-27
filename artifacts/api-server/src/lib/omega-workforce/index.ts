@@ -518,8 +518,9 @@ async function completeTaskAtomically(input: {
   result: Record<string, unknown>;
   actualCost: number;
   tokensUsed: number;
+  modelInferenceUsed: boolean;
 }) {
-  const { task, agent, result, actualCost, tokensUsed } = input;
+  const { task, agent, result, actualCost, tokensUsed, modelInferenceUsed } = input;
   return db.transaction(async (tx) => {
     const review = task.requiresReview
       ? await performReviewTx(tx, task.userId, { ...task, costCents: actualCost }, agent, result, actualCost)
@@ -567,7 +568,7 @@ async function completeTaskAtomically(input: {
       } : {}),
       updatedAt: completedAt,
     }).where(eq(omegaWorkforceAgents.id, agent.id));
-    await auditTx(tx, task.userId, "task.completed", { taskId: task.taskId, costCents: actualCost, tokensUsed, evidenceHash: result.evidenceHash }, { taskDbId: task.id, agentDbId: agent.id });
+    await auditTx(tx, task.userId, "task.completed", { taskId: task.taskId, costCents: actualCost, tokensUsed, evidenceHash: result.evidenceHash, modelInferenceUsed }, { taskDbId: task.id, agentDbId: agent.id });
     return { review, completedAt };
   });
 }
@@ -730,7 +731,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       result = { ...result, noModelInference: false, modelInference: { gateway: "OpenRouter", model: completion.model, requestId: completion.requestId, totalTokens: tokensUsed, contentPreview: completion.content.slice(0, 1000) } };
     }
     const actualCost = Math.min(task.costBudgetCents, deterministicCost + modelCostCents);
-    const { review } = await completeTaskAtomically({ task, agent, result, actualCost, tokensUsed });
+    const { review } = await completeTaskAtomically({ task, agent, result, actualCost, tokensUsed, modelInferenceUsed });
 
     const reportBase = { taskId: task.taskId, status: "completed", attempt: runtimeJob?.attempt ?? 1, departmentKey: task.departmentKey, roleKey: task.roleKey, costCents: actualCost, inferenceUnits: tokensUsed, reviewDecision: review?.decision ?? null, qualityScore: review?.score ?? null, evidenceHash: result.evidenceHash };
     await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_completed", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:completed`, payload: { ...reportBase, modelInferenceUsed } });

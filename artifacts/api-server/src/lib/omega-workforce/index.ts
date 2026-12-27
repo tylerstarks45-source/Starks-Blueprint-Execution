@@ -961,6 +961,11 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
   if (!["failed", "escalated", "cancelled"].includes(task.status)) fail(409, `Only failed, escalated or cancelled OMEGA tasks can be retried; current status is ${task.status}`);
   const policy = await requireActivePolicy(userId);
   if (!policy) fail(500, "missing policy");
+  // Retrying an active cancellation before the old inference settles must not
+  // reserve a second amount for the same logical task. The outstanding cancelled
+  // reservation is transferred to the replacement generation; if the owner never
+  // retries, the old executor remains responsible for releasing it.
+  const transferExistingReservation = task.status === "cancelled" && objectValue(task.metadata).budgetReservationOutstanding === true;
   const dependencyRows = task.dependsOn ? await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, strings(task.dependsOn)))) : [];
   let retriedTask: typeof task | null = null;
   const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
@@ -975,13 +980,16 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
       // The retry state transition, reservation, and replacement runtime job must
       // commit atomically. Otherwise a worker can claim the job before the task
       // leaves its terminal state, or a failed retry can leak a second reservation.
-      const budgetRows = await tx.update(omegaWorkforcePolicies).set({
-        reservedCents: sql`reserved_cents + ${task.costBudgetCents}`,
-        updatedAt: new Date(),
-      }).where(and(
-        eq(omegaWorkforcePolicies.userId, userId),
-        sql`reserved_cents + ${task.costBudgetCents} <= total_budget_cents`,
-      )).returning({ id: omegaWorkforcePolicies.id });
+      let budgetRows: Array<{ id: number }> = [{ id: policy.id }];
+      if (!transferExistingReservation) {
+        budgetRows = await tx.update(omegaWorkforcePolicies).set({
+          reservedCents: sql`reserved_cents + ${task.costBudgetCents}`,
+          updatedAt: new Date(),
+        }).where(and(
+          eq(omegaWorkforcePolicies.userId, userId),
+          sql`reserved_cents + ${task.costBudgetCents} <= total_budget_cents`,
+        )).returning({ id: omegaWorkforcePolicies.id });
+      }
       if (!budgetRows.length) fail(402, "OMEGA workforce budget reservation would exceed the configured exact-cent budget");
       const updated = await tx.update(omegaWorkforceTasks).set({
         status: "queued",

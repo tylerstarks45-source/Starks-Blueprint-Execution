@@ -322,6 +322,42 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
   }, 120_000);
 
+  it("transfers an unsettled cancellation reservation to an explicit owner retry", async () => {
+    omegaCompleteMock.mockReset();
+    let resolveCompletion: ((value: unknown) => void) | undefined;
+    const successfulCompletion = { content: "retry completion", model: "test-model", requestId: "retry-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 };
+    omegaCompleteMock
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveCompletion = resolve; }))
+      .mockImplementation(async () => successfulCompletion);
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-cancel-retry-transfer", useModelInference: true },
+    }, "p38-cancel-retry-transfer");
+    expect(created.status).toBe(201);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const firstExecution = executeTask(created.body.task.taskId);
+    await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 10 });
+    const cancel = await request(app).post(`/api/omega/workforce/tasks/${created.body.task.taskId}/cancel`).set(await as(ownerId)).send({ reason: "cancel before retry transfer", idempotencyKey: "cancel-before-retry-transfer" });
+    expect(cancel.status).toBe(200);
+    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-cancel-transfer" });
+    expect(retry.task.status).toBe("queued");
+    const [afterRetryPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterRetryPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
+
+    resolveCompletion?.({ content: "late cancelled completion", model: "test-model", requestId: "late-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
+    await expect(firstExecution).rejects.toThrow(/state changed|cancel/i);
+    const retryExecution = await executeTask(created.body.task.taskId);
+    expect(retryExecution.status).toBe("completed");
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("completed");
+    expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.cancellation_acknowledged");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+    expect(afterPolicy!.spentCents - beforePolicy!.spentCents).toBe(retryExecution.costCents);
+  }, 120_000);
+
   it("settles timed-out active execution terminally without late completion overwrite", async () => {
     omegaCompleteMock.mockReset();
     let resolveCompletion: ((value: unknown) => void) | undefined;

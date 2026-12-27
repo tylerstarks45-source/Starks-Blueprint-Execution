@@ -343,6 +343,10 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     const escalated = await request(app).get(`/api/omega/workforce/tasks/${prohibited.body.task.taskId}`).set(await as(ownerId));
     expect(escalated.body.task.status).toBe("escalated");
     expect(escalated.body.events.map((row: any) => row.eventType)).toContain("task.escalated");
+    await expect(executeTask(prohibited.body.task.taskId)).rejects.toThrow(/not executable without explicit owner retry/i);
+    const afterRejectedReplay = await request(app).get(`/api/omega/workforce/tasks/${prohibited.body.task.taskId}`).set(await as(ownerId));
+    expect(afterRejectedReplay.body.task.status).toBe("escalated");
+    expect(afterRejectedReplay.body.task.costCents).toBe(0);
 
     const retry = await request(app).post(`/api/omega/workforce/tasks/${prohibited.body.task.taskId}/retry`).set(await as(ownerId)).send({ idempotencyKey: "retry-p38" });
     expect(retry.status).toBe(200);

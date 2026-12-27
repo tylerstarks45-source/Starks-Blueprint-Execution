@@ -576,10 +576,10 @@ async function insertDeadLetterWithClient(client: DeadLetterQueryClient, row: Re
   );
 }
 
-/** Return a claimed job to the retry queue without consuming the attempt.
- * Used when the work itself is still active outside this worker invocation;
- * treating that wait as a failure can otherwise dead-letter a job whose work
- * later completes successfully. */
+/** Return a claimed job to the retry queue without recording it as a failure.
+ * The already-claimed attempt number is preserved: the deferred invocation only
+ * observes ongoing work, and any actual re-execution consumes the next attempt
+ * when it is claimed. */
 export async function deferJob(
   jobId: string,
   reason: string,
@@ -597,7 +597,6 @@ export async function deferJob(
          lease_expires_at = NULL,
          heartbeat_at = NOW(),
          run_after = NOW() + ${delayParam} * INTERVAL '1 millisecond',
-         attempt = GREATEST(0, attempt - 1),
          progress = 0,
          updated_at = NOW()
      WHERE job_id = $1 ${ownership}

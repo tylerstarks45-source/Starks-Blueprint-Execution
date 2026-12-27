@@ -643,6 +643,14 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
   let [task] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
   if (!task) throw new Error(`OMEGA task ${taskId} not found`);
   if (["completed", "cancelled"].includes(task.status)) return terminalExecutionResult(task);
+  // Failed/escalated tasks are financially terminal until the owner explicitly
+  // retries them, because final failure releases their budget reservation. A
+  // stale/deferred runtime job must never re-enter execution and spend another
+  // task's reservation. Active/leased remain executable only for crash recovery
+  // by the executor that can acquire the execution lease.
+  if (!["queued", "retrying", "active", "leased"].includes(task.status)) {
+    throw new Error(`OMEGA task status ${task.status} is not executable without explicit owner retry`);
+  }
   if (!task.agentDbId) throw new Error("OMEGA task has no assigned agent");
   const [agent] = await db.select().from(omegaWorkforceAgents).where(eq(omegaWorkforceAgents.id, task.agentDbId)).limit(1);
   if (!agent) throw new Error("OMEGA assigned agent not found");

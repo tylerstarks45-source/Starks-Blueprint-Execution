@@ -291,19 +291,19 @@ describe.sequential("durable distributed runtime execution", () => {
   });
 
 
-  it("defers still-active external work without consuming retry attempts", async () => {
-    const jobId = await enqueue("ash_task", { userId: ownerId, instruction: "defer active work fixture" }, { userId: ownerId, maxAttempts: 1 });
+  it("defers still-active external work without failing or resetting retry attempts", async () => {
+    const jobId = await enqueue("ash_task", { userId: ownerId, instruction: "defer active work fixture" }, { userId: ownerId, maxAttempts: 2 });
     const claimed = await claim([jobId], workerA);
-    expect(claimed).toMatchObject({ jobId, attempt: 1, maxAttempts: 1, status: "active" });
+    expect(claimed).toMatchObject({ jobId, attempt: 1, maxAttempts: 2, status: "active" });
 
     expect(await deferJob(jobId, "external execution is still active", 1_000, { workerId: workerA.workerId, claimToken: claimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
     const deferred = await getJobById(jobId);
-    expect(deferred).toMatchObject({ status: "retrying", attempt: 0, maxAttempts: 1 });
+    expect(deferred).toMatchObject({ status: "retrying", attempt: 1, maxAttempts: 2 });
     expect(deferred?.error).toMatch(/still active/);
 
     await db.update(runtimeJobsTable).set({ runAfter: new Date(Date.now() - 1000) }).where(eq(runtimeJobsTable.jobId, jobId));
     const reclaimed = await claim([jobId], workerA);
-    expect(reclaimed).toMatchObject({ jobId, attempt: 1, status: "active" });
+    expect(reclaimed).toMatchObject({ jobId, attempt: 2, status: "active" });
     expect(await completeJob(jobId, { deferred: true }, { workerId: workerA.workerId, claimToken: reclaimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
   });
 

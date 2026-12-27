@@ -90,11 +90,36 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
+  optimizeDeps: {
+    include: [
+      "@novnc/novnc",
+      "@radix-ui/react-dialog",
+      "@radix-ui/react-dropdown-menu",
+      "recharts",
+    ],
+    esbuildOptions: {
+      sourcemap: false,
+    },
+  },
   server: {
     port,
     strictPort: true,
     host: "0.0.0.0",
     allowedHosts: true,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8080",
+        changeOrigin: true,
+      },
+    },
+    warmup: {
+      clientFiles: [
+        "./src/pages/DashboardPage.jsx",
+        "./src/pages/ComputePage.jsx",
+        "./src/pages/AshBrainPage.jsx",
+        "./src/components/dashboard/user/orbital-room/OrbitalRoomPreview.jsx",
+      ],
+    },
     fs: {
       strict: true,
     },

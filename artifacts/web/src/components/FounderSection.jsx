@@ -6,9 +6,9 @@ const FounderSection = () => {
   return (
     <section className="mb-32">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-20 items-start">
-        
+
         {/* Left Column: Image & Label */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: -30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: "-100px" }}
@@ -17,14 +17,14 @@ const FounderSection = () => {
         >
           <div className="absolute -inset-4 bg-gradient-to-tr from-primary/10 to-transparent opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 rounded-3xl pointer-events-none" />
           <div className="relative rounded-2xl overflow-hidden border border-border bg-card shadow-2xl">
-            <img 
-              src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/cf5fe10940e34f7e6fc037fef430d788.png" 
-              alt="Tyler Starks in a dark navy sweater with light blue collared shirt in a modern office setting" 
+            <img
+              src="/images/tyler-starks.jpg"
+              alt="Tyler Starks in a dark navy sweater with light blue collared shirt in a modern office setting"
               className="w-full h-auto object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
           </div>
-          
+
           <div className="mt-6 border-l-2 border-primary pl-4">
             <p className="text-sm font-bold text-foreground uppercase tracking-widest font-mono">
               Founder — Tyler Starks
@@ -33,7 +33,7 @@ const FounderSection = () => {
         </motion.div>
 
         {/* Right Column: Founder Text */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, x: 30 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: "-100px" }}
@@ -48,7 +48,7 @@ const FounderSection = () => {
               About the Founder
             </h2>
           </div>
-          
+
           <div className="space-y-6 text-lg text-muted-foreground leading-relaxed">
             <p>
               Tyler Starks is the founder of Starks Global Group, an automation infrastructure platform built to help people understand and apply artificial intelligence in a practical, real-world way.

@@ -5,8 +5,9 @@ import { Menu, X, ChevronDown, LogOut, User, Settings, Activity, ShieldCheck, Sp
 import { useAuth } from '@/contexts/AuthContext.jsx';
 import NotificationBell from '@/components/NotificationBell.jsx';
 import { useWhiteLabel } from '@/contexts/WhiteLabelContext.jsx';
+import BrandLogo, { DEFAULT_BRAND_LOGO } from '@/components/BrandLogo.jsx';
 
-const DEFAULT_LOGO = "https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png";
+const DEFAULT_LOGO = DEFAULT_BRAND_LOGO;
 const DEFAULT_NAME = "Starks Global Group";
 
 const Header = () => {
@@ -56,10 +57,10 @@ const Header = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-20 items-center justify-between">
           <Link to={isAuthenticated ? "/dashboard" : "/"} className="flex items-center shrink-0 group py-2 gap-2">
-            <img 
+            <BrandLogo
               src={brandLogo}
               alt={brandName}
-              className="h-10 sm:h-12 w-auto object-contain group-hover:opacity-90 transition-opacity" 
+              className="h-10 sm:h-12 w-auto object-contain group-hover:opacity-90 transition-opacity"
             />
             {wlConfig?.brandName && (
               <span className="text-sm font-bold text-white font-mono hidden lg:block">

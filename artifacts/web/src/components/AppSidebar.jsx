@@ -11,6 +11,7 @@ import { useClient } from '@/contexts/ClientContext.jsx';
 import NotificationBell from '@/components/NotificationBell.jsx';
 import ClientWorkspaceSwitcher from '@/components/ClientWorkspaceSwitcher.jsx';
 import BusinessSwitcher from '@/components/BusinessSwitcher.jsx';
+import BrandLogo from '@/components/BrandLogo.jsx';
 
 const NAV_GROUPS = [
   {
@@ -149,8 +150,7 @@ export default function AppSidebar({ collapsed, onToggle, mobileOpen, onMobileCl
       <div className="flex items-center justify-between h-16 px-4 border-b border-white/6 shrink-0">
         {!collapsed && (
           <Link to="/dashboard" onClick={handleNavClick} className="flex items-center gap-2 min-w-0">
-            <img
-              src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png"
+            <BrandLogo
               alt="Starks Global Group"
               className="h-8 w-auto object-contain shrink-0"
             />
@@ -158,8 +158,7 @@ export default function AppSidebar({ collapsed, onToggle, mobileOpen, onMobileCl
         )}
         {collapsed && (
           <Link to="/dashboard" onClick={handleNavClick} className="flex items-center justify-center w-full">
-            <img
-              src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png"
+            <BrandLogo
               alt="Starks Global Group"
               className="h-7 w-auto object-contain"
             />

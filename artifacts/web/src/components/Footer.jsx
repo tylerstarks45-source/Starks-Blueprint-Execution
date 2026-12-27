@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone, Youtube, Linkedin } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo.jsx';
 
 const Footer = () => {
   // Rendered on ALL pages as requested. Removed the path checks.
@@ -11,10 +12,9 @@ const Footer = () => {
           <div className="col-span-1 md:col-span-2">
             <div className="mb-8">
               <Link to="/">
-                <img 
-                  src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png" 
-                  alt="Starks Global Group" 
-                  className="h-12 w-auto object-contain hover:opacity-90 transition-opacity" 
+                <BrandLogo
+                  alt="Starks Global Group"
+                  className="h-12 w-auto object-contain hover:opacity-90 transition-opacity"
                 />
               </Link>
             </div>

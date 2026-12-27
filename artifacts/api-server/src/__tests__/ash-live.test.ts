@@ -60,6 +60,20 @@ async function signedIn(id = ownerId) {
   return c;
 }
 
+it("allows loopback browser realtime origins only outside production", () => {
+  const original = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = "development";
+    expect(isAllowedOrigin("http://127.0.0.1:22333")).toBe(true);
+    expect(isAllowedOrigin("http://localhost:22333")).toBe(true);
+    process.env.NODE_ENV = "production";
+    expect(isAllowedOrigin("http://127.0.0.1:22333")).toBe(false);
+  } finally {
+    if (original == null) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = original;
+  }
+});
+
 beforeAll(async () => {
   const stamp = Date.now();
   const [o, x] = await db.insert(usersTable).values([

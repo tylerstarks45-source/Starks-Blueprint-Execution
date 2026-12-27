@@ -58,8 +58,18 @@ if (process.env["NODE_ENV"] !== "production") {
   }
 }
 
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const hostname = new URL(origin).hostname.toLowerCase();
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
 /** Same browser-origin allowlist as CORS; used by the ASH Live WebSocket upgrade too. */
 export function isAllowedOrigin(origin: string): boolean {
+  if (process.env.NODE_ENV !== "production" && isLoopbackOrigin(origin)) return true;
   return origin.endsWith(".replit.dev") || origin.endsWith(".repl.co") || origin.endsWith(".replit.app") || _explicitOrigins.has(origin);
 }
 

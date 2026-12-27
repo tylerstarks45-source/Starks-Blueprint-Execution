@@ -338,17 +338,24 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     const settlement = await failOmegaRuntimeTaskExecution(created.body.task.taskId, { attempt: 1, maxAttempts: 1, message: "runtime timeout fixture", runtimeJobId: created.body.task.runtimeJobId });
     expect(settlement).toEqual({ status: "escalated", transitioned: true });
 
+    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-after-runtime-timeout" });
+    expect(retry.task.status).toBe("queued");
+    expect(retry.runtimeJobId).not.toBe(created.body.task.runtimeJobId);
+    const [afterRetryPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterRetryPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
+
     resolveCompletion?.({ content: "late completion after timeout", model: "test-model", requestId: "test-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
     await expect(execution).rejects.toThrow(/state changed|failed/i);
 
     const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
-    expect(detail.body.task.status).toBe("escalated");
+    expect(detail.body.task.status).toBe("queued");
     expect(detail.body.task.costCents).toBe(0);
     expect(detail.body.events.filter((row: any) => row.eventType === "task.escalated")).toHaveLength(1);
     expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.completed");
+    expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.cancellation_acknowledged");
     const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
-    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
   }, 120_000);
 
   it("atomically serializes concurrent owner retries without duplicate reservations or orphan jobs", async () => {

@@ -23,7 +23,7 @@ Verified against `main` at `b4f5816`, plus open PRs #1–#3. Counts were produce
 | `lib/db` | Drizzle schema: 131 schema files, about 557 `pgTable`s. Versioned migrations under `lib/db/drizzle` from PR #3. |
 | `lib/api-spec` | OpenAPI spec and Orval config. Codegen is currently not reproducible (see below). |
 | `lib/api-zod`, `lib/api-client-react` | Generated Zod schemas and React Query client. |
-| `lib/integrations-openai-ai-server` | Replit-managed OpenAI client, used as a TTS fallback. |
+| `lib/integrations-openai-ai-server` | Legacy Replit-managed OpenAI client. This historical statement predates the OpenRouter media migration; the package is not an active inference path. |
 | `scripts` | Seeds, plus `db:migrate` and `db:baseline` (PR #3). |
 
 ## Request path
@@ -74,9 +74,9 @@ There is no leader election. If the API is autoscaled to more than one replica, 
   - `routes/admin.ts:72`: admin calls.
   - `routes/user-credentials.ts:319`: model list (read-only, acceptable).
 - Non-OpenRouter providers:
-  - The Replit OpenAI integration as the TTS fallback.
+  - The legacy Replit OpenAI integration (not an active inference path after the OpenRouter media migration).
   - ElevenLabs, using each user's own key.
-  - Both need an explicit owner exception, since OpenRouter has no TTS.
+  - ElevenLabs remains a user-connected provider exception; platform fallback speech/media uses OpenRouter.
 
 ## Engines: which ones are actually AI
 

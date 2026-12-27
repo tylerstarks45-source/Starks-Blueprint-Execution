@@ -117,7 +117,7 @@ This is a pnpm monorepo. The key top-level areas are:
 | `lib/api-spec` | OpenAPI contract used as an input to API code generation. |
 | `lib/api-zod` | Generated API/Zod schemas and shared validation types. |
 | `lib/api-client-react` | Generated React API client/hooks. |
-| `lib/integrations-openai-ai-server` | Replit-managed OpenAI integration used for its supported provider-specific features, including the TTS fallback documented in `replit.md`. |
+| `lib/integrations-openai-ai-server` | Legacy Replit-managed OpenAI client package retained in the workspace. It is not imported by the API server runtime and is not used for ASH, OMEGA, or platform inference; built-in speech/media uses OpenRouter through `openrouter-media.ts`. |
 | `horizons-reference` | Retained Horizons/PocketBase-era reference code and type files. It is not the active PostgreSQL API server. |
 | `scripts` | Database migrations, baseline registration, seed operations, and maintenance utilities. |
 | `docs` | Architecture, migration, compliance, and project documentation. |

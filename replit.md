@@ -17,8 +17,8 @@ An AI-powered automation platform for starksglobalgroup.net. Users select bluepr
 
 - `DATABASE_URL` — Postgres connection string (auto-provisioned)
 - `SESSION_SECRET` — JWT signing secret (provisioned)
-- `OPENROUTER_API_KEY` — OpenRouter API key for AI agent features
-- `AI_INTEGRATIONS_OPENAI_API_KEY` / `AI_INTEGRATIONS_OPENAI_BASE_URL` — Replit-managed OpenAI AI integration (provisioned). Powers the platform-level TTS fallback in `POST /api/media-gen/tts` when a user has no ElevenLabs key.
+- `OPENROUTER_API_KEY` — OpenRouter API key for all platform AI inference and built-in media generation, including the speech fallback in `POST /api/media-gen/tts` when a user has no ElevenLabs key.
+- `AI_INTEGRATIONS_OPENAI_API_KEY` / `AI_INTEGRATIONS_OPENAI_BASE_URL` — legacy optional Replit-managed integration variables only; they are not required and are not used for ASH, OMEGA, or platform inference.
 
 ### Optional — Namecheap domain registration
 

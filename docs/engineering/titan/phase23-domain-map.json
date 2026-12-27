@@ -121,7 +121,7 @@
       ]
     },
     {
-      "boundaryNotes": "Executive Brain remains a distinct subsystem inside the ASH intelligence boundary; APEX is a composition/orchestration layer extending ASH rather than a competing intelligence.",
+      "boundaryNotes": "Executive Brain remains a distinct subsystem inside the ASH intelligence boundary; APEX is a composition/orchestration layer extending ASH rather than a competing intelligence. ADAPT is an orchestration/evidence layer inside this boundary; it composes existing ASH, APEX, integration, runtime and compute capabilities rather than becoming a separate brain.",
       "currentBackendPatterns": [
         "artifacts/api-server/src/lib/ash-*",
         "artifacts/api-server/src/lib/executive-*",
@@ -133,7 +133,8 @@
         "artifacts/api-server/src/lib/strategic-planning",
         "artifacts/api-server/src/lib/priority-intelligence",
         "artifacts/api-server/src/lib/strategy-reviews",
-        "artifacts/api-server/src/lib/apex"
+        "artifacts/api-server/src/lib/apex",
+        "artifacts/api-server/src/lib/adapt"
       ],
       "currentRoutePatterns": [
         "artifacts/api-server/src/routes/ai-orchestrator.ts",
@@ -146,7 +147,8 @@
         "artifacts/api-server/src/routes/priority-intelligence.ts",
         "artifacts/api-server/src/routes/chat-sessions.ts",
         "artifacts/api-server/src/routes/skills.ts",
-        "artifacts/api-server/src/routes/apex.ts"
+        "artifacts/api-server/src/routes/apex.ts",
+        "artifacts/api-server/src/routes/adapt.ts"
       ],
       "doesNotOwn": [
         "raw model transport",

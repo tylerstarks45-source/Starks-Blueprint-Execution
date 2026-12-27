@@ -73,6 +73,8 @@ export interface RuntimeJob {
   completedAt: Date | null;
 }
 
+type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export interface EnqueueJobOptions {
   priority?: number;
   runAfterMs?: number;
@@ -83,6 +85,8 @@ export interface EnqueueJobOptions {
   idempotencyKey?: string | null;
   dependsOn?: string[];
   timeoutMs?: number | null;
+  /** Additional atomic work committed with the queued job. Throwing rolls back the job insert. */
+  afterInsert?: (tx: DbTransaction, row: { id: number; jobId: string }) => Promise<void>;
 }
 
 export interface ClaimJobOptions {
@@ -277,6 +281,7 @@ export async function enqueue(
           dependsOnJobDbId: dependency.id,
         })));
       }
+      if (opts.afterInsert) await opts.afterInsert(tx, row!);
     });
   } catch (err) {
     const pgError = err as { code?: string; cause?: { code?: string } };

@@ -889,26 +889,50 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
   if (!["failed", "escalated", "cancelled"].includes(task.status)) fail(409, `Only failed, escalated or cancelled OMEGA tasks can be retried; current status is ${task.status}`);
   const policy = await requireActivePolicy(userId);
   if (!policy) fail(500, "missing policy");
-  await reserveBudget(userId, task.costBudgetCents);
   const dependencyRows = task.dependsOn ? await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, strings(task.dependsOn)))) : [];
-  let runtimeJobId: string;
-  try {
-    runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
-      userId,
-      businessId: task.businessId ?? undefined,
-      priority: task.priority,
-      maxAttempts: task.maxRetries + 1,
-      dependsOn: dependencyRows.map((row) => row.runtimeJobId).filter((row): row is string => Boolean(row)),
-      idempotencyKey: `omega-task-retry:${input.idempotencyKey}`,
-      timeoutMs: 120000,
-    });
-  } catch (error) {
-    await releaseReservation(userId, task.costBudgetCents);
-    throw error;
+  let retriedTask: typeof task | null = null;
+  const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
+    userId,
+    businessId: task.businessId ?? undefined,
+    priority: task.priority,
+    maxAttempts: task.maxRetries + 1,
+    dependsOn: dependencyRows.map((row) => row.runtimeJobId).filter((row): row is string => Boolean(row)),
+    idempotencyKey: `omega-task-retry:${input.idempotencyKey}`,
+    timeoutMs: 120000,
+    afterInsert: async (tx, row) => {
+      // The retry state transition, reservation, and replacement runtime job must
+      // commit atomically. Otherwise a worker can claim the job before the task
+      // leaves its terminal state, or a failed retry can leak a second reservation.
+      const budgetRows = await tx.update(omegaWorkforcePolicies).set({
+        reservedCents: sql`reserved_cents + ${task.costBudgetCents}`,
+        updatedAt: new Date(),
+      }).where(and(
+        eq(omegaWorkforcePolicies.userId, userId),
+        sql`reserved_cents + ${task.costBudgetCents} <= total_budget_cents`,
+      )).returning({ id: omegaWorkforcePolicies.id });
+      if (!budgetRows.length) fail(402, "OMEGA workforce budget reservation would exceed the configured exact-cent budget");
+      const updated = await tx.update(omegaWorkforceTasks).set({
+        status: "queued",
+        runtimeJobId: row.jobId,
+        error: null,
+        result: {},
+        completedAt: null,
+        cancelledAt: null,
+        metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: true },
+        updatedAt: new Date(),
+      }).where(and(
+        eq(omegaWorkforceTasks.id, task.id),
+        inArray(omegaWorkforceTasks.status, ["failed", "escalated", "cancelled"]),
+      )).returning();
+      if (!updated.length) fail(409, "OMEGA task terminal state changed before retry commit");
+      retriedTask = updated[0];
+    },
+  });
+  if (retriedTask) {
+    await audit(userId, "task.retry_enqueued", { taskId, runtimeJobId, idempotencyKey: input.idempotencyKey }, { taskDbId: task.id, agentDbId: task.agentDbId });
   }
-  const updated = await db.update(omegaWorkforceTasks).set({ status: "queued", runtimeJobId, error: null, result: {}, completedAt: null, cancelledAt: null, metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: true }, updatedAt: new Date() }).where(eq(omegaWorkforceTasks.id, task.id)).returning();
-  await audit(userId, "task.retry_enqueued", { taskId, runtimeJobId, idempotencyKey: input.idempotencyKey }, { taskDbId: task.id, agentDbId: task.agentDbId });
-  return { task: updated[0] ?? task, runtimeJobId };
+  const [currentTask] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+  return { task: retriedTask ?? currentTask ?? task, runtimeJobId };
 }
 
 export async function setOmegaWorkforceStatus(userId: number, input: { status: string; reason?: string }) {

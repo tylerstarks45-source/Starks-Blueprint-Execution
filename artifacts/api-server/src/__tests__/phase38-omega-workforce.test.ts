@@ -18,7 +18,7 @@ import {
   usersTable,
   pool,
 } from "@workspace/db";
-import { executeOmegaRuntimeTask } from "../lib/omega-workforce";
+import { executeOmegaRuntimeTask, retryOmegaTask } from "../lib/omega-workforce";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
 
 
@@ -320,6 +320,29 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
     expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+  }, 120_000);
+
+  it("atomically serializes concurrent owner retries without duplicate reservations or orphan jobs", async () => {
+    const created = await createTask({ departmentKey: "infrastructure-devops" }, "p38-concurrent-retry");
+    expect(created.status).toBe(201);
+    const cancel = await request(app).post(`/api/omega/workforce/tasks/${created.body.task.taskId}/cancel`).set(await as(ownerId)).send({ reason: "concurrent retry fixture", idempotencyKey: "cancel-concurrent-retry" });
+    expect(cancel.status).toBe(200);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const results = await Promise.allSettled([
+      retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-concurrent-a" }),
+      retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-concurrent-b" }),
+    ]);
+    expect(results.filter((row) => row.status === "fulfilled")).toHaveLength(1);
+    expect(results.filter((row) => row.status === "rejected")).toHaveLength(1);
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("queued");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents + created.body.task.costBudgetCents);
+    const retryJobs = await db.select().from(runtimeJobsTable).where(and(eq(runtimeJobsTable.jobType, "omega_agent_task"), eq(runtimeJobsTable.userId, ownerId)));
+    const payloadMatches = retryJobs.filter((row) => String((row.payload as Record<string, unknown>)?.omegaTaskId) === created.body.task.taskId);
+    expect(payloadMatches).toHaveLength(2);
   }, 120_000);
 
   it("supports cancellation, retry recovery, escalation evidence and workforce independence controls", async () => {

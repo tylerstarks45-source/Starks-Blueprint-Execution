@@ -5,6 +5,7 @@ import ASHReactor from './ASHReactor.jsx';
 import ASHAssistantPanel from './ASHAssistantPanel.jsx';
 import BrainLevelsPanel, { useBrainActivity, overallLevel } from '@/components/ash/BrainLevelsPanel.jsx';
 import EmpireSummary from '@/components/empire/EmpireSummary.jsx';
+import BrandLogo from '@/components/BrandLogo.jsx';
 import bgUrl from '@/assets/cc-background.jpg';
 import './command-center.css';
 
@@ -97,7 +98,7 @@ function TopBar() {
         </div>
         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full"
           style={{ background: 'rgba(0,200,255,0.08)', border: '1px solid rgba(0,200,255,0.22)' }}>
-          <img src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png"
+          <BrandLogo
             alt="" className="h-4 w-auto object-contain" />
           <span className="text-[8px] font-bold text-cyan-400 uppercase tracking-widest">ASH AI · {status}</span>
           <span className={`w-1.5 h-1.5 rounded-full ${status === 'connected' ? 'bg-cyan-400 motion-safe:animate-pulse' : 'bg-slate-500'}`} />

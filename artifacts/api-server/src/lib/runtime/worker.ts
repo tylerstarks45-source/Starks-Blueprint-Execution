@@ -2,6 +2,7 @@ import {
   claimNextJob,
   completeJob,
   failJob,
+  deferJob,
   upsertConnectorStatus,
   resetOrphanedJobs,
   reclaimExpiredJobLeases,
@@ -43,7 +44,7 @@ import { insertHealthScore } from "../governance/writes/health-writes";
 import { insertRecommendation, updateRecommendation } from "../governance/writes/recommendations-writes";
 import { actorFor, type GovernedWriteContext } from "../governance/types";
 import { connectorScope, loadConnectorCredentials } from "../connector-actions";
-import { executeOmegaRuntimeTask } from "../omega-workforce";
+import { executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, getOmegaRuntimeTaskStatus, OmegaTaskCancelledError, OmegaTaskExecutionInProgressError } from "../omega-workforce";
 import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProvisionJob } from "../compute/orchestrator";
 import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
 
@@ -917,6 +918,63 @@ async function notifyFinalFailure(job: RuntimeJob, error: string): Promise<void>
   })();
 }
 
+async function settleOmegaAfterWorkerError(
+  job: RuntimeJob,
+  payload: Record<string, unknown>,
+  claim: { workerId: string; claimToken: string; workerDbId?: number | null },
+  workerError?: unknown,
+): Promise<boolean> {
+  if (job.jobType !== "omega_agent_task") return false;
+  const taskId = String(payload.omegaTaskId ?? "");
+  if (!taskId) return false;
+  const status = await getOmegaRuntimeTaskStatus(taskId).catch(() => null);
+  if (status === "completed") {
+    // The execution timeout races the still-running OMEGA promise. Once that
+    // promise finishes, the OMEGA task is terminal even though this worker's
+    // timeout handler won the race; settle the runtime job from the idempotent
+    // terminal read rather than dead-lettering the dependency edge. A pending
+    // cancellation must win over this late completion recovery.
+    if (await isJobCancellationRequested(job.jobId, claim.claimToken).catch(() => true)) return false;
+    const terminalResult = await executeOmegaRuntimeTask(payload);
+    const completed = await completeJob(job.jobId, terminalResult, claim);
+    if (completed) logger.info({ jobId: job.jobId, taskId }, "OMEGA runtime job settled from completed task after worker timeout");
+    return completed;
+  }
+  if (status === "active" || status === "leased") {
+    const activeWorkDeferrals = Number(job.checkpoint?.activeWorkDeferrals ?? 0);
+    if (activeWorkDeferrals >= 10) {
+      // Timeout is a bounded execution contract, not an indefinite wait. After a
+      // short settlement grace period, transition the OMEGA task itself so a
+      // hung inference promise cannot strand its reservation or dependencies.
+      const timeoutSettlement = await failOmegaRuntimeTaskExecution(taskId, {
+        attempt: job.attempt,
+        maxAttempts: job.maxAttempts,
+        message: "OMEGA task exceeded its runtime execution timeout and settlement grace period",
+        runtimeJobId: job.jobId,
+      });
+      if (timeoutSettlement.status === "completed") {
+        if (await isJobCancellationRequested(job.jobId, claim.claimToken).catch(() => true)) return false;
+        const terminalResult = await executeOmegaRuntimeTask(payload);
+        return completeJob(job.jobId, terminalResult, claim);
+      }
+      if (timeoutSettlement.status === "cancelled") return cancelClaimedJob(job.jobId, claim);
+      if (timeoutSettlement.transitioned || ["failed", "escalated"].includes(timeoutSettlement.status)) {
+        logger.warn({ jobId: job.jobId, taskId, status: timeoutSettlement.status }, "OMEGA task settled after exceeding runtime settlement grace period");
+        // The OMEGA task is terminal. Force the runtime job terminal as well so
+        // its automatic retry machinery cannot create overlapping executions.
+        return failJob(job.jobId, "OMEGA task exceeded its runtime execution timeout and settlement grace period", job.attempt, job.attempt, claim);
+      }
+      return false;
+    }
+    const deferred = await deferJob(job.jobId, "OMEGA task execution is still active; deferring runtime settlement", 30_000, claim, {
+      discardAttempt: workerError instanceof OmegaTaskExecutionInProgressError,
+    });
+    if (deferred) logger.info({ jobId: job.jobId, taskId, status }, "OMEGA runtime job deferred while task execution remains active");
+    return deferred;
+  }
+  return false;
+}
+
 async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): Promise<void> {
   if (!job.claimToken) return;
   const claim = { workerId: registration.workerId, claimToken: job.claimToken, workerDbId: registration.id };
@@ -960,11 +1018,23 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
       return;
     }
 
-    if (err instanceof JobCancelledError) {
+    if (err instanceof JobCancelledError || err instanceof OmegaTaskCancelledError) {
       const cancelled = await cancelClaimedJob(job.jobId, claim);
       if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled");
       return;
     }
+
+    if (await isJobCancellationRequested(job.jobId, claim.claimToken).catch(() => false)) {
+      const cancelled = await cancelClaimedJob(job.jobId, claim);
+      if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled after execution error");
+      return;
+    }
+
+    const payload = (job.payload ?? {}) as Record<string, unknown>;
+    if (await settleOmegaAfterWorkerError(job, payload, claim, err).catch((settleError) => {
+      logger.warn({ settleError, jobId: job.jobId, jobType: job.jobType }, "OMEGA post-error settlement check failed");
+      return false;
+    })) return;
 
     const error = err instanceof Error ? err.message : String(err);
     const settled = await failJob(job.jobId, error, job.attempt, job.maxAttempts, claim);

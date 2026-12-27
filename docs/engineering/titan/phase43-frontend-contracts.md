@@ -118,7 +118,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `financial_growth` | Financial Missions | 9 | `financial_growth` (governed_ash_tool) |
 | `future_simulation` | Empire | 11 | `mission_control` (ash_intelligence_pathway) |
 | `global_technology` | ASH Intelligence | 9 | `mission_control` (ash_intelligence_pathway) |
-| `health` | Public website/account shell | 2 | `mission_control` (ash_intelligence_pathway) |
+| `health` | Public website/account shell | 3 | `mission_control` (ash_intelligence_pathway) |
 | `income_missions` | Financial Missions | 8 | `financial_growth` (governed_ash_tool) |
 | `knowledge_graph` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `landing_pages` | Business Operations | 11 | `mission_control` (ash_intelligence_pathway) |

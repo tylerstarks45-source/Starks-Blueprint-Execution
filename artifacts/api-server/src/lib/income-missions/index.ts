@@ -2,7 +2,7 @@
 // opportunities and drafts a plan. Approving it creates the business and a mission that works the
 // plan's milestones in the background. Revenue shown against the target is provider-verified only.
 import { z } from "zod";
-import { and, desc, eq, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import {
   db, incomePlansTable, ashMissionsTable, businessesTable, customBusinessTypesTable, ashSpendEventsTable, canonicalAssets, pendingApprovalsTable,
   type IncomePlan,
@@ -182,14 +182,14 @@ export async function getIncomePlan(userId: number, id: number) {
   return p ?? null;
 }
 
-/** The newest plans plus every draft still waiting for the owner's decision. */
+/** The newest plans plus every draft/interrupted approval still waiting for the owner's decision. */
 export async function listIncomePlans(userId: number) {
-  const [recent, drafts] = await Promise.all([
+  const [recent, actionable] = await Promise.all([
     db.select().from(incomePlansTable).where(eq(incomePlansTable.userId, userId)).orderBy(desc(incomePlansTable.createdAt)).limit(20),
-    db.select().from(incomePlansTable).where(and(eq(incomePlansTable.userId, userId), eq(incomePlansTable.status, "draft"))),
+    db.select().from(incomePlansTable).where(and(eq(incomePlansTable.userId, userId), inArray(incomePlansTable.status, ["draft", "approving"]))),
   ]);
   const seen = new Set(recent.map((p) => p.id));
-  return [...recent, ...drafts.filter((p) => !seen.has(p.id))].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return [...recent, ...actionable.filter((p) => !seen.has(p.id))].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 /** Owner approved: create the business (registering a new type if the plan needs one) and the mission. */

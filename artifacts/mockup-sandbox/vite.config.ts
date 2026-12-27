@@ -5,13 +5,9 @@ import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 import { mockupPreviewPlugin } from "./mockupPreviewPlugin";
 
-const rawPort = process.env.PORT;
-
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
+// PORT is only needed by dev/preview. Builds must remain reproducible in CI
+// and in clean checkouts where Replit does not inject runtime ports.
+const rawPort = process.env.PORT ?? "8081";
 
 const port = Number(rawPort);
 
@@ -19,13 +15,13 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
-  );
-}
+const configuredBasePath = process.env.BASE_PATH ?? "/__mockup/";
+// Git Bash on Windows rewrites POSIX-looking environment values such as
+// `/__mockup` to `C:/Program Files/Git/__mockup`. Strip that shell artifact;
+// Replit/Linux passes the original value unchanged.
+const slashNormalizedBasePath = configuredBasePath.replace(/\\/g, "/");
+const shellNormalizedBasePath = slashNormalizedBasePath.replace(/^[A-Za-z]:\/Program Files\/Git(?=\/)/i, "");
+const basePath = shellNormalizedBasePath.endsWith("/") ? shellNormalizedBasePath : `${shellNormalizedBasePath}/`;
 
 export default defineConfig({
   base: basePath,

@@ -21832,3 +21832,10 @@ export const PostAdaptProceduresIdRevalidateContractParams = zod.object({
 export const PostAdaptProceduresIdRevalidateContractBody = zod.record(zod.string(), zod.unknown())
 
 export const PostAdaptProceduresIdRevalidateContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/health.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /diagnostics/runtime
+ */
+export const GetDiagnosticsRuntimeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

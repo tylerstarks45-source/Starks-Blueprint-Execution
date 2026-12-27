@@ -73,6 +73,8 @@ export interface RuntimeJob {
   completedAt: Date | null;
 }
 
+type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 export interface EnqueueJobOptions {
   priority?: number;
   runAfterMs?: number;
@@ -83,6 +85,8 @@ export interface EnqueueJobOptions {
   idempotencyKey?: string | null;
   dependsOn?: string[];
   timeoutMs?: number | null;
+  /** Additional atomic work committed with the queued job. Throwing rolls back the job insert. */
+  afterInsert?: (tx: DbTransaction, row: { id: number; jobId: string }) => Promise<void>;
 }
 
 export interface ClaimJobOptions {
@@ -277,6 +281,7 @@ export async function enqueue(
           dependsOnJobDbId: dependency.id,
         })));
       }
+      if (opts.afterInsert) await opts.afterInsert(tx, row!);
     });
   } catch (err) {
     const pgError = err as { code?: string; cause?: { code?: string } };
@@ -493,7 +498,13 @@ export async function updateJobCheckpoint(input: {
   const progress = Math.max(0, Math.min(100, Math.round(input.progress)));
   const result = await pool.query<{ id: number }>(
     `UPDATE runtime_jobs
-     SET checkpoint = $4, progress = $5, updated_at = NOW()
+     SET checkpoint = CASE
+       WHEN coalesce(checkpoint, '{}'::jsonb) ? 'activeWorkDeferrals'
+         THEN jsonb_set($4::jsonb, '{activeWorkDeferrals}'::text[], checkpoint->'activeWorkDeferrals', true)
+       ELSE $4::jsonb
+     END,
+         progress = $5,
+         updated_at = NOW()
      WHERE job_id = $1 AND owner_worker_id = $2 AND claim_token = $3 AND status = 'active'
      RETURNING id`,
     [input.jobId, input.workerId, input.claimToken, JSON.stringify(checkpoint), progress],
@@ -574,6 +585,57 @@ async function insertDeadLetterWithClient(client: DeadLetterQueryClient, row: Re
       JSON.stringify(deadLetterMetadata(row)),
     ],
   );
+}
+
+/** Return a claimed job to the retry queue without recording it as a failure.
+ * Pure observer deferrals can discard the just-claimed poll attempt, while an
+ * execution that timed out preserves that attempt. A checkpoint counter bounds
+ * repeated active-work deferrals independently of the retry-attempt counter. */
+export async function deferJob(
+  jobId: string,
+  reason: string,
+  delayMs: number,
+  claim?: { workerId: string; claimToken: string; workerDbId?: number | null },
+  options: { discardAttempt?: boolean } = {},
+): Promise<boolean> {
+  const boundedDelay = Math.max(1_000, Math.min(15 * 60_000, Math.round(delayMs)));
+  const discardAttempt = options.discardAttempt === true;
+  const ownership = claim ? `AND owner_worker_id = $3 AND claim_token = $4 AND status = 'active'` : "AND status = 'active'";
+  const params = claim
+    ? [jobId, reason.slice(0, 1000), claim.workerId, claim.claimToken, boundedDelay, discardAttempt]
+    : [jobId, reason.slice(0, 1000), boundedDelay, discardAttempt];
+  const delayParam = claim ? "$5" : "$3";
+  const discardParam = claim ? "$6" : "$4";
+  const result = await pool.query<{ id: number }>(
+    `UPDATE runtime_jobs
+     SET status = 'retrying',
+         error = $2,
+         lease_expires_at = NULL,
+         heartbeat_at = NOW(),
+         run_after = NOW() + ${delayParam} * INTERVAL '1 millisecond',
+         attempt = CASE WHEN ${discardParam}::boolean THEN GREATEST(0, attempt - 1) ELSE attempt END,
+         checkpoint = jsonb_set(
+           coalesce(checkpoint, '{}'::jsonb),
+           '{activeWorkDeferrals}'::text[],
+           to_jsonb(coalesce((checkpoint->>'activeWorkDeferrals')::integer, 0) + 1),
+           true
+         ),
+         progress = 0,
+         updated_at = NOW()
+     WHERE job_id = $1 ${ownership}
+     RETURNING id`,
+    params,
+  );
+  const jobDbId = result.rows[0]?.id;
+  if (!jobDbId) return false;
+  await recordJobEvent({
+    jobDbId,
+    workerDbId: claim?.workerDbId ?? null,
+    eventType: "retry_deferred",
+    message: "Job retry deferred because work is still active",
+    payload: { reason: reason.slice(0, 500), delayMs: boundedDelay },
+  });
+  return true;
 }
 
 export async function failJob(

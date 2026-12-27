@@ -336,6 +336,10 @@ export async function allocateOmegaCompute(userId: number, input: {
       if (existing.payloadHash !== payloadHash) fail(409, "idempotency_conflict", "idempotencyKey was already used with a different OMEGA compute allocation payload");
       return { existing, duplicate: true };
     }
+    // Lock the referenced workforce task before the budget policy. Completion
+    // uses the same task->policy order; otherwise the allocation insert's
+    // foreign-key lock can deadlock against a completing task.
+    await tx.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1).for("update");
     const policies = await tx.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, userId)).for("update").limit(1);
     const policy = policies[0];
     if (!policy) fail(409, "omega_not_initialized", "OMEGA workforce policy must exist before compute allocation");

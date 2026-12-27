@@ -3,6 +3,7 @@ import { Menu } from 'lucide-react';
 import AppSidebar from '@/components/AppSidebar.jsx';
 import VideoBackground from '@/components/VideoBackground.jsx';
 import NotificationBell from '@/components/NotificationBell.jsx';
+import BrandLogo from '@/components/BrandLogo.jsx';
 
 export default function AuthLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -42,8 +43,7 @@ export default function AuthLayout({ children }) {
           >
             <Menu className="w-5 h-5" />
           </button>
-          <img
-            src="https://horizons-cdn.hostinger.com/c23c9050-cfff-41bf-82a4-af121e0b4678/4c35c9e2294c3d0e16fb5ed3a74c5ddc.png"
+          <BrandLogo
             alt="Starks Global Group"
             className="h-8 w-auto object-contain"
           />

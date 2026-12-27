@@ -459,13 +459,22 @@ function executorEvidence(task: typeof omegaWorkforceTasks.$inferSelect, agent: 
   }
 }
 
-async function settleBudgetAtExecution(userId: number, reservedCents: number, actualCents: number) {
-  const rows = await db.update(omegaWorkforcePolicies).set({
-    reservedCents: sql`GREATEST(0, reserved_cents - ${reservedCents})`,
-    spentCents: sql`spent_cents + ${actualCents}`,
-    updatedAt: new Date(),
-  }).where(and(eq(omegaWorkforcePolicies.userId, userId), sql`reserved_cents >= ${reservedCents}`, sql`spent_cents + ${actualCents} <= total_budget_cents`)).returning({ id: omegaWorkforcePolicies.id });
-  if (!rows.length) throw new Error("OMEGA workforce exact-cent budget is insufficient for execution");
+async function settleBudgetAtExecution(userId: number, taskDbId: number, reservedCents: number, actualCents: number) {
+  await db.transaction(async (tx) => {
+    const rows = await tx.update(omegaWorkforcePolicies).set({
+      reservedCents: sql`GREATEST(0, reserved_cents - ${reservedCents})`,
+      spentCents: sql`spent_cents + ${actualCents}`,
+      updatedAt: new Date(),
+    }).where(and(eq(omegaWorkforcePolicies.userId, userId), sql`reserved_cents >= ${reservedCents}`, sql`spent_cents + ${actualCents} <= total_budget_cents`)).returning({ id: omegaWorkforcePolicies.id });
+    if (!rows.length) throw new Error("OMEGA workforce exact-cent budget is insufficient for execution");
+    // Settlement converts the reservation into exact spend. Close the task's
+    // reservation marker in the same transaction so cancellation acknowledgement
+    // can never release the same reservation a second time.
+    await tx.update(omegaWorkforceTasks).set({
+      metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{budgetReservationOutstanding}', 'false'::jsonb)`,
+      updatedAt: new Date(),
+    }).where(eq(omegaWorkforceTasks.id, taskDbId));
+  });
 }
 
 async function performReview(userId: number, task: typeof omegaWorkforceTasks.$inferSelect, workerAgent: typeof omegaWorkforceAgents.$inferSelect, result: Record<string, unknown>, actualCostCents?: number) {
@@ -665,7 +674,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       result = { ...result, noModelInference: false, modelInference: { gateway: "OpenRouter", model: completion.model, requestId: completion.requestId, totalTokens: tokensUsed, contentPreview: completion.content.slice(0, 1000) } };
     }
     const actualCost = Math.min(task.costBudgetCents, deterministicCost + modelCostCents);
-    await settleBudgetAtExecution(task.userId, task.costBudgetCents, actualCost);
+    await settleBudgetAtExecution(task.userId, task.id, task.costBudgetCents, actualCost);
     let review = null;
     if (task.requiresReview) {
       review = await performReview(task.userId, { ...task, costCents: actualCost }, agent, result, actualCost);

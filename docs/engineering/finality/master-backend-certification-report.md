@@ -9,7 +9,7 @@ Scope: backend completion, repair, verification, documentation, GitHub release p
 
 Project FINALITY reviewed the actual repository, merged pull requests, migrations, tests, contracts, documentation, and reproducible December 26 failures. It repaired the confirmed in-scope backend/runtime defects without deleting existing functionality, replacing ASH, redesigning the frontend, opening registration, deploying production, spending money, or activating paid providers.
 
-Controlled-environment validation after repair: **two consecutive final full backend regressions each passed 893 tests, skipped 2 intentional externally gated tests, and failed 0**. Detailed evidence is recorded in `validation-evidence.md`.
+Controlled-environment validation after repair: **two consecutive exact-final full backend regressions each passed 901 tests, skipped 2 intentional externally gated tests, and failed 0** at backend-validation SHA `74205a2d2df7e0d1500f6cbe3a284efcea9f070f`. Detailed evidence is recorded in `validation-evidence.md`.
 
 Overall release classification: **IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT for backend engineering; IMPLEMENTED, EXTERNAL ACTIVATION PENDING for production launch dependencies**. This is not a production-launch certification.
 
@@ -27,11 +27,11 @@ No database replacement, architectural rewrite, second brain, competing schedule
 
 ## 4. Final GitHub commit SHA
 
-Pending at authoring time. Record the exact pull-request head SHA and final merge SHA in the post-merge delivery addendum. Do not use an intermediate local SHA as the release SHA.
+Backend-validation SHA: `74205a2d2df7e0d1500f6cbe3a284efcea9f070f`. The documentation-complete pull-request head and final merge SHA cannot be embedded in their own commits; record them in the post-merge delivery addendum. Do not treat an intermediate local SHA as the final merge SHA.
 
 ## 5. Release branch and merge status
 
-Release branch: pending creation at authoring time. Merge status: pending protected PR review/CI and explicit merge authorization. Branch protection must not be bypassed.
+Release branch: `devin/1798402668-project-finality`. Final release PR: #120. Backend-validation SHA `74205a2d2df7e0d1500f6cbe3a284efcea9f070f` was mergeable, CI-green, automated-review-clean, and independent-review-passed before the final documentation-only evidence update. Merge status remains pending explicit merge authorization; branch protection must not be bypassed.
 
 ## 6. PR references
 
@@ -44,7 +44,7 @@ Relevant merged baseline PRs include #88–#119. The most important final baseli
 - PR #119 — Replit orbital room end-to-end synchronization.
 - PR #66 — stale open small income-mission cleanup; its valid equivalent changes were reviewed and applied manually in FINALITY rather than blindly merging stale work.
 
-The final FINALITY PR number and URL are pending creation.
+Final FINALITY PR: [#120](https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/120).
 
 ## 7. All completed phases
 
@@ -54,7 +54,7 @@ The final FINALITY PR number and URL are pending creation.
 | NEXUS phases 1–18 | Compute gateway/profiles, sessions, execution, viewport proxy, compute credits, financial controls, optimization, business capabilities, owner monitoring, recovery, frontend contracts, independent review | IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT |
 | ADAPT phases 1–10 | Discovery, capability registry, execution, integration factory, learning, security/financial governance, ASH/NEXUS orchestration, pilots, unfamiliar-platform fixture harness, final validation | IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT |
 | Replit synchronization through PR #119 | Orbital room and end-to-end Replit work preserved and reconciled with GitHub | IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT |
-| FINALITY repair/handoff phases | Baseline audit, defect repair, repeated regression, runtime/browser verification, documentation, release package, transfer instructions | IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT, subject to PR CI/independent review |
+| FINALITY repair/handoff phases | Baseline audit, defect repair, repeated regression, runtime/browser verification, documentation, release package, transfer instructions | IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT at backend-validation SHA; final merge remains owner-controlled |
 
 ## 8. All corrected defects
 
@@ -72,6 +72,13 @@ Corrected in FINALITY:
 10. OpenRouter documentation contradicted the active inference/media implementation.
 11. ADAPT lacked explicit ownership in the Phase 23 domain map.
 12. `/api/diagnostics/runtime` was added to generated API contracts and clients.
+13. Deferred OMEGA execution recovery was bounded; checkpoint overwrite no longer erases the deferral counter, so hung executions escalate instead of holding budget indefinitely.
+14. OMEGA execution state transitions are runtime-generation fenced, preventing stale workers from overwriting owner retry generations.
+15. Initial OMEGA task creation and owner retry now atomically commit runtime job, reservation, and task state.
+16. Stale completion/cancellation paths can no longer release a replacement generation's reservation or falsely acknowledge cancellation.
+17. Retrying an unsettled cancellation transfers the existing logical reservation instead of double-reserving the same task.
+18. Cancellation is generation-fenced and releases budget only after the matching generation is actually cancelled.
+19. OMEGA completion and compute-allocation lock ordering were aligned to prevent task/budget/foreign-key deadlocks.
 
 ## 9. All existing functionality preserved
 
@@ -118,7 +125,7 @@ OMEGA's independent 150-agent workforce contract, department/role catalog, budge
 
 FINALITY fixed a real product concurrency/idempotency defect. Terminal completions now preserve result/review/cost/token evidence, duplicate terminal executions return the persisted evidence without re-execution, and queued/active/throttled/failure transitions cannot overwrite completed or cancelled tasks.
 
-Focused final result: **6 passed / 0 failed**. Full-suite repeated evidence is in `validation-evidence.md`.
+Focused final OMEGA result: **11 passed / 0 failed**; combined OMEGA workforce/compute focused validation: **20 passed / 0 failed**. Full-suite repeated evidence is in `validation-evidence.md`.
 
 Classification: **IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT** after green repeated regression.
 
@@ -237,10 +244,10 @@ Final controlled results recorded at authoring time:
 
 | Suite | Result |
 |---|---|
-| Full backend regression, final run 1 | **893 passed / 2 skipped / 0 failed** |
-| Full backend regression, final run 2 | **893 passed / 2 skipped / 0 failed** |
-| Full backend regression, exact final backend code | **893 passed / 2 skipped / 0 failed** |
-| Focused OMEGA final | **6 passed / 0 failed** |
+| Full backend regression, exact final run 1 | **901 passed / 2 skipped / 0 failed** |
+| Full backend regression, exact final run 2 | **901 passed / 2 skipped / 0 failed** |
+| Focused OMEGA final | **11 passed / 0 failed** |
+| Focused OMEGA workforce/compute final | **20 passed / 0 failed** |
 | Root typecheck | PASS |
 | API production build | PASS |
 | Web production build | PASS |
@@ -249,10 +256,10 @@ Final controlled results recorded at authoring time:
 | Phase 43 contract verification | PASS |
 | Phase 23 architecture verification | PASS |
 | Phase 44 security/static evidence | PASS |
-| Development authenticated browser smoke | PASS for four target routes |
-| Production-preview authenticated browser smoke | PASS for four target routes |
+| Development authenticated browser smoke | PASS for eight tested routes plus active ASH websocket |
+| Production-preview authenticated browser smoke | PASS for eight tested routes plus active ASH websocket |
 
-The repeated final full regression was green, so the controlled acceptance suite is reproducibly green at authoring time.
+Two consecutive full regressions against the exact final backend-validation code were green, so the controlled acceptance suite is reproducibly green at authoring time.
 
 ## 31. Previously skipped tests and their status
 
@@ -265,7 +272,7 @@ These skips are externally gated and justified. They are not evidence of hidden 
 
 ## 32. Browser-runtime verification
 
-Authenticated Chromium smoke verified `/user-dashboard`, `/dashboard?orbitalRoom=preview`, `/compute`, and `/ash-brain` in both Vite development mode and production-build preview. Each target route rendered meaningful content with HTTP 200, no error boundary, no page errors, and no failed module/dependency requests.
+Authenticated Chromium smoke verified `/`, `/about`, `/missions`, `/builder`, `/user-dashboard`, `/dashboard?orbitalRoom=preview`, `/compute`, and `/ash-brain` in both Vite development mode and production-build preview. Each target route rendered meaningful content with HTTP 200, no error boundary, no page errors, and no failed module/dependency requests.
 
 Remaining console observations were non-fatal and external/expected: a 404 for no configured white-label domain, YouTube telemetry aborts caused by embed/navigation behavior, and a development-only React root-unmount warning on `/user-dashboard`. Production preview did not reproduce the React development warning. These are documented rather than concealed.
 
@@ -274,6 +281,7 @@ Remaining console observations were non-fatal and external/expected: a 404 for n
 - The shorter public Replit host cannot be fully reverified without authenticated Replit access; `.replit` was corrected in the repository, but live host behavior remains externally unverified.
 - Private Replit development domains return silent-auth HTML to unauthenticated external clients; this is Replit platform behavior.
 - Hostinger CDN reachability is externally unreliable; first-party brand rendering no longer depends on it, but custom user-supplied remote white-label assets can still fail and use fallback.
+- Four decorative public-page community avatars still use `i.pravatar.cc`; they are non-critical marketing imagery preserved to avoid an unauthorized public visual redesign. Critical first-party brand/founder imagery is local.
 - React development-mode root-unmount warnings remain under investigation as non-production library/dev-server behavior; no functionality was removed or hidden.
 
 ## 34. External commercial requirements
@@ -310,4 +318,4 @@ Rollback is documented in `production-activation-checklist.md` and `replit-synch
 
 Production launch remains blocked pending owner-controlled activation. The authoritative checklist is `production-activation-checklist.md`. Public registration must remain closed until all hard gates pass and Tyler explicitly authorizes launch.
 
-Final truthful classification: **backend release candidate implemented and verified in controlled environment, subject to repeated final regression/PR CI; not production-launched and not externally activated**.
+Final truthful classification: **backend release candidate implemented and verified in controlled environment, with repeated exact-final regression, production-preview browser validation, CI, automated review, and independent review green at the backend-validation SHA; not production-launched and not externally activated**.

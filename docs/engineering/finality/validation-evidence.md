@@ -18,7 +18,7 @@ Validation boundary: controlled local validation database and local development/
 
 ## 2. Backend regression
 
-### Final run 1 after OMEGA terminal-state repair
+### Exact-final run 1
 
 Command shape:
 
@@ -28,52 +28,51 @@ SESSION_SECRET=<test-only> \
 CREDENTIAL_ENCRYPTION_KEY=<test-only> \
 OPENROUTER_API_KEY=test-placeholder \
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=C:/devin/chrome/chrome-win64/chrome.exe \
-corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=3 \
-  --reporter=default --reporter=json --outputFile=/tmp/finality-regression-final1.json
+corepack pnpm --filter @workspace/api-server exec vitest run --maxWorkers=3
 ```
 
-Result:
+Backend-validation SHA: `74205a2d2df7e0d1500f6cbe3a284efcea9f070f`.
 
 | Metric | Result |
 |---|---:|
 | Test files | 135 passed, 1 skipped, 0 failed |
-| Tests | **893 passed, 2 skipped, 0 failed** |
-| Duration | 190.28 seconds |
+| Tests | **901 passed, 2 skipped, 0 failed** |
+| Duration | 202.08 seconds |
 | Result | PASS |
 
-The two skipped tests are intentional externally gated checks, not hidden defects:
+### Exact-final run 2
+
+Same command, database, checkout, and backend-validation SHA.
+
+| Metric | Result |
+|---|---:|
+| Test files | 135 passed, 1 skipped, 0 failed |
+| Tests | **901 passed, 2 skipped, 0 failed** |
+| Duration | 191.65 seconds |
+| Result | PASS |
+
+The two runs were consecutive green full regressions against the exact final backend-validation code. The two skipped tests are intentional externally gated checks, not hidden defects:
 
 1. `nexus-e2b-provider.test.ts` — real E2B desktop sandbox contract; requires explicit owner-authorized live provider activation.
 2. `phase3-live-retrieval.test.ts` — real configured retrieval/inference evaluation; requires `RUN_LIVE_RESEARCH_EVAL=1` plus live provider configuration and is reported separately from deterministic fixture coverage.
 
-### Final run 2 after OMEGA terminal-state repair
-
-Same command shape as final run 1, with JSON report written to `/tmp/finality-regression-final2.json`.
-
-| Metric | Result |
-|---|---:|
-| Test files | 135 passed, 1 skipped, 0 failed |
-| Tests | **893 passed, 2 skipped, 0 failed** |
-| Duration | 191.45 seconds |
-| Result | PASS |
-
-Final runs 1 and 2 were consecutive green full regressions after the OMEGA repair. After the final additive execution-result typing correction (`skipped: false` on first completion), a third full regression also passed **893 tests / 2 externally gated skips / 0 failures** in 205.07 seconds, confirming the exact final backend code.
-
 ## 3. Focused OMEGA validation
 
 ```bash
-corepack pnpm --filter @workspace/api-server exec vitest run \
-  src/__tests__/phase38-omega-workforce.test.ts --maxWorkers=1
+corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/phase38-omega-workforce.test.ts --maxWorkers=1
 ```
 
-Result: **6 passed / 0 failed** after the final duplicate-terminal, terminal-state race, and exact result-type repair.
+Final result: **11 passed / 0 failed**.
 
-The strengthened test now requires a duplicate terminal execution to:
+Combined final workforce/compute command:
 
-- return `skipped: true` with `status: "completed"`;
-- preserve the exact original `costCents` and `qualityScore`;
-- leave the persisted task in `completed` status; and
-- contain exactly one `task.completed` audit event.
+```bash
+corepack pnpm --filter @workspace/api-server exec vitest run src/__tests__/nexus-business-capabilities-omega-compute.test.ts src/__tests__/phase38-omega-workforce.test.ts --maxWorkers=1
+```
+
+Final result: **20 passed / 0 failed**.
+
+The strengthened tests cover duplicate terminal execution evidence, terminal-state fencing, bounded timeout recovery, atomic initial creation/retry, stale completion/cancellation generation fencing, unsettled-cancellation reservation transfer, exact budget reservation behavior, and compute allocation security controls.
 
 ## 4. Database migration validation
 
@@ -95,9 +94,9 @@ This validates a clean checkout migration path, not only an upgraded pre-existin
 
 | Check | Result |
 |---|---|
-| Root typecheck (`corepack pnpm run typecheck`) | PASS; final post-edit rerun recorded before commit |
-| API production build (`@workspace/api-server`) | PASS; final post-edit rerun recorded before commit |
-| Web production build (`artifacts/web`) | PASS, including the final localized brand asset |
+| Root typecheck (`corepack pnpm run typecheck`) | PASS at exact final backend-validation SHA |
+| API production build (`@workspace/api-server`) | PASS at exact final backend-validation SHA |
+| Web production build (`artifacts/web`) | PASS at exact final backend-validation SHA, including the final localized brand asset and 19 prerendered route files |
 | Mockup sandbox typecheck | PASS |
 | Mockup sandbox production build | PASS |
 
@@ -107,6 +106,10 @@ The web production build completed prerendering with 19 static route files. Blue
 
 Routes tested with a fresh authenticated user injected through the platform's existing frontend auth shim:
 
+- `/`
+- `/about`
+- `/missions`
+- `/builder`
 - `/user-dashboard`
 - `/dashboard?orbitalRoom=preview`
 - `/compute`
@@ -120,13 +123,13 @@ Acceptance criteria for each route:
 - no failed Vite dependency/module requests;
 - meaningful rendered application content.
 
-Final post-repair result: **all four routes passed** after localizing the first-party brand asset. Detailed network capture showed no Vite dependency failures and no Hostinger timeouts. The only first-party HTTP 404 was the expected negative lookup `/api/white-label/by-domain/127.0.0.1` when no white-label domain exists; remaining aborted third-party requests were YouTube embedded-player telemetry requests, not application asset/module failures.
+Final exact-code result: **all eight routes passed** after localizing the first-party brand asset. Detailed network capture showed no Vite dependency failures and no Hostinger timeouts. The active `/api/ash-live` websocket completed the `ash-live.v1` handshake and received `session.ready` through the development proxy. The only first-party HTTP 404 was the expected negative lookup `/api/white-label/by-domain/127.0.0.1` when no white-label domain exists; remaining aborted third-party requests were YouTube embedded-player telemetry requests, not application asset/module failures.
 
 ## 7. Authenticated browser runtime smoke — production build preview
 
 The same four authenticated routes were tested against a locally served production build preview (`http://127.0.0.1:4173`) backed by the validation API.
 
-Result: **all four routes passed** against the final production build with no error boundary, no page errors, no failed production asset requests, and meaningful rendered content. Runtime diagnostics on the production validation API returned `nodeEnv:"production"`, `publicRollout:"closed"`, database reachable, 63 applied migrations, and the injected validation release SHA matching the release branch head at validation time. The exact branch head and merge SHA are release-output values that cannot be embedded in their own commit and are therefore reported with the PR/post-merge certification.
+Result: **all eight tested routes passed** against the exact final production build (`/`, `/about`, `/missions`, `/builder`, `/user-dashboard`, `/dashboard?orbitalRoom=preview`, `/compute`, `/ash-brain`) with no error boundary, no page errors, no failed production asset requests, and meaningful rendered content. The active `/api/ash-live` websocket completed the `ash-live.v1` handshake and received `session.ready`. Runtime diagnostics on the production validation API returned `nodeEnv:"production"`, `publicRollout:"closed"`, database reachable, 63 applied migrations, and injected release SHA `74205a2d2df7e0d1500f6cbe3a284efcea9f070f`.
 
 ## 8. Mockup sandbox browser smoke
 

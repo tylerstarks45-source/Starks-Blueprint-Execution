@@ -43,7 +43,7 @@ import { insertHealthScore } from "../governance/writes/health-writes";
 import { insertRecommendation, updateRecommendation } from "../governance/writes/recommendations-writes";
 import { actorFor, type GovernedWriteContext } from "../governance/types";
 import { connectorScope, loadConnectorCredentials } from "../connector-actions";
-import { executeOmegaRuntimeTask } from "../omega-workforce";
+import { executeOmegaRuntimeTask, OmegaTaskCancelledError } from "../omega-workforce";
 import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProvisionJob } from "../compute/orchestrator";
 import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
 
@@ -960,7 +960,7 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
       return;
     }
 
-    if (err instanceof JobCancelledError) {
+    if (err instanceof JobCancelledError || err instanceof OmegaTaskCancelledError) {
       const cancelled = await cancelClaimedJob(job.jobId, claim);
       if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled");
       return;

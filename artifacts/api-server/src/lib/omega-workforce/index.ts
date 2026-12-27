@@ -19,7 +19,7 @@ import { recordOmegaRuntimeReport, requestOmegaPermission } from "./communicatio
 
 export { ServiceException } from "./errors";
 
-class OmegaTaskCancelledError extends Error {
+export class OmegaTaskCancelledError extends Error {
   constructor() { super("OMEGA task cancellation acknowledged"); }
 }
 
@@ -85,8 +85,21 @@ function estimateCostCents(instructions: string, input: unknown, maxBudget: numb
   return Math.max(1, Math.min(maxBudget, units));
 }
 
+type OmegaTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
 async function audit(userId: number, eventType: string, payload: Record<string, unknown>, refs: { taskDbId?: number | null; agentDbId?: number | null; reviewDbId?: number | null } = {}) {
   await db.insert(omegaWorkforceEvents).values({
+    userId,
+    taskDbId: refs.taskDbId ?? null,
+    agentDbId: refs.agentDbId ?? null,
+    reviewDbId: refs.reviewDbId ?? null,
+    eventType,
+    payload,
+  });
+}
+
+async function auditTx(tx: OmegaTx, userId: number, eventType: string, payload: Record<string, unknown>, refs: { taskDbId?: number | null; agentDbId?: number | null; reviewDbId?: number | null } = {}) {
+  await tx.insert(omegaWorkforceEvents).values({
     userId,
     taskDbId: refs.taskDbId ?? null,
     agentDbId: refs.agentDbId ?? null,
@@ -459,28 +472,10 @@ function executorEvidence(task: typeof omegaWorkforceTasks.$inferSelect, agent: 
   }
 }
 
-async function settleBudgetAtExecution(userId: number, taskDbId: number, reservedCents: number, actualCents: number) {
-  await db.transaction(async (tx) => {
-    const rows = await tx.update(omegaWorkforcePolicies).set({
-      reservedCents: sql`GREATEST(0, reserved_cents - ${reservedCents})`,
-      spentCents: sql`spent_cents + ${actualCents}`,
-      updatedAt: new Date(),
-    }).where(and(eq(omegaWorkforcePolicies.userId, userId), sql`reserved_cents >= ${reservedCents}`, sql`spent_cents + ${actualCents} <= total_budget_cents`)).returning({ id: omegaWorkforcePolicies.id });
-    if (!rows.length) throw new Error("OMEGA workforce exact-cent budget is insufficient for execution");
-    // Settlement converts the reservation into exact spend. Close the task's
-    // reservation marker in the same transaction so cancellation acknowledgement
-    // can never release the same reservation a second time.
-    await tx.update(omegaWorkforceTasks).set({
-      metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{budgetReservationOutstanding}', 'false'::jsonb)`,
-      updatedAt: new Date(),
-    }).where(eq(omegaWorkforceTasks.id, taskDbId));
-  });
-}
-
-async function performReview(userId: number, task: typeof omegaWorkforceTasks.$inferSelect, workerAgent: typeof omegaWorkforceAgents.$inferSelect, result: Record<string, unknown>, actualCostCents?: number) {
-  let [reviewer] = await db.select().from(omegaWorkforceAgents).where(and(eq(omegaWorkforceAgents.userId, userId), eq(omegaWorkforceAgents.roleKey, OMEGA_REVIEW_ROLE_KEY), eq(omegaWorkforceAgents.status, "active"))).limit(1);
+async function performReviewTx(tx: OmegaTx, userId: number, task: typeof omegaWorkforceTasks.$inferSelect, workerAgent: typeof omegaWorkforceAgents.$inferSelect, result: Record<string, unknown>, actualCostCents?: number) {
+  let [reviewer] = await tx.select().from(omegaWorkforceAgents).where(and(eq(omegaWorkforceAgents.userId, userId), eq(omegaWorkforceAgents.roleKey, OMEGA_REVIEW_ROLE_KEY), eq(omegaWorkforceAgents.status, "active"))).limit(1);
   if (reviewer?.id === workerAgent.id) {
-    [reviewer] = await db.select().from(omegaWorkforceAgents).where(and(eq(omegaWorkforceAgents.userId, userId), eq(omegaWorkforceAgents.roleKey, "omega-quality-assurance-quality-evaluator"), eq(omegaWorkforceAgents.status, "active"))).limit(1);
+    [reviewer] = await tx.select().from(omegaWorkforceAgents).where(and(eq(omegaWorkforceAgents.userId, userId), eq(omegaWorkforceAgents.roleKey, "omega-quality-assurance-quality-evaluator"), eq(omegaWorkforceAgents.status, "active"))).limit(1);
   }
   if (!reviewer || reviewer.id === workerAgent.id) return null;
   const findings: string[] = [];
@@ -494,7 +489,7 @@ async function performReview(userId: number, task: typeof omegaWorkforceTasks.$i
   const decision = score >= 80 ? "approved" : "escalated";
   const now = new Date();
   const reviewId = publicId("omgr");
-  const inserted = await db.insert(omegaWorkforceReviews).values({
+  const inserted = await tx.insert(omegaWorkforceReviews).values({
     reviewId,
     userId,
     subjectTaskDbId: task.id,
@@ -510,11 +505,71 @@ async function performReview(userId: number, task: typeof omegaWorkforceTasks.$i
   }).onConflictDoNothing().returning();
   let review = inserted[0] ?? null;
   if (!review) {
-    [review] = await db.select().from(omegaWorkforceReviews).where(eq(omegaWorkforceReviews.subjectTaskDbId, task.id)).limit(1);
+    [review] = await tx.select().from(omegaWorkforceReviews).where(eq(omegaWorkforceReviews.subjectTaskDbId, task.id)).limit(1);
   } else {
-    await audit(userId, "review.completed", { reviewId, taskId: task.taskId, reviewerAgentId: reviewer.agentId, decision, score, findings }, { taskDbId: task.id, agentDbId: reviewer.id, reviewDbId: review.id });
+    await auditTx(tx, userId, "review.completed", { reviewId, taskId: task.taskId, reviewerAgentId: reviewer.agentId, decision, score, findings }, { taskDbId: task.id, agentDbId: reviewer.id, reviewDbId: review.id });
   }
   return review ?? null;
+}
+
+async function completeTaskAtomically(input: {
+  task: typeof omegaWorkforceTasks.$inferSelect;
+  agent: typeof omegaWorkforceAgents.$inferSelect;
+  result: Record<string, unknown>;
+  actualCost: number;
+  tokensUsed: number;
+}) {
+  const { task, agent, result, actualCost, tokensUsed } = input;
+  return db.transaction(async (tx) => {
+    const review = task.requiresReview
+      ? await performReviewTx(tx, task.userId, { ...task, costCents: actualCost }, agent, result, actualCost)
+      : null;
+    const budgetRows = await tx.update(omegaWorkforcePolicies).set({
+      reservedCents: sql`GREATEST(0, reserved_cents - ${task.costBudgetCents})`,
+      spentCents: sql`spent_cents + ${actualCost}`,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(omegaWorkforcePolicies.userId, task.userId),
+      sql`reserved_cents >= ${task.costBudgetCents}`,
+      sql`spent_cents + ${actualCost} <= total_budget_cents`,
+    )).returning({ id: omegaWorkforcePolicies.id });
+    if (!budgetRows.length) throw new Error("OMEGA workforce exact-cent budget is insufficient for execution");
+
+    const completedAt = new Date();
+    const updatedRows = await tx.update(omegaWorkforceTasks).set({
+      status: "completed",
+      result,
+      error: null,
+      costCents: actualCost,
+      tokensUsed,
+      qualityScore: review?.score ?? null,
+      reviewDecision: review?.decision ?? null,
+      completedAt,
+      metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: false },
+      updatedAt: completedAt,
+    }).where(and(eq(omegaWorkforceTasks.id, task.id), eq(omegaWorkforceTasks.status, "active"))).returning();
+    if (!updatedRows.length) throw new OmegaTaskCancelledError();
+
+    await tx.update(omegaWorkforceAgents).set({
+      costCents: sql`cost_cents + ${actualCost}`,
+      tokensUsed: sql`tokens_used + ${tokensUsed}`,
+      tasksCompleted: sql`tasks_completed + 1`,
+      lastActiveAt: completedAt,
+      ...(review ? {
+        qualityEvaluation: {
+          evaluated: true,
+          latestScore: review.score,
+          latestDecision: review.decision,
+          latestReviewId: review.reviewId,
+          reviewCount: agent.tasksCompleted + 1,
+          lastEvaluatedAt: completedAt.toISOString(),
+        },
+      } : {}),
+      updatedAt: completedAt,
+    }).where(eq(omegaWorkforceAgents.id, agent.id));
+    await auditTx(tx, task.userId, "task.completed", { taskId: task.taskId, costCents: actualCost, tokensUsed, evidenceHash: result.evidenceHash }, { taskDbId: task.id, agentDbId: agent.id });
+    return { review, completedAt };
+  });
 }
 
 
@@ -584,7 +639,7 @@ async function terminalExecutionResult(task: typeof omegaWorkforceTasks.$inferSe
 export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) {
   const taskId = String(payload.omegaTaskId ?? "");
   if (!taskId) throw new Error("omega_agent_task payload requires omegaTaskId");
-  const [task] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
+  let [task] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
   if (!task) throw new Error(`OMEGA task ${taskId} not found`);
   if (["completed", "cancelled"].includes(task.status)) return terminalExecutionResult(task);
   if (!task.agentDbId) throw new Error("OMEGA task has no assigned agent");
@@ -596,65 +651,66 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     const finalAttempt = Number(runtimeJob?.attempt ?? 1) >= Number(runtimeJob?.maxAttempts ?? task.maxRetries + 1);
     const nextStatus = finalAttempt ? "escalated" : "queued";
     const message = "OMEGA controlled concurrency limit is currently saturated; the durable runtime will retry this task";
-    // The executor that owns the lease may finish while this duplicate is
-    // preparing its throttled retry update. Never regress a terminal task.
+    // A duplicate invocation must never regress or financially alter work already
+    // owned by the executor holding the active lease.
     const throttledRows = await db.update(omegaWorkforceTasks).set({ status: nextStatus, error: message, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: new Date() }).where(and(
       eq(omegaWorkforceTasks.id, task.id),
-      sql`${omegaWorkforceTasks.status} not in ('completed', 'cancelled')`,
+      sql`${omegaWorkforceTasks.status} not in ('active', 'leased', 'completed', 'cancelled')`,
     )).returning({ id: omegaWorkforceTasks.id });
     if (!throttledRows.length) {
       const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
       if (latest && ["completed", "cancelled"].includes(latest.status)) return terminalExecutionResult(latest);
+      if (latest && ["active", "leased"].includes(latest.status)) {
+        await audit(task.userId, "task.concurrent_duplicate_observed", { taskId, status: latest.status, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id });
+        throw new Error(message);
+      }
       throw new Error("OMEGA task execution state changed while controlled concurrency was being applied");
     }
     if (finalAttempt) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents);
     await audit(task.userId, finalAttempt ? "task.escalated" : "task.concurrency_throttled", { taskId, error: message, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id });
     throw new Error(message);
   }
-  // A duplicate worker/manual invocation can read the queued task and then block on the
-  // agent advisory lease while the first invocation completes it. Re-read after acquiring
-  // the lease and use a terminal-state guard on the active transition so a completed or
-  // cancelled task can never regress back to active or be executed a second time.
-  const [leasedTask] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
-  if (!leasedTask) {
-    await releaseExecutionLease(lease).catch(() => {});
-    throw new Error(`OMEGA task ${taskId} not found after execution lease acquisition`);
-  }
-  if (["completed", "cancelled"].includes(leasedTask.status)) {
-    const terminal = await terminalExecutionResult(leasedTask);
-    await releaseExecutionLease(lease).catch(() => {});
-    return terminal;
-  }
-  const now = new Date();
-  const startedRows = await db.update(omegaWorkforceTasks).set({ status: "active", startedAt: leasedTask.startedAt ?? now, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: now }).where(and(
-    eq(omegaWorkforceTasks.id, leasedTask.id),
-    sql`${omegaWorkforceTasks.status} not in ('completed', 'cancelled')`,
-  )).returning({ id: omegaWorkforceTasks.id });
-  if (!startedRows.length) {
-    const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, leasedTask.id)).limit(1);
-    await releaseExecutionLease(lease).catch(() => {});
-    if (latest && ["completed", "cancelled"].includes(latest.status)) return terminalExecutionResult(latest);
-    throw new Error("OMEGA task execution state changed before the task could be started");
-  }
-  await audit(task.userId, "task.started", { taskId, runtimeJobId: task.runtimeJobId, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id });
-  await recordOmegaRuntimeReport({
-    userId: task.userId,
-    reportType: "report_progress",
-    taskDbId: task.id,
-    agentDbId: agent.id,
-    reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:progress`,
-    payload: { taskId: task.taskId, status: "active", attempt: runtimeJob?.attempt ?? 1, runtimeJobId: task.runtimeJobId, departmentKey: task.departmentKey, roleKey: task.roleKey },
-  });
-  const [beforeExecution] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
-  if (beforeExecution?.status === "cancelled" || runtimeJob?.cancellationRequested) {
-    await releaseExecutionLease(lease).catch(() => {});
-    throw new OmegaTaskCancelledError();
-  }
 
-  let tokensUsed = 0;
-  let modelCostCents = 0;
-  let modelInferenceUsed = false;
+  let leaseReleased = false;
+  const releaseLease = async () => {
+    if (leaseReleased) return;
+    leaseReleased = true;
+    await releaseExecutionLease(lease);
+  };
+
   try {
+    // A duplicate worker/manual invocation can read the queued task before the
+    // first invocation completes it. Re-read after lease acquisition and use the
+    // fresh row for all execution/financial state.
+    const [leasedTask] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+    if (!leasedTask) throw new Error(`OMEGA task ${taskId} not found after execution lease acquisition`);
+    if (["completed", "cancelled"].includes(leasedTask.status)) return terminalExecutionResult(leasedTask);
+    task = leasedTask;
+    const now = new Date();
+    const startedRows = await db.update(omegaWorkforceTasks).set({ status: "active", startedAt: task.startedAt ?? now, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: now }).where(and(
+      eq(omegaWorkforceTasks.id, task.id),
+      sql`${omegaWorkforceTasks.status} not in ('completed', 'cancelled')`,
+    )).returning({ id: omegaWorkforceTasks.id });
+    if (!startedRows.length) {
+      const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+      if (latest && ["completed", "cancelled"].includes(latest.status)) return terminalExecutionResult(latest);
+      throw new Error("OMEGA task execution state changed before the task could be started");
+    }
+    await audit(task.userId, "task.started", { taskId, runtimeJobId: task.runtimeJobId, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id });
+    await recordOmegaRuntimeReport({
+      userId: task.userId,
+      reportType: "report_progress",
+      taskDbId: task.id,
+      agentDbId: agent.id,
+      reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:progress`,
+      payload: { taskId: task.taskId, status: "active", attempt: runtimeJob?.attempt ?? 1, runtimeJobId: task.runtimeJobId, departmentKey: task.departmentKey, roleKey: task.roleKey },
+    });
+    const [beforeExecution] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+    if (beforeExecution?.status === "cancelled" || runtimeJob?.cancellationRequested) throw new OmegaTaskCancelledError();
+
+    let tokensUsed = 0;
+    let modelCostCents = 0;
+    let modelInferenceUsed = false;
     const deterministicCost = estimateCostCents(task.instructions, task.input, task.costBudgetCents);
     let result = executorEvidence(task, agent);
     if (objectValue(task.input).useModelInference === true) {
@@ -674,48 +730,10 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       result = { ...result, noModelInference: false, modelInference: { gateway: "OpenRouter", model: completion.model, requestId: completion.requestId, totalTokens: tokensUsed, contentPreview: completion.content.slice(0, 1000) } };
     }
     const actualCost = Math.min(task.costBudgetCents, deterministicCost + modelCostCents);
-    await settleBudgetAtExecution(task.userId, task.id, task.costBudgetCents, actualCost);
-    let review = null;
-    if (task.requiresReview) {
-      review = await performReview(task.userId, { ...task, costCents: actualCost }, agent, result, actualCost);
-    }
-    const completedAt = new Date();
-    const updatedRows = await db.update(omegaWorkforceTasks).set({
-      status: "completed",
-      result,
-      error: null,
-      costCents: actualCost,
-      tokensUsed,
-      qualityScore: review?.score ?? null,
-      reviewDecision: review?.decision ?? null,
-      completedAt,
-      metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: false },
-      updatedAt: completedAt,
-    }).where(and(eq(omegaWorkforceTasks.id, task.id), eq(omegaWorkforceTasks.status, "active"))).returning();
-    if (!updatedRows.length) throw new OmegaTaskCancelledError();
-    await db.update(omegaWorkforceAgents).set({
-      costCents: sql`cost_cents + ${actualCost}`,
-      tokensUsed: sql`tokens_used + ${tokensUsed}`,
-      tasksCompleted: sql`tasks_completed + 1`,
-      lastActiveAt: completedAt,
-      updatedAt: completedAt,
-    }).where(eq(omegaWorkforceAgents.id, agent.id));
-    await audit(task.userId, "task.completed", { taskId, costCents: actualCost, tokensUsed, modelInferenceUsed, evidenceHash: result.evidenceHash }, { taskDbId: task.id, agentDbId: agent.id });
-    if (review) {
-      await db.update(omegaWorkforceAgents).set({
-        qualityEvaluation: {
-          evaluated: true,
-          latestScore: review.score,
-          latestDecision: review.decision,
-          latestReviewId: review.reviewId,
-          reviewCount: agent.tasksCompleted + 1,
-          lastEvaluatedAt: new Date().toISOString(),
-        },
-        updatedAt: new Date(),
-      }).where(eq(omegaWorkforceAgents.id, agent.id));
-    }
+    const { review } = await completeTaskAtomically({ task, agent, result, actualCost, tokensUsed });
+
     const reportBase = { taskId: task.taskId, status: "completed", attempt: runtimeJob?.attempt ?? 1, departmentKey: task.departmentKey, roleKey: task.roleKey, costCents: actualCost, inferenceUnits: tokensUsed, reviewDecision: review?.decision ?? null, qualityScore: review?.score ?? null, evidenceHash: result.evidenceHash };
-    await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_completed", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:completed`, payload: reportBase });
+    await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_completed", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:completed`, payload: { ...reportBase, modelInferenceUsed } });
     const artifactInspection = objectValue(objectValue(result.analysis).artifactInspection);
     const defectLines = Array.isArray(artifactInspection.defectLines) ? artifactInspection.defectLines : [];
     const secretLikeLines = Array.isArray(artifactInspection.secretLikeLines) ? artifactInspection.secretLikeLines : [];
@@ -723,10 +741,8 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     if (secretLikeLines.length || task.departmentKey === "security-engineering") await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_security", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:security`, severity: secretLikeLines.length ? "warning" : "info", payload: { ...reportBase, unsafeLineCount: secretLikeLines.length, securityDepartment: task.departmentKey === "security-engineering" } });
     if (task.departmentKey === "business-research") await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_research", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:research`, payload: { ...reportBase, researchEvidence: objectValue(result.researchBrief) } });
     if (Array.isArray(result.recommendations) && result.recommendations.length) await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_recommendation", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:recommendation`, payload: { ...reportBase, recommendations: result.recommendations } });
-    await releaseExecutionLease(lease);
     return { skipped: false, taskId, status: "completed", result, costCents: actualCost, tokensUsed, reviewDecision: review?.decision ?? null, qualityScore: review?.score ?? null };
   } catch (error) {
-    await releaseExecutionLease(lease).catch(() => {});
     const [current] = await db.select({ status: omegaWorkforceTasks.status, costCents: omegaWorkforceTasks.costCents }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     if (error instanceof OmegaTaskCancelledError || current?.status === "cancelled") {
       if ((current?.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents);
@@ -742,6 +758,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     )).returning({ id: omegaWorkforceTasks.id });
     if (!failureRows.length) {
       const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+      if (latest?.status === "completed") return terminalExecutionResult(latest);
       if (latest?.status === "cancelled") {
         if ((latest.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents);
         await audit(task.userId, "task.cancellation_acknowledged", { taskId }, { taskDbId: task.id, agentDbId: agent.id });
@@ -778,9 +795,10 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       }).catch((permissionError) => console.warn("OMEGA permission request failed", permissionError instanceof Error ? permissionError.message : permissionError));
     }
     throw error;
+  } finally {
+    await releaseLease().catch(() => {});
   }
 }
-
 
 function boundedLimit(value: number | undefined, fallback: number, max: number): number {
   if (value == null) return fallback;

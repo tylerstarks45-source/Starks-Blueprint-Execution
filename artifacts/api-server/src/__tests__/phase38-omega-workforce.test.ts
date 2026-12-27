@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq, inArray } from "drizzle-orm";
 import app from "../app";
 import {
@@ -20,6 +20,13 @@ import {
 } from "@workspace/db";
 import { executeOmegaRuntimeTask } from "../lib/omega-workforce";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
+
+
+const { omegaCompleteMock } = vi.hoisted(() => ({ omegaCompleteMock: vi.fn() }));
+vi.mock("../lib/openrouter", () => ({
+  complete: omegaCompleteMock,
+  streamCompletion: vi.fn(),
+}));
 
 
 function advisoryKey(value: string): number {
@@ -225,6 +232,12 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
       const throttled = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
       expect(throttled.body.task.status).toBe("queued");
       expect(throttled.body.events.map((row: any) => row.eventType)).toContain("task.concurrency_throttled");
+
+      await db.update(omegaWorkforceTasks).set({ status: "active", error: null }).where(eq(omegaWorkforceTasks.taskId, created.body.task.taskId));
+      await expect(executeTask(created.body.task.taskId)).rejects.toThrow(/concurrency limit/i);
+      const activeDuplicate = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+      expect(activeDuplicate.body.task.status).toBe("active");
+      expect(activeDuplicate.body.events.map((row: any) => row.eventType)).toContain("task.concurrent_duplicate_observed");
     } finally {
       await client.query("select pg_advisory_unlock($1, $2)", key).catch(() => {});
       client.release();
@@ -241,6 +254,72 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     const afterDuplicate = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
     expect(afterDuplicate.body.task.status).toBe("completed");
     expect(afterDuplicate.body.events.filter((row: any) => row.eventType === "task.completed")).toHaveLength(1);
+  }, 120_000);
+
+  it("serializes overlapping duplicate execution without budget or terminal-state corruption", async () => {
+    omegaCompleteMock.mockReset();
+    let resolveCompletion: ((value: unknown) => void) | undefined;
+    omegaCompleteMock.mockImplementation(() => new Promise((resolve) => { resolveCompletion = resolve; }));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-overlapping-duplicate", useModelInference: true },
+    }, "p38-overlapping-duplicate");
+    expect(created.status).toBe(201);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const firstExecution = executeTask(created.body.task.taskId);
+    await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalled(), { timeout: 5000, interval: 10 });
+    const duplicateExecution = executeTask(created.body.task.taskId);
+    await expect(duplicateExecution).rejects.toThrow(/concurrency limit/i);
+
+    const during = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(during.body.task.status).toBe("active");
+    expect(during.body.events.map((row: any) => row.eventType)).toContain("task.concurrent_duplicate_observed");
+
+    resolveCompletion?.({ content: "controlled concurrent completion", model: "test-model", requestId: "test-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
+    const first = await firstExecution;
+    expect(first.status).toBe("completed");
+    expect(first.skipped).toBe(false);
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("completed");
+    expect(detail.body.task.costCents).toBe(first.costCents);
+    expect(detail.body.events.filter((row: any) => row.eventType === "task.completed")).toHaveLength(1);
+    expect(detail.body.review.status).toBe("completed");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.spentCents - beforePolicy!.spentCents).toBe(first.costCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+  }, 120_000);
+
+  it("rolls back completion budget and review evidence when cancellation wins during execution", async () => {
+    omegaCompleteMock.mockReset();
+    let resolveCompletion: ((value: unknown) => void) | undefined;
+    omegaCompleteMock.mockImplementation(() => new Promise((resolve) => { resolveCompletion = resolve; }));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-cancel-during-review", useModelInference: true },
+    }, "p38-cancel-during-execution");
+    expect(created.status).toBe(201);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const execution = executeTask(created.body.task.taskId);
+    await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalled(), { timeout: 5000, interval: 10 });
+    const cancel = await request(app).post(`/api/omega/workforce/tasks/${created.body.task.taskId}/cancel`).set(await as(ownerId)).send({ reason: "cancel during controlled execution", idempotencyKey: "cancel-during-execution" });
+    expect(cancel.status).toBe(200);
+    expect(cancel.body.task.status).toBe("cancelled");
+
+    resolveCompletion?.({ content: "late completion that must not complete", model: "test-model", requestId: "test-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
+    await expect(execution).rejects.toThrow(/cancellation/i);
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("cancelled");
+    expect(detail.body.task.costCents).toBe(0);
+    expect(detail.body.review).toBeNull();
+    expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("review.completed");
+    expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.cancellation_acknowledged");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
   }, 120_000);
 
   it("supports cancellation, retry recovery, escalation evidence and workforce independence controls", async () => {

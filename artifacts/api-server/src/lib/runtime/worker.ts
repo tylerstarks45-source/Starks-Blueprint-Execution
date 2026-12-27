@@ -931,7 +931,9 @@ async function settleOmegaAfterWorkerError(
     // The execution timeout races the still-running OMEGA promise. Once that
     // promise finishes, the OMEGA task is terminal even though this worker's
     // timeout handler won the race; settle the runtime job from the idempotent
-    // terminal read rather than dead-lettering the dependency edge.
+    // terminal read rather than dead-lettering the dependency edge. A pending
+    // cancellation must win over this late completion recovery.
+    if (await isJobCancellationRequested(job.jobId, claim.claimToken).catch(() => true)) return false;
     const terminalResult = await executeOmegaRuntimeTask(payload);
     const completed = await completeJob(job.jobId, terminalResult, claim);
     if (completed) logger.info({ jobId: job.jobId, taskId }, "OMEGA runtime job settled from completed task after worker timeout");
@@ -991,6 +993,12 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
     if (err instanceof JobCancelledError || err instanceof OmegaTaskCancelledError) {
       const cancelled = await cancelClaimedJob(job.jobId, claim);
       if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled");
+      return;
+    }
+
+    if (await isJobCancellationRequested(job.jobId, claim.claimToken).catch(() => false)) {
+      const cancelled = await cancelClaimedJob(job.jobId, claim);
+      if (cancelled) logger.info({ jobId: job.jobId, jobType: job.jobType }, "Job cancellation settled after execution error");
       return;
     }
 

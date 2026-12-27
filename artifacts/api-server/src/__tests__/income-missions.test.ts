@@ -375,6 +375,18 @@ describe("Income plans", () => {
     const b = await request(app).post("/api/empire/businesses").set(as(otherId)).send({ name: "Half-built", typeKey: "digital_products" });
     await db.update(incomePlansTable).set({ status: "approving", decidedAt: new Date(Date.now() - 60_000), businessId: b.body.business.id }).where(eq(incomePlansTable.id, d.body.id));
     expect((await request(app).post(`/api/income-plans/${d.body.id}/approve`).set(as(otherId))).status).toBe(409);
+    await db.insert(incomePlansTable).values(Array.from({ length: 20 }, (_, index) => ({
+      userId: otherId,
+      status: "approved",
+      goal: `newer plan ${index}`,
+      objective: d.body.objective,
+      options: d.body.options,
+      plan: d.body.plan,
+      createdAt: new Date(Date.now() + (index + 1) * 1000),
+    })));
+    const list = await request(app).get("/api/income-plans").set(as(otherId));
+    expect(list.status).toBe(200);
+    expect(list.body.some((row: any) => row.id === d.body.id && row.status === "approving")).toBe(true);
     await db.update(incomePlansTable).set({ decidedAt: new Date(Date.now() - 11 * 60_000) }).where(eq(incomePlansTable.id, d.body.id));
     const a = await request(app).post(`/api/income-plans/${d.body.id}/approve`).set(as(otherId));
     expect(a.status).toBe(200);

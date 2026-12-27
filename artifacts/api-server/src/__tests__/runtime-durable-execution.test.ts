@@ -320,6 +320,9 @@ describe.sequential("durable distributed runtime execution", () => {
     await db.update(runtimeJobsTable).set({ runAfter: new Date(Date.now() - 1000) }).where(eq(runtimeJobsTable.jobId, jobId));
     const reclaimed = await claim([jobId], workerA);
     expect(reclaimed).toMatchObject({ jobId, attempt: 1, status: "active" });
+    expect(await updateJobCheckpoint({ jobId, workerId: workerA.workerId, claimToken: reclaimed!.claimToken!, workerDbId: workerA.id, stage: "execution_started", progress: 5 })).toBe(true);
+    const afterCheckpoint = await getJobById(jobId);
+    expect((afterCheckpoint?.checkpoint as Record<string, unknown> | undefined)?.activeWorkDeferrals).toBe(1);
     expect(await completeJob(jobId, { observed: true }, { workerId: workerA.workerId, claimToken: reclaimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
   });
 

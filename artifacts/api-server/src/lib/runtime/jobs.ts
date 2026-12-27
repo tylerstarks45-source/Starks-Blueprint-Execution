@@ -498,7 +498,13 @@ export async function updateJobCheckpoint(input: {
   const progress = Math.max(0, Math.min(100, Math.round(input.progress)));
   const result = await pool.query<{ id: number }>(
     `UPDATE runtime_jobs
-     SET checkpoint = $4, progress = $5, updated_at = NOW()
+     SET checkpoint = CASE
+       WHEN coalesce(checkpoint, '{}'::jsonb) ? 'activeWorkDeferrals'
+         THEN jsonb_set($4::jsonb, '{activeWorkDeferrals}'::text[], checkpoint->'activeWorkDeferrals', true)
+       ELSE $4::jsonb
+     END,
+         progress = $5,
+         updated_at = NOW()
      WHERE job_id = $1 AND owner_worker_id = $2 AND claim_token = $3 AND status = 'active'
      RETURNING id`,
     [input.jobId, input.workerId, input.claimToken, JSON.stringify(checkpoint), progress],

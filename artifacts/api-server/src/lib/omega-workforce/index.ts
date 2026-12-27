@@ -542,6 +542,15 @@ async function completeTaskAtomically(input: {
     const review = task.requiresReview
       ? await performReviewTx(tx, task.userId, { ...task, costCents: actualCost }, agent, result, actualCost)
       : null;
+    // Lock the task before the budget row. Retry/cancellation settlement uses
+    // the same task->policy order; taking the policy first here can deadlock a
+    // successful completion against an explicit owner retry.
+    const lockedRows = await tx.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1).for("update");
+    const lockedTask = lockedRows[0];
+    if (!lockedTask || lockedTask.status !== "active" || (lockedTask.runtimeJobId ?? null) !== (task.runtimeJobId ?? null)) {
+      if (lockedTask?.status === "cancelled" && (lockedTask.runtimeJobId ?? null) === (task.runtimeJobId ?? null)) throw new OmegaTaskCancelledError();
+      throw new Error("OMEGA task execution state changed before completion could be recorded");
+    }
     const budgetRows = await tx.update(omegaWorkforcePolicies).set({
       reservedCents: sql`GREATEST(0, reserved_cents - ${task.costBudgetCents})`,
       spentCents: sql`spent_cents + ${actualCost}`,
@@ -563,7 +572,7 @@ async function completeTaskAtomically(input: {
       qualityScore: review?.score ?? null,
       reviewDecision: review?.decision ?? null,
       completedAt,
-      metadata: { ...objectValue(task.metadata), budgetReservationOutstanding: false },
+      metadata: { ...objectValue(lockedTask.metadata), budgetReservationOutstanding: false },
       updatedAt: completedAt,
     }).where(and(
       eq(omegaWorkforceTasks.id, task.id),

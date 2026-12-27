@@ -106,7 +106,7 @@ export default function MissionsPage() {
     controlApi.incomePlan(planParam).then(setPlan).catch((err) => toast.error(err.message));
   }, [planParam]);
   const plans = useEmpire(() => controlApi.incomePlans(), []);
-  const drafts = (plans.data ?? []).filter((p) => p.status === 'draft' && p.id !== plan?.id);
+  const drafts = (plans.data ?? []).filter((p) => (p.status === 'draft' || p.status === 'approving') && p.id !== plan?.id);
   const showPlan = (p) => { setPlan(p); setParams({ plan: String(p.id) }); plans.reload(); };
   const planDecided = (p) => { setPlan(p); missions.reload(); plans.reload(); notifyEmpireChanged(); };
 

@@ -96,10 +96,10 @@ export function IncomePlanCard({ plan, onDecided }) {
         <CapabilityChecklist items={plan.capabilityCheck} />
         <div><div className="text-xs text-white/50 mb-1">Milestones</div><ol className="list-decimal pl-5 text-xs space-y-0.5">{p.milestones.map((m, i) => <li key={i}>{m}</li>)}</ol></div>
         <p className="text-[11px] text-white/40">Estimates, not promises. Income isn't guaranteed; only revenue from connected payment providers counts as real.</p>
-        {plan.status === 'draft' && (
+        {(plan.status === 'draft' || plan.status === 'approving') && (
           <div className="flex gap-2">
-            <button type="button" className={btnPrimary} disabled={busy || assessment?.status === 'over_budget'} onClick={() => decide('approve')}>{busy ? <Spinner /> : <Check className="w-3.5 h-3.5" />} Approve and start</button>
-            <button type="button" className={btn} disabled={busy} onClick={() => decide('reject')}><X className="w-3.5 h-3.5" /> Reject</button>
+            <button type="button" className={btnPrimary} disabled={busy || assessment?.status === 'over_budget'} onClick={() => decide('approve')}>{busy ? <Spinner /> : <Check className="w-3.5 h-3.5" />} {plan.status === 'approving' ? 'Retry approval' : 'Approve and start'}</button>
+            {plan.status === 'draft' && <button type="button" className={btn} disabled={busy} onClick={() => decide('reject')}><X className="w-3.5 h-3.5" /> Reject</button>}
           </div>
         )}
       </div>

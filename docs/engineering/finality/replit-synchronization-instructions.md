@@ -38,8 +38,8 @@ Requirements before proceeding:
 3. Resolve conflicts by preserving merged GitHub backend correctness and Replit-only environment/runtime configuration that is intentionally local.
 4. Do not copy secrets from GitHub; none should exist there.
 5. Install frozen dependencies with the workspace package manager exactly as configured.
-6. Apply database migrations using the repository migration procedure, not ad-hoc schema edits.
-7. Rebuild `@workspace/db` declarations after any schema/migration change before API typecheck.
+6. Apply database migrations using the repository migration procedure (`pnpm --filter @workspace/scripts run db:migrate`, or the workspace shim equivalent), not ad-hoc schema edits.
+7. Rebuild `@workspace/db` declarations after any schema/migration change before API typecheck (`pnpm run typecheck:libs`).
 8. Run serialized typecheck/build validation appropriate to Replit resource limits.
 
 Suggested validation commands, adjusted to the workspace package-manager shim if necessary:
@@ -80,7 +80,7 @@ Use `/api/diagnostics/runtime` to distinguish the backend instance. It must not 
 Using a controlled test account or the owner account, verify at minimum:
 
 1. Login succeeds with correct credentials and fails with wrong credentials.
-2. Public signup remains closed with `rollout_closed` unless the owner has intentionally opened rollout.
+2. Public signup remains closed with `rollout_closed` when verified under production runtime settings (`NODE_ENV=production` with `PUBLIC_ROLLOUT_OPEN` unset/false). In development mode the rollout helper intentionally permits local signup unless production settings are used.
 3. `/user-dashboard` renders without error boundary.
 4. `/dashboard?orbitalRoom=preview` renders the PlayCanvas preview.
 5. `/compute` renders compute truth state even though E2B/commercial compute is inactive.

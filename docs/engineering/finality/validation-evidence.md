@@ -81,7 +81,7 @@ Fresh database command:
 
 ```bash
 DATABASE_URL=postgresql://postgres@127.0.0.1:5432/sgg_finality_fresh \
-node scripts/pnpm-shim.cjs --filter @workspace/db run migrate
+node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate
 ```
 
 Result:
@@ -154,7 +154,7 @@ It does **not** return database URLs, credentials, secret values, or connection 
 | Phase 43 contract map regeneration/verification | PASS; 1,666 operations, 1,497 OpenAPI path entries, zero missing scanned operations |
 | Phase 23 architecture ownership verifier | PASS after assigning ADAPT to the ASH intelligence boundary |
 | Phase 44 security assessment regeneration | PASS; 29/29 controls covered, zero missing evidence, zero unresolved critical defects |
-| Phase 44 static-analysis evidence regeneration | PASS; 1,685 scanned files, zero unresolved findings, 23 reviewed controlled uses |
+| Phase 44 static-analysis evidence regeneration | PASS; 1,683 scanned files, zero unresolved findings, 23 reviewed controlled uses |
 | Dependency audit | PASS within existing accepted policy; no new unresolved critical dependency defect introduced |
 
 ## 11. Important validation limitations

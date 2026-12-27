@@ -200,7 +200,7 @@ Classification: **IMPLEMENTED AND VERIFIED IN CONTROLLED ENVIRONMENT**.
 
 ## 26. Security review
 
-Phase 44 security assessment was refreshed with 29/29 controls covered, zero missing evidence, and zero unresolved critical defects. Static analysis scanned 1,685 files with zero unresolved findings and 23 reviewed controlled uses.
+Phase 44 security assessment was refreshed with 29/29 controls covered, zero missing evidence, and zero unresolved critical defects. Static analysis scanned 1,683 files with zero unresolved findings and 23 reviewed controlled uses.
 
 FINALITY preserved credential-store/browser-secret path denial, command restrictions, connector scoping, quarantined-integration approval controls, single-use viewport tickets, server-side stream credentials, and commercial fail-closed behavior.
 

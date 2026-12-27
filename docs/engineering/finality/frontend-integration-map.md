@@ -26,7 +26,7 @@ Use these existing artifacts first:
 | `docs/engineering/titan/phase43-capability-map.json` | Machine-readable capability map |
 | `docs/engineering/nexus/phase17-frontend-integration-spec.json` | NEXUS page/event/integration specification |
 | `docs/engineering/titan/phase42-validation.json` and visualization contract source | ASH/visualization event contract evidence |
-| `docs/engineering/FINAL-BACKEND-CANDIDATE.md` | Backend route inventory and release context |
+| `docs/engineering/finality/master-backend-certification-report.md` and `docs/engineering/titan/phase43-capability-map.json` | FINALITY release context and machine-readable backend capability inventory |
 | `/api/diagnostics/runtime` | Non-sensitive runtime identity/environment diagnostic added by FINALITY |
 
 Regenerate contract artifacts only with the documented Phase 43 command sequence; do not hand-edit generated client output except through the documented collision resolver.

@@ -582,19 +582,24 @@ async function insertDeadLetterWithClient(client: DeadLetterQueryClient, row: Re
 }
 
 /** Return a claimed job to the retry queue without recording it as a failure.
- * The already-claimed attempt number is preserved: the deferred invocation only
- * observes ongoing work, and any actual re-execution consumes the next attempt
- * when it is claimed. */
+ * Pure observer deferrals can discard the just-claimed poll attempt, while an
+ * execution that timed out preserves that attempt. A checkpoint counter bounds
+ * repeated active-work deferrals independently of the retry-attempt counter. */
 export async function deferJob(
   jobId: string,
   reason: string,
   delayMs: number,
   claim?: { workerId: string; claimToken: string; workerDbId?: number | null },
+  options: { discardAttempt?: boolean } = {},
 ): Promise<boolean> {
   const boundedDelay = Math.max(1_000, Math.min(15 * 60_000, Math.round(delayMs)));
+  const discardAttempt = options.discardAttempt === true;
   const ownership = claim ? `AND owner_worker_id = $3 AND claim_token = $4 AND status = 'active'` : "AND status = 'active'";
-  const params = claim ? [jobId, reason.slice(0, 1000), claim.workerId, claim.claimToken, boundedDelay] : [jobId, reason.slice(0, 1000), boundedDelay];
+  const params = claim
+    ? [jobId, reason.slice(0, 1000), claim.workerId, claim.claimToken, boundedDelay, discardAttempt]
+    : [jobId, reason.slice(0, 1000), boundedDelay, discardAttempt];
   const delayParam = claim ? "$5" : "$3";
+  const discardParam = claim ? "$6" : "$4";
   const result = await pool.query<{ id: number }>(
     `UPDATE runtime_jobs
      SET status = 'retrying',
@@ -602,6 +607,13 @@ export async function deferJob(
          lease_expires_at = NULL,
          heartbeat_at = NOW(),
          run_after = NOW() + ${delayParam} * INTERVAL '1 millisecond',
+         attempt = CASE WHEN ${discardParam}::boolean THEN GREATEST(0, attempt - 1) ELSE attempt END,
+         checkpoint = jsonb_set(
+           coalesce(checkpoint, '{}'::jsonb),
+           '{activeWorkDeferrals}'::text[],
+           to_jsonb(coalesce((checkpoint->>'activeWorkDeferrals')::integer, 0) + 1),
+           true
+         ),
          progress = 0,
          updated_at = NOW()
      WHERE job_id = $1 ${ownership}

@@ -18,7 +18,7 @@ import {
   usersTable,
   pool,
 } from "@workspace/db";
-import { executeOmegaRuntimeTask, retryOmegaTask } from "../lib/omega-workforce";
+import { executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, retryOmegaTask } from "../lib/omega-workforce";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
 
 
@@ -317,6 +317,35 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(detail.body.review).toBeNull();
     expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("review.completed");
     expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.cancellation_acknowledged");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+  }, 120_000);
+
+  it("settles timed-out active execution terminally without late completion overwrite", async () => {
+    omegaCompleteMock.mockReset();
+    let resolveCompletion: ((value: unknown) => void) | undefined;
+    omegaCompleteMock.mockImplementation(() => new Promise((resolve) => { resolveCompletion = resolve; }));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-runtime-timeout", useModelInference: true },
+    }, "p38-runtime-timeout");
+    expect(created.status).toBe(201);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    const execution = executeTask(created.body.task.taskId);
+    await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalled(), { timeout: 5000, interval: 10 });
+    const settlement = await failOmegaRuntimeTaskExecution(created.body.task.taskId, { attempt: 1, maxAttempts: 1, message: "runtime timeout fixture", runtimeJobId: created.body.task.runtimeJobId });
+    expect(settlement).toEqual({ status: "escalated", transitioned: true });
+
+    resolveCompletion?.({ content: "late completion after timeout", model: "test-model", requestId: "test-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
+    await expect(execution).rejects.toThrow(/state changed|failed/i);
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("escalated");
+    expect(detail.body.task.costCents).toBe(0);
+    expect(detail.body.events.filter((row: any) => row.eventType === "task.escalated")).toHaveLength(1);
+    expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.completed");
     const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
     expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);

@@ -307,6 +307,22 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(await completeJob(jobId, { deferred: true }, { workerId: workerA.workerId, claimToken: reclaimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
   });
 
+  it("does not consume retry attempts for pure observer deferrals", async () => {
+    const jobId = await enqueue("ash_task", { userId: ownerId, instruction: "observer deferral fixture" }, { userId: ownerId, maxAttempts: 1 });
+    const claimed = await claim([jobId], workerA);
+    expect(claimed).toMatchObject({ jobId, attempt: 1, maxAttempts: 1, status: "active" });
+
+    expect(await deferJob(jobId, "duplicate observer only", 1_000, { workerId: workerA.workerId, claimToken: claimed!.claimToken!, workerDbId: workerA.id }, { discardAttempt: true })).toBe(true);
+    const deferred = await getJobById(jobId);
+    expect(deferred).toMatchObject({ status: "retrying", attempt: 0, maxAttempts: 1 });
+    expect((deferred?.checkpoint as Record<string, unknown> | undefined)?.activeWorkDeferrals).toBe(1);
+
+    await db.update(runtimeJobsTable).set({ runAfter: new Date(Date.now() - 1000) }).where(eq(runtimeJobsTable.jobId, jobId));
+    const reclaimed = await claim([jobId], workerA);
+    expect(reclaimed).toMatchObject({ jobId, attempt: 1, status: "active" });
+    expect(await completeJob(jobId, { observed: true }, { workerId: workerA.workerId, claimToken: reclaimed!.claimToken!, workerDbId: workerA.id })).toBe(true);
+  });
+
   it("preserves single-attempt policy on manual replay", async () => {
     const jobId = await enqueue("send_email", { userId: ownerId, to: "owner@example.test", subject: "fixture", body: "fixture" }, { userId: ownerId, maxAttempts: 1 });
     const claimed = await claim([jobId], workerA);

@@ -637,6 +637,53 @@ async function terminalExecutionResult(task: typeof omegaWorkforceTasks.$inferSe
   };
 }
 
+export async function failOmegaRuntimeTaskExecution(
+  taskId: string,
+  input: { attempt: number; maxAttempts: number; message: string; runtimeJobId: string | null },
+): Promise<{ status: string; transitioned: boolean }> {
+  const [task] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
+  if (!task) return { status: "missing", transitioned: false };
+  if (["completed", "cancelled"].includes(task.status)) return { status: task.status, transitioned: false };
+  if (!["active", "leased"].includes(task.status)) return { status: task.status, transitioned: false };
+  if ((task.runtimeJobId ?? null) !== input.runtimeJobId) return { status: task.status, transitioned: false };
+  // A timed-out execution is financially unsafe to retry automatically: the
+  // original inference promise may still be running even though the worker's
+  // timeout race fired. Escalate for explicit owner retry instead of creating
+  // an overlapping replacement execution.
+  const message = input.message.slice(0, 1000);
+  const updated = await db.update(omegaWorkforceTasks).set({
+    status: "escalated",
+    error: message,
+    retryCount: Math.max(0, input.attempt - 1),
+    updatedAt: new Date(),
+  }).where(and(
+    eq(omegaWorkforceTasks.id, task.id),
+    inArray(omegaWorkforceTasks.status, ["active", "leased"]),
+    sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${input.runtimeJobId}`,
+  )).returning();
+  if (!updated.length) {
+    const [latest] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+    return { status: latest?.status ?? "missing", transitioned: false };
+  }
+  await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents);
+  if (task.agentDbId) {
+    await db.update(omegaWorkforceAgents).set({
+      tasksFailed: sql`tasks_failed + 1`,
+      tasksEscalated: sql`tasks_escalated + 1`,
+      updatedAt: new Date(),
+    }).where(eq(omegaWorkforceAgents.id, task.agentDbId));
+  }
+  await audit(task.userId, "task.escalated", { taskId, error: message, attempt: input.attempt, maxAttempts: input.maxAttempts, runtimeTimeout: true }, { taskDbId: task.id, agentDbId: task.agentDbId });
+  return { status: "escalated", transitioned: true };
+}
+
+export class OmegaTaskExecutionInProgressError extends Error {
+  constructor(taskId: string) {
+    super(`OMEGA task execution concurrency limit reached for task ${taskId}`);
+    this.name = "OmegaTaskExecutionInProgressError";
+  }
+}
+
 export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) {
   const taskId = String(payload.omegaTaskId ?? "");
   if (!taskId) throw new Error("omega_agent_task payload requires omegaTaskId");
@@ -672,7 +719,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       if (latest && ["completed", "cancelled"].includes(latest.status)) return terminalExecutionResult(latest);
       if (latest && ["active", "leased"].includes(latest.status)) {
         await audit(task.userId, "task.concurrent_duplicate_observed", { taskId, status: latest.status, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id });
-        throw new Error(message);
+        throw new OmegaTaskExecutionInProgressError(taskId);
       }
       throw new Error("OMEGA task execution state changed while controlled concurrency was being applied");
     }

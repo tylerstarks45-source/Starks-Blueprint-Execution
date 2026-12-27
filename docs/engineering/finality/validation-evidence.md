@@ -126,7 +126,7 @@ Final post-repair result: **all four routes passed** after localizing the first-
 
 The same four authenticated routes were tested against a locally served production build preview (`http://127.0.0.1:4173`) backed by the validation API.
 
-Result: **all four routes passed** against the final production build with no error boundary, no page errors, no failed production asset requests, and meaningful rendered content. Runtime diagnostics on the production validation API returned `nodeEnv:"production"`, `publicRollout:"closed"`, database reachable, and 63 applied migrations; `releaseSha` was null only because the pre-commit dirty validation tree intentionally had no injected release identifier.
+Result: **all four routes passed** against the final production build with no error boundary, no page errors, no failed production asset requests, and meaningful rendered content. Runtime diagnostics on the production validation API returned `nodeEnv:"production"`, `publicRollout:"closed"`, database reachable, 63 applied migrations, and the injected validation release SHA matching the release branch head at validation time. The exact branch head and merge SHA are release-output values that cannot be embedded in their own commit and are therefore reported with the PR/post-merge certification.
 
 ## 8. Mockup sandbox browser smoke
 

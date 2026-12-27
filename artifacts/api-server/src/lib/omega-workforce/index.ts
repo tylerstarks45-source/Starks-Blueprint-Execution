@@ -655,6 +655,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
   const [agent] = await db.select().from(omegaWorkforceAgents).where(eq(omegaWorkforceAgents.id, task.agentDbId)).limit(1);
   if (!agent) throw new Error("OMEGA assigned agent not found");
   const [runtimeJob] = task.runtimeJobId ? await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, task.runtimeJobId)).limit(1) : [null];
+  const expectedRuntimeJobId = task.runtimeJobId ?? null;
   const lease = await acquireExecutionLease(task.userId, agent.id);
   if (!lease) {
     const finalAttempt = Number(runtimeJob?.attempt ?? 1) >= Number(runtimeJob?.maxAttempts ?? task.maxRetries + 1);
@@ -694,11 +695,18 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     const [leasedTask] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     if (!leasedTask) throw new Error(`OMEGA task ${taskId} not found after execution lease acquisition`);
     if (["completed", "cancelled"].includes(leasedTask.status)) return terminalExecutionResult(leasedTask);
+    if (!["queued", "retrying", "active", "leased"].includes(leasedTask.status)) {
+      throw new Error(`OMEGA task status ${leasedTask.status} is not executable without explicit owner retry`);
+    }
+    if ((leasedTask.runtimeJobId ?? null) !== expectedRuntimeJobId) {
+      throw new Error("OMEGA task runtime generation changed before execution; refusing stale execution");
+    }
     task = leasedTask;
     const now = new Date();
     const startedRows = await db.update(omegaWorkforceTasks).set({ status: "active", startedAt: task.startedAt ?? now, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: now }).where(and(
       eq(omegaWorkforceTasks.id, task.id),
-      sql`${omegaWorkforceTasks.status} not in ('completed', 'cancelled')`,
+      inArray(omegaWorkforceTasks.status, ["queued", "retrying", "active", "leased"]),
+      sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${expectedRuntimeJobId}`,
     )).returning({ id: omegaWorkforceTasks.id });
     if (!startedRows.length) {
       const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
@@ -763,7 +771,8 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     const nextStatus = finalAttempt ? "escalated" : "retrying";
     const failureRows = await db.update(omegaWorkforceTasks).set({ status: nextStatus, error: message, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: new Date() }).where(and(
       eq(omegaWorkforceTasks.id, task.id),
-      sql`${omegaWorkforceTasks.status} not in ('completed', 'cancelled')`,
+      inArray(omegaWorkforceTasks.status, ["queued", "retrying", "active", "leased"]),
+      sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${expectedRuntimeJobId}`,
     )).returning({ id: omegaWorkforceTasks.id });
     if (!failureRows.length) {
       const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);

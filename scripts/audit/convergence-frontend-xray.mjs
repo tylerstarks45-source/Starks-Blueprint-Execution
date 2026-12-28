@@ -24,14 +24,21 @@ function csvCell(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
+function posixRelative(filePath) {
+  return path.relative(root, filePath).split(path.sep).join("/");
+}
+
 const webSources = listSourceFiles(path.join(root, "artifacts/web/src")).map((filePath) => ({
   filePath,
-  relativePath: path.relative(root, filePath),
+  relativePath: posixRelative(filePath),
   source: fs.readFileSync(filePath, "utf8"),
 }));
 
 const importedPages = new Map();
 for (const match of appSource.matchAll(/(?:const|import)\s+([A-Z]\w+)\s*=?.*?import\(['"]@\/pages\/([^'"]+)['"]\)/gs)) {
+  importedPages.set(match[2].replace(/\.jsx?$/, ""), match[1]);
+}
+for (const match of appSource.matchAll(/^import\s+([A-Z]\w+)\s+from\s+['"]@\/pages\/([^'"]+)['"];?/gm)) {
   importedPages.set(match[2].replace(/\.jsx?$/, ""), match[1]);
 }
 const pageRoutes = new Map();
@@ -138,6 +145,6 @@ console.log(JSON.stringify({
   rowsWritten: rows.length,
   pageTargets: new Set(rows.flatMap((row) => row.futurePageTarget.split("; ").filter(Boolean))).size,
   classifications: counts,
-  outputPath: path.relative(root, outputPath),
+  outputPath: posixRelative(outputPath),
   authenticatedRuntime: "not run",
 }, null, 2));

@@ -10,8 +10,10 @@ WORKER_DB_NAME="sgg_convergence_worker_test"
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sgg-convergence-backend.XXXXXX")"
 PG_DATA="$TMP_DIR/data"
 PORT="$(node -e 'const net=require("node:net");const server=net.createServer();server.listen(0,"127.0.0.1",()=>{console.log(server.address().port);server.close();});')"
-MAIN_DATABASE_URL="postgresql://${PG_USER}@127.0.0.1:${PORT}/${MAIN_DB_NAME}"
-WORKER_DATABASE_URL="postgresql://${PG_USER}@127.0.0.1:${PORT}/${WORKER_DB_NAME}"
+TEST_POSTGRES_PASSWORD="$(node -e 'console.log(require("node:crypto").randomBytes(24).toString("base64url"))')"
+MAIN_DATABASE_URL="postgresql://${PG_USER}:${TEST_POSTGRES_PASSWORD}@127.0.0.1:${PORT}/${MAIN_DB_NAME}"
+WORKER_DATABASE_URL="postgresql://${PG_USER}:${TEST_POSTGRES_PASSWORD}@127.0.0.1:${PORT}/${WORKER_DB_NAME}"
+export PGPASSWORD="$TEST_POSTGRES_PASSWORD"
 TEST_SESSION_SECRET="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
 TEST_CREDENTIAL_ENCRYPTION_KEY="$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("hex"))')"
 OPENROUTER_TEST_FIXTURE="fixture-$(node -e 'console.log(require("node:crypto").randomBytes(16).toString("hex"))')-not-provider-access"
@@ -40,7 +42,11 @@ for binary in initdb pg_ctl createdb psql; do
 done
 
 mkdir -p "$TMP_DIR/socket"
-"$PG_BIN/initdb" -D "$PG_DATA" -U "$PG_USER" --auth-local=trust --auth-host=trust --no-locale --encoding=UTF8 >/dev/null
+PG_PASSWORD_FILE="$TMP_DIR/postgres-superuser-password"
+printf '%s' "$TEST_POSTGRES_PASSWORD" > "$PG_PASSWORD_FILE"
+chmod 600 "$PG_PASSWORD_FILE"
+"$PG_BIN/initdb" -D "$PG_DATA" -U "$PG_USER" --auth-local=scram-sha-256 --auth-host=scram-sha-256 --pwfile="$PG_PASSWORD_FILE" --no-locale --encoding=UTF8 >/dev/null
+rm -f "$PG_PASSWORD_FILE"
 "$PG_BIN/pg_ctl" -D "$PG_DATA" -o "-h 127.0.0.1 -p $PORT -k $TMP_DIR/socket" -l "$TMP_DIR/postgres.log" -w start >/dev/null
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$PORT" -U "$PG_USER" "$MAIN_DB_NAME"
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$PORT" -U "$PG_USER" "$WORKER_DB_NAME"

@@ -45,6 +45,10 @@ function isolatedDatabaseUrl(raw: string): URL {
   return parsed;
 }
 
+// Validate during module collection, before any database connection or cleanup
+// hook can target an unauthorized database.
+isolatedDatabaseUrl(databaseUrl);
+
 function workerEnv(database: string): NodeJS.ProcessEnv {
   return {
     PATH: process.env["PATH"] ?? "",

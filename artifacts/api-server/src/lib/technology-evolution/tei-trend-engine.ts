@@ -1,7 +1,7 @@
 // ── TEI Trend Engine ────────────────────────────────────────────────────────
-// Tracks deterministic trend indicators for all 54 catalogued technologies.
+// Tracks deterministic trend indicators for all 55 catalogued technologies.
 // 6 trend directions: accelerating, growing, stable, slowing, declining, recovering.
-// Real trend data arrives via EP_TEI_TREND_TRACKED.
+// Trend values are deterministic catalog estimates; no live source adapter is wired.
 
 import type { TechnologyEvolutionProfile, TrendDirection } from "./types";
 

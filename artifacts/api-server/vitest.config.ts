@@ -1,10 +1,15 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import crypto from "crypto";
 
 export default defineConfig({
   test: {
     environment: "node",
     include: ["src/__tests__/**/*.test.ts"],
+    exclude: [
+      ...configDefaults.exclude,
+      "src/__tests__/worker-process-isolated.test.ts",
+      "src/__tests__/tei-orchestrator-isolated.test.ts",
+    ],
     testTimeout: 30000,
     hookTimeout: 30000,
     env: {

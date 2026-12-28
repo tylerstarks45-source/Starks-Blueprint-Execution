@@ -632,7 +632,8 @@ describe("ASH Live sessions", () => {
     }
   }, 20_000);
 
-  (fs.existsSync("C:/devin/chrome/chrome-win64/chrome.exe") ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {
+  const browserExecutablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"] || "C:/devin/chrome/chrome-win64/chrome.exe";
+  (fs.existsSync(browserExecutablePath) ? it : it.skip)("passes the durable device flow through a real browser WebSocket client", async () => {
     const auth = { Authorization: `Bearer ${tokenFor(ownerId)}` };
     const device = await request(app).post("/api/devices/register").set(auth).send({
       name: "Browser client",
@@ -658,13 +659,14 @@ describe("ASH Live sessions", () => {
     });
     await new Promise<void>((resolve, reject) => {
       staticServer.once("error", reject);
-      staticServer.listen(22333, "localhost", () => resolve());
+      staticServer.listen(0, "127.0.0.1", () => resolve());
     });
+    const staticAddress = staticServer.address() as AddressInfo;
     let browser: import("playwright").Browser | undefined;
     try {
-      browser = await chromium.launch({ executablePath: "C:/devin/chrome/chrome-win64/chrome.exe", headless: true });
+      browser = await chromium.launch({ executablePath: browserExecutablePath, headless: true });
       const page = await browser.newPage();
-      await page.goto("http://localhost:22333/");
+      await page.goto(`http://127.0.0.1:${staticAddress.port}/`);
       turn.mockResolvedValueOnce(reply("The browser flow works."));
       const result = await page.evaluate(({ wsUrl, token, deviceSessionId }) => new Promise<{ protocol: string; types: string[]; error?: string }>((resolve) => {
         const types: string[] = [];

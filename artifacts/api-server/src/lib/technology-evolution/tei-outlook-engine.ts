@@ -2,7 +2,7 @@
 // Forecasts future direction: expected longevity, replacement likelihood,
 // upgrade urgency, future compatibility, technology confidence, strategic relevance,
 // obsolescence risk, innovation potential.
-// Real outlook data arrives via EP_TEI_OUTLOOK_FORECASTED.
+// Outlook values are deterministic catalog estimates; no live source adapter is wired.
 
 import type {
   TechnologyEvolutionProfile,

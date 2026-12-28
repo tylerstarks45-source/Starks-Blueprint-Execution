@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import request from "supertest";
 import { db, usersTable } from "@workspace/db";
 import app from "../app";
+import { publicRolloutOpen } from "../lib/rollout";
 
 const stamp = Date.now();
 const testerEmail = `rollout_tester_${stamp}@test.internal`;
@@ -62,4 +63,10 @@ it("keeps production signup and new checkouts closed until the public rollout op
   vi.stubEnv("PUBLIC_ROLLOUT_OPEN", "true");
   const opened = await request(app).post("/api/subscriptions/checkout").auth(token, { type: "bearer" }).send({ tier: "builder" });
   expect(opened.body.code).not.toBe("rollout_closed");
+});
+
+it("honors an explicit public-rollout closure in development", () => {
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("PUBLIC_ROLLOUT_OPEN", "false");
+  expect(publicRolloutOpen()).toBe(false);
 });

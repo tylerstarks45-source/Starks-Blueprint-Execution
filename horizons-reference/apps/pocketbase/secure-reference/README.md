@@ -28,7 +28,7 @@ The extractor is deliberately fail-closed:
 - output is scanned with the sanitized secret scanner and the command fails if actionable credential-shaped content remains;
 - the manifest records every copied/skipped file and the manual-review gap.
 
-The reviewed extraction output is committed in `pb_schema_only/`: 114 schema-shaped candidates, with 83 record/uncertain migrations skipped and no actionable scanner findings. That result is preparation evidence, not proof that the extracted schema is operationally complete. The skipped files remain unreviewed gaps; do not treat the disposable reference as a complete reproduction of the legacy runtime until manual review finishes.
+The reviewed extraction output is committed in `pb_schema_only/`: 114 schema-shaped candidates, with 83 record/uncertain migrations skipped and no actionable scanner findings. `migration-disposition-matrix.json` accounts for all 197 migrations: 118 required safe replacements, 22 optional synthetic fixtures, 53 obsolete runtime-data mutations, and 4 credential-bearing migrations that must not be restored. The disposable reference is validated for explicit secure reference workflows, but it is still not a complete reproduction of legacy runtime state and must not be treated as one.
 
 ## Disposable local runtime initialization
 
@@ -55,11 +55,19 @@ Execute disposable initialization only after schema extraction:
 node horizons-reference/apps/pocketbase/secure-reference/init-disposable-admin.mjs --execute
 ```
 
-The initializer stages schema-only migrations plus `pb_migrations/1790000000000_secure_admin_from_env.js` in a temporary directory, invokes PocketBase migration initialization, redacts credential environment values from output, and removes the staged migration copy afterward. It does not pass the admin password as a command-line argument.
+The initializer stages schema-only migrations plus all secure migrations in `pb_migrations/` in a temporary directory, invokes PocketBase migration initialization, redacts credential environment values from output, and removes the staged migration copy afterward. It does not pass the admin password as a command-line argument.
+
+For a deeper disposable validation that starts PocketBase and exercises HTTP workflows, run:
+
+```sh
+python scripts/security/validate_secure_pocketbase_reference.py --output-json secure-pocketbase-validation.json
+```
+
+On the Windows Devin VM this validation was executed inside WSL because the preserved reference binary is a Linux executable. The validation covers migration application, required collections, access rules, a representative index, secure admin hashing/authentication, public browse workflows, contact submission confidentiality, authorized admin workflows, synthetic-only fixture content, and the active frontend REST shim compatibility boundary.
 
 ## Clearly synthetic fixture records
 
-`synthetic-seed/synthetic-records.json` is the only seed-data shape introduced by this preparation. It contains reserved-domain synthetic examples and no passwords. A real user password, if needed for a disposable fixture, must come from `PB_REFERENCE_USER_PASSWORD` at runtime. These records are schema-validation fixtures only and do not represent real people, customers, accounts, businesses, revenue, or operational results.
+`synthetic-seed/synthetic-records.json` documents the synthetic fixture shape. Runtime fixture creation is environment-gated in `pb_migrations/1790000000100_synthetic_reference_fixtures.js` and occurs only when `PB_REFERENCE_SEED_SYNTHETIC=true`. The fixtures contain reserved-domain synthetic examples and no passwords. A real user password, if needed for a disposable fixture, must come from `PB_REFERENCE_USER_PASSWORD` at runtime. These records are schema-validation fixtures only and do not represent real people, customers, accounts, businesses, revenue, or operational results.
 
 ## Precisely scoped cleanup proposal — not executed
 

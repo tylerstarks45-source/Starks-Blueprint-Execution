@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -103,7 +104,59 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertIn("refusing to modify an existing database", initializer)
         self.assertIn("credential values are intentionally not printed", initializer)
         self.assertLess(initializer.index("if (!execute)"), initializer.index("mkdirSync(emptyHooks"))
+        self.assertIn('readdirSync(secureMigrationDir)', initializer)
         self.assertNotIn("setPassword(\"", initializer)
+
+    def test_complete_migration_disposition_matrix_is_deterministic(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            json_out = Path(tmp) / "matrix.json"
+            csv_out = Path(tmp) / "matrix.csv"
+            result = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "build_pocketbase_migration_disposition.py"), "--json-output", str(json_out), "--csv-output", str(csv_out)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            matrix = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(matrix["totalMigrations"], 197)
+            self.assertEqual(matrix["dispositionCounts"]["required safe replacement"], 118)
+            self.assertEqual(matrix["dispositionCounts"]["optional synthetic fixture"], 22)
+            self.assertEqual(matrix["dispositionCounts"]["obsolete runtime data"], 53)
+            self.assertEqual(matrix["dispositionCounts"]["credential-bearing material that must not be restored"], 4)
+            self.assertNotIn("uncertain and requiring owner review", matrix["dispositionCounts"])
+            self.assertEqual(len(matrix["entries"]), 197)
+            self.assertIn("file,extractionAction", csv_out.read_text(encoding="utf-8"))
+
+    def test_secure_settings_and_fixtures_are_synthetic_and_environment_controlled(self):
+        settings = (SECURE_REF / "pb_migrations" / "1790000000050_secure_reference_settings_from_env.js").read_text(encoding="utf-8")
+        fixtures = (SECURE_REF / "pb_migrations" / "1790000000100_synthetic_reference_fixtures.js").read_text(encoding="utf-8")
+        self.assertIn("PB_REFERENCE_APP_URL", settings)
+        self.assertIn("rateLimits", settings)
+        self.assertNotIn("app-preview.com", settings)
+        self.assertIn('PB_REFERENCE_SEED_SYNTHETIC") !== "true") return', fixtures)
+        self.assertIn("SYNTHETIC Reference Tool", fixtures)
+        self.assertIn('"AI Software"', fixtures)
+        self.assertNotIn("@starksglobalgroup.net", fixtures)
+        self.assertNotIn("setPassword(\"", fixtures)
+
+    @unittest.skipIf(os.name == "nt", "Linux PocketBase reference binary cannot execute natively on Windows")
+    def test_disposable_reference_runtime_validation_passes(self):
+        binary = ROOT / "horizons-reference" / "apps" / "pocketbase" / "pocketbase"
+        if not binary.exists() or not os.access(binary, os.X_OK):
+            self.skipTest("executable PocketBase reference binary is unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "validation.json"
+            result = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "validate_secure_pocketbase_reference.py"), "--output-json", str(output)],
+                capture_output=True,
+                text=True,
+                timeout=150,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+            evidence = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(evidence["validation"], "PASS")
+            self.assertEqual(evidence["failed"], 0)
+            self.assertGreaterEqual(evidence["passed"], 20)
 
 
 if __name__ == "__main__":

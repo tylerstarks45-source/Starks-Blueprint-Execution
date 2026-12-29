@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Disposable PocketBase reference-runtime initializer.
 // Credentials come only from the process environment and are never printed or written to the repository.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,11 @@ if (!existsSync(binary)) fail(`PocketBase binary not found: ${binary}; set POCKE
 const repoRelative = path.relative(referenceRoot, dataDir);
 if (!repoRelative.startsWith("..") && repoRelative !== "") {
   fail("runtime data directory must be outside the PocketBase reference repository tree");
+}
+
+if (execute && existsSync(dataDir)) {
+  const reusableEmptyDirectory = statSync(dataDir).isDirectory() && readdirSync(dataDir).length === 0;
+  if (!reusableEmptyDirectory) fail("runtime data directory must be absent or empty; refusing to modify an existing database");
 }
 
 mkdirSync(emptyHooks, { recursive: true });

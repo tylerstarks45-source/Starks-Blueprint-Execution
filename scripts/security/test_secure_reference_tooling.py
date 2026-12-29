@@ -82,6 +82,7 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertIn("PB_REFERENCE_ADMIN_EMAIL", initializer)
         self.assertIn("PB_REFERENCE_ADMIN_PASSWORD", initializer)
         self.assertIn("runtime data directory must be outside", initializer)
+        self.assertIn("refusing to modify an existing database", initializer)
         self.assertIn("credential values are intentionally not printed", initializer)
         self.assertNotIn("setPassword(\"", initializer)
 

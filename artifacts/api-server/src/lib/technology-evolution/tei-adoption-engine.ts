@@ -1,7 +1,7 @@
 // ── TEI Adoption Engine ─────────────────────────────────────────────────────
 // Evaluates enterprise adoption, developer adoption, community maturity,
-// and industry acceptance for all 54 catalogued technologies.
-// Real adoption data arrives via EP_TEI_ADOPTION_EVALUATED.
+// and industry acceptance for all 55 catalogued technologies.
+// Adoption values are deterministic catalog estimates; no live source adapter is wired.
 
 import type {
   TechnologyEvolutionProfile,

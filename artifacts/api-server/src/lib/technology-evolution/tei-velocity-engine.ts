@@ -1,7 +1,7 @@
 // ── TEI Velocity Engine ────────────────────────────────────────────────────
 // Measures release frequency, maintenance activity, compatibility evolution,
 // operational stability per technology.
-// Real velocity data arrives via EP_TEI_VELOCITY_MEASURED.
+// Velocity values are deterministic catalog estimates; no live source adapter is wired.
 
 import type {
   TechnologyEvolutionProfile,

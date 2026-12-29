@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuthActive } from "../lib/auth";
+import { isAdminRole, requireAuthActive } from "../lib/auth";
 import { db } from "@workspace/db";
 import {
   technologyLifecycle,
@@ -22,8 +22,7 @@ export const technologyEvolutionRouter = Router();
 async function isAdmin(userId: number): Promise<boolean> {
   try {
     const rows = await db.select({ role: usersTable.role }).from(usersTable).where(eq(usersTable.id, userId));
-    const role = rows[0]?.role ?? "";
-    return role === "admin" || role === "FOUNDER_ADMIN" || role === "SUPER_ADMIN";
+    return isAdminRole(rows[0]?.role ?? "");
   } catch {
     return false;
   }

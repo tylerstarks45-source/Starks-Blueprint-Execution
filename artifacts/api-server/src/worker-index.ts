@@ -4,6 +4,7 @@ import { startWorker, stopWorker } from "./lib/runtime/worker";
 import { startScheduler, stopScheduler } from "./lib/runtime/scheduler";
 import { startMissionRunner, stopMissionRunner } from "./lib/ash-missions/runner";
 import { startRevenueSync, stopRevenueSync } from "./lib/revenue/sync";
+import { assertWorkerDatabaseIsolation } from "./lib/runtime/worker-isolation";
 import { pool, missionLockPool } from "@workspace/db";
 
 process.on("unhandledRejection", (reason) => {
@@ -15,6 +16,7 @@ process.on("uncaughtException", (err) => {
 });
 
 async function start() {
+  assertWorkerDatabaseIsolation();
   const env = checkEnv();
   for (const warning of env.warnings) logger.warn(warning);
   if (env.errors.length) {

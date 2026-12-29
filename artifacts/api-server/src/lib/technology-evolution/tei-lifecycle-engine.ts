@@ -1,7 +1,7 @@
 // ── TEI Lifecycle Engine ────────────────────────────────────────────────────
-// Determines the lifecycle stage for each of the 54 catalogued technologies.
+// Determines the lifecycle stage for each of the 55 catalogued technologies.
 // 8 stages: experimental → emerging → growing → established → mature → declining → legacy → end-of-life
-// Real lifecycle data arrives via EP_TEI_LIFECYCLE_ASSESSED.
+// Lifecycle values are deterministic catalog estimates; no live source adapter is wired.
 
 import type {
   TechnologyEvolutionProfile,
@@ -37,7 +37,7 @@ const STAGE_MATURITY: Record<LifecycleStage, number> = {
   "end-of-life":  0.50,
 };
 
-// ── Full lifecycle catalog for all 54 technologies ────────────────────────
+// ── Full lifecycle catalog for all 55 technologies ────────────────────────
 export const LIFECYCLE_CATALOG: LifecycleRecord[] = [
   // ── AI Models ─────────────────────────────────────────────────────────
   {

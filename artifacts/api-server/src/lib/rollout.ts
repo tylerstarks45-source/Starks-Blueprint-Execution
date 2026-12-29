@@ -12,6 +12,7 @@ function allowedEmails(): Set<string> {
 }
 
 export function publicRolloutOpen(): boolean {
+  if (process.env["PUBLIC_ROLLOUT_OPEN"] === "false") return false;
   return process.env["NODE_ENV"] !== "production" || process.env["PUBLIC_ROLLOUT_OPEN"] === "true";
 }
 

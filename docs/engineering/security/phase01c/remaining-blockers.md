@@ -15,5 +15,5 @@ The historical security incident remains **not resolved**. Blocking items are ow
 11. Repository privacy/access continuity has not been owner-approved or executed; repository remained public during preparation.
 12. Some GitHub controls could not be verified through the available token because hooks, deploy keys, Actions permissions, secret-scanning alerts, and main protection endpoint returned HTTP 403.
 13. Replit synchronization readiness depends on owner verification of Replit GitHub connectivity and safe secret replacement; Replit was not modified.
-14. Phase 01C changes require review/merge authorization before they can become part of authoritative main.
+14. Phase 01C preparation is already merged into authoritative main at `cd74a14b98ff340a0e3fab92fb70342e7f740ae3`; the remaining security work is execution of the Phase 01D containment and remediation gates, not further review of PR #128.
 15. Production deployment, public registration, paid provider activation, real financial transactions, and full ASCENSION implementation remain outside scope.

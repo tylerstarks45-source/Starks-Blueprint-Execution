@@ -139,6 +139,34 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertNotIn("@starksglobalgroup.net", fixtures)
         self.assertNotIn("setPassword(\"", fixtures)
 
+    def test_cleanup_proposal_is_exact_sanitized_and_review_only(self):
+        matrix_path = ROOT / "docs" / "engineering" / "security" / "phase01c" / "active-source-cleanup-matrix.json"
+        if not matrix_path.exists():
+            self.skipTest("Phase 01C cleanup matrix has not been generated")
+        matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+        self.assertEqual(matrix["rowCount"], 88)
+        self.assertFalse(matrix["rawCredentialValuesIncluded"])
+        self.assertIn("proposal only", matrix["executionStatus"])
+        self.assertTrue(all(row["requiredOwnerApproval"] for row in matrix["rows"]))
+        patch = (ROOT / "docs" / "engineering" / "security" / "phase01c" / "proposed-active-source-cleanup.sanitized.patch").read_text(encoding="utf-8")
+        self.assertIn("REVIEW ONLY, NOT APPLY-READY", patch)
+        self.assertIn("sensitive content hunks: ELIDED", patch)
+        self.assertNotIn("setPassword(", patch)
+
+    def test_git_history_dry_run_is_non_destructive_and_accounts_for_refs(self):
+        evidence_path = ROOT / "docs" / "engineering" / "security" / "phase01c" / "git-history-remediation-dry-run.json"
+        if not evidence_path.exists():
+            self.skipTest("Phase 01C Git dry-run evidence has not been generated")
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+        self.assertFalse(evidence["rewriteExecuted"])
+        self.assertFalse(evidence["forcePushExecuted"])
+        self.assertTrue(evidence["mirrorDestroyed"])
+        self.assertEqual(evidence["affectedPathCount"], 88)
+        self.assertEqual(evidence["branchRefCount"], 124)
+        self.assertEqual(evidence["affectedBranchRefCount"], 124)
+        self.assertEqual(evidence["tagRefCount"], 0)
+        self.assertGreater(evidence["estimatedUniqueCommitsRequiringNewIdentityUpperBound"], 0)
+
     @unittest.skipIf(os.name == "nt", "Linux PocketBase reference binary cannot execute natively on Windows")
     def test_disposable_reference_runtime_validation_passes(self):
         binary = ROOT / "horizons-reference" / "apps" / "pocketbase" / "pocketbase"

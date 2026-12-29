@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "generatedFor": "PROJECT ASCENSION PHASE 01B",
+  "authoritativeBaseline": {
+    "mainCommit": "4389f3cb05b0c8ace357547f04afe4a45e9d7a70",
+    "tree": "97e0977d6ed162f50815afe81d18f9e136a76f1f"
+  },
+  "rawCredentialValuesIncluded": false,
+  "rotationCompletionClaimed": false,
+  "findings": [
+    {
+      "id": "SEC-001",
+      "severity": "critical",
+      "summary": "OpenRouter credential-shaped value inside committed archives/environment files",
+      "sanitizedFingerprintSha256_12": "3a7c1a6a83f9",
+      "requiredOwnerAction": "Rotate/revoke the corresponding OpenRouter key through the owner-controlled OpenRouter account process; install any replacement only through authorized secret storage; confirm completion without sharing the value.",
+      "engineeringAction": "Keep scanner tracking active; remove affected archives/environment files only after rotation and encrypted preservation approval; verify no reintroduction through CI/history scans.",
+      "dependencies": ["owner rotation confirmation", "encrypted preservation decision", "active-source cleanup approval", "optional history remediation approval"],
+      "verificationRequirements": ["owner confirms rotation/revocation", "sanitized scan shows no unregistered occurrence", "archive cleanup diff reviewed", "OpenRouter usage/billing review performed by owner"],
+      "remainingRisk": "Public clones, caches, forks, search indexes and local copies may retain the historical value even after source cleanup; rotation is the primary control. Exposure duration and clone/access count are unknown.",
+      "status": "prepared_not_rotated_not_cleaned"
+    },
+    {
+      "id": "SEC-002",
+      "severity": "high",
+      "summary": "Committed PocketBase runtime SQLite databases containing account-shaped records and bcrypt password hashes",
+      "sanitizedFingerprintSha256_12": ["1922053945c9", "5db8e637950a", "ca3698aa9d23", "e8a653ba4539", "f945f7f28c6c"],
+      "requiredOwnerAction": "Classify whether the account-shaped emails/data are synthetic, owner-controlled, or real external people; rotate any real/reused passwords; approve encrypted offline preservation destination/key custody before removal.",
+      "engineeringAction": "Prepared secure schema-only/disposable reference replacement and precise cleanup proposal; do not delete databases/archives until preservation and owner approval are complete.",
+      "dependencies": ["owner data classification", "encrypted preservation procedure approval", "credential rotation where applicable", "active-source cleanup approval"],
+      "verificationRequirements": ["encrypted preservation hash/decryption recovery verification", "inventory counts preserved", "runtime databases absent from future active source after approval", "scanner shows no unregistered runtime database"],
+      "remainingRisk": "Bcrypt hashes can be attacked offline; public copies may persist. Password rotation is required wherever reuse is possible.",
+      "status": "replacement_prepared_cleanup_not_executed"
+    },
+    {
+      "id": "SEC-003",
+      "severity": "high",
+      "summary": "Plaintext PocketBase migration password in direct migrations and nested archives",
+      "sanitizedFingerprintSha256_12": "9ad6a1f51149",
+      "requiredOwnerAction": "Rotate the corresponding account password if real or reused; confirm whether the PocketBase account is disposable/synthetic.",
+      "engineeringAction": "Prepared environment-injected secure bootstrap migration and fail-closed schema extractor; replacement of legacy plaintext migration files remains review-gated.",
+      "dependencies": ["owner classification/rotation", "encrypted preservation approval", "active-source replacement approval"],
+      "verificationRequirements": ["owner rotation/classification confirmation", "scanner no longer detects the registered plaintext fingerprint in new active source", "secure bootstrap validation passes"],
+      "remainingRisk": "Password reuse outside the repository cannot be detected by source scanning.",
+      "status": "replacement_prepared_not_rotated_not_replaced"
+    },
+    {
+      "id": "SEC-004",
+      "severity": "high",
+      "summary": "Historical seeded SUPER_ADMIN/admin password-shaped value in public history",
+      "sanitizedFingerprintSha256_12": "bd8d9be367f5",
+      "requiredOwnerAction": "Reset the affected admin/SUPER_ADMIN password in every environment where it may have been used; invalidate privileged sessions; confirm completion.",
+      "engineeringAction": "Implemented additive bootstrap hardening: explicit enablement, production override, strong token requirement, constant-time comparison, privileged-role confirmation, session invalidation and sanitized logging/response.",
+      "dependencies": ["owner password reset", "session invalidation/rotation decision", "optional history remediation approval"],
+      "verificationRequirements": ["owner confirms resets across dev/prod", "old sessions invalidated", "bootstrap regression tests pass", "no current-tree reintroduction"],
+      "remainingRisk": "If the password was reused elsewhere, repository scanning cannot detect or remediate those external accounts.",
+      "status": "hardening_implemented_rotation_not_confirmed"
+    },
+    {
+      "id": "SEC-005",
+      "severity": "high",
+      "summary": "Historical ADMIN_BOOTSTRAP_TOKEN-shaped value in public .replit history",
+      "sanitizedFingerprintSha256_12": "789884f3af54",
+      "requiredOwnerAction": "Delete or rotate ADMIN_BOOTSTRAP_TOKEN in owner-controlled Replit/deployment secret storage; remove workspace copies; keep endpoint disabled outside controlled recovery windows.",
+      "engineeringAction": "Implemented explicit bootstrap enablement, production fail-closed override, strong-token minimum, safe comparison, rate limiting and sanitized logging/response.",
+      "dependencies": ["owner Replit secret rotation/removal", "workspace secret review", "optional history remediation approval"],
+      "verificationRequirements": ["owner confirms secret rotation/removal", "endpoint returns 404 when disabled", "logs reviewed for unexpected bootstrap use", "regression tests pass"],
+      "remainingRisk": "The old token remains dangerous until revoked/rotated if any environment still uses it; public copies may persist.",
+      "status": "hardening_implemented_rotation_not_confirmed"
+    },
+    {
+      "id": "SEC-006",
+      "severity": "medium",
+      "summary": "Potential Stripe test credential-shaped value in testing documentation",
+      "sanitizedFingerprintSha256_12": "3e36e4e91d7b",
+      "requiredOwnerAction": "Classify whether the Stripe-shaped test value is real, reused, or synthetic; rotate/remove it through Stripe if real or uncertain.",
+      "engineeringAction": "Prepare documentation replacement with placeholders/secret names only after owner classification; scanner prevents reintroduction.",
+      "dependencies": ["owner Stripe classification/rotation decision", "documentation cleanup approval"],
+      "verificationRequirements": ["owner classification confirmation", "Stripe dashboard review if real", "scanner no longer reports unregistered occurrence"],
+      "remainingRisk": "A test key can still expose test-mode customer/payment data and may be reusable in automated abuse if real.",
+      "status": "classification_required_not_rotated"
+    },
+    {
+      "id": "SEC-007",
+      "severity": "medium",
+      "summary": "Potential reusable test admin password-shaped value in testing documentation",
+      "sanitizedFingerprintSha256_12": "52d2faeb9c0d",
+      "requiredOwnerAction": "Classify whether the test admin password is real/reused; rotate any matching account password if real or uncertain.",
+      "engineeringAction": "Prepare documentation replacement with generated per-test credentials only after owner classification; scanner prevents reintroduction.",
+      "dependencies": ["owner classification/rotation decision", "documentation cleanup approval"],
+      "verificationRequirements": ["owner classification confirmation", "affected account password rotated if needed", "scanner no longer reports unregistered occurrence"],
+      "remainingRisk": "Password reuse cannot be disproven from repository evidence alone.",
+      "status": "classification_required_not_rotated"
+    }
+  ]
+}

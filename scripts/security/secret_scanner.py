@@ -168,8 +168,7 @@ class Finding:
     intrinsic_false_positive: bool = False
 
     def add(self, occurrence: Occurrence) -> None:
-        if len(self.occurrences) < 100:
-            self.occurrences.append(occurrence)
+        self.occurrences.append(occurrence)
 
     def as_dict(self, status: str) -> dict:
         return {

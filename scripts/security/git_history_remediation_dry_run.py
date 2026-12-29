@@ -28,7 +28,10 @@ def analyze() -> dict:
     temp = Path(tempfile.mkdtemp(prefix="sgg-git-remediation-dry-run-"))
     mirror = temp / "mirror.git"
     try:
-        subprocess.run(["git", "clone", "--mirror", str(ROOT), str(mirror)], capture_output=True, text=True, check=True, timeout=180)
+        upstream_url = git(ROOT, ["config", "--get", "remote.origin.url"]).strip()
+        if not upstream_url:
+            raise RuntimeError("remote.origin.url is required for an authoritative branch inventory")
+        subprocess.run(["git", "clone", "--mirror", upstream_url, str(mirror)], capture_output=True, text=True, check=True, timeout=300)
         affected_commits = set()
         per_path = {}
         for path in paths:
@@ -37,8 +40,12 @@ def analyze() -> dict:
             per_path[path] = {"commitCount": len(commits), "commitIds": commits}
             affected_commits.update(commits)
 
-        refs_output = git(mirror, ["for-each-ref", "--format=%(refname)", "refs/remotes/origin"])
-        branch_refs = sorted(set(filter(None, refs_output.splitlines())))
+        refs_output = git(mirror, ["for-each-ref", "--format=%(refname)%09%(symref)", "refs/heads"])
+        branch_refs = sorted({
+            line.split("	", 1)[0]
+            for line in refs_output.splitlines()
+            if line and not (len(line.split("	", 1)) > 1 and line.split("	", 1)[1])
+        })
         tags_output = git(mirror, ["for-each-ref", "--format=%(refname)", "refs/tags"])
         tag_refs = sorted(set(filter(None, tags_output.splitlines())))
 
@@ -70,7 +77,7 @@ def analyze() -> dict:
             "version": 1,
             "generatedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "rawCredentialValuesIncluded": False,
-            "mirrorPolicy": "local disposable mirror inside the authorized VM only; destroyed after read-only analysis; no objects uploaded to additional services",
+            "mirrorPolicy": "local disposable mirror inside the authorized VM only; synchronized read-only from the configured upstream before analysis; destroyed afterward; no objects uploaded to additional services",
             "mirrorDestroyed": True,
             "rewriteExecuted": False,
             "forcePushExecuted": False,
@@ -106,7 +113,7 @@ This procedure is preparation only. It does not rewrite authoritative history, f
 ## Controlled procedure
 
 1. Confirm owner credential rotation/classification and encrypted offline preservation first. Active-source deletion or history rewrite without rotation does not contain the exposure.
-2. Create a fresh local disposable mirror inside the authorized secure environment only. Do not upload it anywhere.
+2. Create a fresh local disposable mirror inside the authorized secure environment only, synchronized read-only from the configured upstream. Do not upload it anywhere.
 3. Run `python scripts/security/git_history_remediation_dry_run.py` and review `git-history-remediation-dry-run.json`.
 4. Inventory all affected branches/tags, open PRs, protected branches, rulesets, GitHub Apps, deploy keys, webhooks, Dependabot state, Devin access, Replit synchronization, forks, and local workspace owners.
 5. Preserve all unmerged work and operational deployment state. Choose a maintenance window and freeze pushes/synchronization.

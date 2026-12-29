@@ -162,8 +162,9 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertFalse(evidence["forcePushExecuted"])
         self.assertTrue(evidence["mirrorDestroyed"])
         self.assertEqual(evidence["affectedPathCount"], 88)
-        self.assertEqual(evidence["branchRefCount"], 124)
-        self.assertEqual(evidence["affectedBranchRefCount"], 124)
+        self.assertGreater(evidence["branchRefCount"], 0)
+        self.assertEqual(evidence["affectedBranchRefCount"], evidence["branchRefCount"])
+        self.assertFalse(any(row["ref"].endswith("/HEAD") for row in evidence["branchDetails"]))
         self.assertEqual(evidence["tagRefCount"], 0)
         self.assertGreater(evidence["estimatedUniqueCommitsRequiringNewIdentityUpperBound"], 0)
 

@@ -50,3 +50,43 @@ Thumbs.db
 
 # database backups
 backups/
+*.dump
+*.bak
+*.backup
+
+# local environment and credential material (tracked historical files are not
+# untracked by these rules; they require the separate owner-approved remediation)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# runtime databases and local data directories
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.db3
+pb_data/
+
+# packaged exports may conceal credentials or runtime state; use explicit secure
+# artifact packaging instead of committing release/export archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Python runtime artifacts used by security tooling
+__pycache__/
+*.py[cod]
+
+# Windows reserved-name artifact sometimes created by shell redirection mistakes
+/nul

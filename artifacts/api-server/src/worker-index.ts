@@ -46,6 +46,13 @@ async function start() {
   };
   process.on("SIGTERM", () => shutdown("SIGTERM"));
   process.on("SIGINT", () => shutdown("SIGINT"));
+  if (process.send) {
+    process.on("message", (message) => {
+      if (message && typeof message === "object" && (message as { type?: unknown }).type === "worker-shutdown") {
+        shutdown("ipc");
+      }
+    });
+  }
 }
 
 start().catch((err) => {

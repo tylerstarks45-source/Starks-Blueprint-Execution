@@ -99,7 +99,7 @@ Of the 67 `lib/*/` directories, 9 import the OpenRouter helper: `executive-brain
 - Roles: `USER`, `ADMIN`, `SUPER_ADMIN`, `FOUNDER_ADMIN`.
 - Membership tiers gate agent modes. Credits gate AI spend.
 - API keys carry per-tier rate limits.
-- `/api/auth/admin-bootstrap` is enabled only while `ADMIN_BOOTSTRAP_TOKEN` is set. See `security-runbook.md`.
+- `/api/auth/admin-bootstrap` is hidden unless a strong `ADMIN_BOOTSTRAP_TOKEN`, `ADMIN_BOOTSTRAP_ENABLED=true`, and the applicable production override are configured. See `security-runbook.md`.
 
 ## Known tooling gaps
 

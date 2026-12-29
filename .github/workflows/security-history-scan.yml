@@ -1,0 +1,26 @@
+name: Historical security scan
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  history-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan all reachable Git objects without exposing values
+        run: |
+          python3 scripts/security/test_secret_scanner.py
+          python3 scripts/security/test_secure_reference_tooling.py
+          python3 scripts/security/scan_secrets.py --history --json-output security-history-scan-report.json --fail-on new
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sanitized-security-history-scan-report
+          path: security-history-scan-report.json
+          if-no-files-found: ignore
+          retention-days: 90

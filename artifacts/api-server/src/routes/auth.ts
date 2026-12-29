@@ -329,7 +329,7 @@ router.post("/auth/request-reset", resetLimiter, async (req, res) => {
     .where(eq(usersTable.email, parsed.data.email));
 
   // Log only safe metadata — never log the raw token or the full reset URL.
-  req.log.info({ email: parsed.data.email, tokenExpiry: expiry.toISOString() }, "Password reset requested");
+  req.log.info({ emailFingerprint: emailFingerprint(parsed.data.email.toLowerCase().trim()), tokenExpiry: expiry.toISOString() }, "Password reset requested");
 
   // Send password reset email — fire-and-forget so response is always fast
   sendPasswordResetEmail(parsed.data.email, rawToken).catch(() => {});
@@ -427,7 +427,30 @@ const BootstrapInput = z.object({
   email: z.string().email(),
   newPassword: z.string().min(8),
   role: z.enum(["USER", "ADMIN", "SUPER_ADMIN", "FOUNDER_ADMIN"]).optional(),
+  confirmPrivilegedRoleAssignment: z.boolean().optional(),
 });
+
+function envEnabled(name: string) {
+  return process.env[name]?.trim().toLowerCase() === "true";
+}
+
+function adminBootstrapEnabled() {
+  const token = process.env["ADMIN_BOOTSTRAP_TOKEN"];
+  if (!token || token.length < 32) return false;
+  if (!envEnabled("ADMIN_BOOTSTRAP_ENABLED")) return false;
+  if (process.env["NODE_ENV"] === "production" && !envEnabled("ADMIN_BOOTSTRAP_ALLOW_PRODUCTION")) return false;
+  return true;
+}
+
+function safeTokenEqual(provided: string, expected: string) {
+  const providedHash = crypto.createHash("sha256").update(provided).digest();
+  const expectedHash = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(providedHash, expectedHash);
+}
+
+function emailFingerprint(email: string) {
+  return crypto.createHash("sha256").update(email).digest("hex").slice(0, 16);
+}
 
 router.post("/auth/change-password", async (req, res) => {
   const caller = await getActiveCallerPayload(req, res);
@@ -502,15 +525,16 @@ router.patch("/auth/notification-prefs", async (req, res) => {
   return res.json({ success: true });
 });
 
-router.post("/auth/admin-bootstrap", async (req, res) => {
+router.post("/auth/admin-bootstrap", authLimiter, async (req, res) => {
   const bootstrapToken = process.env["ADMIN_BOOTSTRAP_TOKEN"];
-  if (!bootstrapToken) {
+  if (!bootstrapToken || !adminBootstrapEnabled()) {
     return res.status(404).json({ error: "Not found." });
   }
 
   const authHeader = req.headers["authorization"];
   const provided = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-  if (!provided || !crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(bootstrapToken))) {
+  if (!provided || !safeTokenEqual(provided, bootstrapToken)) {
+    req.log.warn({ event: "admin-bootstrap-unauthorized" }, "Admin bootstrap unauthorized attempt");
     return res.status(401).json({ error: "Unauthorized." });
   }
 
@@ -519,7 +543,10 @@ router.post("/auth/admin-bootstrap", async (req, res) => {
     return res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid input." });
   }
 
-  const { email, newPassword, role } = parsed.data;
+  const { email, newPassword, role, confirmPrivilegedRoleAssignment } = parsed.data;
+  if (role && role !== "USER" && confirmPrivilegedRoleAssignment !== true) {
+    return res.status(400).json({ error: "Privileged role assignment requires confirmPrivilegedRoleAssignment=true." });
+  }
   const normalizedEmail = email.toLowerCase().trim();
 
   const users = await db.select({ id: usersTable.id, email: usersTable.email })
@@ -530,18 +557,18 @@ router.post("/auth/admin-bootstrap", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
-  const updateData: {
-    passwordHash: string;
-    resetToken: null;
-    resetTokenExpiry: null;
-    role?: "USER" | "ADMIN" | "SUPER_ADMIN" | "FOUNDER_ADMIN";
-  } = { passwordHash, resetToken: null, resetTokenExpiry: null };
-  if (role) updateData.role = role;
+  const updateData = {
+    passwordHash,
+    resetToken: null,
+    resetTokenExpiry: null,
+    tokenVersion: sql`token_version + 1`,
+    ...(role ? { role } : {}),
+  };
 
   await db.update(usersTable).set(updateData).where(eq(usersTable.id, users[0].id));
 
-  req.log.info({ userId: users[0].id, email: normalizedEmail, roleSet: role ?? "unchanged" }, "Admin bootstrap: user updated");
-  return res.json({ success: true, email: normalizedEmail, roleSet: role ?? "unchanged" });
+  req.log.info({ userId: users[0].id, emailFingerprint: emailFingerprint(normalizedEmail), roleSet: role ?? "unchanged", sessionsInvalidated: true }, "Admin bootstrap: user updated");
+  return res.json({ success: true, roleSet: role ?? "unchanged", sessionsInvalidated: true });
 });
 
 export default router;

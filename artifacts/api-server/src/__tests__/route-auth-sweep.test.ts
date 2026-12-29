@@ -22,7 +22,7 @@ const PUBLIC_ROUTES = new Set([
   "POST /api/auth/request-reset",
   "POST /api/auth/reset-password",
   "POST /api/auth/resend-verification",
-  "POST /api/auth/admin-bootstrap", // token-gated; 404 unless ADMIN_BOOTSTRAP_TOKEN is set
+  "POST /api/auth/admin-bootstrap", // token-gated; 404 unless explicitly enabled with strong env configuration
   "POST /api/contact",
   "POST /api/affiliate-links/:id/click",
   "POST /api/stripe/webhook", // Stripe signature

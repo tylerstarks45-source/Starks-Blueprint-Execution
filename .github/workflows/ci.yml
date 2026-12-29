@@ -46,7 +46,7 @@ jobs:
           path: ${{ runner.temp }}/security-scan-report.json
           if-no-files-found: ignore
           retention-days: 30
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.34.9
       - uses: actions/setup-node@v4

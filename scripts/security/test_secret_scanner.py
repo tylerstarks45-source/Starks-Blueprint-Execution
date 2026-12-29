@@ -166,6 +166,24 @@ class SecretScannerTests(unittest.TestCase):
                 self.assertIn("ARTIFACT_SECURITY_MANIFEST.json", archive.namelist())
             self.assertTrue((root / "good.zip.sha256").exists())
 
+    def test_artifact_packager_rejects_symlinked_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            selected = root / "selected"
+            selected.mkdir()
+            (root / "outside.txt").write_text("outside" + chr(10), encoding="utf-8")
+            try:
+                (selected / "linked.txt").symlink_to(root / "outside.txt")
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation unavailable")
+            result = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "package_artifact.py"), str(root / "out.zip"), "--base-dir", str(root), "--include-dir", "selected", "--known-findings", str(SECURITY_DIR / "known-exposures.json")],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("symlink input is not allowed", result.stderr)
+            self.assertFalse((root / "out.zip").exists())
 
 if __name__ == "__main__":
     unittest.main()

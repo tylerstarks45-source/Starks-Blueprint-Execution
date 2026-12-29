@@ -17,21 +17,35 @@ from pathlib import Path
 from secret_scanner import ACTIONABLE_SEVERITIES, FindingStore, finalize_findings, scan_bytes, sensitive_filename_assessment, summarize
 
 
+def resolve_allowed(base: Path, candidate: Path, label: str) -> Path:
+    if candidate.is_symlink():
+        raise ValueError(f"symlink input is not allowed: {label}")
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(base)
+    except ValueError as exc:
+        raise ValueError(f"input escapes the selected base directory: {label}") from exc
+    return resolved
+
+
 def collect_inputs(base: Path, inputs: list[str], include_dirs: list[str]) -> list[Path]:
     files: list[Path] = []
     for item in inputs:
-        path = (base / item).resolve()
+        path = resolve_allowed(base, base / item, item)
         if not path.is_file():
             raise FileNotFoundError(f"input file not found: {item}")
         files.append(path)
     for item in include_dirs:
-        root = (base / item).resolve()
+        root = resolve_allowed(base, base / item, item)
         if not root.is_dir():
             raise FileNotFoundError(f"include directory not found: {item}")
         for current, dirs, names in os.walk(root):
             dirs[:] = [d for d in dirs if d not in {".git", "node_modules", "dist", "coverage"}]
             for name in names:
-                files.append(Path(current) / name)
+                candidate = Path(current) / name
+                if candidate.is_symlink():
+                    raise ValueError(f"symlink input is not allowed: {candidate}")
+                files.append(candidate)
     return sorted(set(files), key=lambda p: str(p).lower())
 
 
@@ -61,7 +75,11 @@ def main() -> int:
         print("package-artifact: at least one explicit input or --include-dir is required", file=sys.stderr)
         return 2
 
-    files = collect_inputs(base, args.inputs, args.include_dir)
+    try:
+        files = collect_inputs(base, args.inputs, args.include_dir)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"package-artifact: {exc}", file=sys.stderr)
+        return 2
     store = FindingStore()
     blocked_names = []
     for path in files:

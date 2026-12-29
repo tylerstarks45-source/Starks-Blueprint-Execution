@@ -16,7 +16,8 @@ Generate reviewable schema-only migration candidates with:
 ```sh
 python scripts/security/extract_pocketbase_schema_migrations.py \
   --output horizons-reference/apps/pocketbase/secure-reference/pb_schema_only \
-  --manifest horizons-reference/apps/pocketbase/secure-reference/schema-extraction-manifest.json
+  --manifest horizons-reference/apps/pocketbase/secure-reference/schema-extraction-manifest.json \
+  --replace-output
 ```
 
 The extractor is deliberately fail-closed:

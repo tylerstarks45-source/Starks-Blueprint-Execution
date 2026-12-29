@@ -40,6 +40,15 @@ class SecureReferenceToolingTests(unittest.TestCase):
             self.assertFalse((out / "1000000000001_create_user.js").exists())
             self.assertNotIn(password_value, json.dumps(data))
 
+            overlapping = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "extract_pocketbase_schema_migrations.py"), "--input", str(src), "--output", str(src)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(overlapping.returncode, 0)
+            self.assertIn("must not overlap", overlapping.stderr)
+            self.assertTrue((src / "1000000000000_created_example.js").exists())
+
     def test_secure_admin_bootstrap_is_environment_injected(self):
         migration = (SECURE_REF / "pb_migrations" / "1790000000000_secure_admin_from_env.js").read_text(encoding="utf-8")
         self.assertIn('$os.getenv("PB_REFERENCE_ADMIN_EMAIL")', migration)

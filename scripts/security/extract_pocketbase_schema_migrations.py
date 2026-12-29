@@ -46,15 +46,20 @@ def main() -> int:
     parser.add_argument("--input", default="horizons-reference/apps/pocketbase/pb_migrations")
     parser.add_argument("--output", required=True)
     parser.add_argument("--manifest", help="write extraction manifest JSON")
+    parser.add_argument("--replace-output", action="store_true", help="replace an existing output directory after overlap checks")
     args = parser.parse_args()
 
-    src = Path(args.input)
-    out = Path(args.output)
+    src = Path(args.input).resolve()
+    out = Path(args.output).resolve()
     if not src.is_dir():
         raise SystemExit(f"input migrations directory not found: {src}")
-    if out.exists():
+    if src == out or src in out.parents or out in src.parents:
+        raise SystemExit("input and output migration directories must not overlap")
+    if out.exists() and any(out.iterdir()):
+        if not args.replace_output:
+            raise SystemExit("output directory is not empty; pass --replace-output to regenerate it intentionally")
         shutil.rmtree(out)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
 
     entries = []
     copied = 0

@@ -421,7 +421,7 @@ router.post("/auth/resend-verification", resetLimiter, async (req, res) => {
 
 // POST /api/auth/admin-bootstrap
 // One-time emergency endpoint to reset a user's password and/or role.
-// Completely disabled unless ADMIN_BOOTSTRAP_TOKEN env var is set.
+// Completely disabled unless explicitly enabled with strong environment configuration.
 // Protected by the token — NEVER remove this check.
 const BootstrapInput = z.object({
   email: z.string().email(),

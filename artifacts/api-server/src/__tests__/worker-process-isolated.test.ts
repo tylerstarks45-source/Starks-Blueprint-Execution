@@ -68,7 +68,7 @@ function spawnWorker(database: string): { child: ChildProcess; output: () => str
   const child = spawn(process.execPath, ["--enable-source-maps", workerEntrypoint], {
     cwd: apiServerDirectory,
     env: workerEnv(database),
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   workerProcesses.push(child);
   let text = "";
@@ -97,7 +97,16 @@ function waitForExit(child: ChildProcess, timeoutMs = 15_000): Promise<{ code: n
 }
 
 async function stopWorkerProcess(child: ChildProcess) {
-  if (child.exitCode === null && child.signalCode === null) child.kill("SIGTERM");
+  if (child.exitCode === null && child.signalCode === null) {
+    // Windows cannot deliver SIGTERM cooperatively to a Node child process;
+    // use the parent-only IPC control channel there while preserving signal
+    // coverage on platforms where POSIX shutdown semantics exist.
+    if (process.platform === "win32" && typeof child.send === "function") {
+      child.send({ type: "worker-shutdown" });
+    } else {
+      child.kill("SIGTERM");
+    }
+  }
   return waitForExit(child);
 }
 

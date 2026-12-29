@@ -4,11 +4,24 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PG_BIN="$(dirname "$(command -v initdb)")"
 PG_USER="$(id -un)"
-CHROMIUM_BIN="$(command -v chromium || true)"
+if [[ -x /usr/bin/find ]]; then
+  FIND_BIN=/usr/bin/find
+else
+  FIND_BIN=find
+fi
+CHROMIUM_BIN="$(command -v chromium || command -v chrome || true)"
+if [[ -n "$CHROMIUM_BIN" ]] && command -v cygpath >/dev/null 2>&1; then
+  CHROMIUM_BIN="$(cygpath -w "$CHROMIUM_BIN")"
+fi
 MAIN_DB_NAME="sgg_convergence_worker_main"
 WORKER_DB_NAME="sgg_convergence_worker_test"
 TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sgg-convergence-backend.XXXXXX")"
 PG_DATA="$TMP_DIR/data"
+if command -v pnpm >/dev/null 2>&1; then
+  PNPM=(pnpm)
+else
+  PNPM=(node "$ROOT/scripts/pnpm-shim.cjs")
+fi
 PORT="$(node -e 'const net=require("node:net");const server=net.createServer();server.listen(0,"127.0.0.1",()=>{console.log(server.address().port);server.close();});')"
 TEST_POSTGRES_PASSWORD="$(node -e 'console.log(require("node:crypto").randomBytes(24).toString("base64url"))')"
 MAIN_DATABASE_URL="postgresql://${PG_USER}:${TEST_POSTGRES_PASSWORD}@127.0.0.1:${PORT}/${MAIN_DB_NAME}"
@@ -47,12 +60,12 @@ printf '%s' "$TEST_POSTGRES_PASSWORD" > "$PG_PASSWORD_FILE"
 chmod 600 "$PG_PASSWORD_FILE"
 "$PG_BIN/initdb" -D "$PG_DATA" -U "$PG_USER" --auth-local=scram-sha-256 --auth-host=scram-sha-256 --pwfile="$PG_PASSWORD_FILE" --no-locale --encoding=UTF8 >/dev/null
 rm -f "$PG_PASSWORD_FILE"
-"$PG_BIN/pg_ctl" -D "$PG_DATA" -o "-h 127.0.0.1 -p $PORT -k $TMP_DIR/socket" -l "$TMP_DIR/postgres.log" -w start >/dev/null
+"$PG_BIN/pg_ctl" -D "$PG_DATA" -o "-h 127.0.0.1 -p $PORT" -l "$TMP_DIR/postgres.log" -w start >/dev/null
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$PORT" -U "$PG_USER" "$MAIN_DB_NAME"
 "$PG_BIN/createdb" -h 127.0.0.1 -p "$PORT" -U "$PG_USER" "$WORKER_DB_NAME"
 
 expected_migrations="$(node -e 'const j=require(process.argv[1]);console.log(j.entries.length)' "$ROOT/lib/db/drizzle/meta/_journal.json")"
-actual_migrations="$(find "$ROOT/lib/db/drizzle" -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' | wc -l | tr -d ' ')"
+actual_migrations="$("$FIND_BIN" "$ROOT/lib/db/drizzle" -maxdepth 1 -type f -name '[0-9][0-9][0-9][0-9]_*.sql' | wc -l | tr -d ' ')"
 if [[ "$actual_migrations" != "$expected_migrations" ]]; then
   echo "Migration journal/file mismatch: journal=$expected_migrations files=$actual_migrations" >&2
   exit 1
@@ -63,8 +76,8 @@ migrate_and_verify_database() {
   local database_url="$2"
   (
     cd "$ROOT"
-    DATABASE_URL="$database_url" pnpm --filter @workspace/scripts run db:migrate
-    DATABASE_URL="$database_url" pnpm --filter @workspace/scripts run db:migrate:check
+    DATABASE_URL="$database_url" "${PNPM[@]}" --filter @workspace/scripts run db:migrate
+    DATABASE_URL="$database_url" "${PNPM[@]}" --filter @workspace/scripts run db:migrate:check
   )
 
   local migration_count
@@ -90,7 +103,7 @@ migrate_and_verify_database "$MAIN_DB_NAME" "$MAIN_DATABASE_URL"
 migrate_and_verify_database "$WORKER_DB_NAME" "$WORKER_DATABASE_URL"
 (
   cd "$ROOT"
-  PORT=8080 pnpm --filter @workspace/api-server run build
+  PORT=8080 "${PNPM[@]}" --filter @workspace/api-server run build
 )
 # Synthetic account creation stays inside in-process test runners and disposable databases.
 # Clear any inherited rollout override without changing the app's development or production configuration.
@@ -107,7 +120,7 @@ migrate_and_verify_database "$WORKER_DB_NAME" "$WORKER_DATABASE_URL"
   STRIPE_SECRET_KEY= \
   STRIPE_WEBHOOK_SECRET= \
   RESEND_API_KEY= \
-  pnpm exec vitest run --config vitest.config.ts
+  "${PNPM[@]}" exec vitest run --config vitest.config.ts
 )
 (
   cd "$ROOT/artifacts/api-server"
@@ -123,5 +136,5 @@ migrate_and_verify_database "$WORKER_DB_NAME" "$WORKER_DATABASE_URL"
   STRIPE_WEBHOOK_SECRET= \
   RESEND_API_KEY= \
   CONVERGENCE_WORKER_ISOLATED_TEST=true \
-  pnpm exec vitest run --config vitest.convergence.config.ts
+  "${PNPM[@]}" exec vitest run --config vitest.convergence.config.ts
 )

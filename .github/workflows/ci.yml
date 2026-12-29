@@ -38,12 +38,12 @@ jobs:
           if ! git rev-parse --verify --quiet "$base" >/dev/null; then
             base="$(git rev-parse HEAD^ 2>/dev/null || printf HEAD)"
           fi
-          python3 scripts/security/scan_secrets.py --diff-base "$base" --json-output security-scan-report.json --fail-on any
+          python3 scripts/security/scan_secrets.py --diff-base "$base" --json-output "$RUNNER_TEMP/security-scan-report.json" --fail-on any
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sanitized-secret-scan-report
-          path: security-scan-report.json
+          path: ${{ runner.temp }}/security-scan-report.json
           if-no-files-found: ignore
           retention-days: 30
       - uses: pnpm/action-setup@v4

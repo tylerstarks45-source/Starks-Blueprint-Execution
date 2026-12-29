@@ -74,7 +74,10 @@ try {
   for (const file of readdirSync(schemaDir)) {
     if (file.endsWith(".js")) copyFileSync(path.join(schemaDir, file), path.join(staged, file));
   }
-  copyFileSync(adminMigration, path.join(staged, path.basename(adminMigration)));
+  const secureMigrationDir = path.join(here, "pb_migrations");
+  for (const file of readdirSync(secureMigrationDir)) {
+    if (file.endsWith(".js")) copyFileSync(path.join(secureMigrationDir, file), path.join(staged, file));
+  }
   const stagedArgs = commandArgs.map((arg) => arg.startsWith("--migrationsDir=") ? `--migrationsDir=${staged}` : arg);
   const result = spawnSync(binary, stagedArgs, {
     env: process.env,

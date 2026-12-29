@@ -1,0 +1,1528 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-29T15:40:59.573407Z",
+  "rawCredentialValuesIncluded": false,
+  "mirrorPolicy": "local disposable mirror inside the authorized VM only; synchronized read-only from the configured upstream before analysis; destroyed afterward; no objects uploaded to additional services",
+  "mirrorDestroyed": true,
+  "rewriteExecuted": false,
+  "forcePushExecuted": false,
+  "affectedPathCount": 88,
+  "affectedPaths": [
+    "attached_assets/horizons-export-c23c9050-cfff-41bf-82a4-af121e0b4678_1780345572841.zip",
+    "horizons-reference/app.tar.gz",
+    "horizons-reference/apps/pocketbase/pb_data/auxiliary.db",
+    "horizons-reference/apps/pocketbase/pb_data/data.db",
+    "horizons-reference/apps/pocketbase/pb_migrations/1759383931_initial_app_settings.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1764579159_create_superuser.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1769159103_disable_auth_alert_superusers.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1769164585_set_rate_limits.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775709407_disable_auth_alert_users.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775826115_002_seed_tools_42_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830332_004_seed_tools_17_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830470_001_delete_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830472_002_seed_tools_17_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831244_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831246_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831248_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831249_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831251_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831252_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831254_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831256_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831258_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831259_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831261_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831262_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831265_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831267_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831269_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831271_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831272_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832096_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832097_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832099_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832101_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832103_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832104_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832106_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832108_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832110_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832111_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832113_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832116_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832117_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832119_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832121_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832122_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832124_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775907024_002_seed_updates_5_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775912068_002_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775912188_003_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775913456_001_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775919559_001_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940741_003_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940805_001_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940953_001_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775946680_002_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1775946765_002_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776023433_002_seed_tools_8_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776030394_001_update_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776084919_001_seed_tools_3_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776085009_001_seed_tools_3_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776098984_003_seed_ai_feed_posts_8_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776099231_004_seed_ai_feed_posts_8_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776099656_002_seed_ai_feed_posts_10_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106284_001_delete_ai_feed_posts_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106484_001_delete_ai_feed_posts_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106486_002_seed_ai_feed_posts_12_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776107845_001_delete_ai_feed_posts_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776108736_001_delete_ai_feed_posts_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776176010_005_delete_ai_feed_posts_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776949236_001_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1776950989_001_delete_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569051_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569053_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569055_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569057_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569059_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569083_004_update_blueprints_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777658291_001_seed_blueprints_1_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777908112_001_delete_tools_by_filter.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1777908125_002_seed_tools_29_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1778947681_002_seed_integrations_8_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1779364453_003_create_user_admin_at_starksglobalgroup_net.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1779364609_001_create_user_admin_at_starksglobalgroup_net.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1779385372_001_create_user_admin_at_starksglobalgroup_net.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1779480901_002_seed_tools_2_records.js",
+    "horizons-reference/apps/pocketbase/pb_migrations/1779481003_002_seed_tools_2_records.js",
+    "scripts/STRIPE_TESTING.md"
+  ],
+  "replacementCategories": {
+    "binary/archive/database path removal": {
+      "count": 4,
+      "paths": [
+        "attached_assets/horizons-export-c23c9050-cfff-41bf-82a4-af121e0b4678_1780345572841.zip",
+        "horizons-reference/app.tar.gz",
+        "horizons-reference/apps/pocketbase/pb_data/auxiliary.db",
+        "horizons-reference/apps/pocketbase/pb_data/data.db"
+      ]
+    },
+    "legacy migration removal or replacement": {
+      "count": 83,
+      "paths": [
+        "horizons-reference/apps/pocketbase/pb_migrations/1759383931_initial_app_settings.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1764579159_create_superuser.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1769159103_disable_auth_alert_superusers.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1769164585_set_rate_limits.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775709407_disable_auth_alert_users.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775826115_002_seed_tools_42_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775830332_004_seed_tools_17_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775830470_001_delete_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775830472_002_seed_tools_17_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831244_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831246_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831248_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831249_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831251_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831252_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831254_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831256_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831258_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831259_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831261_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831262_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831265_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831267_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831269_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831271_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775831272_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832096_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832097_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832099_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832101_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832103_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832104_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832106_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832108_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832110_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832111_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832113_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832116_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832117_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832119_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832121_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832122_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775832124_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775907024_002_seed_updates_5_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775912068_002_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775912188_003_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775913456_001_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775919559_001_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775940741_003_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775940805_001_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775940953_001_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775946680_002_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1775946765_002_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776023433_002_seed_tools_8_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776030394_001_update_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776084919_001_seed_tools_3_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776085009_001_seed_tools_3_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776098984_003_seed_ai_feed_posts_8_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776099231_004_seed_ai_feed_posts_8_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776099656_002_seed_ai_feed_posts_10_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776106284_001_delete_ai_feed_posts_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776106484_001_delete_ai_feed_posts_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776106486_002_seed_ai_feed_posts_12_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776107845_001_delete_ai_feed_posts_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776108736_001_delete_ai_feed_posts_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776176010_005_delete_ai_feed_posts_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776949236_001_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1776950989_001_delete_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569051_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569053_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569055_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569057_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569059_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777569083_004_update_blueprints_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777658291_001_seed_blueprints_1_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777908112_001_delete_tools_by_filter.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1777908125_002_seed_tools_29_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1778947681_002_seed_integrations_8_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1779364453_003_create_user_admin_at_starksglobalgroup_net.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1779364609_001_create_user_admin_at_starksglobalgroup_net.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1779385372_001_create_user_admin_at_starksglobalgroup_net.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1779480901_002_seed_tools_2_records.js",
+        "horizons-reference/apps/pocketbase/pb_migrations/1779481003_002_seed_tools_2_records.js"
+      ]
+    },
+    "credential-shaped documentation replacement": {
+      "count": 1,
+      "paths": [
+        "scripts/STRIPE_TESTING.md"
+      ]
+    }
+  },
+  "uniqueCommitsTouchingAffectedPaths": 2,
+  "affectedCommitIds": [
+    "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+    "b3d237c2bcb3dcce00830418ce5b2f935bdbf031"
+  ],
+  "branchRefCount": 129,
+  "tagRefCount": 0,
+  "affectedBranchRefCount": 129,
+  "affectedTagRefCount": 0,
+  "estimatedUniqueCommitsRequiringNewIdentityUpperBound": 1640,
+  "estimatedRefPositionRewriteTotal": 144161,
+  "branchDetails": [
+    {
+      "ref": "refs/heads/backup/pre-phase18-integration-head-2026-12-14",
+      "totalCommits": 624,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 621
+    },
+    {
+      "ref": "refs/heads/backup/pre-phase18-main-2026-12-14",
+      "totalCommits": 623,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 620
+    },
+    {
+      "ref": "refs/heads/dependabot/github_actions/actions/checkout-7",
+      "totalCommits": 1602,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1599
+    },
+    {
+      "ref": "refs/heads/dependabot/github_actions/actions/upload-artifact-7",
+      "totalCommits": 1602,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1599
+    },
+    {
+      "ref": "refs/heads/dependabot/github_actions/pnpm/action-setup-6",
+      "totalCommits": 1602,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1599
+    },
+    {
+      "ref": "refs/heads/dependabot/npm_and_yarn/development-dependencies-aa0c22d30f",
+      "totalCommits": 1602,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1599
+    },
+    {
+      "ref": "refs/heads/dependabot/npm_and_yarn/production-dependencies-e21367c17f",
+      "totalCommits": 1602,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1599
+    },
+    {
+      "ref": "refs/heads/devin/1766100000-launch-client-release-hardening",
+      "totalCommits": 1463,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1460
+    },
+    {
+      "ref": "refs/heads/devin/1794374007-security-hardening",
+      "totalCommits": 632,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 629
+    },
+    {
+      "ref": "refs/heads/devin/1794374407-reliability-fixes",
+      "totalCommits": 622,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 619
+    },
+    {
+      "ref": "refs/heads/devin/1794374653-ci-migrations-seed",
+      "totalCommits": 623,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 620
+    },
+    {
+      "ref": "refs/heads/devin/1794375427-engineering-record",
+      "totalCommits": 621,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 618
+    },
+    {
+      "ref": "refs/heads/devin/1794375471-single-runner-lock",
+      "totalCommits": 629,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 626
+    },
+    {
+      "ref": "refs/heads/devin/1794407893-route-auth-sweep",
+      "totalCommits": 631,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 628
+    },
+    {
+      "ref": "refs/heads/devin/1794407966-db-backup-restore",
+      "totalCommits": 633,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 630
+    },
+    {
+      "ref": "refs/heads/devin/1794408082-engine-tenant-isolation",
+      "totalCommits": 632,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 629
+    },
+    {
+      "ref": "refs/heads/devin/1794408425-orval-reproducible",
+      "totalCommits": 629,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 626
+    },
+    {
+      "ref": "refs/heads/devin/1794408696-launch-hardening-admin-await",
+      "totalCommits": 627,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 624
+    },
+    {
+      "ref": "refs/heads/devin/1794408844-openrouter-media",
+      "totalCommits": 634,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 631
+    },
+    {
+      "ref": "refs/heads/devin/1794409241-ash-native-tools",
+      "totalCommits": 633,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 630
+    },
+    {
+      "ref": "refs/heads/devin/1794409634-command-center",
+      "totalCommits": 650,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 647
+    },
+    {
+      "ref": "refs/heads/devin/1794410285-media-store",
+      "totalCommits": 640,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 637
+    },
+    {
+      "ref": "refs/heads/devin/1794410578-scheduled-research",
+      "totalCommits": 631,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 628
+    },
+    {
+      "ref": "refs/heads/devin/1794411906-openrouter-model-ids",
+      "totalCommits": 630,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 627
+    },
+    {
+      "ref": "refs/heads/devin/1794414824-recommendation-outcomes",
+      "totalCommits": 629,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 626
+    },
+    {
+      "ref": "refs/heads/devin/1794414994-wealth-research",
+      "totalCommits": 634,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 631
+    },
+    {
+      "ref": "refs/heads/devin/1794415206-outcome-calibration",
+      "totalCommits": 630,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 627
+    },
+    {
+      "ref": "refs/heads/devin/1794415607-ash-specialists",
+      "totalCommits": 634,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 631
+    },
+    {
+      "ref": "refs/heads/devin/1794442025-ash-everywhere",
+      "totalCommits": 640,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 637
+    },
+    {
+      "ref": "refs/heads/devin/1794442266-directive-audit",
+      "totalCommits": 637,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 634
+    },
+    {
+      "ref": "refs/heads/devin/1794446205-numeric-user-id",
+      "totalCommits": 627,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 624
+    },
+    {
+      "ref": "refs/heads/devin/1794449179-launch-readiness",
+      "totalCommits": 631,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 628
+    },
+    {
+      "ref": "refs/heads/devin/1794449433-stripe-webhook-retry",
+      "totalCommits": 630,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 627
+    },
+    {
+      "ref": "refs/heads/devin/1794449474-ash-guide",
+      "totalCommits": 642,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 639
+    },
+    {
+      "ref": "refs/heads/devin/1794450384-launch-checklist",
+      "totalCommits": 627,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 624
+    },
+    {
+      "ref": "refs/heads/devin/1794452594-ai-billing-attribution",
+      "totalCommits": 628,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 625
+    },
+    {
+      "ref": "refs/heads/devin/1794456332-integration",
+      "totalCommits": 756,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 753
+    },
+    {
+      "ref": "refs/heads/devin/1794458630-empire-structure",
+      "totalCommits": 767,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 764
+    },
+    {
+      "ref": "refs/heads/devin/1794498105-ash-control",
+      "totalCommits": 784,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 781
+    },
+    {
+      "ref": "refs/heads/devin/1794551824-launch-final",
+      "totalCommits": 794,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 791
+    },
+    {
+      "ref": "refs/heads/devin/1794590556-review-followups",
+      "totalCommits": 816,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 813
+    },
+    {
+      "ref": "refs/heads/devin/1794990984-income-missions",
+      "totalCommits": 826,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 823
+    },
+    {
+      "ref": "refs/heads/devin/1794993260-capability-discovery",
+      "totalCommits": 834,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 831
+    },
+    {
+      "ref": "refs/heads/devin/1794994352-custom-integrations",
+      "totalCommits": 849,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 846
+    },
+    {
+      "ref": "refs/heads/devin/1794995500-venture-factory",
+      "totalCommits": 854,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 851
+    },
+    {
+      "ref": "refs/heads/devin/1794996425-launch-tools",
+      "totalCommits": 860,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 857
+    },
+    {
+      "ref": "refs/heads/devin/1795520040-strategy-reviews",
+      "totalCommits": 872,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 869
+    },
+    {
+      "ref": "refs/heads/devin/1795539168-ash-realtime",
+      "totalCommits": 889,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 886
+    },
+    {
+      "ref": "refs/heads/devin/1795554907-ash-shared-conversation",
+      "totalCommits": 897,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 894
+    },
+    {
+      "ref": "refs/heads/devin/1795679997-ash-release-roadmap",
+      "totalCommits": 931,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 928
+    },
+    {
+      "ref": "refs/heads/devin/1795894000-ash-completion",
+      "totalCommits": 948,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 945
+    },
+    {
+      "ref": "refs/heads/devin/1796056615-stripe-ledger-reconciliation",
+      "totalCommits": 952,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 949
+    },
+    {
+      "ref": "refs/heads/devin/1796100531-project-infinity-goals",
+      "totalCommits": 974,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 971
+    },
+    {
+      "ref": "refs/heads/devin/1796106828-genesis-capability-missions",
+      "totalCommits": 992,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 989
+    },
+    {
+      "ref": "refs/heads/devin/1796171000-unified-backend-program",
+      "totalCommits": 1049,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1046
+    },
+    {
+      "ref": "refs/heads/devin/1796580000-phase2-executive-brain",
+      "totalCommits": 1061,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1058
+    },
+    {
+      "ref": "refs/heads/devin/1796749784-phase3-knowledge-memory",
+      "totalCommits": 1083,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1080
+    },
+    {
+      "ref": "refs/heads/devin/1796760000-phase4-provider-contracts",
+      "totalCommits": 1104,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1101
+    },
+    {
+      "ref": "refs/heads/devin/1796762400-phase5-extension-system",
+      "totalCommits": 1122,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1119
+    },
+    {
+      "ref": "refs/heads/devin/1796762844-phase6-workspace",
+      "totalCommits": 1137,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1134
+    },
+    {
+      "ref": "refs/heads/devin/1796765878-phase7-factory",
+      "totalCommits": 1140,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1137
+    },
+    {
+      "ref": "refs/heads/devin/1796770675-phase8-commerce",
+      "totalCommits": 1146,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1143
+    },
+    {
+      "ref": "refs/heads/devin/1796777802-phase9-acquire",
+      "totalCommits": 1150,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1147
+    },
+    {
+      "ref": "refs/heads/devin/1796783427-phase11-learn",
+      "totalCommits": 1162,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1159
+    },
+    {
+      "ref": "refs/heads/devin/1796785300-phase12-economy",
+      "totalCommits": 1166,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1163
+    },
+    {
+      "ref": "refs/heads/devin/1796786400-phase13-devices",
+      "totalCommits": 1171,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1168
+    },
+    {
+      "ref": "refs/heads/devin/1796786600-phase14-regress",
+      "totalCommits": 1173,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1170
+    },
+    {
+      "ref": "refs/heads/devin/1796789400-phase15-handoff",
+      "totalCommits": 1178,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1175
+    },
+    {
+      "ref": "refs/heads/devin/1796801000-phase10-operate",
+      "totalCommits": 1158,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1155
+    },
+    {
+      "ref": "refs/heads/devin/1797091035-phase16-launch-hardening",
+      "totalCommits": 1181,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1178
+    },
+    {
+      "ref": "refs/heads/devin/1797094273-phase17-integration-candidate",
+      "totalCommits": 1183,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1180
+    },
+    {
+      "ref": "refs/heads/devin/1797130226-income-plan-retry",
+      "totalCommits": 1188,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1185
+    },
+    {
+      "ref": "refs/heads/devin/1797675978-launch-activation-package",
+      "totalCommits": 1461,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1458
+    },
+    {
+      "ref": "refs/heads/devin/1797784600-nexus-phase1",
+      "totalCommits": 1505,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1502
+    },
+    {
+      "ref": "refs/heads/devin/1797962012-launch-activation-audit",
+      "totalCommits": 1507,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1504
+    },
+    {
+      "ref": "refs/heads/devin/1798118224-project-adapt",
+      "totalCommits": 1540,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1537
+    },
+    {
+      "ref": "refs/heads/devin/1798241400-replit-endtoend-sync",
+      "totalCommits": 1547,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1544
+    },
+    {
+      "ref": "refs/heads/devin/1798402668-project-finality",
+      "totalCommits": 1578,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1575
+    },
+    {
+      "ref": "refs/heads/devin/1798482260-ascension-phase0b-reconciliation",
+      "totalCommits": 1583,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1580
+    },
+    {
+      "ref": "refs/heads/devin/1798530765-ascension-phase01b-security",
+      "totalCommits": 1600,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1597
+    },
+    {
+      "ref": "refs/heads/devin/1798556638-ascension-phase01c-remediation",
+      "totalCommits": 1604,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1601
+    },
+    {
+      "ref": "refs/heads/devin/catalog-startup-seed",
+      "totalCommits": 1276,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1273
+    },
+    {
+      "ref": "refs/heads/devin/final-integration-candidate",
+      "totalCommits": 1181,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1178
+    },
+    {
+      "ref": "refs/heads/devin/no-upgrade-left-behind-evidence",
+      "totalCommits": 1323,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1320
+    },
+    {
+      "ref": "refs/heads/devin/phase19-frontend-lifecycle",
+      "totalCommits": 1231,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1228
+    },
+    {
+      "ref": "refs/heads/devin/phase20-ash-continuity",
+      "totalCommits": 1269,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1266
+    },
+    {
+      "ref": "refs/heads/devin/phase21-client-continuity",
+      "totalCommits": 1282,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1279
+    },
+    {
+      "ref": "refs/heads/devin/phase21-client-hardening",
+      "totalCommits": 1330,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1327
+    },
+    {
+      "ref": "refs/heads/devin/phase21-control-agent-download",
+      "totalCommits": 1308,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1305
+    },
+    {
+      "ref": "refs/heads/devin/phase21-control-reliability-hardening",
+      "totalCommits": 1344,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1341
+    },
+    {
+      "ref": "refs/heads/devin/phase21-desktop-control-evidence",
+      "totalCommits": 1305,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1302
+    },
+    {
+      "ref": "refs/heads/devin/phase21-desktop-control-foundation",
+      "totalCommits": 1303,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1300
+    },
+    {
+      "ref": "refs/heads/devin/phase21-desktop-device-quickstart",
+      "totalCommits": 1317,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1314
+    },
+    {
+      "ref": "refs/heads/devin/phase21-download-evidence",
+      "totalCommits": 1310,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1307
+    },
+    {
+      "ref": "refs/heads/devin/phase21-download-page-agent",
+      "totalCommits": 1313,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1310
+    },
+    {
+      "ref": "refs/heads/devin/phase21-guided-setup-evidence",
+      "totalCommits": 1319,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1316
+    },
+    {
+      "ref": "refs/heads/devin/phase21-hardening-evidence",
+      "totalCommits": 1332,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1329
+    },
+    {
+      "ref": "refs/heads/devin/phase21-pr87-evidence",
+      "totalCommits": 1459,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1456
+    },
+    {
+      "ref": "refs/heads/devin/phase21-replit-publish-evidence",
+      "totalCommits": 1321,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1318
+    },
+    {
+      "ref": "refs/heads/devin/phase21-transfer-evidence",
+      "totalCommits": 1338,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1335
+    },
+    {
+      "ref": "refs/heads/devin/phase21-validation-evidence",
+      "totalCommits": 1284,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1281
+    },
+    {
+      "ref": "refs/heads/devin/phase22-repository-baseline",
+      "totalCommits": 1351,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1348
+    },
+    {
+      "ref": "refs/heads/devin/phase23-enterprise-architecture",
+      "totalCommits": 1358,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1355
+    },
+    {
+      "ref": "refs/heads/devin/phase24-database-reconciliation",
+      "totalCommits": 1367,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1364
+    },
+    {
+      "ref": "refs/heads/devin/phase25-durable-execution",
+      "totalCommits": 1384,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1381
+    },
+    {
+      "ref": "refs/heads/devin/phase26-openrouter-infrastructure",
+      "totalCommits": 1398,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1395
+    },
+    {
+      "ref": "refs/heads/devin/phase27-empire-business-isolation",
+      "totalCommits": 1419,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1416
+    },
+    {
+      "ref": "refs/heads/devin/phase28-ash-account-execution-control",
+      "totalCommits": 1436,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1433
+    },
+    {
+      "ref": "refs/heads/devin/phase29-professional-software-engineering",
+      "totalCommits": 1438,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1435
+    },
+    {
+      "ref": "refs/heads/devin/phase30-builder-backend",
+      "totalCommits": 1439,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1436
+    },
+    {
+      "ref": "refs/heads/devin/phase31-universal-connections",
+      "totalCommits": 1441,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1438
+    },
+    {
+      "ref": "refs/heads/devin/phase32-business-import",
+      "totalCommits": 1443,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1440
+    },
+    {
+      "ref": "refs/heads/devin/phase33-apex-intelligence",
+      "totalCommits": 1445,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1442
+    },
+    {
+      "ref": "refs/heads/devin/phase34-continuous-research",
+      "totalCommits": 1446,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1443
+    },
+    {
+      "ref": "refs/heads/devin/phase35-financial-growth-missions",
+      "totalCommits": 1447,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1444
+    },
+    {
+      "ref": "refs/heads/devin/phase36-unified-business-lifecycle",
+      "totalCommits": 1448,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1445
+    },
+    {
+      "ref": "refs/heads/devin/phase37-device-browser-permissions",
+      "totalCommits": 1449,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1446
+    },
+    {
+      "ref": "refs/heads/devin/phase38-omega-workforce",
+      "totalCommits": 1450,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1447
+    },
+    {
+      "ref": "refs/heads/devin/phase39-ash-omega-control",
+      "totalCommits": 1451,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1448
+    },
+    {
+      "ref": "refs/heads/devin/phase40-sgg-exchange",
+      "totalCommits": 1452,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1449
+    },
+    {
+      "ref": "refs/heads/devin/phase41-secure-transfers",
+      "totalCommits": 1453,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1450
+    },
+    {
+      "ref": "refs/heads/devin/phase42-unreal-ash-visual-contracts",
+      "totalCommits": 1454,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1451
+    },
+    {
+      "ref": "refs/heads/devin/phase43-contract-mapping",
+      "totalCommits": 1457,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1454
+    },
+    {
+      "ref": "refs/heads/devin/phase44-enterprise-security-performance",
+      "totalCommits": 1458,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1455
+    },
+    {
+      "ref": "refs/heads/devin/phase45-final-backend-acceptance-replit-handoff",
+      "totalCommits": 1457,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1454
+    },
+    {
+      "ref": "refs/heads/devin/phase45-postmerge-browser-ci-stability",
+      "totalCommits": 1458,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1455
+    },
+    {
+      "ref": "refs/heads/integration/github-latest-2026-12-15",
+      "totalCommits": 1327,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1324
+    },
+    {
+      "ref": "refs/heads/main",
+      "totalCommits": 1601,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1598
+    },
+    {
+      "ref": "refs/heads/replit-phase18-integration",
+      "totalCommits": 1198,
+      "firstAffectedCommit": "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b",
+      "estimatedRewrittenCommitPositionsOnThisRef": 1195
+    }
+  ],
+  "perPath": {
+    "attached_assets/horizons-export-c23c9050-cfff-41bf-82a4-af121e0b4678_1780345572841.zip": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/app.tar.gz": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_data/auxiliary.db": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_data/data.db": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1759383931_initial_app_settings.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1764579159_create_superuser.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1769159103_disable_auth_alert_superusers.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1769164585_set_rate_limits.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775709407_disable_auth_alert_users.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775826115_002_seed_tools_42_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830332_004_seed_tools_17_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830470_001_delete_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775830472_002_seed_tools_17_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831244_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831246_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831248_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831249_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831251_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831252_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831254_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831256_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831258_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831259_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831261_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831262_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831265_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831267_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831269_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831271_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775831272_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832096_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832097_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832099_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832101_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832103_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832104_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832106_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832108_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832110_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832111_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832113_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832116_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832117_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832119_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832121_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832122_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775832124_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775907024_002_seed_updates_5_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775912068_002_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775912188_003_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775913456_001_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775919559_001_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940741_003_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940805_001_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775940953_001_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775946680_002_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1775946765_002_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776023433_002_seed_tools_8_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776030394_001_update_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776084919_001_seed_tools_3_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776085009_001_seed_tools_3_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776098984_003_seed_ai_feed_posts_8_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776099231_004_seed_ai_feed_posts_8_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776099656_002_seed_ai_feed_posts_10_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106284_001_delete_ai_feed_posts_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106484_001_delete_ai_feed_posts_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776106486_002_seed_ai_feed_posts_12_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776107845_001_delete_ai_feed_posts_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776108736_001_delete_ai_feed_posts_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776176010_005_delete_ai_feed_posts_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776949236_001_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1776950989_001_delete_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569051_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569053_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569055_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569057_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569059_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777569083_004_update_blueprints_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777658291_001_seed_blueprints_1_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777908112_001_delete_tools_by_filter.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1777908125_002_seed_tools_29_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1778947681_002_seed_integrations_8_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1779364453_003_create_user_admin_at_starksglobalgroup_net.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1779364609_001_create_user_admin_at_starksglobalgroup_net.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1779385372_001_create_user_admin_at_starksglobalgroup_net.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1779480901_002_seed_tools_2_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "horizons-reference/apps/pocketbase/pb_migrations/1779481003_002_seed_tools_2_records.js": {
+      "commitCount": 1,
+      "commitIds": [
+        "9ce3e1b196b2cf32046fe0c8a2c75e1052b76d0b"
+      ]
+    },
+    "scripts/STRIPE_TESTING.md": {
+      "commitCount": 1,
+      "commitIds": [
+        "b3d237c2bcb3dcce00830418ce5b2f935bdbf031"
+      ]
+    }
+  },
+  "expectedEffects": {
+    "commitIdentityChanges": "Every descendant of the earliest affected commit on each affected ref receives a new commit ID; exact IDs cannot be known before the approved rewrite.",
+    "devinReplitSynchronization": "Existing clones/workspaces become divergent and must be re-cloned or reset from the rewritten authoritative ref during a coordinated maintenance window; unmerged work must be preserved first.",
+    "githubIntegrations": "Open PRs, reviews, branch protections, rulesets, deploy keys, webhooks, GitHub Apps, Dependabot metadata, cached checks, forks, and Replit sync connections must be inventoried and revalidated.",
+    "residualExposure": "Public clones, forks, caches, search indexes, local copies, and previously distributed archives may retain exposed material even after rewrite; credential rotation remains the primary containment control."
+  }
+}

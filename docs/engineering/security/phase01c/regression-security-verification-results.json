@@ -1,0 +1,113 @@
+{
+  "scope": "Project ASCENSION Phase 01C controlled validation",
+  "backendRegression": {
+    "passed": 916,
+    "skipped": 2,
+    "total": 918,
+    "failed": 0,
+    "evidence": "ascension-phase01c-full-regression.log"
+  },
+  "workerTeiConvergence": {
+    "passed": 3,
+    "failed": 0,
+    "total": 3,
+    "evidence": "ascension-phase01c-full-regression.log"
+  },
+  "databaseMigrations": {
+    "verified": 63,
+    "databases": 2,
+    "result": "63/63 migrations applied and journal verified in both disposable SCRAM-authenticated databases"
+  },
+  "apiProductionBuild": {
+    "result": "passed",
+    "evidence": "ascension-phase01c-full-regression.log"
+  },
+  "webProductionBuild": {
+    "result": "passed",
+    "exitCode": 0,
+    "evidence": "web-build.log"
+  },
+  "typescriptVerification": {
+    "result": "passed",
+    "exitCode": 0,
+    "evidence": "typecheck.log"
+  },
+  "secretScannerRegression": {
+    "result": "passed",
+    "tests": 13,
+    "failed": 0,
+    "evidence": "scanner-tests.log"
+  },
+  "secureReferenceRegression": {
+    "result": "passed",
+    "tests": 10,
+    "skipped": 1,
+    "failed": 0,
+    "windowsRuntimeIntegrationSkipped": true,
+    "evidence": "secure-reference-tests.log"
+  },
+  "securePocketbaseRuntimeValidation": {
+    "result": "PASS",
+    "passed": 21,
+    "failed": 0,
+    "totalChecks": 21,
+    "environment": "disposable WSL Linux runtime",
+    "evidence": "docs/engineering/security/phase01c/secure-pocketbase-validation.json"
+  },
+  "proposedDiffScan": {
+    "result": "passed",
+    "summary": {
+      "mode": "diff",
+      "objectsOrFilesScanned": 29,
+      "uniqueFindings": 1,
+      "severityCounts": {
+        "confirmed false positive": 1
+      },
+      "statusCounts": {
+        "false-positive": 1
+      },
+      "skippedLargeCount": 0,
+      "scanBoundaries": "sanitized output only; no raw matched values; no external credential validation"
+    },
+    "unregisteredActionableCriticalHighMedium": 0,
+    "evidence": "phase01c-diff-scan.json"
+  },
+  "currentTreeScan": {
+    "result": "passed-new-finding-gate",
+    "summary": {
+      "mode": "current",
+      "objectsOrFilesScanned": 5176,
+      "uniqueFindings": 211,
+      "severityCounts": {
+        "critical": 1,
+        "high": 14,
+        "medium": 3,
+        "informational": 94,
+        "confirmed false positive": 99
+      },
+      "statusCounts": {
+        "known": 18,
+        "new": 94,
+        "false-positive": 99
+      },
+      "skippedLargeCount": 0,
+      "scanBoundaries": "sanitized output only; no raw matched values; no external credential validation"
+    },
+    "newCriticalHighMedium": 0,
+    "knownSensitiveFindingsRemainByDesign": 18,
+    "note": "Current tree intentionally still contains known sensitive historical artifacts because destructive cleanup is prohibited in Phase 01C.",
+    "evidence": "phase01c-current-scan.json"
+  },
+  "coverageMapping": {
+    "administratorBootstrapSecurity": "covered by backend regression",
+    "authenticationAuthorization": "covered by backend regression",
+    "tenantBusinessIsolation": "covered by backend regression",
+    "financialProtections": "covered by backend regression",
+    "databaseMigrationVerification": "explicitly verified in isolated harness",
+    "workerAndTeiConvergence": "explicitly verified in isolated harness"
+  },
+  "externalProvidersActivated": false,
+  "paidProvidersActivated": false,
+  "financialTransactionsExecuted": false,
+  "rawCredentialValuesIncludedInEvidence": false
+}

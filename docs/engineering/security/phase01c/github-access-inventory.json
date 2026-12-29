@@ -1,0 +1,61 @@
+{
+  "repo": {
+    "status": "ok",
+    "data": {
+      "private": false,
+      "visibility": "public",
+      "default_branch": "main",
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true,
+        "pull": true
+      },
+      "created_at": "2026-07-27T18:18:53Z",
+      "pushed_at": "2026-12-29T09:29:35Z"
+    }
+  },
+  "collaborators": {
+    "status": "ok",
+    "data": [
+      {
+        "login": "tylerstarks45-source",
+        "permissions": {
+          "admin": true,
+          "maintain": true,
+          "push": true,
+          "triage": true,
+          "pull": true
+        }
+      }
+    ]
+  },
+  "hooks": {
+    "status": "http-403",
+    "data": null
+  },
+  "deploy_keys": {
+    "status": "http-403",
+    "data": null
+  },
+  "branches": {
+    "status": "ok",
+    "data": {
+      "count": 100,
+      "protected": []
+    }
+  },
+  "rulesets": {
+    "status": "ok",
+    "data": []
+  },
+  "secret_scanning": {
+    "status": "http-403",
+    "data": null
+  },
+  "actions_permissions": {
+    "status": "http-403",
+    "data": null
+  }
+}

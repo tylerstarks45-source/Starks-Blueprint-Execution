@@ -1,0 +1,114 @@
+{
+  "validation": "PASS",
+  "passed": 21,
+  "failed": 0,
+  "rawCredentialValuesIncluded": false,
+  "disposableRuntimeRetained": false,
+  "checks": [
+    {
+      "name": "schema and secure migrations apply",
+      "passed": true,
+      "detail": "665_001_created_deployment_logs.js\nApplied 1778948667_001_created_deployment_versions.js\nApplied 1778948669_001_created_execution_logs.js\nApplied 1778948671_001_created_execution_schedules.js\nApplied 1778948674_001_created_ai_build_requests.js\nApplied 1778948676_001_created_ai_activities.js\nApplied 1778948677_001_created_ai_task_pipelines.js\nApplied 1778948679_001_created_ai_execution_plans.js\nApplied 1778948681_001_created_analytics_metrics.js\nApplied 1778948683_001_created_ai_models.js\nApplied 1778948685_001_created_ai_routing_rules.js\nApplied 1778948700_001_created_executions.js\nApplied 1779364450_002_add_role_to_users.js\nApplied 1779557879_001_created_credits_transactions.js\nApplied 1779557882_001_created_token_usage.js\nApplied 1779557884_001_created_user_credits.js\nApplied 1779557889_002_update_indexes_for_user_credits.js\nApplied 1790000000000_secure_admin_from_env.js\nApplied 1790000000050_secure_reference_settings_from_env.js\nApplied 1790000000100_synthetic_reference_fixtures.js\n"
+    },
+    {
+      "name": "required collections exist",
+      "passed": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "contact submission rules are authenticated for reads",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public tools create rule requires authentication",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "user_credits unique index present",
+      "passed": true,
+      "detail": "[\"CREATE UNIQUE INDEX idx_user_credits_userId ON user_credits (userId)\"]"
+    },
+    {
+      "name": "secure synthetic admin initialized",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "admin password stored only as hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "secure migrations contain no owner-domain account names",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "secure migrations contain no hard-coded credential assignments",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "active frontend shim remains REST compatibility layer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "disposable server starts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "public browse tools workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "public browse blueprints workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "public browse updates workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "published feed workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "anonymous tool creation rejected",
+      "passed": true,
+      "detail": "status=400"
+    },
+    {
+      "name": "public contact submission workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "anonymous contact submission records not exposed",
+      "passed": true,
+      "detail": "status=200,items=0"
+    },
+    {
+      "name": "secure admin authentication workflow",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "authorized admin can review contact submissions",
+      "passed": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "authorized admin create-tool workflow",
+      "passed": true,
+      "detail": "status=200"
+    }
+  ]
+}

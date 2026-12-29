@@ -391,12 +391,33 @@ def scan_paths(cwd: Path, inputs: list[str], store: FindingStore) -> int:
 
 def scan_history(cwd: Path, store: FindingStore) -> int:
     rev = subprocess.check_output(["git", "rev-list", "--objects", "--all"], cwd=cwd, text=True, encoding="utf-8", errors="replace")
-    path_by_oid: dict[str, str] = {}
+    paths_by_oid: dict[str, list[str]] = {}
     for line in rev.splitlines():
         if " " in line:
             oid, path = line.split(" ", 1)
-            path_by_oid[oid] = path.strip()
-    oids = list(path_by_oid)
+            paths_by_oid.setdefault(oid, []).append(path.strip())
+
+    zero_oid = "0" * 40
+    raw_diff = subprocess.check_output(
+        ["git", "log", "--all", "--raw", "--no-renames", "--root", "-m", "-z", "--abbrev=40", "--format=format:COMMIT%x00%H%x00"],
+        cwd=cwd,
+    )
+    fields = raw_diff.split(b"\x00")
+    index = 0
+    while index + 1 < len(fields):
+        metadata = fields[index].strip()
+        if metadata.startswith(b":"):
+            parts = metadata.split()
+            if len(parts) >= 5:
+                oid = parts[3].decode("ascii", "replace")
+                if oid != zero_oid:
+                    object_path = fields[index + 1].decode("utf-8", "replace")
+                    if oid in paths_by_oid and object_path not in paths_by_oid[oid]:
+                        paths_by_oid[oid].append(object_path)
+                index += 2
+                continue
+        index += 1
+    oids = list(paths_by_oid)
     if not oids:
         return 0
     scanned = 0
@@ -418,11 +439,14 @@ def scan_history(cwd: Path, store: FindingStore) -> int:
                 if typ != "blob":
                     continue
                 if size > MAX_BLOB_BYTES:
-                    store.skipped_large.append({"path": path_by_oid[oid], "objectId": oid, "size": size, "reason": "blob budget"})
+                    store.skipped_large.append({"path": paths_by_oid[oid][0], "objectId": oid, "size": size, "reason": "blob budget", "additionalPathCount": len(paths_by_oid[oid]) - 1})
                     continue
-                scan_bytes(data, path_by_oid[oid], "git-object", store, object_id=oid)
-                scanned += 1
+                for object_path in paths_by_oid[oid]:
+                    scan_bytes(data, object_path, "git-object", store, object_id=oid)
+                    scanned += 1
             proc.kill()
+            proc.wait()
+            proc.stdout.close()
     finally:
         try:
             os.unlink(input_path)

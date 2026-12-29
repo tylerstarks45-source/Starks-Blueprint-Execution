@@ -12,7 +12,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from secret_scanner import FindingStore, finalize_findings, scan_bytes, should_fail
+from secret_scanner import FindingStore, finalize_findings, scan_bytes, scan_history, should_fail
 
 SECURITY_DIR = Path(__file__).resolve().parent
 
@@ -165,6 +165,28 @@ class SecretScannerTests(unittest.TestCase):
                 self.assertIn("SHA256SUMS.txt", archive.namelist())
                 self.assertIn("ARTIFACT_SECURITY_MANIFEST.json", archive.namelist())
             self.assertTrue((root / "good.zip.sha256").exists())
+
+    def test_history_scan_covers_duplicate_git_paths_for_identical_blobs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            payload = b"OPENROUTER_API_KEY=" + shaped_openrouter() + bytes([10])
+            (root / "first.env").write_bytes(payload)
+            (root / "second.env").write_bytes(payload)
+            subprocess.run(["git", "add", "first.env", "second.env"], cwd=root, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=Scanner Test", "-c", "user.email=scanner@test.internal", "commit", "-q", "-m", "fixture"],
+                cwd=root,
+                check=True,
+            )
+            store = FindingStore()
+            scan_history(root, store)
+            rows = finalize_findings(store)
+            keys = [row for row in rows if row["category"] == "openrouter_api_key"]
+            self.assertEqual(len(keys), 1)
+            paths = {occurrence["path"] for occurrence in keys[0]["occurrences"]}
+            self.assertIn("first.env", paths)
+            self.assertIn("second.env", paths)
 
     def test_artifact_packager_rejects_symlinked_files(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -80,6 +80,15 @@ describe("admin bootstrap hardening", () => {
     expect(res.status).toBe(404);
   });
 
+  it("does not spend shared login quota while disabled", async () => {
+    delete process.env["ADMIN_BOOTSTRAP_TOKEN"];
+    delete process.env["ADMIN_BOOTSTRAP_ENABLED"];
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const res = await request(app).post("/api/auth/admin-bootstrap").send({ email, newPassword: "x".repeat(12) });
+      expect(res.status).toBe(404);
+    }
+  });
+
   it("fails closed in production without an explicit production override", async () => {
     process.env["ADMIN_BOOTSTRAP_TOKEN"] = strongToken;
     process.env["ADMIN_BOOTSTRAP_ENABLED"] = "true";

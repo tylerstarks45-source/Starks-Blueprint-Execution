@@ -33,6 +33,14 @@ const resetLimiter = rateLimit({
   message: { error: "Too many password reset requests. Please try again later." },
 });
 
+const bootstrapLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many bootstrap attempts. Please try again in 15 minutes." },
+});
+
 const router: IRouter = Router();
 
 if (!process.env["SESSION_SECRET"]) {
@@ -525,7 +533,11 @@ router.patch("/auth/notification-prefs", async (req, res) => {
   return res.json({ success: true });
 });
 
-router.post("/auth/admin-bootstrap", authLimiter, async (req, res) => {
+router.post("/auth/admin-bootstrap", (req, res, next) => {
+  const bootstrapToken = process.env["ADMIN_BOOTSTRAP_TOKEN"];
+  if (!bootstrapToken || !adminBootstrapEnabled()) return next();
+  return bootstrapLimiter(req, res, next);
+}, async (req, res) => {
   const bootstrapToken = process.env["ADMIN_BOOTSTRAP_TOKEN"];
   if (!bootstrapToken || !adminBootstrapEnabled()) {
     return res.status(404).json({ error: "Not found." });

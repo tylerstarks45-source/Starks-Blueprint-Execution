@@ -165,6 +165,7 @@ class Finding:
     occurrences: list[Occurrence] = field(default_factory=list)
     classification: str = "credential-shaped potentially sensitive value"
     synthetic_fixture: bool = False
+    intrinsic_false_positive: bool = False
 
     def add(self, occurrence: Occurrence) -> None:
         if len(self.occurrences) < 100:
@@ -195,12 +196,14 @@ class FindingStore:
             return
         fingerprint = sha12(value)
         key = (category, fingerprint)
+        fixture_candidate = category in {"plaintext_password_assignment", "generic_secret_assignment", "high_entropy_token"}
         if key not in self.findings:
-            synthetic = synthetic_hint or false_positive_value(value) or (fixture_like(path) and category in {"plaintext_password_assignment", "generic_secret_assignment", "high_entropy_token"})
+            intrinsic = synthetic_hint or false_positive_value(value)
             if category == "credentialed_database_url" and local_database_url(value):
-                synthetic = True
+                intrinsic = True
             if category == "generic_secret_assignment" and (env_var_name_value(value) or code_expression_value(value)):
-                synthetic = True
+                intrinsic = True
+            synthetic = intrinsic or (fixture_candidate and fixture_like(path))
             self.findings[key] = Finding(
                 category=category,
                 severity=base_severity,
@@ -208,13 +211,15 @@ class FindingStore:
                 value_length=len(value),
                 entropy=entropy(value),
                 synthetic_fixture=synthetic,
+                intrinsic_false_positive=intrinsic,
             )
         finding = self.findings[key]
         if key_name:
             finding.key_names.add(key_name.decode("utf-8", "replace"))
-        if fixture_like(path) and category in {"plaintext_password_assignment", "generic_secret_assignment", "high_entropy_token"}:
-            finding.synthetic_fixture = True
+        if fixture_candidate and not fixture_like(path) and not finding.intrinsic_false_positive:
+            finding.synthetic_fixture = False
         if false_positive_value(value):
+            finding.intrinsic_false_positive = True
             finding.synthetic_fixture = True
         finding.add(Occurrence(path=normalize_path(path), source=source, line=line, object_id=object_id, container=container))
 

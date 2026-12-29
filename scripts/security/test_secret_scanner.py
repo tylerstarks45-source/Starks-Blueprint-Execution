@@ -102,6 +102,18 @@ class SecretScannerTests(unittest.TestCase):
         self.assertEqual(plaintext[0]["status"], "false-positive")
         self.assertFalse(should_fail(rows, "new"))
 
+    def test_fixture_occurrence_does_not_hide_same_value_in_production_source(self):
+        password = ("Production" + "Runtime" + "12345").encode()
+        payload = b'password = "' + password + b'"' + bytes([10])
+        store = FindingStore()
+        scan_bytes(payload, "src/__tests__/fixture.js", "test", store)
+        scan_bytes(payload, "src/runtime/config.js", "test", store)
+        rows = finalize_findings(store)
+        plaintext = [row for row in rows if row["category"] == "plaintext_password_assignment"]
+        self.assertEqual(len(plaintext), 1)
+        self.assertEqual(plaintext[0]["status"], "new")
+        self.assertEqual(plaintext[0]["severity"], "high")
+
     def test_known_registry_is_path_precise_not_blanket(self):
         secret = shaped_openrouter()
         known_path = SECURITY_DIR / "known-exposures.json"

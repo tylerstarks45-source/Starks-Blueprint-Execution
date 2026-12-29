@@ -49,6 +49,24 @@ class SecureReferenceToolingTests(unittest.TestCase):
             self.assertIn("must not overlap", overlapping.stderr)
             self.assertTrue((src / "1000000000000_created_example.js").exists())
 
+            outside = base / "outside-output"
+            outside.mkdir()
+            (outside / "keep.txt").write_text("keep", encoding="utf-8")
+            link = base / "linked-output"
+            try:
+                link.symlink_to(outside, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                link = None
+            if link is not None:
+                symlinked = subprocess.run(
+                    [sys.executable, str(SECURITY_DIR / "extract_pocketbase_schema_migrations.py"), "--input", str(src), "--output", str(link), "--replace-output"],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(symlinked.returncode, 0)
+                self.assertIn("symlink", symlinked.stderr)
+                self.assertTrue((outside / "keep.txt").exists())
+
     def test_secure_admin_bootstrap_is_environment_injected(self):
         migration = (SECURE_REF / "pb_migrations" / "1790000000000_secure_admin_from_env.js").read_text(encoding="utf-8")
         self.assertIn('$os.getenv("PB_REFERENCE_ADMIN_EMAIL")', migration)

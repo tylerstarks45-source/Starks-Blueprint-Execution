@@ -27,6 +27,20 @@ DATA_NAME_PATTERN = re.compile(r"(?:^|_)(?:seed|create_user|delete_.+_by_filter|
 SCHEMA_PATTERN = re.compile(r"\bnew\s+Collection\s*\(|\bapp\.save\s*\(\s*collection\s*\)|\bapp\.save\s*\(\s*collection\s*\w*\s*\)", re.I | re.S)
 
 
+
+
+def has_symlink_component(path: Path) -> bool:
+    absolute = path.absolute()
+    current = Path(absolute.anchor)
+    if not str(current):
+        return False
+    for part in absolute.parts[1:]:
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
 def migration_kind(name: str, text: str) -> tuple[str, str]:
     lower_name = name.lower()
     if DATA_NAME_PATTERN.search(lower_name):
@@ -50,7 +64,10 @@ def main() -> int:
     args = parser.parse_args()
 
     src = Path(args.input).resolve()
-    out = Path(args.output).resolve()
+    out_input = Path(args.output)
+    if has_symlink_component(out_input):
+        raise SystemExit("output path must not contain symlink components")
+    out = out_input.resolve()
     if not src.is_dir():
         raise SystemExit(f"input migrations directory not found: {src}")
     if src == out or src in out.parents or out in src.parents:

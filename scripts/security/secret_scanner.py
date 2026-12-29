@@ -48,7 +48,7 @@ PLAINTEXT_PASSWORD_ASSIGN = re.compile(
 FALSE_POSITIVE_WORDS = (
     b"placeholder", b"example", b"sample", b"dummy", b"fake", b"test-only",
     b"test_only", b"not_a_secret", b"not-a-secret", b"changeme", b"change-me",
-    b"your_", b"your-", b"replace", b"redacted", b"release-ci", b"smoke", b"correct-horse", b"test-admin", b"test-jwt", b"automated-tests", b"development-admin", b"\xe2\x80\xa6",
+    b"your_", b"your-", b"replace", b"redacted", b"release-ci", b"smoke", b"correct-horse", b"test-admin", b"test-jwt", b"automated-tests", b"development-admin", b"...", b"\xe2\x80\xa6",
 )
 
 FIXTURE_PATH_PARTS = (
@@ -93,6 +93,10 @@ def local_database_url(value: bytes) -> bool:
 
 def env_var_name_value(value: bytes) -> bool:
     return bool(re.fullmatch(rb"[A-Z][A-Z0-9_]{7,80}", value))
+
+
+def namespaced_identifier_value(value: bytes) -> bool:
+    return bool(re.fullmatch(rb"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_-]+)+", value))
 
 
 def code_expression_value(value: bytes) -> bool:
@@ -254,6 +258,8 @@ def scan_bytes(data: bytes, path: str, source: str, store: FindingStore, *, obje
                 continue
             if separator == b":":
                 if unquoted and re.fullmatch(rb"[A-Za-z_$][A-Za-z0-9_$]*", value):
+                    continue
+                if namespaced_identifier_value(value):
                     continue
                 if not mixed_character_secret(value):
                     continue

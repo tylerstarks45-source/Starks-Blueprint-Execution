@@ -57,6 +57,12 @@ class SecretScannerTests(unittest.TestCase):
         generic = [row for row in rows if row["category"] == "generic_secret_assignment" and row["status"] == "new"]
         self.assertEqual(generic, [])
 
+    def test_placeholder_ellipsis_and_namespaced_identifiers_are_not_actionable(self):
+        payload = b"STRIPE_SECRET_KEY=sk_test_..." + bytes([10]) + b'DESIGN_TOKENS: "uvcf.design_tokens"' + bytes([10])
+        _, rows = scan(payload, "docs.ts")
+        actionable = [row for row in rows if row["category"] == "generic_secret_assignment" and row["status"] == "new"]
+        self.assertEqual(actionable, [])
+
     def test_recursive_zip_and_tar_archive_scanning(self):
         secret = shaped_openrouter()
         tar_buffer = io.BytesIO()

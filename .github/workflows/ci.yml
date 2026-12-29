@@ -24,6 +24,28 @@ jobs:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/sbep
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret and sensitive-file regression checks
+        run: |
+          python3 scripts/security/test_secret_scanner.py
+          python3 scripts/security/test_secure_reference_tooling.py
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if ! git rev-parse --verify --quiet "$base" >/dev/null; then
+            base="$(git rev-parse HEAD^ 2>/dev/null || printf HEAD)"
+          fi
+          python3 scripts/security/scan_secrets.py --diff-base "$base" --json-output security-scan-report.json --fail-on any
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sanitized-secret-scan-report
+          path: security-scan-report.json
+          if-no-files-found: ignore
+          retention-days: 30
       - uses: pnpm/action-setup@v4
         with:
           version: 10.34.9

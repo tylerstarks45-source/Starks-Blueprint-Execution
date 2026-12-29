@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "classification": "clearly synthetic reference fixture data",
+    "realPeople": false,
+    "realAccounts": false,
+    "realCredentials": false,
+    "emailDomainPolicy": "reserved .test/.example domains or test.internal only"
+  },
+  "users": [
+    {
+      "email": "reference-user@test.internal",
+      "name": "SYNTHETIC Reference User",
+      "passwordEnvironmentVariable": "PB_REFERENCE_USER_PASSWORD",
+      "verified": true,
+      "role": "USER"
+    }
+  ],
+  "blueprints": [
+    {
+      "name": "SYNTHETIC Reference Blueprint",
+      "description": "Synthetic schema-validation blueprint. It does not represent a real business, customer, revenue result, or operating instruction.",
+      "system_name": "synthetic-reference-system"
+    }
+  ],
+  "tools": [
+    {
+      "name": "SYNTHETIC Reference Tool",
+      "description": "Synthetic schema-validation tool record with no external account or credential binding.",
+      "category": "synthetic-reference"
+    }
+  ],
+  "saved_systems": [
+    {
+      "systemName": "SYNTHETIC Saved Reference System",
+      "notes": "Synthetic fixture only. No production data."
+    }
+  ]
+}

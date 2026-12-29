@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Regression tests for the sanitized repository secret scanner."""
+from __future__ import annotations
+
+import io
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from secret_scanner import FindingStore, finalize_findings, scan_bytes, should_fail
+
+SECURITY_DIR = Path(__file__).resolve().parent
+
+
+def shaped_openrouter() -> bytes:
+    return ("sk-or-v1-" + "a1b2c3" * 8).encode()
+
+
+def scan(data: bytes, path: str):
+    store = FindingStore()
+    scan_bytes(data, path, "test", store)
+    return store, finalize_findings(store)
+
+
+class SecretScannerTests(unittest.TestCase):
+    def test_high_confidence_key_detection_is_sanitized(self):
+        secret = shaped_openrouter()
+        store, rows = scan(b"OPENROUTER_API_KEY=" + secret + b"\n", "apps/api/runtime.txt")
+        matches = [row for row in rows if row["category"] == "openrouter_api_key"]
+        self.assertEqual(len(matches), 1)
+        rendered = json.dumps(rows)
+        self.assertNotIn(secret.decode(), rendered)
+        self.assertIn("sanitizedFingerprintSha256_12", rendered)
+        self.assertTrue(should_fail(rows, "new"))
+
+    def test_recursive_zip_and_tar_archive_scanning(self):
+        secret = shaped_openrouter()
+        tar_buffer = io.BytesIO()
+        with tarfile.open(fileobj=tar_buffer, mode="w:gz") as tar:
+            payload = b"OPENROUTER_API_KEY=" + secret + b"\n"
+            info = tarfile.TarInfo("./apps/api/.env")
+            info.size = len(payload)
+            tar.addfile(info, io.BytesIO(payload))
+        zip_buffer = io.BytesIO()
+        with zipfile.ZipFile(zip_buffer, "w") as archive:
+            archive.writestr("app.tar.gz", tar_buffer.getvalue())
+        _, rows = scan(zip_buffer.getvalue(), "release/export.zip")
+        key_rows = [row for row in rows if row["category"] == "openrouter_api_key"]
+        self.assertEqual(len(key_rows), 1)
+        self.assertIn("export.zip!app.tar.gz!./apps/api/.env", key_rows[0]["occurrences"][0]["path"])
+
+    def test_sensitive_runtime_files_are_detected(self):
+        _, rows = scan(b"not a real database", "reference/pb_data/data.db")
+        self.assertTrue(any(row["category"] == "runtime_database_file" for row in rows))
+        _, rows = scan(b"x", "config/.env")
+        self.assertTrue(any(row["category"] == "environment_file" for row in rows))
+        _, rows = scan(b"x", "backups/prod.dump")
+        self.assertTrue(any(row["category"] == "backup_or_dump_file" for row in rows))
+
+    def test_plaintext_password_detection_and_fixture_classification(self):
+        password = ("Correct" + "Horse" + "12345").encode()
+        payload = b'password = "' + password + b'"\n'
+        _, rows = scan(payload, "src/config.js")
+        plaintext = [row for row in rows if row["category"] == "plaintext_password_assignment"]
+        self.assertEqual(len(plaintext), 1)
+        self.assertEqual(plaintext[0]["status"], "new")
+
+        fixture = b'password = "test-only-placeholder-password"\n'
+        _, rows = scan(fixture, "src/__tests__/fixture.js")
+        plaintext = [row for row in rows if row["category"] == "plaintext_password_assignment"]
+        self.assertEqual(len(plaintext), 1)
+        self.assertEqual(plaintext[0]["status"], "false-positive")
+        self.assertFalse(should_fail(rows, "new"))
+
+    def test_known_registry_is_path_precise_not_blanket(self):
+        secret = shaped_openrouter()
+        known_path = SECURITY_DIR / "known-exposures.json"
+        registry = json.loads(known_path.read_text(encoding="utf-8"))
+        fp = registry["knownFindings"][0]["sanitizedFingerprintSha256_12"]
+        exact = registry["knownFindings"][0]["paths"][0]
+        payload = b"OPENROUTER_API_KEY=" + secret + b"\n"
+
+        # This test deliberately rewrites the fixture fingerprint to match the test value in memory only.
+        import hashlib
+        test_fp = hashlib.sha256(secret).hexdigest()[:12]
+        registry["knownFindings"][0]["sanitizedFingerprintSha256_12"] = test_fp
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_registry = Path(tmp) / "known.json"
+            tmp_registry.write_text(json.dumps(registry), encoding="utf-8")
+            store = FindingStore()
+            scan_bytes(payload, exact, "test", store)
+            rows = finalize_findings(store, tmp_registry)
+            key_rows = [row for row in rows if row["category"] == "openrouter_api_key"]
+            self.assertEqual(key_rows[0]["status"], "known")
+
+            store = FindingStore()
+            scan_bytes(payload, "different/path/.env", "test", store)
+            rows = finalize_findings(store, tmp_registry)
+            key_rows = [row for row in rows if row["category"] == "openrouter_api_key"]
+            self.assertEqual(key_rows[0]["status"], "new")
+
+    def test_artifact_packager_blocks_sensitive_names_and_packages_allowlisted_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "safe.txt").write_text("safe report\n", encoding="utf-8")
+            (root / ".env").write_text("SAFE=value\n", encoding="utf-8")
+            blocked = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "package_artifact.py"), str(root / "bad.zip"), "safe.txt", ".env", "--base-dir", str(root), "--known-findings", str(SECURITY_DIR / "known-exposures.json")],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("artifact packaging blocked", blocked.stderr)
+
+            ok = subprocess.run(
+                [sys.executable, str(SECURITY_DIR / "package_artifact.py"), str(root / "good.zip"), "safe.txt", "--base-dir", str(root), "--known-findings", str(SECURITY_DIR / "known-exposures.json")],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            with zipfile.ZipFile(root / "good.zip") as archive:
+                self.assertIn("safe.txt", archive.namelist())
+                self.assertIn("SHA256SUMS.txt", archive.namelist())
+                self.assertIn("ARTIFACT_SECURITY_MANIFEST.json", archive.namelist())
+            self.assertTrue((root / "good.zip.sha256").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,7 +17,7 @@ jobs:
           python3 scripts/security/test_secret_scanner.py
           python3 scripts/security/test_secure_reference_tooling.py
           python3 scripts/security/scan_secrets.py --history --json-output security-history-scan-report.json --fail-on new
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sanitized-security-history-scan-report

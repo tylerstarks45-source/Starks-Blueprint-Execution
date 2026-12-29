@@ -48,7 +48,7 @@ Project ASCENSION Phase 01B adds repository-local controls intended to prevent r
    - existing frozen-lockfile, minimum-release-age, build-script allowlist, typecheck, migration and regression CI remain mandatory.
 
 9. **PocketBase reference replacement preparation** — `horizons-reference/apps/pocketbase/secure-reference/`
-   - fail-closed schema-only migration extractor;
+   - fail-closed schema-only migration extractor plus 114 committed schema-only migration candidates;
    - environment-injected disposable admin bootstrap;
    - clearly synthetic fixture records;
    - runtime data outside the repository;

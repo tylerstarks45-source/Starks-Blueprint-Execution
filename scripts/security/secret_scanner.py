@@ -40,7 +40,7 @@ SECRET_PATTERNS = [
 
 GENERIC_SECRET_KEY = re.compile(
     rb"(?i)\b([A-Z][A-Z0-9_]*(?:API_KEY|SECRET|PASSWORD|TOKEN|PRIVATE_KEY|ENCRYPTION_KEY|AUTH_TOKEN|ACCESS_TOKEN|BEARER_TOKEN|WEBHOOK_SECRET|CLIENT_SECRET|DATABASE_URL)[A-Z0-9_]*)"
-    rb"[\"']?\s*([:=])\s*[\"']([^\"'\r\n#]{8,240})[\"']"
+    rb"[\"']?\s*([:=])\s*(?:[\"']([^\"'\r\n#]{8,240})[\"']|([^\s\r\n#,;]{8,240}))"
 )
 PLAINTEXT_PASSWORD_ASSIGN = re.compile(
     rb"(?i)(?:setPassword\([\"']([^\"']{8,240})[\"']\)|(?:[\"']password(?:Confirm)?[\"']|\bpassword(?:Confirm)?)\s*[:=]\s*[\"']([^\"'\r\n#]{8,240})[\"'])"
@@ -96,7 +96,10 @@ def env_var_name_value(value: bytes) -> bool:
 
 
 def code_expression_value(value: bytes) -> bool:
-    return any(token in value for token in (b"(", b")", b"$", b"<", b">", b" ", b"+", b"/", b"."))
+    lower = value.lower()
+    expression_terms = (b"process.", b"process[", b"randombytes", b"crypto.", b"require(", b"import(", b"function", b"=>")
+    punctuation = (b"(", b")", b"$", b"<", b">", b" ", b"\"", b"'", b"[", b"]", bytes([92]))
+    return any(term in lower for term in expression_terms) or any(token in value for token in punctuation)
 
 
 def binary_data(data: bytes) -> bool:
@@ -240,13 +243,20 @@ def scan_bytes(data: bytes, path: str, source: str, store: FindingStore, *, obje
     # false positives from compiled strings and compressed data.
     if not binary_data(data):
         for match in GENERIC_SECRET_KEY.finditer(data):
-            key_name, separator, value = match.group(1), match.group(2), match.group(3)
+            key_name, separator = match.group(1), match.group(2)
+            value = match.group(3) or match.group(4)
             line = data[: match.start()].count(b"\n") + 1
             # Object-literal labels such as OPENROUTER_API_KEY: "OpenRouter" are provider
             # display metadata, not credentials. Equals-sign env/shell assignments remain
             # more strongly suspicious because that is how real local secret files are written.
-            if separator == b":" and not mixed_character_secret(value):
+            unquoted = match.group(4) is not None
+            if unquoted and not re.fullmatch(rb"[A-Z][A-Z0-9_]{7,80}", key_name):
                 continue
+            if separator == b":":
+                if unquoted and re.fullmatch(rb"[A-Za-z_$][A-Za-z0-9_$]*", value):
+                    continue
+                if not mixed_character_secret(value):
+                    continue
             if len(value) < 12 and env_var_name_value(value):
                 continue
             store.add_value("generic_secret_assignment", "high", value, path, "archive-member" if container else source, line=line, object_id=object_id, container=container, key_name=key_name)

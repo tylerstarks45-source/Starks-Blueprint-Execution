@@ -65,7 +65,11 @@ def main() -> int:
         entries.append(entry)
         if action == "copy":
             header = "// Schema-only extraction candidate. Record/credential mutations were not copied.\n// Review ordering and manual-review gaps before use.\n"
-            (out / path.name).write_text(header + text, encoding="utf-8")
+            # Historical reference comments pointed at generated runtime pb_data types.
+            # They are comments only, but removing them keeps the disposable reference
+            # independent of excluded runtime database artifacts.
+            schema_text = re.sub(r"^/// <reference path=\"[^\"]*pb_data/[^\"]*\" />\r?\n", "", text, count=1, flags=re.M)
+            (out / path.name).write_text(header + schema_text, encoding="utf-8")
             copied += 1
 
     store = FindingStore()

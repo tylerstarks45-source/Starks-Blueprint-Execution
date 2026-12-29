@@ -58,6 +58,16 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertIn("test.internal", rendered)
         self.assertNotIn("@starksglobalgroup.net", rendered)
 
+    def test_reviewed_schema_only_extraction_is_committed_and_sanitized(self):
+        schema_files = sorted((SECURE_REF / "pb_schema_only").glob("*.js"))
+        manifest = json.loads((SECURE_REF / "schema-extraction-manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(schema_files), 114)
+        self.assertEqual(manifest["copiedSchemaMigrationCount"], len(schema_files))
+        combined = "\n".join(path.read_text(encoding="utf-8", errors="replace") for path in schema_files)
+        self.assertNotIn("setPassword(", combined)
+        self.assertNotIn("new Record(", combined)
+        self.assertNotIn("@starksglobalgroup.net", combined)
+
     def test_initializer_requires_environment_and_repository_external_data_dir(self):
         initializer = (SECURE_REF / "init-disposable-admin.mjs").read_text(encoding="utf-8")
         self.assertIn("PB_REFERENCE_ADMIN_EMAIL", initializer)

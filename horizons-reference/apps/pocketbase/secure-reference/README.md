@@ -27,7 +27,7 @@ The extractor is deliberately fail-closed:
 - output is scanned with the sanitized secret scanner and the command fails if actionable credential-shaped content remains;
 - the manifest records every copied/skipped file and the manual-review gap.
 
-A dry extraction during Phase 01B copied 114 schema-shaped candidates, skipped 83 record/uncertain migrations, and found no actionable scanner findings. That result is preparation evidence, not proof that the extracted schema is operationally complete.
+The reviewed extraction output is committed in `pb_schema_only/`: 114 schema-shaped candidates, with 83 record/uncertain migrations skipped and no actionable scanner findings. That result is preparation evidence, not proof that the extracted schema is operationally complete. The skipped files remain unreviewed gaps; do not treat the disposable reference as a complete reproduction of the legacy runtime until manual review finishes.
 
 ## Disposable local runtime initialization
 

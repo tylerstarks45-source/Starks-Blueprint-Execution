@@ -38,6 +38,25 @@ class SecretScannerTests(unittest.TestCase):
         self.assertIn("sanitizedFingerprintSha256_12", rendered)
         self.assertTrue(should_fail(rows, "new"))
 
+    def test_detects_unquoted_environment_style_assignment(self):
+        value = bytes((x % 26) + 97 for x in range(40))
+        _, rows = scan(b"PRIVATE_SERVICE_TOKEN=" + value + b"\n", "service.conf")
+        generic = [row for row in rows if row["category"] == "generic_secret_assignment"]
+        self.assertEqual(len(generic), 1)
+        self.assertEqual(generic[0]["status"], "new")
+
+    def test_base64_punctuation_does_not_make_assignment_synthetic(self):
+        value = b"Ab0" + b"a1B2+/==" * 5
+        _, rows = scan(b"SERVICE_API_KEY=" + value + b"\n", "service.env")
+        generic = [row for row in rows if row["category"] == "generic_secret_assignment"]
+        self.assertEqual(len(generic), 1)
+        self.assertEqual(generic[0]["status"], "new")
+
+    def test_identifier_references_are_not_reported_as_unquoted_secrets(self):
+        _, rows = scan(b"SESSION_SECRET: sessionSecret\nCONVERGENCE_TEST_CREDENTIAL_ENCRYPTION_KEY: credentialEncryptionKey\n", "vitest.config.ts")
+        generic = [row for row in rows if row["category"] == "generic_secret_assignment" and row["status"] == "new"]
+        self.assertEqual(generic, [])
+
     def test_recursive_zip_and_tar_archive_scanning(self):
         secret = shaped_openrouter()
         tar_buffer = io.BytesIO()

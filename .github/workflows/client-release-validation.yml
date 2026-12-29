@@ -52,7 +52,7 @@ jobs:
         working-directory: artifacts/desktop
         run: pnpm exec tauri build --bundles ${{ matrix.bundles }}
       - name: Upload unsigned desktop bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: starks-desktop-${{ runner.os }}-unsigned
           path: |
@@ -84,7 +84,7 @@ jobs:
           EXPO_PUBLIC_DOMAIN: mobile-ci.starksglobalgroup.net
         run: pnpm run build
       - name: Upload Expo static bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: starks-mobile-expo-static-bundles
           path: artifacts/mobile/static-build/**

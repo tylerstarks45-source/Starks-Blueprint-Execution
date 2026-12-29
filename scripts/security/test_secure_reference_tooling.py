@@ -84,6 +84,7 @@ class SecureReferenceToolingTests(unittest.TestCase):
         self.assertIn("runtime data directory must be outside", initializer)
         self.assertIn("refusing to modify an existing database", initializer)
         self.assertIn("credential values are intentionally not printed", initializer)
+        self.assertLess(initializer.index("if (!execute)"), initializer.index("mkdirSync(emptyHooks"))
         self.assertNotIn("setPassword(\"", initializer)
 
 

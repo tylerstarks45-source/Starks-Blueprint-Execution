@@ -49,9 +49,6 @@ if (execute && existsSync(dataDir)) {
   if (!reusableEmptyDirectory) fail("runtime data directory must be absent or empty; refusing to modify an existing database");
 }
 
-mkdirSync(emptyHooks, { recursive: true });
-mkdirSync(dataDir, { recursive: true });
-
 const commandArgs = [
   "migrate", "up",
   `--dir=${dataDir}`,
@@ -68,6 +65,9 @@ if (!execute) {
   console.log("set --execute to initialize the disposable runtime; credential values are intentionally not printed");
   process.exit(0);
 }
+
+mkdirSync(emptyHooks, { recursive: true });
+mkdirSync(dataDir, { recursive: true });
 
 const staged = mkdtempSync(path.join(os.tmpdir(), "sgg-pb-secure-migrations-"));
 try {

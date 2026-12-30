@@ -4,7 +4,6 @@ import { requireAuthActive } from "../lib/auth";
 import { z } from "zod";
 import { db, pool, generatedFilesTable, runtimeJobsTable } from "@workspace/db";
 import { eq, and, inArray, desc } from "drizzle-orm";
-import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
 import { generateImage, synthesizeSpeech } from "../lib/openrouter-media";
 import { storeMedia } from "../lib/media-store";
 
@@ -22,10 +21,6 @@ function mapVoiceStyleToOpenAi(style: string): OpenAiTtsVoice {
 }
 
 const router: IRouter = Router();
-
-async function getUserCredential(userId: number, key: string): Promise<string | null> {
-  return (await loadConnectorCredentials((await connectorScope(userId, null))!, [key]))[key] ?? null;
-}
 
 // Save completed media to generated_files
 async function saveMediaFile(
@@ -200,140 +195,17 @@ router.get("/media-gen/jobs/:jobId", async (req, res): Promise<void> => {
   // Poll provider for current status
   const provider = payload.provider as string;
   const providerJobId = payload.providerJobId as string;
-  const mediaUserId = payload.userId as number;
 
   try {
-    // ── HeyGen polling ──────────────────────────────────────────────────────
-    if (provider === "heygen") {
-      const heygenKey = await getUserCredential(mediaUserId, "HEYGEN_API_KEY");
-      if (!heygenKey) {
-        res.status(503).json({ error: "HeyGen key not found" });
-        return;
-      }
-
-      const pollRes = await fetch(
-        `https://api.heygen.com/v1/video_status.get?video_id=${providerJobId}`,
-        { headers: { "X-Api-Key": heygenKey } },
-      );
-
-      if (!pollRes.ok) {
-        res.json({ jobId, status: "active", provider: "HeyGen", progress: "Checking status…" });
-        return;
-      }
-
-      const pollData = (await pollRes.json()) as {
-        data?: { status?: string; video_url?: string; thumbnail_url?: string; error?: string };
-      };
-
-      const pStatus = pollData.data?.status;
-
-      if (pStatus === "completed") {
-        const videoUrl = pollData.data?.video_url ?? "";
-        const thumbnailUrl = pollData.data?.thumbnail_url ?? null;
-        const fileId = await saveMediaFile(
-          mediaUserId,
-          `heygen-video-${Date.now()}.mp4`,
-          "video",
-          videoUrl,
-          `AI avatar video: ${(payload.prompt as string).slice(0, 100)}`,
-        );
-        await pool.query(
-          `UPDATE runtime_jobs SET status = 'completed', result = $1, completed_at = NOW() WHERE job_id = $2`,
-          [JSON.stringify({ mediaUrl: videoUrl, thumbnailUrl, fileId }), jobId],
-        );
-        res.json({ jobId, status: "completed", provider: "HeyGen", mediaUrl: videoUrl, thumbnailUrl, fileId });
-        return;
-      }
-
-      if (pStatus === "failed") {
-        await pool.query(
-          `UPDATE runtime_jobs SET status = 'failed', error = $1, completed_at = NOW() WHERE job_id = $2`,
-          [pollData.data?.error ?? "HeyGen generation failed", jobId],
-        );
-        res.json({ jobId, status: "failed", error: pollData.data?.error ?? "Generation failed" });
-        return;
-      }
-
-      const progressMap: Record<string, string> = {
-        pending: "Queued for generation…",
-        processing: "Generating video…",
-        waiting: "Waiting in queue…",
-      };
-      res.json({
+    if (provider === "heygen" || provider === "runway") {
+      // Direct HeyGen/Runway inference and credential use are prohibited. Legacy
+      // jobs are not contacted or mutated here; clients receive an explicit
+      // terminal incompatibility response instead of silently polling forever.
+      res.status(410).json({
         jobId,
-        status: "active",
-        provider: "HeyGen",
-        providerStatus: pStatus,
-        progress: progressMap[pStatus ?? ""] ?? "Generating…",
-      });
-      return;
-    }
-
-    // ── Runway polling ──────────────────────────────────────────────────────
-    if (provider === "runway") {
-      const runwayKey = await getUserCredential(mediaUserId, "RUNWAY_API_KEY");
-      if (!runwayKey) {
-        res.status(503).json({ error: "Runway key not found" });
-        return;
-      }
-
-      const pollRes = await fetch(
-        `https://api.dev.runwayml.com/v1/tasks/${providerJobId}`,
-        {
-          headers: {
-            "Authorization": `Bearer ${runwayKey}`,
-            "X-Runway-Version": "2024-11-06",
-          },
-        },
-      );
-
-      if (!pollRes.ok) {
-        res.json({ jobId, status: "active", provider: "Runway", progress: "Checking status…" });
-        return;
-      }
-
-      const pollData = (await pollRes.json()) as {
-        id?: string;
-        status?: string;
-        output?: string[];
-        failure?: string;
-        progressRatio?: number;
-      };
-
-      if (pollData.status === "SUCCEEDED") {
-        const videoUrl = pollData.output?.[0] ?? "";
-        const fileId = await saveMediaFile(
-          mediaUserId,
-          `runway-video-${Date.now()}.mp4`,
-          "video",
-          videoUrl,
-          `Runway Gen-3 video: ${(payload.prompt as string).slice(0, 100)}`,
-        );
-        await pool.query(
-          `UPDATE runtime_jobs SET status = 'completed', result = $1, completed_at = NOW() WHERE job_id = $2`,
-          [JSON.stringify({ mediaUrl: videoUrl, fileId }), jobId],
-        );
-        res.json({ jobId, status: "completed", provider: "Runway", mediaUrl: videoUrl, fileId });
-        return;
-      }
-
-      if (pollData.status === "FAILED") {
-        await pool.query(
-          `UPDATE runtime_jobs SET status = 'failed', error = $1, completed_at = NOW() WHERE job_id = $2`,
-          [pollData.failure ?? "Runway generation failed", jobId],
-        );
-        res.json({ jobId, status: "failed", error: pollData.failure ?? "Generation failed" });
-        return;
-      }
-
-      const pct = pollData.progressRatio != null ? Math.round(pollData.progressRatio * 100) : null;
-      res.json({
-        jobId,
-        status: "active",
-        provider: "Runway",
-        providerStatus: pollData.status,
-        progress: pct != null ? `Generating… ${pct}%` : "Generating…",
-        progressRatio: pollData.progressRatio ?? null,
+        status: "unsupported",
+        error: "legacy_direct_provider_status_disabled",
+        message: "This legacy direct-provider media job can no longer be polled. Video generation is unavailable until an owner-approved OpenRouter media route exists.",
       });
       return;
     }

@@ -10,7 +10,7 @@ import {
 } from "../lib/cognitive-foundation/contracts";
 import { assertTaskAuthority, BrainAuthorityError, invokeBrain, type BrainImplementation } from "../lib/cognitive-foundation/brain-invocation";
 import { recordInferenceRequest, runWithInferenceBudget } from "../lib/cognitive-foundation/inference-budget";
-import { MODEL_ROUTING_PROFILES, ROUTING_PROFILE_IDS, buildStaticModelCatalog, setCachedModelCatalogForTests, resetModelCatalogForTests, catalogFromOpenRouterResponse, refreshOpenRouterModelCatalog, openRouterCatalogRefreshEnabled } from "../lib/model-catalog";
+import { MODEL_ROUTING_PROFILES, ROUTING_PROFILE_IDS, buildStaticModelCatalog, setCachedModelCatalogForTests, resetModelCatalogForTests, catalogFromOpenRouterResponse, refreshOpenRouterModelCatalog, openRouterCatalogRefreshEnabled, persistedCatalogReloadDue } from "../lib/model-catalog";
 import { ModelRoutingError, selectModelRoute } from "../lib/model-router";
 import { MODELS } from "../lib/models";
 
@@ -422,6 +422,14 @@ describe("ASCENSION centralized model catalog and routing", () => {
     expect(openRouterCatalogRefreshEnabled({ OPENROUTER_CATALOG_REFRESH_ENABLED: "true" } as NodeJS.ProcessEnv)).toBe(false);
     expect(openRouterCatalogRefreshEnabled({ OPENROUTER_API_KEY: "configured" } as NodeJS.ProcessEnv)).toBe(false);
     expect(openRouterCatalogRefreshEnabled({ OPENROUTER_CATALOG_REFRESH_ENABLED: "true", OPENROUTER_API_KEY: "configured" } as NodeJS.ProcessEnv)).toBe(true);
+  });
+
+  it("reloads persisted catalog metadata after its bounded reader TTL", () => {
+    const now = 1_800_000;
+    expect(persistedCatalogReloadDue(now, now)).toBe(false);
+    expect(persistedCatalogReloadDue(now - 299_999, now)).toBe(false);
+    expect(persistedCatalogReloadDue(now - 300_000, now)).toBe(true);
+    expect(persistedCatalogReloadDue(0, now)).toBe(true);
   });
 
   it("parses live OpenRouter catalog metadata without credentials", () => {

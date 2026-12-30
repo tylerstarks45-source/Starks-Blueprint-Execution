@@ -394,11 +394,16 @@ export async function loadPersistedModelCatalog(): Promise<ModelCatalog> {
 }
 
 const PERSISTED_CATALOG_RELOAD_MS = 5 * 60 * 1000;
+
+export function persistedCatalogReloadDue(loadedAtMs: number, nowMs: number): boolean {
+  return loadedAtMs <= 0 || nowMs - loadedAtMs >= PERSISTED_CATALOG_RELOAD_MS;
+}
+
 let persistedCatalogLoad: Promise<ModelCatalog> | null = null;
 let persistedCatalogLoadedAtMs = 0;
 
 export function ensureModelCatalogLoaded(): Promise<ModelCatalog> {
-  const stale = persistedCatalogLoadedAtMs > 0 && Date.now() - persistedCatalogLoadedAtMs >= PERSISTED_CATALOG_RELOAD_MS;
+  const stale = persistedCatalogReloadDue(persistedCatalogLoadedAtMs, Date.now());
   if (!persistedCatalogLoad || stale) {
     persistedCatalogLoad = loadPersistedModelCatalog().then((catalog) => {
       persistedCatalogLoadedAtMs = Date.now();
@@ -414,7 +419,7 @@ export function resetPersistedCatalogLoadForTests(): void {
 }
 
 export function markPersistedCatalogStaleForTests(): void {
-  persistedCatalogLoadedAtMs = 0;
+  persistedCatalogLoadedAtMs = Date.now() - PERSISTED_CATALOG_RELOAD_MS - 1;
   persistedCatalogLoad = null;
 }
 

@@ -236,8 +236,9 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 14. Memory policy metadata is declared but generic enforcement of all memory reads/writes is not complete.
 15. Brain timeout is cooperative through `AbortSignal`; work ignoring the signal may continue in the background.
 16. Cost estimates can be conservative worst-case values across fallback chains and may differ from actual provider billing; media transcription fallback estimates may not reflect actual duration.
-17. Replit synchronization, production deployment, commercial certification, real money movement, paid provider activation and public launch remain unauthorized/unperformed.
-18. This phase does not guarantee revenue, autonomy percentage or live external operational capability.
+17. Inference-count/cost budgets are process-local AsyncLocalStorage controls. They are not yet distributed across horizontal API/worker replicas, so distributed enforcement remains a later NEXUS/execution-ledger requirement.
+18. Replit synchronization, production deployment, commercial certification, real money movement, paid provider activation and public launch remain unauthorized/unperformed.
+19. This phase does not guarantee revenue, autonomy percentage or live external operational capability.
 
 ## 12. Reviewed source checkpoint
 

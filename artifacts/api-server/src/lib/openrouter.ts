@@ -475,10 +475,12 @@ function resolveRoute(request: CompletionRequest, messages: Array<Record<string,
         ? "deep_reasoning"
         : contextChars > 100_000
           ? "long_context"
-          : null);
+          : request.model || request.models?.length
+            ? null
+            : "conversation");
   return selectModelRoute({
     capability: inferredCapability,
-    routingProfile: request.routingProfile ?? (inferredCapability == null ? "low_cost_routine_execution" : null),
+    routingProfile: request.routingProfile ?? null,
     inputModalities: request.imageBase64 ? ["text", "image"] : ["text"],
     outputModalities: ["text"],
     requiresTools: Boolean(request.tools?.length),

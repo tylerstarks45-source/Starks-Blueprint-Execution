@@ -137,6 +137,15 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(Number(row.latencyMs)).toBeGreaterThanOrEqual(0);
   });
 
+  it("uses frontier conversation routing rather than the utility model for ordinary user-facing prompts", async () => {
+    const requestId = `infra-default-quality-${stamp}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("quality", "anthropic/claude-sonnet-5.5")));
+    await complete({ prompt: "ordinary user question", requestId });
+    const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
+    expect(body["model"]).toBe("anthropic/claude-opus-5.5");
+    expect(body["models"]).toEqual(["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-4o"]);
+  });
+
   it("enforces the bounded output budget used for capped inference cost validation", async () => {
     const requestId = `infra-capped-output-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("capped")));

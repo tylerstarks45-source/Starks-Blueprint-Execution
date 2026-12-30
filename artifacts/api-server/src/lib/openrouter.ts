@@ -358,6 +358,7 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     const rateLimitRetryAllowed = !retryPolicy?.retryableFailureClasses?.length || retryPolicy.retryableFailureClasses.includes("rate_limit");
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       assertCircuitClosed();
+      const gatewayTimeoutAlreadyAborted = request.gatewayTimeoutSignal?.aborted === true;
       try {
         response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
           method: "POST",
@@ -374,7 +375,7 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
         // Only provider transport failures and gateway timeouts count toward the
         // provider circuit. Local credit, database, configuration and caller
         // cancellation failures must not deny service to other tenants.
-        if (!isAbortError(err) || isProviderTimeoutError(err, request)) noteProviderFailure();
+        if (!isAbortError(err) || (!gatewayTimeoutAlreadyAborted && isProviderTimeoutError(err, request))) noteProviderFailure();
         throw err;
       }
       if (response.status >= 500) noteProviderFailure();

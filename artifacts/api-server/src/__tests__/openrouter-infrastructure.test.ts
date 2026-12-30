@@ -179,7 +179,7 @@ describe("centralized OpenRouter infrastructure", () => {
       deadlineAt: new Date(Date.now() + 3_000_000_000).toISOString(),
     });
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(capturedSignal?.aborted).toBe(false);
+    expect((capturedSignal as AbortSignal | null)?.aborted).toBe(false);
   });
 
   it("uses frontier conversation routing rather than the utility model for ordinary user-facing prompts", async () => {

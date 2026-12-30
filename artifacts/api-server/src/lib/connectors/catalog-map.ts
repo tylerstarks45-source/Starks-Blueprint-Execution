@@ -9,8 +9,10 @@ import { getConnector } from "./registry";
 // status for the frontend catalog (GET /api/connectors/catalog-status).
 //
 // `keyMap` remaps a catalog credential key to the exact key name the connector
-// constructor reads, for the rare cases they differ (e.g. OpenRouter's
-// connector reads `api_key`, LinkedIn's reads LINKEDIN_ACCESS_TOKEN). Sibling
+// constructor reads, for the rare cases they differ (e.g. LinkedIn's catalog
+// key maps to LINKEDIN_ACCESS_TOKEN). User-supplied OpenRouter keys are deliberately
+// absent because ASH inference uses only the platform governed centralized gateway.
+// Sibling
 // keys for multi-credential connectors (e.g. SHOPIFY_SHOP_DOMAIN alongside
 // SHOPIFY_ACCESS_TOKEN) use their natural names the connector already reads, so
 // they need no keyMap.
@@ -19,7 +21,6 @@ export const CATALOG_CONNECTOR_MAP: Record<
   { connectorId: string; keyMap?: Record<string, string> }
 > = {
   // AI / LLM
-  OPENROUTER_API_KEY: { connectorId: "openrouter", keyMap: { OPENROUTER_API_KEY: "api_key" } },
   // Payments
   STRIPE_SECRET_KEY: { connectorId: "stripe" },
   // Social

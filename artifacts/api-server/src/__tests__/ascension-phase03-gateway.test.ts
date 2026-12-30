@@ -208,6 +208,29 @@ describe("ASCENSION shared cognitive contracts", () => {
     const unknownCost = await invokeBrain(unknownCostBrain, {}, { task: costTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
     expect(unknownCost.status).toBe("failed");
     expect(unknownCost.error?.message).toContain("cannot be estimated");
+
+    const tighterAuthorityTask = brainTaskEnvelopeSchema.parse({ ...task, authority: { ...authority, maxCostMicros: 70 } });
+    const tighterAuthority = await invokeBrain(costLimitedBrain, {}, { task: tighterAuthorityTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(tighterAuthority.status).toBe("failed");
+    expect(tighterAuthority.error?.message).toContain("Inference cost budget exceeded: maximum 70 micros");
+
+    const authorityOnlyBudgetBrain: BrainImplementation<Record<string, never>, { ok: boolean }> = {
+      ...permissionedBrain,
+      resourceLimits: { maxInferenceRequests: 10 },
+      execute: async () => {
+        recordInferenceRequest(60);
+        recordInferenceRequest(50);
+        return { ok: true };
+      },
+    };
+    const authorityOnlyBudget = await invokeBrain(authorityOnlyBudgetBrain, {}, { task: costTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(authorityOnlyBudget.status).toBe("failed");
+    expect(authorityOnlyBudget.error?.message).toContain("Inference cost budget exceeded");
+
+    await runWithInferenceBudget(undefined, 100, async () => {
+      expect(() => recordInferenceRequest(150)).toThrow(/Inference cost budget exceeded/);
+      recordInferenceRequest(60);
+    });
   });
 });
 

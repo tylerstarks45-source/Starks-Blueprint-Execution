@@ -56,15 +56,23 @@ export function recordInferenceRequest(estimatedCostMicros?: number | null): voi
     throw new InferenceCostUnknownError();
   }
   const cost = estimatedCostMicros ?? 0;
+  // Validate the complete nested budget chain before mutating any state. A
+  // blocked invocation must not consume budget in a child scope while leaving
+  // an ancestor unchanged, and non-billable rejected attempts must not become
+  // a way to exhaust otherwise available budget.
+  for (const candidate of states) {
+    const nextCount = candidate.count + 1;
+    const nextCost = candidate.costMicros + cost;
+    if (candidate.limit != null && nextCount > candidate.limit) {
+      throw new InferenceBudgetExceededError(candidate.limit);
+    }
+    if (candidate.costLimitMicros != null && nextCost > candidate.costLimitMicros) {
+      throw new InferenceCostBudgetExceededError(candidate.costLimitMicros);
+    }
+  }
   for (const candidate of states) {
     candidate.count += 1;
     candidate.costMicros += cost;
-    if (candidate.limit != null && candidate.count > candidate.limit) {
-      throw new InferenceBudgetExceededError(candidate.limit);
-    }
-    if (candidate.costLimitMicros != null && candidate.costMicros > candidate.costLimitMicros) {
-      throw new InferenceCostBudgetExceededError(candidate.costLimitMicros);
-    }
   }
 }
 

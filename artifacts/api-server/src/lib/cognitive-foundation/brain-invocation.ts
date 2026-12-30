@@ -165,7 +165,9 @@ export async function invokeBrain<TInput, TResult>(brain: BrainImplementation<TI
     let output: TResult;
     let executionTimer: NodeJS.Timeout | undefined;
     try {
-      const executeWithinBudget = () => runWithInferenceBudget(brain.resourceLimits?.maxInferenceRequests, brain.resourceLimits?.maxCostMicros, () => brain.execute(input, invocationContext));
+      const costLimits = [brain.resourceLimits?.maxCostMicros, task.authority.maxCostMicros].filter((value): value is number => value != null);
+      const effectiveMaxCostMicros = costLimits.length > 0 ? Math.min(...costLimits) : undefined;
+      const executeWithinBudget = () => runWithInferenceBudget(brain.resourceLimits?.maxInferenceRequests, effectiveMaxCostMicros, () => brain.execute(input, invocationContext));
       output = maxExecutionMs == null
         ? await executeWithinBudget()
         : await Promise.race([

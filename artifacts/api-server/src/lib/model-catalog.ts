@@ -12,6 +12,13 @@ import { MEDIA_MODELS, MODELS } from "./models";
 export const MODEL_CATALOG_VERSION = "ascension.model-catalog.v1";
 export const MODEL_CATALOG_SETTING_KEY = "openrouter_model_catalog_v1";
 
+// Catalog refresh is non-inferential public metadata discovery, but it is still
+// external provider contact. It is disabled unless operations explicitly enable
+// refresh and the governed OpenRouter integration is configured.
+export function openRouterCatalogRefreshEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.OPENROUTER_CATALOG_REFRESH_ENABLED === "true" && Boolean(env.OPENROUTER_API_KEY);
+}
+
 export const modelModalitySchema = z.enum(["text", "image", "audio", "video", "embedding", "file"]);
 export type ModelModality = z.infer<typeof modelModalitySchema>;
 

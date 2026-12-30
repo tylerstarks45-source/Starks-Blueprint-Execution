@@ -38,7 +38,7 @@ import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type Ru
 import { runComputeAutoReplenishmentSweep, runComputeCreditProtectionSweep, runComputeUsageReconciliationSweep } from "../compute/credits";
 import { getUncachableStripeClient } from "../stripe";
 import { createComputeProvider } from "../compute/provider-gateway";
-import { refreshOpenRouterModelCatalog } from "../model-catalog";
+import { openRouterCatalogRefreshEnabled, refreshOpenRouterModelCatalog } from "../model-catalog";
 import { runComputeLifecycleOptimizationSweep } from "../compute/optimization";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -1289,6 +1289,7 @@ async function processMemoryMaintenance(): Promise<void> {
 const OPENROUTER_MODEL_CATALOG_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 async function processOpenRouterModelCatalogRefresh(): Promise<void> {
+  if (!openRouterCatalogRefreshEnabled()) return;
   const now = Date.now();
   if (now - getState("openrouter_model_catalog") < OPENROUTER_MODEL_CATALOG_INTERVAL_MS) return;
   await setState("openrouter_model_catalog", now);

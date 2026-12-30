@@ -131,6 +131,9 @@ function compatible(model: ModelCatalogEntry, profile: RoutingProfile | null, re
     if (model.contextTokens != null && estimatedInputTokens > model.contextTokens) return "context length insufficient";
     if (profile?.id === "long_context_processing" && model.contextTokens == null) return "context length unverified";
   }
+  if (requirements.maxOutputTokens != null && model.maxOutputTokens != null && requirements.maxOutputTokens > model.maxOutputTokens) {
+    return "output length insufficient";
+  }
   if (requirements.dataSensitivity === "confidential" && !model.dataRestrictions.includes("confidential-approved")) {
     return "confidential data is not approved for this external model route";
   }

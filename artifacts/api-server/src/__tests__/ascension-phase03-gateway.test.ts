@@ -378,6 +378,15 @@ describe("ASCENSION centralized model catalog and routing", () => {
     }
   });
 
+  it("rejects models whose verified output limit cannot satisfy the requested output", () => {
+    expect(() => selectModelRoute({
+      requestedModel: MODELS.utility,
+      maxOutputTokens: 20_000,
+    })).toThrow(/output length insufficient|incompatible or unsupported/);
+    const route = selectModelRoute({ requestedModel: MODELS.utility, maxOutputTokens: 16_384 });
+    expect(route.model).toBe(MODELS.utility);
+  });
+
   it("fails closed for restricted data when no approved model route exists", () => {
     expect(() => selectModelRoute({
       routingProfile: "executive_reasoning",

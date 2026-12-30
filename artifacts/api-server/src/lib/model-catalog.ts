@@ -457,9 +457,13 @@ let persistedCatalogLoadedAtMs = 0;
 export function ensureModelCatalogLoaded(): Promise<ModelCatalog> {
   const stale = persistedCatalogReloadDue(persistedCatalogLoadedAtMs, Date.now());
   if (!persistedCatalogLoad || stale) {
-    persistedCatalogLoad = loadPersistedModelCatalog().then((catalog) => {
-      persistedCatalogLoadedAtMs = Date.now();
-      return catalog;
+    // Mark the reload window immediately so concurrent readers share the same
+    // in-flight database load. Counting from the start is conservative: a slow
+    // load becomes due sooner, never later than the bounded reader TTL.
+    persistedCatalogLoadedAtMs = Date.now();
+    persistedCatalogLoad = loadPersistedModelCatalog().catch((err) => {
+      persistedCatalogLoadedAtMs = 0;
+      throw err;
     });
   }
   return persistedCatalogLoad;

@@ -43,6 +43,9 @@ router.get("/ai/openrouter/models", async (req, res): Promise<void> => {
   res.json({ models: supportedModels() });
 });
 
+const ADMIN_MODEL_TEST_MAX_TOKENS = 5;
+const ADMIN_MODEL_TEST_MAX_COST_MICROS = 10_000;
+
 // POST /api/ai/openrouter/test-connection
 async function testOpenRouterConnection(req: Request, res: Response): Promise<void> {
   const caller = await requireAdmin(req, res);
@@ -64,6 +67,8 @@ async function testOpenRouterConnection(req: Request, res: Response): Promise<vo
       ashSubsystem: "admin_ai_diagnostics",
       agentId: "openrouter_connection_test",
       taskClassification: "admin_model_test",
+      maxTokens: ADMIN_MODEL_TEST_MAX_TOKENS,
+      maxCostMicros: ADMIN_MODEL_TEST_MAX_COST_MICROS,
     });
     res.json({
       connected: true,
@@ -142,6 +147,8 @@ router.post("/ai/openrouter/test-model", async (req, res): Promise<void> => {
       ashSubsystem: "admin_ai_diagnostics",
       agentId: "openrouter_single_model_test",
       taskClassification: "admin_model_test",
+      maxTokens: ADMIN_MODEL_TEST_MAX_TOKENS,
+      maxCostMicros: ADMIN_MODEL_TEST_MAX_COST_MICROS,
     });
     res.json({
       model: result.model,
@@ -241,6 +248,8 @@ router.post("/ai/testing/test-all-models", async (req, res): Promise<void> => {
         ashSubsystem: "admin_ai_diagnostics",
         agentId: "openrouter_canonical_model_test",
         taskClassification: "admin_model_test",
+        maxTokens: ADMIN_MODEL_TEST_MAX_TOKENS,
+        maxCostMicros: ADMIN_MODEL_TEST_MAX_COST_MICROS,
       });
       results.push({ model: modelId, success: true, latencyMs: Date.now() - start, content: r.content });
     } catch (err) {

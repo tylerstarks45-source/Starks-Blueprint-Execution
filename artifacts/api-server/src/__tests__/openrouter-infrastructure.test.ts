@@ -154,6 +154,17 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(Number(row.latencyMs)).toBeGreaterThanOrEqual(0);
   });
 
+  it("does not misattribute an explicit routing profile as conversation capability", async () => {
+    const requestId = `infra-profile-attribution-${stamp}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("profile-routed", "anthropic/claude-opus-5.5")));
+    await complete({ prompt: "profile routed", requestId, routingProfile: "executive_reasoning" });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const row = await rowForRequest(requestId);
+    expect(row.capability).toBeNull();
+    expect(row.routingProfile).toBe("executive_reasoning");
+    expect(row.routingMode).toBe("automatic");
+  });
+
   it("uses frontier conversation routing rather than the utility model for ordinary user-facing prompts", async () => {
     const requestId = `infra-default-quality-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("quality", "anthropic/claude-sonnet-5.5")));

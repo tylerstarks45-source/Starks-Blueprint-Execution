@@ -474,17 +474,19 @@ function resolveRoute(request: CompletionRequest, messages: Array<Record<string,
     throw new Error(`Unknown OpenRouter capability: ${request.capability}`);
   }
   const contextChars = messages.reduce((sum, message) => sum + contentSize(message["content"]), 0);
-  const inferredCapability = request.capability ?? (request.imageBase64
-    ? "vision"
-    : request.responseFormat
-      ? "structured_extraction"
-      : request.tools?.length
-        ? "deep_reasoning"
-        : contextChars > 100_000
-          ? "long_context"
-          : request.model || request.models?.length
-            ? null
-            : "conversation");
+  const inferredCapability = request.capability ?? (request.routingProfile
+    ? null
+    : request.imageBase64
+      ? "vision"
+      : request.responseFormat
+        ? "structured_extraction"
+        : request.tools?.length
+          ? "deep_reasoning"
+          : contextChars > 100_000
+            ? "long_context"
+            : request.model || request.models?.length
+              ? null
+              : "conversation");
   return selectModelRoute({
     capability: inferredCapability,
     routingProfile: request.routingProfile ?? null,

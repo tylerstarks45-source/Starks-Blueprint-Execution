@@ -173,11 +173,15 @@ function resolveProfile(requirements: ModelRouteRequirements): RoutingProfile | 
   return profileId ? MODEL_ROUTING_PROFILES[profileId] : null;
 }
 
-function validateCostLimit(model: ModelCatalogEntry, requirements: ModelRouteRequirements): number | null {
-  if (requirements.maxCostMicros == null) return null;
+function estimateRouteCostMicros(model: ModelCatalogEntry, requirements: ModelRouteRequirements): number | null {
   const inputTokens = requirements.estimatedInputTokens ?? Math.ceil((requirements.contextChars ?? 8_000) / 4);
   const outputTokens = requirements.maxOutputTokens ?? 1_000;
-  const estimate = estimateCostMicros(model, inputTokens, outputTokens);
+  return estimateCostMicros(model, inputTokens, outputTokens);
+}
+
+function validateCostLimit(model: ModelCatalogEntry, requirements: ModelRouteRequirements): number | null {
+  const estimate = estimateRouteCostMicros(model, requirements);
+  if (requirements.maxCostMicros == null) return estimate;
   if (estimate == null) {
     throw new ModelRoutingError(`Cannot enforce maximum inference cost for ${model.modelId}: provider pricing is unavailable`);
   }
@@ -204,8 +208,9 @@ function filterCostEnforceableModels(models: ModelCatalogEntry[], requirements: 
 }
 
 function validateCostLimitForChain(models: ModelCatalogEntry[], requirements: ModelRouteRequirements): number | null {
-  if (requirements.maxCostMicros == null) return null;
+  if (models.length === 0) return null;
   const estimates = models.map((model) => validateCostLimit(model, requirements));
+  if (estimates.some((estimate) => estimate == null)) return null;
   return Math.max(...estimates.map((estimate) => estimate ?? 0));
 }
 

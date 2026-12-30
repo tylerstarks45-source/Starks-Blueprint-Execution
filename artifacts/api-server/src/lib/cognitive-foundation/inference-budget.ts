@@ -8,6 +8,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 interface InferenceBudgetState {
   limit?: number;
   count: number;
+  costLimitMicros?: number;
+  costMicros: number;
   parent?: InferenceBudgetState;
 }
 
@@ -21,19 +23,48 @@ export class InferenceBudgetExceededError extends Error {
   }
 }
 
-export async function runWithInferenceBudget<T>(limit: number | undefined, execute: () => Promise<T>): Promise<T> {
-  if (limit == null) return execute();
-  return storage.run({ limit, count: 0, parent: storage.getStore() }, execute);
+export class InferenceCostBudgetExceededError extends Error {
+  readonly code = "inference_cost_budget_exceeded";
+  constructor(limit: number) {
+    super(`Inference cost budget exceeded: maximum ${limit} micros`);
+    this.name = "InferenceCostBudgetExceededError";
+  }
 }
 
-export function recordInferenceRequest(): void {
+export class InferenceCostUnknownError extends Error {
+  readonly code = "inference_cost_unknown";
+  constructor() {
+    super("Inference cost cannot be estimated, so a brain cost budget cannot be enforced");
+    this.name = "InferenceCostUnknownError";
+  }
+}
+
+export async function runWithInferenceBudget<T>(limit: number | undefined, costLimitMicros: number | undefined, execute: () => Promise<T>): Promise<T> {
+  if (limit == null && costLimitMicros == null) return execute();
+  return storage.run({ limit, count: 0, costLimitMicros, costMicros: 0, parent: storage.getStore() }, execute);
+}
+
+export function recordInferenceRequest(estimatedCostMicros?: number | null): void {
+  const states: InferenceBudgetState[] = [];
   let state = storage.getStore();
   while (state) {
-    state.count += 1;
-    if (state.limit != null && state.count > state.limit) {
-      throw new InferenceBudgetExceededError(state.limit);
-    }
+    states.push(state);
     state = state.parent;
+  }
+  if (states.length === 0) return;
+  if (estimatedCostMicros == null && states.some((candidate) => candidate.costLimitMicros != null)) {
+    throw new InferenceCostUnknownError();
+  }
+  const cost = estimatedCostMicros ?? 0;
+  for (const candidate of states) {
+    candidate.count += 1;
+    candidate.costMicros += cost;
+    if (candidate.limit != null && candidate.count > candidate.limit) {
+      throw new InferenceBudgetExceededError(candidate.limit);
+    }
+    if (candidate.costLimitMicros != null && candidate.costMicros > candidate.costLimitMicros) {
+      throw new InferenceCostBudgetExceededError(candidate.costLimitMicros);
+    }
   }
 }
 

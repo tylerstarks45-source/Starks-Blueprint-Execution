@@ -142,10 +142,15 @@ async function record(kind: MediaKind, model: string, userId: number | undefined
     .catch((err) => logger.error({ err }, "Failed to log OpenRouter media usage"));
 }
 
-async function run<T>(kind: MediaKind, model: string, userId: number | undefined, attribution: MediaUsageAttribution, call: () => Promise<{ value: T } & MediaCostEvidence>): Promise<T> {
-  recordInferenceRequest();
+function estimateMediaCostMicros(kind: MediaKind, text?: string): number {
+  const usd = kind === "speech" && text != null ? speechCostUsd(text) : FALLBACK_USD[kind];
+  return Math.ceil(usd * 1_000_000);
+}
+
+async function run<T>(kind: MediaKind, model: string, userId: number | undefined, attribution: MediaUsageAttribution, estimatedCostMicros: number, call: () => Promise<{ value: T } & MediaCostEvidence>): Promise<T> {
   await assertCanSpend(userId);
   await assertCatalogApprovedMediaRoute(kind, model);
+  recordInferenceRequest(estimatedCostMicros);
   const started = Date.now();
   try {
     const { value, usd, costSource, providerRequestId } = await call();
@@ -190,7 +195,7 @@ export function audioFormatFor(mimeType: string | undefined, audio?: Buffer): st
 
 export function transcribeAudio(opts: { audio: Buffer; format: string; userId?: number; language?: string; signal?: AbortSignal; attribution?: MediaUsageAttribution }): Promise<string> {
   const model = MEDIA_MODELS.transcription;
-  return run("transcription", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("transcription", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("transcription"), async () => {
     const res = await post("/audio/transcriptions", {
       model,
       input_audio: { data: opts.audio.toString("base64"), format: opts.format },
@@ -218,7 +223,7 @@ export const speechVoice = (voice: string): string =>
 
 export function synthesizeSpeech(opts: { text: string; voice: string; userId?: number; instructions?: string; signal?: AbortSignal; attribution?: MediaUsageAttribution }): Promise<Buffer> {
   const model = MEDIA_MODELS.speech;
-  return run("speech", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("speech", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("speech", opts.text), async () => {
     const res = await post("/audio/speech", {
       model,
       input: opts.text,
@@ -232,7 +237,7 @@ export function synthesizeSpeech(opts: { text: string; voice: string; userId?: n
 
 export function generateImage(opts: { prompt: string; aspectRatio?: string; userId?: number; attribution?: MediaUsageAttribution }): Promise<{ b64: string; revisedPrompt?: string }> {
   const model = MEDIA_MODELS.image;
-  return run("image", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("image", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("image"), async () => {
     const res = await post("/images", { model, prompt: opts.prompt, n: 1, ...(opts.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}) });
     const data = (await res.json()) as { data?: Array<{ b64_json?: string; revised_prompt?: string }>; usage?: { cost?: number } };
     const image = data.data?.[0];

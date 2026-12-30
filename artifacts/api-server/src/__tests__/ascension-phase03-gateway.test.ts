@@ -177,12 +177,37 @@ describe("ASCENSION shared cognitive contracts", () => {
     expect(inferenceLimited.status).toBe("failed");
     expect(inferenceLimited.error?.message).toContain("Inference request budget exceeded");
 
-    await expect(runWithInferenceBudget(1, async () => {
-      await runWithInferenceBudget(5, async () => {
+    await expect(runWithInferenceBudget(1, undefined, async () => {
+      await runWithInferenceBudget(5, undefined, async () => {
         recordInferenceRequest();
         recordInferenceRequest();
       });
     })).rejects.toThrow(/Inference request budget exceeded/);
+
+    const costLimitedBrain: BrainImplementation<Record<string, never>, { ok: boolean }> = {
+      ...permissionedBrain,
+      resourceLimits: { maxCostMicros: 100, maxInferenceRequests: 10 },
+      execute: async () => {
+        recordInferenceRequest(60);
+        recordInferenceRequest(50);
+        return { ok: true };
+      },
+    };
+    const costTask = brainTaskEnvelopeSchema.parse({ ...task, authority: { ...authority, maxCostMicros: 100 } });
+    const costLimited = await invokeBrain(costLimitedBrain, {}, { task: costTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(costLimited.status).toBe("failed");
+    expect(costLimited.error?.message).toContain("Inference cost budget exceeded");
+
+    const unknownCostBrain: BrainImplementation<Record<string, never>, { ok: boolean }> = {
+      ...costLimitedBrain,
+      execute: async () => {
+        recordInferenceRequest();
+        return { ok: true };
+      },
+    };
+    const unknownCost = await invokeBrain(unknownCostBrain, {}, { task: costTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(unknownCost.status).toBe("failed");
+    expect(unknownCost.error?.message).toContain("cannot be estimated");
   });
 });
 
@@ -240,6 +265,27 @@ describe("ASCENSION centralized model catalog and routing", () => {
     const cheap = catalog.models.find((model) => model.modelId === MODELS.utility)!;
     const expensive = catalog.models.find((model) => model.modelId === MODELS.swift)!;
     const unpriced = catalog.models.find((model) => model.modelId === MODELS.reasoning)!;
+    setCachedModelCatalogForTests({
+      ...catalog,
+      models: [
+        { ...cheap, promptCostMicrosPerMillion: 100_000, completionCostMicrosPerMillion: 100_000, availability: "available" as const },
+        { ...expensive, promptCostMicrosPerMillion: 1_000_000, completionCostMicrosPerMillion: 1_000_000, availability: "available" as const },
+        { ...unpriced, availability: "available" as const },
+      ],
+    });
+    const pricedChainCatalog = {
+      ...catalog,
+      models: [
+        { ...cheap, promptCostMicrosPerMillion: 100_000, completionCostMicrosPerMillion: 100_000, availability: "available" as const },
+        { ...expensive, promptCostMicrosPerMillion: 1_000_000, completionCostMicrosPerMillion: 1_000_000, availability: "available" as const },
+      ],
+    };
+    setCachedModelCatalogForTests(pricedChainCatalog);
+    const uncapped = selectModelRoute({
+      routingProfile: "low_cost_routine_execution",
+      contextChars: 8_000,
+    });
+    expect(uncapped.estimatedCostMicros).toBe(3_000);
     setCachedModelCatalogForTests({
       ...catalog,
       models: [

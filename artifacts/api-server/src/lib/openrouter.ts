@@ -624,7 +624,6 @@ async function assertInferenceSpendAllowed(request: CompletionRequest): Promise<
 // ─── Streaming completion (async generator) ──────────────────────────────────
 
 export async function* streamCompletion(request: CompletionRequest): AsyncGenerator<string> {
-  recordInferenceRequest();
   const started = Date.now();
   const requestId = request.requestId ?? randomUUID();
   if (request.outputSchemaReference) throw new Error("Registered structured output validation is not executable through the streaming gateway path");
@@ -632,6 +631,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
   const prepared = prepareMessages(request);
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
+  recordInferenceRequest(route.estimatedCostMicros);
   await assertInferenceSpendAllowed(request);
 
   logger.info({ model: route.model, userId: request.userId, requestId, streaming: true, priority: inferencePriority(request.priority), capability: route.capability }, "Sending streaming OpenRouter request");
@@ -750,13 +750,13 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
 // ─── Non-streaming completion ────────────────────────────────────────────────
 
 export async function complete(request: CompletionRequest): Promise<CompletionResult> {
-  recordInferenceRequest();
   const started = Date.now();
   const requestId = request.requestId ?? randomUUID();
   request = applyOutputSchemaReference(applyDeadlineSignal({ ...request, requestId }));
   const prepared = prepareMessages(request);
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
+  recordInferenceRequest(route.estimatedCostMicros);
   await assertInferenceSpendAllowed(request);
 
   logger.info({

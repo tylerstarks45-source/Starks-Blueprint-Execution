@@ -138,7 +138,7 @@ This is a controlled architecture foundation, not completion of all 25 brains or
 
 Exact final isolated backend validation command: `sh scripts/test-convergence-backend-isolated.sh`.
 
-Validated results on the final executable source state before this documentation-only report update:
+Validated results on the final source state:
 
 - Disposable SCRAM-authenticated PostgreSQL databases: 2.
 - Migration validation: 65/65 migration records in both disposable databases.
@@ -227,7 +227,7 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 5. Persistent execution/recovery is preserved but not yet expanded into the complete ASCENSION operating model.
 6. Backend-to-frontend integration is not complete for all capabilities.
 7. Full NEXUS atomic credit reservation, exact settlement and release for inference is not implemented. The current phase uses pre-execution credit checks, cost-cap routing, cumulative brain budgets and usage reconciliation.
-8. Legacy AI credit deduction is not a full atomic reservation/settlement ledger.
+8. Legacy AI credit deduction is not a full atomic reservation/settlement ledger. Some inherited non-brain/system inference call sites can still omit tenant/user attribution; they remain inside the centralized provider gateway but are not yet all migrated to strict execution-authority and tenant-balance enforcement.
 9. Media gateway parity is incomplete: it has timeout, latency, credit gate, catalog modality validation, inference-budget counting and provider request identifiers, but not full chat-gateway queue/circuit/429/deadline/cost-cap parity. Speech/transcription/image fallback cost assumptions remain inherited estimates when providers omit cost.
 10. Static media fallback entries may be `unknown` availability; this preserves configured functionality but is not proof of live endpoint support.
 11. Static fallback chat catalog entries carry a 2026-12-30 public pricing/context snapshot, but that snapshot can become stale; accurate current metadata depends on explicit refresh or persisted catalog availability.

@@ -29,6 +29,10 @@ export interface OpenrouterRequest {
   priority?: OpenrouterRequestPriority;
   reasoning?: OpenrouterRequestReasoning;
   responseFormat?: OpenrouterRequestResponseFormat;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
   maxTokens?: number;
   temperature?: number;
   maxContextMessages?: number;

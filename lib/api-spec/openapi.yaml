@@ -49451,6 +49451,8 @@ components:
           type: object
         maxTokens:
           type: integer
+          minimum: 1
+          maximum: 100000
         temperature:
           type: number
         maxContextMessages:

@@ -1975,6 +1975,8 @@ export const GetOpenrouterModelCatalogResponse = zod.object({
 
 export const openrouterCompleteBodyMaxCostMicrosMin = 0;
 
+export const openrouterCompleteBodyMaxTokensMax = 100000;
+
 
 
 export const OpenrouterCompleteBody = zod.object({
@@ -1995,7 +1997,7 @@ export const OpenrouterCompleteBody = zod.object({
   "responseFormat": zod.looseObject({
 
 }).optional(),
-  "maxTokens": zod.number().optional(),
+  "maxTokens": zod.number().min(1).max(openrouterCompleteBodyMaxTokensMax).optional(),
   "temperature": zod.number().optional(),
   "maxContextMessages": zod.number().optional(),
   "maxContextChars": zod.number().optional()

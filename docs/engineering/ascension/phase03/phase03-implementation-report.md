@@ -12,7 +12,7 @@ Phase 03 implemented and review-hardened the first shared cognitive and centrali
 - governed brain invocation with strict trusted user/tenant scope, explicit system-scope maintenance, required classifications, authority boundaries, resource limits, validation hooks and cooperative timeout signaling;
 - cumulative nested inference-request and estimated-cost budgets that fail closed when cost cannot be estimated;
 - centralized dynamic model catalog, exact-decimal price conversion, conservative static canonical pricing/context fallback metadata, bounded-TTL persisted reloads, explicit operator-controlled non-inferential refresh and a central catalog endpoint;
-- manual, chain, capability and profile-based model routing with modality, context, sensitivity, reasoning, structured-output, tool, availability and cost constraints;
+- manual, chain, capability and profile-based model routing with modality, input/output length, sensitivity, reasoning, structured-output, tool, availability and cost constraints;
 - compatible fallback filtering for manual and automatic chains, while unknown-cost routes fail closed under cost budgets/caps;
 - server-authoritative tenant attribution and removal of forgeable public attribution fields;
 - authenticated central catalog responses with cross-tenant measured telemetry removed;
@@ -142,9 +142,9 @@ Validated results on the final executable source state before this documentation
 
 - Disposable SCRAM-authenticated PostgreSQL databases: 2.
 - Migration validation: 65/65 migration records in both disposable databases.
-- Ordinary regression: 140 test files passed, 1 test file skipped; 952 tests passed, 2 intentionally skipped, 0 failed.
+- Ordinary regression: 140 test files passed, 1 test file skipped; 953 tests passed, 2 intentionally skipped, 0 failed.
 - Worker/TEI convergence regression: 2 test files passed; 3 tests passed, 0 failed.
-- Combined deterministic regression: 955 test passes, 2 intentional external-provider skips, 0 failures.
+- Combined deterministic regression: 956 test passes, 2 intentional external-provider skips, 0 failures.
 - API production build: passed inside the isolated harness.
 - Root/API/web typecheck command: passed.
 - Web production build: passed, including 19 prerendered route files.
@@ -157,7 +157,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 ## 6. Tests executed
 
 - Full isolated backend regression through `scripts/test-convergence-backend-isolated.sh`.
-- Focused ASCENSION gateway suite: 26 tests covering contracts, routing, catalog freshness, invocation authority, nested budgets, cost enforcement, reasoning enforcement, synthetic-model confinement and refresh enablement.
+- Focused ASCENSION gateway suite: 27 tests covering contracts, routing, catalog freshness, invocation authority, nested budgets, cost enforcement, reasoning enforcement, synthetic-model confinement and refresh enablement.
 - Memory-brain governed invocation tests.
 - OpenRouter infrastructure tests covering local/provider circuit classification, capped output, provider request identifiers, connector attribution, frontier conversation routing and retry behavior.
 - Capability/media fail-closed tests.
@@ -167,7 +167,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 
 ## 7. Tests passed / failed / skipped
 
-Passed: 955 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
+Passed: 956 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
 Failed: 0.
 Skipped: 2 intentional external-provider/live-environment tests.
 Skipped test files: 1 ordinary test-file grouping associated with those external-provider conditions.

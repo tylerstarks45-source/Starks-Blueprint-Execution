@@ -43,7 +43,7 @@ router.get("/ai/openrouter/models", async (req, res): Promise<void> => {
   res.json({ models: supportedModels() });
 });
 
-// GET/POST /api/ai/openrouter/test-connection
+// POST /api/ai/openrouter/test-connection
 async function testOpenRouterConnection(req: Request, res: Response): Promise<void> {
   const caller = await requireAdmin(req, res);
   if (!caller) return;
@@ -75,7 +75,6 @@ async function testOpenRouterConnection(req: Request, res: Response): Promise<vo
     res.json({ connected: false, error: err instanceof Error ? err.message : String(err) });
   }
 }
-router.get("/ai/openrouter/test-connection", testOpenRouterConnection);
 router.post("/ai/openrouter/test-connection", testOpenRouterConnection);
 
 // POST /api/ai/openrouter/send-test-prompt

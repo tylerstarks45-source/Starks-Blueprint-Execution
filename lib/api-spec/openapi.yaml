@@ -6699,24 +6699,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
   /ai/openrouter/test-connection:
-    get:
-      operationId: getAiOpenrouterTestConnectionContract
-      tags: [phase43-contracts]
-      summary: "GET /ai/openrouter/test-connection"
-      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
-      responses:
-        "200":
-          description: Successful JSON response
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ContractJsonObject"
-        default:
-          description: Error response
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     post:
       operationId: postAiOpenrouterTestConnectionContract
       tags: [phase43-contracts]

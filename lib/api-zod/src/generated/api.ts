@@ -5172,13 +5172,6 @@ export const PostAiOpenrouterSendTestPromptContractResponse = zod.record(zod.str
 
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
- * @summary GET /ai/openrouter/test-connection
- */
-export const GetAiOpenrouterTestConnectionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
-
-
-/**
  * Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend.
  * @summary POST /ai/openrouter/test-connection
  */

@@ -4,7 +4,7 @@ import { db, openrouterUsageTable, creditUsageEventsTable } from "@workspace/db"
 import { logger } from "./logger";
 import { deductForUsage, creditsForUsd, assertCanSpendAi } from "./credits";
 import { MEDIA_MODELS } from "./models";
-import { ensureModelCatalogLoaded, type ModelModality } from "./model-catalog";
+import { ensureModelCatalogLoaded, getCachedModelCatalog, type ModelModality } from "./model-catalog";
 import { recordInferenceRequest } from "./cognitive-foundation/inference-budget";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
@@ -25,7 +25,7 @@ export const speechCostUsd = (text: string): number =>
 type MediaKind = keyof typeof FALLBACK_USD;
 
 export class MediaProviderError extends Error {
-  constructor(public status: number) {
+  constructor(public status: number, public providerRequestId: string | null = null) {
     super(`OpenRouter media request failed (${status})`);
   }
 }
@@ -37,7 +37,8 @@ const MEDIA_MODALITY_REQUIREMENTS: Record<MediaKind, { input: ModelModality[]; o
 };
 
 async function assertCatalogApprovedMediaRoute(kind: MediaKind, model: string): Promise<void> {
-  const catalog = await ensureModelCatalogLoaded();
+  await ensureModelCatalogLoaded();
+  const catalog = getCachedModelCatalog();
   const entry = catalog.models.find((candidate) => candidate.modelId === model);
   if (!entry || entry.availability === "unavailable") {
     throw new Error(`OpenRouter media model ${model} is not available in the centralized catalog`);
@@ -74,7 +75,7 @@ async function post(path: string, body: unknown, signal?: AbortSignal): Promise<
   if (!response.ok) {
     // Provider error bodies can echo request details; log the status only.
     logger.warn({ path, status: response.status }, "OpenRouter media request failed");
-    throw new MediaProviderError(response.status);
+    throw new MediaProviderError(response.status, response.headers.get("x-request-id"));
   }
   return response;
 }
@@ -147,11 +148,11 @@ async function run<T>(kind: MediaKind, model: string, userId: number | undefined
   await assertCatalogApprovedMediaRoute(kind, model);
   const started = Date.now();
   try {
-    const { value, usd, costSource } = await call();
-    await record(kind, model, userId, { usd, costSource }, true, { ...attribution, latencyMs: Date.now() - started });
+    const { value, usd, costSource, providerRequestId } = await call();
+    await record(kind, model, userId, { usd, costSource, providerRequestId }, true, { ...attribution, latencyMs: Date.now() - started });
     return value;
   } catch (err) {
-    await record(kind, model, userId, undefined, false, { ...attribution, latencyMs: Date.now() - started });
+    await record(kind, model, userId, err instanceof MediaProviderError ? { providerRequestId: err.providerRequestId } : undefined, false, { ...attribution, latencyMs: Date.now() - started });
     throw err;
   }
 }

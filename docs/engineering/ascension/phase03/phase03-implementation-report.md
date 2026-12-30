@@ -16,7 +16,7 @@ Phase 03 implemented and review-hardened the first shared cognitive and centrali
 - compatible fallback filtering for manual and automatic chains, while unknown-cost routes fail closed under cost budgets/caps;
 - server-authoritative tenant attribution and removal of forgeable public attribution fields;
 - authenticated central catalog responses with cross-tenant measured telemetry removed;
-- deadline-aware execution, registered output-schema validation, bounded explicit-429 retry, no automatic uncertain-5xx retry, provider-aware circuit classification, caller-deadline isolation, queue re-checks and provider-timeout handling;
+- overflow-safe deadline-aware execution, registered output-schema validation, bounded explicit-429 retry, no automatic uncertain-5xx retry, provider-aware circuit classification, caller-deadline isolation, queue re-checks and provider-timeout handling;
 - provider request identifier persistence for successful and failed chat/media provider calls where supplied;
 - bounded output generation for cost-capped or active brain-cost-budget inference and API-contract/server validation of `maxTokens` from 1 through 100000;
 - governed production memory-maintenance invocation using explicit verified system scope;
@@ -142,9 +142,9 @@ Validated results on the final source state:
 
 - Disposable SCRAM-authenticated PostgreSQL databases: 2.
 - Migration validation: 65/65 migration records in both disposable databases.
-- Ordinary regression: 140 test files passed, 1 test file skipped; 956 tests passed, 2 intentionally skipped, 0 failed.
+- Ordinary regression: 140 test files passed, 1 test file skipped; 957 tests passed, 2 intentionally skipped, 0 failed.
 - Worker/TEI convergence regression: 2 test files passed; 3 tests passed, 0 failed.
-- Combined deterministic regression: 959 test passes, 2 intentional external-provider skips, 0 failures.
+- Combined deterministic regression: 960 test passes, 2 intentional external-provider skips, 0 failures.
 - API production build: passed inside the isolated harness.
 - Root/API/web typecheck command: passed.
 - Web production build: passed, including 19 prerendered route files.
@@ -167,7 +167,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 
 ## 7. Tests passed / failed / skipped
 
-Passed: 959 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
+Passed: 960 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
 Failed: 0.
 Skipped: 2 intentional external-provider/live-environment tests.
 Skipped test files: 1 ordinary test-file grouping associated with those external-provider conditions.

@@ -242,6 +242,15 @@ describe("ASCENSION centralized model catalog and routing", () => {
     expect(route.estimatedCostMicros).toBe(300);
   });
 
+  it("enforces profile-level reasoning requirements", () => {
+    expect(() => selectModelRoute({
+      routingProfile: "executive_reasoning",
+      requestedModel: MODELS.swift,
+    })).toThrow(/reasoning unsupported|incompatible/);
+    const route = selectModelRoute({ routingProfile: "executive_reasoning" });
+    expect(route.chain).not.toContain(MODELS.swift);
+  });
+
   it("fails closed for explicit long-context routing when the static catalog cannot verify context length", () => {
     const nodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";

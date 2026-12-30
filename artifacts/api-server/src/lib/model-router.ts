@@ -125,7 +125,7 @@ function compatible(model: ModelCatalogEntry, profile: RoutingProfile | null, re
   }
   if ((profile?.requiresTools || requirements.requiresTools) && !model.supportsTools) return "tool calling unsupported";
   if ((profile?.requiresStructuredOutput || requirements.requiresStructuredOutput) && !model.supportsStructuredOutput) return "structured output unsupported";
-  if (requirements.requiresReasoning && !model.supportsReasoning) return "reasoning unsupported";
+  if ((profile?.requiresReasoning || requirements.requiresReasoning) && !model.supportsReasoning) return "reasoning unsupported";
   if (requirements.contextChars != null) {
     const estimatedInputTokens = Math.ceil(requirements.contextChars / 4);
     if (model.contextTokens != null && estimatedInputTokens > model.contextTokens) return "context length insufficient";

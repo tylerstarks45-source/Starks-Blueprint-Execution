@@ -136,6 +136,14 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(Number(row.latencyMs)).toBeGreaterThanOrEqual(0);
   });
 
+  it("enforces the bounded output budget used for capped inference cost validation", async () => {
+    const requestId = `infra-capped-output-${stamp}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("capped")));
+    await complete({ prompt: "capped", requestId, model: "openai/gpt-4o-mini", maxCostMicros: 1_000_000 });
+    const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
+    expect(body["max_tokens"]).toBe(1_000);
+  });
+
   it("executes a unified ASCENSION inference contract through the centralized gateway", async () => {
     const requestId = `unified-${stamp}`;
     const structuredContent = JSON.stringify({

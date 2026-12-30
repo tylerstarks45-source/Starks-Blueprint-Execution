@@ -494,7 +494,7 @@ function completionBody(request: CompletionRequest, route: ReturnType<typeof res
     ...(request.tools?.length ? { tools: request.tools, tool_choice: "auto" } : {}),
     ...(request.reasoning ? { reasoning: request.reasoning } : {}),
     ...(request.responseFormat ? { response_format: request.responseFormat } : {}),
-    ...(request.maxTokens ? { max_tokens: request.maxTokens } : {}),
+    ...(request.maxTokens ? { max_tokens: request.maxTokens } : request.maxCostMicros != null ? { max_tokens: 1_000 } : {}),
     ...(request.temperature != null ? { temperature: request.temperature } : {}),
   };
 }

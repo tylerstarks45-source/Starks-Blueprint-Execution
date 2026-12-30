@@ -8,7 +8,7 @@ import { isModelCapability } from "./models";
 import { selectModelRoute, type SelectedModelRoute } from "./model-router";
 import { ensureModelCatalogLoaded } from "./model-catalog";
 import { brainResultEnvelopeSchema, unifiedInferenceRequestSchema, type CognitiveRetryPolicy, type UnifiedInferenceRequest } from "./cognitive-foundation/contracts";
-import { recordInferenceRequest } from "./cognitive-foundation/inference-budget";
+import { hasActiveInferenceCostBudget, recordInferenceRequest } from "./cognitive-foundation/inference-budget";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_MAX_CONTEXT_MESSAGES = 80;
@@ -512,7 +512,7 @@ function completionBody(request: CompletionRequest, route: ReturnType<typeof res
     ...(request.tools?.length ? { tools: request.tools, tool_choice: "auto" } : {}),
     ...(request.reasoning ? { reasoning: request.reasoning } : {}),
     ...(request.responseFormat ? { response_format: request.responseFormat } : {}),
-    ...(request.maxTokens ? { max_tokens: request.maxTokens } : request.maxCostMicros != null ? { max_tokens: 1_000 } : {}),
+    ...(request.maxTokens ? { max_tokens: request.maxTokens } : request.maxCostMicros != null || hasActiveInferenceCostBudget() ? { max_tokens: 1_000 } : {}),
     ...(request.temperature != null ? { temperature: request.temperature } : {}),
   };
 }

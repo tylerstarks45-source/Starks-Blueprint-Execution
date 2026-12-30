@@ -76,6 +76,15 @@ export function recordInferenceRequest(estimatedCostMicros?: number | null): voi
   }
 }
 
+export function hasActiveInferenceCostBudget(): boolean {
+  let state = storage.getStore();
+  while (state) {
+    if (state.costLimitMicros != null) return true;
+    state = state.parent;
+  }
+  return false;
+}
+
 export function inferenceRequestCountForTests(): number | null {
   return storage.getStore()?.count ?? null;
 }

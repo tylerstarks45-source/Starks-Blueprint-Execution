@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm";
 import { businessesTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
 import { complete, completeStructured, completeUnifiedInference, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
 import { OpenRouterConnector } from "../lib/connectors/openrouter-connector";
+import { runWithInferenceBudget } from "../lib/cognitive-foundation/inference-budget";
 
 const stamp = Date.now();
 let userId: number;
@@ -166,6 +167,16 @@ describe("centralized OpenRouter infrastructure", () => {
     const requestId = `infra-capped-output-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("capped")));
     await complete({ prompt: "capped", requestId, model: "test/model", maxCostMicros: 1_000_000 });
+    const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
+    expect(body["max_tokens"]).toBe(1_000);
+  });
+
+  it("bounds default output while a brain cost budget is active", async () => {
+    const requestId = `infra-brain-budget-output-${stamp}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("brain-budgeted")));
+    await runWithInferenceBudget(undefined, 1_000_000, async () => {
+      await complete({ prompt: "brain budgeted", requestId, model: "test/model" });
+    });
     const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
     expect(body["max_tokens"]).toBe(1_000);
   });

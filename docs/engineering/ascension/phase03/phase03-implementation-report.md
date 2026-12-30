@@ -16,14 +16,14 @@ Phase 03 implemented and review-hardened the first shared cognitive and centrali
 - compatible fallback filtering for manual and automatic chains, while unknown-cost routes fail closed under cost budgets/caps;
 - server-authoritative tenant attribution and removal of forgeable public attribution fields;
 - authenticated central catalog responses with cross-tenant measured telemetry removed;
-- deadline-aware execution, registered output-schema validation, bounded explicit-429 retry, no automatic uncertain-5xx retry, provider-aware circuit classification, queue re-checks and provider-timeout handling;
+- deadline-aware execution, registered output-schema validation, bounded explicit-429 retry, no automatic uncertain-5xx retry, provider-aware circuit classification, caller-deadline isolation, queue re-checks and provider-timeout handling;
 - provider request identifier persistence for successful and failed chat/media provider calls where supplied;
-- bounded output generation for cost-capped inference and API-contract/server validation of `maxTokens` from 1 through 100000;
-- governed production memory-maintenance invocation using explicit system scope;
+- bounded output generation for cost-capped or active brain-cost-budget inference and API-contract/server validation of `maxTokens` from 1 through 100000;
+- governed production memory-maintenance invocation using explicit verified system scope;
 - direct HeyGen/Runway video and ElevenLabs music/TTS inference removed or fail-closed, with centralized OpenRouter TTS retained;
 - legacy direct-provider media polling disabled with explicit terminal responses; unsupported media jobs are permanent nonretryable failures;
 - user-supplied OpenRouter/direct-provider inference keys treated as non-executable metadata only;
-- attributed, bounded connector/admin inference diagnostics; cost-bearing GET diagnostics removed;
+- non-inferential connector key verification plus attributed, bounded admin inference diagnostics; cost-bearing GET diagnostics removed;
 - ordinary user-facing conversation routed to frontier conversation models rather than the low-cost utility profile;
 - synthetic test adapter models restricted to `NODE_ENV=test` and never inferred into automatic routing;
 - machine-readable engineering ledger covering all 25 brain rows, 153 backend capabilities, 68 ASH tools, 79 cognitive capabilities, 430 extension points, 149 frontend placement rows and 300 operational-readiness records.
@@ -122,7 +122,7 @@ This is a controlled architecture foundation, not completion of all 25 brains or
 6. Inference usage records carry tenant/trace/brain/specialist/task/routing/sensitivity/cost/catalog/provider-request attribution where available.
 7. Caller-supplied user/tenant brain scope must exactly match trusted server-side execution context unless an internal caller explicitly uses `systemScope`; memory maintenance is the first production system-scope consumer.
 8. Video and music creation fail closed because no owner-approved OpenRouter route is implemented. Legacy HeyGen/Runway jobs are not contacted or polled further.
-9. User-supplied OpenRouter credentials are not mapped to executable connector actions because ASH inference must use only the platform governed centralized gateway. Platform diagnostics remain attributed, explicit POST operations with small output/cost bounds.
+9. User-supplied OpenRouter credentials are not mapped to executable connector actions because ASH inference must use only the platform governed centralized gateway. OpenRouter connector verification is non-inferential key-metadata validation; admin inference diagnostics remain attributed, explicit POST operations with small output/cost bounds.
 10. Controlled synthetic adapter models exist only for explicitly requested mocked models in `NODE_ENV=test`; they are unavailable in development/production and are never inferred automatically.
 11. The frontend compatibility surface is additive: existing REST endpoints and ASH tool counts were preserved while central catalog/model metadata was exposed.
 
@@ -142,9 +142,9 @@ Validated results on the final source state:
 
 - Disposable SCRAM-authenticated PostgreSQL databases: 2.
 - Migration validation: 65/65 migration records in both disposable databases.
-- Ordinary regression: 140 test files passed, 1 test file skipped; 953 tests passed, 2 intentionally skipped, 0 failed.
+- Ordinary regression: 140 test files passed, 1 test file skipped; 956 tests passed, 2 intentionally skipped, 0 failed.
 - Worker/TEI convergence regression: 2 test files passed; 3 tests passed, 0 failed.
-- Combined deterministic regression: 956 test passes, 2 intentional external-provider skips, 0 failures.
+- Combined deterministic regression: 959 test passes, 2 intentional external-provider skips, 0 failures.
 - API production build: passed inside the isolated harness.
 - Root/API/web typecheck command: passed.
 - Web production build: passed, including 19 prerendered route files.
@@ -159,7 +159,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 - Full isolated backend regression through `scripts/test-convergence-backend-isolated.sh`.
 - Focused ASCENSION gateway suite: 27 tests covering contracts, routing, catalog freshness, invocation authority, nested budgets, cost enforcement, reasoning enforcement, synthetic-model confinement and refresh enablement.
 - Memory-brain governed invocation tests.
-- OpenRouter infrastructure tests covering local/provider circuit classification, capped output, provider request identifiers, connector attribution, frontier conversation routing and retry behavior.
+- OpenRouter infrastructure tests covering local/provider circuit classification, caller-deadline circuit isolation, capped output, active-budget output bounds, provider request identifiers, non-inferential connector verification, explicit-profile attribution, frontier conversation routing and retry behavior.
 - Capability/media fail-closed tests.
 - TypeScript checks for root libraries, API server and web application.
 - Production API and web builds.
@@ -167,7 +167,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 
 ## 7. Tests passed / failed / skipped
 
-Passed: 956 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
+Passed: 959 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
 Failed: 0.
 Skipped: 2 intentional external-provider/live-environment tests.
 Skipped test files: 1 ordinary test-file grouping associated with those external-provider conditions.
@@ -181,7 +181,7 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 - Public catalog responses omit measured cross-tenant reliability/latency telemetry.
 - Public `maxTokens` input is bounded in the API contract and server validation.
 - Provider capability reconciliation is transactional.
-- Admin and connector inference diagnostics require attributed user/tenant context, use explicit POST execution, and are bounded to 5 output tokens and a 10000-micro estimated-cost cap.
+- Admin inference diagnostics require attributed user/tenant context, use explicit POST execution, and are bounded to 5 output tokens and a 10000-micro estimated-cost cap. Connector health verification uses the non-inferential OpenRouter key-metadata endpoint and does not create completions or spend AI credits.
 - Frontend diagnostic components do not automatically execute inference on page load.
 - Direct provider inference creation and legacy direct-provider media status polling were removed or fail closed.
 - Unsupported media jobs are permanent nonretryable failures rather than repeated billable attempts.
@@ -195,11 +195,11 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 - Route selection estimates input from actual serialized message characters and output from explicit `maxTokens` or a 1000-token default. For fallback chains the maximum compatible model estimate is used conservatively.
 - Cost-capped requests omitting explicit `maxTokens` send `max_tokens: 1000` so provider output cannot expand without a declared bound.
 - Existing credit gates are applied before execution and rechecked immediately before provider fetch execution.
-- Governed brain invocation enforces cumulative nested inference counts and cumulative estimated cost at the tighter of brain resource and task-authority cost limits. Unknown-cost execution fails closed under any active cost budget.
+- Governed brain invocation enforces cumulative nested inference counts and cumulative estimated cost at the tighter of brain resource and task-authority cost limits. Unknown-cost execution fails closed under any active cost budget, and default upstream output is bounded to the same 1000-token estimate whenever a cost budget is active.
 - Actual provider-reported cost is persisted when supplied; otherwise cost source is explicitly `unavailable` or inherited `estimated` for media. Uncertain streaming interruption does not assume zero usage.
 - Explicit 429 responses may be retried with bounded delay and jitter; uncertain 5xx responses are not automatically repeated.
-- Circuit accounting counts provider transport failures, provider timeouts and 5xx responses; local configuration/validation/abort failures do not open the provider circuit. The circuit is re-checked after queue admission and before retry attempts.
-- Catalog refresh is non-inferential, explicit opt-in and scheduled at six-hour intervals; readers also reload persisted catalog data on a bounded TTL.
+- Circuit accounting counts provider transport failures, gateway-owned provider timeouts that began during provider execution and 5xx responses; local configuration/validation failures and caller-controlled cancellation/deadline aborts do not open the provider circuit. The circuit is re-checked after queue admission and before retry attempts.
+- Catalog refresh is non-inferential, explicit opt-in and scheduled at six-hour intervals; readers also reload persisted catalog data on a bounded TTL and share in-flight reloads instead of stampeding the settings store.
 - Model selection uses cached catalog data and measured usage metadata rather than issuing inference calls.
 - Public model diagnostic tests are user-triggered and canonical-model bounded rather than automatic page-load scans.
 - Atomic inference reservation/settlement through NEXUS is not complete; see limitations.

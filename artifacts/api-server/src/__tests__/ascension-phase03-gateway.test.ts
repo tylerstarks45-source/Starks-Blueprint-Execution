@@ -9,7 +9,7 @@ import {
   type CognitiveTelemetryEvent,
 } from "../lib/cognitive-foundation/contracts";
 import { assertTaskAuthority, BrainAuthorityError, invokeBrain, type BrainImplementation } from "../lib/cognitive-foundation/brain-invocation";
-import { recordInferenceRequest } from "../lib/cognitive-foundation/inference-budget";
+import { recordInferenceRequest, runWithInferenceBudget } from "../lib/cognitive-foundation/inference-budget";
 import { MODEL_ROUTING_PROFILES, ROUTING_PROFILE_IDS, buildStaticModelCatalog, setCachedModelCatalogForTests, resetModelCatalogForTests, catalogFromOpenRouterResponse, refreshOpenRouterModelCatalog } from "../lib/model-catalog";
 import { ModelRoutingError, selectModelRoute } from "../lib/model-router";
 import { MODELS } from "../lib/models";
@@ -113,6 +113,10 @@ describe("ASCENSION shared cognitive contracts", () => {
       objective: "scope validation",
       authority,
     });
+    const untrusted = await invokeBrain(brain, {}, { task });
+    expect(untrusted.status).toBe("failed");
+    expect(untrusted.error?.message).toContain("trusted user and tenant");
+
     const result = await invokeBrain(brain, {}, { task, trustedTenantId: "other-tenant", trustedUserId: 7 });
     expect(result.status).toBe("failed");
     expect(result.error?.code).toBe("brain_authority_denied");
@@ -150,6 +154,11 @@ describe("ASCENSION shared cognitive contracts", () => {
     const unsupported = await invokeBrain(specializedBrain, {}, { task: unsupportedTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
     expect(unsupported.status).toBe("failed");
     expect(unsupported.error?.message).toContain("not supported");
+    const missingClassificationTask = brainTaskEnvelopeSchema.parse({ ...task });
+    const missingClassification = await invokeBrain(specializedBrain, {}, { task: missingClassificationTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(missingClassification.status).toBe("failed");
+    expect(missingClassification.error?.message).toContain("classification is required");
+
     const missingBudgetTask = brainTaskEnvelopeSchema.parse({ ...task, taskClassification: "supported-task" });
     const missingBudget = await invokeBrain(specializedBrain, {}, { task: missingBudgetTask, trustedTenantId: "tenant-7", trustedUserId: 7 });
     expect(missingBudget.status).toBe("failed");
@@ -167,6 +176,13 @@ describe("ASCENSION shared cognitive contracts", () => {
     const inferenceLimited = await invokeBrain(inferenceLimitedBrain, {}, { task, trustedTenantId: "tenant-7", trustedUserId: 7 });
     expect(inferenceLimited.status).toBe("failed");
     expect(inferenceLimited.error?.message).toContain("Inference request budget exceeded");
+
+    await expect(runWithInferenceBudget(1, async () => {
+      await runWithInferenceBudget(5, async () => {
+        recordInferenceRequest();
+        recordInferenceRequest();
+      });
+    })).rejects.toThrow(/Inference request budget exceeded/);
   });
 });
 

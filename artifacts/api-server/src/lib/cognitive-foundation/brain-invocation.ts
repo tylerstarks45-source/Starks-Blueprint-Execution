@@ -21,6 +21,8 @@ export interface BrainInvocationContext {
   task: z.input<typeof brainTaskEnvelopeSchema>;
   trustedUserId?: string | number;
   trustedTenantId?: string | number;
+  systemScope?: boolean;
+  signal?: AbortSignal;
   emitTelemetry?: (event: CognitiveTelemetryEvent) => void | Promise<void>;
 }
 
@@ -66,7 +68,14 @@ function idsDiffer(a: string | number | undefined, b: string | number | undefine
   return a != null && b != null && String(a) !== String(b);
 }
 
-export function validateTaskAgainstTrustedContext(task: BrainTaskEnvelope, context: Pick<BrainInvocationContext, "trustedUserId" | "trustedTenantId">): void {
+export function validateTaskAgainstTrustedContext(task: BrainTaskEnvelope, context: Pick<BrainInvocationContext, "trustedUserId" | "trustedTenantId" | "systemScope">): void {
+  if (context.systemScope === true) return;
+  if (context.trustedUserId == null || context.trustedTenantId == null) {
+    throw new BrainAuthorityError("Brain invocation requires a trusted user and tenant execution context");
+  }
+  if (task.userId == null || task.tenantId == null) {
+    throw new BrainAuthorityError("Brain task requires explicit user and tenant scope");
+  }
   if (idsDiffer(task.userId, context.trustedUserId)) {
     throw new BrainAuthorityError("Brain task user scope does not match the trusted execution context");
   }
@@ -135,8 +144,11 @@ export async function invokeBrain<TInput, TResult>(brain: BrainImplementation<TI
     if (task.assignedBrainId !== brain.definition.name) {
       throw new BrainAuthorityError(`Task is assigned to ${task.assignedBrainId}, not ${brain.definition.name}`);
     }
-    if (brain.supportedTaskClassifications?.length && task.taskClassification && !brain.supportedTaskClassifications.includes(task.taskClassification)) {
-      throw new BrainAuthorityError(`Task classification ${task.taskClassification} is not supported by ${brain.definition.name}`);
+    if (brain.supportedTaskClassifications?.length) {
+      if (!task.taskClassification) throw new BrainAuthorityError(`Task classification is required for ${brain.definition.name}`);
+      if (!brain.supportedTaskClassifications.includes(task.taskClassification)) {
+        throw new BrainAuthorityError(`Task classification ${task.taskClassification} is not supported by ${brain.definition.name}`);
+      }
     }
     assertTaskAuthority(task.authority, brain.authorityRequirements ?? {});
     const maxCostMicros = brain.resourceLimits?.maxCostMicros;
@@ -144,8 +156,12 @@ export async function invokeBrain<TInput, TResult>(brain: BrainImplementation<TI
       throw new BrainAuthorityError(`Brain resource limit requires authority maxCostMicros of at most ${maxCostMicros}`);
     }
     if (brain.inputSchema) input = brain.inputSchema.parse(input);
-    const invocationContext = { ...context, task };
     const maxExecutionMs = brain.resourceLimits?.maxExecutionMs;
+    const timeoutController = maxExecutionMs == null ? undefined : new AbortController();
+    const timeoutSignal = timeoutController
+      ? context.signal ? AbortSignal.any([context.signal, timeoutController.signal]) : timeoutController.signal
+      : context.signal;
+    const invocationContext = { ...context, task, signal: timeoutSignal };
     let output: TResult;
     let executionTimer: NodeJS.Timeout | undefined;
     try {
@@ -155,7 +171,10 @@ export async function invokeBrain<TInput, TResult>(brain: BrainImplementation<TI
         : await Promise.race([
             executeWithinBudget(),
             new Promise<never>((_, reject) => {
-              executionTimer = setTimeout(() => reject(new Error(`Brain execution exceeded ${maxExecutionMs}ms resource limit`)), maxExecutionMs);
+              executionTimer = setTimeout(() => {
+                timeoutController?.abort(new Error(`Brain execution exceeded ${maxExecutionMs}ms resource limit`));
+                reject(new Error(`Brain execution exceeded ${maxExecutionMs}ms resource limit`));
+              }, maxExecutionMs);
             }),
           ]);
     } finally {

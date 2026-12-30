@@ -44,6 +44,7 @@ export async function invokeMemoryMaintenanceBrain(taskId = `memory-maintenance-
   };
 
   return invokeBrain(implementation, {}, {
+    systemScope: true,
     task: {
       taskId,
       assignedBrainId: "memory-engine",

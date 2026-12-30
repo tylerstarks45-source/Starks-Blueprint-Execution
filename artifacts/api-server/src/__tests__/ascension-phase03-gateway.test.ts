@@ -243,6 +243,20 @@ describe("ASCENSION centralized model catalog and routing", () => {
     }
   });
 
+  it("keeps conservative pricing and context metadata in the static canonical fallback catalog", () => {
+    const catalog = buildStaticModelCatalog();
+    for (const modelId of [MODELS.flagship, MODELS.reasoning, MODELS.swift, MODELS.utility, MODELS.research, MODELS.researchLite]) {
+      const entry = catalog.models.find((model) => model.modelId === modelId);
+      expect(entry, modelId).toBeDefined();
+      expect(entry?.promptCostMicrosPerMillion, modelId).toBeGreaterThan(0);
+      expect(entry?.completionCostMicrosPerMillion, modelId).toBeGreaterThan(0);
+      expect(entry?.contextTokens, modelId).toBeGreaterThan(0);
+      expect(entry?.maxOutputTokens, modelId).toBeGreaterThan(0);
+    }
+    expect(catalog.models.find((model) => model.modelId === MODELS.flagship)?.supportsReasoning).toBe(true);
+    expect(catalog.models.find((model) => model.modelId === MODELS.swift)?.supportsReasoning).toBe(false);
+  });
+
   it("routes a compatible automatic software-engineering request through a validated chain", () => {
     const route = selectModelRoute({
       routingProfile: "software_engineering",
@@ -346,7 +360,12 @@ describe("ASCENSION centralized model catalog and routing", () => {
     }
   });
 
-  it("fails closed for explicit long-context routing when the static catalog cannot verify context length", () => {
+  it("fails closed for explicit long-context routing when catalog context length is unverified", () => {
+    const catalog = buildStaticModelCatalog();
+    setCachedModelCatalogForTests({
+      ...catalog,
+      models: catalog.models.map((model) => ({ ...model, contextTokens: null })),
+    });
     const nodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
     try {
@@ -393,9 +412,15 @@ describe("ASCENSION centralized model catalog and routing", () => {
       contextChars: 40_000,
       maxOutputTokens: 1_000,
     })).toThrow(/exceeds authorized maximum/);
-    resetModelCatalogForTests();
+    setCachedModelCatalogForTests({
+      ...catalog,
+      models: catalog.models.map((model) => model.modelId === MODELS.utility
+        ? { ...model, promptCostMicrosPerMillion: null, completionCostMicrosPerMillion: null }
+        : model),
+    });
     expect(() => selectModelRoute({
       routingProfile: "fast_classification",
+      requestedModel: MODELS.utility,
       maxCostMicros: 1_000,
     })).toThrow(/pricing is unavailable|budget enforcement/);
   });
@@ -473,7 +498,7 @@ describe("ASCENSION centralized model catalog and routing", () => {
         context_length: 128000,
         architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
         top_provider: { context_length: 128000, max_completion_tokens: 4096 },
-        pricing: { prompt: "0.000001", completion: "0.000002" },
+        pricing: { prompt: "0.00000015", completion: "1e-6" },
         supported_parameters: ["tools", "response_format", "reasoning"],
       }],
     });
@@ -481,8 +506,8 @@ describe("ASCENSION centralized model catalog and routing", () => {
     expect(entry.modelId).toBe("example/model");
     expect(entry.inputModalities).toEqual(["text", "image"]);
     expect(entry.supportsTools).toBe(true);
-    expect(entry.promptCostMicrosPerMillion).toBe(1_000_000);
-    expect(entry.completionCostMicrosPerMillion).toBe(2_000_000);
+    expect(entry.promptCostMicrosPerMillion).toBe(150_000);
+    expect(entry.completionCostMicrosPerMillion).toBe(1_000_000);
   });
 });
 

@@ -245,12 +245,44 @@ export function buildStaticModelCatalog(): ModelCatalog {
     refreshedAt: null,
     source: "static-fallback",
     models: [
-      staticEntry(MODELS.flagship),
-      staticEntry(MODELS.reasoning),
-      staticEntry(MODELS.swift, { inputModalities: ["text", "image", "file"] }),
-      staticEntry(MODELS.utility, { inputModalities: ["text", "image", "file"] }),
+      // Static prices/contexts are fallback metadata captured from the public
+      // OpenRouter catalog during ASCENSION implementation on 2026-12-30. They
+      // can become stale; explicit non-inferential refresh replaces them with
+      // current public metadata when operations enables that external contact.
+      staticEntry(MODELS.flagship, {
+        inputModalities: ["text", "image", "file"],
+        contextTokens: 1_000_000,
+        maxOutputTokens: 128_000,
+        promptCostMicrosPerMillion: 4_000_000,
+        completionCostMicrosPerMillion: 20_000_000,
+      }),
+      staticEntry(MODELS.reasoning, {
+        inputModalities: ["text", "image", "file"],
+        contextTokens: 1_000_000,
+        maxOutputTokens: 128_000,
+        promptCostMicrosPerMillion: 2_000_000,
+        completionCostMicrosPerMillion: 10_000_000,
+      }),
+      staticEntry(MODELS.swift, {
+        inputModalities: ["text", "image", "file"],
+        contextTokens: 128_000,
+        maxOutputTokens: 16_384,
+        promptCostMicrosPerMillion: 2_500_000,
+        completionCostMicrosPerMillion: 10_000_000,
+      }),
+      staticEntry(MODELS.utility, {
+        inputModalities: ["text", "image", "file"],
+        contextTokens: 128_000,
+        maxOutputTokens: 16_384,
+        promptCostMicrosPerMillion: 150_000,
+        completionCostMicrosPerMillion: 600_000,
+      }),
       staticEntry(MODELS.research, {
         inputModalities: ["text", "image"],
+        contextTokens: 200_000,
+        maxOutputTokens: 8_000,
+        promptCostMicrosPerMillion: 3_000_000,
+        completionCostMicrosPerMillion: 15_000_000,
         supportsTools: false,
         supportsStructuredOutput: false,
         supportsReasoning: false,
@@ -258,6 +290,10 @@ export function buildStaticModelCatalog(): ModelCatalog {
       }),
       staticEntry(MODELS.researchLite, {
         inputModalities: ["text", "image"],
+        contextTokens: 127_072,
+        maxOutputTokens: 114_364,
+        promptCostMicrosPerMillion: 1_000_000,
+        completionCostMicrosPerMillion: 1_000_000,
         supportsTools: false,
         supportsReasoning: false,
         approvedCategories: ["chat-completions", "research"],
@@ -307,11 +343,27 @@ export function resetModelCatalogForTests(): void {
 
 function decimalDollarsPerTokenToMicrosPerMillion(value: unknown): number | null {
   if (typeof value !== "string" && typeof value !== "number") return null;
+  if (typeof value === "number" && (!Number.isFinite(value) || value < 0)) return null;
   const text = String(value).trim();
-  if (!/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(text)) return null;
-  const numeric = Number(text);
-  if (!Number.isFinite(numeric) || numeric < 0) return null;
-  return Math.round(numeric * 1_000_000 * 1_000_000);
+  const match = /^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text);
+  if (!match || match[1] === "-") return null;
+  const fractional = match[3] ?? "";
+  const coefficientText = (match[2] + fractional).replace(/^0+(?=\d)/, "") || "0";
+  // Dollars/token multiplied by 1e6 tokens/million and 1e6 micros/dollar is a
+  // factor of 1e12. Convert with BigInt decimal arithmetic rather than binary
+  // floating point so catalog cost metadata never introduces rounding drift.
+  const exponent = Number(match[4] ?? 0) - fractional.length + 12;
+  if (coefficientText.length > 100 || Math.abs(exponent) > 30) return null;
+  const coefficient = BigInt(coefficientText);
+  let micros: bigint;
+  if (exponent >= 0) {
+    micros = coefficient * (10n ** BigInt(exponent));
+  } else {
+    const divisor = 10n ** BigInt(-exponent);
+    micros = (coefficient * 2n + divisor) / (2n * divisor);
+  }
+  if (micros > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+  return Number(micros);
 }
 
 const openRouterModelResponseSchema = z.object({

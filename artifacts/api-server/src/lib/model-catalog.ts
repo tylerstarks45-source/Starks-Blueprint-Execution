@@ -386,14 +386,28 @@ export async function loadPersistedModelCatalog(): Promise<ModelCatalog> {
   return cachedCatalog;
 }
 
+const PERSISTED_CATALOG_RELOAD_MS = 5 * 60 * 1000;
 let persistedCatalogLoad: Promise<ModelCatalog> | null = null;
+let persistedCatalogLoadedAtMs = 0;
 
 export function ensureModelCatalogLoaded(): Promise<ModelCatalog> {
-  persistedCatalogLoad ??= loadPersistedModelCatalog();
+  const stale = persistedCatalogLoadedAtMs > 0 && Date.now() - persistedCatalogLoadedAtMs >= PERSISTED_CATALOG_RELOAD_MS;
+  if (!persistedCatalogLoad || stale) {
+    persistedCatalogLoad = loadPersistedModelCatalog().then((catalog) => {
+      persistedCatalogLoadedAtMs = Date.now();
+      return catalog;
+    });
+  }
   return persistedCatalogLoad;
 }
 
 export function resetPersistedCatalogLoadForTests(): void {
+  persistedCatalogLoad = null;
+  persistedCatalogLoadedAtMs = 0;
+}
+
+export function markPersistedCatalogStaleForTests(): void {
+  persistedCatalogLoadedAtMs = 0;
   persistedCatalogLoad = null;
 }
 

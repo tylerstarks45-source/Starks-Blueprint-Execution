@@ -187,6 +187,22 @@ function validateCostLimit(model: ModelCatalogEntry, requirements: ModelRouteReq
   return estimate;
 }
 
+function filterCostEnforceableModels(models: ModelCatalogEntry[], requirements: ModelRouteRequirements): { accepted: ModelCatalogEntry[]; firstError: ModelRoutingError | null } {
+  if (requirements.maxCostMicros == null) return { accepted: models, firstError: null };
+  const accepted: ModelCatalogEntry[] = [];
+  let firstError: ModelRoutingError | null = null;
+  for (const model of models) {
+    try {
+      validateCostLimit(model, requirements);
+      accepted.push(model);
+    } catch (err) {
+      if (!(err instanceof ModelRoutingError)) throw err;
+      firstError ??= err;
+    }
+  }
+  return { accepted, firstError };
+}
+
 function validateCostLimitForChain(models: ModelCatalogEntry[], requirements: ModelRouteRequirements): number | null {
   if (requirements.maxCostMicros == null) return null;
   const estimates = models.map((model) => validateCostLimit(model, requirements));
@@ -208,18 +224,38 @@ export function selectModelRoute(requirements: ModelRouteRequirements): Selected
 
   const manualChain = requirements.requestedModelChain?.length ? requirements.requestedModelChain : null;
   if (manualChain) {
-    const invalid = manualChain.filter((modelId) => compatibleModels.every((model) => model.modelId !== modelId));
-    if (invalid.length > 0) {
-      throw new ModelRoutingError(`Requested model chain is incompatible or unsupported: ${invalid.join(", ")}`);
+    // A fallback chain is resilient by contract: unavailable, unknown or
+    // incompatible entries are omitted rather than poisoning the entire chain.
+    // Omitted entries are never sent to OpenRouter; if every entry is omitted,
+    // the request fails closed. Single-model manual selection remains strict.
+    const compatibleChainModels: ModelCatalogEntry[] = [];
+    let omittedChainModels = 0;
+    for (const modelId of manualChain) {
+      const entry = allModels.find((model) => model.modelId === modelId);
+      if (!entry || compatible(entry, profile, requirements) != null) {
+        omittedChainModels += 1;
+        continue;
+      }
+      if (!compatibleChainModels.some((model) => model.modelId === modelId)) compatibleChainModels.push(entry);
     }
-    const chainModels = manualChain.map((modelId) => allModels.find((model) => model.modelId === modelId)!);
+    if (compatibleChainModels.length === 0) {
+      throw new ModelRoutingError(`Requested model chain is incompatible or unsupported: ${manualChain.join(", ")}`);
+    }
+    const costFiltered = filterCostEnforceableModels(compatibleChainModels, requirements);
+    if (requirements.maxCostMicros != null && costFiltered.accepted.length === 0) {
+      throw costFiltered.firstError ?? new ModelRoutingError("No requested fallback model can satisfy the authorized cost limit");
+    }
+    const chainModels = costFiltered.accepted;
+    const chain = chainModels.map((model) => model.modelId);
     return {
-      model: manualChain[0]!,
-      chain: manualChain,
+      model: chain[0]!,
+      chain,
       routingMode: "manual_chain",
       capability: requirements.capability ?? null,
       routingProfile: profile?.id ?? null,
-      selectionReason: "validated user-selected model chain",
+      selectionReason: omittedChainModels > 0
+        ? `validated user-selected model chain; omitted ${omittedChainModels} unavailable or incompatible fallback entr${omittedChainModels === 1 ? "y" : "ies"}`
+        : "validated user-selected model chain",
       catalogVersion: catalog.catalogVersion,
       catalogRefreshedAt: catalog.refreshedAt,
       estimatedCostMicros: validateCostLimitForChain(chainModels, requirements),
@@ -247,11 +283,17 @@ export function selectModelRoute(requirements: ModelRouteRequirements): Selected
 
   const legacyCapabilityChain = requirements.capability && !requirements.routingProfile ? chainForCapability(requirements.capability) : [];
   const ranked = rankModels(compatibleModels, profile);
+  const costFiltered = filterCostEnforceableModels(ranked, requirements);
+  if (requirements.maxCostMicros != null && costFiltered.accepted.length === 0) {
+    throw costFiltered.firstError ?? new ModelRoutingError("No compatible model can satisfy the authorized cost limit");
+  }
+  const routableModels = costFiltered.accepted;
   const preferred = legacyCapabilityChain.length
-    ? [...legacyCapabilityChain.filter((id) => ranked.some((model) => model.modelId === id)), ...ranked.map((model) => model.modelId).filter((id) => !legacyCapabilityChain.includes(id))]
-    : ranked.map((model) => model.modelId);
+    ? [...legacyCapabilityChain.filter((id) => routableModels.some((model) => model.modelId === id)), ...routableModels.map((model) => model.modelId).filter((id) => !legacyCapabilityChain.includes(id))]
+    : routableModels.map((model) => model.modelId);
   const chain = preferred.filter((id, index) => preferred.indexOf(id) === index).slice(0, 4);
-  const selectedModel = allModels.find((model) => model.modelId === chain[0]) ?? ranked[0]!;
+  if (chain.length === 0) throw new ModelRoutingError("No compatible OpenRouter model is available after cost and capability filtering");
+  const selectedModel = allModels.find((model) => model.modelId === chain[0]) ?? routableModels[0]!;
   const chainModels = chain.map((modelId) => allModels.find((model) => model.modelId === modelId)).filter((model): model is ModelCatalogEntry => model != null);
   return {
     model: selectedModel.modelId,

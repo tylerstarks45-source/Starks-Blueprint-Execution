@@ -204,6 +204,44 @@ describe("ASCENSION centralized model catalog and routing", () => {
     })).toThrow(ModelRoutingError);
   });
 
+  it("omits unavailable fallback entries instead of poisoning a validated manual chain", () => {
+    const catalog = buildStaticModelCatalog();
+    setCachedModelCatalogForTests({
+      ...catalog,
+      models: catalog.models.map((model) => model.modelId === MODELS.flagship ? { ...model, availability: "unavailable" as const } : model),
+    });
+    const route = selectModelRoute({
+      routingProfile: "executive_reasoning",
+      requestedModelChain: [MODELS.flagship, MODELS.reasoning],
+    });
+    expect(route.model).toBe(MODELS.reasoning);
+    expect(route.chain).toEqual([MODELS.reasoning]);
+    expect(route.selectionReason).toContain("omitted 1");
+  });
+
+  it("filters unaffordable or unpriced automatic fallbacks instead of rejecting affordable models", () => {
+    const catalog = buildStaticModelCatalog();
+    const cheap = catalog.models.find((model) => model.modelId === MODELS.utility)!;
+    const expensive = catalog.models.find((model) => model.modelId === MODELS.swift)!;
+    const unpriced = catalog.models.find((model) => model.modelId === MODELS.reasoning)!;
+    setCachedModelCatalogForTests({
+      ...catalog,
+      models: [
+        { ...cheap, promptCostMicrosPerMillion: 100_000, completionCostMicrosPerMillion: 100_000, availability: "available" as const },
+        { ...expensive, promptCostMicrosPerMillion: 1_000_000, completionCostMicrosPerMillion: 1_000_000, availability: "available" as const },
+        { ...unpriced, availability: "available" as const },
+      ],
+    });
+    const route = selectModelRoute({
+      routingProfile: "low_cost_routine_execution",
+      maxCostMicros: 1_000,
+      contextChars: 8_000,
+    });
+    expect(route.model).toBe(MODELS.utility);
+    expect(route.chain).toEqual([MODELS.utility]);
+    expect(route.estimatedCostMicros).toBe(300);
+  });
+
   it("fails closed for explicit long-context routing when the static catalog cannot verify context length", () => {
     const nodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";
@@ -258,7 +296,7 @@ describe("ASCENSION centralized model catalog and routing", () => {
     })).toThrow(/pricing is unavailable|budget enforcement/);
   });
 
-  it("enforces the cost cap across every fallback model in a chain", () => {
+  it("filters over-cap fallback models out of a manual chain", () => {
     const catalog = buildStaticModelCatalog();
     setCachedModelCatalogForTests({
       ...catalog,
@@ -268,13 +306,15 @@ describe("ASCENSION centralized model catalog and routing", () => {
         return model;
       }),
     });
-    expect(() => selectModelRoute({
+    const route = selectModelRoute({
       routingProfile: "fast_classification",
       requestedModelChain: [MODELS.utility, MODELS.swift],
       maxCostMicros: 1,
       contextChars: 40_000,
       maxOutputTokens: 1_000,
-    })).toThrow(/exceeds authorized maximum/);
+    });
+    expect(route.model).toBe(MODELS.utility);
+    expect(route.chain).toEqual([MODELS.utility]);
   });
 
   it("live catalog refresh replaces static chat availability while preserving configured media fallback entries", async () => {

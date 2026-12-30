@@ -40,6 +40,7 @@ Recommended operational variables:
 | `ALLOWED_ORIGINS` | explicit production/browser CORS origins |
 | `VITE_API_URL` | frontend API base URL when frontend and backend have different origins |
 | `VITE_WS_URL` | WebSocket base when different from API base |
+| `OPENROUTER_CATALOG_REFRESH_ENABLED` | set exactly `true` to permit scheduled non-inferential OpenRouter model-catalog metadata refresh; requires `OPENROUTER_API_KEY` and defaults disabled |
 
 Additional integration variables are feature dependent and documented by `.env.example`: Stripe Connect, Namecheap, Tavily/Serper, social providers, Supabase storage, SMTP/Resend and runtime tuning values. Do not invent values or paste placeholders into production.
 

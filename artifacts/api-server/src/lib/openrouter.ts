@@ -4,10 +4,13 @@ import { logger } from "./logger";
 import { db } from "@workspace/db";
 import { openrouterUsageTable, creditUsageEventsTable } from "@workspace/db";
 import { deductForUsage, creditsForTokens, assertCanSpendAi } from "./credits";
-import { chainForCapability, isModelCapability } from "./models";
+import { isModelCapability } from "./models";
+import { selectModelRoute, type SelectedModelRoute } from "./model-router";
+import { ensureModelCatalogLoaded } from "./model-catalog";
+import { brainResultEnvelopeSchema, unifiedInferenceRequestSchema, type CognitiveRetryPolicy, type UnifiedInferenceRequest } from "./cognitive-foundation/contracts";
+import { recordInferenceRequest } from "./cognitive-foundation/inference-budget";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-const DEFAULT_MODEL = "openai/gpt-4o-mini";
 const DEFAULT_MAX_CONTEXT_MESSAGES = 80;
 const DEFAULT_MAX_CONTEXT_CHARS = 200_000;
 
@@ -51,6 +54,17 @@ export interface CompletionRequest {
   ashSubsystem?: string;
   agentId?: string | number;
   omegaDepartment?: string;
+  tenantId?: string | number;
+  traceId?: string;
+  brainId?: string;
+  specialistRoleId?: string;
+  taskClassification?: string;
+  routingProfile?: string;
+  dataSensitivity?: "public" | "internal" | "confidential" | "restricted";
+  maxCostMicros?: number;
+  deadlineAt?: string;
+  outputSchemaReference?: string;
+  retryPolicy?: CognitiveRetryPolicy;
   requestId?: string;
   parentRequestId?: string;
   priority?: InferencePriority;
@@ -75,6 +89,7 @@ export interface CompletionResult {
   actualCost?: string | null;
   costSource?: InferenceCostSource;
   requestId?: string;
+  providerRequestId?: string | null;
   routingMode?: string;
   capability?: string | null;
   priority?: InferencePriority;
@@ -95,6 +110,90 @@ const inferenceUserConcurrency = () => boundedEnvInteger("OPENROUTER_MAX_USER_CO
 const inferenceQueueLimit = () => boundedEnvInteger("OPENROUTER_MAX_QUEUED_REQUESTS", 256, 1, 5_000);
 const inferenceUserQueueLimit = () => boundedEnvInteger("OPENROUTER_MAX_USER_QUEUED_REQUESTS", 16, 1, 256);
 const rateLimitMaxDelayMs = () => boundedEnvInteger("OPENROUTER_RATE_LIMIT_MAX_DELAY_MS", 4_000, 1, 60_000);
+const circuitFailureThreshold = () => boundedEnvInteger("OPENROUTER_CIRCUIT_FAILURE_THRESHOLD", 10, 2, 100);
+const circuitOpenMs = () => boundedEnvInteger("OPENROUTER_CIRCUIT_OPEN_MS", 30_000, 1_000, 300_000);
+const defaultInferenceTimeoutMs = () => boundedEnvInteger("OPENROUTER_DEFAULT_TIMEOUT_MS", 120_000, 1_000, 600_000);
+
+let consecutiveProviderFailures = 0;
+let circuitOpenUntil = 0;
+
+function assertCircuitClosed(): void {
+  if (circuitOpenUntil > Date.now()) {
+    throw new Error("OpenRouter circuit breaker is open after consecutive provider failures; retry after the cooldown");
+  }
+}
+
+function noteProviderFailure(): void {
+  consecutiveProviderFailures += 1;
+  if (consecutiveProviderFailures >= circuitFailureThreshold()) {
+    circuitOpenUntil = Date.now() + circuitOpenMs();
+    logger.error({ consecutiveProviderFailures, circuitOpenUntil }, "OpenRouter circuit breaker opened");
+  }
+}
+
+function noteProviderReachable(): void {
+  consecutiveProviderFailures = 0;
+}
+
+export function resetOpenRouterCircuitForTests(): void {
+  consecutiveProviderFailures = 0;
+  circuitOpenUntil = 0;
+}
+
+const UNIFIED_OUTPUT_SCHEMAS: Record<string, z.ZodType<unknown>> = {
+  "ascension.brain_result.v1": brainResultEnvelopeSchema,
+};
+
+function applyDeadlineSignal(request: CompletionRequest): CompletionRequest {
+  let timeoutMs = defaultInferenceTimeoutMs();
+  if (request.deadlineAt) {
+    const remainingMs = new Date(request.deadlineAt).getTime() - Date.now();
+    if (!Number.isFinite(remainingMs) || remainingMs <= 0) throw new Error("Inference deadline has already passed");
+    timeoutMs = Math.min(timeoutMs, remainingMs);
+  }
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  return {
+    ...request,
+    signal: request.signal ? AbortSignal.any([request.signal, timeoutSignal]) : timeoutSignal,
+  };
+}
+
+function jsonSchemaResponseFormat(schemaName: string, schema: z.ZodType<unknown>, strict: boolean): Record<string, unknown> {
+  return {
+    type: "json_schema",
+    json_schema: {
+      name: schemaName,
+      strict,
+      schema: Object.fromEntries(Object.entries(z.toJSONSchema(schema) as Record<string, unknown>).filter(([key]) => key !== "$schema")),
+    },
+  };
+}
+
+function applyOutputSchemaReference(request: CompletionRequest): CompletionRequest {
+  if (!request.outputSchemaReference) return request;
+  const schema = UNIFIED_OUTPUT_SCHEMAS[request.outputSchemaReference];
+  if (!schema) throw new Error(`Unknown registered inference output schema: ${request.outputSchemaReference}`);
+  return {
+    ...request,
+    responseFormat: request.responseFormat ?? jsonSchemaResponseFormat(request.outputSchemaReference, schema, true),
+  };
+}
+
+function validateRegisteredOutput(request: CompletionRequest, content: string): void {
+  if (!request.outputSchemaReference) return;
+  const schema = UNIFIED_OUTPUT_SCHEMAS[request.outputSchemaReference];
+  if (!schema) return;
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(content);
+  } catch (err) {
+    throw new Error(`OpenRouter registered output was not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const parsed = schema.safeParse(parsedJson);
+  if (!parsed.success) {
+    throw new Error(`OpenRouter registered output failed schema validation: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`);
+  }
+}
 
 function inferencePriority(priority: InferencePriority | undefined): InferencePriority {
   return priority === "high" || priority === "low" ? priority : "normal";
@@ -140,6 +239,11 @@ export function getOpenRouterQueueStats() {
       high: inferenceQueues.high.length,
       normal: inferenceQueues.normal.length,
       low: inferenceQueues.low.length,
+    },
+    circuit: {
+      consecutiveProviderFailures,
+      open: circuitOpenUntil > Date.now(),
+      openUntil: circuitOpenUntil > Date.now() ? new Date(circuitOpenUntil).toISOString() : null,
     },
     limits: {
       globalConcurrency: inferenceConcurrency(),
@@ -223,14 +327,17 @@ function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-function retryAfterMs(response: Response, attempt: number): number {
+function retryAfterMs(response: Response, attempt: number, baseBackoffMs = 250): number {
   const header = response.headers.get("retry-after");
   const seconds = header == null ? Number.NaN : Number(header);
-  const fallback = 250 * Math.pow(2, attempt);
-  return Math.max(50, Math.min(rateLimitMaxDelayMs(), Number.isFinite(seconds) ? seconds * 1000 : fallback));
+  if (Number.isFinite(seconds)) return Math.max(50, Math.min(rateLimitMaxDelayMs(), seconds * 1000));
+  const fallback = baseBackoffMs * Math.pow(2, attempt);
+  const jitterMs = Math.floor(Math.random() * Math.min(250, fallback * 0.25));
+  return Math.max(50, Math.min(rateLimitMaxDelayMs(), fallback + jitterMs));
 }
 
 async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request: CompletionRequest): Promise<{ response: Response; release: () => void }> {
+  assertCircuitClosed();
   const release = await acquireInferenceSlot(inferencePriority(request.priority), request.userId, request.signal);
   try {
     // Credit state can change while a request waits in the concurrency queue;
@@ -239,7 +346,10 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
     let response: Response | null = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    const retryPolicy = request.retryPolicy;
+    const maxAttempts = Math.max(1, Math.min(5, retryPolicy?.maxAttempts ?? 3));
+    const rateLimitRetryAllowed = !retryPolicy?.retryableFailureClasses?.length || retryPolicy.retryableFailureClasses.includes("rate_limit");
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
       response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -251,15 +361,21 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
         signal: request.signal,
         body: JSON.stringify(body),
       });
-      const retryableStatus = response.status === 429 || ((response.status === 500 || response.status === 502 || response.status === 503 || response.status === 504) && attempt === 0);
-      if (!retryableStatus || attempt === 2) return { response, release };
-      const delayMs = retryAfterMs(response, attempt);
+      if (response.status >= 500) noteProviderFailure();
+      else noteProviderReachable();
+      // Retry only explicit rate limiting. 5xx responses are uncertain billable
+      // operations and must be reconciled/retried by a controlled caller rather
+      // than repeated automatically by the gateway.
+      const retryableStatus = rateLimitRetryAllowed && response.status === 429;
+      if (!retryableStatus || attempt === maxAttempts - 1) return { response, release };
+      const delayMs = retryAfterMs(response, attempt, retryPolicy?.backoffMs ?? 250);
       logger.warn({ requestId: request.requestId, status: response.status, delayMs, attempt: attempt + 1 }, "OpenRouter retryable failure; backing off before retry");
       await response.arrayBuffer().catch(() => undefined);
       await sleepWithAbort(delayMs, request.signal);
     }
     return { response: response!, release };
   } catch (err) {
+    if (!isAbortError(err)) noteProviderFailure();
     release();
     throw err;
   }
@@ -337,23 +453,12 @@ function prepareMessages(request: CompletionRequest): { messages: Array<Record<s
   return { messages, omittedMessages, truncatedChars };
 }
 
-function resolveRoute(request: CompletionRequest, messages: Array<Record<string, unknown>>): { model: string; chain?: string[]; routingMode: string; capability: string | null } {
-  if (request.models?.length) {
-    return { model: request.models[0]!, chain: request.models, routingMode: "manual_chain", capability: request.capability ?? null };
+function resolveRoute(request: CompletionRequest, messages: Array<Record<string, unknown>>): SelectedModelRoute {
+  if (request.capability && !isModelCapability(request.capability)) {
+    throw new Error(`Unknown OpenRouter capability: ${request.capability}`);
   }
-  if (request.model) {
-    return { model: request.model, routingMode: "manual", capability: request.capability ?? null };
-  }
-  if (request.capability) {
-    if (!isModelCapability(request.capability)) {
-      throw new Error(`Unknown OpenRouter capability: ${request.capability}`);
-    }
-    const chain = chainForCapability(request.capability);
-    return { model: chain[0]!, chain, routingMode: "capability", capability: request.capability };
-  }
-
   const contextChars = messages.reduce((sum, message) => sum + contentSize(message["content"]), 0);
-  const inferredCapability = request.imageBase64
+  const inferredCapability = request.capability ?? (request.imageBase64
     ? "vision"
     : request.responseFormat
       ? "structured_extraction"
@@ -361,12 +466,22 @@ function resolveRoute(request: CompletionRequest, messages: Array<Record<string,
         ? "deep_reasoning"
         : contextChars > 100_000
           ? "long_context"
-          : null;
-  if (inferredCapability) {
-    const chain = chainForCapability(inferredCapability);
-    return { model: chain[0]!, chain, routingMode: "automatic", capability: inferredCapability };
-  }
-  return { model: DEFAULT_MODEL, routingMode: "automatic", capability: null };
+          : null);
+  return selectModelRoute({
+    capability: inferredCapability,
+    routingProfile: request.routingProfile ?? (inferredCapability == null ? "low_cost_routine_execution" : null),
+    inputModalities: request.imageBase64 ? ["text", "image"] : ["text"],
+    outputModalities: ["text"],
+    requiresTools: Boolean(request.tools?.length),
+    requiresStructuredOutput: Boolean(request.responseFormat),
+    requiresReasoning: Boolean(request.reasoning),
+    contextChars,
+    requestedModel: request.model ?? null,
+    requestedModelChain: request.models ?? null,
+    dataSensitivity: request.dataSensitivity ?? "internal",
+    maxCostMicros: request.maxCostMicros ?? null,
+    maxOutputTokens: request.maxTokens ?? null,
+  });
 }
 
 function completionBody(request: CompletionRequest, route: ReturnType<typeof resolveRoute>, messages: Array<Record<string, unknown>>, stream: boolean): Record<string, unknown> {
@@ -394,6 +509,18 @@ function attributionValues(request: CompletionRequest, requestId: string, route:
     ashSubsystem: request.ashSubsystem ?? null,
     agentId: request.agentId == null ? null : String(request.agentId),
     omegaDepartment: request.omegaDepartment ?? null,
+    tenantId: request.tenantId == null ? null : String(request.tenantId),
+    traceId: request.traceId ?? null,
+    brainId: request.brainId ?? null,
+    specialistRoleId: request.specialistRoleId ?? null,
+    taskClassification: request.taskClassification ?? null,
+    routingProfile: route.routingProfile,
+    dataSensitivity: request.dataSensitivity ?? "internal",
+    maxCostMicros: request.maxCostMicros ?? null,
+    estimatedCostMicros: route.estimatedCostMicros,
+    catalogVersion: route.catalogVersion,
+    catalogRefreshedAt: route.catalogRefreshedAt == null ? null : new Date(route.catalogRefreshedAt),
+    selectionReason: route.selectionReason,
     requestId,
     parentRequestId: request.parentRequestId ?? null,
     capability: route.capability,
@@ -413,10 +540,12 @@ async function recordUsage(request: CompletionRequest, requestId: string, route:
   success: boolean;
   errorMessage?: string | null;
   latencyMs: number;
+  providerRequestId?: string | null;
   cancelled?: boolean;
 }): Promise<void> {
   await db.insert(openrouterUsageTable).values({
     ...attributionValues(request, requestId, route),
+    providerRequestId: meta.providerRequestId ?? null,
     fallbackModel: meta.model !== route.model ? meta.model : null,
     model: meta.model,
     promptTokens: meta.promptTokens,
@@ -481,10 +610,13 @@ async function assertInferenceSpendAllowed(request: CompletionRequest): Promise<
 // ─── Streaming completion (async generator) ──────────────────────────────────
 
 export async function* streamCompletion(request: CompletionRequest): AsyncGenerator<string> {
+  recordInferenceRequest();
   const started = Date.now();
   const requestId = request.requestId ?? randomUUID();
-  request = { ...request, requestId };
+  if (request.outputSchemaReference) throw new Error("Registered structured output validation is not executable through the streaming gateway path");
+  request = applyDeadlineSignal({ ...request, requestId });
   const prepared = prepareMessages(request);
+  await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   await assertInferenceSpendAllowed(request);
 
@@ -504,6 +636,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
         success: false,
         errorMessage,
         latencyMs: Date.now() - started,
+        providerRequestId: response.headers.get("x-request-id"),
         cancelled: false,
       });
     } catch (logErr) {
@@ -518,6 +651,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
   let fullContent = "";
   let finalUsage: { prompt_tokens: number; completion_tokens: number; total_tokens: number; cost?: number } | null = null;
   let servedModel: string | undefined;
+  let providerRequestId: string | null = response.headers.get("x-request-id");
   let success = true;
   let streamFinished = false;
   let errorMessage: string | null = null;
@@ -546,9 +680,11 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
           const parsed = JSON.parse(data) as {
             choices?: Array<{ delta?: { content?: string } }>;
             model?: string;
+            id?: string;
             usage?: { prompt_tokens: number; completion_tokens: number; total_tokens: number; cost?: number };
           };
 
+          if (parsed.id) providerRequestId = parsed.id;
           if (parsed.model) servedModel = parsed.model;
           if (parsed.usage) finalUsage = parsed.usage;
           const delta = parsed.choices?.[0]?.delta?.content ?? "";
@@ -588,6 +724,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
         success: success && streamFinished,
         errorMessage,
         latencyMs,
+        providerRequestId,
         cancelled,
       });
     } catch (logErr) {
@@ -599,10 +736,12 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
 // ─── Non-streaming completion ────────────────────────────────────────────────
 
 export async function complete(request: CompletionRequest): Promise<CompletionResult> {
+  recordInferenceRequest();
   const started = Date.now();
   const requestId = request.requestId ?? randomUUID();
-  request = { ...request, requestId };
+  request = applyOutputSchemaReference(applyDeadlineSignal({ ...request, requestId }));
   const prepared = prepareMessages(request);
+  await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   await assertInferenceSpendAllowed(request);
 
@@ -635,9 +774,11 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
       choices: Array<{ message: { content: string | null; tool_calls?: ToolCall[]; annotations?: Array<{ type: string; url_citation?: { url: string; title?: string } }> } }>;
       citations?: string[];
       model: string;
+      id?: string;
       usage: { prompt_tokens: number; completion_tokens: number; total_tokens: number; cost?: number };
     };
     data = await response.json() as typeof data;
+    const providerRequestId = typeof data.id === "string" ? data.id : response.headers.get("x-request-id");
     const content = data.choices[0]?.message?.content ?? "";
     const toolCalls = data.choices[0]?.message?.tool_calls;
     const usage = data.usage ?? { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 };
@@ -654,6 +795,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
       actualCost: actualCost != null ? actualCost.toFixed(8) : null,
       costSource: actualCost != null ? "actual" : "unavailable",
       requestId,
+      providerRequestId,
       routingMode: route.routingMode,
       capability: route.capability,
       priority: inferencePriority(request.priority),
@@ -672,6 +814,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
     if (request.userId != null) {
       await deductChatCredits(request, result.totalTokens, result.model);
     }
+    validateRegisteredOutput(request, content);
 
     return result;
   } catch (err) {
@@ -693,12 +836,89 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
         success,
         errorMessage,
         latencyMs: result?.latencyMs ?? Date.now() - started,
+        providerRequestId: result?.providerRequestId ?? null,
         cancelled,
       });
     } catch (logErr) {
       logger.error({ err: logErr }, "Failed to log OpenRouter usage");
     }
   }
+}
+
+// ─── Unified ASCENSION inference execution adapter ───────────────────────────
+// Serializes governed cognitive-contract requests into the existing centralized
+// gateway. Unsupported features fail closed instead of being silently ignored.
+
+function requiredNumericUnifiedId(value: UnifiedInferenceRequest["context"]["userId"], field: string): number | undefined {
+  if (value == null) return undefined;
+  if (typeof value === "number") return value;
+  throw new Error(`Unified inference ${field} must be numeric for the current billing and ownership ledger; refusing to drop attribution`);
+}
+
+export async function completeUnifiedInference(input: unknown): Promise<CompletionResult> {
+  const unified = unifiedInferenceRequestSchema.parse(input);
+  if (unified.streaming) {
+    throw new Error("Unified streaming inference is not executable through the non-streaming adapter; use streamCompletion with the same routing metadata");
+  }
+  const unsupportedInputModalities = unified.inputModalities.filter((modality) => modality !== "text");
+  if (unsupportedInputModalities.length > 0) {
+    throw new Error(`Unified text adapter cannot execute input modalities without explicit governed transport: ${unsupportedInputModalities.join(", ")}`);
+  }
+  const unsupportedOutputModalities = unified.outputModalities.filter((modality) => modality !== "text" && modality !== "structured");
+  if (unsupportedOutputModalities.length > 0) {
+    throw new Error(`Unified chat inference cannot execute output modalities: ${unsupportedOutputModalities.join(", ")}`);
+  }
+  if (unified.outputModalities.includes("structured") && !unified.outputSchemaReference) {
+    throw new Error("Structured unified inference requires a registered outputSchemaReference");
+  }
+  if (unified.modelSelectionMode === "manual" && !unified.requestedModel) throw new Error("Manual model selection requires requestedModel");
+  if (unified.modelSelectionMode === "manual_chain" && !unified.requestedModelChain?.length) throw new Error("Manual chain selection requires a non-empty requestedModelChain");
+  if (unified.modelSelectionMode === "profile" && !unified.routingProfile) throw new Error("Profile model selection requires routingProfile");
+  if (unified.requiredModelCapabilities.length > 1 && !unified.routingProfile) {
+    throw new Error("Multiple required model capabilities require an explicit routing profile");
+  }
+  if (unified.authority.maxCostMicros != null && unified.maxCostMicros != null && unified.maxCostMicros > unified.authority.maxCostMicros) {
+    throw new Error("Unified inference request exceeds the maximum cost carried by its execution authority");
+  }
+
+  const outputSchema = unified.outputSchemaReference ? UNIFIED_OUTPUT_SCHEMAS[unified.outputSchemaReference] : undefined;
+  const completionRequest: CompletionRequest = {
+    model: unified.modelSelectionMode === "manual" ? unified.requestedModel : undefined,
+    models: unified.modelSelectionMode === "manual_chain" ? unified.requestedModelChain : undefined,
+    capability: unified.requiredModelCapabilities[0],
+    routingProfile: unified.routingProfile,
+    prompt: unified.inputText,
+    messages: unified.inputMessages,
+    systemPrompt: unified.systemPrompt,
+    userId: requiredNumericUnifiedId(unified.context.userId, "userId"),
+    tenantId: unified.context.tenantId,
+    businessId: requiredNumericUnifiedId(unified.context.businessId, "businessId"),
+    projectId: unified.context.projectId,
+    missionId: unified.context.missionId,
+    traceId: unified.context.traceId,
+    brainId: unified.brainId,
+    specialistRoleId: unified.specialistRoleId,
+    taskClassification: unified.taskClassification,
+    dataSensitivity: unified.dataSensitivity,
+    maxCostMicros: unified.maxCostMicros ?? unified.authority.maxCostMicros,
+    deadlineAt: unified.deadlineAt,
+    outputSchemaReference: unified.outputSchemaReference,
+    retryPolicy: unified.retryPolicy,
+    requestId: unified.context.requestId,
+    parentRequestId: unified.context.parentTaskId,
+    reasoning: unified.reasoningPreference,
+    maxTokens: unified.maxOutputTokens,
+    maxContextChars: unified.maxInputChars,
+  };
+
+  if (!outputSchema) return complete(completionRequest);
+  const structured = await completeStructured({
+    ...completionRequest,
+    schemaName: unified.outputSchemaReference!,
+    schema: outputSchema,
+    strict: true,
+  });
+  return structured;
 }
 
 // ─── Structured output helper ────────────────────────────────────────────────
@@ -714,14 +934,7 @@ export async function completeStructured<T>(request: StructuredCompletionRequest
   const result = await complete({
     ...completionRequest,
     capability: completionRequest.capability ?? "structured_extraction",
-    responseFormat: completionRequest.responseFormat ?? {
-      type: "json_schema",
-      json_schema: {
-        name: schemaName,
-        strict,
-        schema: Object.fromEntries(Object.entries(z.toJSONSchema(schema) as Record<string, unknown>).filter(([key]) => key !== "$schema")),
-      },
-    },
+    responseFormat: completionRequest.responseFormat ?? jsonSchemaResponseFormat(schemaName, schema, strict),
   });
   let parsedJson: unknown;
   try {

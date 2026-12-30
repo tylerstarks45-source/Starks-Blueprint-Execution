@@ -5,10 +5,8 @@ import { z } from "zod";
 import { db, pool, generatedFilesTable, runtimeJobsTable } from "@workspace/db";
 import { eq, and, inArray, desc } from "drizzle-orm";
 import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
-import { randomUUID } from "crypto";
 import { generateImage, synthesizeSpeech } from "../lib/openrouter-media";
 import { storeMedia } from "../lib/media-store";
-import { enqueue } from "../lib/runtime/jobs";
 
 const OPENAI_TTS_VOICES = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"] as const;
 type OpenAiTtsVoice = (typeof OPENAI_TTS_VOICES)[number];
@@ -27,40 +25,6 @@ const router: IRouter = Router();
 
 async function getUserCredential(userId: number, key: string): Promise<string | null> {
   return (await loadConnectorCredentials((await connectorScope(userId, null))!, [key]))[key] ?? null;
-}
-
-// Insert a media gen job.
-// - media_gen_video: status "active" — a HeyGen/Runway generation is already
-//   running externally and is resumed via provider polling, not the worker.
-// - media_gen_audio: status "queued" — a real worker job (see handleMediaGenAudio
-//   in runtime/worker.ts) so ElevenLabs generation survives a restart. It is
-//   given maxAttempts=1 because provider generation is a non-idempotent external side effect.
-async function insertMediaJob(
-  jobType: "media_gen_video" | "media_gen_audio",
-  payload: Record<string, unknown>,
-): Promise<string> {
-  const userId = typeof payload["userId"] === "number" ? payload["userId"] : null;
-  if (jobType === "media_gen_audio") {
-    return enqueue("media_gen_audio", payload, { priority: 5, maxAttempts: 1, userId });
-  }
-
-  // Video generation is already active at the external provider when this row
-  // is created; it is reconciled by provider polling rather than worker claims.
-  const jobId = randomUUID();
-  await db.insert(runtimeJobsTable).values({
-    jobId,
-    systemInstanceId: null,
-    userId,
-    jobType,
-    status: "active",
-    priority: 5,
-    payload,
-    attempt: 1,
-    maxAttempts: 1,
-    runAfter: new Date(),
-    startedAt: new Date(),
-  });
-  return jobId;
 }
 
 // Save completed media to generated_files
@@ -164,8 +128,8 @@ router.post("/media-gen/video", async (req, res): Promise<void> => {
     durationSeconds: z.number().int().min(4).max(10).optional().default(6),
     script: z.string().optional(),
     style: z.string().optional(),
-    avatarId: z.string().optional(),   // explicit HeyGen avatar selection
-    voiceId: z.string().optional(),    // explicit HeyGen voice selection
+    avatarId: z.string().optional(),
+    voiceId: z.string().optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -174,183 +138,21 @@ router.post("/media-gen/video", async (req, res): Promise<void> => {
     return;
   }
 
-  const { prompt, aspectRatio, durationSeconds, script, style, avatarId, voiceId } = parsed.data;
-  const scriptText = script ?? prompt;
-
-  const heygenKey = await getUserCredential(userId, "HEYGEN_API_KEY");
-  const runwayKey = await getUserCredential(userId, "RUNWAY_API_KEY");
-
-  if (!heygenKey && !runwayKey) {
-    res.json({
-      status: "needs_credentials",
-      message: "To generate AI videos, connect HeyGen or Runway in the Connections Hub.",
-      prompt,
-      aspectRatio,
-      durationSeconds,
-      connectUrl: "/connections?category=video-ai",
-      providers: [
-        { name: "HeyGen", key: "HEYGEN_API_KEY", url: "https://app.heygen.com/settings", desc: "Best for AI avatar talking-head videos" },
-        { name: "Runway Gen-3", key: "RUNWAY_API_KEY", url: "https://runwayml.com/", desc: "Best for cinematic text-to-video scenes" },
-      ],
-    });
-    return;
-  }
-
-  // ── Try HeyGen ──────────────────────────────────────────────────────────────
-  if (heygenKey) {
-    try {
-      // Fetch available avatars
-      const avatarsRes = await fetch("https://api.heygen.com/v2/avatars", {
-        headers: { "X-Api-Key": heygenKey },
-      });
-
-      if (avatarsRes.ok) {
-        const avatarsData = (await avatarsRes.json()) as {
-          data?: { avatars?: Array<{ avatar_id: string; avatar_name: string }> };
-        };
-        const avatars = avatarsData.data?.avatars ?? [];
-        // Use explicit avatarId if provided, otherwise first available
-        const avatar = avatarId
-          ? (avatars.find(a => a.avatar_id === avatarId) ?? avatars[0])
-          : avatars[0];
-
-        if (avatar) {
-          // Fetch available voices
-          const voicesRes = await fetch("https://api.heygen.com/v2/voices", {
-            headers: { "X-Api-Key": heygenKey },
-          });
-          const voicesData = voicesRes.ok
-            ? ((await voicesRes.json()) as { data?: { voices?: Array<{ voice_id: string; name: string }> } })
-            : null;
-          const voices = voicesData?.data?.voices ?? [];
-          // Use explicit voiceId if provided, otherwise English default
-          const voice = voiceId
-            ? (voices.find(v => v.voice_id === voiceId) ?? voices.find(v => v.name?.toLowerCase().includes("english")) ?? voices[0])
-            : (voices.find(v => v.name?.toLowerCase().includes("english")) ?? voices[0]);
-
-          if (voice) {
-            const dimension = aspectRatio === "9:16"
-              ? { width: 720, height: 1280 }
-              : { width: 1280, height: 720 };
-
-            const genRes = await fetch("https://api.heygen.com/v2/video/generate", {
-              method: "POST",
-              headers: {
-                "X-Api-Key": heygenKey,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                video_inputs: [{
-                  character: {
-                    type: "avatar",
-                    avatar_id: avatar.avatar_id,
-                    avatar_style: "normal",
-                  },
-                  voice: {
-                    type: "text",
-                    input_text: scriptText.slice(0, 1500),
-                    voice_id: voice.voice_id,
-                  },
-                  background: { type: "color", value: "#1a1a2e" },
-                }],
-                dimension,
-                test: true,
-              }),
-            });
-
-            if (genRes.ok) {
-              const genData = (await genRes.json()) as { data?: { video_id?: string }; code?: number };
-              const providerJobId = genData.data?.video_id;
-              if (providerJobId) {
-                const jobId = await insertMediaJob("media_gen_video", {
-                  provider: "heygen",
-                  providerJobId,
-                  userId,
-                  prompt,
-                  aspectRatio,
-                  durationSeconds,
-                  avatarId: avatar.avatar_id,
-                  avatarName: avatar.avatar_name,
-                });
-                res.json({
-                  status: "generating",
-                  jobId,
-                  provider: "HeyGen",
-                  avatarName: avatar.avatar_name,
-                  message: `HeyGen is creating your AI avatar video.`,
-                  pollUrl: `/api/media-gen/jobs/${jobId}`,
-                });
-                return;
-              }
-            } else {
-              const errText = await genRes.text();
-              req.log.warn({ status: genRes.status, err: errText }, "HeyGen video create failed");
-            }
-          }
-        }
-      }
-    } catch (err) {
-      req.log.warn({ err }, "HeyGen video attempt failed, trying Runway");
-    }
-  }
-
-  // ── Try Runway Gen-3 ────────────────────────────────────────────────────────
-  if (runwayKey) {
-    try {
-      const ratio = aspectRatio === "9:16" ? "768:1280" : "1280:768";
-      // Use text_to_video endpoint — no source image required
-      const runwayPrompt = style ? `${prompt}, ${style} style` : prompt;
-      const genRes = await fetch("https://api.dev.runwayml.com/v1/text_to_video", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${runwayKey}`,
-          "X-Runway-Version": "2024-11-06",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "gen3a_turbo",
-          promptText: runwayPrompt,
-          ratio,
-          duration: Math.min(durationSeconds, 10),
-          watermark: false,
-        }),
-      });
-
-      if (genRes.ok) {
-        const genData = (await genRes.json()) as { id?: string; status?: string };
-        const providerJobId = genData.id;
-        if (providerJobId) {
-          const jobId = await insertMediaJob("media_gen_video", {
-            provider: "runway",
-            providerJobId,
-            userId,
-            prompt,
-            aspectRatio,
-            durationSeconds,
-          });
-          res.json({
-            status: "generating",
-            jobId,
-            provider: "Runway Gen-3",
-            message: `Runway is generating your video.`,
-            pollUrl: `/api/media-gen/jobs/${jobId}`,
-          });
-          return;
-        }
-      } else {
-        const errText = await genRes.text();
-        req.log.warn({ status: genRes.status, err: errText }, "Runway video create failed");
-        res.status(502).json({ error: "Video generation failed", details: errText.slice(0, 300) });
-        return;
-      }
-    } catch (err) {
-      req.log.error({ err }, "Runway video attempt failed");
-      res.status(500).json({ error: "Video generation failed" });
-      return;
-    }
-  }
-
-  res.status(503).json({ error: "Video generation unavailable — could not initialise provider" });
+  // ASCENSION inference-gateway rule: video generation is model inference and
+  // may not bypass the centralized OpenRouter gateway through HeyGen, Runway,
+  // or user-supplied provider keys. OpenRouter does not currently expose an
+  // approved video-generation execution adapter in this codebase, so this
+  // modality fails closed until an owner-reviewed OpenRouter route exists.
+  const { prompt, aspectRatio, durationSeconds } = parsed.data;
+  res.status(501).json({
+    status: "unsupported",
+    code: "openrouter_video_unavailable",
+    error: "Video generation is not available through the approved OpenRouter gateway yet",
+    message: "Video generation is disabled because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video modality route is currently implemented.",
+    prompt,
+    aspectRatio,
+    durationSeconds,
+  });
 });
 
 // ─── GET /api/media-gen/jobs/:jobId — poll provider + update DB ───────────────
@@ -572,57 +374,20 @@ router.post("/media-gen/music", async (req, res): Promise<void> => {
     return;
   }
 
+  // Music generation is audio model inference. Direct ElevenLabs execution is
+  // not an authorized bypass around the centralized OpenRouter gateway. Until
+  // an owner-approved OpenRouter music/audio-generation route exists, classify
+  // the modality as unsupported instead of asking users to connect a bypass.
   const { prompt, durationSeconds, style, mood } = parsed.data;
-  const elevenLabsKey = await getUserCredential(userId, "ELEVENLABS_API_KEY");
-
-  if (!elevenLabsKey) {
-    res.json({
-      status: "needs_credentials",
-      message: "Music generation requires an ElevenLabs API key. Connect it in the Connections Hub to unlock AI sound generation.",
-      prompt,
-      durationSeconds,
-      style,
-      connectUrl: "/connections?category=voice-ai",
-      providers: [
-        { name: "ElevenLabs", key: "ELEVENLABS_API_KEY", url: "https://elevenlabs.io/app/settings/api-keys", desc: "AI sound effects & music generation" },
-      ],
-    });
-    return;
-  }
-
-  const fullPrompt = [prompt, style ? `${style} style` : "", mood ? `${mood} mood` : ""]
-    .filter(Boolean).join(", ");
-  const cappedDuration = Math.min(durationSeconds, 300);
-
-  // Enqueue as a recoverable worker job (survives a server restart). The worker
-  // (handleMediaGenAudio in runtime/worker.ts) fetches the user's ElevenLabs
-  // key, calls the sound-generation API, and saves the result to generated_files.
-  let audioJobId: string;
-  try {
-    audioJobId = await insertMediaJob("media_gen_audio", {
-      provider: "elevenlabs",
-      userId,
-      prompt,
-      fullPrompt,
-      durationSeconds: cappedDuration,
-      style: style ?? null,
-      mood: mood ?? null,
-    });
-  } catch (err) {
-    req.log.error({ err }, "Failed to create audio job");
-    res.status(500).json({ error: "Failed to start music generation" });
-    return;
-  }
-
-  // Respond immediately — client polls /api/runtime/jobs/:jobId for completion
-  res.json({
-    status: "generating",
-    jobId: audioJobId,
-    pollUrl: `/api/runtime/jobs/${audioJobId}`,
-    provider: "ElevenLabs",
-    prompt: fullPrompt,
-    durationSeconds: cappedDuration,
-    message: "ElevenLabs is composing your audio. Poll the job for completion.",
+  res.status(501).json({
+    status: "unsupported",
+    code: "openrouter_music_unavailable",
+    error: "Music generation is not available through the approved OpenRouter gateway yet",
+    message: "Music generation is disabled because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music-generation route is currently implemented.",
+    prompt,
+    durationSeconds,
+    style: style ?? null,
+    mood: mood ?? null,
   });
 });
 
@@ -635,7 +400,7 @@ router.post("/media-gen/tts", async (req, res): Promise<void> => {
   const schema = z.object({
     text: z.string().min(1).max(5000),
     voice: z.string().optional().default("warm narrator"),
-    model: z.string().optional().default("eleven_multilingual_v2"),
+    model: z.string().optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -645,118 +410,47 @@ router.post("/media-gen/tts", async (req, res): Promise<void> => {
   }
 
   const { text, voice } = parsed.data;
-  const elevenLabsKey = await getUserCredential(userId, "ELEVENLABS_API_KEY");
-
-  if (!elevenLabsKey) {
-    // Fallback to the platform-level OpenRouter speech integration so voice generation
-    // works out-of-the-box without requiring users to bring their own ElevenLabs key.
-    try {
-      const openAiVoice = mapVoiceStyleToOpenAi(voice);
-      const audioBuffer = await synthesizeSpeech({ text, voice: openAiVoice, userId, attribution: { ashSubsystem: "media_generation", agentId: "speech_generation" } });
-      const base64Audio = audioBuffer.toString("base64");
-      const dataUri = `data:audio/mpeg;base64,${base64Audio}`;
-
-      const fileId = await saveMediaFile(
-        userId,
-        `tts-${Date.now()}.mp3`,
-        "audio",
-        dataUri,
-        `TTS: ${text.slice(0, 80)}… (voice: ${openAiVoice})`,
-      );
-
-      res.json({
-        status: "success",
-        provider: "openrouter",
-        audioBase64: base64Audio,
-        mimeType: "audio/mpeg",
-        voice: openAiVoice,
-        characterCount: text.length,
-        fileId,
-        message: "Generated using the built-in voice. Connect ElevenLabs in the Connections Hub for premium ultra-realistic voices.",
-      });
-    } catch (err) {
-      if (err instanceof DailyAiLimitError) {
-        res.status(429).json({ error: err.message, code: "daily_ai_limit" });
-        return;
-      }
-      if (err instanceof OutOfCreditsError) {
-        res.status(402).json({ error: "Out of credits" });
-        return;
-      }
-      req.log.error({ err }, "Built-in TTS fallback failed");
-      res.json({
-        status: "needs_credentials",
-        message: "Text-to-speech is temporarily unavailable. Connect an ElevenLabs API key for reliable voice generation.",
-        text: text.slice(0, 100) + (text.length > 100 ? "…" : ""),
-        voice,
-        connectUrl: "/connections?category=voice-ai",
-        providers: [
-          { name: "ElevenLabs", key: "ELEVENLABS_API_KEY", url: "https://elevenlabs.io/app/settings/api-keys", desc: "Ultra-realistic AI voices" },
-          { name: "PlayHT", key: "PLAYHT_API_KEY", url: "https://play.ht/app/api-access", desc: "300+ voices across 30+ languages" },
-        ],
-      });
-    }
-    return;
-  }
-
   try {
-    const voicesRes = await fetch("https://api.elevenlabs.io/v1/voices", {
-      headers: { "xi-api-key": elevenLabsKey },
-    });
-    const voicesData = voicesRes.ok ? ((await voicesRes.json()) as { voices?: Array<{ voice_id: string; name: string }> }) : null;
-    const voiceList = voicesData?.voices ?? [];
-
-    const match = voiceList.find(v => v.name.toLowerCase().includes(voice.toLowerCase()))
-      ?? voiceList[0];
-
-    if (!match) {
-      res.status(503).json({ error: "No voices available in your ElevenLabs account" });
-      return;
-    }
-
-    const ttsRes = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${match.voice_id}`, {
-      method: "POST",
-      headers: {
-        "xi-api-key": elevenLabsKey,
-        "Content-Type": "application/json",
-        "Accept": "audio/mpeg",
-      },
-      body: JSON.stringify({
-        text,
-        model_id: "eleven_multilingual_v2",
-        voice_settings: { stability: 0.5, similarity_boost: 0.75 },
-      }),
-    });
-
-    if (!ttsRes.ok) {
-      res.status(502).json({ error: "ElevenLabs TTS failed", details: await ttsRes.text() });
-      return;
-    }
-
-    const audioBuffer = await ttsRes.arrayBuffer();
-    const base64Audio = Buffer.from(audioBuffer).toString("base64");
-
+    const openAiVoice = mapVoiceStyleToOpenAi(voice);
+    const audioBuffer = await synthesizeSpeech({ text, voice: openAiVoice, userId, attribution: { ashSubsystem: "media_generation", agentId: "speech_generation" } });
+    const base64Audio = audioBuffer.toString("base64");
     const dataUri = `data:audio/mpeg;base64,${base64Audio}`;
+
     const fileId = await saveMediaFile(
       userId,
       `tts-${Date.now()}.mp3`,
       "audio",
       dataUri,
-      `TTS: ${text.slice(0, 80)}… (voice: ${match.name})`,
+      `TTS: ${text.slice(0, 80)}… (voice: ${openAiVoice})`,
     );
 
     res.json({
       status: "success",
+      provider: "openrouter",
       audioBase64: base64Audio,
       mimeType: "audio/mpeg",
-      voice: match.name,
-      voiceId: match.voice_id,
+      voice: openAiVoice,
       characterCount: text.length,
       fileId,
+      message: "Generated through the platform centralized OpenRouter speech gateway.",
     });
   } catch (err) {
-    req.log.error({ err }, "TTS generation error");
-    res.status(500).json({ error: "TTS generation failed" });
+    if (err instanceof DailyAiLimitError) {
+      res.status(429).json({ error: err.message, code: "daily_ai_limit" });
+      return;
+    }
+    if (err instanceof OutOfCreditsError) {
+      res.status(402).json({ error: "Out of credits" });
+      return;
+    }
+    req.log.error({ err }, "OpenRouter TTS generation failed");
+    res.status(502).json({
+      status: "unavailable",
+      code: "openrouter_speech_failed",
+      error: "Text-to-speech is temporarily unavailable through the centralized OpenRouter gateway",
+      text: text.slice(0, 100) + (text.length > 100 ? "…" : ""),
+      voice,
+    });
   }
 });
 

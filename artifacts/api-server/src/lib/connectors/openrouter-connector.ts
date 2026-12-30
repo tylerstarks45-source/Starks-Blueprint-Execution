@@ -1,6 +1,7 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { complete, type ChatMessage, type ToolDefinition } from "../openrouter";
 import { CHAINS, MODELS } from "../models";
+import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../model-catalog";
 
 export class OpenRouterConnector extends BaseConnector {
   readonly id = "openrouter";
@@ -18,7 +19,7 @@ export class OpenRouterConnector extends BaseConnector {
       }
       const result = await complete({
         prompt: "Reply with the single word: pong",
-        model: "openai/gpt-4o-mini",
+        model: MODELS.utility,
       });
       const latencyMs = Date.now() - start;
       return {
@@ -83,13 +84,19 @@ export class OpenRouterConnector extends BaseConnector {
     }
     if (action === "getModels") {
       const chains = Object.fromEntries(Object.entries(CHAINS).map(([name, chain]) => [name, [...chain]]));
+      await ensureModelCatalogLoaded();
+      const catalog = getCachedModelCatalog();
       return {
         ok: true,
         data: {
-          models: Object.values(MODELS),
+          models: catalog.models,
+          canonicalModels: Object.values(MODELS),
           chains,
-          count: Object.values(MODELS).length,
-          message: "Configured OpenRouter model catalog",
+          count: catalog.models.length,
+          catalogVersion: catalog.catalogVersion,
+          catalogRefreshedAt: catalog.refreshedAt,
+          source: catalog.source,
+          message: "Centralized OpenRouter model catalog",
         },
       };
     }

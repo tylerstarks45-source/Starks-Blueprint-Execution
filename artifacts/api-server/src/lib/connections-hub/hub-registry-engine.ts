@@ -18,7 +18,40 @@ export async function seedProviderCatalog(): Promise<{ seeded: number; skipped: 
       .where(eq(connectionProviders.providerName, p.name))
       .limit(1);
 
-    if (existing.length > 0) { skipped++; continue; }
+    if (existing.length > 0) {
+      // Canonical seeded capability definitions evolve with platform policy.
+      // Reconcile existing rows so upgrades do not leave obsolete executable
+      // capabilities (for example direct inference bypasses) active merely
+      // because the provider row was seeded by an older release.
+      const providerId = existing[0]!.id;
+      const existingCaps = await db.select().from(providerCapabilities).where(eq(providerCapabilities.providerId, providerId));
+      const desired = p.caps.map((c) => `${c.name}:${c.type}`).sort();
+      const current = existingCaps.map((c) => `${c.capabilityName}:${c.capabilityType}`).sort();
+      if (JSON.stringify(desired) !== JSON.stringify(current)) {
+        await db.transaction(async (tx) => {
+          await tx.delete(providerCapabilities).where(eq(providerCapabilities.providerId, providerId));
+          if (p.caps.length > 0) {
+            await tx.insert(providerCapabilities).values(
+              p.caps.map((c) => ({
+                providerId,
+                capabilityName: c.name,
+                capabilityType: c.type,
+                supported: true,
+              })),
+            );
+          }
+          await tx.insert(connectionAudit).values({
+            providerId,
+            connectionProfileId: null,
+            auditType: "updated",
+            actor: "system",
+            details: { source: "catalog_capability_reconciliation", removed: current, added: desired },
+          });
+        });
+      }
+      skipped++;
+      continue;
+    }
 
     const [provider] = await db.insert(connectionProviders).values({
       providerName: p.name,

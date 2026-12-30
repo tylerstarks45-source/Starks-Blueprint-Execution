@@ -1,0 +1,2 @@
+ALTER TABLE "openrouter_usage" ADD COLUMN "provider_request_id" text;--> statement-breakpoint
+CREATE INDEX "openrouter_usage_provider_request_id_idx" ON "openrouter_usage" USING btree ("provider_request_id");

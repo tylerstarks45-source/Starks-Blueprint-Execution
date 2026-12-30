@@ -1,31 +1,50 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { serialize } from "../lib/serialize";
 import { desc, eq, sql } from "drizzle-orm";
 import { db, openrouterUsageTable } from "@workspace/db";
 import { complete } from "../lib/openrouter";
+import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../lib/model-catalog";
+import { MODELS } from "../lib/models";
 import { requireAdmin } from "../lib/auth";
 
 const router: IRouter = Router();
 
-const SUPPORTED_MODELS = [
-  { id: "openai/gpt-4o-mini",            name: "GPT-4o Mini",          provider: "OpenAI",    context: 128000 },
-  { id: "openai/gpt-4o",                 name: "GPT-4o",               provider: "OpenAI",    context: 128000 },
-  { id: "anthropic/claude-sonnet-5.5",   name: "Claude Sonnet 5.5",    provider: "Anthropic", context: 1000000 },
-  { id: "anthropic/claude-opus-5.5",     name: "Claude Opus 5.5",      provider: "Anthropic", context: 1000000 },
-  { id: "openai/gpt-5",                  name: "GPT-5",                provider: "OpenAI",    context: 400000 },
-  { id: "google/gemini-2.5-flash",       name: "Gemini 2.5 Flash",     provider: "Google",    context: 1000000 },
-  { id: "deepseek/deepseek-r1-0528",     name: "DeepSeek R1",          provider: "DeepSeek",  context: 163840 },
-];
+function providerName(modelId: string): string {
+  const provider = modelId.split("/")[0] ?? "unknown";
+  const names: Record<string, string> = { openai: "OpenAI", anthropic: "Anthropic", google: "Google", deepseek: "DeepSeek", perplexity: "Perplexity", deepgram: "Deepgram" };
+  return names[provider] ?? provider;
+}
+
+function microsPerMillionToDollarsPer1k(value: number | null): number | null {
+  return value == null ? null : value / 1_000_000_000;
+}
+
+function supportedModels() {
+  return getCachedModelCatalog().models
+    .filter((model) => model.availability !== "unavailable" && model.approvedCategories.includes("chat-completions"))
+    .map((model) => ({
+      id: model.modelId,
+      name: model.displayName ?? model.modelId,
+      provider: providerName(model.modelId),
+      context: model.contextTokens,
+      promptCostPer1k: microsPerMillionToDollarsPer1k(model.promptCostMicrosPerMillion),
+      completionCostPer1k: microsPerMillionToDollarsPer1k(model.completionCostMicrosPerMillion),
+      costPer1k: microsPerMillionToDollarsPer1k(model.promptCostMicrosPerMillion),
+      availability: model.availability,
+      source: model.source,
+    }));
+}
 
 // GET /api/ai/openrouter/models
 router.get("/ai/openrouter/models", async (req, res): Promise<void> => {
   const caller = await requireAdmin(req, res);
   if (!caller) return;
-  res.json({ models: SUPPORTED_MODELS });
+  await ensureModelCatalogLoaded();
+  res.json({ models: supportedModels() });
 });
 
-// GET /api/ai/openrouter/test-connection
-router.get("/ai/openrouter/test-connection", async (req, res): Promise<void> => {
+// GET/POST /api/ai/openrouter/test-connection
+async function testOpenRouterConnection(req: Request, res: Response): Promise<void> {
   const caller = await requireAdmin(req, res);
   if (!caller) return;
 
@@ -39,7 +58,12 @@ router.get("/ai/openrouter/test-connection", async (req, res): Promise<void> => 
     const start = Date.now();
     const result = await complete({
       prompt: "Reply with: OK",
-      model: "openai/gpt-4o-mini",
+      model: MODELS.utility,
+      userId: caller.id,
+      tenantId: caller.id,
+      ashSubsystem: "admin_ai_diagnostics",
+      agentId: "openrouter_connection_test",
+      taskClassification: "admin_model_test",
     });
     res.json({
       connected: true,
@@ -50,7 +74,9 @@ router.get("/ai/openrouter/test-connection", async (req, res): Promise<void> => 
   } catch (err) {
     res.json({ connected: false, error: err instanceof Error ? err.message : String(err) });
   }
-});
+}
+router.get("/ai/openrouter/test-connection", testOpenRouterConnection);
+router.post("/ai/openrouter/test-connection", testOpenRouterConnection);
 
 // POST /api/ai/openrouter/send-test-prompt
 router.post("/ai/openrouter/send-test-prompt", async (req, res): Promise<void> => {
@@ -72,8 +98,13 @@ router.post("/ai/openrouter/send-test-prompt", async (req, res): Promise<void> =
     const start = Date.now();
     const result = await complete({
       prompt,
-      model: model ?? "openai/gpt-4o-mini",
+      model: model ?? MODELS.utility,
       systemPrompt: systemPrompt ?? undefined,
+      userId: caller.id,
+      tenantId: caller.id,
+      ashSubsystem: "admin_ai_diagnostics",
+      agentId: "openrouter_manual_test_prompt",
+      taskClassification: "admin_model_test",
     });
     res.json({
       content: result.content,
@@ -104,7 +135,15 @@ router.post("/ai/openrouter/test-model", async (req, res): Promise<void> => {
 
   try {
     const start = Date.now();
-    const result = await complete({ prompt: "Reply with: OK", model });
+    const result = await complete({
+      prompt: "Reply with: OK",
+      model,
+      userId: caller.id,
+      tenantId: caller.id,
+      ashSubsystem: "admin_ai_diagnostics",
+      agentId: "openrouter_single_model_test",
+      taskClassification: "admin_model_test",
+    });
     res.json({
       model: result.model,
       success: true,
@@ -187,20 +226,32 @@ router.post("/ai/testing/test-all-models", async (req, res): Promise<void> => {
   const caller = await requireAdmin(req, res);
   if (!caller) return;
 
-  const results = await Promise.allSettled(
-    SUPPORTED_MODELS.map(async (m) => {
-      const start = Date.now();
-      try {
-        const r = await complete({ prompt: "Reply with: OK", model: m.id });
-        return { model: m.id, success: true, latencyMs: Date.now() - start, content: r.content };
-      } catch (err) {
-        return { model: m.id, success: false, latencyMs: Date.now() - start, error: err instanceof Error ? err.message : String(err) };
-      }
-    })
-  );
+  await ensureModelCatalogLoaded();
+  const canonicalIds = [...new Set([MODELS.flagship, MODELS.reasoning, MODELS.swift, MODELS.utility, MODELS.research, MODELS.researchLite])];
+  const availableIds = new Set(supportedModels().map((model) => model.id));
+  const testModels = canonicalIds.filter((id) => availableIds.has(id));
+  const results = [];
+  for (const modelId of testModels) {
+    const start = Date.now();
+    try {
+      const r = await complete({
+        prompt: "Reply with: OK",
+        model: modelId,
+        userId: caller.id,
+        tenantId: caller.id,
+        ashSubsystem: "admin_ai_diagnostics",
+        agentId: "openrouter_canonical_model_test",
+        taskClassification: "admin_model_test",
+      });
+      results.push({ model: modelId, success: true, latencyMs: Date.now() - start, content: r.content });
+    } catch (err) {
+      results.push({ model: modelId, success: false, latencyMs: Date.now() - start, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
 
   res.json({
-    results: results.map((r) => (r.status === "fulfilled" ? r.value : { error: "unexpected" })),
+    scope: "canonical_models_only",
+    results,
   });
 });
 

@@ -3,6 +3,7 @@
  * Uses system Chromium via PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH env var.
  */
 import { complete } from "../openrouter";
+import { MODELS } from "../models";
 import { getDomain } from "tldts";
 import { assertPublicNavigation, createBrowserContext, getPageData, isPageClosedError } from "./crawler";
 import type { BrowserContext, Locator, Page } from "playwright";
@@ -598,11 +599,11 @@ async function* runBrowserAgentInternal(
       let decisionText = "";
       let aiError: string | null = null;
       const attempts: Array<{ model: string; image?: string }> = hasSecrets
-        ? [{ model: "openai/gpt-4o" }, { model: "openai/gpt-4o-mini" }]
+        ? [{ model: MODELS.swift }, { model: MODELS.utility }]
         : [
-          { model: "openai/gpt-4o", image: pageData.screenshot },
-          { model: "openai/gpt-4o", image: undefined },
-          { model: "openai/gpt-4o-mini", image: undefined },
+          { model: MODELS.swift, image: pageData.screenshot },
+          { model: MODELS.swift, image: undefined },
+          { model: MODELS.utility, image: undefined },
         ];
       for (const attempt of attempts) {
         try {

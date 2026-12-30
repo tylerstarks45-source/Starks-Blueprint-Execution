@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { businessesTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
-import { complete, completeStructured, streamCompletion } from "../lib/openrouter";
+import { complete, completeStructured, completeUnifiedInference, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
 
 const stamp = Date.now();
 let userId: number;
@@ -15,6 +15,7 @@ const jsonResponse = (body: unknown, init?: ResponseInit) => new Response(JSON.s
 });
 
 const completionPayload = (content: string, model = "served/model", cost?: number) => ({
+  id: `provider-${model}`,
   model,
   choices: [{ message: { content } }],
   usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7, ...(cost == null ? {} : { cost }) },
@@ -47,6 +48,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  resetOpenRouterCircuitForTests();
   delete process.env.OPENROUTER_MAX_CONCURRENCY;
   delete process.env.OPENROUTER_MAX_USER_CONCURRENCY;
   delete process.env.OPENROUTER_MAX_USER_QUEUED_REQUESTS;
@@ -79,6 +81,14 @@ describe("centralized OpenRouter infrastructure", () => {
       ashSubsystem: "test_subsystem",
       agentId: "agent-1",
       omegaDepartment: "growth",
+      tenantId: "tenant-test",
+      traceId: `trace-${requestId}`,
+      brainId: "executive-brain",
+      specialistRoleId: "omega-growth-analyst",
+      taskClassification: "business_strategy",
+      routingProfile: "business_strategy",
+      dataSensitivity: "internal",
+      maxCostMicros: 1_000_000,
       requestId,
       parentRequestId: "parent-1",
       priority: "high",
@@ -103,7 +113,19 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.ashSubsystem).toBe("test_subsystem");
     expect(row.agentId).toBe("agent-1");
     expect(row.omegaDepartment).toBe("growth");
+    expect(row.tenantId).toBe("tenant-test");
+    expect(row.traceId).toBe(`trace-${requestId}`);
+    expect(row.brainId).toBe("executive-brain");
+    expect(row.specialistRoleId).toBe("omega-growth-analyst");
+    expect(row.taskClassification).toBe("business_strategy");
+    expect(row.routingProfile).toBe("business_strategy");
+    expect(row.dataSensitivity).toBe("internal");
+    expect(row.maxCostMicros).toBe(1_000_000);
+    expect(row.estimatedCostMicros).toBe(0);
+    expect(row.catalogVersion).toBe("ascension.model-catalog.v1");
+    expect(row.selectionReason).toContain("user-selected");
     expect(row.parentRequestId).toBe("parent-1");
+    expect(row.providerRequestId).toBe("provider-fallback/model");
     expect(row.routingMode).toBe("manual_chain");
     expect(row.priority).toBe("high");
     expect(row.requestedModel).toBe("primary/model");
@@ -112,6 +134,50 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.actualCost).toBe("0.00001234");
     expect(row.costSource).toBe("actual");
     expect(Number(row.latencyMs)).toBeGreaterThanOrEqual(0);
+  });
+
+  it("executes a unified ASCENSION inference contract through the centralized gateway", async () => {
+    const requestId = `unified-${stamp}`;
+    const structuredContent = JSON.stringify({
+      taskId: "task-unified-1",
+      brainId: "executive-brain",
+      status: "completed",
+      findings: ["controlled execution"],
+    });
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload(structuredContent, "served/model")));
+    const result = await completeUnifiedInference({
+      context: {
+        traceId: `trace-${requestId}`,
+        requestId,
+        tenantId: "tenant-unified",
+        userId,
+        actorType: "test",
+      },
+      brainId: "executive-brain",
+      taskClassification: "executive_reasoning",
+      routingProfile: "executive_reasoning",
+      inputText: "Assess the controlled mission",
+      outputModalities: ["structured"],
+      outputSchemaReference: "ascension.brain_result.v1",
+      dataSensitivity: "internal",
+      authority: {
+        permissions: [],
+        approvalIds: [],
+        externalSideEffectsAllowed: false,
+        destructiveActionsAllowed: false,
+        financialActionsAllowed: false,
+        productionActionsAllowed: false,
+      },
+    });
+
+    expect(result.content).toBe(structuredContent);
+    const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
+    expect(body["response_format"]).toMatchObject({ type: "json_schema" });
+    const row = await rowForRequest(requestId);
+    expect(row.traceId).toBe(`trace-${requestId}`);
+    expect(row.brainId).toBe("executive-brain");
+    expect(row.routingProfile).toBe("executive_reasoning");
+    expect(row.taskClassification).toBe("executive_reasoning");
   });
 
   it("retries provider rate limits with backoff and then succeeds", async () => {
@@ -128,18 +194,40 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.errorMessage).toBeNull();
   });
 
-  it("retries one transient provider failure before succeeding", async () => {
+  it("does not automatically repeat uncertain provider 5xx billable operations", async () => {
     const requestId = `infra-transient-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response("temporary upstream failure", { status: 503 }))
-      .mockResolvedValueOnce(jsonResponse(completionPayload("recovered-from-503")));
+      .mockResolvedValueOnce(jsonResponse(completionPayload("must-not-be-used")));
 
-    const result = await complete({ prompt: "transient", requestId, model: "openai/gpt-4o-mini" });
-    expect(result.content).toBe("recovered-from-503");
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    await expect(complete({ prompt: "transient", requestId, model: "openai/gpt-4o-mini" })).rejects.toThrow(/OpenRouter API error 503/);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     const row = await rowForRequest(requestId);
-    expect(row.success).toBe("true");
-    expect(row.errorMessage).toBeNull();
+    expect(row.success).toBe("false");
+    expect(row.errorMessage).toContain("OpenRouter API error 503");
+  });
+
+  it("opens the provider circuit after consecutive uncertain failures and fails closed", async () => {
+    const priorThreshold = process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+    const priorOpenMs = process.env.OPENROUTER_CIRCUIT_OPEN_MS;
+    process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = "2";
+    process.env.OPENROUTER_CIRCUIT_OPEN_MS = "1000";
+    resetOpenRouterCircuitForTests();
+    try {
+      const fetchSpy = vi.spyOn(globalThis, "fetch")
+        .mockImplementation(async () => new Response("upstream unavailable", { status: 503 }));
+      await expect(complete({ prompt: "circuit-1", requestId: `infra-circuit-1-${stamp}`, model: "test/model" })).rejects.toThrow(/503/);
+      await expect(complete({ prompt: "circuit-2", requestId: `infra-circuit-2-${stamp}`, model: "test/model" })).rejects.toThrow(/503/);
+      const callsBeforeCircuit = fetchSpy.mock.calls.length;
+      await expect(complete({ prompt: "circuit-3", requestId: `infra-circuit-3-${stamp}`, model: "test/model" })).rejects.toThrow(/circuit breaker is open/);
+      expect(fetchSpy).toHaveBeenCalledTimes(callsBeforeCircuit);
+    } finally {
+      if (priorThreshold == null) delete process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+      else process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = priorThreshold;
+      if (priorOpenMs == null) delete process.env.OPENROUTER_CIRCUIT_OPEN_MS;
+      else process.env.OPENROUTER_CIRCUIT_OPEN_MS = priorOpenMs;
+      resetOpenRouterCircuitForTests();
+    }
   });
 
   it("sends OpenRouter-native structured output requests and validates the result", async () => {
@@ -166,7 +254,7 @@ describe("centralized OpenRouter infrastructure", () => {
   it("streams full managed conversation context and records cancellation distinctly", async () => {
     const requestId = `infra-stream-cancel-${stamp}`;
     const sse = [
-      `data: ${JSON.stringify({ model: "stream/model", choices: [{ delta: { content: "a" } }] })}`,
+      `data: ${JSON.stringify({ id: "provider-stream-1", model: "stream/model", choices: [{ delta: { content: "a" } }] })}`,
       `data: ${JSON.stringify({ model: "stream/model", choices: [{ delta: { content: "b" } }] })}`,
       "data: [DONE]", "",
     ].join("\n\n");
@@ -192,6 +280,7 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.cancelled).toBe(true);
     expect(row.success).toBe("false");
     expect(row.costSource).toBe("unavailable");
+    expect(row.providerRequestId).toBe("provider-stream-1");
   });
 
   it("enforces concurrency limits and prioritizes high-priority queued inference", async () => {
@@ -352,6 +441,20 @@ describe("centralized OpenRouter infrastructure", () => {
     await vi.waitFor(() => expect(resolvers).toHaveLength(2));
     resolvers[1]!(jsonResponse(completionPayload("queued")));
     await queued;
+  });
+
+  it("rejects an already-expired inference deadline without provider usage", async () => {
+    const requestId = `infra-deadline-${stamp}`;
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await expect(complete({
+      prompt: "deadline",
+      model: "test/model",
+      deadlineAt: new Date(Date.now() - 1_000).toISOString(),
+      requestId,
+    })).rejects.toThrow(/deadline has already passed/);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const rows = await db.select().from(openrouterUsageTable).where(eq(openrouterUsageTable.requestId, requestId));
+    expect(rows).toHaveLength(0);
   });
 
   it("redacts credential-shaped material from recorded provider errors", async () => {

@@ -28,7 +28,7 @@ const TestAllModelsButton = () => {
       const data = await response.json();
       setResults(data);
       setShowModal(true);
-      toast.success('System-wide model test completed');
+      toast.success('Canonical model diagnostic completed');
     } catch (error) {
       console.error('Test all models error:', error);
       toast.error(error.message || 'Failed to test models');
@@ -45,7 +45,7 @@ const TestAllModelsButton = () => {
         </div>
         <h3 className="text-xl font-bold mb-2 font-mono">System-Wide Diagnostic</h3>
         <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-          Run a comprehensive test across all configured AI models to verify connectivity, latency, and response formatting.
+          Run a comprehensive test across the canonical OpenRouter model set to verify connectivity, latency, and response formatting.
         </p>
         <Button 
           onClick={handleTestAll} 

@@ -715,7 +715,7 @@ export default function MediaGenPage() {
                     {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Music className="w-4 h-4" />}
                     Generate Music
                   </button>
-                  <p className="text-xs text-white/25 text-center">Powered by ElevenLabs Sound Generation</p>
+                  <p className="text-xs text-amber-300/70 text-center">Music generation is unavailable until an approved OpenRouter route exists; direct ElevenLabs inference is disabled.</p>
 
                   {/* Active audio jobs */}
                   {activeAudioJobs.length > 0 && (
@@ -776,7 +776,7 @@ export default function MediaGenPage() {
                     {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
                     Generate Voiceover
                   </button>
-                  <p className="text-xs text-white/25 text-center">Ultra-realistic voices via ElevenLabs</p>
+                  <p className="text-xs text-white/25 text-center">Speech generation uses the platform centralized OpenRouter gateway</p>
 
                   {ttsResult && (
                     <AudioPlayer

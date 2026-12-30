@@ -65,7 +65,7 @@ describe("capability registry", () => {
     expect(r.status).toBe(200);
     const by = Object.fromEntries(r.body.capabilities.map((c: { key: string }) => [c.key, c]));
     expect(by.research).toMatchObject({ status: "ready", execution: "background", example: expect.any(String) });
-    expect(by.video).toMatchObject({ status: "connect", execution: "builder", approvalMayApply: true });
+    expect(by.video).toMatchObject({ status: "missing", execution: "unavailable", approvalMayApply: false });
     expect(by.payments.status).toBe("connect");
     expect(by.payments.providers.map((p: { id: string }) => p.id)).toContain("stripe");
     expect(by.advertising.status).toBe("manual");
@@ -118,18 +118,23 @@ describe("capability registry", () => {
     expect(caps.body.requests.map((r: { capability: string }) => r.capability).sort()).toEqual(["email_marketing", "podcast_hosting"]);
   });
 
-  it("matches video readiness to active media keys and removes readiness when keys expire or disconnect", async () => {
+  it("fails closed for direct-provider video and music generation modalities", async () => {
+    const video = await request(app).post("/api/media-gen/video").set(as(ownerId)).send({ prompt: "product demo" });
+    expect(video.status).toBe(501);
+    expect(video.body).toMatchObject({ status: "unsupported", code: "openrouter_video_unavailable" });
+    const music = await request(app).post("/api/media-gen/music").set(as(ownerId)).send({ prompt: "upbeat instrumental" });
+    expect(music.status).toBe(501);
+    expect(music.body).toMatchObject({ status: "unsupported", code: "openrouter_music_unavailable" });
+  });
+
+  it("does not treat direct video inference provider keys as executable platform capabilities", async () => {
     for (const key of ["HEYGEN_API_KEY", "RUNWAY_API_KEY"]) {
       const [credential] = await db.insert(userCredentialsTable).values({
         userId: ownerId, credentialKey: key, encryptedValue: encrypt("video_fixture"), status: "connected",
       }).returning();
       const video = async () => (await request(app).get("/api/capabilities").set(as(ownerId)))
         .body.capabilities.find((capability: { key: string }) => capability.key === "video");
-      expect(await video()).toMatchObject({ status: "ready", execution: "builder" });
-      await db.update(userCredentialsTable).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(userCredentialsTable.id, credential!.id));
-      expect(await video()).toMatchObject({ status: "connect" });
-      await db.update(userCredentialsTable).set({ expiresAt: null, status: "disconnected" }).where(eq(userCredentialsTable.id, credential!.id));
-      expect(await video()).toMatchObject({ status: "connect" });
+      expect(await video()).toMatchObject({ status: "missing", execution: "unavailable" });
       await db.delete(userCredentialsTable).where(eq(userCredentialsTable.id, credential!.id));
     }
   });

@@ -7,6 +7,7 @@ import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { executeConnectorContract } from "../provider-gateway/execution";
 import { decide } from "../ash-control/policy";
 import { complete } from "../openrouter";
+import { MODELS } from "../models";
 import { sendWeeklyDigestEmail } from "../email";
 import { sendPushNotification } from "../push";
 import { computeNextRunAt as _computeNextRunAt, type ScheduleType } from "./schedule-time";
@@ -29,7 +30,7 @@ import { runDueContinuousResearchMissions } from "../continuous-intelligence";
 import { measureRecommendationOutcomes } from "../recommendation-outcomes";
 import { runOpportunityScan } from "../research-engine/opportunity-scan";
 import { runDueStrategyReviews, applyHeldReviews } from "../strategy-reviews";
-import { runMemoryMaintenance } from "../memory-engine";
+import { invokeMemoryMaintenanceBrain } from "../memory-engine/brain-implementation";
 import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents } from "../business-intelligence";
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
@@ -37,6 +38,7 @@ import { registerRuntimeWorker, startWorkerHeartbeat, stopRuntimeWorker, type Ru
 import { runComputeAutoReplenishmentSweep, runComputeCreditProtectionSweep, runComputeUsageReconciliationSweep } from "../compute/credits";
 import { getUncachableStripeClient } from "../stripe";
 import { createComputeProvider } from "../compute/provider-gateway";
+import { refreshOpenRouterModelCatalog } from "../model-catalog";
 import { runComputeLifecycleOptimizationSweep } from "../compute/optimization";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -457,7 +459,7 @@ async function processWeeklyDigest(): Promise<void> {
       const result = await complete({
         userId: user.id,
         prompt: `Write a concise, motivating 2–3 sentence "What's Working" weekly digest for this SBEP user. Mention a specific win if there is revenue, and suggest one concrete next action. Context: ${context}`,
-        model: "openai/gpt-4o-mini",
+        model: MODELS.utility,
         systemPrompt: "You are the SBEP AI advisor. Write short, encouraging, actionable weekly digests. Be specific and upbeat. No fluff.",
       });
 
@@ -1273,9 +1275,28 @@ async function processMemoryMaintenance(): Promise<void> {
   await setState("memory_maintenance", now);
 
   try {
-    await runMemoryMaintenance();
+    const result = await invokeMemoryMaintenanceBrain();
+    if (result.status === "failed") throw new Error(result.error?.message ?? "memory maintenance brain invocation failed");
+    logger.info({ validationResults: result.validationResults, learningCandidates: result.learningCandidates.length }, "Memory Engine maintenance brain invocation completed");
   } catch (err) {
     logger.warn({ err }, "Memory Engine maintenance tick failed");
+  }
+}
+
+// ─── OpenRouter model catalog refresh ────────────────────────────────────────
+// Capability/pricing discovery only — no inference and no user data. The cached
+// catalog is the synchronous routing source for the centralized gateway.
+const OPENROUTER_MODEL_CATALOG_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
+async function processOpenRouterModelCatalogRefresh(): Promise<void> {
+  const now = Date.now();
+  if (now - getState("openrouter_model_catalog") < OPENROUTER_MODEL_CATALOG_INTERVAL_MS) return;
+  await setState("openrouter_model_catalog", now);
+  try {
+    const catalog = await refreshOpenRouterModelCatalog();
+    logger.info({ refreshedAt: catalog.refreshedAt, modelCount: catalog.models.length }, "OpenRouter model catalog refresh complete");
+  } catch (err) {
+    logger.warn({ err }, "OpenRouter model catalog refresh failed; existing cached/static catalog remains active");
   }
 }
 
@@ -1335,6 +1356,7 @@ export function startScheduler(): void {
     await processRecommendationOutcomes();
     await processExpiringCredentialWarnings();
     await processMemoryMaintenance();
+    await processOpenRouterModelCatalogRefresh();
     await processBusinessIntelligenceReconciliation();
     await processDolSessionExpiry(); // A-03: DOL stale session cleanup, every 5 min
   }

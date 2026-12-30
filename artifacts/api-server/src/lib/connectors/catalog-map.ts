@@ -54,12 +54,9 @@ export const CATALOG_CONNECTOR_MAP: Record<
 };
 
 // Credential keys that ASH can genuinely use even though they are NOT backed by
-// a BaseConnector — e.g. ElevenLabs is consumed directly by the media-gen TTS
-// route. Listed here so the catalog can honestly mark them functional (with
-// their real capability) instead of demoting them to "affiliate only".
-export const PLATFORM_FUNCTIONAL_KEYS: Record<string, { actions: string[] }> = {
-  ELEVENLABS_API_KEY: { actions: ["textToSpeech"] },
-};
+// a BaseConnector. Direct external model/media inference keys are deliberately
+// absent: inference must use the centralized OpenRouter gateway.
+export const PLATFORM_FUNCTIONAL_KEYS: Record<string, { actions: string[] }> = {};
 
 export interface CatalogKeyStatus {
   functional: boolean;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -38,9 +38,6 @@ const OpenRouterConnectionStatus = () => {
     }
   };
 
-  useEffect(() => {
-    testConnection();
-  }, []);
 
   return (
     <Card className="cinematic-card h-full">

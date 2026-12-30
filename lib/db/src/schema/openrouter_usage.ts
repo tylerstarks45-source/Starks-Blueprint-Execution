@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, numeric, boolean, timestamp, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, bigint, numeric, boolean, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -15,7 +15,20 @@ export const openrouterUsageTable = pgTable("openrouter_usage", {
   ashSubsystem: text("ash_subsystem"),
   agentId: text("agent_id"),
   omegaDepartment: text("omega_department"),
+  tenantId: text("tenant_id"),
+  traceId: text("trace_id"),
+  brainId: text("brain_id"),
+  specialistRoleId: text("specialist_role_id"),
+  taskClassification: text("task_classification"),
+  routingProfile: text("routing_profile"),
+  dataSensitivity: text("data_sensitivity"),
+  maxCostMicros: bigint("max_cost_micros", { mode: "number" }),
+  estimatedCostMicros: bigint("estimated_cost_micros", { mode: "number" }),
+  catalogVersion: text("catalog_version"),
+  catalogRefreshedAt: timestamp("catalog_refreshed_at", { withTimezone: true }),
+  selectionReason: text("selection_reason"),
   requestId: text("request_id"),
+  providerRequestId: text("provider_request_id"),
   parentRequestId: text("parent_request_id"),
   capability: text("capability"),
   routingMode: text("routing_mode"),
@@ -38,6 +51,7 @@ export const openrouterUsageTable = pgTable("openrouter_usage", {
   index("openrouter_usage_user_id_idx").on(t.userId),
   index("openrouter_usage_business_id_idx").on(t.businessId),
   index("openrouter_usage_request_id_idx").on(t.requestId),
+  index("openrouter_usage_provider_request_id_idx").on(t.providerRequestId),
   index("openrouter_usage_capability_idx").on(t.capability),
   index("openrouter_usage_created_at_idx").on(t.createdAt),
 ]);

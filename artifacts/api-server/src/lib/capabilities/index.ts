@@ -30,8 +30,8 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   { key: "business_workspace", name: "Business workspace, income streams and asset vault", tools: ["create_business", "add_income_stream", "register_asset"] },
   { key: "content_writing", name: "Copy, documents and content", tools: ["file", "consult_specialist"] },
   { key: "images", name: "Image generation", tools: ["image"] },
-  { key: "video", name: "Video generation", tools: ["generate_video"] },
-  { key: "audio", name: "Voice-overs and music", tools: ["text_to_speech", "generate_music"] },
+  { key: "video", name: "Video generation" },
+  { key: "audio", name: "Voice-overs", tools: ["text_to_speech"] },
   { key: "payments", name: "Take payments", providers: ["stripe:createCheckout"] },
   { key: "revenue_tracking", name: "Verified revenue tracking", providers: ["stripe:listPayments"] },
   { key: "email_marketing", name: "Email lists and campaigns", providers: ["mailchimp:sendCampaign", "beehiiv:sendPost", "sendgrid:sendEmail", "convertkit:addSubscriber"] },
@@ -62,8 +62,8 @@ const EXAMPLES: Record<string, { prompt: string; detail?: string }> = {
   email_marketing: { prompt: "Draft a newsletter announcing my new template for review.", detail: "Available actions differ by provider. Sending follows ASH Control and your provider's permissions." },
   social_posting: { prompt: "Draft a LinkedIn announcement for my template launch." },
   domain_dns: { prompt: "Check the DNS records for my site.", detail: "This skill covers lookup. Domain purchase and DNS changes have separate requirements." },
-  video: { prompt: "Create a short demo video for my offer in the Builder.", detail: "Requires a supported video provider connected in the Builder." },
-  audio: { prompt: "Turn my product demo script into a voice-over.", detail: "Music needs a separate ElevenLabs connection in the Builder." },
+  video: { prompt: "Create a short demo video for my offer in the Builder.", detail: "Video generation is unavailable until an owner-approved OpenRouter video modality route exists; direct HeyGen/Runway inference is not supported." },
+  audio: { prompt: "Turn my product demo script into a voice-over.", detail: "Speech uses the centralized OpenRouter gateway. Music generation is unavailable until an approved OpenRouter route exists." },
 };
 const BUILDER_TOOLS = new Set(["file", "image", "generate_video", "generate_music", "text_to_speech"]);
 
@@ -141,15 +141,6 @@ function readiness(def: CapabilityDef | undefined, key: string, connected: Conne
   const providers = [...new Set((def.providers ?? []).filter(automated).map((p) => p.split(":")[0]!))].map((id) => ({
     id, name: getConnector(id, {})!.displayName, connected: connected.connectors.has(id), credentialKeys: connectorKeys(id),
   })).concat(def.ownerOnly ? [] : own);
-  if (def.key === "video") {
-    providers.push(...[
-      { id: "heygen", name: "HeyGen", credentialKey: "HEYGEN_API_KEY" },
-      { id: "runway", name: "Runway", credentialKey: "RUNWAY_API_KEY" },
-    ].map(provider => ({ id: provider.id, name: provider.name, connected: connected.credentials.has(provider.credentialKey), credentialKeys: [provider.credentialKey] })));
-    if (!providers.some(provider => provider.connected)) {
-      return { key, name: def.name, status: "connect", tools: def.tools ?? [], providers, note: "Connect HeyGen or Runway in Connections." };
-    }
-  }
   if (def.tools?.length) return { key, name: def.name, status: "ready", tools: def.tools, providers, note: "ASH can do this now." };
   if (def.ownerOnly) return { key, name: def.name, status: "manual", tools: [], providers, note: "Only you can do this. ASH prepares the work and asks you." };
   if (own.length) return { key, name: def.name, status: "ready", tools: [], providers, note: viaCustom };

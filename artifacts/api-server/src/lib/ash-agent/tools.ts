@@ -686,13 +686,13 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "generate_video",
-    description: "Generate a short video in the user's workspace.",
+    description: "Report that short-video generation is currently unsupported because no approved OpenRouter video route exists.",
     parameters: obj({ prompt: str("Scene description"), aspectRatio: { type: "string", enum: ["16:9", "9:16"] }, durationSeconds: int("Length in seconds") }, ["prompt"]),
     kind: "client",
   },
   {
     name: "generate_music",
-    description: "Generate background music.",
+    description: "Report that music generation is currently unsupported because no approved OpenRouter music route exists.",
     parameters: obj({ prompt: str("Style and mood"), durationSeconds: int("Length in seconds") }, ["prompt"]),
     kind: "client",
   },

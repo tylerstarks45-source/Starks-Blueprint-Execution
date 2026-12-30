@@ -2639,6 +2639,11 @@ const BuilderPage = () => {
     GOOGLE_SHEETS_SERVICE_ACCOUNT: 'Google Sheets',
   };
 
+  const INFERENCE_ONLY_CREDENTIAL_KEYS = new Set([
+    'OPENROUTER_API_KEY', 'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'GEMINI_API_KEY', 'GROQ_API_KEY', 'PERPLEXITY_API_KEY',
+    'DEEPSEEK_API_KEY', 'MISTRAL_API_KEY', 'ELEVENLABS_API_KEY', 'HEYGEN_API_KEY', 'RUNWAY_API_KEY',
+  ]);
+
   useEffect(() => {
     if (!currentUser?.id) return;
     const token = localStorage.getItem('sbep_auth_token');
@@ -2649,7 +2654,7 @@ const BuilderPage = () => {
         if (!Array.isArray(data)) return;
         const names = [...new Set(
           data
-            .filter(c => c.status === 'connected')
+            .filter(c => c.status === 'connected' && !INFERENCE_ONLY_CREDENTIAL_KEYS.has(c.credentialKey))
             .map(c => BUILDER_INTEGRATION_NAMES[c.credentialKey])
             .filter(Boolean)
         )];
@@ -5569,16 +5574,18 @@ const BuilderPage = () => {
               <div className="py-2">
                 <div className="px-3 py-2">
                   <p className="text-[10px] text-white/35 font-mono leading-relaxed mb-3">
-                    ASH uses these during builds. Image gen runs on your OpenRouter key — no extra setup needed.
+                    ASH uses these during builds. Image and speech generation use the platform centralized OpenRouter gateway — users do not provide an OpenRouter key. Video and music are unavailable until approved OpenRouter routes exist.
                   </p>
                   <div className="space-y-1.5 mb-3">
                     {[
-                      { icon: ImageIcon, label: 'Image Generation', desc: 'DALL-E 3 via OpenRouter', key: 'OPENROUTER_API_KEY', color: 'text-pink-400', activeBg: 'border-pink-500/20 bg-pink-500/5' },
-                      { icon: Film, label: 'Video Generation', desc: 'HEYGEN_API_KEY required', key: 'HEYGEN_API_KEY', color: 'text-violet-400', activeBg: 'border-violet-500/20 bg-violet-500/5' },
-                      { icon: Music, label: 'Music Generation', desc: 'ELEVENLABS_API_KEY required', key: 'ELEVENLABS_API_KEY', color: 'text-emerald-400', activeBg: 'border-emerald-500/20 bg-emerald-500/5' },
-                      { icon: Mic2, label: 'Text-to-Speech', desc: 'ELEVENLABS_API_KEY required', key: 'ELEVENLABS_API_KEY', color: 'text-sky-400', activeBg: 'border-sky-500/20 bg-sky-500/5' },
+                      { icon: ImageIcon, label: 'Image Generation', desc: 'Platform-managed OpenRouter media model', key: 'PLATFORM_OPENROUTER', color: 'text-pink-400', activeBg: 'border-pink-500/20 bg-pink-500/5' },
+                      { icon: Film, label: 'Video Generation', desc: 'Unavailable — no approved OpenRouter video route', key: 'HEYGEN_API_KEY', unsupported: true, color: 'text-violet-400', activeBg: 'border-violet-500/20 bg-violet-500/5' },
+                      { icon: Music, label: 'Music Generation', desc: 'Unavailable — no approved OpenRouter music route', key: 'ELEVENLABS_API_KEY', unsupported: true, color: 'text-emerald-400', activeBg: 'border-emerald-500/20 bg-emerald-500/5' },
+                      { icon: Mic2, label: 'Text-to-Speech', desc: 'Platform-managed OpenRouter speech model', key: 'PLATFORM_OPENROUTER', color: 'text-sky-400', activeBg: 'border-sky-500/20 bg-sky-500/5' },
                     ].map((item, i) => {
-                      const available = !!storedCredKeys[item.key];
+                      const centralizedPlatformCapability = item.key === 'PLATFORM_OPENROUTER';
+                      const unsupported = !!item.unsupported;
+                      const available = centralizedPlatformCapability || (!unsupported && !!storedCredKeys[item.key]);
                       return (
                         <div key={i} className={`flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg border transition-all ${available ? item.activeBg : 'border-white/6 bg-white/2'}`}>
                           <item.icon className={`w-4 h-4 ${item.color} shrink-0`} />
@@ -5587,7 +5594,7 @@ const BuilderPage = () => {
                             <p className="text-[9px] font-mono text-white/30 truncate">{item.desc}</p>
                           </div>
                           <span className={`text-[9px] font-mono shrink-0 font-bold ${available ? 'text-emerald-400' : 'text-white/22'}`}>
-                            {available ? '✓' : '○'}
+                            {unsupported ? 'blocked' : centralizedPlatformCapability ? 'platform' : available ? '✓' : '○'}
                           </span>
                         </div>
                       );

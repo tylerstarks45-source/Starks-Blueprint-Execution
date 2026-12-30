@@ -4,6 +4,7 @@ import { eq, and, desc, sql, count } from "drizzle-orm";
 import { db, pool, emailListsTable, emailSubscribersTable, emailSequencesTable, emailSequenceStepsTable, emailDeliveriesTable, emailCampaignsTable, usersTable } from "@workspace/db";
 import { requireAuthActive } from "../lib/auth";
 import { complete } from "../lib/openrouter";
+import { MODELS } from "../lib/models";
 import { sendEmailViaCredentials, batchSend, generateUnsubscribeToken, buildUnsubscribeUrl, verifyWebhookSignature, getBaseUrl } from "../lib/sendgrid";
 import { z } from "zod";
 import type { Request, Response } from "express";
@@ -438,7 +439,7 @@ Goal: ${parsed.data.goal}
 Tone: ${parsed.data.tone ?? "professional"}
 
 Make each email valuable, build trust, and drive the goal. Use proven email marketing formulas.`,
-    model: "openai/gpt-4o",
+    model: MODELS.swift,
     userId,
   });
 

@@ -528,6 +528,83 @@ export interface UserCredentialInput {
   encryptedValue: string;
 }
 
+export interface OpenrouterModelCatalogEntry {
+  modelId: string;
+  displayName?: string;
+  inputModalities: string[];
+  outputModalities: string[];
+  /** @nullable */
+  contextTokens?: number | null;
+  /** @nullable */
+  maxOutputTokens?: number | null;
+  supportsTools: boolean;
+  supportsStructuredOutput: boolean;
+  supportsReasoning: boolean;
+  supportsStreaming: boolean;
+  /** @nullable */
+  promptCostMicrosPerMillion?: number | null;
+  /** @nullable */
+  completionCostMicrosPerMillion?: number | null;
+  availability: string;
+  dataRestrictions: string[];
+  approvedCategories: string[];
+  /** @nullable */
+  measuredReliability?: number | null;
+  /** @nullable */
+  measuredLatencyMs?: number | null;
+  source: string;
+}
+
+export interface OpenrouterModelCatalog {
+  catalogVersion: string;
+  /** @nullable */
+  refreshedAt?: string | null;
+  source: string;
+  models: OpenrouterModelCatalogEntry[];
+}
+
+/**
+ * ASCENSION routing profile identifier. Automatic capability routing is used when omitted.
+ */
+export type OpenrouterRequestRoutingProfile = typeof OpenrouterRequestRoutingProfile[keyof typeof OpenrouterRequestRoutingProfile];
+
+
+export const OpenrouterRequestRoutingProfile = {
+  executive_reasoning: 'executive_reasoning',
+  complex_planning: 'complex_planning',
+  fast_classification: 'fast_classification',
+  research_synthesis: 'research_synthesis',
+  software_engineering: 'software_engineering',
+  structured_data_extraction: 'structured_data_extraction',
+  tool_execution: 'tool_execution',
+  independent_validation: 'independent_validation',
+  financial_analysis_assistance: 'financial_analysis_assistance',
+  business_strategy: 'business_strategy',
+  vision_interface_interpretation: 'vision_interface_interpretation',
+  embedding_generation: 'embedding_generation',
+  creative_generation: 'creative_generation',
+  speech_audio: 'speech_audio',
+  long_context_processing: 'long_context_processing',
+  low_cost_routine_execution: 'low_cost_routine_execution',
+} as const;
+
+export type OpenrouterRequestDataSensitivity = typeof OpenrouterRequestDataSensitivity[keyof typeof OpenrouterRequestDataSensitivity];
+
+
+export const OpenrouterRequestDataSensitivity = {
+  public: 'public',
+  internal: 'internal',
+  confidential: 'confidential',
+  restricted: 'restricted',
+} as const;
+
+export type OpenrouterRequestOutputSchemaReference = typeof OpenrouterRequestOutputSchemaReference[keyof typeof OpenrouterRequestOutputSchemaReference];
+
+
+export const OpenrouterRequestOutputSchemaReference = {
+  ascensionbrain_resultv1: 'ascension.brain_result.v1',
+} as const;
+
 export type OpenrouterRequestPriority = typeof OpenrouterRequestPriority[keyof typeof OpenrouterRequestPriority];
 
 
@@ -548,6 +625,13 @@ export interface OpenrouterRequest {
   systemPrompt?: string;
   systemInstanceId?: number;
   capability?: string;
+  /** ASCENSION routing profile identifier. Automatic capability routing is used when omitted. */
+  routingProfile?: OpenrouterRequestRoutingProfile;
+  dataSensitivity?: OpenrouterRequestDataSensitivity;
+  /** @minimum 0 */
+  maxCostMicros?: number;
+  deadlineAt?: string;
+  outputSchemaReference?: OpenrouterRequestOutputSchemaReference;
   priority?: OpenrouterRequestPriority;
   reasoning?: OpenrouterRequestReasoning;
   responseFormat?: OpenrouterRequestResponseFormat;
@@ -604,7 +688,33 @@ export interface OpenrouterUsageRecord {
   /** @nullable */
   omegaDepartment?: string | null;
   /** @nullable */
+  tenantId?: string | null;
+  /** @nullable */
+  traceId?: string | null;
+  /** @nullable */
+  brainId?: string | null;
+  /** @nullable */
+  specialistRoleId?: string | null;
+  /** @nullable */
+  taskClassification?: string | null;
+  /** @nullable */
+  routingProfile?: string | null;
+  /** @nullable */
+  dataSensitivity?: string | null;
+  /** @nullable */
+  maxCostMicros?: number | null;
+  /** @nullable */
+  estimatedCostMicros?: number | null;
+  /** @nullable */
+  catalogVersion?: string | null;
+  /** @nullable */
+  catalogRefreshedAt?: string | null;
+  /** @nullable */
+  selectionReason?: string | null;
+  /** @nullable */
   requestId?: string | null;
+  /** @nullable */
+  providerRequestId?: string | null;
   /** @nullable */
   parentRequestId?: string | null;
   /** @nullable */
@@ -6960,52 +7070,28 @@ export type PostMediaGenImageContractBody = {
  };
 
 export type PostMediaGenMusicContractBody = {
-  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  model?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   mood?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  text: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  voice?: string;
   [key: string]: unknown;
  };
 
 export type PostMediaGenTtsContractBody = {
-  /** Statically inferred field/type; server-side validation remains authoritative */
   model?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   text: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   voice?: string;
   [key: string]: unknown;
  };
 
 export type PostMediaGenVideoContractBody = {
-  /** Statically inferred field/type; server-side validation remains authoritative */
   aspectRatio?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   avatarId?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  model?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   script?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  text: string;
-  /** Statically inferred field/type; server-side validation remains authoritative */
-  voice?: string;
+  voiceId?: string;
   [key: string]: unknown;
  };
 

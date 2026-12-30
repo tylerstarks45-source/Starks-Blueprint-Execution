@@ -18,6 +18,7 @@ import {
   usersTable,
 } from "@workspace/db";
 import { complete } from "../lib/openrouter";
+import { MODELS } from "../lib/models";
 import { requireAuthActive } from "../lib/auth";
 import { hasCredits } from "../lib/credits";
 import { z } from "zod";
@@ -153,7 +154,7 @@ If a tool has no affiliate link in the catalog, say "Available on marketplace" i
     const result = await complete({
       systemPrompt,
       prompt,
-      model: "openai/gpt-4o-mini",
+      model: MODELS.utility,
       userId,
     });
 

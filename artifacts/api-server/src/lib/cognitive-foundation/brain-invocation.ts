@@ -69,7 +69,21 @@ function idsDiffer(a: string | number | undefined, b: string | number | undefine
 }
 
 export function validateTaskAgainstTrustedContext(task: BrainTaskEnvelope, context: Pick<BrainInvocationContext, "trustedUserId" | "trustedTenantId" | "systemScope">): void {
-  if (context.systemScope === true) return;
+  if (context.systemScope === true) {
+    if (task.userId != null && context.trustedUserId == null) {
+      throw new BrainAuthorityError("System-scoped brain task cannot carry an unverified user scope");
+    }
+    if (task.tenantId != null && context.trustedTenantId == null) {
+      throw new BrainAuthorityError("System-scoped brain task cannot carry an unverified tenant scope");
+    }
+    if (idsDiffer(task.userId, context.trustedUserId)) {
+      throw new BrainAuthorityError("System-scoped brain task user scope does not match the trusted execution context");
+    }
+    if (idsDiffer(task.tenantId, context.trustedTenantId)) {
+      throw new BrainAuthorityError("System-scoped brain task tenant scope does not match the trusted execution context");
+    }
+    return;
+  }
   if (context.trustedUserId == null || context.trustedTenantId == null) {
     throw new BrainAuthorityError("Brain invocation requires a trusted user and tenant execution context");
   }

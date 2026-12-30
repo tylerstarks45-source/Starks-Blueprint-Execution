@@ -145,6 +145,12 @@ describe("ASCENSION shared cognitive contracts", () => {
     expect(denied.status).toBe("failed");
     expect(denied.error?.code).toBe("brain_authority_denied");
 
+    const unverifiedSystemScope = await invokeBrain(permissionedBrain, {}, { task, systemScope: true });
+    expect(unverifiedSystemScope.status).toBe("failed");
+    expect(unverifiedSystemScope.error?.message).toContain("unverified user scope");
+    const verifiedSystemScope = await invokeBrain(permissionedBrain, {}, { task, systemScope: true, trustedTenantId: "tenant-7", trustedUserId: 7 });
+    expect(verifiedSystemScope.status).toBe("completed");
+
     const specializedBrain = {
       ...permissionedBrain,
       supportedTaskClassifications: ["supported-task"],

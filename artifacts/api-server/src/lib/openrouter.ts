@@ -71,6 +71,10 @@ export interface CompletionRequest {
   imageBase64?: string;
   imageMimeType?: "image/png" | "image/jpeg";
   signal?: AbortSignal;
+  // Internal gateway-owned timeout signal. It is kept separate from caller
+  // cancellation/deadline signals so caller-controlled aborts cannot poison the
+  // shared provider circuit.
+  gatewayTimeoutSignal?: AbortSignal;
   reasoning?: Record<string, unknown>;
   responseFormat?: Record<string, unknown>;
   maxTokens?: number;
@@ -145,16 +149,18 @@ const UNIFIED_OUTPUT_SCHEMAS: Record<string, z.ZodType<unknown>> = {
 };
 
 function applyDeadlineSignal(request: CompletionRequest): CompletionRequest {
-  let timeoutMs = defaultInferenceTimeoutMs();
+  const gatewayTimeoutSignal = AbortSignal.timeout(defaultInferenceTimeoutMs());
+  const signals: AbortSignal[] = [gatewayTimeoutSignal];
+  if (request.signal) signals.push(request.signal);
   if (request.deadlineAt) {
     const remainingMs = new Date(request.deadlineAt).getTime() - Date.now();
     if (!Number.isFinite(remainingMs) || remainingMs <= 0) throw new Error("Inference deadline has already passed");
-    timeoutMs = Math.min(timeoutMs, remainingMs);
+    signals.push(AbortSignal.timeout(remainingMs));
   }
-  const timeoutSignal = AbortSignal.timeout(timeoutMs);
   return {
     ...request,
-    signal: request.signal ? AbortSignal.any([request.signal, timeoutSignal]) : timeoutSignal,
+    signal: signals.length === 1 ? gatewayTimeoutSignal : AbortSignal.any(signals),
+    gatewayTimeoutSignal,
   };
 }
 
@@ -368,7 +374,7 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
         // Only provider transport failures and gateway timeouts count toward the
         // provider circuit. Local credit, database, configuration and caller
         // cancellation failures must not deny service to other tenants.
-        if (!isAbortError(err) || isProviderTimeoutError(err, request.signal)) noteProviderFailure();
+        if (!isAbortError(err) || isProviderTimeoutError(err, request)) noteProviderFailure();
         throw err;
       }
       if (response.status >= 500) noteProviderFailure();
@@ -581,9 +587,8 @@ function isAbortError(err: unknown): boolean {
   return err instanceof Error && (err.name === "AbortError" || /aborted|abort/i.test(err.message));
 }
 
-function isProviderTimeoutError(err: unknown, signal?: AbortSignal): boolean {
-  const reasonName = signal?.reason instanceof Error ? signal.reason.name : undefined;
-  return (err instanceof Error && err.name === "TimeoutError") || reasonName === "TimeoutError";
+function isProviderTimeoutError(err: unknown, request: CompletionRequest): boolean {
+  return err instanceof Error && err.name === "TimeoutError" && request.gatewayTimeoutSignal?.aborted === true;
 }
 
 async function deductChatCredits(request: CompletionRequest, totalTokens: number, model: string): Promise<void> {

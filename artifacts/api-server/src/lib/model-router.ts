@@ -100,10 +100,10 @@ function syntheticTestEntry(modelId: string): ModelCatalogEntry {
 function catalogWithSyntheticTestEntries(requestedModelIds: Array<string | null | undefined> = []): ModelCatalogEntry[] {
   const catalog = getCachedModelCatalog();
   const models = [...catalog.models];
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV === "test") {
     // Controlled synthetic adapter entries exist only for explicitly requested
-    // mocked test models. They are never inferred into automatic production
-    // routing and cannot reach a real provider outside mocked tests.
+    // mocked test models. They are never inferred into automatic routing and
+    // are unavailable outside NODE_ENV=test so dev/staging cannot bypass catalog governance.
     for (const modelId of requestedModelIds.filter((value): value is string => typeof value === "string" && isControlledTestModel(value))) {
       if (!models.some((model) => model.modelId === modelId)) models.push(syntheticTestEntry(modelId));
     }

@@ -313,6 +313,16 @@ describe("ASCENSION centralized model catalog and routing", () => {
     expect(route.chain).not.toContain(MODELS.swift);
   });
 
+  it("does not admit controlled synthetic test models outside NODE_ENV=test", () => {
+    const nodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "development";
+    try {
+      expect(() => selectModelRoute({ requestedModel: "test/dev-only-model" })).toThrow(/incompatible or unsupported|No compatible OpenRouter model/);
+    } finally {
+      process.env.NODE_ENV = nodeEnv;
+    }
+  });
+
   it("fails closed for explicit long-context routing when the static catalog cannot verify context length", () => {
     const nodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "production";

@@ -1,7 +1,9 @@
-import { BaseConnector, TestResult, ExecResult, type ConnectorTestContext } from "./base";
+import { BaseConnector, TestResult, ExecResult } from "./base";
 import { complete, type ChatMessage, type ToolDefinition } from "../openrouter";
 import { CHAINS, MODELS } from "../models";
 import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../model-catalog";
+
+const OPENROUTER_KEY_METADATA_URL = "https://openrouter.ai/api/v1/key";
 
 export class OpenRouterConnector extends BaseConnector {
   readonly id = "openrouter";
@@ -11,35 +13,32 @@ export class OpenRouterConnector extends BaseConnector {
   readonly requiredCredentials = [];
   readonly actions = ["generateText", "getModels"];
 
-  async testConnection(context?: ConnectorTestContext): Promise<TestResult> {
+  async testConnection(): Promise<TestResult> {
     const start = Date.now();
     try {
-      if (!process.env["OPENROUTER_API_KEY"]) {
+      const apiKey = process.env["OPENROUTER_API_KEY"];
+      if (!apiKey) {
         return { ok: false, latencyMs: 0, message: "OPENROUTER_API_KEY not configured" };
       }
-      if (context?.userId == null) {
-        return { ok: false, latencyMs: 0, message: "Attributed user context is required before paid OpenRouter inference can be tested" };
-      }
-      const result = await complete({
-        prompt: "Reply with the single word: pong",
-        model: MODELS.utility,
-        userId: context.userId,
-        tenantId: context.tenantId ?? context.userId,
-        systemInstanceId: context.systemInstanceId,
-        ashSubsystem: "provider_connection_test",
-        agentId: "openrouter_connector_test",
-        taskClassification: "provider_connection_test",
-        priority: "low",
-        maxTokens: 5,
-        maxCostMicros: 10_000,
-        requestId: context.requestId,
+      // Connection health checks must not spend tenant or platform inference
+      // credits. OpenRouter's key-metadata endpoint validates the configured
+      // credential without creating a completion or other billable operation.
+      const response = await fetch(OPENROUTER_KEY_METADATA_URL, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(10_000),
       });
       const latencyMs = Date.now() - start;
+      if (!response.ok) {
+        return { ok: false, latencyMs, message: `OpenRouter key metadata validation failed (${response.status})` };
+      }
       return {
         ok: true,
         latencyMs,
-        message: "OpenRouter connection verified",
-        details: { model: result.model, tokens: result.totalTokens },
+        message: "OpenRouter API key verified without inference spend",
+        details: {
+          verification: "key_metadata",
+          providerRequestId: response.headers.get("x-request-id"),
+        },
       };
     } catch (err: unknown) {
       return { ok: false, latencyMs: Date.now() - start, message: String(err) };

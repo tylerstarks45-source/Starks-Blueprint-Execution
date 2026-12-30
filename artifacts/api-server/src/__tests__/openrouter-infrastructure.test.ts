@@ -358,13 +358,16 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.routingMode).toBe("capability");
   });
 
-  it("fails closed when an OpenRouter connector test lacks attributed tenant context", async () => {
+  it("verifies OpenRouter connector health through non-inferential key metadata", async () => {
     const priorKey = process.env.OPENROUTER_API_KEY;
     process.env.OPENROUTER_API_KEY = "test-key";
     try {
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse({ data: { label: "test-key" } }));
       const result = await new OpenRouterConnector({}).testConnection();
-      expect(result.ok).toBe(false);
-      expect(result.message).toContain("Attributed user context");
+      expect(result.ok).toBe(true);
+      expect(result.message).toContain("without inference spend");
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(String(fetchSpy.mock.calls[0]![0])).toBe("https://openrouter.ai/api/v1/key");
     } finally {
       if (priorKey == null) delete process.env.OPENROUTER_API_KEY;
       else process.env.OPENROUTER_API_KEY = priorKey;

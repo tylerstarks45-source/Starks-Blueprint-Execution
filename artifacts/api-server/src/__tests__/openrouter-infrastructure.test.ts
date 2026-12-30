@@ -142,8 +142,8 @@ describe("centralized OpenRouter infrastructure", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("quality", "anthropic/claude-sonnet-5.5")));
     await complete({ prompt: "ordinary user question", requestId });
     const body = JSON.parse(String(fetchSpy.mock.calls[0]![1]!.body)) as Record<string, unknown>;
-    expect(body["model"]).toBe("anthropic/claude-opus-5.5");
-    expect(body["models"]).toEqual(["anthropic/claude-opus-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-4o"]);
+    expect(body["model"]).toBe("anthropic/claude-sonnet-5.5");
+    expect(body["models"]).toEqual(["anthropic/claude-sonnet-5.5", "openai/gpt-4o", "anthropic/claude-opus-5.5"]);
   });
 
   it("enforces the bounded output budget used for capped inference cost validation", async () => {

@@ -113,6 +113,10 @@ class JobOwnershipLostError extends Error {
   constructor() { super("Job ownership was lost before completion"); }
 }
 
+class PermanentJobError extends Error {
+  constructor(message: string) { super(message); }
+}
+
 export interface JobExecutionContext {
   jobId: string;
   workerId: string;
@@ -783,7 +787,7 @@ async function handleMediaGenAudio(payload: Record<string, unknown>, context?: J
     await context.checkCancellation();
     await context.checkpoint("unsupported_gateway_blocked", 15, { provider: "openrouter", modality: "music" });
   }
-  throw new Error("Music generation is unsupported: direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music-generation route is implemented");
+  throw new PermanentJobError("Music generation is unsupported: direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music-generation route is implemented");
 }
 
 // ─── Main Worker Loop ─────────────────────────────────────────────────────────
@@ -986,14 +990,15 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
     })) return;
 
     const error = err instanceof Error ? err.message : String(err);
-    const settled = await failJob(job.jobId, error, job.attempt, job.maxAttempts, claim);
+    const failureAttempt = err instanceof PermanentJobError ? job.maxAttempts : job.attempt;
+    const settled = await failJob(job.jobId, error, failureAttempt, job.maxAttempts, claim);
     if (!settled) {
       logger.warn({ jobId: job.jobId, jobType: job.jobType }, "Job failure settlement skipped because ownership was lost");
       return;
     }
     logger.warn({ jobId: job.jobId, error, attempt: job.attempt }, "Job failed");
 
-    const finalFailure = job.attempt >= job.maxAttempts;
+    const finalFailure = failureAttempt >= job.maxAttempts;
     if (finalFailure) await notifyFinalFailure(job, error);
   } finally {
     clearInterval(heartbeatTimer);

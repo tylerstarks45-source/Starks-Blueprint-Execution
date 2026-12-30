@@ -3,6 +3,7 @@ import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { businessesTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
 import { complete, completeStructured, completeUnifiedInference, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
+import { OpenRouterConnector } from "../lib/connectors/openrouter-connector";
 
 const stamp = Date.now();
 let userId: number;

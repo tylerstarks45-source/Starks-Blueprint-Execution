@@ -205,7 +205,7 @@ describe("centralized OpenRouter infrastructure", () => {
   it("does not automatically repeat uncertain provider 5xx billable operations", async () => {
     const requestId = `infra-transient-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response("temporary upstream failure", { status: 503 }))
+      .mockResolvedValueOnce(new Response("temporary upstream failure", { status: 503, headers: { "x-request-id": "provider-failed-1" } }))
       .mockResolvedValueOnce(jsonResponse(completionPayload("must-not-be-used")));
 
     await expect(complete({ prompt: "transient", requestId, model: "openai/gpt-4o-mini" })).rejects.toThrow(/OpenRouter API error 503/);
@@ -213,6 +213,7 @@ describe("centralized OpenRouter infrastructure", () => {
     const row = await rowForRequest(requestId);
     expect(row.success).toBe("false");
     expect(row.errorMessage).toContain("OpenRouter API error 503");
+    expect(row.providerRequestId).toBe("provider-failed-1");
   });
 
   it("opens the provider circuit after consecutive uncertain failures and fails closed", async () => {

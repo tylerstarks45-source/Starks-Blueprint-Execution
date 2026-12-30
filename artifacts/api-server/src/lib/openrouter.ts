@@ -773,6 +773,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
   let result: CompletionResult | null = null;
   let cancelled = false;
   let releaseCompletionSlot: (() => void) | undefined;
+  let failedProviderRequestId: string | null = null;
 
   try {
     const fetched = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, false), request);
@@ -780,6 +781,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
     releaseCompletionSlot = fetched.release;
 
     if (!response.ok) {
+      failedProviderRequestId = response.headers.get("x-request-id");
       const errBody = sanitizeProviderErrorText(await response.text());
       throw new Error(`OpenRouter API error ${response.status}: ${errBody}`);
     }
@@ -850,7 +852,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
         success,
         errorMessage,
         latencyMs: result?.latencyMs ?? Date.now() - started,
-        providerRequestId: result?.providerRequestId ?? null,
+        providerRequestId: result?.providerRequestId ?? failedProviderRequestId,
         cancelled,
       });
     } catch (logErr) {

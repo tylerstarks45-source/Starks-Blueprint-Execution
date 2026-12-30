@@ -11,7 +11,7 @@ Phase 03 implemented and review-hardened the first shared cognitive and centrali
 - additive cognitive task/result/authority/telemetry contracts;
 - governed brain invocation with strict trusted user/tenant scope, explicit system-scope maintenance, required classifications, authority boundaries, resource limits, validation hooks and cooperative timeout signaling;
 - cumulative nested inference-request and estimated-cost budgets that fail closed when cost cannot be estimated;
-- centralized dynamic model catalog, bounded-TTL persisted reloads, explicit operator-controlled non-inferential refresh and a central catalog endpoint;
+- centralized dynamic model catalog, exact-decimal price conversion, conservative static canonical pricing/context fallback metadata, bounded-TTL persisted reloads, explicit operator-controlled non-inferential refresh and a central catalog endpoint;
 - manual, chain, capability and profile-based model routing with modality, context, sensitivity, reasoning, structured-output, tool, availability and cost constraints;
 - compatible fallback filtering for manual and automatic chains, while unknown-cost routes fail closed under cost budgets/caps;
 - server-authoritative tenant attribution and removal of forgeable public attribution fields;
@@ -116,7 +116,7 @@ This is a controlled architecture foundation, not completion of all 25 brains or
 
 1. OpenRouter remains the exclusive approved inference gateway. Non-inference business APIs remain governed integrations, but inference-only provider keys are metadata and are not executable platform capabilities.
 2. The existing gateway was hardened rather than duplicated. The api-server direct OpenAI runtime dependency/project reference was removed because it had no production importer and represented an unauthorized-inference bypass risk.
-3. The model catalog is centralized, dynamic and persistently cached. Public `/models` metadata refresh is non-inferential; scheduled refresh is disabled unless `OPENROUTER_CATALOG_REFRESH_ENABLED=true` and platform OpenRouter configuration exist.
+3. The model catalog is centralized, dynamic and persistently cached. Decimal provider prices are converted with BigInt decimal arithmetic into integer micros. Static canonical fallback metadata captures the public 2026-12-30 pricing/context snapshot so fresh controlled installations can enforce cost estimates, but it can become stale. Public `/models` metadata refresh is non-inferential; scheduled refresh is disabled unless `OPENROUTER_CATALOG_REFRESH_ENABLED=true` and platform OpenRouter configuration exist.
 4. Specialized media fallback entries are retained as `mixed` catalog data when omitted from public discovery; that is configuration compatibility, not proof of live endpoint availability.
 5. Routing fails closed for unsupported modalities, unknown profiles, unavailable models, unapproved restricted/confidential sensitivity, missing pricing under a cost cap, missing reasoning/tool/structured-output support, and chains with no compatible model. Compatible over-cap or incompatible fallback entries are omitted rather than invalidating an otherwise viable chain.
 6. Inference usage records carry tenant/trace/brain/specialist/task/routing/sensitivity/cost/catalog/provider-request attribution where available.
@@ -142,9 +142,9 @@ Validated results on the final executable source state before this documentation
 
 - Disposable SCRAM-authenticated PostgreSQL databases: 2.
 - Migration validation: 65/65 migration records in both disposable databases.
-- Ordinary regression: 140 test files passed, 1 test file skipped; 951 tests passed, 2 intentionally skipped, 0 failed.
+- Ordinary regression: 140 test files passed, 1 test file skipped; 952 tests passed, 2 intentionally skipped, 0 failed.
 - Worker/TEI convergence regression: 2 test files passed; 3 tests passed, 0 failed.
-- Combined deterministic regression: 954 test passes, 2 intentional external-provider skips, 0 failures.
+- Combined deterministic regression: 955 test passes, 2 intentional external-provider skips, 0 failures.
 - API production build: passed inside the isolated harness.
 - Root/API/web typecheck command: passed.
 - Web production build: passed, including 19 prerendered route files.
@@ -157,7 +157,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 ## 6. Tests executed
 
 - Full isolated backend regression through `scripts/test-convergence-backend-isolated.sh`.
-- Focused ASCENSION gateway suite: 25 tests covering contracts, routing, catalog freshness, invocation authority, nested budgets, cost enforcement, reasoning enforcement, synthetic-model confinement and refresh enablement.
+- Focused ASCENSION gateway suite: 26 tests covering contracts, routing, catalog freshness, invocation authority, nested budgets, cost enforcement, reasoning enforcement, synthetic-model confinement and refresh enablement.
 - Memory-brain governed invocation tests.
 - OpenRouter infrastructure tests covering local/provider circuit classification, capped output, provider request identifiers, connector attribution, frontier conversation routing and retry behavior.
 - Capability/media fail-closed tests.
@@ -167,7 +167,7 @@ The two skips are intentional external-provider/live-environment tests and are n
 
 ## 7. Tests passed / failed / skipped
 
-Passed: 954 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
+Passed: 955 deterministic test executions across ordinary plus worker/TEI suites on the final completed isolated validation run.
 Failed: 0.
 Skipped: 2 intentional external-provider/live-environment tests.
 Skipped test files: 1 ordinary test-file grouping associated with those external-provider conditions.
@@ -195,7 +195,7 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 - Route selection estimates input from actual serialized message characters and output from explicit `maxTokens` or a 1000-token default. For fallback chains the maximum compatible model estimate is used conservatively.
 - Cost-capped requests omitting explicit `maxTokens` send `max_tokens: 1000` so provider output cannot expand without a declared bound.
 - Existing credit gates are applied before execution and rechecked immediately before provider fetch execution.
-- Governed brain invocation enforces cumulative nested inference counts and cumulative estimated cost. Unknown-cost execution fails closed under any active cost budget.
+- Governed brain invocation enforces cumulative nested inference counts and cumulative estimated cost at the tighter of brain resource and task-authority cost limits. Unknown-cost execution fails closed under any active cost budget.
 - Actual provider-reported cost is persisted when supplied; otherwise cost source is explicitly `unavailable` or inherited `estimated` for media. Uncertain streaming interruption does not assume zero usage.
 - Explicit 429 responses may be retried with bounded delay and jitter; uncertain 5xx responses are not automatically repeated.
 - Circuit accounting counts provider transport failures, provider timeouts and 5xx responses; local configuration/validation/abort failures do not open the provider circuit. The circuit is re-checked after queue admission and before retry attempts.
@@ -230,7 +230,7 @@ Skipped test files: 1 ordinary test-file grouping associated with those external
 8. Legacy AI credit deduction is not a full atomic reservation/settlement ledger.
 9. Media gateway parity is incomplete: it has timeout, latency, credit gate, catalog modality validation, inference-budget counting and provider request identifiers, but not full chat-gateway queue/circuit/429/deadline/cost-cap parity. Speech/transcription/image fallback cost assumptions remain inherited estimates when providers omit cost.
 10. Static media fallback entries may be `unknown` availability; this preserves configured functionality but is not proof of live endpoint support.
-11. Static fallback chat catalog entries do not yet carry complete pricing/capability metadata; accurate dynamic metadata depends on explicit refresh or persisted catalog availability.
+11. Static fallback chat catalog entries carry a 2026-12-30 public pricing/context snapshot, but that snapshot can become stale; accurate current metadata depends on explicit refresh or persisted catalog availability.
 12. Broad live catalog expansion is not constrained by an owner-approved provider allowlist or price ceiling. OpenRouter remains the centralized broker, but newly discovered models should still be treated as unvetted until routing policy approves them.
 13. Migration 0064 uses ordinary `CREATE INDEX`, consistent with existing migration style; large existing deployments could experience index-build locking because `CREATE INDEX CONCURRENTLY` is not an established migration pattern here.
 14. Memory policy metadata is declared but generic enforcement of all memory reads/writes is not complete.

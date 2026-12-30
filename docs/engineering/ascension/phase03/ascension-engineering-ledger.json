@@ -10544,7 +10544,7 @@
     "Inventory statuses inherited from OMNISCIENCE are evidence references, not proof of live production operation.",
     "User-supplied OpenRouter and alternative direct-provider inference keys are non-executable metadata only.",
     "Legacy direct-provider media status polling is disabled rather than continuously reconciled.",
-    "Static fallback catalog metadata is incomplete for some pricing/capability fields until explicit non-inferential refresh or persisted catalog data is available.",
-    "No atomic NEXUS inference reservation/settlement ledger is implemented in this phase."
+    "No atomic NEXUS inference reservation/settlement ledger is implemented in this phase.",
+    "Static fallback catalog pricing/context metadata is a dated public snapshot and can become stale until explicit non-inferential refresh or persisted catalog data replaces it."
   ]
 }

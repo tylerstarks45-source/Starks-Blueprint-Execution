@@ -1,6 +1,6 @@
 {
   "ledgerVersion": "ascension.engineering-ledger.v1",
-  "generatedAtUtc": "2026-12-30T22:03:54Z",
+  "generatedAtUtc": "2026-12-30T23:00:00Z",
   "scope": "Project ASCENSION Phase 02/03 implementation checkpoint; this ledger tracks existing inventory and does not certify incomplete capabilities as operational.",
   "sourceInventoryEvidence": {
     "omnisciencePackage": "SGG_PROJECT_OMNISCIENCE_COMPLETE.zip",
@@ -10541,6 +10541,10 @@
     "No brain beyond the original six is newly registered as a formal brain in this phase.",
     "No live provider inference was authorized or executed.",
     "No production deployment, commercial activation, external account change or financial transaction occurred.",
-    "Inventory statuses inherited from OMNISCIENCE are evidence references, not proof of live production operation."
+    "Inventory statuses inherited from OMNISCIENCE are evidence references, not proof of live production operation.",
+    "User-supplied OpenRouter and alternative direct-provider inference keys are non-executable metadata only.",
+    "Legacy direct-provider media status polling is disabled rather than continuously reconciled.",
+    "Static fallback catalog metadata is incomplete for some pricing/capability fields until explicit non-inferential refresh or persisted catalog data is available.",
+    "No atomic NEXUS inference reservation/settlement ledger is implemented in this phase."
   ]
 }

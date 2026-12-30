@@ -424,7 +424,7 @@ router.post("/user-credentials/:id/test", async (req, res): Promise<void> => {
         testMessage = `No connector registered for ${connectorId}`;
         newStatus = "needs_reconnect";
       } else {
-        const result = await connector.testConnection();
+        const result = await connector.testConnection({ userId, tenantId: userId });
         testOk = result.ok;
         testMessage = result.message;
         newStatus = result.ok ? "connected" : "needs_reconnect";

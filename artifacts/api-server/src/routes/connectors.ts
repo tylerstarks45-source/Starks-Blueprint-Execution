@@ -80,7 +80,7 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
     return;
   }
 
-  const result = await connector.testConnection();
+  const result = await connector.testConnection({ userId, tenantId: userId, systemInstanceId: systemInstanceId ?? undefined });
   if (!adHocCredentials) {
     await recordConnectionTestHealth({ userId, connectorId, systemInstanceId: systemInstanceId ?? null, ok: result.ok, latencyMs: result.latencyMs, message: result.message });
   }

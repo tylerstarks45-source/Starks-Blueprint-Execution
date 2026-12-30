@@ -229,7 +229,7 @@ async function handleConnectorTest(payload: Record<string, unknown>): Promise<un
   const connector = getConnector(connectorId, effectiveCreds);
   if (!connector) throw new Error(`Unknown connector: ${connectorId}`);
 
-  const result = await connector.testConnection();
+  const result = await connector.testConnection(ownerId == null ? undefined : { userId: ownerId, tenantId: ownerId, systemInstanceId: systemInstanceId ?? undefined });
 
   if (systemInstanceId) {
     if (!adHocCredentials && ownerId != null) {

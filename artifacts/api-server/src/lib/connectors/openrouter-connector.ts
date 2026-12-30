@@ -1,4 +1,4 @@
-import { BaseConnector, TestResult, ExecResult } from "./base";
+import { BaseConnector, TestResult, ExecResult, type ConnectorTestContext } from "./base";
 import { complete, type ChatMessage, type ToolDefinition } from "../openrouter";
 import { CHAINS, MODELS } from "../models";
 import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../model-catalog";
@@ -11,15 +11,28 @@ export class OpenRouterConnector extends BaseConnector {
   readonly requiredCredentials = [];
   readonly actions = ["generateText", "getModels"];
 
-  async testConnection(): Promise<TestResult> {
+  async testConnection(context?: ConnectorTestContext): Promise<TestResult> {
     const start = Date.now();
     try {
       if (!process.env["OPENROUTER_API_KEY"]) {
         return { ok: false, latencyMs: 0, message: "OPENROUTER_API_KEY not configured" };
       }
+      if (context?.userId == null) {
+        return { ok: false, latencyMs: 0, message: "Attributed user context is required before paid OpenRouter inference can be tested" };
+      }
       const result = await complete({
         prompt: "Reply with the single word: pong",
         model: MODELS.utility,
+        userId: context.userId,
+        tenantId: context.tenantId ?? context.userId,
+        systemInstanceId: context.systemInstanceId,
+        ashSubsystem: "provider_connection_test",
+        agentId: "openrouter_connector_test",
+        taskClassification: "provider_connection_test",
+        priority: "low",
+        maxTokens: 5,
+        maxCostMicros: 10_000,
+        requestId: context.requestId,
       });
       const latencyMs = Date.now() - start;
       return {

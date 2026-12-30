@@ -306,6 +306,19 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.routingMode).toBe("capability");
   });
 
+  it("fails closed when an OpenRouter connector test lacks attributed tenant context", async () => {
+    const priorKey = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "test-key";
+    try {
+      const result = await new OpenRouterConnector({}).testConnection();
+      expect(result.ok).toBe(false);
+      expect(result.message).toContain("Attributed user context");
+    } finally {
+      if (priorKey == null) delete process.env.OPENROUTER_API_KEY;
+      else process.env.OPENROUTER_API_KEY = priorKey;
+    }
+  });
+
   it("streams full managed conversation context and records cancellation distinctly", async () => {
     const requestId = `infra-stream-cancel-${stamp}`;
     const sse = [

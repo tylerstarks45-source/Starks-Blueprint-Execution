@@ -149,13 +149,17 @@ const UNIFIED_OUTPUT_SCHEMAS: Record<string, z.ZodType<unknown>> = {
 };
 
 function applyDeadlineSignal(request: CompletionRequest): CompletionRequest {
-  const gatewayTimeoutSignal = AbortSignal.timeout(defaultInferenceTimeoutMs());
+  const gatewayTimeoutMs = defaultInferenceTimeoutMs();
+  const gatewayTimeoutSignal = AbortSignal.timeout(gatewayTimeoutMs);
   const signals: AbortSignal[] = [gatewayTimeoutSignal];
   if (request.signal) signals.push(request.signal);
   if (request.deadlineAt) {
     const remainingMs = new Date(request.deadlineAt).getTime() - Date.now();
     if (!Number.isFinite(remainingMs) || remainingMs <= 0) throw new Error("Inference deadline has already passed");
-    signals.push(AbortSignal.timeout(remainingMs));
+    // The gateway timeout is always the operative bound for longer caller
+    // deadlines. Omitting those redundant deadline timers also avoids Node's
+    // signed 32-bit timer overflow for dates more than about 24.8 days out.
+    if (remainingMs < gatewayTimeoutMs) signals.push(AbortSignal.timeout(remainingMs));
   }
   return {
     ...request,

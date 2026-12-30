@@ -165,6 +165,23 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(row.routingMode).toBe("automatic");
   });
 
+  it("does not overflow timer scheduling for far-future caller deadlines", async () => {
+    const requestId = `infra-far-deadline-${stamp}`;
+    let capturedSignal: AbortSignal | null = null;
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (...args: Parameters<typeof fetch>) => {
+      capturedSignal = args[1]?.signal ?? null;
+      return jsonResponse(completionPayload("far-deadline"));
+    });
+    await complete({
+      prompt: "far future deadline",
+      requestId,
+      model: "test/model",
+      deadlineAt: new Date(Date.now() + 3_000_000_000).toISOString(),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(capturedSignal?.aborted).toBe(false);
+  });
+
   it("uses frontier conversation routing rather than the utility model for ordinary user-facing prompts", async () => {
     const requestId = `infra-default-quality-${stamp}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(jsonResponse(completionPayload("quality", "anthropic/claude-sonnet-5.5")));

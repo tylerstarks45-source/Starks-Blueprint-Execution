@@ -238,6 +238,52 @@ describe("centralized OpenRouter infrastructure", () => {
     }
   });
 
+  it("does not open the provider circuit for local configuration failures", async () => {
+    const priorKey = process.env.OPENROUTER_API_KEY;
+    const priorThreshold = process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+    process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = "2";
+    delete process.env.OPENROUTER_API_KEY;
+    resetOpenRouterCircuitForTests();
+    try {
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      await expect(complete({ prompt: "missing-key-1", requestId: `infra-local-circuit-1-${stamp}`, model: "test/model" })).rejects.toThrow(/OPENROUTER_API_KEY/);
+      await expect(complete({ prompt: "missing-key-2", requestId: `infra-local-circuit-2-${stamp}`, model: "test/model" })).rejects.toThrow(/OPENROUTER_API_KEY/);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      process.env.OPENROUTER_API_KEY = "test-key";
+      fetchSpy.mockResolvedValueOnce(jsonResponse(completionPayload("recovered")));
+      await expect(complete({ prompt: "recovered", requestId: `infra-local-circuit-3-${stamp}`, model: "test/model" })).resolves.toMatchObject({ content: "recovered" });
+    } finally {
+      if (priorKey == null) delete process.env.OPENROUTER_API_KEY;
+      else process.env.OPENROUTER_API_KEY = priorKey;
+      if (priorThreshold == null) delete process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+      else process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = priorThreshold;
+      resetOpenRouterCircuitForTests();
+    }
+  });
+
+  it("counts provider timeouts toward the circuit breaker", async () => {
+    const priorThreshold = process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+    const priorOpenMs = process.env.OPENROUTER_CIRCUIT_OPEN_MS;
+    process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = "2";
+    process.env.OPENROUTER_CIRCUIT_OPEN_MS = "1000";
+    resetOpenRouterCircuitForTests();
+    try {
+      const timeoutError = () => new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => { throw timeoutError(); });
+      await expect(complete({ prompt: "timeout-1", requestId: `infra-timeout-circuit-1-${stamp}`, model: "test/model" })).rejects.toMatchObject({ name: "TimeoutError" });
+      await expect(complete({ prompt: "timeout-2", requestId: `infra-timeout-circuit-2-${stamp}`, model: "test/model" })).rejects.toMatchObject({ name: "TimeoutError" });
+      const callsBeforeCircuit = fetchSpy.mock.calls.length;
+      await expect(complete({ prompt: "timeout-3", requestId: `infra-timeout-circuit-3-${stamp}`, model: "test/model" })).rejects.toThrow(/circuit breaker is open/);
+      expect(fetchSpy).toHaveBeenCalledTimes(callsBeforeCircuit);
+    } finally {
+      if (priorThreshold == null) delete process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD;
+      else process.env.OPENROUTER_CIRCUIT_FAILURE_THRESHOLD = priorThreshold;
+      if (priorOpenMs == null) delete process.env.OPENROUTER_CIRCUIT_OPEN_MS;
+      else process.env.OPENROUTER_CIRCUIT_OPEN_MS = priorOpenMs;
+      resetOpenRouterCircuitForTests();
+    }
+  });
+
   it("sends OpenRouter-native structured output requests and validates the result", async () => {
     const requestId = `infra-structured-${stamp}`;
     const schema = z.object({ name: z.string(), count: z.number().int() });

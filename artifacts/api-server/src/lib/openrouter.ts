@@ -340,6 +340,7 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
   assertCircuitClosed();
   const release = await acquireInferenceSlot(inferencePriority(request.priority), request.userId, request.signal);
   try {
+    assertCircuitClosed();
     // Credit state can change while a request waits in the concurrency queue;
     // re-check immediately before provider spend rather than relying only on the pre-queue check.
     await assertInferenceSpendAllowed(request);
@@ -350,17 +351,26 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     const maxAttempts = Math.max(1, Math.min(5, retryPolicy?.maxAttempts ?? 3));
     const rateLimitRetryAllowed = !retryPolicy?.retryableFailureClasses?.length || retryPolicy.retryableFailureClasses.includes("rate_limit");
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-      response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": process.env.APP_URL ?? "https://sbep.replit.app",
-          "X-Title": "SBEP - Starks Blueprint Execution Platform",
-        },
-        signal: request.signal,
-        body: JSON.stringify(body),
-      });
+      assertCircuitClosed();
+      try {
+        response = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": process.env.APP_URL ?? "https://sbep.replit.app",
+            "X-Title": "SBEP - Starks Blueprint Execution Platform",
+          },
+          signal: request.signal,
+          body: JSON.stringify(body),
+        });
+      } catch (err) {
+        // Only provider transport failures and gateway timeouts count toward the
+        // provider circuit. Local credit, database, configuration and caller
+        // cancellation failures must not deny service to other tenants.
+        if (!isAbortError(err) || isProviderTimeoutError(err, request.signal)) noteProviderFailure();
+        throw err;
+      }
       if (response.status >= 500) noteProviderFailure();
       else noteProviderReachable();
       // Retry only explicit rate limiting. 5xx responses are uncertain billable
@@ -375,7 +385,6 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     }
     return { response: response!, release };
   } catch (err) {
-    if (!isAbortError(err)) noteProviderFailure();
     release();
     throw err;
   }
@@ -568,6 +577,11 @@ function usageCost(usage: Record<string, unknown> | undefined): number | null {
 
 function isAbortError(err: unknown): boolean {
   return err instanceof Error && (err.name === "AbortError" || /aborted|abort/i.test(err.message));
+}
+
+function isProviderTimeoutError(err: unknown, signal?: AbortSignal): boolean {
+  const reasonName = signal?.reason instanceof Error ? signal.reason.name : undefined;
+  return (err instanceof Error && err.name === "TimeoutError") || reasonName === "TimeoutError";
 }
 
 async function deductChatCredits(request: CompletionRequest, totalTokens: number, model: string): Promise<void> {

@@ -23,7 +23,9 @@ router.get("/openrouter/model-catalog", async (req, res): Promise<void> => {
     catalogVersion: catalog.catalogVersion,
     refreshedAt: catalog.refreshedAt,
     source: catalog.source,
-    models: catalog.models,
+    // Measured performance is aggregated across tenants for routing. Do not
+    // expose those cross-tenant operational signals through the user catalog.
+    models: catalog.models.map((model) => ({ ...model, measuredReliability: null, measuredLatencyMs: null })),
   })));
 });
 
@@ -50,6 +52,10 @@ router.post("/openrouter/complete", async (req, res): Promise<void> => {
     const { deadlineAt, maxCostMicros, ...requestData } = parsed.data;
     if (maxCostMicros != null && (!Number.isSafeInteger(maxCostMicros) || maxCostMicros < 0)) {
       res.status(400).json({ error: "maxCostMicros must be a nonnegative safe integer" });
+      return;
+    }
+    if (requestData.maxTokens != null && (!Number.isSafeInteger(requestData.maxTokens) || requestData.maxTokens < 1 || requestData.maxTokens > 100_000)) {
+      res.status(400).json({ error: "maxTokens must be an integer between 1 and 100000" });
       return;
     }
     // Authoritative user id from the JWT — never trust a client-supplied userId for billing.

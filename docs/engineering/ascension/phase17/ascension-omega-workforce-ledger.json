@@ -1,0 +1,140 @@
+{
+  "architectureDecisions": {
+    "continuousRoleProcesses": "not instantiated; 150 roles remain configured definitions",
+    "duplicateWorkflowStore": "not introduced",
+    "openRouter": "exclusive inference gateway preserved",
+    "projectStore": "not introduced in this phase; recovery uses exact idempotent replay",
+    "temporalOrLangGraph": "not introduced"
+  },
+  "contractVersions": {
+    "exactlyOnceExternalExecution": false,
+    "omegaProject": "ascension.omega-project.v1",
+    "omegaWorkforce": "omega-workforce/v1",
+    "runtimeSubstrate": "phase25_durable_runtime_jobs",
+    "uncertainTimeoutPolicy": "escalate_or_reconcile_before_repetition"
+  },
+  "costAndPerformance": {
+    "acceptanceProjectCostAccounting": "aggregate project cost equals exact sum of task costCents and policy spentCents delta",
+    "controlledProjectBounds": "8 tasks / 8 dependencies per task / maxParallel 4",
+    "newDatabaseMigration": false,
+    "newDependency": false,
+    "newInferenceCost": "none",
+    "projectInputCapBytes": 64000
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/omega-workforce/project-execution.ts",
+    "artifacts/api-server/src/lib/omega-workforce/index.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/creative-strategic-brain-implementations.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase17-omega-workforce.test.ts",
+    "docs/engineering/ascension/phase17/ascension-omega-workforce-ledger.json",
+    "docs/engineering/ascension/phase17/phase17-implementation-report.md"
+  ],
+  "existingOmegaModuleMap": {
+    "costAccounting": "pre-existing exact-cent policy reservation/settlement retained and verified project-wide",
+    "parallelExecution": "pre-existing runtime/worker capacity extended by bounded project dependency-level execution",
+    "performanceEvaluation": "pre-existing agent qualityEvaluation, task counters, cost and token totals",
+    "qualityReview": "pre-existing independent central review board/quality evaluator evidence",
+    "roleRegistry": "pre-existing 15 departments x 10 catalog roles persisted per owner in omega_workforce_agents",
+    "specialistCapabilityMatching": "pre-existing routeAgent exact capability requirements plus active role filtering",
+    "specialistCommunication": "pre-existing ASH-OMEGA communication tables plus new structured project handoff evidence",
+    "taskAssignment": "pre-existing createOmegaTask transactional task insert, budget reservation and runtime enqueue",
+    "workerLeasing": "pre-existing PostgreSQL advisory execution leases plus runtime job claims/leases",
+    "workloadBalancing": "pre-existing active-load/resource-limit filtering and completed-count routing"
+  },
+  "frontendContracts": {
+    "frontendRuntimeChanged": false,
+    "generatedClientShapeChange": false,
+    "generatedContractDiffCommitted": false,
+    "modifiedMetadataEndpoint": "GET /omega/workforce/metadata adds executionModel.specialistProjectContract and executionModel.collaborationFeatures",
+    "newPublicEndpoints": [],
+    "phase43Operations": 1692,
+    "phase43PathEntries": 1521
+  },
+  "generatedAtUtc": "2026-12-31T15:09:20.435749Z",
+  "implementation": {
+    "cognitiveIntegration": {
+      "communicationBrain": "uses runtime-owned execution lease for controlled mission execution",
+      "omegaWorkforceBrain": "uses coordinateOmegaSpecialistProject and requires completed runtime jobs for every specialist"
+    },
+    "controlledRuntimeExecution": {
+      "claimOwnership": "workerId plus claimToken through shared runtime primitives",
+      "completionSettlement": "completeJob",
+      "defaultExecutionTimeoutMs": 120000,
+      "failureSettlement": "failJob with bounded automatic retry for ordinary execution errors",
+      "leaseHeartbeatMs": 10000,
+      "timeoutSettlement": "OMEGA escalation plus terminal job failure only when escalation/terminal transition is established",
+      "waitTimeoutMs": 150000
+    },
+    "specialistProjects": {
+      "continuous150AgentsRunning": false,
+      "dependencyValidation": [
+        "duplicate keys",
+        "duplicate dependencies",
+        "missing dependencies",
+        "self dependency",
+        "cycles"
+      ],
+      "evidenceBounds": {
+        "maxArrayEntries": 12,
+        "maxDepth": 5,
+        "maxObjectEntries": 40,
+        "maxStringChars": 1000,
+        "secretLikeKeysOmitted": true
+      },
+      "handoffEvent": "project.handoff",
+      "idempotentReplay": true,
+      "maxDependenciesPerTask": 8,
+      "maxParallel": 4,
+      "maxTasks": 8
+    }
+  },
+  "ledgerVersion": "ascension.phase17.omega-workforce.v1",
+  "remainingLimitations": [
+    "no durable project table or public project-design API",
+    "project recovery relies on exact idempotent replay rather than a separate project row",
+    "exactly-once external provider execution is not claimed",
+    "deterministic specialist output is bounded execution evidence rather than human-equivalent expertise",
+    "controlled synchronous execution is bounded and does not replace persistent production workers",
+    "frontend canvas/timeline for projects remains future work"
+  ],
+  "reviewedSourceCheckpoint": {
+    "branch": "devin/1798726200-ascension-phase17-omega",
+    "implementationCommit": "pending final commit",
+    "implementationTree": "pending final commit",
+    "liveExternalInference": false,
+    "productionDeployment": false,
+    "replitSynchronized": false
+  },
+  "securityVerification": {
+    "businessOwnershipEnforced": true,
+    "credentialLikePayloadKeysRejectedByOmega": true,
+    "externalAccountMutation": false,
+    "financialTransaction": false,
+    "handoffSecretKeysOmitted": true,
+    "productionDeploy": false,
+    "protectedMerge": false,
+    "runtimeClaimOwnershipRequired": true,
+    "secretScanFindings": 0
+  },
+  "testEvidence": {
+    "apiBuildPassed": true,
+    "focusedFailed": 0,
+    "focusedFiles": 2,
+    "focusedPassed": 10,
+    "focusedSkipped": 0,
+    "gitDiffCheckPassed": true,
+    "migrationRecordsPerDatabase": 67,
+    "ordinaryRegressionFailed": 0,
+    "ordinaryRegressionPassed": 1037,
+    "ordinaryRegressionSkipped": 2,
+    "phase43MissingScannedOperations": 0,
+    "secretScanFindings": 0,
+    "typechecksPassed": [
+      "api-server",
+      "workspace-libs"
+    ],
+    "webBuildPassed": true,
+    "workerTeiFailed": 0,
+    "workerTeiPassed": 3
+  }
+}

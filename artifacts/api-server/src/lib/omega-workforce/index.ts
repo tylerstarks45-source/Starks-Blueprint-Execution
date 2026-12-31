@@ -120,6 +120,8 @@ export function omegaWorkforceMetadata() {
       concurrencyEnforcement: ["database_advisory_execution_leases", "user_slot_limit", "per_agent_serialization"],
       inferenceGateway: "OpenRouter only",
       deterministicExecutorsUseNoModelInference: true,
+      specialistProjectContract: "ascension.omega-project.v1",
+      collaborationFeatures: ["dependency-aware specialist projects", "bounded parallel execution", "structured upstream evidence handoffs", "shared-runtime job ownership and settlement", "idempotent project replay"],
       costAccounting: "Internal exact-cent execution-budget accounting only: deterministic tasks use the declared size-bounded internal cost schedule; optional model inference adds OpenRouter usage cost when the gateway reports it. No external billing or real-money activation occurs.",
     },
     boundaries: {

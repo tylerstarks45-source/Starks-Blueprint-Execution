@@ -211,7 +211,7 @@ ASH's governed `adapt_operations` tool now exposes read-only `integration_lifecy
 
 ## 14. Reviewed source checkpoint
 
-Implementation checkpoint before final documentation/checkpoint update: **pending commit**.
+Implementation checkpoint: `c03d0577` (`Add ASCENSION phase 12 ADAPT connector lifecycle`). Final branch-head CI/review status remains externally authoritative before any merge decision.
 
 Controlled PR: **pending**.
 

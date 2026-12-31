@@ -212,8 +212,8 @@ The certification artifact is the deterministic executable certification invento
 
 Validated implementation checkpoint:
 
-- implementation source checkpoint commit: `f515b0ca01137cd4234b8a09258f8a1f6f0bc658`
-- implementation source checkpoint tree: `9678ea6dbeb8b2b745e4e54d9b22ac0dbd7a5111`
+- implementation source checkpoint commit: `093dcf32e40a38c4fe0c515fdfbde64697946ee8`
+- implementation source checkpoint tree: `79e5bf2d9db49fae1de9f0a9474b072b3fa9d1bc`
 - checkpoint meaning: the executable implementation and deterministic evidence were validated at this source checkpoint; any later documentation-only checkpoint commit does not alter executable source.
 - branch: `devin/1798749282-ascension-phase24-backend-certification`
 

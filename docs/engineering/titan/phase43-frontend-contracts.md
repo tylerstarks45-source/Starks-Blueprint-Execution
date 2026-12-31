@@ -28,7 +28,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | Individual Business Workspace | 12 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Builder | 14 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Universal Connections Hub | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
-| ASH Device Control Center | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| ASH Device Control Center | 8 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | ASH Browser Intelligence | 2 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Business Operations | 20 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Financial Missions | 11 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
@@ -84,6 +84,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `commerce_lifecycle` | Business Operations | 15 | `commerce_operations` (governed_ash_tool) |
 | `compute_credits` | Financial Missions | 15 | `compute` (governed_ash_tool) |
 | `compute_viewport` | ASH Device Control Center | 10 | `compute` (governed_ash_tool) |
+| `computer_browser` | ASH Device Control Center | 10 | `browser_intelligence` (governed_ash_tool) |
 | `connections_hub` | Universal Connections Hub | 10 | `assist_connection` (governed_ash_tool) |
 | `connectors` | Universal Connections Hub | 3 | `connector_action` (governed_ash_tool) |
 | `contact` | Public website/account shell | 1 | `mission_control` (ash_intelligence_pathway) |

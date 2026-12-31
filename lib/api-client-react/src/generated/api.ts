@@ -205,6 +205,7 @@ import type {
   GetComputeNexusOwnerAuditReviewContractParams,
   GetComputeNexusOwnerComputersContractParams,
   GetComputeSessionsContractParams,
+  GetComputerBrowserSessionsContractParams,
   GetConnectionAudit200,
   GetConnectionAuditParams,
   GetConnectionRegistry200,
@@ -700,6 +701,12 @@ import type {
   PostComputeViewportGrantsGrantIdDisconnectContractBody,
   PostComputeViewportGrantsGrantIdInputContractBody,
   PostComputeViewportGrantsGrantIdRevokeContractBody,
+  PostComputerBrowserSessionsContractBody,
+  PostComputerBrowserSessionsSessionIdPauseContractBody,
+  PostComputerBrowserSessionsSessionIdResolveInterventionContractBody,
+  PostComputerBrowserSessionsSessionIdResumeContractBody,
+  PostComputerBrowserSessionsSessionIdTasksContractBody,
+  PostComputerBrowserSessionsSessionIdTerminateContractBody,
   PostConnectionsEvaluateContractBody,
   PostConnectionsRefreshContractBody,
   PostConnectorsIdTestContractBody,
@@ -130268,4 +130275,760 @@ export const usePostMcpToolsToolIdRejectContract = <TError = ErrorType<ErrorResp
         TContext
       > => {
       return useMutation(getPostMcpToolsToolIdRejectContractMutationOptions(options));
+    }
+
+export const getGetComputerBrowserMetadataContractUrl = () => {
+
+
+
+
+  return `/api/computer-browser/metadata`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/metadata
+ */
+export const getComputerBrowserMetadataContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputerBrowserMetadataContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputerBrowserMetadataContractQueryKey = () => {
+    return [
+    `/api/computer-browser/metadata`
+    ] as const;
+    }
+
+
+export const getGetComputerBrowserMetadataContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputerBrowserMetadataContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>> = ({ signal }) => getComputerBrowserMetadataContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputerBrowserMetadataContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>>
+export type GetComputerBrowserMetadataContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /computer-browser/metadata
+ */
+
+export function useGetComputerBrowserMetadataContract<TData = Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputerBrowserMetadataContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetComputerBrowserSessionsContractUrl = (params?: GetComputerBrowserSessionsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/computer-browser/sessions?${stringifiedParams}` : `/api/computer-browser/sessions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions
+ */
+export const getComputerBrowserSessionsContract = async (params?: GetComputerBrowserSessionsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputerBrowserSessionsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputerBrowserSessionsContractQueryKey = (params?: GetComputerBrowserSessionsContractParams,) => {
+    return [
+    `/api/computer-browser/sessions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetComputerBrowserSessionsContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetComputerBrowserSessionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputerBrowserSessionsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>> = ({ signal }) => getComputerBrowserSessionsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputerBrowserSessionsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>>
+export type GetComputerBrowserSessionsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /computer-browser/sessions
+ */
+
+export function useGetComputerBrowserSessionsContract<TData = Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetComputerBrowserSessionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputerBrowserSessionsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostComputerBrowserSessionsContractUrl = () => {
+
+
+
+
+  return `/api/computer-browser/sessions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions
+ */
+export const postComputerBrowserSessionsContract = async (postComputerBrowserSessionsContractBody: PostComputerBrowserSessionsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>, TError,{data: BodyType<PostComputerBrowserSessionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>, TError,{data: BodyType<PostComputerBrowserSessionsContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>, {data: BodyType<PostComputerBrowserSessionsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postComputerBrowserSessionsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>>
+    export type PostComputerBrowserSessionsContractMutationBody = BodyType<PostComputerBrowserSessionsContractBody>
+    export type PostComputerBrowserSessionsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions
+ */
+export const usePostComputerBrowserSessionsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>, TError,{data: BodyType<PostComputerBrowserSessionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsContract>>,
+        TError,
+        {data: BodyType<PostComputerBrowserSessionsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsContractMutationOptions(options));
+    }
+
+export const getGetComputerBrowserSessionsSessionIdContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions/{sessionId}
+ */
+export const getComputerBrowserSessionsSessionIdContract = async (sessionId: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputerBrowserSessionsSessionIdContractUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputerBrowserSessionsSessionIdContractQueryKey = (sessionId: string,) => {
+    return [
+    `/api/computer-browser/sessions/${sessionId}`
+    ] as const;
+    }
+
+
+export const getGetComputerBrowserSessionsSessionIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>, TError = ErrorType<ErrorResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputerBrowserSessionsSessionIdContractQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>> = ({ signal }) => getComputerBrowserSessionsSessionIdContract(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sessionId !== null && sessionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputerBrowserSessionsSessionIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>>
+export type GetComputerBrowserSessionsSessionIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /computer-browser/sessions/{sessionId}
+ */
+
+export function useGetComputerBrowserSessionsSessionIdContract<TData = Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>, TError = ErrorType<ErrorResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputerBrowserSessionsSessionIdContractQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetComputerBrowserSessionsSessionIdEventsContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/events`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions/{sessionId}/events
+ */
+export const getComputerBrowserSessionsSessionIdEventsContract = async (sessionId: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputerBrowserSessionsSessionIdEventsContractUrl(sessionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputerBrowserSessionsSessionIdEventsContractQueryKey = (sessionId: string,) => {
+    return [
+    `/api/computer-browser/sessions/${sessionId}/events`
+    ] as const;
+    }
+
+
+export const getGetComputerBrowserSessionsSessionIdEventsContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>, TError = ErrorType<ErrorResponse>>(sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputerBrowserSessionsSessionIdEventsContractQueryKey(sessionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>> = ({ signal }) => getComputerBrowserSessionsSessionIdEventsContract(sessionId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sessionId !== null && sessionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputerBrowserSessionsSessionIdEventsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>>
+export type GetComputerBrowserSessionsSessionIdEventsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /computer-browser/sessions/{sessionId}/events
+ */
+
+export function useGetComputerBrowserSessionsSessionIdEventsContract<TData = Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>, TError = ErrorType<ErrorResponse>>(
+ sessionId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputerBrowserSessionsSessionIdEventsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputerBrowserSessionsSessionIdEventsContractQueryOptions(sessionId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdPauseContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/pause`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/pause
+ */
+export const postComputerBrowserSessionsSessionIdPauseContract = async (sessionId: string,
+    postComputerBrowserSessionsSessionIdPauseContractBody: PostComputerBrowserSessionsSessionIdPauseContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsSessionIdPauseContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsSessionIdPauseContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdPauseContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsSessionIdPauseContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>, {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputerBrowserSessionsSessionIdPauseContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsSessionIdPauseContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>>
+    export type PostComputerBrowserSessionsSessionIdPauseContractMutationBody = BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>
+    export type PostComputerBrowserSessionsSessionIdPauseContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions/{sessionId}/pause
+ */
+export const usePostComputerBrowserSessionsSessionIdPauseContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdPauseContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdPauseContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsSessionIdPauseContractMutationOptions(options));
+    }
+
+export const getPostComputerBrowserSessionsSessionIdResolveInterventionContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/resolve-intervention`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/resolve-intervention
+ */
+export const postComputerBrowserSessionsSessionIdResolveInterventionContract = async (sessionId: string,
+    postComputerBrowserSessionsSessionIdResolveInterventionContractBody: PostComputerBrowserSessionsSessionIdResolveInterventionContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsSessionIdResolveInterventionContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsSessionIdResolveInterventionContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdResolveInterventionContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsSessionIdResolveInterventionContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>, {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputerBrowserSessionsSessionIdResolveInterventionContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsSessionIdResolveInterventionContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>>
+    export type PostComputerBrowserSessionsSessionIdResolveInterventionContractMutationBody = BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>
+    export type PostComputerBrowserSessionsSessionIdResolveInterventionContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions/{sessionId}/resolve-intervention
+ */
+export const usePostComputerBrowserSessionsSessionIdResolveInterventionContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResolveInterventionContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResolveInterventionContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsSessionIdResolveInterventionContractMutationOptions(options));
+    }
+
+export const getPostComputerBrowserSessionsSessionIdResumeContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/resume`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/resume
+ */
+export const postComputerBrowserSessionsSessionIdResumeContract = async (sessionId: string,
+    postComputerBrowserSessionsSessionIdResumeContractBody: PostComputerBrowserSessionsSessionIdResumeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsSessionIdResumeContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsSessionIdResumeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdResumeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsSessionIdResumeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>, {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputerBrowserSessionsSessionIdResumeContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsSessionIdResumeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>>
+    export type PostComputerBrowserSessionsSessionIdResumeContractMutationBody = BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>
+    export type PostComputerBrowserSessionsSessionIdResumeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions/{sessionId}/resume
+ */
+export const usePostComputerBrowserSessionsSessionIdResumeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdResumeContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdResumeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsSessionIdResumeContractMutationOptions(options));
+    }
+
+export const getPostComputerBrowserSessionsSessionIdTasksContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/tasks`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/tasks
+ */
+export const postComputerBrowserSessionsSessionIdTasksContract = async (sessionId: string,
+    postComputerBrowserSessionsSessionIdTasksContractBody: PostComputerBrowserSessionsSessionIdTasksContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsSessionIdTasksContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsSessionIdTasksContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdTasksContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsSessionIdTasksContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>, {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputerBrowserSessionsSessionIdTasksContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsSessionIdTasksContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>>
+    export type PostComputerBrowserSessionsSessionIdTasksContractMutationBody = BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>
+    export type PostComputerBrowserSessionsSessionIdTasksContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions/{sessionId}/tasks
+ */
+export const usePostComputerBrowserSessionsSessionIdTasksContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTasksContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTasksContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsSessionIdTasksContractMutationOptions(options));
+    }
+
+export const getPostComputerBrowserSessionsSessionIdTerminateContractUrl = (sessionId: string,) => {
+
+
+
+
+  return `/api/computer-browser/sessions/${sessionId}/terminate`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/terminate
+ */
+export const postComputerBrowserSessionsSessionIdTerminateContract = async (sessionId: string,
+    postComputerBrowserSessionsSessionIdTerminateContractBody: PostComputerBrowserSessionsSessionIdTerminateContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostComputerBrowserSessionsSessionIdTerminateContractUrl(sessionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postComputerBrowserSessionsSessionIdTerminateContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostComputerBrowserSessionsSessionIdTerminateContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>}, TContext> => {
+
+const mutationKey = ['postComputerBrowserSessionsSessionIdTerminateContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>, {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>}> = (props) => {
+          const {sessionId,data} = props ?? {};
+
+          return  postComputerBrowserSessionsSessionIdTerminateContract(sessionId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostComputerBrowserSessionsSessionIdTerminateContractMutationResult = NonNullable<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>>
+    export type PostComputerBrowserSessionsSessionIdTerminateContractMutationBody = BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>
+    export type PostComputerBrowserSessionsSessionIdTerminateContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /computer-browser/sessions/{sessionId}/terminate
+ */
+export const usePostComputerBrowserSessionsSessionIdTerminateContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>, TError,{sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postComputerBrowserSessionsSessionIdTerminateContract>>,
+        TError,
+        {sessionId: string;data: BodyType<PostComputerBrowserSessionsSessionIdTerminateContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostComputerBrowserSessionsSessionIdTerminateContractMutationOptions(options));
     }

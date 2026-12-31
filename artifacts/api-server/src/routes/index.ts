@@ -329,10 +329,12 @@ import computeNexusRoutes from "./compute-nexus";
 import { computeCreditsRouter } from "./compute-credits";
 import adaptRouter from "./adapt";
 import mcpRouter from "./mcp";
+import computerBrowserRouter from "./computer-browser";
 router.use("/compute", computeViewportRouter);
 router.use("/compute", computeNexusRoutes);
 router.use("/compute", computeCreditsRouter);
 router.use(adaptRouter);
 router.use(mcpRouter);
+router.use(computerBrowserRouter);
 
 export default router;

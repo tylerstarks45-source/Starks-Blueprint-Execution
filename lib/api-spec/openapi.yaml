@@ -48481,8 +48481,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /executive-brain/business-workflow:
     post:
       operationId: postExecutiveBrainBusinessWorkflowContract
@@ -48832,6 +48830,368 @@ paths:
           application/json:
             schema:
               type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/metadata:
+    get:
+      operationId: getComputerBrowserMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /computer-browser/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions:
+    get:
+      operationId: getComputerBrowserSessionsContract
+      tags: [phase43-contracts]
+      summary: "GET /computer-browser/sessions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "limit"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postComputerBrowserSessionsContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "deviceControlSessionId":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "executionPlane":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "expiresInMinutes":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "startUrl":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["executionPlane","idempotencyKey"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}:
+    get:
+      operationId: getComputerBrowserSessionsSessionIdContract
+      tags: [phase43-contracts]
+      summary: "GET /computer-browser/sessions/{sessionId}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/events:
+    get:
+      operationId: getComputerBrowserSessionsSessionIdEventsContract
+      tags: [phase43-contracts]
+      summary: "GET /computer-browser/sessions/{sessionId}/events"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/pause:
+    post:
+      operationId: postComputerBrowserSessionsSessionIdPauseContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions/{sessionId}/pause"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "humanReviewed":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["idempotencyKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/resolve-intervention:
+    post:
+      operationId: postComputerBrowserSessionsSessionIdResolveInterventionContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions/{sessionId}/resolve-intervention"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "humanReviewed":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["idempotencyKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/resume:
+    post:
+      operationId: postComputerBrowserSessionsSessionIdResumeContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions/{sessionId}/resume"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "humanReviewed":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["idempotencyKey"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/tasks:
+    post:
+      operationId: postComputerBrowserSessionsSessionIdTasksContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions/{sessionId}/tasks"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "actionType":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "objective":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "payload":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "steps":
+                  type: array
+                  items: {}
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["idempotencyKey","objective"]
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /computer-browser/sessions/{sessionId}/terminate:
+    post:
+      operationId: postComputerBrowserSessionsSessionIdTerminateContract
+      tags: [phase43-contracts]
+      summary: "POST /computer-browser/sessions/{sessionId}/terminate"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "sessionId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "humanReviewed":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "reason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["idempotencyKey"]
               additionalProperties: true
       responses:
         "200":

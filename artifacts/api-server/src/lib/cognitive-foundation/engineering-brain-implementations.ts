@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db, engineeringWorkspaces } from "@workspace/db";
 import { createEngineeringWorkspace, executeEngineeringOperation, archiveEngineeringWorkspace, type EngineeringOperationType } from "../software-engineering";
 import { runBrowserIntelligenceWorkflow } from "../browser-intelligence";
+import { createComputerBrowserSession, executeComputerBrowserTask, getComputerBrowserSessionState } from "../computer-browser-operation";
 import { routeDeviceExecution } from "../device-control";
 import { defineIntegration, IntegrationInput, runIntegrationAction, setIntegrationStatus, testIntegration } from "../custom-integrations";
 import { enqueue, claimNextJob, completeJob, updateJobCheckpoint, reclaimExpiredJobLeases, getJobById } from "../runtime/jobs";
@@ -277,6 +278,15 @@ const computerInputSchema = z.discriminatedUnion("operation", [
     maxDurationMs: z.number().int().min(1000).max(60_000).default(45_000),
   }).strict(),
   z.object({
+    operation: z.literal("operate_persistent_computer_browser_session"),
+    userId: positiveId,
+    businessId: positiveId.optional(),
+    startUrl: z.string().trim().url().max(2048),
+    steps: z.array(z.record(z.string(), z.unknown())).min(1).max(20),
+    objective: z.string().trim().min(10).max(1000),
+    idempotencyKey: idempotencyKeySchema,
+  }).strict(),
+  z.object({
     operation: z.literal("route_computer_execution"),
     userId: positiveId,
     businessId: positiveId.optional(),
@@ -292,7 +302,7 @@ const computerInputSchema = z.discriminatedUnion("operation", [
 ]);
 
 const computerOutputSchema = z.object({
-  operation: z.enum(["execute_authorized_browser_workflow", "route_computer_execution"]),
+  operation: z.enum(["execute_authorized_browser_workflow", "operate_persistent_computer_browser_session", "route_computer_execution"]),
   workflowId: z.string().optional(),
   browserStatus: z.enum(["completed", "failed"]).optional(),
   stepEvidenceCount: z.number().int().nonnegative().optional(),
@@ -304,6 +314,14 @@ const computerOutputSchema = z.object({
   captchaBypassed: z.boolean(),
   accessControlBypassed: z.boolean(),
   credentialMaterialExposed: z.boolean(),
+  sessionId: z.string().optional(),
+  persistentSession: z.boolean().optional(),
+  liveVisibilityAvailable: z.boolean().optional(),
+  humanInterventionRequired: z.boolean().optional(),
+  recoveryCount: z.number().int().nonnegative().optional(),
+  eventCount: z.number().int().nonnegative().optional(),
+  accessibilityEvidenceVerified: z.boolean().optional(),
+  visualEvidenceVerified: z.boolean().optional(),
 }).strict();
 
 export type ComputerBrowserInput = z.infer<typeof computerInputSchema>;
@@ -323,6 +341,44 @@ export function computerBrowserBrainImplementation(): BrainImplementation<Comput
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
+      if (input.operation === "operate_persistent_computer_browser_session") {
+        const created = await createComputerBrowserSession(input.userId, {
+          executionPlane: "server_browser",
+          startUrl: input.startUrl,
+          businessId: input.businessId,
+          idempotencyKey: input.idempotencyKey,
+        });
+        const session = objectRecord(created.session);
+        const sessionId = String(session.sessionId ?? "");
+        const execution = await executeComputerBrowserTask(input.userId, sessionId, {
+          objective: input.objective,
+          steps: input.steps,
+          idempotencyKey: `cb-task-${sha256(input.idempotencyKey).slice(0, 32)}`,
+        });
+        const state = await getComputerBrowserSessionState(input.userId, sessionId);
+        const finalInterface = objectRecord(execution.finalInterface);
+        const stateSession = objectRecord(state.session);
+        return {
+          operation: input.operation,
+          workflowId: sessionId,
+          browserStatus: execution.status === "completed" ? "completed" : "failed",
+          stepEvidenceCount: typeof execution.stepsCompleted === "number" ? execution.stepsCompleted : 0,
+          recoveredFromInterfaceChange: execution.recoveredFromInterfaceChange === true,
+          finalUrl: typeof finalInterface.url === "string" ? finalInterface.url : undefined,
+          publicNavigationOnly: objectRecord(execution.boundaries).publicNavigationOnly === true,
+          captchaBypassed: false,
+          accessControlBypassed: false,
+          credentialMaterialExposed: false,
+          sessionId,
+          persistentSession: true,
+          liveVisibilityAvailable: objectRecord(state.visibility).liveStructuredStateAvailable === true,
+          humanInterventionRequired: objectRecord(stateSession.intervention).required === true,
+          recoveryCount: typeof stateSession.recoveryCount === "number" ? stateSession.recoveryCount : 0,
+          eventCount: Array.isArray(state.events) ? state.events.length : 0,
+          accessibilityEvidenceVerified: Boolean(finalInterface.accessibilityTreeSha256),
+          visualEvidenceVerified: Boolean(finalInterface.visualEvidenceSha256),
+        };
+      }
       if (input.operation === "route_computer_execution") {
         const result = unwrapService(await routeDeviceExecution(input.userId, input), "computer execution routing");
         return {
@@ -360,8 +416,10 @@ export function computerBrowserBrainImplementation(): BrainImplementation<Comput
     validateOutcome: async (output) => ({
       passed: output.operation === "route_computer_execution"
         ? typeof output.selectedMethod === "string" && output.apiPreferredOverMouseKeyboard === true
-        : output.browserStatus === "completed" && (output.stepEvidenceCount ?? 0) > 1 && output.publicNavigationOnly && !output.captchaBypassed && !output.accessControlBypassed,
-      summary: output.operation === "route_computer_execution" ? `Computer execution routed through ${output.selectedMethod}` : `Browser workflow ${output.workflowId} completed ${output.stepEvidenceCount} evidence step(s)`,
+        : output.operation === "operate_persistent_computer_browser_session"
+          ? output.browserStatus === "completed" && output.persistentSession === true && output.liveVisibilityAvailable === true && output.accessibilityEvidenceVerified === true && output.visualEvidenceVerified === true && !output.captchaBypassed && !output.accessControlBypassed
+          : output.browserStatus === "completed" && (output.stepEvidenceCount ?? 0) > 1 && output.publicNavigationOnly && !output.captchaBypassed && !output.accessControlBypassed,
+      summary: output.operation === "route_computer_execution" ? `Computer execution routed through ${output.selectedMethod}` : output.operation === "operate_persistent_computer_browser_session" ? `Persistent computer/browser session ${output.sessionId} completed with live visibility and checkpoint evidence` : `Browser workflow ${output.workflowId} completed ${output.stepEvidenceCount} evidence step(s)`,
     }),
   };
 }

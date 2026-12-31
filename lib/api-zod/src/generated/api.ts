@@ -22047,3 +22047,146 @@ export const PostMcpToolsToolIdRejectContractParams = zod.object({
 export const PostMcpToolsToolIdRejectContractBody = zod.record(zod.string(), zod.unknown())
 
 export const PostMcpToolsToolIdRejectContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/metadata
+ */
+export const GetComputerBrowserMetadataContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions
+ */
+export const GetComputerBrowserSessionsContractQueryParams = zod.object({
+  "limit": zod.coerce.string().optional()
+})
+
+export const GetComputerBrowserSessionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions
+ */
+export const PostComputerBrowserSessionsContractBody = zod.object({
+  "businessId": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "deviceControlSessionId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "executionPlane": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "expiresInMinutes": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "startUrl": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions/{sessionId}
+ */
+export const GetComputerBrowserSessionsSessionIdContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const GetComputerBrowserSessionsSessionIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /computer-browser/sessions/{sessionId}/events
+ */
+export const GetComputerBrowserSessionsSessionIdEventsContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const GetComputerBrowserSessionsSessionIdEventsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/pause
+ */
+export const PostComputerBrowserSessionsSessionIdPauseContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputerBrowserSessionsSessionIdPauseContractBody = zod.object({
+  "humanReviewed": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsSessionIdPauseContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/resolve-intervention
+ */
+export const PostComputerBrowserSessionsSessionIdResolveInterventionContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputerBrowserSessionsSessionIdResolveInterventionContractBody = zod.object({
+  "humanReviewed": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsSessionIdResolveInterventionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/resume
+ */
+export const PostComputerBrowserSessionsSessionIdResumeContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputerBrowserSessionsSessionIdResumeContractBody = zod.object({
+  "humanReviewed": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsSessionIdResumeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/tasks
+ */
+export const PostComputerBrowserSessionsSessionIdTasksContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputerBrowserSessionsSessionIdTasksContractBody = zod.object({
+  "actionType": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "objective": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "payload": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "steps": zod.array(zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsSessionIdTasksContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/computer-browser.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /computer-browser/sessions/{sessionId}/terminate
+ */
+export const PostComputerBrowserSessionsSessionIdTerminateContractParams = zod.object({
+  "sessionId": zod.coerce.string()
+})
+
+export const PostComputerBrowserSessionsSessionIdTerminateContractBody = zod.object({
+  "humanReviewed": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "reason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostComputerBrowserSessionsSessionIdTerminateContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

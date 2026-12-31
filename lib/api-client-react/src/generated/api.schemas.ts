@@ -9484,3 +9484,82 @@ export type PostMcpToolsToolIdExecuteContractBody = { [key: string]: unknown };
 
 export type PostMcpToolsToolIdRejectContractBody = { [key: string]: unknown };
 
+export type GetComputerBrowserSessionsContractParams = {
+limit?: string;
+};
+
+export type PostComputerBrowserSessionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  deviceControlSessionId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  executionPlane: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  expiresInMinutes?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  startUrl?: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputerBrowserSessionsSessionIdPauseContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  humanReviewed?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputerBrowserSessionsSessionIdResolveInterventionContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  humanReviewed?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+export type PostComputerBrowserSessionsSessionIdResumeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  humanReviewed?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostComputerBrowserSessionsSessionIdTasksContractBodyPayload = { [key: string]: unknown };
+
+export type PostComputerBrowserSessionsSessionIdTasksContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  actionType?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  payload?: PostComputerBrowserSessionsSessionIdTasksContractBodyPayload;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  steps?: unknown[];
+  [key: string]: unknown;
+ };
+
+export type PostComputerBrowserSessionsSessionIdTerminateContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  humanReviewed?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: string;
+  [key: string]: unknown;
+ };
+

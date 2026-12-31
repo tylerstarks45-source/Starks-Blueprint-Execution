@@ -453,6 +453,26 @@ async function performStep(context: BrowserContext, initialPage: Page, step: Wor
   return { page, act, verify: await expectVerification(page, step), recovered };
 }
 
+export function normalizeBrowserWorkflowSteps(value: unknown): WorkflowStep[] {
+  return normalizeSteps(value);
+}
+
+export async function browserInterfaceSummary(page: Page): Promise<Record<string, unknown>> {
+  return pageSummary(page);
+}
+
+export async function executeBrowserWorkflowStep(input: {
+  context: BrowserContext;
+  page: Page;
+  step: WorkflowStep;
+  errors: string[];
+  userId: number;
+  credentialSite: string;
+  businessId?: number;
+}): Promise<{ page: Page; act: unknown; verify: unknown; recovered: boolean }> {
+  return performStep(input.context, input.page, input.step, input.errors, input.userId, input.credentialSite, input.businessId);
+}
+
 export async function runBrowserIntelligenceWorkflow(input: {
   userId: number;
   startUrl: string;

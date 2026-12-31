@@ -7,9 +7,19 @@
  */
 
 export type PostMediaGenMusicContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   mood?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
   [key: string]: unknown;
  };

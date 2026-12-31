@@ -48,6 +48,28 @@ Frontend/backend contract evidence paths:
 - `docs/engineering/titan/phase43-capability-map.json`
 - `docs/engineering/titan/phase43-frontend-contracts.md`
 - `lib/api-spec/openapi.yaml`
+- `lib/api-client-react/src/generated/api.schemas.ts`
+- `lib/api-client-react/src/generated/api.ts`
+- `lib/api-zod/src/generated/api.ts`
+- `lib/api-zod/src/generated/types/index.ts`
+- `lib/api-zod/src/generated/types/postAuthAdminBootstrapContractBody.ts`
+- `lib/api-zod/src/generated/types/postAuthResendVerificationContractBody.ts`
+- `lib/api-zod/src/generated/types/postCustomIntegrationsIdRevokeContractBody.ts`
+- `lib/api-zod/src/generated/types/postMediaGenMusicContractBody.ts`
+- `lib/api-zod/src/generated/types/postMediaGenTtsContractBody.ts`
+- `lib/api-zod/src/generated/types/postMediaGenVideoContractBody.ts`
+- `lib/api-zod/src/index.ts`
+- `lib/api-zod/src/generated/types/getAdaptIntegrationsIdContractParams.ts`
+- `lib/api-zod/src/generated/types/postAiOpenrouterTestConnectionContractBody.ts`
+- `lib/api-zod/src/generated/types/postExecutiveBrainBusinessWorkflowContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpServersContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpServersIdApproveConfigContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpServersIdDiscoverContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpServersIdHealthContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpServersIdRevokeContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpToolsToolIdApproveContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpToolsToolIdExecuteContractBody.ts`
+- `lib/api-zod/src/generated/types/postMcpToolsToolIdRejectContractBody.ts`
 
 Documentation/ledger paths:
 
@@ -161,11 +183,13 @@ The following validation was executed locally on the Phase 13 implementation sou
    - `cd artifacts/web && node ../../scripts/pnpm-shim.cjs run build`.
 6. Phase 43 structural contract verification:
    - `python scripts/audit/verify_phase43_contracts.py`.
-7. Sanitized secret scan over implementation, validation, migration, ledger and report paths:
+7. OpenAPI client regeneration and library typecheck:
+   - `node scripts/pnpm-shim.cjs --filter @workspace/api-spec run codegen`.
+8. Sanitized secret scan over implementation, validation, migration, ledger and report paths:
    - `python scripts/security/scan_secrets.py --paths ...`.
-8. Machine-readable ledger validation:
+9. Machine-readable ledger validation:
    - `python -m json.tool docs/engineering/ascension/phase13/ascension-mcp-ledger.json`.
-9. Whitespace diff validation:
+10. Whitespace diff validation:
    - `git diff --check`.
 
 ## 7. Tests passed
@@ -176,6 +200,7 @@ Final controlled validation results on the implementation source:
 - Migration validation in the focused harness: **66/66 migration records verified in both disposable databases** before test execution.
 - API typecheck: passed.
 - Phase 43 structural contract verification: passed with 1,680 resolved backend operations and zero missing OpenAPI operations.
+- OpenAPI React/Zod client regeneration and library typecheck: passed.
 - Full isolated ordinary regression: **1,023 passed / 2 intentionally skipped / 0 failed** across 149 passed files and one skipped file.
 - Worker/TEI convergence regression: **3 passed / 0 failed** across 2 passed files.
 - Migration validation in the full harness: 66/66 migration records verified in both disposable ordinary and worker/TEI databases before regression execution.
@@ -230,7 +255,7 @@ Database growth is proportional to registered servers, discovered tool versions/
 
 No frontend runtime source was changed. Backend contract surfaces were added under authenticated `/api/mcp` operations for metadata, server registration/list/detail, exact configuration approval, discovery, health, revocation, audit review, tool approval/rejection and controlled execution.
 
-The Phase 43 machine-readable capability map, frontend contract guide and OpenAPI baseline were regenerated. Structural verification now passes with 1,680 resolved backend operations, zero missing scanned OpenAPI operations and zero extra OpenAPI operations. This also corrected the pre-existing unmapped `/executive-brain/business-workflow` operation drift while preserving generated baseline contracts.
+The Phase 43 machine-readable capability map, frontend contract guide, OpenAPI baseline and generated React/Zod clients were regenerated. Structural verification now passes with 1,680 resolved backend operations, zero missing scanned OpenAPI operations and zero extra OpenAPI operations. This also corrected the pre-existing unmapped `/executive-brain/business-workflow` operation drift while preserving generated baseline contracts.
 
 Replit can integrate the mapped MCP operations without inventing missing backend functionality. Operator-facing visual MCP controls remain later frontend integration work.
 

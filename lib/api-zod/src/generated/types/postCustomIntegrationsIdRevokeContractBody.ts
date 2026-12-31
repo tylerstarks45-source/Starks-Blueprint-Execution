@@ -6,4 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type PostCustomIntegrationsIdRevokeContractBody = { [key: string]: unknown };
+export type PostCustomIntegrationsIdRevokeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: unknown;
+  [key: string]: unknown;
+ };

@@ -67,10 +67,33 @@
     "docs/engineering/titan/phase43-capability-map.json",
     "docs/engineering/titan/phase43-frontend-contracts.md",
     "docs/engineering/ascension/phase13/ascension-mcp-ledger.json",
-    "docs/engineering/ascension/phase13/phase13-implementation-report.md"
+    "docs/engineering/ascension/phase13/phase13-implementation-report.md",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postAuthAdminBootstrapContractBody.ts",
+    "lib/api-zod/src/generated/types/postAuthResendVerificationContractBody.ts",
+    "lib/api-zod/src/generated/types/postCustomIntegrationsIdRevokeContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenMusicContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenTtsContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenVideoContractBody.ts",
+    "lib/api-zod/src/index.ts",
+    "lib/api-zod/src/generated/types/getAdaptIntegrationsIdContractParams.ts",
+    "lib/api-zod/src/generated/types/postAiOpenrouterTestConnectionContractBody.ts",
+    "lib/api-zod/src/generated/types/postExecutiveBrainBusinessWorkflowContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdApproveConfigContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdDiscoverContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdHealthContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdRevokeContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdApproveContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdExecuteContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdRejectContractBody.ts"
   ],
   "frontendContractUpdates": {
     "frontendRuntimeSourceChanged": false,
+    "generatedReactAndZodClientsRegenerated": true,
     "openApiRegenerated": true,
     "operatorVisualControlsImplemented": false,
     "phase43CapabilityMapRegenerated": true,
@@ -169,6 +192,12 @@
     "unapprovedToolsExecutable": false
   },
   "validation": {
+    "apiClientCodegen": {
+      "libraryTypecheck": true,
+      "reactClient": true,
+      "status": "passed",
+      "zodClient": true
+    },
     "apiTypecheck": {
       "status": "passed"
     },

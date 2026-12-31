@@ -3580,6 +3580,8 @@ export type PostAiOpenrouterSendTestPromptContractBody = {
   [key: string]: unknown;
  };
 
+export type PostAiOpenrouterTestConnectionContractBody = { [key: string]: unknown };
+
 export type PostAiOpenrouterTestModelContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
   model: unknown;
@@ -3855,6 +3857,8 @@ export type PostAssetsTranslateContractBody = {
 
 export type PostAuthAdminBootstrapContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
+  confirmPrivilegedRoleAssignment?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   email: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
   newPassword: string;
@@ -3922,6 +3926,8 @@ export type PostAuthRequestResetContractBody = {
  };
 
 export type PostAuthResendVerificationContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  confirmPrivilegedRoleAssignment?: boolean;
   /** Statically inferred field/type; server-side validation remains authoritative */
   email: string;
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -5397,7 +5403,11 @@ export type PostCustomIntegrationsContractBody = { [key: string]: unknown };
 
 export type PostCustomIntegrationsGenerateContractBody = { [key: string]: unknown };
 
-export type PostCustomIntegrationsIdRevokeContractBody = { [key: string]: unknown };
+export type PostCustomIntegrationsIdRevokeContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  reason?: unknown;
+  [key: string]: unknown;
+ };
 
 export type PostCustomIntegrationsIdRollbackContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
@@ -7074,27 +7084,53 @@ export type PostMediaGenImageContractBody = {
  };
 
 export type PostMediaGenMusicContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   mood?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
   [key: string]: unknown;
  };
 
 export type PostMediaGenTtsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
   model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   voice?: string;
   [key: string]: unknown;
  };
 
 export type PostMediaGenVideoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
   aspectRatio?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   avatarId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   script?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   voiceId?: string;
   [key: string]: unknown;
  };
@@ -9364,6 +9400,10 @@ status?: string;
 
 export type PostAdaptIntegrationsAcquireContractBody = { [key: string]: unknown };
 
+export type GetAdaptIntegrationsIdContractParams = {
+includeLifecycle?: string;
+};
+
 export type PostAdaptIntegrationsIdApproveContractBody = { [key: string]: unknown };
 
 export type PostAdaptIntegrationsIdExecuteContractBody = { [key: string]: unknown };
@@ -9425,4 +9465,22 @@ export type PostAdaptProceduresContractBody = { [key: string]: unknown };
 export type PostAdaptProceduresIdOutcomeContractBody = { [key: string]: unknown };
 
 export type PostAdaptProceduresIdRevalidateContractBody = { [key: string]: unknown };
+
+export type PostExecutiveBrainBusinessWorkflowContractBody = { [key: string]: unknown };
+
+export type PostMcpServersContractBody = { [key: string]: unknown };
+
+export type PostMcpServersIdApproveConfigContractBody = { [key: string]: unknown };
+
+export type PostMcpServersIdDiscoverContractBody = { [key: string]: unknown };
+
+export type PostMcpServersIdHealthContractBody = { [key: string]: unknown };
+
+export type PostMcpServersIdRevokeContractBody = { [key: string]: unknown };
+
+export type PostMcpToolsToolIdApproveContractBody = { [key: string]: unknown };
+
+export type PostMcpToolsToolIdExecuteContractBody = { [key: string]: unknown };
+
+export type PostMcpToolsToolIdRejectContractBody = { [key: string]: unknown };
 

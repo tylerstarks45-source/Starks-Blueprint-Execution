@@ -221,7 +221,13 @@ No frontend runtime page was changed. Existing owner runtime-job endpoints remai
 
 ## 12. Reviewed source checkpoint
 
-FINAL_REVIEWED_CHECKPOINT_PENDING
+Controlled implementation commit: `f4e076ed05d965acdbe28fbbc464f5bb177ca123`
+
+Reviewed implementation tree: `4df75c99e060c381cd0d9ccd41095b16c2f1bc42`
+
+Branch: `devin/1798719000-ascension-phase16-durable-execution`
+
+The checkpoint is the committed source state produced after the final isolated regression, focused runtime harness, typecheck, build, contract verification, diff validation and secret scans recorded above. No production deployment, external live inference, financial transaction, public registration, external-account modification or Replit synchronization was performed.
 
 ## 13. Recovery instructions
 

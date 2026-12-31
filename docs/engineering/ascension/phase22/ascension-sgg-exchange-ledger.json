@@ -199,7 +199,7 @@
   ],
   "checkpoint": {
     "branch": "devin/1798745200-ascension-phase22-sgg-exchange",
-    "commit": "pending",
-    "tree": "pending"
+    "commit": "6889cfbc92f3be56a22bdea0beb44908b2bb835d",
+    "tree": "fe59705bf47d06664eab1633f8131b9135170d76"
   }
 }

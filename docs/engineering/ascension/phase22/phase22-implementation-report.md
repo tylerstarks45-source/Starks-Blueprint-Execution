@@ -216,8 +216,8 @@ The ASH `sgg_exchange` and `secure_transfer` tool descriptions now expose the sa
 
 Validated implementation checkpoint:
 
-- commit: **PENDING**
-- tree: **PENDING**
+- commit: `6889cfbc92f3be56a22bdea0beb44908b2bb835d`
+- tree: `fe59705bf47d06664eab1633f8131b9135170d76`
 - branch: `devin/1798745200-ascension-phase22-sgg-exchange`
 
 The validation evidence above was produced from the final working-tree source represented by the implementation checkpoint once committed. A later commit may update only this checkpoint record; it does not alter validated runtime implementation behavior.

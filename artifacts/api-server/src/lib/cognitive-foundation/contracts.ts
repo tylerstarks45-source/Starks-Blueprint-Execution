@@ -175,23 +175,26 @@ export const brainResultEnvelopeSchema = z.object({
 }).strict();
 export type BrainResultEnvelope = z.infer<typeof brainResultEnvelopeSchema>;
 
+export const COGNITIVE_TELEMETRY_EVENT_TYPES = [
+  "brain_registered",
+  "brain_task_received",
+  "brain_task_completed",
+  "brain_task_failed",
+  "inference_routed",
+  "inference_completed",
+  "inference_failed",
+  "authority_denied",
+  "approval_required",
+  "tool_execution_requested",
+  "tool_execution_completed",
+  "learning_candidate_submitted",
+] as const;
+export type CognitiveTelemetryEventType = (typeof COGNITIVE_TELEMETRY_EVENT_TYPES)[number];
+
 export const cognitiveTelemetryEventSchema = z.object({
   contractVersion: z.literal(COGNITIVE_CONTRACT_VERSION).default(COGNITIVE_CONTRACT_VERSION),
   eventId: z.string().min(8),
-  eventType: z.enum([
-    "brain_registered",
-    "brain_task_received",
-    "brain_task_completed",
-    "brain_task_failed",
-    "inference_routed",
-    "inference_completed",
-    "inference_failed",
-    "authority_denied",
-    "approval_required",
-    "tool_execution_requested",
-    "tool_execution_completed",
-    "learning_candidate_submitted",
-  ]),
+  eventType: z.enum(COGNITIVE_TELEMETRY_EVENT_TYPES),
   context: trustedExecutionContextSchema,
   brainId: z.string().min(1).optional(),
   capability: z.string().min(1).optional(),

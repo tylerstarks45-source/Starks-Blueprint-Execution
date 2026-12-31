@@ -131553,3 +131553,75 @@ export const usePostExecutiveBrainControlledCreativeMarketingContract = <TError 
       > => {
       return useMutation(getPostExecutiveBrainControlledCreativeMarketingContractMutationOptions(options));
     }
+
+export const getGetCertificationAscensionBackendContractUrl = () => {
+
+
+
+
+  return `/api/certification/ascension-backend`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/certification.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /certification/ascension-backend
+ */
+export const getCertificationAscensionBackendContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetCertificationAscensionBackendContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCertificationAscensionBackendContractQueryKey = () => {
+    return [
+    `/api/certification/ascension-backend`
+    ] as const;
+    }
+
+
+export const getGetCertificationAscensionBackendContractQueryOptions = <TData = Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCertificationAscensionBackendContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>> = ({ signal }) => getCertificationAscensionBackendContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCertificationAscensionBackendContractQueryResult = NonNullable<Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>>
+export type GetCertificationAscensionBackendContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /certification/ascension-backend
+ */
+
+export function useGetCertificationAscensionBackendContract<TData = Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCertificationAscensionBackendContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCertificationAscensionBackendContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

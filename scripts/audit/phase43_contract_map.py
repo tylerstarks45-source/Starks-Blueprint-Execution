@@ -690,11 +690,12 @@ def build_contracts() -> dict[str, Any]:
             path_parameters = re.findall(r"\{([^}]+)\}", row["openApiPath"])
             router_level_auth = bool(re.search(r"\.use\([\s\S]{0,500}requireAuth", text))
             segment_auth = any(marker in segment for marker in ["requireAuth", "requireAuthActive", "getActiveCallerPayload", "getTokenPayload", "userIdOrNull"])
-            authenticated = router_level_auth or segment_auth
+            admin_required = "requireAdmin" in segment or bool(re.search(r"\.use\([\s\S]{0,500}requireAdmin", text))
+            authenticated = router_level_auth or segment_auth or admin_required
             auth = {
                 "authenticated": authenticated,
-                "activeAccountRequired": "requireAuthActive" in segment or (router_level_auth and "requireAuthActive" in text),
-                "adminRequired": "requireAdmin" in segment or bool(re.search(r"\.use\([\s\S]{0,500}requireAdmin", text)),
+                "activeAccountRequired": "requireAuthActive" in segment or admin_required or (router_level_auth and "requireAuthActive" in text),
+                "adminRequired": admin_required,
                 "ownerScoped": any(word in text for word in ["userOwnsBusiness", "ownerId", "requireBusinessOwner", "tenant"]),
                 "public": row["openApiPath"].startswith("/public") or row["openApiPath"] in {"/healthz", "/contact"} or not authenticated,
                 "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
@@ -1158,6 +1159,19 @@ def prune_stale_openapi(text: str, operations: list[dict[str, Any]]) -> tuple[st
     for start, end, label in sorted(removals, reverse=True):
         del lines[start:end]
         removed.append(label)
+
+    # If every operation was removed from a path item, remove the now-empty
+    # path item as well. Leaving `  /path:` with no object behind it produces
+    # invalid OpenAPI (`type must be object`) even though the stale operation
+    # itself is gone.
+    reparsed_paths, _ = parse_openapi_paths("".join(lines))
+    empty_path_removals = sorted(
+        (row["line"], row["end"])
+        for row in reparsed_paths.values()
+        if not row["methods"]
+    )
+    for start, end in sorted(empty_path_removals, reverse=True):
+        del lines[start:end]
     return "".join(lines), sorted(removed)
 
 
@@ -1284,7 +1298,8 @@ def write_markdown(contract: dict[str, Any]) -> None:
         "8. SGG Exchange marketplace completion UI must require the linked secure-transfer lifecycle; do not present direct finalization as a bypass.",
         "9. Controlled creative-marketing UI must display verified Builder/Studio/landing/audience/conversion/performance evidence exactly as backend evidence and keep social/email/landing activation as draft-only controls.",
         "10. Media Studio must not present Builder-generated SVG registration as raster image, video or audio generation; unsupported modalities must remain explicitly unavailable.",
-        "11. The actual visual redesign remains Replit scope and is not performed by this backend phase.",
+        "11. Owner Administration certification UI must display the machine-readable backend certification exactly as controlled-scope evidence, including external live dependency classifications and non-production boundaries.",
+        "12. The actual visual redesign remains Replit scope and is not performed by this backend phase.",
         "",
     ])
     (TITAN / "phase43-frontend-contracts.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")

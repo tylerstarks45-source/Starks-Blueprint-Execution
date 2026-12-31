@@ -77,7 +77,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `capabilities` | ASH Intelligence | 3 | `mission_control` (ash_intelligence_pathway) |
 | `capability_intelligence` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
 | `capability_planning` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
-| `certification` | Owner Administration | 10 | `mission_control` (ash_intelligence_pathway) |
+| `certification` | Owner Administration | 11 | `mission_control` (ash_intelligence_pathway) |
 | `chat_sessions` | ASH Intelligence | 5 | `mission_control` (ash_intelligence_pathway) |
 | `clients` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `command_center` | Main Dashboard | 2 | `mission_control` (ash_intelligence_pathway) |
@@ -208,4 +208,5 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 8. SGG Exchange marketplace completion UI must require the linked secure-transfer lifecycle; do not present direct finalization as a bypass.
 9. Controlled creative-marketing UI must display verified Builder/Studio/landing/audience/conversion/performance evidence exactly as backend evidence and keep social/email/landing activation as draft-only controls.
 10. Media Studio must not present Builder-generated SVG registration as raster image, video or audio generation; unsupported modalities must remain explicitly unavailable.
-11. The actual visual redesign remains Replit scope and is not performed by this backend phase.
+11. Owner Administration certification UI must display the machine-readable backend certification exactly as controlled-scope evidence, including external live dependency classifications and non-production boundaries.
+12. The actual visual redesign remains Replit scope and is not performed by this backend phase.

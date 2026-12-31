@@ -37,7 +37,23 @@ export const JOB_TYPES = [
 
 export type JobType = (typeof JOB_TYPES)[number];
 
-export type JobStatus = "queued" | "active" | "completed" | "failed" | "retrying" | "cancelled" | "paused";
+export const JOB_STATUSES = ["queued", "active", "completed", "failed", "retrying", "cancelled", "paused"] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+export const RUNTIME_JOB_EVENT_TYPES = [
+  "enqueued",
+  "claimed",
+  "checkpoint",
+  "retry_scheduled",
+  "retry_deferred",
+  "completed",
+  "cancelled",
+  "cancellation_requested",
+  "paused",
+  "resumed",
+  "dead_lettered",
+] as const;
+export type RuntimeJobEventType = (typeof RUNTIME_JOB_EVENT_TYPES)[number];
 
 export interface JobPayload {
   systemInstanceId?: number;

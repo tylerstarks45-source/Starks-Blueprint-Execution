@@ -1220,6 +1220,11 @@ export function apexMetadata() {
       realMoneyActivation: false,
       financialOutcomeGuaranteed: false,
     },
-    composedSystems: ["research_engine", "knowledge_memory", "capability_registry", "universal_connections", "software_factory", "business_analysis", "opportunity_discovery", "economy_lifecycle", "learning_lifecycle", "central_approvals", "openrouter"],
+    autonomousSoftwareEngineering: {
+      contractVersion: "ascension.apex-autonomous-software.v1",
+      endpoint: "/api/apex/software-engineering/tasks",
+      executionBoundary: "centralized OpenRouter patch planning and debugging inside governed software-engineering workspaces; no production deployment or external pull-request creation",
+    },
+    composedSystems: ["research_engine", "knowledge_memory", "capability_registry", "universal_connections", "software_factory", "software_engineering", "business_analysis", "opportunity_discovery", "economy_lifecycle", "learning_lifecycle", "central_approvals", "openrouter"],
   };
 }

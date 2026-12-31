@@ -54,19 +54,22 @@ export function softwareEngineeringBrainDefinition(): BrainDefinition {
   return base({
     name: "software-engineering-brain",
     displayName: "Software Engineering Brain",
-    purpose: "Executes controlled software change, validation, repair and deployment-preparation workflows inside isolated owner-scoped engineering workspaces.",
+    purpose: "Provides autonomous software engineering through repository intake, centralized-inference requirement decomposition, bounded code generation, iterative debugging, execution verification and reviewed deployment handoff inside isolated owner-scoped workspaces.",
     responsibilities: [
-      "Establish isolated workspaces and inspect existing software",
-      "Apply bounded changes, run tests, diagnose failures and repair defects",
-      "Produce review, browser-validation, recovery and deployment-preparation evidence",
+      "Establish isolated workspaces, inspect repositories and identify existing functionality",
+      "Decompose software objectives, generate bounded source/test patches and diagnose execution failures",
+      "Run typecheck, tests, builds, previews, browser verification, security review and deployment handoff",
     ],
-    inputs: ["trusted user/business scope", "software objective", "bounded file changes", "test and repair evidence"],
+    inputs: ["trusted user/business scope", "software objective", "repository/factory/controlled application intake", "visible browser acceptance evidence"],
     outputs: ["engineering operations", "test evidence", "browser validation", "review and deployment handoff evidence"],
     dependencies: ["software-engineering", "software-factory", "postgres", "controlled-browser"],
     capabilities: [
       cap("workspace-isolation", "Workspace isolation", "Creates owner-scoped engineering workspaces with filesystem, command and network boundaries."),
       cap("software-change-execution", "Software change execution", "Applies bounded multi-file changes and durable operation evidence."),
       cap("validation-and-repair", "Validation and repair", "Runs tests, diagnoses failures, applies corrective patches and records passing evidence."),
+      cap("autonomous-requirement-decomposition", "Autonomous requirement decomposition", "Uses centralized schema-validated inference to turn software objectives and failure evidence into bounded implementation patches."),
+      cap("build-preview-browser-verification", "Build, preview and browser verification", "Runs package typecheck/build verification, loopback previews and visible browser expectations before review handoff."),
+      cap("generated-patch-safety", "Generated-patch safety", "Rejects dependency-manifest mutation, sensitive paths, process/environment access and dynamic-code primitives in inference-generated patches."),
     ],
     checkHealth: () => probeTable(engineeringWorkspaces, "Engineering workspaces"),
   });

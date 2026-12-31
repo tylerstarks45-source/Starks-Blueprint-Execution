@@ -551,6 +551,7 @@ import type {
   PostAnalyticsAdminWeeklyDigestContractBody,
   PostApexCyclesContractBody,
   PostApexCyclesCycleRefResumeContractBody,
+  PostApexSoftwareEngineeringTasksContractBody,
   PostApplicationsCapabilitiesContractBody,
   PostApplicationsManifestContractBody,
   PostApplicationsPagesContractBody,
@@ -131031,4 +131032,154 @@ export const usePostComputerBrowserSessionsSessionIdTerminateContract = <TError 
         TContext
       > => {
       return useMutation(getPostComputerBrowserSessionsSessionIdTerminateContractMutationOptions(options));
+    }
+
+export const getGetApexSoftwareEngineeringMetadataContractUrl = () => {
+
+
+
+
+  return `/api/apex/software-engineering/metadata`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/apex.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /apex/software-engineering/metadata
+ */
+export const getApexSoftwareEngineeringMetadataContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetApexSoftwareEngineeringMetadataContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApexSoftwareEngineeringMetadataContractQueryKey = () => {
+    return [
+    `/api/apex/software-engineering/metadata`
+    ] as const;
+    }
+
+
+export const getGetApexSoftwareEngineeringMetadataContractQueryOptions = <TData = Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApexSoftwareEngineeringMetadataContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>> = ({ signal }) => getApexSoftwareEngineeringMetadataContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetApexSoftwareEngineeringMetadataContractQueryResult = NonNullable<Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>>
+export type GetApexSoftwareEngineeringMetadataContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /apex/software-engineering/metadata
+ */
+
+export function useGetApexSoftwareEngineeringMetadataContract<TData = Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getApexSoftwareEngineeringMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetApexSoftwareEngineeringMetadataContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostApexSoftwareEngineeringTasksContractUrl = () => {
+
+
+
+
+  return `/api/apex/software-engineering/tasks`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/apex.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /apex/software-engineering/tasks
+ */
+export const postApexSoftwareEngineeringTasksContract = async (postApexSoftwareEngineeringTasksContractBody?: PostApexSoftwareEngineeringTasksContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostApexSoftwareEngineeringTasksContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postApexSoftwareEngineeringTasksContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostApexSoftwareEngineeringTasksContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>, TError,{data?: BodyType<PostApexSoftwareEngineeringTasksContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>, TError,{data?: BodyType<PostApexSoftwareEngineeringTasksContractBody>}, TContext> => {
+
+const mutationKey = ['postApexSoftwareEngineeringTasksContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>, {data?: BodyType<PostApexSoftwareEngineeringTasksContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApexSoftwareEngineeringTasksContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApexSoftwareEngineeringTasksContractMutationResult = NonNullable<Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>>
+    export type PostApexSoftwareEngineeringTasksContractMutationBody = BodyType<PostApexSoftwareEngineeringTasksContractBody> | undefined
+    export type PostApexSoftwareEngineeringTasksContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /apex/software-engineering/tasks
+ */
+export const usePostApexSoftwareEngineeringTasksContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>, TError,{data?: BodyType<PostApexSoftwareEngineeringTasksContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postApexSoftwareEngineeringTasksContract>>,
+        TError,
+        {data?: BodyType<PostApexSoftwareEngineeringTasksContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostApexSoftwareEngineeringTasksContractMutationOptions(options));
     }

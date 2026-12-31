@@ -146,6 +146,7 @@ export {
   PostAnalyticsAdminWeeklyDigestContractBody,
   PostApexCyclesContractBody,
   PostApexCyclesCycleRefResumeContractBody,
+  PostApexSoftwareEngineeringTasksContractBody,
   PostApplicationsCapabilitiesContractBody,
   PostApplicationsManifestContractBody,
   PostApplicationsPagesContractBody,

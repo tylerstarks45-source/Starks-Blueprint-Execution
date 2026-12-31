@@ -49,7 +49,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `affiliate_links` | Financial Missions | 5 | `mission_control` (ash_intelligence_pathway) |
 | `ai_orchestrator` | ASH Intelligence | 9 | `mission_control` (ash_intelligence_pathway) |
 | `analytics` | Business Operations | 13 | `mission_control` (ash_intelligence_pathway) |
-| `apex` | ASH Intelligence | 6 | `apex_intelligence` (governed_ash_tool) |
+| `apex` | ASH Intelligence | 8 | `apex_intelligence` (governed_ash_tool) |
 | `approvals` | Owner Administration | 4 | `mission_control` (ash_intelligence_pathway) |
 | `ash_control` | ASH Intelligence | 11 | `mission_control` (ash_intelligence_pathway) |
 | `ash_insights` | ASH Intelligence | 2 | `mission_control` (ash_intelligence_pathway) |

@@ -274,7 +274,11 @@ function fileExists(repoRoot: string, repoPath: string): boolean {
 function sha256File(repoRoot: string, repoPath: string): string | null {
   const absolute = path.join(repoRoot, repoPath);
   if (!fs.existsSync(absolute)) return null;
-  return crypto.createHash("sha256").update(fs.readFileSync(absolute)).digest("hex");
+  // Certification artifacts are compared exactly across Windows development
+  // checkouts and Linux CI checkouts. Hash canonical LF text so checkout-time
+  // CRLF conversion does not make otherwise identical source files differ.
+  const canonicalText = fs.readFileSync(absolute, "utf8").replace(/\r\n/g, "\n");
+  return crypto.createHash("sha256").update(canonicalText, "utf8").digest("hex");
 }
 
 function readJsonFile(repoRoot: string, repoPath: string): unknown {

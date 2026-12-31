@@ -10293,32 +10293,32 @@
       {
         "path": ".replit",
         "present": true,
-        "sha256": "a4894043af4270ef586151fb805c277eeaba24edc654c82765731e40c0233f78"
+        "sha256": "b68ba7e01898e9d915978c37f9bd7038ae5c3a4e3493253c63891970be24a0a2"
       },
       {
         "path": "replit.nix",
         "present": true,
-        "sha256": "5070ec7fbd46f6346b7fd04dcdec21275dbbb32c31f5c13c7d1caf09fb140aae"
+        "sha256": "34eaeced4de13c921fc4f4a54b902342f622ea99eda66274ed022c9638518a1f"
       },
       {
         "path": "package.json",
         "present": true,
-        "sha256": "995183bcd1451cd2e7e45ba88e7bf8c5795083ef4f2678c0502f586bfe89fa42"
+        "sha256": "f7c9a7f15141c1f191e1a611f52cbaf8041ac71e96d6b8816699fe1e3392858d"
       },
       {
         "path": "artifacts/api-server/package.json",
         "present": true,
-        "sha256": "ee25fee8975d9441b7e507669dd1639c195e696b97ad41f57d6b31050e1e170c"
+        "sha256": "9eef95b65dcaf0102d22cd11382e96c0fb603136ed9e44b8b006bad09816017a"
       },
       {
         "path": "artifacts/web/package.json",
         "present": true,
-        "sha256": "e9cfdc24b73c7b7d4ea06f139e41ca3f7b63595da55093766678e4974e267ece"
+        "sha256": "e30267e56e21167c5ff4a45e73b780b46c9e8f36244c2d31e70b27e569043bed"
       },
       {
         "path": "scripts/package.json",
         "present": true,
-        "sha256": "375c93181f98c622cef039a2dbc75bc1dde9654ab634137bd7a5368aa9a01441"
+        "sha256": "a45ab748a2b8c318c5babf8e2fd17d513d7fdfb44933ec7ca237cdc1b1a1ebec"
       }
     ],
     "validatedRuntimeMarkers": [

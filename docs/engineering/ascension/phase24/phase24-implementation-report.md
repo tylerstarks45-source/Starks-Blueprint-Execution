@@ -115,6 +115,7 @@ Controlled execution demonstrates:
 14. Generated contract evidence contains 1,698 operations across 1,527 OpenAPI path entries with zero missing scanned backend operations.
 15. The stale executive-brain certification path used during initial local iteration was removed completely from OpenAPI; no invalid empty path item remains.
 16. Runtime configuration certification verifies the presence of the `nodejs-24`, `postgresql-16` and `web` Replit modules plus the API and web listener port configuration markers.
+17. Runtime and contract file hashes are canonical LF text hashes so Windows CRLF checkouts and Linux LF CI checkouts produce identical certification artifacts.
 
 ## 6. Tests executed
 

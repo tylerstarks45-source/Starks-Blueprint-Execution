@@ -23,7 +23,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 
 | Future page | Capabilities | Integration rule |
 | --- | ---: | --- |
-| Main Dashboard | 6 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| Main Dashboard | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Empire | 7 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Individual Business Workspace | 12 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Builder | 14 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
@@ -104,7 +104,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `execution_orchestration` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `execution_risk` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
 | `execution_simulation` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
-| `executive_brain` | ASH Intelligence | 40 | `mission_control` (ash_intelligence_pathway) |
+| `executive_brain` | ASH Intelligence | 41 | `mission_control` (ash_intelligence_pathway) |
 | `executive_context` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |
 | `executive_execution` | ASH Intelligence | 24 | `mission_control` (ash_intelligence_pathway) |
 | `executive_goal` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |
@@ -127,13 +127,14 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `leaderboard` | Business Operations | 7 | `mission_control` (ash_intelligence_pathway) |
 | `learning_lifecycle` | ASH Intelligence | 11 | `learning_operations` (governed_ash_tool) |
 | `logs` | Owner Administration | 4 | `mission_control` (ash_intelligence_pathway) |
+| `mcp` | Main Dashboard | 12 | `mission_control` (ash_intelligence_pathway) |
 | `media_blobs` | Business Operations | 1 | `mission_control` (ash_intelligence_pathway) |
 | `media_gen` | Business Operations | 6 | `mission_control` (ash_intelligence_pathway) |
 | `monitoring` | Individual Business Workspace | 4 | `get_business_context` (governed_ash_tool) |
 | `notifications` | Main Dashboard | 3 | `mission_control` (ash_intelligence_pathway) |
 | `omega_communication` | Owner Administration | 44 | `omega_workforce` (governed_ash_tool) |
 | `omega_workforce` | Owner Administration | 12 | `omega_workforce` (governed_ash_tool) |
-| `openrouter` | Owner Administration | 3 | `mission_control` (ash_intelligence_pathway) |
+| `openrouter` | Owner Administration | 4 | `mission_control` (ash_intelligence_pathway) |
 | `operational_planning` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `operations_lifecycle` | Business Operations | 20 | `business_operations` (governed_ash_tool) |
 | `opportunity_discovery` | Empire | 10 | `mission_control` (ash_intelligence_pathway) |

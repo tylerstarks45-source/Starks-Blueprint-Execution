@@ -249,7 +249,7 @@ Replit can integrate the mapped MCP operations without inventing missing backend
 
 ## 14. Reviewed source checkpoint
 
-Implementation checkpoint: pending final commit.
+Implementation checkpoint: `80ecebb9` (`Add ASCENSION phase 13 governed MCP execution`).
 
 Controlled PR: pending creation.
 

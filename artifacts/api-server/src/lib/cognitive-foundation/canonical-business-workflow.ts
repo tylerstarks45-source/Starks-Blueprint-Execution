@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { invokeBrain, type BrainImplementation } from "./brain-invocation";
+import { BrainAuthorityError, invokeBrain, type BrainImplementation } from "./brain-invocation";
 import type { BrainResultEnvelope } from "./contracts";
 import {
   businessOperationsBrainImplementation,
@@ -26,16 +26,17 @@ import {
 const positiveId = z.number().int().positive();
 const positiveCents = z.number().int().positive().max(1_000_000_000);
 const cents = z.number().int().nonnegative().max(1_000_000_000);
+const sandboxPriceCents = z.number().int().positive().max(3_000_000);
 
-export const canonicalBusinessWorkflowInputSchema = z.object({
+const canonicalBusinessWorkflowObjectSchema = z.object({
   userId: positiveId,
   businessId: positiveId,
   objective: z.string().trim().min(10).max(2_000),
   businessModel: z.enum(["ecommerce", "saas", "affiliate_marketing", "digital_products", "professional_services", "unfamiliar"]).default("digital_products"),
   productTitle: z.string().trim().min(3).max(200),
   productDescription: z.string().trim().max(2_000).optional(),
-  priceCents: positiveCents,
-  currency: z.string().trim().min(3).max(3).transform((value) => value.toUpperCase()).default("USD"),
+  priceCents: sandboxPriceCents,
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/, "currency must be a three-letter ISO-style code").transform((value) => value.toUpperCase()).default("USD"),
   budgetCents: positiveCents,
   operatingReserveCents: cents.default(0),
   spendingCapCents: positiveCents,
@@ -44,16 +45,37 @@ export const canonicalBusinessWorkflowInputSchema = z.object({
   creativeName: z.string().trim().min(3).max(160),
   creativeContent: z.string().trim().min(10).max(5_000),
   idempotencyKey: z.string().trim().min(8).max(120),
-}).strict()
-  .refine((input) => input.operatingReserveCents + input.spendingCapCents <= input.budgetCents, {
-    message: "operatingReserveCents plus spendingCapCents cannot exceed budgetCents",
-    path: ["spendingCapCents"],
-  });
+}).strict();
+
+function budgetWithinCap(input: { operatingReserveCents: number; spendingCapCents: number; budgetCents: number }): boolean {
+  return input.operatingReserveCents + input.spendingCapCents <= input.budgetCents;
+}
+
+const budgetRefinementOptions = {
+  message: "operatingReserveCents plus spendingCapCents cannot exceed budgetCents",
+  path: ["spendingCapCents"],
+};
+
+const budgetRefinement = [budgetWithinCap, budgetRefinementOptions] as const;
+
+export const canonicalBusinessWorkflowInputSchema = canonicalBusinessWorkflowObjectSchema.refine(...budgetRefinement);
+
+// Authenticated HTTP callers never supply userId; the route derives it from
+// the active session. Use this schema for frontend/backend request contracts.
+export const canonicalBusinessWorkflowClientInputSchema = canonicalBusinessWorkflowObjectSchema
+  .omit({ userId: true })
+  .refine(...budgetRefinement);
 
 export type CanonicalBusinessWorkflowInput = z.input<typeof canonicalBusinessWorkflowInputSchema>;
+export type CanonicalBusinessWorkflowClientInput = z.input<typeof canonicalBusinessWorkflowClientInputSchema>;
+
+export interface CanonicalBusinessWorkflowSecurityContext {
+  trustedUserId: string | number;
+  trustedTenantId?: string | number;
+}
 
 export interface CanonicalBusinessWorkflowOutput {
-  missionId: string;
+  workflowExecutionId: string;
   completed: boolean;
   lifecycle: BusinessOperationsOutput | null;
   operationsWorkflow: BusinessOperationsOutput | null;
@@ -112,6 +134,8 @@ async function invokeWorkflowBrain<TInput, TOutput>(
     userId: number;
     businessId: number;
     missionId: string;
+    trustedUserId: string | number;
+    trustedTenantId?: string | number;
   },
 ): Promise<BrainResultEnvelope> {
   return invokeBrain(brain, input, {
@@ -123,8 +147,8 @@ async function invokeWorkflowBrain<TInput, TOutput>(
       businessId: params.businessId,
       missionId: params.missionId,
     }),
-    trustedUserId: params.userId,
-    trustedTenantId: params.userId,
+    trustedUserId: params.trustedUserId,
+    trustedTenantId: params.trustedTenantId,
   });
 }
 
@@ -132,10 +156,26 @@ function usable(result: BrainResultEnvelope): unknown | null {
   return result.status === "completed" || result.status === "partial" ? result.output : null;
 }
 
-export async function runCanonicalBusinessWorkflow(rawInput: CanonicalBusinessWorkflowInput): Promise<CanonicalBusinessWorkflowOutput> {
+export async function runCanonicalBusinessWorkflow(
+  rawInput: CanonicalBusinessWorkflowInput,
+  securityContext: CanonicalBusinessWorkflowSecurityContext,
+): Promise<CanonicalBusinessWorkflowOutput> {
   const input = canonicalBusinessWorkflowInputSchema.parse(rawInput);
+  if (securityContext.trustedUserId == null || String(securityContext.trustedUserId) !== String(input.userId)) {
+    throw new BrainAuthorityError("Canonical business workflow input user scope does not match the trusted execution context");
+  }
+  if (securityContext.trustedTenantId != null && String(securityContext.trustedTenantId) !== String(input.userId)) {
+    throw new BrainAuthorityError("Canonical business workflow input tenant scope does not match the trusted execution context");
+  }
   const missionId = randomUUID();
-  const invocationParams = { objective: input.objective, userId: input.userId, businessId: input.businessId, missionId };
+  const invocationParams = {
+    objective: input.objective,
+    userId: input.userId,
+    businessId: input.businessId,
+    missionId,
+    trustedUserId: securityContext.trustedUserId,
+    trustedTenantId: securityContext.trustedTenantId,
+  };
   const invocations: BrainResultEnvelope[] = [];
   const failedBrains: string[] = [];
   const partialBrains: string[] = [];
@@ -242,7 +282,7 @@ export async function runCanonicalBusinessWorkflow(rawInput: CanonicalBusinessWo
 
   function finish(): CanonicalBusinessWorkflowOutput {
     return {
-      missionId,
+      workflowExecutionId: missionId,
       completed: invocations.length === 8 && failedBrains.length === 0 && partialBrains.length === 0,
       lifecycle: (outputs.lifecycle ?? null) as BusinessOperationsOutput | null,
       operationsWorkflow: (outputs.operationsWorkflow ?? null) as BusinessOperationsOutput | null,

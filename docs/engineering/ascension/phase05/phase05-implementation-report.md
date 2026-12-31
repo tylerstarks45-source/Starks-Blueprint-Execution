@@ -11,7 +11,7 @@ Phase 05 implements the first controlled executable slices of brains 07–12 and
 - **11 — Market and Opportunity:** deterministic business analysis and ranked opportunity discovery over owned business state.
 - **12 — Growth and Strategy:** deterministic analysis → opportunity → simulation → decision → strategy → strategic-planning chain.
 
-The phase also adds a canonical structured business workflow that sequences these six brains through governed invocation envelopes. It produces compact execution evidence and explicit false boundary flags for real money, external publishing, paid advertising, and production deployment.
+The phase also adds a canonical structured business workflow that sequences these six brains through governed invocation envelopes and exposes it through the authenticated owner-scoped `POST /api/executive-brain/business-workflow` contract. It produces compact execution evidence and explicit false boundary flags for real money, external publishing, paid advertising, and production deployment.
 
 This is controlled backend implementation only. It is not complete ASCENSION delivery, commercial certification, production activation, frontend reconstruction, Replit synchronization, or proof of live revenue generation.
 
@@ -25,6 +25,7 @@ Implementation paths:
 - `artifacts/api-server/src/lib/cognitive-foundation/index.ts`
 - `artifacts/api-server/src/lib/cognitive-foundation/register-business-brains.ts`
 - `artifacts/api-server/src/lib/unified-customer-intelligence/identity-engine.ts`
+- `artifacts/api-server/src/routes/executive-brain.ts`
 
 Validation path:
 
@@ -73,7 +74,7 @@ The trusted invocation context is enforced against input `userId`; cross-user in
 7. discover opportunities;
 8. build growth strategy.
 
-It uses the existing cognitive invocation pathway rather than direct function calls for brain execution. This keeps authority, timeout, usage event, implementation hash, validation, and output enforcement consistent.
+It uses the existing cognitive invocation pathway rather than direct function calls for brain execution. This keeps authority, timeout, usage event, implementation hash, validation, and output enforcement consistent. The workflow requires a separate trusted security context and rejects input user/tenant mismatches before any brain executes. The authenticated API route derives both scopes from the active session and ignores any client-supplied `userId`.
 
 ### 3.4 Sandbox boundaries are explicit
 
@@ -120,7 +121,8 @@ Focused controlled validation established:
 - Market and Opportunity persists analysis and ranked opportunity reports;
 - Growth and Strategy produces analysis, opportunity, simulation, decision, strategy, and strategic-planning evidence;
 - forged input user scope and cross-business access are rejected;
-- the complete canonical business workflow completes all eight governed invocations with no failed or partial brains in the focused controlled test.
+- the complete canonical business workflow completes all eight governed invocations with no failed or partial brains in the focused controlled test;
+- the authenticated workflow route returns 401 without credentials and completes all eight invocations with the session-derived owner scope even when the request body contains a forged `userId`.
 
 The workflow output explicitly reports:
 
@@ -156,16 +158,16 @@ Final controlled validation results:
 
 - Disposable migration validation: **65/65 migrations** in the ordinary isolated database.
 - Disposable migration validation: **65/65 migrations** in the worker/TEI isolated database.
-- Ordinary backend regression: **981 passed / 2 intentional external-provider skips / 0 failed**.
+- Ordinary backend regression: **986 passed / 2 intentional external-provider skips / 0 failed**.
 - Worker/TEI convergence regression: **3 passed / 0 failed**.
-- Combined deterministic isolated executions: **984 passing executions / 2 intentional skips / 0 failed**.
-- Focused Phase 05 suite: **13 passed / 0 failed**.
+- Combined deterministic isolated executions: **989 passing executions / 2 intentional skips / 0 failed**.
+- Focused Phase 05 suite: **18 passed / 0 failed**.
 - Workspace/API/web/scripts/mockup typecheck: passed.
 - Web production build: passed; 19 prerendered route files written.
-- Sanitized secret scan: passed with zero findings across nine scanned files.
+- Sanitized secret scan: passed with zero findings across ten scanned files.
 - `git diff --check`: passed.
 
-The regression count increased from the Phase 04-controlled 968 ordinary passes to 981 because the Phase 05 suite adds thirteen focused tests.
+The regression count increased from the Phase 04-controlled 968 ordinary passes to 986 because the Phase 05 suite adds eighteen focused tests.
 
 ## 8. Tests failed
 
@@ -181,6 +183,8 @@ Implemented and validated controls:
 
 - strict input schemas reject unexpected fields;
 - input `userId` must match the trusted execution context;
+- the canonical workflow accepts a separate trusted security context rather than self-attesting trust from request input;
+- the HTTP route overwrites client-supplied `userId` with the authenticated active user id;
 - tenant mismatch is rejected when tenant context is supplied;
 - business ownership is checked against persisted owner state;
 - cross-business invocation is denied;
@@ -212,7 +216,7 @@ Security boundaries not crossed:
 
 Phase 05 business-brain execution is deterministic database orchestration and uses **zero inference cost** in the controlled implementation. No billable OpenRouter operation is invoked.
 
-The focused thirteen-test controlled suite completed in approximately eleven seconds in the final focused run, including migrations and test harness setup. Measured growth-chain engine steps in focused logs completed in tens of milliseconds per report in the disposable test environment. These measurements are local controlled evidence only and are not production performance guarantees.
+The focused eighteen-test controlled suite completed in approximately twenty-two seconds in the final focused run, including migrations, application-route setup, and test harness setup. Measured growth-chain engine steps in focused logs completed in tens of milliseconds per report in the disposable test environment. These measurements are local controlled evidence only and are not production performance guarantees.
 
 Known cost/performance limitations:
 
@@ -223,11 +227,17 @@ Known cost/performance limitations:
 
 ## 12. Frontend contract updates
 
-No frontend runtime source was changed. This phase creates a backend execution contract that a later frontend/Replit integration can expose without inventing core backend behavior.
+No frontend runtime source was changed. This phase creates and exposes a backend execution contract that a later frontend/Replit integration can consume without inventing core backend behavior.
 
-Canonical workflow input contract is represented by `canonicalBusinessWorkflowInputSchema` and includes:
+Authenticated endpoint:
 
-- `userId`, `businessId`;
+`POST /api/executive-brain/business-workflow`
+
+The server derives `userId` and tenant scope from the active authenticated session. A client-supplied `userId` is ignored.
+
+Canonical internal workflow input is represented by `canonicalBusinessWorkflowInputSchema`; the authenticated HTTP request contract is represented by `canonicalBusinessWorkflowClientInputSchema` and does not require `userId`. It includes:
+
+- `businessId`;
 - business objective and business model;
 - sandbox digital product title/description, exact-cent price, currency;
 - exact-cent budget, operating reserve, spending cap, approval threshold;
@@ -236,7 +246,7 @@ Canonical workflow input contract is represented by `canonicalBusinessWorkflowIn
 
 Canonical workflow output includes:
 
-- invocation count, completion state, failed/partial brains;
+- workflow execution correlation id, invocation count, completion state, failed/partial brains;
 - per-brain invocation evidence;
 - compact outputs for lifecycle, operations workflow, financial analysis, financial mission, sandbox sale, marketing preparation, opportunities, and growth strategy;
 - explicit false boundary flags for real money, external publishing, paid advertising, and production deployment.
@@ -246,7 +256,7 @@ The frontend must not label these outputs as live revenue, live orders, publishe
 ## 13. Remaining limitations
 
 1. Brains 13–25 remain unimplemented.
-2. The canonical business workflow is backend-internal; no public API route, chat command, or frontend control is exposed yet.
+2. The canonical business workflow has an authenticated backend API contract, but no frontend control or ASH chat command is exposed yet.
 3. Business Operations creates controlled lifecycle/workflow records but does not autonomously execute, repair, or scale complete operations.
 4. Financial growth wallets/reservations remain simulated controlled records; no live money movement or external settlement occurred.
 5. E-commerce execution is sandbox/non-real-money evidence only; real payment capture, storefront publication, tax/shipping/legal compliance, and physical fulfillment are incomplete.

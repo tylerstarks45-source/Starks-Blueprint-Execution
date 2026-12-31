@@ -11,7 +11,7 @@
   },
   "counts": {
     "brains": 25,
-    "backendCapabilities": 153,
+    "backendCapabilities": 154,
     "ashTools": 68,
     "cognitiveCapabilities": 97,
     "extensionPoints": 430,
@@ -2542,6 +2542,19 @@
       "futurePages": [
         "ASH Device Control Center"
       ]
+    },
+    {
+      "capabilityId": "canonical_business_workflow",
+      "surface": "authenticated_api_contract",
+      "operationCount": 1,
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED",
+      "operations": [
+        "POST /api/executive-brain/business-workflow"
+      ],
+      "futurePages": [
+        "Business Operations",
+        "Empire Dashboard"
+      ]
     }
   ],
   "cognitiveCapabilities": [
@@ -3176,6 +3189,150 @@
       "targetMaturity": "L2",
       "status": "implemented",
       "implementationStatus": "IMPLEMENTED AND CONTROLLED-TEST VERIFIED"
+    },
+    {
+      "id": "business-lifecycle-creation",
+      "brainName": "business-operations-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "operations-workflow-creation",
+      "brainName": "business-operations-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "operations-isolation",
+      "brainName": "business-operations-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "profitability-analysis",
+      "brainName": "financial-intelligence-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "financial-mission-provisioning",
+      "brainName": "financial-intelligence-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "financial-boundary-enforcement",
+      "brainName": "financial-intelligence-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "digital-product-preparation",
+      "brainName": "ecommerce-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "checkout-execution",
+      "brainName": "ecommerce-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "commerce-isolation",
+      "brainName": "ecommerce-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "campaign-creation",
+      "brainName": "marketing-sales-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "creative-preparation",
+      "brainName": "marketing-sales-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "marketing-boundary-enforcement",
+      "brainName": "marketing-sales-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "business-analysis",
+      "brainName": "market-opportunity-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "opportunity-discovery",
+      "brainName": "market-opportunity-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "opportunity-isolation",
+      "brainName": "market-opportunity-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "growth-scenario-chain",
+      "brainName": "growth-strategy-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "strategy-formulation",
+      "brainName": "growth-strategy-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
+    },
+    {
+      "id": "growth-isolation",
+      "brainName": "growth-strategy-brain",
+      "currentMaturity": "L2/L3",
+      "targetMaturity": "L4",
+      "status": "implemented",
+      "implementationStatus": "IMPLEMENTED CONTROLLED SANDBOX VERIFIED"
     }
   ],
   "extensionPoints": [
@@ -10677,6 +10834,18 @@
       "path": "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
       "status": "implemented-controlled",
       "evidence": "concurrent identical controlled marketing preparations converge on the same campaign, media job and creative records"
+    },
+    {
+      "system": "canonical-business-workflow-route",
+      "path": "artifacts/api-server/src/routes/executive-brain.ts",
+      "status": "implemented-controlled",
+      "evidence": "POST /api/executive-brain/business-workflow requires an active authenticated user, ignores client-supplied userId, executes the eight-brain controlled workflow, and returns explicit sandbox boundary flags"
+    },
+    {
+      "system": "canonical-workflow-trusted-scope-enforcement",
+      "path": "artifacts/api-server/src/lib/cognitive-foundation/canonical-business-workflow.ts",
+      "status": "implemented-controlled",
+      "evidence": "workflow execution requires a separate trusted security context and rejects input user or tenant scope mismatches before any brain runs"
     }
   ]
 }

@@ -44,7 +44,7 @@ function base(params: Pick<BrainDefinition, "name" | "displayName" | "purpose" |
     priority: "high",
     confidence: "medium",
     extensionPoints: [],
-    specReference: "docs/engineering/ascension/phase04/ascension-engineering-ledger.json",
+    specReference: "docs/engineering/ascension/phase05/ascension-engineering-ledger.json",
     ...params,
   };
 }

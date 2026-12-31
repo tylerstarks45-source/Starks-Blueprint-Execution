@@ -7,6 +7,8 @@ import { requireAuthActive } from "../lib/auth";
 import { logger } from "../lib/logger";
 import { internalForwardHeaders } from "../middlewares/security";
 import { runCanonicalCoreBrainMission } from "../lib/cognitive-foundation/canonical-mission";
+import { canonicalBusinessWorkflowClientInputSchema, runCanonicalBusinessWorkflow } from "../lib/cognitive-foundation/canonical-business-workflow";
+import { BrainAuthorityError } from "../lib/cognitive-foundation/brain-invocation";
 import { memoryAutoCaptureImplementation, memoryCompletionLearningImplementation } from "../lib/cognitive-foundation/canonical-brain-implementations";
 import { invokeBrain } from "../lib/cognitive-foundation/brain-invocation";
 import { resolveBusinessContext } from "../lib/business-context";
@@ -329,6 +331,39 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
 });
 
 // ─── Read/inspect endpoints ─────────────────────────────────────────────────
+
+// Execute the explicit controlled Phase 05 business workflow for the authenticated owner.
+// The client cannot choose userId/tenant scope; both are derived from the authenticated session.
+router.post("/executive-brain/business-workflow", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+
+  const requestBody = (typeof req.body === "object" && req.body !== null) ? req.body as Record<string, unknown> : {};
+  const { userId: _ignoredClientUserId, ...clientInput } = requestBody;
+  const parsed = canonicalBusinessWorkflowClientInputSchema.safeParse(clientInput);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid canonical business workflow request",
+      issues: parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })),
+    });
+    return;
+  }
+
+  try {
+    const workflow = await runCanonicalBusinessWorkflow({ ...parsed.data, userId }, {
+      trustedUserId: userId,
+      trustedTenantId: userId,
+    });
+    res.json(workflow);
+  } catch (err) {
+    if (err instanceof BrainAuthorityError) {
+      res.status(403).json({ error: err.message });
+      return;
+    }
+    logger.error({ err, userId }, "Canonical business workflow execution failed");
+    res.status(500).json({ error: "Canonical business workflow execution failed" });
+  }
+});
 
 router.get("/executive-brain/projects", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);

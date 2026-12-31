@@ -32,7 +32,7 @@ import { BrainAuthorityError, type BrainImplementation } from "./brain-invocatio
 // raw database rows, and they classify sandbox-only execution truthfully.
 
 const positiveId = z.number().int().positive();
-const currencySchema = z.string().trim().min(3).max(3).transform((value) => value.toUpperCase());
+const currencySchema = z.string().trim().regex(/^[A-Za-z]{3}$/, "currency must be a three-letter ISO-style code").transform((value) => value.toUpperCase());
 const cents = z.number().int().nonnegative().max(1_000_000_000);
 const positiveCents = z.number().int().positive().max(1_000_000_000);
 // Commerce product basePrice is inherited single-precision storage. Keep
@@ -494,7 +494,14 @@ export function ecommerceBrainImplementation(): BrainImplementation<EcommerceInp
       };
     },
     validateOutcome: async (output) => ({
-      passed: output.checkoutId.length > 0 && output.orderId != null && output.realMoney === false && output.sandboxExecution === true,
+      passed: output.checkoutId.length > 0
+        && output.checkoutStatus === "completed"
+        && output.orderId != null
+        && output.orderStatus === "paid"
+        && output.totalCents > 0
+        && output.netCents === output.totalCents
+        && output.realMoney === false
+        && output.sandboxExecution === true,
       summary: `Sandbox digital sale checkout ${output.checkoutId}, order ${output.orderId ?? "missing"}, real money ${output.realMoney}`,
     }),
   };
@@ -718,7 +725,11 @@ export function growthStrategyBrainImplementation(): BrainImplementation<GrowthS
       };
     },
     validateOutcome: async (output) => ({
-      passed: output.simulationReportId.length > 0 && output.decisionReportId.length > 0 && output.strategyReportId.length > 0,
+      passed: output.simulationReportId.length > 0
+        && output.decisionReportId.length > 0
+        && output.strategyReportId.length > 0
+        && output.planningReportId != null
+        && (output.programCount ?? 0) > 0,
       summary: `Growth chain produced ${output.scenarioCount} scenario(s), decision ${output.decisionReportId}, strategy ${output.strategyReportId}`,
     }),
   };

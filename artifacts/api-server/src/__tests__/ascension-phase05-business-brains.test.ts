@@ -1,11 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import request from "supertest";
+import jwt from "jsonwebtoken";
 import { eq } from "drizzle-orm";
 import { businessesTable, db, usersTable } from "@workspace/db";
+import app from "../app";
 import { invokeBrain, type BrainImplementation } from "../lib/cognitive-foundation/brain-invocation";
 import { countBrains, getBrain } from "../lib/cognitive-foundation/brain-registry";
 import { initializeCognitiveFoundation } from "../lib/cognitive-foundation";
-import { runCanonicalBusinessWorkflow } from "../lib/cognitive-foundation/canonical-business-workflow";
+import { canonicalBusinessWorkflowInputSchema, runCanonicalBusinessWorkflow } from "../lib/cognitive-foundation/canonical-business-workflow";
 import {
   businessOperationsBrainImplementation,
   ecommerceBrainImplementation,
@@ -81,6 +84,30 @@ async function invokeBusinessBrain<TInput, TOutput>(
 
 function outputAs<T>(value: unknown): T {
   return value as T;
+}
+
+function authHeaders(id: number) {
+  return { Authorization: `Bearer ${jwt.sign({ sub: id, email: "", role: "USER", tokenVersion: 1 }, process.env["SESSION_SECRET"]!)}` };
+}
+
+function workflowRequestBody(idempotencyKey: string) {
+  return {
+    businessId,
+    objective: "Create and validate a controlled digital products business workflow.",
+    businessModel: "digital_products",
+    productTitle: "Canonical Workflow Planner",
+    productDescription: "Sandbox digital product for the canonical business workflow.",
+    priceCents: 2_400,
+    currency: "USD",
+    budgetCents: 20_000,
+    operatingReserveCents: 4_000,
+    spendingCapCents: 8_000,
+    approvalThresholdCents: 1_000,
+    campaignName: "Canonical Organic Campaign",
+    creativeName: "Canonical planner creative",
+    creativeContent: "A controlled campaign for a practical digital planner built around measurable weekly execution.",
+    idempotencyKey,
+  };
 }
 
 describe("ASCENSION Phase 05 business-brain implementations", () => {
@@ -381,7 +408,7 @@ describe("ASCENSION Phase 05 business-brain implementations", () => {
       creativeName: "Canonical planner creative",
       creativeContent: "A controlled campaign for a practical digital planner built around measurable weekly execution.",
       idempotencyKey: `phase05-canonical-${randomUUID()}`,
-    });
+    }, { trustedUserId: userId, trustedTenantId: userId });
 
     expect(workflow.completed).toBe(true);
     expect(workflow.invocations).toHaveLength(8);
@@ -402,6 +429,86 @@ describe("ASCENSION Phase 05 business-brain implementations", () => {
       "growth-strategy-brain",
     ]);
     expect(workflow.growthStrategy).toBeTruthy();
+  });
+
+  it("rejects canonical workflow input that does not match trusted execution scope", async () => {
+    await expect(runCanonicalBusinessWorkflow({
+      userId,
+      businessId,
+      objective: "Reject forged canonical workflow scope before any execution.",
+      productTitle: "Forged Scope Product",
+      priceCents: 2_000,
+      budgetCents: 20_000,
+      operatingReserveCents: 4_000,
+      spendingCapCents: 8_000,
+      approvalThresholdCents: 1_000,
+      campaignName: "Forged Scope Campaign",
+      creativeName: "Forged scope creative",
+      creativeContent: "A controlled campaign used only to validate trusted scope enforcement.",
+      idempotencyKey: `phase05-forged-workflow-${randomUUID()}`,
+    }, { trustedUserId: userId + 1, trustedTenantId: userId + 1 })).rejects.toThrow("input user scope");
+  });
+
+  it("rejects non-sandbox payment keys before commerce execution", async () => {
+    const result = await invokeBusinessBrain(ecommerceBrainImplementation(), {
+      operation: "execute_sandbox_digital_sale",
+      userId,
+      businessId,
+      productTitle: "Rejected Live Payment Planner",
+      priceCents: 1_900,
+      currency: "USD",
+      quantity: 1,
+      idempotencyKey: `phase05-live-payment-${randomUUID()}`,
+      paymentKey: "live:not-authorized",
+    }, "sandbox-commerce-execution");
+
+    expect(result.status).toBe("failed");
+    expect(result.error?.message).toContain("sandbox payment keys");
+  });
+
+  it("rejects canonical workflow prices outside exact sandbox cent storage bounds", () => {
+    expect(() => canonicalBusinessWorkflowInputSchema.parse({
+      userId,
+      businessId,
+      objective: "Validate exact sandbox price bounds before workflow execution.",
+      productTitle: "Oversized Sandbox Product",
+      priceCents: 3_000_001,
+      budgetCents: 20_000,
+      operatingReserveCents: 4_000,
+      spendingCapCents: 8_000,
+      approvalThresholdCents: 1_000,
+      campaignName: "Bound Validation Campaign",
+      creativeName: "Bound validation creative",
+      creativeContent: "A controlled campaign used only to validate schema bounds.",
+      idempotencyKey: `phase05-bound-${randomUUID()}`,
+    })).toThrow();
+  });
+
+  it("requires authentication for the canonical business workflow route", async () => {
+    const res = await request(app)
+      .post("/api/executive-brain/business-workflow")
+      .send(workflowRequestBody(`phase05-unauth-${randomUUID()}`));
+    expect(res.status).toBe(401);
+  });
+
+  it("executes the canonical workflow route using authenticated scope rather than client userId", async () => {
+    const res = await request(app)
+      .post("/api/executive-brain/business-workflow")
+      .set(authHeaders(userId))
+      .send({
+        ...workflowRequestBody(`phase05-route-${randomUUID()}`),
+        userId: userId + 999_999,
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.completed).toBe(true);
+    expect(res.body.invocations).toHaveLength(8);
+    expect(res.body.failedBrains).toEqual([]);
+    expect(res.body.partialBrains).toEqual([]);
+    expect(res.body.realMoney).toBe(false);
+    expect(res.body.externalPublishing).toBe(false);
+    expect(res.body.paidAdvertising).toBe(false);
+    expect(res.body.productionDeployment).toBe(false);
   });
 
   it("rejects cross-business brain execution", async () => {

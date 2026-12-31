@@ -234,8 +234,8 @@ No frontend runtime page was changed in Phase 15. The contract is ready for Repl
 
 Implementation checkpoint:
 
-- commit: `9dbb384114a3ea9995b22103ceb68abeed37bfbe`
-- tree: `720508e39458e58caadc34612e95950b5ca276b0`
+- commit: `63b26ed9d01f7d46d488825a2e3d11ee0da36e96`
+- tree: `b5e020004d8d4c645bf787911b0b1651e1f10413`
 
 The final controlled PR head may include a subsequent documentation-only checkpoint-recording commit; the implementation and validation evidence above applies to the implementation tree recorded here.
 

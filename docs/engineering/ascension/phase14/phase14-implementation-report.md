@@ -249,9 +249,9 @@ No visual frontend page was added in this backend phase; frontend integration re
 
 ## 12. Reviewed source checkpoint
 
-Implementation checkpoint before final validation/report completion: pending.
+Implementation checkpoint before final validation/report completion: uncommitted working tree validated through the final isolated harness.
 
-Final validated implementation checkpoint: pending.
+Final validated implementation checkpoint: `d9aaa9a1234cb1782c1d7192cddbfb1d82ab5300`; tree `899d9cf0790fccab67ab4f6e4229a02db1f86f76`.
 
 ## 13. Recovery instructions
 

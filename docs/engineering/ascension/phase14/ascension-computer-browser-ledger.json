@@ -83,8 +83,10 @@
   ],
   "reviewedSourceCheckpoint": {
     "controlledPr": "pending",
-    "finalValidatedCommit": "pending",
-    "implementationCommit": "pending"
+    "finalValidatedCommit": "d9aaa9a1234cb1782c1d7192cddbfb1d82ab5300",
+    "finalValidatedTree": "899d9cf0790fccab67ab4f6e4229a02db1f86f76",
+    "implementationCommit": "d9aaa9a1234cb1782c1d7192cddbfb1d82ab5300",
+    "implementationTree": "899d9cf0790fccab67ab4f6e4229a02db1f86f76"
   },
   "scope": "ASCENSION Phase 14 computer and browser operation",
   "securityControls": [

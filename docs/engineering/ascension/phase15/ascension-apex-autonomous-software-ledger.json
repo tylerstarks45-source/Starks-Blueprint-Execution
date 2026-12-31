@@ -122,9 +122,11 @@
     "no external pull request, merge, deployment, public activation, financial transaction or live provider inference"
   ],
   "reviewedSourceCheckpoint": {
-    "controlledPr": "pending",
+    "controlledPr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/143",
     "implementationCommit": "63b26ed9d01f7d46d488825a2e3d11ee0da36e96",
-    "implementationTree": "b5e020004d8d4c645bf787911b0b1651e1f10413"
+    "implementationTree": "b5e020004d8d4c645bf787911b0b1651e1f10413",
+    "validatedImplementationHead": "6a0e9daef7963aa0acdc7f9f217dfd91a1e74898",
+    "validatedImplementationHeadTree": "0a154131189b7508f1ef36315516d6a5f7e9b726"
   },
   "scope": "ASCENSION Phase 15 APEX autonomous software engineering",
   "securityControls": [

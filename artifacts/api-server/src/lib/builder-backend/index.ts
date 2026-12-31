@@ -160,6 +160,7 @@ export async function createBuilderProject(userId: number, input: {
   businessId?: number;
   description?: string;
   tags?: string[];
+  metadata?: Metadata;
 }) {
   if (input.businessId != null) {
     const context = await resolveBusinessContext({ userId, businessId: input.businessId });
@@ -172,7 +173,7 @@ export async function createBuilderProject(userId: number, input: {
     projectType: input.projectType,
     description: input.description,
     tags: input.tags,
-    metadata: { builderContractVersion: BUILDER_CONTRACT_VERSION, compatibility: "SBEP_DATA adapter preserved" },
+    metadata: { ...(input.metadata ?? {}), builderContractVersion: BUILDER_CONTRACT_VERSION, compatibility: "SBEP_DATA adapter preserved" },
   });
   return { project } as const;
 }

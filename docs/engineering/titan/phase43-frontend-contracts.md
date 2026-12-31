@@ -105,7 +105,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `execution_orchestration` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `execution_risk` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
 | `execution_simulation` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
-| `executive_brain` | ASH Intelligence | 43 | `mission_control` (ash_intelligence_pathway) |
+| `executive_brain` | ASH Intelligence | 44 | `mission_control` (ash_intelligence_pathway) |
 | `executive_context` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |
 | `executive_execution` | ASH Intelligence | 24 | `mission_control` (ash_intelligence_pathway) |
 | `executive_goal` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |
@@ -206,4 +206,6 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 6. Empty and error states are required even when the backend has no records yet.
 7. SGG Exchange transfer-preparation UI must collect controlled legal/provider evidence and display the backend ownership-domain matrix exactly as evidence, not as completed external transfer verification.
 8. SGG Exchange marketplace completion UI must require the linked secure-transfer lifecycle; do not present direct finalization as a bypass.
-9. The actual visual redesign remains Replit scope and is not performed by this backend phase.
+9. Controlled creative-marketing UI must display verified Builder/Studio/landing/audience/conversion/performance evidence exactly as backend evidence and keep social/email/landing activation as draft-only controls.
+10. Media Studio must not present Builder-generated SVG registration as raster image, video or audio generation; unsupported modalities must remain explicitly unavailable.
+11. The actual visual redesign remains Replit scope and is not performed by this backend phase.

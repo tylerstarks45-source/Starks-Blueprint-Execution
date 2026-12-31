@@ -1,0 +1,187 @@
+{
+  "ledgerVersion": "ascension.engineering-ledger.v1",
+  "generatedAtUtc": "2026-12-31T20:15:00Z",
+  "contractVersions": {
+    "creativeMarketing": "ascension.creative-marketing.v1",
+    "builder": "builder-backend existing unified contract",
+    "acquisitionLifecycle": "existing acquisition lifecycle contract",
+    "cognitive": "ascension.cognitive.v1"
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "creative-media-brain",
+      "operation": "generate_business_brand_assets",
+      "newCapabilities": [
+        "builder_project_session_identity_export",
+        "controlled_creative_project_reuse"
+      ],
+      "toolsOrSystemsComposed": [
+        "centralized OpenRouter structured inference",
+        "Builder project/workspace/session",
+        "verified workspace file writes and reads",
+        "brand kit",
+        "SVG logo",
+        "landing-page HTML",
+        "social copy",
+        "email copy"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "existing Builder and Media Studio surfaces; generated contract rules updated"
+    },
+    {
+      "brainId": "marketing-sales-brain",
+      "operation": "prepare_controlled_campaign",
+      "newCapabilities": [
+        "builder_studio_landing_email_integration",
+        "controlled_audience_configuration",
+        "controlled_conversion_measurement",
+        "synthetic_performance_analysis",
+        "truthful_marketing_copy_validation"
+      ],
+      "toolsOrSystemsComposed": [
+        "Builder workspace file verification",
+        "Media Studio generated-file gallery",
+        "landing-page draft records",
+        "email draft campaigns",
+        "acquisition lifecycle campaigns/creatives/draft posts/immutable events",
+        "unified canonical asset registry",
+        "ASH creative_marketing tool",
+        "authenticated Executive Brain REST contract"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "existing Builder, Studio and Business Operations surfaces; no runtime page added"
+    }
+  ],
+  "operationalSystemMap": {
+    "creativeAuthority": "existing creative-media-brain and Builder workspace files; no duplicate creative database",
+    "marketingAuthority": "existing marketing-sales-brain and acquisition lifecycle; no duplicate campaign database",
+    "studioConnection": "generatedFilesTable image row containing a Builder-generated SVG data URL with an explicit no-raster-generation description",
+    "landingConnection": "unpublished landingPagesTable draft with sgg-builder-project metadata marker and protected deterministic slug",
+    "emailConnection": "draft-only emailCampaignsTable row; sending and consent activation remain outside this phase",
+    "socialConnection": "acquisition post row remains draftOnly and no publishable scheduler row is created",
+    "audienceConfiguration": "exact brand audience/voice plus organic social, email draft and landing-page draft channels; frequency control is draft review before activation",
+    "conversionTracking": "controlled internal acquisition impression/click/conversion event import; no external pixel or analytics-provider mutation",
+    "performanceAnalysis": "exact ratios calculated from acquisition aggregate metrics after immutable synthetic event import",
+    "canonicalAssets": "Builder logo, landing page and controlled campaign translated into existing UBAF canonical asset classes",
+    "aiInference": "one schema-validated centralized OpenRouter structured creative inference per creative execution, cost-capped; no alternative provider",
+    "externalMutationBoundary": "no publishing, paid media, external analytics mutation, production deployment or unsupported media generation"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
+    "artifacts/api-server/src/lib/ash-agent/tools.ts",
+    "artifacts/api-server/src/lib/builder-backend/index.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/business-brain-implementations.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/creative-strategic-brain-implementations.ts",
+    "artifacts/api-server/src/lib/creative-marketing/integration.ts",
+    "artifacts/api-server/src/lib/creative-marketing/workflow.ts",
+    "artifacts/api-server/src/routes/executive-brain.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase23-creative-marketing.test.ts",
+    "artifacts/api-server/src/__tests__/phase28-ash-capabilities.test.ts",
+    "artifacts/api-server/src/__tests__/phase34-continuous-intelligence.test.ts",
+    "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts",
+    "artifacts/api-server/src/__tests__/phase36-business-lifecycle.test.ts",
+    "scripts/audit/phase43_contract_map.py",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postExecutiveBrainControlledCreativeMarketingContractBody.ts",
+    "lib/api-zod/src/index.ts",
+    "docs/engineering/ascension/phase23/ascension-creative-marketing-ledger.json",
+    "docs/engineering/ascension/phase23/phase23-implementation-report.md"
+  ],
+  "architectureDecisions": [
+    "Preserve Creative Media Brain, Marketing Sales Brain, Builder, Media Studio, acquisition lifecycle, email marketing and canonical asset infrastructure as authoritative.",
+    "Use exact Builder workspace files as the creative source of truth and verify readability before operational registration.",
+    "Represent the generated logo as an SVG data URL in the existing Studio generated-file gallery without claiming raster image generation.",
+    "Use deterministic user-scoped names/slugs and idempotency-conflict checks for Studio, landing-page, email and acquisition records.",
+    "Keep landing pages unpublished, email campaigns draft-only and social posts draft-only.",
+    "Use controlled internal acquisition events for conversion measurement rather than external pixels or analytics-provider mutation.",
+    "Require Builder integration before synthetic performance analysis so performance evidence is tied to verified usable assets.",
+    "Reject prohibited unverifiable or deceptive marketing claims before campaign preparation.",
+    "Register logo, landing page and campaign evidence in the existing unified canonical asset registry.",
+    "Expose the controlled workflow through one authenticated Executive Brain endpoint and one governed ASH native tool without adding a separate intelligence."
+  ],
+  "implementation": {
+    "endpoint": "POST /api/executive-brain/controlled-creative-marketing",
+    "ashTool": "creative_marketing",
+    "ashToolOperations": [
+      "metadata",
+      "run_controlled_workflow"
+    ],
+    "builderAssetsVerified": [
+      "assets/brand/brand-kit.json",
+      "assets/brand/logo.svg",
+      "assets/landing/index.html",
+      "assets/marketing/social-posts.md",
+      "assets/marketing/email-campaign.txt"
+    ],
+    "audienceConfigured": true,
+    "conversionTrackingConfigured": true,
+    "performanceAnalysisImplemented": true,
+    "externalPublishing": false,
+    "paidMediaExecuted": false,
+    "productionDeployment": false,
+    "rasterImageGenerationClaimed": false,
+    "generatedVideoOrAudioClaimed": false,
+    "revenueNotGuaranteed": true
+  },
+  "frontendContracts": {
+    "newEndpoints": [
+      "POST /api/executive-brain/controlled-creative-marketing"
+    ],
+    "semanticContractsUpdated": [
+      "Marketing Sales Brain prepare_controlled_campaign output",
+      "Creative Media Brain generate_business_brand_assets output",
+      "ASH creative_marketing native tool contract"
+    ],
+    "generatedReactClientChanged": true,
+    "generatedZodClientChanged": true,
+    "runtimePageAdded": false,
+    "capabilityCount": 155,
+    "openapiOperations": 1697,
+    "openapiPathEntries": 1526,
+    "frontendRulesAdded": [
+      "display verified Builder/Studio/landing/audience/conversion/performance evidence exactly as backend evidence",
+      "keep social/email/landing activation draft-only",
+      "do not present SVG registration as raster image, video or audio generation"
+    ]
+  },
+  "securityVerification": {
+    "authenticatedEndpoint": true,
+    "trustedUserScopeEnforced": true,
+    "businessOwnershipVerified": true,
+    "builderSessionProjectBusinessBindingVerified": true,
+    "truthfulClaimsValidated": true,
+    "publishedLandingOverwriteRejected": true,
+    "differentProjectLandingOverwriteRejected": true,
+    "emailDraftReplayRequiresDraftStatusAndSameContent": true,
+    "organicChannelOnly": true,
+    "zeroSpendImport": true,
+    "idempotencyConflictsFailClosed": true,
+    "centralizedGatewayOnly": true,
+    "alternativeProviderInference": false,
+    "secretsCommitted": false,
+    "externalAccountMutation": false
+  },
+  "validation": {
+    "focusedTestsPassed": 64,
+    "focusedTestsFailed": 0,
+    "focusedWorkerTeiPassed": 3,
+    "migrationRecordsPerDisposableDatabase": 67,
+    "fullRegressionStatus": "passed: 1068 ordinary tests passed, 2 intentional external-provider tests skipped, 0 failed across 159 passed files and one skipped file; worker/TEI convergence 3 passed",
+    "contractVerification": "passed with 1697 operations and 1526 path entries"
+  },
+  "remainingLimitations": [
+    "Performance evidence is controlled synthetic measurement supplied through the governed workflow, not independently observed production traffic.",
+    "No external conversion pixel or analytics-provider mutation exists.",
+    "Landing pages remain unpublished drafts, email remains unsent draft copy and social posts remain draft-only.",
+    "Studio integration registers the Builder-generated SVG; it does not claim raster image generation, video generation or audio generation.",
+    "Cross-invocation creative workflow idempotency is improved through project/session reuse but is not a complete durable output snapshot; direct integrated marketing preparation is idempotent once the same Builder project/session is supplied.",
+    "No owner-facing runtime frontend page was added; visual integration remains Replit scope."
+  ]
+}

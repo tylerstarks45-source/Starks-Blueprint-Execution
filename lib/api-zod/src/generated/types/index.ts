@@ -965,6 +965,7 @@ export * from './postExecutionRiskAssessRiskBusinessIdContractBody';
 export * from './postExecutionSimulationSimulateExecutionBusinessIdContractBody';
 export * from './postExecutiveBrainBusinessWorkflowContractBody';
 export * from './postExecutiveBrainControlledBusinessLifecycleContractBody';
+export * from './postExecutiveBrainControlledCreativeMarketingContractBody';
 export * from './postExecutiveBrainGraphClustersContractBody';
 export * from './postExecutiveBrainGraphClustersContractBodyMetadata';
 export * from './postExecutiveBrainGraphClustersIdMembersContractBody';

@@ -89,13 +89,106 @@ function toScoredScenario(row: typeof futureScenariosTable.$inferSelect): Scored
 
 // ── Main orchestration ─────────────────────────────────────────────────────
 
+export async function runDecisionIntelligenceForScenarios(
+  inputScenarios: ScoredScenario[],
+  businessId: number,
+  userId: number,
+  simulationReportId?: string,
+): Promise<DecisionReport> {
+  const start = Date.now();
+  if (inputScenarios.length === 0) throw new Error("Decision intelligence requires at least one scored scenario");
+
+  // Scenario comparison (pairwise)
+  const scenarios = inputScenarios.map((scenario) => ({ ...scenario }));
+  const comparisons = compareScenarios(scenarios);
+  const comparisonRanking = rankByComparisons(scenarios, comparisons);
+  const scenarioMap = new Map(scenarios.map((s) => [s.scenarioId, s]));
+  const ranked = comparisonRanking.map((id) => scenarioMap.get(id)!).filter(Boolean);
+  for (const s of scenarios) {
+    if (!ranked.find((r) => r.scenarioId === s.scenarioId)) ranked.push(s);
+  }
+
+  // Decision Matrix
+  const reportId = randomUUID();
+  const matrixRows = computeDecisionMatrix(ranked, reportId, businessId);
+  const matrixScores = aggregateMatrixScores(matrixRows);
+
+  // Strategic Alignment
+  const alignments = computeStrategicAlignment(ranked);
+  const alignmentMap = new Map(alignments.map((a) => [a.scenarioId, a.overallAlignmentScore]));
+  const alignmentProfileMap = new Map(alignments.map((a) => [a.scenarioId, a.dimensions]));
+
+  // Enrich composite scores with matrix + alignment
+  const enriched: ScoredScenario[] = ranked.map((s) => ({
+    ...s,
+    matrixScore:    matrixScores.get(s.scenarioId)    ?? 0,
+    alignmentScore: alignmentMap.get(s.scenarioId)    ?? 0,
+    compositeScore: s.compositeScore * 0.6 +
+                    (matrixScores.get(s.scenarioId)   ?? 0) * 0.25 +
+                    (alignmentMap.get(s.scenarioId)   ?? 0) * 0.15,
+  }));
+
+  // Trade-offs and confidence per scenario. Selection assigns durable decision IDs.
+  const tradeoffMap = new Map<string, ReturnType<typeof computeTradeoffs>>();
+  for (const s of enriched) {
+    const placeholder = randomUUID();
+    tradeoffMap.set(s.scenarioId, computeTradeoffs(s, placeholder, reportId, businessId));
+  }
+
+  const confidenceMap = new Map<string, DecisionConfidenceRecord>();
+  for (const s of enriched) {
+    const placeholder = randomUUID();
+    const conf = computeDecisionConfidence(s, placeholder, reportId, businessId, s.governanceCompliant);
+    confidenceMap.set(s.scenarioId, conf);
+  }
+
+  const decisions = selectDecisions(
+    enriched,
+    reportId,
+    businessId,
+    userId,
+    alignmentMap,
+    matrixScores,
+    confidenceMap,
+    tradeoffMap,
+    alignmentProfileMap,
+  );
+
+  if (decisions.length === 0) {
+    throw new Error("Decision selection produced no decisions. Check scenario data.");
+  }
+
+  const durationMs = Date.now() - start;
+  const report = buildDecisionReport(
+    reportId,
+    businessId,
+    userId,
+    simulationReportId,
+    decisions,
+    durationMs,
+  );
+
+  await saveDecisionReport(report);
+  for (const d of decisions) {
+    await saveDecision(d);
+  }
+  for (const d of decisions) {
+    await saveRationales(d.rationales);
+    await saveTradeoffs(d.tradeoffs);
+    await saveConfidence(d.confidence);
+  }
+  await saveMatrixRows(matrixRows);
+  await saveDecisionSnapshot(report);
+  await upsertDecisionRegistry(report);
+
+  return report;
+}
+
 export async function runDecisionIntelligence(
   businessId: number,
   userId: number,
 ): Promise<DecisionReport> {
-  const start = Date.now();
-
-  // 1. Prerequisite: simulation data must exist
+  // Prerequisite: simulation data must exist
   const simReport = await fetchSimulationReport(businessId);
   if (!simReport) {
     throw Object.assign(
@@ -112,110 +205,8 @@ export async function runDecisionIntelligence(
     );
   }
 
-  // 2. Build ScoredScenario inputs
   const scenarios: ScoredScenario[] = scenarioRows.map(toScoredScenario);
-
-  // 3. Scenario comparison (pairwise)
-  const comparisons = compareScenarios(scenarios);
-  const comparisonRanking = rankByComparisons(scenarios, comparisons);
-  // Re-sort scenarios by comparison rank
-  const scenarioMap = new Map(scenarios.map((s) => [s.scenarioId, s]));
-  const ranked = comparisonRanking.map((id) => scenarioMap.get(id)!).filter(Boolean);
-  // Any scenario not in ranked (tie-all edge case) appended
-  for (const s of scenarios) {
-    if (!ranked.find((r) => r.scenarioId === s.scenarioId)) ranked.push(s);
-  }
-
-  // 4. Decision Matrix
-  const reportId = randomUUID();
-  const matrixRows = computeDecisionMatrix(ranked, reportId, businessId);
-  const matrixScores = aggregateMatrixScores(matrixRows);
-
-  // 5. Strategic Alignment
-  const alignments = computeStrategicAlignment(ranked);
-  const alignmentMap = new Map(alignments.map((a) => [a.scenarioId, a.overallAlignmentScore]));
-  const alignmentProfileMap = new Map(alignments.map((a) => [a.scenarioId, a.dimensions]));
-
-  // 6. Enrich composite scores with matrix + alignment
-  const enriched: ScoredScenario[] = ranked.map((s) => ({
-    ...s,
-    matrixScore:    matrixScores.get(s.scenarioId)    ?? 0,
-    alignmentScore: alignmentMap.get(s.scenarioId)    ?? 0,
-    compositeScore: s.compositeScore * 0.6 +
-                    (matrixScores.get(s.scenarioId)   ?? 0) * 0.25 +
-                    (alignmentMap.get(s.scenarioId)   ?? 0) * 0.15,
-  }));
-
-  // 7. Trade-offs (per scenario, assigned to placeholder decision IDs — real IDs set during selection)
-  // We compute tradeoffs keyed by scenarioId; selection engine reassigns them to decisionIds
-  const tradeoffMap = new Map<string, ReturnType<typeof computeTradeoffs>>();
-  for (const s of enriched) {
-    const placeholder = randomUUID();  // temporary decisionId — overwritten in selection output
-    tradeoffMap.set(s.scenarioId, computeTradeoffs(s, placeholder, reportId, businessId));
-  }
-
-  // 8. Confidence (per scenario)
-  const confidenceMap = new Map<string, DecisionConfidenceRecord>();
-  for (const s of enriched) {
-    const placeholder = randomUUID();
-    const conf = computeDecisionConfidence(s, placeholder, reportId, businessId, s.governanceCompliant);
-    confidenceMap.set(s.scenarioId, conf);
-  }
-
-  // 9. Decision Selection
-  const decisions = selectDecisions(
-    enriched,
-    reportId,
-    businessId,
-    userId,
-    alignmentMap,
-    matrixScores,
-    confidenceMap,
-    tradeoffMap,
-    alignmentProfileMap,
-  );
-
-  if (decisions.length === 0) {
-    throw new Error("Decision selection produced no decisions. Check simulation data.");
-  }
-
-  // 10. Build Report
-  const durationMs = Date.now() - start;
-  const report = buildDecisionReport(
-    reportId,
-    businessId,
-    userId,
-    simReport.id,
-    decisions,
-    durationMs,
-  );
-
-  // 11. Persist (FK order enforced)
-  // decision_reports FIRST
-  await saveDecisionReport(report);
-
-  // executive_decisions SECOND
-  for (const d of decisions) {
-    await saveDecision(d);
-  }
-
-  // Sub-records AFTER their parent decision
-  for (const d of decisions) {
-    await saveRationales(d.rationales);
-    await saveTradeoffs(d.tradeoffs);
-    await saveConfidence(d.confidence);
-  }
-
-  // Matrix rows (reference reportId only)
-  await saveMatrixRows(matrixRows);
-
-  // Snapshot AFTER report + decisions
-  await saveDecisionSnapshot(report);
-
-  // Registry LAST
-  await upsertDecisionRegistry(report);
-
-  return report;
+  return runDecisionIntelligenceForScenarios(scenarios, businessId, userId, simReport.id);
 }
 
 // ── EB Summary Fetch ───────────────────────────────────────────────────────

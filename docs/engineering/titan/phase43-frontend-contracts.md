@@ -82,7 +82,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `clients` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `command_center` | Main Dashboard | 2 | `mission_control` (ash_intelligence_pathway) |
 | `commerce_lifecycle` | Business Operations | 15 | `commerce_operations` (governed_ash_tool) |
-| `compute_credits` | Financial Missions | 15 | `compute` (governed_ash_tool) |
+| `compute_credits` | Financial Missions | 16 | `compute` (governed_ash_tool) |
 | `compute_viewport` | ASH Device Control Center | 10 | `compute` (governed_ash_tool) |
 | `computer_browser` | ASH Device Control Center | 10 | `browser_intelligence` (governed_ash_tool) |
 | `connections_hub` | Universal Connections Hub | 10 | `assist_connection` (governed_ash_tool) |

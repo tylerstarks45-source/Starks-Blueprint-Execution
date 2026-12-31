@@ -49,6 +49,7 @@ import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProv
 import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
 import { executeScheduledTaskJob } from "./scheduled-task-execution";
 import { controlledBusinessLifecycleInputSchema, runControlledBusinessLifecycle } from "../business-lifecycle/controlled-end-to-end";
+import { handleNexusMeteredOperationJob } from "../compute/nexus-metered-operation";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -149,6 +150,7 @@ const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
   business_health_analysis:   9 * 60_000,
   business_improvement_pass:  9 * 60_000,
   business_lifecycle_controlled: 9 * 60_000,
+  nexus_metered_operation:      90_000,
   omega_agent_task:           2 * 60_000,
   compute_provision:          4 * 60_000,
   compute_execute_task:      14 * 60_000,
@@ -185,6 +187,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>, contex
     case "business_health_analysis":return handleBusinessHealthAnalysis(payload);
     case "business_improvement_pass":return handleBusinessImprovementPass(payload);
     case "business_lifecycle_controlled": return handleControlledBusinessLifecycleJob(payload, context);
+    case "nexus_metered_operation": return handleNexusMeteredOperationJob(payload, context);
     case "omega_agent_task":          return executeOmegaRuntimeTask(payload);
     case "compute_provision":         return handleComputeProvisionJob(payload);
     case "compute_execute_task":      return handleComputeExecuteTaskJob(payload);

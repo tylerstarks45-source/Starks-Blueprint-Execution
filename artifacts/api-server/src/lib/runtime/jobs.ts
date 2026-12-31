@@ -28,6 +28,7 @@ export const JOB_TYPES = [
   "business_improvement_pass",
   "business_lifecycle_controlled",
   "omega_agent_task",
+  "nexus_metered_operation",
   "compute_provision",
   "compute_execute_task",
   "compute_monitor_session",

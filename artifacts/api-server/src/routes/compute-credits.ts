@@ -6,6 +6,7 @@ import {
   computeCreditReservationsTable,
   computeProviderRateCardsTable,
   computeSpendingLimitsTable,
+  computeUsageRecordsTable,
   db,
   usersTable,
 } from "@workspace/db";
@@ -118,6 +119,16 @@ computeCreditsRouter.get("/credits/reservations", async (req, res) => {
     .orderBy(desc(computeCreditReservationsTable.createdAt))
     .limit(100);
   res.json({ reservations: serialize(rows) });
+});
+
+computeCreditsRouter.get("/credits/usage", async (req, res) => {
+  const userId = await requireAuthActive(req, res);
+  if (!userId) return;
+  const rows = await db.select().from(computeUsageRecordsTable)
+    .where(eq(computeUsageRecordsTable.userId, userId))
+    .orderBy(desc(computeUsageRecordsTable.createdAt))
+    .limit(100);
+  res.json({ usageRecords: serialize(rows), exactMicroAccounting: true, zeroMarkup: true });
 });
 
 computeCreditsRouter.get("/credits/rate-cards", async (req, res) => {

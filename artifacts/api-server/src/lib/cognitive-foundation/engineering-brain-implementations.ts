@@ -19,6 +19,7 @@ import { ASCENSION_TECHNOLOGY_EVALUATIONS, summarizeAscensionTechnologyInventory
 import { assessSecurityRisk } from "../execution-risk/security-risk-engine";
 import { createComputeSessionIntent } from "../compute/sessions";
 import { getComputeCreditAccount, recordComputeUsage, releaseComputeReservation, reserveComputeCreditsForSession } from "../compute/credits";
+import { nexusMeteredOperationSpecSchema, runControlledNexusMission } from "../compute/nexus-metered-operation";
 import { userOwnsBusiness } from "../tenant-access";
 import { getBrain } from "./brain-registry";
 import { registerEngineeringBrains } from "./register-engineering-brains";
@@ -1019,7 +1020,7 @@ export function cybersecurityBrainImplementation(): BrainImplementation<Cybersec
 
 // ─── Infrastructure and Compute Brain ───────────────────────────────────────
 
-const infrastructureInputSchema = z.object({
+const legacyInfrastructureInputSchema = z.object({
   operation: z.literal("reconcile_controlled_compute_usage"),
   userId: positiveId,
   businessId: positiveId.optional(),
@@ -1031,7 +1032,7 @@ const infrastructureInputSchema = z.object({
   idempotencyKey: idempotencyKeySchema,
 }).strict();
 
-const infrastructureOutputSchema = z.object({
+const legacyInfrastructureOutputSchema = z.object({
   operation: z.literal("reconcile_controlled_compute_usage"),
   sessionId: z.string(),
   sessionDbId: positiveId,
@@ -1051,6 +1052,34 @@ const infrastructureOutputSchema = z.object({
   paidExternalExecutionPerformed: z.boolean(),
 }).strict();
 
+const controlledNexusMissionBrainInputSchema = z.object({
+  operation: z.literal("execute_controlled_nexus_missions"),
+  userId: positiveId,
+  businessId: positiveId.optional(),
+  missionKey: z.string().trim().min(3).max(100).optional(),
+  missionBudgetMicros: z.number().int().positive().max(1_000_000_000),
+  maxConcurrency: z.number().int().min(2).max(8).default(4),
+  operations: z.array(nexusMeteredOperationSpecSchema).min(2).max(12),
+  confirmSandboxOperations: z.literal(true),
+  idempotencyKey: idempotencyKeySchema,
+}).strict();
+
+const controlledNexusMissionBrainOutputSchema = z.object({
+  operation: z.literal("execute_controlled_nexus_missions"),
+  contractVersion: z.string(),
+  missionKey: z.string(),
+  simulationOnly: z.literal(true),
+  operationCount: z.number().int().positive(),
+  completedOperations: z.number().int().nonnegative(),
+  authorizedOperations: z.number().int().nonnegative(),
+  unauthorizedOperations: z.number().int().nonnegative(),
+  maxObservedConcurrency: z.number().int().nonnegative(),
+  exactInvariant: z.boolean(),
+}).passthrough();
+
+const infrastructureInputSchema = z.union([legacyInfrastructureInputSchema, controlledNexusMissionBrainInputSchema]);
+const infrastructureOutputSchema = z.union([legacyInfrastructureOutputSchema, controlledNexusMissionBrainOutputSchema]);
+
 export type InfrastructureComputeInput = z.infer<typeof infrastructureInputSchema>;
 export type InfrastructureComputeOutput = z.infer<typeof infrastructureOutputSchema>;
 
@@ -1068,6 +1097,11 @@ export function infrastructureComputeBrainImplementation(): BrainImplementation<
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
+      if (input.operation === "execute_controlled_nexus_missions") {
+        const { operation: _operation, ...missionInput } = input;
+        const mission = await runControlledNexusMission(missionInput);
+        return { ...mission, operation: input.operation } as InfrastructureComputeOutput;
+      }
       const intent = await createComputeSessionIntent(input.userId, {
         profileKey: input.profileKey,
         businessId: input.businessId,
@@ -1138,15 +1172,28 @@ export function infrastructureComputeBrainImplementation(): BrainImplementation<
         paidExternalExecutionPerformed: false,
       };
     },
-    validateOutcome: async (output) => ({
-      passed: output.exactIntegerAccounting
-        && output.syntheticMetering
-        && !output.liveProviderActivated
-        && !output.paidExternalExecutionPerformed
-        && (output.reservationAuthorized
-          ? output.usageRecordId != null && output.reservationId != null && output.consumedMicros > 0
-          : output.rejectionCode != null && output.usageRecordId == null),
-      summary: output.reservationAuthorized ? `Compute session ${output.sessionId} consumed ${output.consumedMicros} micros and released ${output.releasedMicros}` : `Compute rejected before execution: ${output.rejectionCode}`,
-    }),
+    validateOutcome: async (output) => {
+      if (output.operation === "execute_controlled_nexus_missions") {
+        const accounting = (output as Record<string, unknown>).accounting as Record<string, unknown> | undefined;
+        return {
+          passed: output.exactInvariant
+            && output.simulationOnly
+            && output.completedOperations === output.operationCount
+            && accounting?.zeroMarkup === true
+            && accounting?.noAutomaticRechargeActivated === true,
+          summary: `Controlled NEXUS mission ${output.missionKey}: ${output.completedOperations}/${output.operationCount} operations completed; exact invariant ${output.exactInvariant}`,
+        };
+      }
+      return {
+        passed: output.exactIntegerAccounting
+          && output.syntheticMetering
+          && !output.liveProviderActivated
+          && !output.paidExternalExecutionPerformed
+          && (output.reservationAuthorized
+            ? output.usageRecordId != null && output.reservationId != null && output.consumedMicros > 0
+            : output.rejectionCode != null && output.usageRecordId == null),
+        summary: output.reservationAuthorized ? `Compute session ${output.sessionId} consumed ${output.consumedMicros} micros and released ${output.releasedMicros}` : `Compute rejected before execution: ${output.rejectionCode}`,
+      };
+    },
   };
 }

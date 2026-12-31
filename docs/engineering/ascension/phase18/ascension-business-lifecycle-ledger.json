@@ -193,8 +193,8 @@
   ],
   "reviewedSourceCheckpoint": {
     "branch": "devin/1798730000-ascension-phase18-business-lifecycle",
-    "implementationCommit": "PENDING_COMMIT",
-    "implementationTree": "PENDING_TREE",
+    "implementationCommit": "3fb8201a779cf4bc9dbc913c1800bbc12fbe65ed",
+    "implementationTree": "73c51078321814defc347b1dd40acc5dc924ffe4",
     "liveExternalInference": false,
     "productionDeployment": false,
     "replitSynchronized": false

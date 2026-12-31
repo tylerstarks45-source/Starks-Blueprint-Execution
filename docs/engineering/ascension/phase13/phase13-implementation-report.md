@@ -251,7 +251,7 @@ Replit can integrate the mapped MCP operations without inventing missing backend
 
 Implementation checkpoint: `80ecebb9` (`Add ASCENSION phase 13 governed MCP execution`).
 
-Controlled PR: pending creation.
+Controlled PR: https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/141
 
 Final reviewed commit/tree will be recorded after validation and commit.
 

@@ -224,6 +224,7 @@ No frontend runtime page was changed in Phase 15. The contract is ready for Repl
 - The autonomous API endpoint executes synchronously. It does not yet provide distributed background continuation or multi-process recovery.
 - Successful tasks preserve workspace/Git/artifact recovery evidence, but failed tasks archive the workspace and do not automatically resume from the same idempotency key.
 - Typecheck/build are executed when package scripts exist. The system does not invent a universal build for every possible repository shape.
+- Typecheck/build package scripts must resolve to one existing allowlisted bounded command; shell composition and package-script indirection are intentionally not executed as trusted host commands.
 - Browser verification currently proves explicit visible text and captures evidence hashes; it is not yet a generalized multi-step browser-test planner.
 - Generated-patch static safety checks are heuristic and layered over the workspace sandbox; they are not a complete proof of generated-code safety.
 - Package scripts that use parent-traversing filesystem APIs can expose platform-specific Node-permission sandbox friction; the controlled acceptance build uses direct bounded file IO and passed.

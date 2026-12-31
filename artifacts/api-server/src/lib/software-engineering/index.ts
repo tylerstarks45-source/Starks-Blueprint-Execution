@@ -280,7 +280,7 @@ function withNodePermissions(workspace: WorkspaceRow, argv: string[]): string[] 
   if (/node_modules\/npm\/bin\/npm-cli\.js$/i.test(packageManagerScript)) flags.push(`--allow-fs-read=${path.dirname(path.dirname(packageManagerScript))}`);
   if (/node_modules\/corepack\/dist\/(?:pnpm|pnpx)\.js$/i.test(packageManagerScript)) flags.push(`--allow-fs-read=${path.dirname(packageManagerScript)}`);
   if (existsSync(guardPath)) flags.push(`--allow-fs-read=${guardPath}`, "--import", pathToFileURL(guardPath).href);
-  if (argv.includes("--test") || (/node_modules\/npm\/bin\/npm-cli\.js$/i.test(packageManagerScript) && (argv.includes("run") || argv.includes("test")))) flags.push("--allow-child-process");
+  if (argv.includes("--test")) flags.push("--allow-child-process");
   return [argv[0]!, ...flags, ...argv.slice(1)];
 }
 
@@ -905,10 +905,12 @@ async function runPackageScript(workspace: WorkspaceRow, scriptName: "typecheck"
   if (typeof scripts[scriptName] !== "string" || !String(scripts[scriptName]).trim()) {
     throw new Error(`No ${scriptName} package script exists; autonomous verification cannot claim ${scriptName} success`);
   }
-  const argv = withNodePermissions(workspace, normalizePackageManagerArgv(["npm", "run", scriptName]));
+  const script = String(scripts[scriptName]);
+  let argv = validateTerminalCommand(workspace, script);
+  argv = withNodePermissions(workspace, normalizePackageManagerArgv(argv));
   const result = await runCommand(argv[0]!, argv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, signal: control.signal });
   if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
-  return { command: `npm run ${scriptName}`, scriptName, ...result, passed: result.exitCode === 0 && !result.timedOut, treeDigest: treeDigest(files) };
+  return { command: script, scriptName, ...result, passed: result.exitCode === 0 && !result.timedOut, treeDigest: treeDigest(files) };
 }
 
 async function gitCommit(workspace: WorkspaceRow, input: Record<string, unknown>): Promise<Record<string, unknown>> {

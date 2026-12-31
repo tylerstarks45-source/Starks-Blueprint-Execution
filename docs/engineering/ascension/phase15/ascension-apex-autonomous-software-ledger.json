@@ -116,6 +116,7 @@
     "synchronous API execution; no distributed background continuation",
     "failed tasks archive rather than automatically resume",
     "typecheck/build require project package scripts",
+    "typecheck/build package scripts must resolve to one existing allowlisted bounded command; shell composition and package-script indirection are rejected",
     "browser verification is explicit visible text rather than generalized multi-step browser planning",
     "generated-patch static safety checks are heuristic layered over sandboxing",
     "no external pull request, merge, deployment, public activation, financial transaction or live provider inference"

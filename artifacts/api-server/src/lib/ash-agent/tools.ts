@@ -816,7 +816,7 @@ const SPECS: ToolSpec[] = [
     name: "adapt_operations",
     description: "Project ADAPT adaptive autonomous operations. Discovers unfamiliar platforms, interprets official documentation, generates constrained integrations, registers verified capabilities, performs authorized browser/computer/software execution, learns reusable procedures, enforces exact financial governance, and composes APEX/NEXUS/runtime systems. It does not bypass CAPTCHA, MFA, access controls, owner financial authority or production-launch approval.",
     parameters: obj({
-      operation: { type: "string", enum: ["metadata", "list_operations", "operation_status", "run_operation", "discover", "discover_candidates", "acquire_integration", "integration_status", "test_integration", "repair_integration", "execute_integration", "execute", "execution_status", "sync_capabilities", "list_capabilities", "register_procedure", "list_procedures", "procedure_outcome", "revalidate_procedure", "metrics", "business_operation", "domain_evaluate", "domain_portfolio", "ecommerce_pilot", "financial_summary"] },
+      operation: { type: "string", enum: ["metadata", "list_operations", "operation_status", "run_operation", "discover", "discover_candidates", "acquire_integration", "integration_status", "integration_lifecycle", "test_integration", "repair_integration", "execute_integration", "execute", "execution_status", "sync_capabilities", "list_capabilities", "register_procedure", "list_procedures", "procedure_outcome", "revalidate_procedure", "metrics", "business_operation", "domain_evaluate", "domain_portfolio", "ecommerce_pilot", "financial_summary"] },
       operationRef: str("Project ADAPT operation id or numeric row id"),
       integrationRef: str("Project ADAPT integration run id or numeric row id"),
       executionRef: str("Project ADAPT execution request id or numeric row id"),
@@ -831,7 +831,7 @@ const SPECS: ToolSpec[] = [
       idempotencyKey: str("Stable idempotency key for safe retries"),
     }, ["operation"]),
     kind: "server",
-    actionKind: (a) => ["metadata", "list_operations", "operation_status", "integration_status", "execution_status", "list_capabilities", "list_procedures", "metrics", "domain_portfolio", "financial_summary"].includes(String(a["operation"] ?? "")) ? "read" : ["execute", "execute_integration", "business_operation", "domain_evaluate", "ecommerce_pilot"].includes(String(a["operation"] ?? "")) ? "spend" : "build",
+    actionKind: (a) => ["metadata", "list_operations", "operation_status", "integration_status", "integration_lifecycle", "execution_status", "list_capabilities", "list_procedures", "metrics", "domain_portfolio", "financial_summary"].includes(String(a["operation"] ?? "")) ? "read" : ["execute", "execute_integration", "business_operation", "domain_evaluate", "ecommerce_pilot"].includes(String(a["operation"] ?? "")) ? "spend" : "build",
     run: async (userId, a) => {
       const operation = String(a["operation"] ?? "");
       const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
@@ -850,6 +850,7 @@ const SPECS: ToolSpec[] = [
       switch (operation) {
         case "metadata": return {
           contractVersion: adapt.ADAPT_CONTRACT_VERSION,
+          connectorLifecycleContractVersion: adapt.ADAPT_CONNECTOR_LIFECYCLE_CONTRACT_VERSION,
           operationTypes: adapt.ADAPT_OPERATION_TYPES,
           integrationTypes: adapt.ADAPT_INTEGRATION_TYPES,
           executionKinds: adapt.ADAPT_EXECUTION_KINDS,
@@ -870,6 +871,7 @@ const SPECS: ToolSpec[] = [
           return started;
         }
         case "integration_status": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.requireAdaptIntegrationRun(userId, refOf("integrationRef")!);
+        case "integration_lifecycle": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.getAdaptConnectorLifecycle(userId, refOf("integrationRef")!);
         case "test_integration": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.testAdaptIntegrationRun(userId, refOf("integrationRef")!, input as never, { ownerInitiated: false });
         case "approve_integration": return { error: "Generated integrations require explicit owner approval outside ASH tool execution", status: 403 };
         case "repair_integration": return refOf("integrationRef") == null ? { error: "integrationRef is required", status: 400 } : adapt.repairAdaptIntegrationRun(userId, refOf("integrationRef")!);

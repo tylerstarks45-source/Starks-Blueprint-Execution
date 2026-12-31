@@ -5,8 +5,8 @@
 import { isIP } from "node:net";
 import { z } from "zod";
 import { parse as parseYaml } from "yaml";
-import { and, asc, desc, eq, isNull, or } from "drizzle-orm";
-import { db, adaptIntegrationRuns, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
+import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { db, adaptCapabilities, adaptIntegrationRuns, customIntegrationsTable, customIntegrationVersionsTable, type CustomIntegration, type CustomIntegrationAction } from "@workspace/db";
 import { businessConnectorScope, connectorCredentialFingerprint, connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { isBlockedUrl } from "../connectors/ssrf-guard";
 import { transport } from "../connectors/public-https";
@@ -534,13 +534,53 @@ export async function listIntegrationVersions(userId: number, integrationId: num
 }
 
 /** Permanently disables the currently installed package. A new explicit version is required before use. */
-export async function revokeIntegration(userId: number, id: number) {
+function metadataObject(value: unknown): Record<string, unknown> {
+  return value != null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+export async function revokeIntegration(userId: number, id: number, revocationReason = "Revoked by owner") {
   const integ = await getIntegration(userId, id);
   if (!integ) return { error: "Not found", status: 404 };
   if (integ.status === "revoked") return { error: "Already revoked", status: 409 };
-  const [row] = await db.update(customIntegrationsTable).set({ status: "revoked", revokedAt: new Date() })
-    .where(and(eq(customIntegrationsTable.id, id), eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.updatedAt, integ.updatedAt), eq(customIntegrationsTable.status, integ.status))).returning();
-  return row ? { integration: row } : { error: "It changed; reload and try again", status: 409 };
+  return db.transaction(async (tx) => {
+    const revokedAt = new Date();
+    const [row] = await tx.update(customIntegrationsTable).set({ status: "revoked", revokedAt })
+      .where(and(eq(customIntegrationsTable.id, id), eq(customIntegrationsTable.userId, userId), eq(customIntegrationsTable.updatedAt, integ.updatedAt), eq(customIntegrationsTable.status, integ.status))).returning();
+    if (!row) return { error: "It changed; reload and try again", status: 409 };
+
+    const linkedRuns = await tx.select().from(adaptIntegrationRuns).where(and(
+      eq(adaptIntegrationRuns.userId, userId),
+      eq(adaptIntegrationRuns.customIntegrationDbId, id),
+      eq(adaptIntegrationRuns.version, integ.version),
+      eq(adaptIntegrationRuns.packageDigest, integ.packageDigest ?? ""),
+    ));
+    const capabilityIds: number[] = [];
+    for (const run of linkedRuns.filter((linked) => linked.status !== "revoked")) {
+      if (run.capabilityDbId != null) capabilityIds.push(run.capabilityDbId);
+      await tx.update(adaptIntegrationRuns).set({
+        status: "revoked",
+        completedAt: revokedAt,
+        securityReview: {
+          ...metadataObject(run.securityReview),
+          manuallyRevoked: true,
+          revocationReason: revocationReason.slice(0, 500),
+          revokedAt: revokedAt.toISOString(),
+          destructiveHistoryDeletionNotPerformed: true,
+        },
+        validationResults: {
+          ...metadataObject(run.validationResults),
+          ownerInitiatedRevocation: true,
+          executionBlockedAfterRevocation: true,
+        },
+        updatedAt: revokedAt,
+      }).where(and(eq(adaptIntegrationRuns.id, run.id), eq(adaptIntegrationRuns.userId, userId)));
+    }
+    if (capabilityIds.length > 0) {
+      await tx.update(adaptCapabilities).set({ active: false, verificationStatus: "revoked", updatedAt: revokedAt })
+        .where(and(eq(adaptCapabilities.userId, userId), inArray(adaptCapabilities.id, [...new Set(capabilityIds)])));
+    }
+    return { integration: row };
+  });
 }
 
 /** Restores a prior immutable package definition as a new draft version. It must pass sandbox testing and owner approval again. */

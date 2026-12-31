@@ -274,6 +274,11 @@ Initial implementation checkpoint:
 - Commit: `1e3c9b41dafe76b3c2db031c9a9f4f2c578c7857`
 - Tree: `3a298a834b9d2cb9fa4ad5b70c20cc574097d67b`
 
+Review-hardened implementation/API checkpoint:
+
+- Commit: `841c4055913cf15e42c4e3570bba6c7f803a3eba`
+- Tree: `20d018cee5f6ecdabf2726eeced0a735b31c416d`
+
 The final report commit updates documentation only and should be treated as the review/audit checkpoint for this phase.
 
 ## 15. Recovery instructions
@@ -282,7 +287,7 @@ To recover the implementation source:
 
 1. Clone `tylerstarks45-source/Starks-Blueprint-Execution`.
 2. Check out branch `devin/1798678700-ascension-phase05-business-brains`.
-3. If documentation is unavailable, recover implementation behavior from commit `1e3c9b41dafe76b3c2db031c9a9f4f2c578c7857`.
+3. If documentation is unavailable, recover implementation behavior from commit `841c4055913cf15e42c4e3570bba6c7f803a3eba`.
 4. Install workspace dependencies using the repository pnpm shim.
 5. Recreate an isolated PostgreSQL database through `scripts/test-convergence-backend-isolated.sh` or the focused harness pattern used by `/tmp/run-phase05-focused.sh` during development.
 6. Run the focused test file before broader integration work.

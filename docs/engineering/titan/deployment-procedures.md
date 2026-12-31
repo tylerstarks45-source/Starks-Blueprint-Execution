@@ -21,7 +21,7 @@
 
 ## Runtime worker topology
 
-The single-service development/default topology starts embedded runtime, scheduler, mission and revenue loops inside the API process. For multi-replica or autoscale production infrastructure, request-serving replicas should set `RUNTIME_EMBEDDED_WORKERS=false`, and one or more persistent replicas should run `pnpm --filter @workspace/api-server run start:worker`. Persistent workers use the same database-backed leases, advisory-lock leadership, heartbeats and recovery logic; they do not require an active browser or frontend session. Worker rows in `runtime_workers` and `/api/runtime/operations` are the operational evidence that the expected fleet is alive.
+The single-service development/default topology starts embedded runtime, scheduler, mission and revenue loops inside the API process. For multi-replica or autoscale production infrastructure, request-serving replicas should set `RUNTIME_EMBEDDED_WORKERS=false`, and one or more persistent replicas should run `pnpm --filter @workspace/api-server run start:worker`. Persistent workers use the same database-backed leases, advisory-lock leadership, heartbeats and recovery logic; they do not require an active browser or frontend session. `RUNTIME_JOB_TENANT_CONCURRENCY` bounds active runtime jobs per tenant (default 8, range 1-64) alongside worker and per-type concurrency limits. Worker rows in `runtime_workers` and `/api/runtime/operations` are the operational evidence that the expected fleet is alive.
 
 ## Migration procedure
 

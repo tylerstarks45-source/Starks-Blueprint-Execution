@@ -1,16 +1,19 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 import {
   db, usersTable, businessesTable, systemInstancesTable, clientWorkspacesTable,
-  userCredentialsTable, ashControlSettingsTable, scheduledTasksTable, scheduledPostsTable, type AshActionKind,
+  userCredentialsTable, ashControlSettingsTable, scheduledTasksTable, scheduledPostsTable, runtimeJobsTable, type AshActionKind,
 } from "@workspace/db";
 import app from "../app";
 import { encrypt } from "../lib/crypto";
 import { SlackConnector } from "../lib/connectors/slack-connector";
 import { loadCredentials } from "../lib/runtime/worker";
 import { __schedulerStateForTests as scheduler } from "../lib/runtime/scheduler";
+import { executeScheduledTaskJob } from "../lib/runtime/scheduled-task-execution";
+import { claimNextJob, completeJob, failJob } from "../lib/runtime/jobs";
+import { registerRuntimeWorker, stopRuntimeWorker, type RuntimeWorkerRegistration } from "../lib/runtime/workers";
 import { publish } from "../lib/publishing";
 
 vi.mock("../lib/publishing", async (original) => ({
@@ -27,11 +30,29 @@ let businessId: number;
 let systemId: number;
 let keyId: number;
 let task: typeof scheduledTasksTable.$inferSelect;
+let schedulerWorker: RuntimeWorkerRegistration;
 let received: Record<string, string>;
 const execute = vi.spyOn(SlackConnector.prototype, "execute").mockImplementation(async function (this: SlackConnector) {
   received = { ...(this as unknown as { creds: Record<string, string> }).creds };
   return { ok: true, data: { message: "fixture completed" } };
 });
+
+async function drainScheduledRuntimeJobs(): Promise<void> {
+  const queued = (await db.select().from(runtimeJobsTable).where(and(
+    eq(runtimeJobsTable.jobType, "scheduled_task"),
+    inArray(runtimeJobsTable.status, ["queued", "retrying"]),
+  ))).filter((row) => (row.payload as Record<string, unknown> | null)?.["scheduledTaskId"] === task.id);
+  for (const row of queued) {
+    const claimed = await claimNextJob({ workerId: schedulerWorker.workerId, workerDbId: schedulerWorker.id, jobIds: [row.jobId], leaseMs: 15_000 });
+    if (!claimed) continue;
+    try {
+      const result = await executeScheduledTaskJob((claimed.payload ?? {}) as Record<string, unknown>);
+      await completeJob(claimed.jobId, result, { workerId: schedulerWorker.workerId, claimToken: claimed.claimToken!, workerDbId: schedulerWorker.id });
+    } catch (err) {
+      await failJob(claimed.jobId, err instanceof Error ? err.message : String(err), claimed.attempt, claimed.maxAttempts, { workerId: schedulerWorker.workerId, claimToken: claimed.claimToken!, workerDbId: schedulerWorker.id });
+    }
+  }
+}
 
 beforeAll(async () => {
   const owners = await db.insert(usersTable).values([
@@ -65,6 +86,7 @@ beforeAll(async () => {
     actionType: "connector", actionParams: { connectorId: "slack", action: "postMessage", params: { text: "Scheduled fixture" } }, nextRunAt: new Date("2099-01-01"),
   }).returning();
   task = savedTask!;
+  schedulerWorker = await registerRuntimeWorker({ workerKind: "runtime", capacity: 1, metadata: { fixture: "scheduled-authority" } });
 });
 
 beforeEach(async () => {
@@ -78,6 +100,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   execute.mockRestore();
+  await stopRuntimeWorker(schedulerWorker.workerId).catch(() => {});
   await db.delete(usersTable).where(inArray(usersTable.id, [userId, otherId]));
 });
 
@@ -101,10 +124,12 @@ it("keeps disconnected and expired overrides from falling back to a shared crede
 it("keeps a recurring schedule enabled through repeated holds and resumes on its next run", async () => {
   await db.update(ashControlSettingsTable).set({ level: "copilot" }).where(eq(ashControlSettingsTable.businessId, businessId));
   const taskFilter = eq(scheduledTasksTable.id, task.id);
-  const makeDue = () => db.update(scheduledTasksTable).set({ nextRunAt: new Date(0) }).where(taskFilter);
+  let occurrenceOffset = 0;
+  const makeDue = () => db.update(scheduledTasksTable).set({ nextRunAt: new Date(Date.now() - 60_000 - occurrenceOffset++) }).where(taskFilter);
   for (let i = 0; i < 6; i++) {
     await makeDue();
     await scheduler.processDueTasks();
+    await drainScheduledRuntimeJobs();
   }
   const [held] = await db.select().from(scheduledTasksTable).where(taskFilter);
   expect(held).toMatchObject({ enabled: true, failureCount: 0, lastRunStatus: "held", lastRunError: expect.stringContaining("ASH Control") });
@@ -114,6 +139,7 @@ it("keeps a recurring schedule enabled through repeated holds and resumes on its
   await db.update(ashControlSettingsTable).set({ level: "operator" }).where(eq(ashControlSettingsTable.businessId, businessId));
   await makeDue();
   await scheduler.processDueTasks();
+  await drainScheduledRuntimeJobs();
   const [resumed] = await db.select().from(scheduledTasksTable).where(taskFilter);
   expect(resumed).toMatchObject({ enabled: true, failureCount: 0, lastRunStatus: "success", lastRunError: null });
   expect(execute).toHaveBeenCalledOnce();

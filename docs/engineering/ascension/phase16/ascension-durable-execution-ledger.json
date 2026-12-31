@@ -1,0 +1,145 @@
+{
+  "architectureDecisions": {
+    "exactlyOnceExternalExecution": "not claimed",
+    "langgraph": "not installed; would duplicate orchestration state without solving externally uncertain side effects",
+    "runtimeEvents": "observability evidence, not correctness authority",
+    "secondWorkflowStore": "not introduced",
+    "temporal": "not installed; would require a separate control plane/migration while PostgreSQL runtime already supplies durable primitives"
+  },
+  "contractVersions": {
+    "durableWorkflow": "ascension.durable-workflow.v1",
+    "exactlyOnceExternalExecution": false,
+    "executionStates": [
+      "created",
+      "validating",
+      "queued",
+      "running",
+      "waiting_for_approval",
+      "waiting_for_external_dependency",
+      "retrying",
+      "paused",
+      "cancelling",
+      "cancelled",
+      "completed",
+      "failed",
+      "partially_completed",
+      "recovery_required"
+    ],
+    "uncertainExternalOutcomePolicy": "reconcile_before_repetition"
+  },
+  "costAndPerformance": {
+    "newDatabaseMigration": false,
+    "newDependency": false,
+    "newInferenceCost": "none",
+    "schedulerBatchLimit": 50,
+    "tenantClaimCost": "bounded count query plus short same-tenant advisory lock inside atomic claim transaction",
+    "workflowTaskLimit": 20
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/runtime/durable-workflows.ts",
+    "artifacts/api-server/src/lib/runtime/scheduled-task-execution.ts",
+    "artifacts/api-server/src/lib/runtime/jobs.ts",
+    "artifacts/api-server/src/lib/runtime/worker.ts",
+    "artifacts/api-server/src/lib/runtime/scheduler.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/engineering-brain-implementations.ts",
+    "artifacts/api-server/src/routes/runtime.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase16-durable-execution.test.ts",
+    "artifacts/api-server/src/__tests__/fixtures/phase16-crashing-worker.ts",
+    "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+    "artifacts/api-server/src/__tests__/scheduled-authority.test.ts",
+    "docs/engineering/titan/phase25-durable-execution.md",
+    "docs/engineering/titan/deployment-procedures.md",
+    "docs/engineering/ascension/phase16/ascension-durable-execution-ledger.json",
+    "docs/engineering/ascension/phase16/phase16-implementation-report.md"
+  ],
+  "existingExecutionMap": {
+    "businessEvents": "pre-existing transactional outbox retained; no duplicate event bus added",
+    "missions": "pre-existing lease recovery and action-journal reconciliation retained as strongest external side-effect boundary",
+    "runtimeJobs": "pre-existing durable PostgreSQL queue extended for tenant fairness and scheduler job type execution",
+    "scheduler": "pre-existing advisory-lock leader changed to materialize due occurrences into durable jobs atomically",
+    "universalExecution": "pre-existing synchronous execution surface unchanged",
+    "workers": "pre-existing persistent worker leases, heartbeats, timeouts and checkpoint contexts",
+    "workflowExecutionOrchestrator": "pre-existing planning/projection surface remains non-executing and was not duplicated"
+  },
+  "frontendContracts": {
+    "committedCapabilityMapDiff": false,
+    "frontendRuntimeChanged": false,
+    "generatedClientShapeChange": false,
+    "modifiedAdminEndpoint": "GET /api/runtime/operations adds tenantFairness.maxActivePerTenant and tenantFairness.activeByTenant",
+    "newPublicEndpoints": [],
+    "phase43Operations": 1692,
+    "phase43PathEntries": 1521
+  },
+  "generatedAtUtc": "2026-12-31T13:42:41.829836Z",
+  "implementation": {
+    "processInterruptionAcceptance": "bundled worker process persists checkpoint, is externally SIGKILLed, real lease expires, replacement worker recovers and stale parent completion is rejected",
+    "scheduledOccurrences": {
+      "jobType": "scheduled_task",
+      "materialization": "atomic job insert plus schedule advancement",
+      "maxAttempts": 1,
+      "terminalReceiptReplay": "coalesced without duplicate enqueue",
+      "timeoutMs": 540000
+    },
+    "tenantFairness": {
+      "default": 8,
+      "enforcement": "atomic claim transaction with type and tenant advisory locks",
+      "env": "RUNTIME_JOB_TENANT_CONCURRENCY",
+      "max": 64,
+      "min": 1
+    },
+    "workflowCompilation": {
+      "idempotency": "ownership/job-type scoped SHA-256 plan and task fingerprints",
+      "maxDependenciesPerTask": 20,
+      "maxTasks": 20,
+      "replaySafe": true
+    }
+  },
+  "ledgerVersion": "ascension.phase16.durable-execution.v1",
+  "moduleMap": {
+    "cancellationManager": "requestJobCancellation, cooperative worker checkCancellation and owner workflow cancellation",
+    "checkpointManager": "updateJobCheckpoint and worker JobExecutionContext.checkpoint",
+    "dependencyManager": "runtime_job_dependencies plus compile-time topological validation",
+    "eventPublisher": "runtime job lifecycle events for observability plus pre-existing transactional business-domain outbox",
+    "recoveryManager": "reclaimExpiredJobLeases, worker startup recovery and mission lease recovery",
+    "retryManager": "runtime retry/backoff, lease reclaim, mission retry policy and controlled scheduled-task backoff",
+    "stateMachine": "runtime job SQL transitions, deriveDurableWorkflowState and missionStatusToDurableWorkflowState",
+    "taskScheduler": "artifacts/api-server/src/lib/runtime/scheduler.ts processDueTasks plus existing periodic scheduler",
+    "workerDispatcher": "artifacts/api-server/src/lib/runtime/worker.ts claim/dispatch loop",
+    "workflowCompiler": "artifacts/api-server/src/lib/runtime/durable-workflows.ts compileDurableWorkflow"
+  },
+  "remainingLimitations": [
+    "exactly-once external provider execution is not claimed",
+    "dead-lettered scheduled occurrences require reconciliation before replay",
+    "workflow compiler is internal and bounded rather than a public workflow-design surface",
+    "production multi-replica infrastructure was not deployed",
+    "universal provider-specific reconciliation is not claimed"
+  ],
+  "reviewedSourceCheckpoint": {
+    "status": "FINAL_REVIEWED_CHECKPOINT_PENDING"
+  },
+  "scope": "ASCENSION Phase 16 durable execution lifecycle, scheduler integration, tenant fairness and interruption recovery",
+  "securityControls": [
+    "strict JSON-serializable workflow plan validation",
+    "same-scope dependency ownership enforcement",
+    "owner-scoped workflow inspection/cancellation",
+    "admin-only tenant fairness operations visibility",
+    "execution-time connector scope and ASH Control authority re-evaluation",
+    "pre-action cooperative cancellation for scheduled jobs",
+    "dead-letter payload sanitization",
+    "scheduled-task dead letters marked reconcile-before-repetition",
+    "no live provider inference or credential use in controlled validation"
+  ],
+  "validation": {
+    "apiBuild": "passed",
+    "apiTypecheck": "passed",
+    "focusedTests": "45 passed / 0 failed / 0 skipped across 4 passed files",
+    "fullOrdinaryRegression": "1035 passed / 2 intentionally skipped / 0 failed across 152 passed files and one skipped file",
+    "intermediateFailure": "one cascading fixture-user cleanup deadlock in an intermediate full run; fixture cleanup corrected and final full run passed with zero failures",
+    "libraryTypecheck": "passed",
+    "migrations": "67/67 in both disposable SCRAM-authenticated PostgreSQL databases in focused and full harnesses",
+    "phase43Verification": "passed: 1692 operations, 1521 path entries, zero missing scanned operations",
+    "secretScans": "passed with zero unregistered findings",
+    "webBuild": "passed",
+    "workerTeiRegression": "3 passed / 0 failed / 0 skipped across 2 passed files"
+  }
+}

@@ -8,7 +8,8 @@ import { runBrowserIntelligenceWorkflow } from "../browser-intelligence";
 import { createComputerBrowserSession, executeComputerBrowserTask, getComputerBrowserSessionState } from "../computer-browser-operation";
 import { routeDeviceExecution } from "../device-control";
 import { defineIntegration, IntegrationInput, runIntegrationAction, setIntegrationStatus, testIntegration } from "../custom-integrations";
-import { enqueue, claimNextJob, completeJob, updateJobCheckpoint, reclaimExpiredJobLeases, getJobById } from "../runtime/jobs";
+import { claimNextJob, completeJob, updateJobCheckpoint, reclaimExpiredJobLeases, getJobById } from "../runtime/jobs";
+import { compileDurableWorkflow, DURABLE_WORKFLOW_CONTRACT_VERSION } from "../runtime/durable-workflows";
 import { registerRuntimeWorker, stopRuntimeWorker } from "../runtime/workers";
 import { discoverTechnologies } from "../global-technology/gti-discovery-engine";
 import { assessCompatibility } from "../global-technology/gti-compatibility-engine";
@@ -599,7 +600,7 @@ const automationInputSchema = z.object({
   operation: z.literal("execute_recoverable_runtime_workflow"),
   userId: positiveId,
   businessId: positiveId.optional(),
-  workflowKey: idempotencyKeySchema,
+  workflowKey: z.string().trim().regex(/^[a-z0-9][a-z0-9-]{0,94}$/, "workflowKey must be a lowercase alphanumeric slug"),
   firstInstruction: z.string().trim().min(5).max(500),
   secondInstruction: z.string().trim().min(5).max(500),
   simulateWorkerLoss: z.literal(true),
@@ -608,6 +609,8 @@ const automationInputSchema = z.object({
 const automationOutputSchema = z.object({
   operation: z.literal("execute_recoverable_runtime_workflow"),
   workflowKey: z.string(),
+  workflowContractVersion: z.literal(DURABLE_WORKFLOW_CONTRACT_VERSION),
+  compileFingerprint: z.string().regex(/^[a-f0-9]{32}$/),
   parentJobId: z.string(),
   childJobId: z.string(),
   parentStatus: z.string(),
@@ -637,18 +640,36 @@ export function automationExecutionBrainImplementation(): BrainImplementation<Au
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
-      const parentJobId = await enqueue("ash_task", {
+      const compiled = await compileDurableWorkflow({
+        workflowKey: input.workflowKey,
         userId: input.userId,
         businessId: input.businessId,
-        instruction: input.firstInstruction,
-        controlledBrainWorkflow: input.workflowKey,
-      }, { userId: input.userId, businessId: input.businessId, idempotencyKey: `${input.workflowKey}:parent` });
-      const childJobId = await enqueue("ash_task", {
-        userId: input.userId,
-        businessId: input.businessId,
-        instruction: input.secondInstruction,
-        controlledBrainWorkflow: input.workflowKey,
-      }, { userId: input.userId, businessId: input.businessId, idempotencyKey: `${input.workflowKey}:child`, dependsOn: [parentJobId] });
+        tasks: [
+          {
+            key: "parent",
+            jobType: "ash_task",
+            payload: {
+              userId: input.userId,
+              businessId: input.businessId,
+              instruction: input.firstInstruction,
+              controlledBrainWorkflow: input.workflowKey,
+            },
+          },
+          {
+            key: "child",
+            jobType: "ash_task",
+            dependsOn: ["parent"],
+            payload: {
+              userId: input.userId,
+              businessId: input.businessId,
+              instruction: input.secondInstruction,
+              controlledBrainWorkflow: input.workflowKey,
+            },
+          },
+        ],
+      });
+      const parentJobId = compiled.tasks.find((task) => task.key === "parent")!.jobId;
+      const childJobId = compiled.tasks.find((task) => task.key === "child")!.jobId;
 
       const priorParent = await getJobById(parentJobId);
       const priorChild = await getJobById(childJobId);
@@ -658,6 +679,8 @@ export function automationExecutionBrainImplementation(): BrainImplementation<Au
         return {
           operation: input.operation,
           workflowKey: input.workflowKey,
+          workflowContractVersion: DURABLE_WORKFLOW_CONTRACT_VERSION,
+          compileFingerprint: compiled.compileFingerprint,
           parentJobId,
           childJobId,
           parentStatus: priorParent.status,
@@ -701,6 +724,8 @@ export function automationExecutionBrainImplementation(): BrainImplementation<Au
       return {
         operation: input.operation,
         workflowKey: input.workflowKey,
+        workflowContractVersion: DURABLE_WORKFLOW_CONTRACT_VERSION,
+        compileFingerprint: compiled.compileFingerprint,
         parentJobId,
         childJobId,
         parentStatus: parentRow?.status ?? "unknown",
@@ -714,7 +739,8 @@ export function automationExecutionBrainImplementation(): BrainImplementation<Au
       };
     },
     validateOutcome: async (output) => ({
-      passed: output.parentStatus === "completed"
+      passed: output.workflowContractVersion === DURABLE_WORKFLOW_CONTRACT_VERSION
+        && output.parentStatus === "completed"
         && output.childStatus === "completed"
         && output.checkpointPersisted
         && output.recoveredByReplacementWorker

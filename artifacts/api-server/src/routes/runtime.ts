@@ -319,6 +319,16 @@ router.get("/runtime/operations", async (req, res): Promise<void> => {
      WHERE blocked_job.status IN ('queued', 'retrying')
        AND dependency_job.status <> 'completed'` as any,
   );
+  const tenantActiveResult = await db.execute<{ user_id: number | null; active_count: string }>(
+    `SELECT user_id, COUNT(*) AS active_count
+     FROM runtime_jobs
+     WHERE status = 'active' AND user_id IS NOT NULL
+     GROUP BY user_id
+     ORDER BY active_count DESC, user_id ASC
+     LIMIT 20` as any,
+  );
+  const configuredTenantCap = Number(process.env["RUNTIME_JOB_TENANT_CONCURRENCY"] ?? 8);
+  const maxActivePerTenant = Number.isFinite(configuredTenantCap) ? Math.max(1, Math.min(64, Math.round(configuredTenantCap))) : 8;
 
   const jobCounts: Record<string, number> = {};
   for (const row of (countsResult as any).rows ?? []) jobCounts[row.status] = Number(row.cnt);
@@ -328,6 +338,10 @@ router.get("/runtime/operations", async (req, res): Promise<void> => {
     jobCounts24h: jobCounts,
     expiredActiveLeases: Number((leaseResult as any).rows?.[0]?.expired_active ?? 0),
     dependencyBlockedJobs: Number((blockedResult as any).rows?.[0]?.blocked ?? 0),
+    tenantFairness: {
+      maxActivePerTenant,
+      activeByTenant: ((tenantActiveResult as any).rows ?? []).map((row: { user_id: number | null; active_count: string }) => ({ userId: row.user_id, activeJobs: Number(row.active_count) })),
+    },
     deadLetters,
   }));
 });

@@ -560,7 +560,7 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
       };
     }
     case "research": {
-      const reusable = await findReusableKnowledge({ userId, researchType: "market", objective: lifecycle.objective });
+      const reusable = await findReusableKnowledge({ userId, researchType: "market", objective: lifecycle.objective, businessId });
       const missionResult = unwrap(await createContinuousResearchMission(userId, {
         businessId,
         topicKey: `lifecycle_${model}`,

@@ -9567,3 +9567,5 @@ export type PostApexSoftwareEngineeringTasksContractBody = { [key: string]: unkn
 
 export type PostExecutiveBrainControlledBusinessLifecycleContractBody = { [key: string]: unknown };
 
+export type PostExecutiveBrainMultiBusinessOperationsContractBody = { [key: string]: unknown };
+

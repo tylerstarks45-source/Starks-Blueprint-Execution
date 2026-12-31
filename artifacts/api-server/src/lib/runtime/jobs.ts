@@ -26,6 +26,7 @@ export const JOB_TYPES = [
   "media_gen_audio",
   "business_health_analysis",
   "business_improvement_pass",
+  "business_lifecycle_controlled",
   "omega_agent_task",
   "compute_provision",
   "compute_execute_task",

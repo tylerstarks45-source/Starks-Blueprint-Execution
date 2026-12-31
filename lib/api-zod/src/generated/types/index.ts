@@ -967,6 +967,7 @@ export * from './postExecutiveBrainGraphClustersContractBodyMetadata';
 export * from './postExecutiveBrainGraphClustersIdMembersContractBody';
 export * from './postExecutiveBrainGraphRelationshipsContractBody';
 export * from './postExecutiveBrainGraphRelationshipsContractBodyMetadata';
+export * from './postExecutiveBrainMultiBusinessOperationsContractBody';
 export * from './postExecutiveBrainStreamContractBody';
 export * from './postExecutiveContextContextsContractBody';
 export * from './postExecutiveContextContextsIdActivateContractBody';

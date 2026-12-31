@@ -1,0 +1,192 @@
+{
+  "ledgerVersion": "ascension.phase19.multi-business.v1",
+  "generatedAtUtc": "2026-12-31T16:45:00Z",
+  "contractVersions": {
+    "multiBusinessOperations": "ascension.multi-business-operations.v1",
+    "controlledBusinessLifecycle": "ascension.business-lifecycle.v1",
+    "runtimeJobType": "business_lifecycle_controlled",
+    "exactlyOnceExternalExecution": false,
+    "sandboxOnly": true
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "business-operations-brain",
+      "newOperation": "execute_multi_business_operations",
+      "newCapabilities": [
+        "controlled concurrent multi-business workload composition",
+        "durable business lifecycle runtime-job execution",
+        "measured concurrency and throughput evidence",
+        "cross-business isolation verification"
+      ],
+      "toolsOrSystemsComposed": [
+        "empire controlled business intake",
+        "23-stage business lifecycle",
+        "operations lifecycle",
+        "durable runtime job scheduler",
+        "runtime worker settlement",
+        "commerce lifecycle",
+        "economy lifecycle",
+        "continuous research missions",
+        "business projects",
+        "research knowledge memory",
+        "cognitive authority and validation envelope"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "generated API contract available for future Builder/Empire portfolio controls; no runtime page added in Phase 19"
+    },
+    {
+      "brainId": "executive-brain",
+      "newOperation": "authenticated REST exposure of multi-business operations execution",
+      "newCapabilities": [
+        "trusted user identity enforcement",
+        "controlled cognitive execution envelope response"
+      ],
+      "toolsOrSystemsComposed": [
+        "executive brain router",
+        "business operations brain implementation"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "POST /executive-brain/multi-business-operations generated into React-query and Zod contracts"
+    }
+  ],
+  "operationalSystemMap": {
+    "businessCreation": "existing controlled Empire intake with idempotency marker and advisory lock",
+    "businessLifecycleExecution": "existing 23-stage controlled lifecycle through the new durable runtime job type",
+    "runtimeScheduling": "existing PostgreSQL runtime jobs with ownership validation, frozen business context, leases, heartbeats, priorities, per-type caps and per-tenant caps",
+    "workerExecution": "existing claimed-job timeout, heartbeat, checkpoint, cancellation, completion and failure settlement machinery",
+    "operationsExecution": "existing operations lifecycle workflow completion composed by each controlled lifecycle job",
+    "financialEvidence": "existing commerce products/orders plus economy wallets/ledger entries, exact-cent sandbox only",
+    "missions": "existing continuous research missions scoped by business",
+    "filesAndProjects": "existing Builder/business projects scoped by business",
+    "memory": "existing research knowledge and memory-engine scope model; business-scoped reusable research memory excluded cross-business",
+    "browserAndComputer": "existing governed browser/device-control systems; controlled lifecycle creates no sessions and dynamic verification confirms none for the batch"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/business-lifecycle/multi-business-operations.ts",
+    "artifacts/api-server/src/lib/business-lifecycle/controlled-end-to-end.ts",
+    "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/business-brain-implementations.ts",
+    "artifacts/api-server/src/lib/research-engine/knowledge-lookup.ts",
+    "artifacts/api-server/src/lib/runtime/jobs.ts",
+    "artifacts/api-server/src/lib/runtime/worker.ts",
+    "artifacts/api-server/src/routes/executive-brain.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase19-multi-business.test.ts",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postExecutiveBrainMultiBusinessOperationsContractBody.ts",
+    "lib/api-zod/src/index.ts",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase19/ascension-multi-business-ledger.json",
+    "docs/engineering/ascension/phase19/phase19-implementation-report.md"
+  ],
+  "architectureDecisions": {
+    "duplicateScheduler": "not introduced",
+    "duplicateWorkerPool": "not introduced",
+    "duplicatePortfolioDatabase": "not introduced",
+    "parallelIsolationModel": "not introduced",
+    "runtimeJobType": "business_lifecycle_controlled",
+    "resourceCaps": "requested maxConcurrency applied to both runtime type and tenant active-job caps",
+    "jobRetryPolicy": "maxAttempts 2 because controlled lifecycle replay is idempotent, sandbox-only and does not invoke uncertain billable external providers",
+    "payloadScopeAuthority": "claimed runtime job user/business scope is authoritative over nested controlled payload scope",
+    "memoryScopeDecision": "global/reusable knowledge remains shareable; business-scoped reusable research memory is restricted to the active business"
+  },
+  "implementation": {
+    "endpoint": "POST /executive-brain/multi-business-operations",
+    "minWorkloads": 2,
+    "maxWorkloads": 20,
+    "minConcurrency": 2,
+    "maxConcurrency": 20,
+    "controlledAcceptanceConcurrency": 4,
+    "jobTimeoutMs": 180000,
+    "jobMaxAttempts": 2,
+    "runtimeIdempotency": "scoped runtime idempotency keys plus canonical payload SHA-256 fingerprints",
+    "conflictBehavior": "same key with changed workload input is rejected",
+    "measuredConcurrencySource": "runtime job startedAt/completedAt overlap intervals"
+  },
+  "frontendContracts": {
+    "openApiOperationId": "postExecutiveBrainMultiBusinessOperationsContract",
+    "reactQueryClient": "generated",
+    "zodClient": "generated",
+    "runtimePageAdded": false,
+    "decorativeControlAdded": false
+  },
+  "securityVerification": {
+    "serverSideUserIdentity": true,
+    "clientUserIdStripped": true,
+    "distinctBusinessScopesRequired": true,
+    "crossOwnerRejectedBeforeRuntimeExecution": true,
+    "payloadRuntimeScopeBinding": true,
+    "runtimeIdempotencyConflictRejected": true,
+    "malformedPayloadPermanentFailure": true,
+    "sandboxConfirmationRequired": true,
+    "businessScopedResearchMemoryIsolated": true,
+    "browserSessionsCreatedByControlledWorkloads": 0,
+    "deviceControlSessionsCreatedByControlledWorkloads": 0,
+    "credentialUseByControlledWorkloads": false,
+    "externalIntegrationUseByControlledWorkloads": false,
+    "liveExternalInference": false,
+    "livePaymentProvider": false,
+    "realMoney": false,
+    "externalCustomerContact": false,
+    "productionDeployment": false
+  },
+  "costAndPerformance": {
+    "controlledWorkloadCount": 20,
+    "requestedMaxConcurrency": 4,
+    "measuredPeakConcurrency": 4,
+    "completedWorkloads": 20,
+    "failedWorkloads": 0,
+    "executionWindowMs": 6210,
+    "throughputPerMinute": 193.237,
+    "newLiveInferenceCost": 0,
+    "newExternalProviderCost": 0,
+    "databaseMigrationsAdded": 0
+  },
+  "testEvidence": {
+    "focusedPhase19": {
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fullOrdinaryRegression": {
+      "status": "passed",
+      "passed": 1044,
+      "failed": 0,
+      "skipped": 2,
+      "passedFiles": 155,
+      "skippedFiles": 1
+    },
+    "workerTeiRegression": {
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "passedFiles": 2
+    },
+    "migrations": "67/67 verified in both focused and full disposable SCRAM PostgreSQL database pairs",
+    "apiTypecheck": "passed",
+    "webBuild": "passed",
+    "phase43Verification": "passed with 1694 operations and 1523 path entries",
+    "generatedClientTypecheck": "passed",
+    "secretScan": "passed with zero findings across 18 scanned inputs",
+    "diffCheck": "passed"
+  },
+  "remainingLimitations": [
+    "controlled multi-business execution is sandbox-only and does not represent live commercial operation",
+    "controlled acceptance uses in-process workers against the durable runtime primitives, not multi-machine production worker scaling",
+    "controlled workloads intentionally do not use credentials, external integrations, browser sessions or device-control sessions",
+    "global/reusable knowledge remains intentionally shareable; business-scoped memory is isolated",
+    "batch composition is not one transaction across all businesses",
+    "exactly-once external provider execution is not claimed",
+    "no owner-facing frontend screen was added"
+  ],
+  "reviewedSourceCheckpoint": {
+    "status": "pending_final_commit"
+  }
+}

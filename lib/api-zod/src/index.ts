@@ -433,6 +433,7 @@ export {
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,
+  PostExecutiveBrainMultiBusinessOperationsContractBody,
   PostExecutiveBrainStreamContractBody,
   PostExecutiveContextContextsContractBody,
   PostExecutiveContextContextsIdActivateContractBody,

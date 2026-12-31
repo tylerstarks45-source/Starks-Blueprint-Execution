@@ -5,6 +5,7 @@ import { eq, and, sql } from "drizzle-orm";
 import type { CustomerEntityType } from "./types.js";
 
 export interface CreateCustomerInput {
+  customerId?:     string;
   userId:         number;
   businessId?:    number;
   entityType:     CustomerEntityType;
@@ -18,54 +19,69 @@ export interface CreateCustomerInput {
 }
 
 export async function createCustomerProfile(input: CreateCustomerInput) {
-  const customerId = `cust_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
+  const customerId = input.customerId ?? `cust_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
   const fullName = [input.firstName, input.lastName].filter(Boolean).join(" ") || null;
 
-  const rows = (await db
-    .insert(customerProfiles)
-    .values({
-      customerId,
-      userId:       input.userId,
-      businessId:   input.businessId ?? null,
-      entityType:   input.entityType,
-      firstName:    input.firstName ?? null,
-      lastName:     input.lastName ?? null,
-      fullName,
-      displayName:  fullName ?? input.email ?? customerId,
-      email:        input.email ?? null,
-      phone:        input.phone ?? null,
-      source:       input.source ?? "manual",
-      customFields: input.customFields ?? {},
-      tags:         input.tags ?? [],
-    })
-    .returning()) as any[];
-  const profile = rows[0];
+  return db.transaction(async (tx) => {
+    if (input.customerId) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${customerId}))`);
+      const existing = await tx.select().from(customerProfiles).where(eq(customerProfiles.customerId, customerId)).limit(1);
+      if (existing[0]) {
+        const sameCustomer = existing[0].userId === input.userId
+          && (existing[0].businessId ?? null) === (input.businessId ?? null)
+          && existing[0].entityType === input.entityType
+          && (existing[0].email ?? null) === (input.email ?? null)
+          && existing[0].isActive === true;
+        if (!sameCustomer) throw new Error("Customer id is already used by a different customer profile");
+        return existing[0];
+      }
+    }
 
-  // Upsert registry row
-  await db
-    .insert(customerRegistry)
-    .values({
-      customerId,
-      userId:      input.userId,
-      businessId:  input.businessId ?? null,
-      fullName:    fullName ?? null,
-      email:       input.email ?? null,
-      entityType:  input.entityType,
-      currentStage: "lead",
-      profileComplete: computeCompleteness(input),
-    })
-    .onConflictDoUpdate({
-      target: customerRegistry.customerId,
-      set: {
-        fullName:        sql`EXCLUDED.full_name`,
-        email:           sql`EXCLUDED.email`,
-        entityType:      sql`EXCLUDED.entity_type`,
-        profileComplete: sql`EXCLUDED.profile_complete`,
-        updatedAt:       sql`NOW()`,
-      },
-    });
+    const rows = (await tx
+      .insert(customerProfiles)
+      .values({
+        customerId,
+        userId:       input.userId,
+        businessId:   input.businessId ?? null,
+        entityType:   input.entityType,
+        firstName:    input.firstName ?? null,
+        lastName:     input.lastName ?? null,
+        fullName,
+        displayName:  fullName ?? input.email ?? customerId,
+        email:        input.email ?? null,
+        phone:        input.phone ?? null,
+        source:       input.source ?? "manual",
+        customFields: input.customFields ?? {},
+        tags:         input.tags ?? [],
+      })
+      .returning()) as any[];
+    const profile = rows[0];
 
-  return profile;
+    await tx
+      .insert(customerRegistry)
+      .values({
+        customerId,
+        userId:      input.userId,
+        businessId:  input.businessId ?? null,
+        fullName:    fullName ?? null,
+        email:       input.email ?? null,
+        entityType:  input.entityType,
+        currentStage: "lead",
+        profileComplete: computeCompleteness(input),
+      })
+      .onConflictDoUpdate({
+        target: customerRegistry.customerId,
+        set: {
+          fullName:        sql`EXCLUDED.full_name`,
+          email:           sql`EXCLUDED.email`,
+          entityType:      sql`EXCLUDED.entity_type`,
+          profileComplete: sql`EXCLUDED.profile_complete`,
+          updatedAt:       sql`NOW()`,
+        },
+      });
+
+    return profile;
+  });
 }
 
 export async function getCustomerProfile(customerId: string) {

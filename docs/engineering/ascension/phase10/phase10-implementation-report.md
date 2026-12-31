@@ -225,7 +225,7 @@ No frontend runtime source or user-facing frontend contract was added in Phase 1
 
 ## 14. Reviewed source checkpoint
 
-Implementation checkpoint: pending first commit at report-writing time. Final branch-head CI/review status remains externally authoritative before any merge decision.
+Implementation checkpoint: `df0ac813` (`Implement ASCENSION phase 10 unified tool execution`). Final branch-head CI/review status remains externally authoritative before any merge decision.
 
 Controlled review PR: pending at report-writing time. It must be created as the dependent top layer above Phase 09/PR #137 in GitHub stack #132 and must remain unmerged unless separately authorized.
 

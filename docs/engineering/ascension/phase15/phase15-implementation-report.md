@@ -231,7 +231,12 @@ No frontend runtime page was changed in Phase 15. The contract is ready for Repl
 
 ## 12. Reviewed source checkpoint
 
-Pending implementation checkpoint recording; the exact commit/tree will be written after the controlled implementation commit is created.
+Implementation checkpoint:
+
+- commit: `9dbb384114a3ea9995b22103ceb68abeed37bfbe`
+- tree: `720508e39458e58caadc34612e95950b5ca276b0`
+
+The final controlled PR head may include a subsequent documentation-only checkpoint-recording commit; the implementation and validation evidence above applies to the implementation tree recorded here.
 
 ## 13. Recovery instructions
 

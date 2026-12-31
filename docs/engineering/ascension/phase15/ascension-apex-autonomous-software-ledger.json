@@ -122,8 +122,8 @@
   ],
   "reviewedSourceCheckpoint": {
     "controlledPr": "pending",
-    "implementationCommit": "pending",
-    "implementationTree": "pending"
+    "implementationCommit": "9dbb384114a3ea9995b22103ceb68abeed37bfbe",
+    "implementationTree": "720508e39458e58caadc34612e95950b5ca276b0"
   },
   "scope": "ASCENSION Phase 15 APEX autonomous software engineering",
   "securityControls": [

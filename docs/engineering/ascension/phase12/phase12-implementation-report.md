@@ -213,7 +213,7 @@ ASH's governed `adapt_operations` tool now exposes read-only `integration_lifecy
 
 Implementation checkpoint: `c03d0577` (`Add ASCENSION phase 12 ADAPT connector lifecycle`). Final branch-head CI/review status remains externally authoritative before any merge decision.
 
-Controlled PR: **pending**.
+Controlled PR: https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/140
 
 Final reviewed commit/tree will be recorded after validation and commit.
 

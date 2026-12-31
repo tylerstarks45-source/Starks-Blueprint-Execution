@@ -76,6 +76,11 @@ export function secureTransferMetadata() {
       "third_party_escrow_contract_evidence", "backup_preparation", "integrity_verification", "transfer_checkpoints", "ownership_reassignment",
       "external_provider_transfer_coordination", "credential_rotation", "seller_access_revocation", "buyer_integration_reconnection",
       "buyer_acceptance", "recovery", "disputes", "audit_trails", "ash_to_ash_handoff", "exact_cent_financial_controls", "duplicate_prevention",
+      "ownership_domain_classification", "controlled_legal_provider_transfer_evidence",
+    ],
+    ownershipDomains: [
+      "sgg_workspace_ownership", "source_code_ownership", "domain_ownership", "store_ownership",
+      "external_platform_accounts", "intellectual_property", "customer_data", "contractual_obligations",
     ],
     boundaries: {
       liveSettlementDisabled: true,
@@ -88,6 +93,9 @@ export function secureTransferMetadata() {
       buyerExistingIntelligencePreserved: true,
       sellerPrivateMemoryExcluded: true,
       providerTransferRestrictionsRespected: true,
+      externalPlatformAccountTransferRequiresVerifiedProviderSupport: true,
+      legalApprovalEvidenceRequiredForControlledTransfer: true,
+      controlledEvidenceDoesNotVerifyExternalProviders: true,
     },
   };
 }
@@ -227,6 +235,122 @@ async function buildManifest(sellerUserId: number, businessIds: number[], input:
   return rows.map((row) => ({ ...row, integrityChecksum: hash(row) }));
 }
 
+type TransferDomainStatus = {
+  status: string;
+  present: boolean;
+  itemKeys: string[];
+  externalDependency: string;
+  providerSupportEvidenceRequired: boolean;
+  legalApprovalEvidenceRequired: boolean;
+  privacyOrCredentialBoundary: string | null;
+};
+
+function domainItems(items: Array<any>, pattern: RegExp, includedOnly = true): Array<any> {
+  return items.filter((row) => (!includedOnly || row.included === true) && pattern.test(`${String(row.itemType ?? "")} ${String(row.name ?? "")} ${String(row.externalReference ?? "")}`.toLowerCase()));
+}
+
+function ownershipDomain(status: string, present: boolean, itemKeys: string[], externalDependency: string, providerSupportEvidenceRequired: boolean, legalApprovalEvidenceRequired: boolean, privacyOrCredentialBoundary: string | null = null): TransferDomainStatus {
+  return { status, present, itemKeys, externalDependency, providerSupportEvidenceRequired, legalApprovalEvidenceRequired, privacyOrCredentialBoundary };
+}
+
+export function classifyTransferOwnershipDomains(items: Array<any>, evidence: { passportSummaries?: Array<Record<string, unknown>>; memoryBusinessIds?: number[] } = {}): Record<string, TransferDomainStatus> {
+  const businessRows = domainItems(items, /^business_record\b/, true);
+  const sourceRows = domainItems(items, /\b(repository|source[_ -]?code|software|codebase)\b/, true);
+  const domainRows = domainItems(items, /(\bdomain\b|dns|registrar)/, true);
+  const storeRows = domainItems(items, /(\b(store|storefront|ecommerce|e-commerce|shopify)\b|commerce platform)/, true);
+  const includedConnections = items.filter((row) => row.included === true && row.itemType === "provider_connection");
+  const excludedConnections = items.filter((row) => row.included !== true && row.itemType === "provider_connection");
+  const intellectualRows = domainItems(items, /(intellectual|copyright|trademark|brand|content library|digital_product|digital product)/, true);
+  const customerRows = domainItems(items, /(customer|subscriber|audience|crm|client data)/, true);
+  const contractRows = domainItems(items, /(\b(contract|agreement|terms)\b|subscription obligation|service obligation)/, true);
+  const passportHasIntellectualProperty = (evidence.passportSummaries ?? []).some((summary) => {
+    const intellectualProperty = objectValue(objectValue(summary.passport).intellectualProperty);
+    return Number(intellectualProperty.softwareAssetCount ?? 0) + Number(intellectualProperty.brandAssetCount ?? 0) > 0;
+  });
+  const customerDataPresent = customerRows.length > 0 || (evidence.memoryBusinessIds ?? []).length > 0;
+  return {
+    sgg_workspace_ownership: ownershipDomain(
+      businessRows.length ? "controlled_internal_transfer" : "not_detected_in_controlled_inventory",
+      businessRows.length > 0,
+      businessRows.map((row) => String(row.itemKey)),
+      "none; SGG platform ownership records are internally controlled",
+      false,
+      false,
+    ),
+    source_code_ownership: ownershipDomain(
+      sourceRows.length ? "controlled_inventory_transfer_with_legal_review" : "not_detected_in_controlled_inventory",
+      sourceRows.length > 0,
+      sourceRows.map((row) => String(row.itemKey)),
+      "repository or hosting provider coordination may be required for external references",
+      false,
+      sourceRows.length > 0,
+    ),
+    domain_ownership: ownershipDomain(
+      domainRows.length ? "registrar_coordination_required" : "not_detected_in_controlled_inventory",
+      domainRows.length > 0,
+      domainRows.map((row) => String(row.itemKey)),
+      "domain registrar/provider support is required for any external domain transfer",
+      domainRows.length > 0,
+      domainRows.length > 0,
+    ),
+    store_ownership: ownershipDomain(
+      storeRows.length ? "store_platform_coordination_required" : "not_detected_in_controlled_inventory",
+      storeRows.length > 0,
+      storeRows.map((row) => String(row.itemKey)),
+      "store platform support is required for any external store transfer",
+      storeRows.length > 0,
+      storeRows.length > 0,
+    ),
+    external_platform_accounts: ownershipDomain(
+      includedConnections.length ? "verified_provider_support_and_legal_evidence_required" : excludedConnections.length ? "excluded_or_buyer_reconnection_required" : "not_detected_in_controlled_inventory",
+      includedConnections.length + excludedConnections.length > 0,
+      includedConnections.map((row) => String(row.itemKey)),
+      "external provider support must be verified; no provider mutation is executed by SGG",
+      includedConnections.length > 0,
+      includedConnections.length > 0,
+      "credential values are never copied or transferred",
+    ),
+    intellectual_property: ownershipDomain(
+      intellectualRows.length || passportHasIntellectualProperty ? "legal_assignment_evidence_required" : "not_detected_in_controlled_inventory",
+      intellectualRows.length > 0 || passportHasIntellectualProperty,
+      intellectualRows.map((row) => String(row.itemKey)),
+      "legal assignment and chain-of-title review are external dependencies",
+      false,
+      intellectualRows.length > 0 || passportHasIntellectualProperty,
+    ),
+    customer_data: ownershipDomain(
+      customerDataPresent ? "privacy_and_legal_review_required" : "not_detected_in_controlled_inventory",
+      customerDataPresent,
+      customerRows.map((row) => String(row.itemKey)),
+      "privacy, consent, contractual and data-protection review are external dependencies",
+      false,
+      customerDataPresent,
+      "customer details and seller private memory are excluded from ASH handoff evidence",
+    ),
+    contractual_obligations: ownershipDomain(
+      contractRows.length ? "legal_assumption_review_required" : "not_detected_in_controlled_inventory",
+      contractRows.length > 0,
+      contractRows.map((row) => String(row.itemKey)),
+      "contract assignment, assumption or novation review is an external legal dependency",
+      false,
+      contractRows.length > 0,
+    ),
+  };
+}
+
+function requiredTransferEvidenceDomains(domains: Record<string, TransferDomainStatus>) {
+  return Object.entries(domains).filter(([, row]) => row.present && (row.providerSupportEvidenceRequired || row.legalApprovalEvidenceRequired)).map(([key]) => key);
+}
+
+async function ownershipDomainEvidence(businessIds: number[]) {
+  const memoryRows = businessIds.length
+    ? await db.select({ businessId: businessMemoryTable.businessId, customers: businessMemoryTable.customers }).from(businessMemoryTable).where(inArray(businessMemoryTable.businessId, businessIds))
+    : [];
+  return {
+    memoryBusinessIds: [...new Set(memoryRows.filter((row) => Array.isArray(row.customers) && row.customers.length > 0).map((row) => row.businessId).filter((value): value is number => typeof value === "number"))],
+  };
+}
+
 export async function initiateSecureTransfer(userId: number, input: Record<string, unknown>) {
   assertSafePayload(input.metadata ?? {});
   assertSafePayload(input.excludedAssetKeys ?? []);
@@ -281,6 +405,10 @@ export async function initiateSecureTransfer(userId: number, input: Record<strin
   const manifest = await buildManifest(sellerUserId, businessIds, input);
   const passportSummaries: Array<Record<string, unknown>> = [];
   for (const businessId of businessIds) passportSummaries.push({ businessId, passport: sanitizePassport(await latestPassport(businessId)) });
+  const ownershipDomains = classifyTransferOwnershipDomains(manifest, {
+    passportSummaries,
+    ...(await ownershipDomainEvidence(businessIds)),
+  });
   const outcome = await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${sellerUserId})`);
     const activeInside = await tx.select().from(secureTransfers).where(eq(secureTransfers.sellerUserId, sellerUserId)).orderBy(desc(secureTransfers.createdAt));
@@ -290,7 +418,7 @@ export async function initiateSecureTransfer(userId: number, input: Record<strin
       transferId: id("stx"), transactionDbId: transaction?.id ?? null, listingDbId: transaction?.listingDbId ?? listing?.id ?? null,
       sellerUserId, buyerUserId, scope, primaryBusinessId: businessIds[0], businessIds,
       amountCents, currency: transaction?.currency ?? stringValue(input.currency, "USD").toUpperCase(),
-      metadata: { ...objectValue(input.metadata), sandboxOnly: true, liveSettlementDisabled: true }, idempotencyKey: key,
+      metadata: { ...objectValue(input.metadata), sandboxOnly: true, liveSettlementDisabled: true, ownershipDomains }, idempotencyKey: key,
     }).onConflictDoNothing().returning();
     let transfer = inserted[0];
     if (!transfer) {
@@ -313,9 +441,9 @@ export async function initiateSecureTransfer(userId: number, input: Record<strin
     const [dataRoom] = await tx.insert(secureTransferDataRooms).values({
       roomId: id("strm"), transferDbId: transfer.id, sellerUserId, buyerUserId,
       accessScope: { passportSummaries: true, assetManifest: true, financialEvidence: true, securityEvidence: true, secretsIncluded: false },
-      confidentialPackage: { passportSummaries, manifestItemCount: items.length, includedItemCount: items.filter((row) => row.included).length, secretsIncluded: false, privateMemoryExcluded: true },
+      confidentialPackage: { passportSummaries, manifestItemCount: items.length, includedItemCount: items.filter((row) => row.included).length, ownershipDomains, secretsIncluded: false, privateMemoryExcluded: true },
     }).returning();
-    await transferEvent(transfer.id, userId, "transfer.listed", "listed", { businessIds, scope, itemCount: items.length }, tx);
+    await transferEvent(transfer.id, userId, "transfer.listed", "listed", { businessIds, scope, itemCount: items.length, ownershipDomainCount: Object.keys(ownershipDomains).length }, tx);
     return { transfer, duplicate: false, items, dataRoom: dataRoom! };
   });
   if (!outcome.duplicate) await notify(buyerUserId, "Secure transfer initiated", "A confidential secure business transfer was initiated.", { transferId: outcome.transfer.transferId }, `secure-transfer-${outcome.transfer.transferId}`);
@@ -518,17 +646,48 @@ export async function prepareSecureTransfer(userId: number, transferId: string, 
   if (transfer.sellerUserId !== userId) fail(403, "Only the seller can execute this transfer preparation or access-control step");
   requireStage(transfer, "payment_verification");
   assertSafePayload(input.planNotes ?? {});
+  assertSafePayload(input.transferLegalEvidence ?? {});
   const businessIds = ids(transfer.businessIds);
   const [items, state] = await Promise.all([
     db.select().from(secureTransferItems).where(eq(secureTransferItems.transferDbId, transfer.id)),
     collectTransferState(db, transfer.sellerUserId, businessIds),
   ]);
   const { connections, ownershipSnapshot, connectionSnapshot, assetSnapshot } = state;
+  const passportSummaries: Array<Record<string, unknown>> = [];
+  for (const businessId of businessIds) passportSummaries.push({ businessId, passport: sanitizePassport(await latestPassport(businessId)) });
+  const ownershipDomains = classifyTransferOwnershipDomains(items, {
+    passportSummaries,
+    ...(await ownershipDomainEvidence(businessIds)),
+  });
+  const requiredEvidenceDomains = requiredTransferEvidenceDomains(ownershipDomains);
+  const transferLegalEvidence = objectValue(input.transferLegalEvidence);
+  if (requiredEvidenceDomains.length) {
+    const rawCovers = arrayValue(transferLegalEvidence.covers).map(String);
+    const validDomains = new Set(Object.keys(ownershipDomains));
+    if (rawCovers.length > validDomains.size || rawCovers.some((domain) => !validDomains.has(domain))) fail(400, "transferLegalEvidence.covers must contain only known ownership-transfer domains");
+    if (stringValue(transferLegalEvidence.evidenceReference).length > 500) fail(400, "transferLegalEvidence.evidenceReference must be at most 500 characters");
+    const covers = new Set(rawCovers);
+    const missingCoverage = requiredEvidenceDomains.filter((domain) => !covers.has(domain));
+    const providerEvidenceRequired = requiredEvidenceDomains.some((domain) => ownershipDomains[domain]?.providerSupportEvidenceRequired === true);
+    if (transferLegalEvidence.legalApprovalConfirmed !== true) fail(403, `Legal approval evidence is required for ownership-transfer domains: ${requiredEvidenceDomains.join(", ")}`);
+    if (providerEvidenceRequired && transferLegalEvidence.providerSupportVerified !== true) fail(403, "Verified provider-support evidence is required before included external platform accounts or provider-controlled assets can be prepared for transfer");
+    if (!stringValue(transferLegalEvidence.evidenceReference)) fail(400, "transferLegalEvidence.evidenceReference is required for controlled transfer preparation");
+    if (missingCoverage.length) fail(403, `transferLegalEvidence.covers must include: ${missingCoverage.join(", ")}`);
+  }
   const plan = {
     includedItems: items.filter((row) => row.included).map((row) => row.itemKey),
     excludedItems: items.filter((row) => !row.included).map((row) => row.itemKey),
     dependencyMap: Object.fromEntries(items.map((row) => [row.itemKey, row.dependencyMap])),
     providerCoordination: connections.map((row: any) => ({ connectionId: row.id, platformName: row.platformName, externalMutationExecuted: false, providerRestrictionsRespected: true })),
+    ownershipDomains,
+    requiredEvidenceDomains,
+    legalAndProviderEvidence: requiredEvidenceDomains.length ? {
+      legalApprovalConfirmed: transferLegalEvidence.legalApprovalConfirmed === true,
+      providerSupportVerified: transferLegalEvidence.providerSupportVerified === true,
+      evidenceReference: stringValue(transferLegalEvidence.evidenceReference),
+      controlledAttestationOnly: true,
+      externalVerificationExecuted: false,
+    } : null,
     planNotes: objectValue(input.planNotes),
     backupPrepared: true,
     recoveryAvailable: true,
@@ -709,9 +868,15 @@ export async function acceptSecureTransfer(userId: number, transferId: string, i
   return { transfer: updated, acceptance };
 }
 
-export async function completeSecureTransfer(userId: number, transferId: string) {
+export async function completeSecureTransfer(userId: number, transferId: string, marketplaceFinalizationEvidence?: Record<string, unknown>) {
+  if (marketplaceFinalizationEvidence) assertSafePayload(marketplaceFinalizationEvidence);
   const transfer = await loadParticipantTransfer(userId, transferId);
   requireStage(transfer, "buyer_acceptance");
+  if (transfer.transactionDbId) {
+    const [marketplaceTransaction] = await db.select().from(sggExchangeTransactions).where(eq(sggExchangeTransactions.id, transfer.transactionDbId)).limit(1);
+    if (!marketplaceTransaction || marketplaceTransaction.state !== "settlement_pending") fail(409, "Linked marketplace transaction must complete authorization and due diligence before secure-transfer completion");
+    if (marketplaceFinalizationEvidence?.finalTransferAuthorization !== true) fail(403, "Linked marketplace secure-transfer completion requires explicit final transfer authorization");
+  }
   const businessIds = ids(transfer.businessIds);
   const businesses = await loadBusinesses(businessIds);
   if (businesses.some((row) => row.ownerId !== transfer.buyerUserId)) fail(409, "Transferred businesses are not owned by the buyer");
@@ -725,7 +890,8 @@ export async function completeSecureTransfer(userId: number, transferId: string)
     const [row] = await tx.update(secureTransfers).set({ state: "completed", completedAt: new Date(), completionEvidence, updatedAt: new Date() }).where(and(eq(secureTransfers.id, transfer.id), eq(secureTransfers.state, "buyer_acceptance"))).returning();
     if (!row) fail(409, "Secure transfer state changed concurrently");
     if (transfer.transactionDbId) {
-      await tx.update(sggExchangeTransactions).set({ state: "completed", completedAt: new Date(), transferEvidence: { secureTransferId: transfer.transferId, simulationOnly: true, realMoneySettlementExecuted: false, externalOwnershipMutationExecuted: false }, updatedAt: new Date() }).where(eq(sggExchangeTransactions.id, transfer.transactionDbId));
+      const [completedMarketplaceTransaction] = await tx.update(sggExchangeTransactions).set({ state: "completed", completedAt: new Date(), transferEvidence: { secureTransferId: transfer.transferId, simulationOnly: true, realMoneySettlementExecuted: false, externalOwnershipMutationExecuted: false, ...(marketplaceFinalizationEvidence ? { marketplaceFinalizationEvidence, finalizedAt: new Date().toISOString() } : {}) }, updatedAt: new Date() }).where(and(eq(sggExchangeTransactions.id, transfer.transactionDbId), eq(sggExchangeTransactions.state, "settlement_pending"))).returning({ id: sggExchangeTransactions.id });
+      if (!completedMarketplaceTransaction) fail(409, "Linked marketplace transaction state changed concurrently before completion");
     }
     if (transfer.listingDbId) await tx.update(sggExchangeListings).set({ status: "sold", updatedAt: new Date() }).where(eq(sggExchangeListings.id, transfer.listingDbId));
     if (transfer.transactionDbId) await tx.update(sggExchangeProfiles).set({ completedSalesCount: sql`completed_sales_count + 1`, updatedAt: new Date() }).where(and(eq(sggExchangeProfiles.userId, transfer.sellerUserId), eq(sggExchangeProfiles.role, "seller")));
@@ -770,7 +936,16 @@ export async function recordTransferRefund(userId: number, transferId: string, i
 async function performRecovery(transfer: typeof secureTransfers.$inferSelect, actorUserId: number, reason: string) {
   if (transfer.state === "completed") fail(409, "Completed transfers cannot be recovered through the pre-completion recovery path");
   const [point] = await db.select().from(secureTransferRecoveryPoints).where(and(eq(secureTransferRecoveryPoints.transferDbId, transfer.id), eq(secureTransferRecoveryPoints.checkpointStage, "pre_transfer"), eq(secureTransferRecoveryPoints.status, "available"))).limit(1);
-  if (!point) fail(404, "No available pre-transfer recovery point");
+  if (!point) {
+    if (["asset_transfer", "access_rotation", "buyer_acceptance"].includes(transfer.state)) fail(404, "No available pre-transfer recovery point");
+    return db.transaction(async (tx) => {
+      const [row] = await tx.update(secureTransfers).set({ state: "recovered", recovery: { recoveredAt: new Date().toISOString(), reason, noAssetTransferExecuted: true, externalOwnershipMutationExecuted: false }, updatedAt: new Date() }).where(and(eq(secureTransfers.id, transfer.id), inArray(secureTransfers.state, ["listed", "verified", "negotiated", "due_diligence", "authorized", "agreement", "payment_verification", "transfer_preparation"]))).returning();
+      if (!row) fail(409, "Secure transfer state changed concurrently before recovery");
+      await tx.update(secureTransferItems).set({ transferStatus: "recovery_restored", updatedAt: new Date() }).where(eq(secureTransferItems.transferDbId, transfer.id));
+      await transferEvent(transfer.id, actorUserId, "transfer.recovered", "recovered", { reason, noAssetTransferExecuted: true }, tx);
+      return row;
+    });
+  }
   const ownership = objectValue(point.ownershipSnapshot);
   const connectionSnapshot = objectValue(point.connectionSnapshot);
   const assetSnapshot = objectValue(point.assetSnapshot);

@@ -37360,6 +37360,7 @@
             "line": 37
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37439,6 +37440,7 @@
             "line": 150
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37495,6 +37497,7 @@
             "line": 74
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37544,6 +37547,7 @@
             "line": 107
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37593,6 +37597,7 @@
             "line": 325
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37644,6 +37649,7 @@
             "line": 293
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37706,6 +37712,7 @@
             "line": 231
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37764,6 +37771,7 @@
             "line": 268
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "ash-platform-tools.test.ts",
             "browser-agent-authority.test.ts",
             "engine-tenant-isolation.test.ts",
@@ -37825,6 +37833,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase22-sgg-exchange.test.ts",
           "ash-platform-tools.test.ts",
           "browser-agent-authority.test.ts",
           "engine-tenant-isolation.test.ts",
@@ -60936,6 +60945,7 @@
             "line": 16
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
@@ -60990,6 +61000,7 @@
             "line": 44
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
@@ -61046,6 +61057,7 @@
             "line": 57
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
             "nexus-compute-credits.test.ts",
             "phase13-devices.test.ts",
             "phase16-launch-hardening.test.ts",
@@ -61107,6 +61119,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase22-sgg-exchange.test.ts",
           "nexus-compute-credits.test.ts",
           "phase13-devices.test.ts",
           "phase16-launch-hardening.test.ts",
@@ -70990,6 +71003,8 @@
             "line": 82
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71031,6 +71046,8 @@
             "line": 78
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71074,6 +71091,8 @@
             "line": 89
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71127,6 +71146,8 @@
             "line": 137
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71180,6 +71201,8 @@
             "line": 113
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71233,6 +71256,8 @@
             "line": 109
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71286,6 +71311,8 @@
             "line": 141
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71339,6 +71366,8 @@
             "line": 97
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71392,6 +71421,8 @@
             "line": 105
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71445,6 +71476,8 @@
             "line": 101
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71498,6 +71531,8 @@
             "line": 149
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71551,6 +71586,8 @@
             "line": 129
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71604,6 +71641,8 @@
             "line": 125
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71657,6 +71696,8 @@
             "line": 145
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71710,6 +71751,8 @@
             "line": 121
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71763,6 +71806,8 @@
             "line": 153
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71816,6 +71861,8 @@
             "line": 133
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71869,6 +71916,8 @@
             "line": 93
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71922,6 +71971,8 @@
             "line": 117
           },
           "testEvidence": [
+            "ascension-phase22-sgg-exchange.test.ts",
+            "phase40-sgg-exchange.test.ts",
             "phase41-secure-transfers.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -71984,6 +72035,8 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase22-sgg-exchange.test.ts",
+          "phase40-sgg-exchange.test.ts",
           "phase41-secure-transfers.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
@@ -99901,7 +99954,7 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-31T18:34:25.071511Z",
+  "generatedAtUtc": "2026-12-31T19:21:17.099422Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {

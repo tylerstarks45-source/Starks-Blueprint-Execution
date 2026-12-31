@@ -139,7 +139,7 @@ router.post("/transfers/:transferId/accept", async (req, res): Promise<void> => 
 });
 
 router.post("/transfers/:transferId/complete", async (req, res): Promise<void> => {
-  await mutation(req, res, (userId) => completeSecureTransfer(userId, req.params.transferId));
+  await mutation(req, res, (userId, input) => completeSecureTransfer(userId, req.params.transferId, input));
 });
 
 router.post("/transfers/:transferId/recover", async (req, res): Promise<void> => {

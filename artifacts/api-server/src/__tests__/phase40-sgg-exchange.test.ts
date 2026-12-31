@@ -22,6 +22,14 @@ import {
   runtimeJobDependenciesTable,
   runtimeJobEventsTable,
   runtimeJobsTable,
+  ashKnowledgeEntriesTable,
+  secureTransferCredentialRotations,
+  secureTransferDataRooms,
+  secureTransferEvents,
+  secureTransferItems,
+  secureTransferKnowledgeHandoffs,
+  secureTransferRecoveryPoints,
+  secureTransfers,
   sggExchangeDueDiligence,
   sggExchangeEvents,
   sggExchangeListingVersions,
@@ -61,6 +69,30 @@ async function token(userId: number) {
 async function as(userId: number) {
   return { Authorization: await token(userId) };
 }
+
+async function progressLinkedSecureTransferThroughAcceptance(transferId: string, amountCents: number) {
+  expect((await request(app).post(`/api/transfers/${transferId}/verify`).set(await as(sellerId)).send({})).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/confirm-negotiation`).set(await as(sellerId)).send({ negotiationEvidence: { marketplaceTransaction: true } })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/data-room/grant`).set(await as(sellerId)).send({ accessHours: 2, confidentialData: { marketplaceDiligenceReference: "sandbox-confidential-evidence" } })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/data-room/complete`).set(await as(buyerId)).send({ findings: ["buyer completed governed transfer diligence"], riskRegister: [{ risk: "external provider coordination remains external", severity: "medium" }] })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/authorize`).set(await as(buyerId)).send({ approved: true, evidence: { buyerTransferReview: true } })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/authorize`).set(await as(sellerId)).send({ approved: true, evidence: { sellerTransferApproval: true } })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/agreement`).set(await as(sellerId)).send({ approved: true, terms: { sandboxAgreement: true } })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/verify-payment`).set(await as(buyerId)).send({
+    simulationOnly: true,
+    provider: "sandbox_third_party_provider",
+    providerReference: key(`linked-payment-${transferId}`),
+    amountCents,
+    escrowContract: { provider: "sandbox_escrow", contractReference: key(`linked-escrow-${transferId}`), simulationOnly: true },
+  })).status).toBe(200);
+  const prepared = await request(app).post(`/api/transfers/${transferId}/prepare`).set(await as(sellerId)).send({ planNotes: { marketplaceLinkedTransfer: true } });
+  expect(prepared.status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/execute-asset-transfer`).set(await as(sellerId)).send({ authorized: true, simulationOnly: true })).status).toBe(200);
+  expect((await request(app).post(`/api/transfers/${transferId}/rotate-access`).set(await as(sellerId)).send({ authorized: true })).status).toBe(200);
+  const accepted = await request(app).post(`/api/transfers/${transferId}/accept`).set(await as(buyerId)).send({ accepted: true, integrationReconnections: [], acceptanceEvidence: { buyerAcceptedControlledTransfer: true } });
+  expect(accepted.status).toBe(200);
+}
+
 
 beforeAll(async () => {
   const stamp = Date.now();
@@ -106,6 +138,18 @@ afterAll(async () => {
     await db.delete(runtimeJobEventsTable).where(inArray(runtimeJobEventsTable.jobDbId, runtimeIds));
     await db.delete(runtimeJobsTable).where(inArray(runtimeJobsTable.id, runtimeIds));
   }
+  const transfers = await db.select({ id: secureTransfers.id }).from(secureTransfers).where(inArray(secureTransfers.sellerUserId, userIds));
+  const transferDbIds = transfers.map((row) => row.id);
+  if (transferDbIds.length) {
+    await db.delete(secureTransferEvents).where(inArray(secureTransferEvents.transferDbId, transferDbIds));
+    await db.delete(secureTransferRecoveryPoints).where(inArray(secureTransferRecoveryPoints.transferDbId, transferDbIds));
+    await db.delete(secureTransferKnowledgeHandoffs).where(inArray(secureTransferKnowledgeHandoffs.transferDbId, transferDbIds));
+    await db.delete(secureTransferCredentialRotations).where(inArray(secureTransferCredentialRotations.transferDbId, transferDbIds));
+    await db.delete(secureTransferDataRooms).where(inArray(secureTransferDataRooms.transferDbId, transferDbIds));
+    await db.delete(secureTransferItems).where(inArray(secureTransferItems.transferDbId, transferDbIds));
+    await db.delete(secureTransfers).where(inArray(secureTransfers.id, transferDbIds));
+  }
+  await db.delete(ashKnowledgeEntriesTable).where(inArray(ashKnowledgeEntriesTable.userId, userIds));
   const agreements = await db.select({ id: sggExchangeServiceAgreements.id }).from(sggExchangeServiceAgreements).where(inArray(sggExchangeServiceAgreements.sellerUserId, userIds));
   const agreementIds = agreements.map((row) => row.id);
   if (agreementIds.length) {
@@ -234,6 +278,32 @@ describe("Project TITAN Phase 40 SGG Exchange", () => {
     expect(grant.body.diligence.confidentialData.passportSummary.financials.revenueCents).toBe(200000);
     const incompleteDiligence = await request(app).post(`/api/exchange/due-diligence/${diligenceId}/complete`).set(await as(buyerId)).send({ findings: [] });
     expect(incompleteDiligence.status).toBe(400);
+    const buyerAuth = await request(app).post(`/api/exchange/transactions/${transactionId}/authorize`).set(await as(buyerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { buyerSandboxApproval: true } });
+    expect(buyerAuth.status).toBe(200);
+    const sellerAuth = await request(app).post(`/api/exchange/transactions/${transactionId}/authorize`).set(await as(sellerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { sellerSandboxApproval: true } });
+    expect(sellerAuth.status).toBe(200);
+    expect(sellerAuth.body.bothApproved).toBe(true);
+    expect(sellerAuth.body.transaction.state).toBe("authorization_required");
+
+    const [listingRow] = await db.select({ id: sggExchangeListings.id }).from(sggExchangeListings).where(eq(sggExchangeListings.listingId, primaryListingId)).limit(1);
+    const [reverseOrderTransaction] = await db.insert(sggExchangeTransactions).values({
+      transactionId: key("reverse-order-transaction"), listingDbId: listingRow!.id, buyerUserId: buyerId, sellerUserId: sellerId,
+      state: "due_diligence", amountCents: 380000, currency: "USD", authorization: {}, idempotencyKey: key("reverse-order-transaction"),
+    }).returning({ id: sggExchangeTransactions.id, transactionId: sggExchangeTransactions.transactionId });
+    await db.insert(sggExchangeDueDiligence).values({
+      diligenceId: key("reverse-order-diligence"), transactionDbId: reverseOrderTransaction!.id, listingDbId: listingRow!.id,
+      buyerUserId: buyerId, sellerUserId: sellerId, status: "completed", completedAt: new Date(),
+    });
+    const reverseBuyerAuth = await request(app).post(`/api/exchange/transactions/${reverseOrderTransaction!.transactionId}/authorize`).set(await as(buyerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { reverseOrderBuyer: true } });
+    expect(reverseBuyerAuth.status).toBe(200);
+    expect(reverseBuyerAuth.body.transaction.state).toBe("due_diligence");
+    const reverseSellerAuth = await request(app).post(`/api/exchange/transactions/${reverseOrderTransaction!.transactionId}/authorize`).set(await as(sellerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { reverseOrderSeller: true } });
+    expect(reverseSellerAuth.status).toBe(200);
+    expect(reverseSellerAuth.body.bothApproved).toBe(true);
+    expect(reverseSellerAuth.body.transaction.state).toBe("settlement_pending");
+
+    const begin = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(buyerId)).send({ action: "begin_due_diligence" });
+    expect(begin.status).toBe(200);
     const completedDiligence = await request(app).post(`/api/exchange/due-diligence/${diligenceId}/complete`).set(await as(buyerId)).send({
       findings: [{ area: "financials", result: "internal ledger evidence reviewed" }],
       riskRegister: [{ risk: "external verification still required", severity: "medium" }],
@@ -241,20 +311,34 @@ describe("Project TITAN Phase 40 SGG Exchange", () => {
     });
     expect(completedDiligence.status).toBe(200);
     expect(completedDiligence.body.diligence.status).toBe("completed");
-
-    const begin = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(buyerId)).send({ action: "begin_due_diligence" });
-    expect(begin.status).toBe(200);
-    const buyerAuth = await request(app).post(`/api/exchange/transactions/${transactionId}/authorize`).set(await as(buyerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { buyerSandboxApproval: true } });
-    expect(buyerAuth.status).toBe(200);
-    const sellerAuth = await request(app).post(`/api/exchange/transactions/${transactionId}/authorize`).set(await as(sellerId)).send({ approved: true, scope: "sandbox_transaction", evidence: { sellerSandboxApproval: true } });
-    expect(sellerAuth.status).toBe(200);
     const completeDd = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(buyerId)).send({ action: "complete_due_diligence" });
     expect(completeDd.body.transaction.state).toBe("settlement_pending");
+    const prematureFinalize = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(sellerId)).send({ action: "finalize_sandbox_transfer", finalTransferAuthorization: true, simulationOnly: true, evidence: { sandboxTransferComplete: true } });
+    expect(prematureFinalize.status).toBe(409);
+    expect(prematureFinalize.body.error).toMatch(/linked secure transfer workflow is required/i);
+
+    const initiatedTransfer = await request(app).post("/api/transfers").set(await as(sellerId)).send({ transactionId, idempotencyKey: key("linked-secure-transfer") });
+    expect(initiatedTransfer.status).toBe(201);
+    const secureTransferId = initiatedTransfer.body.transfer.transferId as string;
+    const earlyFinalize = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(sellerId)).send({ action: "finalize_sandbox_transfer", finalTransferAuthorization: true, simulationOnly: true, evidence: { sandboxTransferComplete: true } });
+    expect(earlyFinalize.status).toBe(409);
+    expect(earlyFinalize.body.error).toMatch(/buyer_acceptance/i);
+    const cancelledWithActiveTransfer = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(sellerId)).send({ action: "cancel" });
+    expect(cancelledWithActiveTransfer.status).toBe(409);
+    expect(cancelledWithActiveTransfer.body.error).toMatch(/secure transfer must be recovered or resolved/i);
+
+    await progressLinkedSecureTransferThroughAcceptance(secureTransferId, accepted.body.transaction.amountCents);
+    const directCompleteWithoutFinalAuthorization = await request(app).post(`/api/transfers/${secureTransferId}/complete`).set(await as(buyerId)).send({});
+    expect(directCompleteWithoutFinalAuthorization.status).toBe(403);
+    expect(directCompleteWithoutFinalAuthorization.body.error).toMatch(/final transfer authorization/i);
     const finalize = await request(app).post(`/api/exchange/transactions/${transactionId}/advance`).set(await as(sellerId)).send({ action: "finalize_sandbox_transfer", finalTransferAuthorization: true, simulationOnly: true, evidence: { sandboxTransferComplete: true } });
     expect(finalize.status).toBe(200);
+    expect(finalize.body.governedTransferLifecycle).toBe(true);
     expect(finalize.body.transaction.state).toBe("completed");
+    expect(finalize.body.transaction.transferEvidence.secureTransferId).toBe(secureTransferId);
     expect(finalize.body.transaction.transferEvidence.realMoneySettlementExecuted).toBe(false);
     expect(finalize.body.transaction.transferEvidence.externalOwnershipMutationExecuted).toBe(false);
+    expect(finalize.body.secureTransfer.state).toBe("completed");
     const sold = await request(app).get(`/api/exchange/listings/${primaryListingId}`).set(await as(sellerId));
     expect(sold.body.listing.status).toBe("sold");
   }, 120_000);
@@ -311,6 +395,8 @@ describe("Project TITAN Phase 40 SGG Exchange", () => {
     expect(bid.status).toBe(201);
     expect(bid.body.offer.amountCents).toBe(100000);
 
+    const [postSaleBusiness] = await db.insert(businessesTable).values({ ownerId: sellerId, name: "Phase40 post-sale portfolio business", businessType: "saas", revenueModel: "sandbox" }).returning({ id: businessesTable.id });
+    await db.insert(economyLedgerEntries).values({ entryId: key("post-sale-revenue"), userId: sellerId, businessId: postSaleBusiness!.id, category: "receipt", amountCents: 60000, cashImpactCents: 60000, currency: "USD", occurredAt: new Date(), idempotencyKey: key("post-sale-ledger"), metadata: { sandboxEvidence: true } });
     const empire = await request(app).post("/api/exchange/listings").set(await as(sellerId)).send({
       listingType: "entire_empire",
       title: "Entire sandbox empire transfer evaluation",
@@ -319,7 +405,7 @@ describe("Project TITAN Phase 40 SGG Exchange", () => {
       idempotencyKey: key("empire-listing"),
     });
     expect(empire.status).toBe(201);
-    expect(empire.body.listing.metadata.includedBusinessIds).toEqual(expect.arrayContaining([firstBusinessId, targetBusinessId]));
+    expect(empire.body.listing.metadata.includedBusinessIds).toEqual(expect.arrayContaining([firstBusinessId, postSaleBusiness!.id]));
     expect(empire.body.listing.metadata.portfolioOwnershipVerified).toBe(true);
     const empireValidation = await request(app).post(`/api/exchange/listings/${empire.body.listing.listingId}/validate`).set(await as(sellerId)).send({});
     expect(empireValidation.status).toBe(200);

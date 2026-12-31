@@ -1051,7 +1051,7 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "sgg_exchange",
-    description: "Operate the SGG Exchange marketplace: prepare evidence-backed business sale passports/valuations/listings, execute broker commands such as 'Hey ASH, sell Business #2.', search acquisition opportunities with verified-evidence separation, and coordinate authorized professional-service packages/proposals/fulfillment. Sale prices and financial outcomes are never guaranteed; binding transfer or settlement requires separate authorization.",
+    description: "Operate the SGG Exchange marketplace: prepare evidence-backed business sale passports/valuations/listings, execute broker commands such as 'Hey ASH, sell Business #2.', search acquisition opportunities with verified-evidence separation, and coordinate authorized professional-service packages/proposals/fulfillment. Sale prices and financial outcomes are never guaranteed; binding transfer or settlement requires separate authorization, and marketplace completion requires the linked secure-transfer lifecycle.",
     parameters: obj({
       operation: { type: "string", enum: ["metadata", "sell_business", "broker_command", "prepare_passport", "prepare_valuation", "create_listing", "update_listing", "validate_listing", "authorize_listing", "publish_listing", "search_acquisitions", "create_service_package", "market_service", "submit_service_proposal", "fulfill_service"] },
       businessId: int("Optional business id when already in context"),
@@ -1095,12 +1095,12 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "secure_transfer",
-    description: "Coordinate authorized sandbox/internal secure business, portfolio and empire transfers: manifests, confidential data rooms, buyer/seller authorization, agreement/payment-verification evidence, backups, internal ownership reassignment, access rotation, buyer acceptance, recovery, disputes and privacy-preserving ASH-to-ASH handoff. Live settlement, unlicensed custody, external provider mutation, credential transfer and seller private memory transfer are forbidden.",
+    description: "Coordinate authorized sandbox/internal secure business, portfolio and empire transfers: manifests, confidential data rooms, buyer/seller authorization, agreement/payment-verification evidence, backups, internal ownership reassignment, access rotation, buyer acceptance, recovery, disputes and privacy-preserving ASH-to-ASH handoff. Ownership domains are classified explicitly; controlled legal/provider-support evidence is required before preparation when those domains are present. Live settlement, unlicensed custody, external provider mutation, credential transfer and seller private memory transfer are forbidden.",
     parameters: obj({
       operation: { type: "string", enum: ["metadata", "initiate", "verify", "confirm_negotiation", "grant_data_room", "complete_data_room", "authorize", "agreement", "verify_payment", "record_refund", "prepare", "execute_asset_transfer", "rotate_access", "accept", "complete", "recover", "dispute"] },
       transferId: str("Secure transfer id"),
       idempotencyKey: str("Idempotency key for initiation"),
-      input: { type: "object", description: "Lifecycle input such as business ids, data-room findings, authorization evidence, sandbox payment verification, execution authorization, recovery reason or dispute reason." },
+      input: { type: "object", description: "Lifecycle input such as business ids, data-room findings, authorization evidence, sandbox payment verification, transferLegalEvidence, execution authorization, recovery reason or dispute reason." },
     }, ["operation"]),
     kind: "server",
     actionKind: (a) => String(a["operation"] ?? "") === "metadata" ? "read" : "build",
@@ -1126,7 +1126,7 @@ const SPECS: ToolSpec[] = [
         case "execute_asset_transfer": return executeSecureAssetTransfer(userId, transferId, input);
         case "rotate_access": return rotateTransferAccess(userId, transferId, input);
         case "accept": return acceptSecureTransfer(userId, transferId, input);
-        case "complete": return completeSecureTransfer(userId, transferId);
+        case "complete": return completeSecureTransfer(userId, transferId, input);
         case "recover": return recoverSecureTransfer(userId, transferId, input);
         case "dispute": return disputeSecureTransfer(userId, transferId, input);
         default: return { error: "Unsupported secure_transfer operation", status: 400 };

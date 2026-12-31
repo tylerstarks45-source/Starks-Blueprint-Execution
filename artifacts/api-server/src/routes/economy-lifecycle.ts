@@ -3,6 +3,10 @@ import { z } from "zod";
 import { requireAuthActive } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import {
+  analyzeControlledFinancialLedger,
+  FinancialIntelligenceError,
+} from "../lib/financial-intelligence/deterministic-analysis";
+import {
   allocateGrowthExperiment,
   createEconomyReservation,
   createEconomyWallet,
@@ -71,6 +75,21 @@ const transitionSchema = z.object({
   category: z.string().trim().min(2).max(80).optional(),
   idempotencyKey: idempotencySchema,
 });
+
+// Shallow Phase 43 contract surface for controlled financial analysis. Nested
+// transaction/scenario validation remains authoritative in the service schema.
+const controlledFinancialAnalysisContractSchema = z.object({
+  businessId: z.number().int().positive(),
+  analysisKey: z.string().trim().min(3).max(80),
+  currency: currencySchema,
+  periodDays: z.number().int().positive().optional(),
+  transactions: z.array(jsonObject).min(1).max(200),
+  customersAcquired: z.number().int().nonnegative().optional(),
+  cashOnHandCents: z.number().int().nonnegative().optional(),
+  scenarioAssumptions: jsonObject.optional(),
+  requestedExternalAction: jsonObject.optional(),
+  confirmControlledLedger: z.literal(true),
+}).strict();
 
 const reconcileSchema = z.object({
   businessId: z.number().int().positive(),
@@ -157,6 +176,23 @@ router.post("/economy/wallets", async (req, res): Promise<void> => {
 
 router.post("/economy/ledger-entries", async (req, res): Promise<void> => {
   await handleBody(req, res, ledgerEntrySchema, (userId, input) => recordEconomyLedgerEntry(userId, input), true);
+});
+
+router.post("/economy/financial-intelligence/controlled-analysis", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const input = parseBody(controlledFinancialAnalysisContractSchema, req.body, res);
+  if (!input) return;
+  try {
+    const result = await analyzeControlledFinancialLedger(userId, input);
+    res.status(201).json(serialize(result));
+  } catch (error) {
+    if (error instanceof FinancialIntelligenceError) {
+      res.status(error.status).json({ error: error.message, code: error.code });
+      return;
+    }
+    throw error;
+  }
 });
 
 router.post("/economy/measure-events", async (req, res): Promise<void> => {

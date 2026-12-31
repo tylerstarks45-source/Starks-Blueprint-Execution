@@ -763,6 +763,7 @@ import type {
   PostDevicesSessionsSessionIdEventsContractBody,
   PostDevicesSessionsSessionIdInterruptContractBody,
   PostDevicesUnrealAdapterContractBody,
+  PostEconomyFinancialIntelligenceControlledAnalysisContractBody,
   PostEconomyGrowthExperimentsContractBody,
   PostEconomyGrowthExperimentsExperimentIdAllocateContractBody,
   PostEconomyGrowthExperimentsExperimentIdEvaluateContractBody,
@@ -131401,3 +131402,81 @@ export function useGetComputeCreditsUsageContract<TData = Awaited<ReturnType<typ
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getPostEconomyFinancialIntelligenceControlledAnalysisContractUrl = () => {
+
+
+
+
+  return `/api/economy/financial-intelligence/controlled-analysis`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/economy-lifecycle.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /economy/financial-intelligence/controlled-analysis
+ */
+export const postEconomyFinancialIntelligenceControlledAnalysisContract = async (postEconomyFinancialIntelligenceControlledAnalysisContractBody: PostEconomyFinancialIntelligenceControlledAnalysisContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostEconomyFinancialIntelligenceControlledAnalysisContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postEconomyFinancialIntelligenceControlledAnalysisContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostEconomyFinancialIntelligenceControlledAnalysisContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>, TError,{data: BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>, TError,{data: BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>}, TContext> => {
+
+const mutationKey = ['postEconomyFinancialIntelligenceControlledAnalysisContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>, {data: BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postEconomyFinancialIntelligenceControlledAnalysisContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostEconomyFinancialIntelligenceControlledAnalysisContractMutationResult = NonNullable<Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>>
+    export type PostEconomyFinancialIntelligenceControlledAnalysisContractMutationBody = BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>
+    export type PostEconomyFinancialIntelligenceControlledAnalysisContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /economy/financial-intelligence/controlled-analysis
+ */
+export const usePostEconomyFinancialIntelligenceControlledAnalysisContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>, TError,{data: BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postEconomyFinancialIntelligenceControlledAnalysisContract>>,
+        TError,
+        {data: BodyType<PostEconomyFinancialIntelligenceControlledAnalysisContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostEconomyFinancialIntelligenceControlledAnalysisContractMutationOptions(options));
+    }

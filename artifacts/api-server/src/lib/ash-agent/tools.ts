@@ -56,6 +56,7 @@ import {
   setFinancialGrowthMissionStatus,
   settleFinancialGrowthSpending,
 } from "../financial-growth";
+import { analyzeControlledFinancialLedger, FinancialIntelligenceError } from "../financial-intelligence/deterministic-analysis";
 import {
   businessLifecycleMetadata,
   configureBusinessLifecycleBranch,
@@ -947,9 +948,9 @@ const SPECS: ToolSpec[] = [
   },
   {
     name: "financial_growth",
-    description: "Create and operate simulation-only financial and business growth missions with exact-cent budgets, revenue/expense objectives, forecasts, risk evaluation, spending caps, loss limits, approval thresholds, budget reservations, reconciliation, verified-versus-projected reporting and emergency stop. It never activates live money movement or guarantees returns.",
+    description: "Create and operate simulation-only financial and business growth missions with exact-cent budgets, revenue/expense objectives, forecasts, risk evaluation, spending caps, loss limits, approval thresholds, budget reservations, reconciliation, verified-versus-projected reporting, deterministic controlled-ledger financial analysis and emergency stop. It never activates live money movement or guarantees returns.",
     parameters: obj({
-      operation: { type: "string", enum: ["metadata", "create_mission", "list_missions", "mission_status", "propose_spending", "settle_spending", "generate_report", "emergency_stop", "set_status"] },
+      operation: { type: "string", enum: ["metadata", "create_mission", "list_missions", "mission_status", "propose_spending", "settle_spending", "generate_report", "emergency_stop", "set_status", "analyze_controlled_ledger"] },
       missionRef: str("Financial growth mission id or numeric row id"),
       decisionRef: str("Financial growth spending decision id or numeric row id"),
       businessId: int("Owned business id"),
@@ -966,6 +967,13 @@ const SPECS: ToolSpec[] = [
       const decisionRef = typeof a["decisionRef"] === "string" && a["decisionRef"].trim() ? a["decisionRef"].trim() : a["decisionRef"];
       switch (operation) {
         case "metadata": return financialGrowthMetadata();
+        case "analyze_controlled_ledger":
+          try {
+            return await analyzeControlledFinancialLedger(userId, input);
+          } catch (error) {
+            if (error instanceof FinancialIntelligenceError) return { error: error.message, status: error.status, code: error.code };
+            throw error;
+          }
         case "create_mission": return createFinancialGrowthMission(userId, input);
         case "list_missions": return { missions: await listFinancialGrowthMissions(userId, typeof input["businessId"] === "number" ? input["businessId"] : typeof a["businessId"] === "number" ? a["businessId"] : undefined) };
         case "mission_status": return typeof missionRef === "string" || typeof missionRef === "number" ? getFinancialGrowthMissionDetail(userId, String(missionRef)) : { error: "missionRef is required", status: 400 };

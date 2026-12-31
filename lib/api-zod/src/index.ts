@@ -358,6 +358,7 @@ export {
   PostDevicesSessionsSessionIdEventsContractBody,
   PostDevicesSessionsSessionIdInterruptContractBody,
   PostDevicesUnrealAdapterContractBody,
+  PostEconomyFinancialIntelligenceControlledAnalysisContractBody,
   PostEconomyGrowthExperimentsContractBody,
   PostEconomyGrowthExperimentsExperimentIdAllocateContractBody,
   PostEconomyGrowthExperimentsExperimentIdEvaluateContractBody,

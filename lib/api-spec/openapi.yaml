@@ -49303,8 +49303,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /compute/credits/usage:
     get:
       operationId: getComputeCreditsUsageContract
@@ -49313,6 +49311,68 @@ paths:
       description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       responses:
         "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /economy/financial-intelligence/controlled-analysis:
+    post:
+      operationId: postEconomyFinancialIntelligenceControlledAnalysisContract
+      tags: [phase43-contracts]
+      summary: "POST /economy/financial-intelligence/controlled-analysis"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/economy-lifecycle.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "analysisKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "cashOnHandCents":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "confirmControlledLedger":
+                  type: boolean
+                  enum: [true]
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "currency":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "customersAcquired":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "periodDays":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "requestedExternalAction":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "scenarioAssumptions":
+                  type: object
+                  additionalProperties: true
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "transactions":
+                  type: array
+                  items: {}
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["analysisKey","businessId","confirmControlledLedger","currency","transactions"]
+              additionalProperties: true
+      responses:
+        "201":
           description: Successful JSON response
           content:
             application/json:

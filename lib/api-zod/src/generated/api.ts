@@ -22231,3 +22231,23 @@ export const PostExecutiveBrainMultiBusinessOperationsContractResponse = zod.rec
  * @summary GET /compute/credits/usage
  */
 export const GetComputeCreditsUsageContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/economy-lifecycle.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /economy/financial-intelligence/controlled-analysis
+ */
+export const PostEconomyFinancialIntelligenceControlledAnalysisContractBody = zod.object({
+  "analysisKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "businessId": zod.number().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "cashOnHandCents": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "confirmControlledLedger": zod.literal(true).describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "currency": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "customersAcquired": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "periodDays": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "requestedExternalAction": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "scenarioAssumptions": zod.record(zod.string(), zod.unknown()).optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "transactions": zod.array(zod.unknown()).describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostEconomyFinancialIntelligenceControlledAnalysisContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

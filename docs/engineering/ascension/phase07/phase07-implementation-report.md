@@ -232,9 +232,9 @@ Current integration surface is the backend cognitive-foundation governed invocat
 
 ## 14. Reviewed source checkpoint
 
-The implementation checkpoint is recorded in the Git history for the controlled Phase 07 branch. Final branch-head CI/review status remains externally authoritative before any merge decision.
+Implementation checkpoint: commit `ec8e7141867d2586862c49911f534b797318a702`, tree `e5299dc249c1223a4d802e3211527de33963f5c0`. Final branch-head CI/review status remains externally authoritative before any merge decision.
 
-Controlled review PR: to be opened as a dependent stack layer above Phase 06/PR #134 in GitHub stack #132.
+Controlled review PR: opened as a dependent stack layer above Phase 06/PR #134 in GitHub stack #132.
 
 This report must not be treated as merged, production-deployed, commercially certified, legally certified or complete ASCENSION delivery.
 

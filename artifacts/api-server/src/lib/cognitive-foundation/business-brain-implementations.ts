@@ -3,6 +3,7 @@ import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import { commerceCheckoutSessions, commerceProducts, customerProfiles, db } from "@workspace/db";
 import { createBusinessLifecycle } from "../business-lifecycle";
+import { runControlledBusinessLifecycle } from "../business-lifecycle/controlled-end-to-end";
 import { createOperationsWorkflow } from "../operations-lifecycle";
 import { createFinancialGrowthMission } from "../financial-growth";
 import { getEconomyProfitability } from "../economy-lifecycle";
@@ -107,10 +108,25 @@ const businessOperationsInputSchema = z.discriminatedUnion("operation", [
     missionId: positiveId.optional(),
     incomePlanId: positiveId.optional(),
   }).strict(),
+  z.object({
+    operation: z.literal("execute_controlled_business_lifecycle"),
+    userId: positiveId,
+    businessId: positiveId.optional(),
+    newBusiness: z.object({
+      name: z.string().trim().min(3).max(160),
+      typeKey: z.string().trim().min(2).max(80),
+      websiteUrl: z.string().trim().url().max(1_000).optional(),
+      notes: z.string().trim().max(1_000).optional(),
+    }).strict().optional(),
+    objective: objectiveSchema,
+    businessModel: z.enum(["ecommerce", "saas", "affiliate_marketing", "digital_products", "professional_services", "unfamiliar"]).default("digital_products"),
+    confirmSandboxOperations: z.literal(true),
+    idempotencyKey: idempotencyKeySchema,
+  }).strict(),
 ]);
 
 const businessOperationsOutputSchema = z.object({
-  operation: z.enum(["create_lifecycle", "create_operations_workflow"]),
+  operation: z.enum(["create_lifecycle", "create_operations_workflow", "execute_controlled_business_lifecycle"]),
   businessId: positiveId,
   duplicate: z.boolean(),
   simulationOnly: z.boolean(),
@@ -121,6 +137,18 @@ const businessOperationsOutputSchema = z.object({
   workflowStatus: z.string().optional(),
   stepCount: z.number().int().nonnegative().optional(),
   missionDbId: positiveId.nullable().optional(),
+  controlledLifecycleContractVersion: z.string().optional(),
+  controlledBusinessId: positiveId.optional(),
+  businessCreated: z.boolean().optional(),
+  onboardingImportId: z.string().nullable().optional(),
+  lifecycleCompletedStages: z.number().int().nonnegative().optional(),
+  operationsWorkflowId: z.string().nullable().optional(),
+  operationsCompleted: z.boolean().optional(),
+  generatedAssetCount: z.number().int().nonnegative().optional(),
+  monitoringSetupPresent: z.boolean().optional(),
+  optimizationEvidencePresent: z.boolean().optional(),
+  verificationPassed: z.boolean().optional(),
+  generatedAssets: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
 export type BusinessOperationsInput = z.infer<typeof businessOperationsInputSchema>;
@@ -133,12 +161,50 @@ export function businessOperationsBrainImplementation(): BrainImplementation<Bus
     outputSchema: businessOperationsOutputSchema,
     memoryPolicy: { readScopes: ["business"], writeScopes: ["business-lifecycle", "operations"], crossBusinessAccess: "deny" },
     authorityRequirements: { permission: "brain:business-operations-brain" },
-    supportedTaskClassifications: ["business-lifecycle-creation", "operations-workflow-creation"],
+    supportedTaskClassifications: ["business-lifecycle-creation", "operations-workflow-creation", "controlled-business-lifecycle-execution"],
     modelProfiles: [],
-    resourceLimits: { maxExecutionMs: 30_000, maxInferenceRequests: 0 },
+    resourceLimits: { maxExecutionMs: 240_000, maxInferenceRequests: 0 },
     evaluationSuiteReference: "src/__tests__/ascension-phase05-business-brains.test.ts",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
+      if (input.operation === "execute_controlled_business_lifecycle") {
+        const result = objectRecord(await runControlledBusinessLifecycle({
+          userId: input.userId,
+          businessId: input.businessId,
+          newBusiness: input.newBusiness,
+          objective: input.objective,
+          businessModel: input.businessModel,
+          confirmSandboxOperations: input.confirmSandboxOperations,
+          idempotencyKey: input.idempotencyKey,
+        }));
+        const lifecycle = nestedRecord(result, "lifecycle");
+        const operations = nestedRecord(result, "operations");
+        const verification = nestedRecord(result, "verification");
+        const onboarding = nestedRecord(result, "onboarding");
+        const generatedAssets = objectRecord(result.generatedAssets);
+        const generatedAssetCount = Object.values(generatedAssets).filter((value) => value != null && value !== "").length;
+        return {
+          operation: input.operation,
+          businessId: Number(result.businessId),
+          duplicate: lifecycle.duplicateRun === true || lifecycle.duplicateCreation === true,
+          simulationOnly: true,
+          lifecycleId: typeof lifecycle.lifecycleId === "string" ? lifecycle.lifecycleId : null,
+          lifecycleStatus: typeof lifecycle.status === "string" ? lifecycle.status : "unknown",
+          stageCount: Number(lifecycle.completedStages ?? 0),
+          controlledLifecycleContractVersion: typeof result.contractVersion === "string" ? result.contractVersion : undefined,
+          controlledBusinessId: Number(result.businessId),
+          businessCreated: result.businessCreated === true,
+          onboardingImportId: typeof onboarding.importId === "string" ? onboarding.importId : null,
+          lifecycleCompletedStages: Number(lifecycle.completedStages ?? 0),
+          operationsWorkflowId: typeof operations.workflowId === "string" ? operations.workflowId : null,
+          operationsCompleted: operations.workflowStatus === "completed" && operations.allStepsCompleted === true,
+          generatedAssetCount,
+          monitoringSetupPresent: verification.monitoringSetupPresent === true,
+          optimizationEvidencePresent: verification.optimizationEvidencePresent === true,
+          verificationPassed: verification.controlledEndToEndWorkflow === true && verification.executableOperationsCompleted === true,
+          generatedAssets,
+        };
+      }
       await requireOwnedBusiness(input.userId, input.businessId);
       if (input.operation === "create_lifecycle") {
         const result = unwrapService(await createBusinessLifecycle(input.userId, {
@@ -182,10 +248,14 @@ export function businessOperationsBrainImplementation(): BrainImplementation<Bus
     validateOutcome: async (output) => ({
       passed: output.operation === "create_lifecycle"
         ? typeof output.lifecycleId === "string" && (output.stageCount ?? 0) > 0
-        : typeof output.workflowId === "string" && output.workflowId.length > 0 && (output.stepCount ?? 0) > 0,
+        : output.operation === "create_operations_workflow"
+          ? typeof output.workflowId === "string" && output.workflowId.length > 0 && (output.stepCount ?? 0) > 0
+          : output.verificationPassed === true && output.operationsCompleted === true && (output.generatedAssetCount ?? 0) >= 10,
       summary: output.operation === "create_lifecycle"
         ? `Lifecycle ${output.lifecycleId ?? "missing"} with ${output.stageCount ?? 0} stage(s)`
-        : `Workflow ${output.workflowId ?? "missing"} with ${output.stepCount ?? 0} step(s)`,
+        : output.operation === "create_operations_workflow"
+          ? `Workflow ${output.workflowId ?? "missing"} with ${output.stepCount ?? 0} step(s)`
+          : `Controlled lifecycle ${output.lifecycleId ?? "missing"} completed ${output.lifecycleCompletedStages ?? 0} stages, operations ${output.operationsCompleted === true ? "completed" : "incomplete"}, ${output.generatedAssetCount ?? 0} generated asset reference(s)`,
     }),
   };
 }

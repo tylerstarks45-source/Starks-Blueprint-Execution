@@ -1,5 +1,4 @@
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { AshProject, AshGoal, AshTask } from "@workspace/db";
 import { addKnowledgeEntry } from "./knowledge-memory";
@@ -12,12 +11,17 @@ import { resolveBusinessIdForSystemInstance } from "./business-memory";
 // Hooked from PATCH /api/executive-brain/projects/:id when status transitions
 // to "completed" (fire-and-forget from the route — a slow/failed
 // summarization must never block the status update the user asked for).
+export interface ProjectCompletionLearningOutcome {
+  recorded: boolean;
+  knowledgeEntryId: number | null;
+}
+
 export async function recordProjectCompletionLessons(params: {
   userId: number;
   project: AshProject;
   goals: AshGoal[];
   tasks: AshTask[];
-}): Promise<void> {
+}): Promise<ProjectCompletionLearningOutcome> {
   const { userId, project, goals, tasks } = params;
 
   try {
@@ -34,7 +38,7 @@ export async function recordProjectCompletionLessons(params: {
         `Tasks: ${tasks.map((t) => `[${t.status}] ${t.description}`).join("; ") || "none recorded"}`,
         `Project memory notes: ${projectMemory.map((m) => m.content).join("; ") || "none recorded"}`,
       ].join("\n"),
-      model: MODELS.utility,
+      routingProfile: "structured_data_extraction",
     });
 
     const match = summary.content.match(/\{[\s\S]*\}/);
@@ -53,7 +57,7 @@ export async function recordProjectCompletionLessons(params: {
     // project/business's run — scope it there by default rather than
     // leaking it into the user's other businesses' knowledge retrieval.
     const businessId = await resolveBusinessIdForSystemInstance(project.systemInstanceId);
-    await addKnowledgeEntry({
+    const entry = await addKnowledgeEntry({
       userId,
       sourceProjectId: project.id,
       category: "project_retrospective",
@@ -67,7 +71,9 @@ export async function recordProjectCompletionLessons(params: {
     });
 
     logger.info({ userId, projectId: project.id }, "Memory Engine: recorded project completion lessons");
+    return { recorded: true, knowledgeEntryId: entry.id };
   } catch (err) {
     logger.warn({ err, userId, projectId: project.id }, "Memory Engine: failed to record project completion lessons");
+    return { recorded: false, knowledgeEntryId: null };
   }
 }

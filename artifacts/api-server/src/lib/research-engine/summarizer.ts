@@ -1,6 +1,5 @@
 import type { AshResearchType } from "@workspace/db";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { RawFinding, StructuredSummary } from "./types";
 
@@ -49,7 +48,7 @@ Return ONLY valid JSON shaped exactly like:
   "confidenceScore": <0-100 integer, honest about how well-supported this is>
 }`,
       prompt: `Research type: ${researchType}\nObjective: ${objective}\n\nRaw findings:\n${findingsText}`,
-      model: MODELS.utility,
+      routingProfile: "structured_data_extraction",
     });
 
     const match = result.content.match(/\{[\s\S]*\}/);

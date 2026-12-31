@@ -203,6 +203,7 @@ export async function invokeBrain<TInput, TResult>(brain: BrainImplementation<TI
       taskId: task.taskId,
       brainId: brain.definition.name,
       status: validation && !validation.passed ? "partial" : "completed",
+      output,
       findings: [],
       recommendations: [],
       validationResults: validation ? [{ validator: `${brain.definition.name}.outcome`, status: validation.passed ? "passed" : "warning", summary: validation.summary }] : [],

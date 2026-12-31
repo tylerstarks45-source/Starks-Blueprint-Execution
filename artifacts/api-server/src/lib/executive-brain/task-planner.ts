@@ -1,7 +1,6 @@
 import { db, ashTasksTable, type AshTask, ASH_TASK_ENGINES, type AshTaskEngine } from "@workspace/db";
 import { eq, desc, and, inArray } from "drizzle-orm";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { PlannedTask } from "./types";
 
@@ -123,10 +122,9 @@ async function decomposeIntoTasks(message: string, userId?: number): Promise<Pla
         `[{"description": string, "priority": "low"|"medium"|"high"|"critical", "assignedEngine": string, "dependsOnIndexes": number[]}]. ` +
         `Keep it to 2-6 tasks. "dependsOnIndexes" holds 0-based indexes of earlier tasks in this same array that must finish first.`,
       prompt: message.slice(0, 1500),
-      model: MODELS.utility,
+      routingProfile: "structured_data_extraction",
       ashSubsystem: "executive_brain",
       agentId: "task_planner",
-      capability: "structured_extraction",
     });
     const match = result.content.match(/\[[\s\S]*\]/);
     if (!match) throw new Error("no JSON array in task decomposition response");

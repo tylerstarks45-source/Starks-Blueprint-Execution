@@ -41,7 +41,8 @@ import { publishForOwnedSystem, PUBLISHING_CHANNELS } from "../lib/publishing";
 import { computeNextRunAt as _computeNextRunAt } from "../lib/runtime/schedule-time";
 import { complete, streamCompletion } from "../lib/openrouter";
 import { MODELS, chainFor, chainForAgentMode, depthNoteForAgentMode, resolveAgentMode } from "../lib/models";
-import { buildLearnedPatternsNote, getBrainOverview, distillAshBrain } from "../lib/ash-brain";
+import { buildLearnedPatternsNote, getBrainOverview } from "../lib/ash-brain";
+import { invokeSelfImprovingDistillationBrain } from "../lib/cognitive-foundation/canonical-brain-implementations";
 import { buildOpportunityResearchNote } from "../lib/research-engine/opportunity-scan";
 import { hasCredits } from "../lib/credits";
 import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
@@ -2515,8 +2516,10 @@ router.post("/ai-orchestrator/brain/distill", async (req, res): Promise<void> =>
   const admin = await requireAdmin(req, res);
   if (admin === null) return;
   try {
-    const result = await distillAshBrain();
-    res.json({ success: true, ...result });
+    const invocation = await invokeSelfImprovingDistillationBrain(`manual-distill-${Date.now()}`);
+    if (invocation.status === "failed") throw new Error(invocation.error?.message ?? "distillation brain invocation failed");
+    const output = invocation.output as { distilled?: { lessons: number; scanned: number; skipped?: boolean } } | undefined;
+    res.json({ success: true, ...(output?.distilled ?? { lessons: 0, scanned: 0 }) });
   } catch (err) {
     req.log.error({ err }, "Manual ASH brain distillation failed");
     res.status(500).json({ error: "Distillation failed" });

@@ -17,7 +17,7 @@ import type {
 const HIGH_COMPOSITE_THRESHOLD = 0.85;   // technologies worth evaluating for addition
 const COMPATIBLE_SCORE_THRESHOLD = 0.75; // must be reasonably compatible
 const ALREADY_INTEGRATED = new Set([
-  "postgresql:database", "pgvector:extension", "nodejs:runtime",
+  "postgresql:database", "nodejs:runtime",
   "nixos:platform", "chromium:browser", "playwright:automation",
   "replit:platform", "openrouter:platform", "stripe:payments", "resend:email",
 ]);

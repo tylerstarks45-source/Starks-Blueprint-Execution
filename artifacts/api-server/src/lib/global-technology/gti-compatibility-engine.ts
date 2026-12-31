@@ -10,7 +10,7 @@ const ASH_STACK = {
   runtime: "nodejs",
   os: "nixos",
   database: "postgresql",
-  vectorDb: "pgvector",
+  vectorDb: "none-active",
   containerized: false,
   adapters: ["browser", "api", "database", "llm", "filesystem"],
   languages: ["typescript", "javascript"],
@@ -58,7 +58,7 @@ const CATEGORY_COMPAT: Record<string, CompatibilityProfile> = {
 // Refine compatibility for specific technologies where the category default is wrong.
 const TECHNOLOGY_OVERRIDES: Record<string, Partial<CompatibilityProfile>> = {
   "postgresql:database":   { level: "compatible", score: 0.99, complexity: "trivial", blockers: [], requirements: ["Already deployed"] },
-  "pgvector:extension":    { level: "compatible", score: 0.99, complexity: "trivial", blockers: [], requirements: ["Already deployed"] },
+  "pgvector:extension":    { level: "partial", score: 0.82, complexity: "medium", blockers: ["No approved embedding pipeline", "Extension availability and migration safety are unverified"], requirements: ["Database extension verification", "semantic-memory architecture decision", "embedding pipeline approval"] },
   "nodejs:runtime":        { level: "compatible", score: 0.99, complexity: "trivial", blockers: [], requirements: ["Already deployed"] },
   "nixos:platform":        { level: "compatible", score: 0.99, complexity: "trivial", blockers: [], requirements: ["Current OS"] },
   "chromium:browser":      { level: "compatible", score: 0.99, complexity: "trivial", blockers: [], requirements: ["Already installed via Nix"] },

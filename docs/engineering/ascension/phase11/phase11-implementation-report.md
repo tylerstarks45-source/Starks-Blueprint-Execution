@@ -186,7 +186,7 @@ No frontend runtime source or user-facing frontend contract was added in Phase 1
 
 Implementation checkpoint: `1c2b7dce` (`Add ASCENSION phase 11 evolution technology evaluation`). Final branch-head CI/review status remains externally authoritative before any merge decision.
 
-Controlled review PR: pending at report-checkpoint recording time. It must be created as the dependent top layer above Phase 10/PR #138 in GitHub stack #132 and must remain unmerged unless separately authorized.
+Controlled review PR: https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/139, created as the dependent top layer above Phase 10/PR #138 in GitHub stack #132. It must remain unmerged unless separately authorized.
 
 This report must not be treated as merged, production-deployed, commercially certified or complete ASCENSION delivery.
 

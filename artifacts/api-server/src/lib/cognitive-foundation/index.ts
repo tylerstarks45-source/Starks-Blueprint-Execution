@@ -17,10 +17,12 @@ export * from "./cognitive-memory";
 export * from "./artifact-graph";
 export { registerCoreBrains } from "./register-core-brains";
 export { registerBusinessBrains } from "./register-business-brains";
+export { registerEngineeringBrains } from "./register-engineering-brains";
 export * from "./canonical-brain-implementations";
 export * from "./canonical-mission";
 export * from "./business-brain-implementations";
 export * from "./canonical-business-workflow";
+export * from "./engineering-brain-implementations";
 
 import { logger } from "../logger";
 import { countBrains, getCognitiveHealthReport } from "./brain-registry";
@@ -30,6 +32,7 @@ import { declareOrchestrationExtensionPoints } from "./orchestration";
 import { declareReflectionExtensionPoints } from "./reasoning";
 import { registerCoreBrains } from "./register-core-brains";
 import { registerBusinessBrains } from "./register-business-brains";
+import { registerEngineeringBrains } from "./register-engineering-brains";
 import { declareContextExtensionPoints } from "../executive-context/context-extension-points";
 import { declareJudgmentExtensionPoints } from "../executive-judgment/judgment-extension-points";
 import { declareGoalExtensionPoints } from "../executive-goal/goal-extension-points";
@@ -155,6 +158,7 @@ export function initializeCognitiveFoundation(): CognitiveFoundationSummary {
       declareUECIOSExtensionPoints();                // Build 057: eight unified external capability & integration seams
       registerCoreBrains();
       registerBusinessBrains();
+      registerEngineeringBrains();
       initialized = true;
 
       // Warm the health cache so the Executive Brain's zero-I/O advisory

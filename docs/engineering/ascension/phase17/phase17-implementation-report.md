@@ -195,13 +195,13 @@ No frontend runtime page was changed. Specialist-project execution is currently 
 
 ## 12. Reviewed source checkpoint
 
-Controlled implementation commit: pending final commit
+Controlled implementation commit: `79cf9668bca2a999997b2a53bafa2025a8f937a6`
 
-Reviewed implementation tree: pending final commit
+Reviewed implementation tree: `dfd0fe585034da5867c96af09df33c5f0f82d6e5`
 
 Branch: `devin/1798726200-ascension-phase17-omega`
 
-The checkpoint will be updated after the final controlled commit produced from the validated source state. No production deployment, external live inference, financial transaction, public registration, external-account modification or Replit synchronization was performed.
+The checkpoint is the committed source state produced after the final isolated regression, focused acceptance harness, typecheck, build, contract verification, diff validation and secret scans recorded above. No production deployment, external live inference, financial transaction, public registration, external-account modification or Replit synchronization was performed.
 
 ## 13. Recovery instructions
 

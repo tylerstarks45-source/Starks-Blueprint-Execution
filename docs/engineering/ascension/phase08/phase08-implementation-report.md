@@ -253,7 +253,7 @@ No frontend runtime source or user-facing frontend contract was added in Phase 0
 
 ## 14. Reviewed source checkpoint
 
-The implementation checkpoint is recorded in the Git history for the controlled Phase 08 branch. Final branch-head CI/review status remains externally authoritative before any merge decision.
+Implementation checkpoint: commit `2878e9314fba5f8e6add241a23f1817dc155539d`, tree `8ff96f23bdce053e6361e87be1d6d98f4a3e3a39`. Final branch-head CI/review status remains externally authoritative before any merge decision.
 
 Controlled review PR: opened as a dependent stack layer above Phase 07/PR #135 in GitHub stack #132.
 

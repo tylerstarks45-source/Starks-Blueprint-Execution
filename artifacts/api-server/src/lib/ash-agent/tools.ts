@@ -1490,7 +1490,42 @@ const TYPE_CHECKS: Record<string, (v: unknown) => boolean> = {
   object: (v) => typeof v === "object" && v !== null && !Array.isArray(v),
 };
 
-/** Enforces a tool's top-level schema: required fields, types and enums; drops undeclared fields. */
+function validateSchemaValue(path: string, value: unknown, schema: JsonSchema, depth = 0): string | null {
+  if (depth > 12) return `${path} exceeds the supported schema depth`;
+  const schemaType = schema["type"] as string | undefined;
+  const check = schemaType ? TYPE_CHECKS[schemaType] : undefined;
+  if (check && !check(value)) return `${path} must be ${schemaType}`;
+  const allowed = schema["enum"] as unknown[] | undefined;
+  if (allowed && !allowed.includes(value)) return `${path} must be one of ${allowed.join(", ")}`;
+  if (schemaType === "object" && value && typeof value === "object" && !Array.isArray(value)) {
+    const properties = (schema["properties"] ?? {}) as Record<string, JsonSchema>;
+    const required = (schema["required"] ?? []) as string[];
+    const objectValue = value as Record<string, unknown>;
+    for (const requiredKey of required) {
+      if (objectValue[requiredKey] === undefined || objectValue[requiredKey] === null) return `${path}.${requiredKey} is required`;
+    }
+    for (const [key, child] of Object.entries(properties)) {
+      const childValue = objectValue[key];
+      if (childValue === undefined || childValue === null) continue;
+      const error = validateSchemaValue(`${path}.${key}`, childValue, child, depth + 1);
+      if (error) return error;
+    }
+  }
+  if (schemaType === "array" && Array.isArray(value)) {
+    const items = schema["items"] as JsonSchema | undefined;
+    if (items) {
+      for (const [index, item] of value.entries()) {
+        const error = validateSchemaValue(`${path}[${index}]`, item, items, depth + 1);
+        if (error) return error;
+      }
+    }
+  }
+  return null;
+}
+
+/** Enforces a tool's schema: required fields, types, enums and declared nested
+ * object/array shapes; drops undeclared top-level fields. Open-ended objects
+ * remain open-ended when their schema declares no closed property set. */
 export function checkToolArgs(name: string, args: Args): Checked {
   const spec = getTool(name);
   if (!spec) return { ok: false, error: `Unknown tool ${name}` };
@@ -1503,10 +1538,8 @@ export function checkToolArgs(name: string, args: Args): Checked {
       if (required.includes(key)) return { ok: false, error: `Missing ${key}` };
       continue;
     }
-    const check = TYPE_CHECKS[prop["type"] as string];
-    if (check && !check(value)) return { ok: false, error: `${key} must be ${prop["type"] as string}` };
-    const allowed = prop["enum"] as unknown[] | undefined;
-    if (allowed && !allowed.includes(value)) return { ok: false, error: `${key} must be one of ${allowed.join(", ")}` };
+    const error = validateSchemaValue(key, value, prop);
+    if (error) return { ok: false, error };
     out[key] = value;
   }
   return { ok: true, args: out };

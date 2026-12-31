@@ -147,6 +147,15 @@ export async function verifyLaunchConnection(userId: number, a: LaunchInput) {
   return { fingerprint: credentialFingerprint(scope, creds) };
 }
 
+/** Local credential-state fingerprint for approval binding. Unlike
+ * verifyLaunchConnection this performs no external connection test; it only
+ * resolves the owner's currently configured credential references. */
+export async function launchCredentialFingerprint(userId: number, a: LaunchInput): Promise<string | null> {
+  const prepared = await prepareLaunch(userId, a);
+  if ("error" in prepared) return null;
+  return credentialFingerprint(prepared.scope, prepared.creds);
+}
+
 export async function runLaunchAction(userId: number, a: LaunchInput, fingerprint?: string) {
   const prepared = await prepareLaunch(userId, a, fingerprint);
   if ("error" in prepared) return prepared;

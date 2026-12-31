@@ -4,6 +4,7 @@ import { detectResearchIntent } from "../research-engine";
 import { retrieveGovernedMemory } from "../memory-engine";
 import { invokeBrain, type BrainImplementation } from "./brain-invocation";
 import { getBrain, listBrains } from "./brain-registry";
+import { getApprovedSpecialistBrainFactory } from "./specialist-expansion";
 import { findCapabilities, listCapabilities } from "./capability-registry";
 import { getExtensions, registerExtension } from "./extension-points";
 import { runWithInferenceBudget } from "./inference-budget";
@@ -502,7 +503,7 @@ async function executeOneTask(params: {
   signal?: AbortSignal;
 }): Promise<{ envelope: BrainResultEnvelope; execution: z.infer<typeof taskExecutionSchema> }> {
   const implementations = helixBrainImplementations();
-  const factory = implementations[params.task.brainId];
+  const factory = implementations[params.task.brainId] ?? getApprovedSpecialistBrainFactory(params.task.brainId);
   if (!factory) {
     const envelope: BrainResultEnvelope = {
       contractVersion: "ascension.cognitive.v1" as const,
@@ -601,7 +602,7 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
   const tasks = normalizeTasks(input);
   const uniqueBrains = [...new Set(tasks.map((task) => task.brainId))];
   const implementations = helixBrainImplementations();
-  const missing = uniqueBrains.filter((brainId) => !implementations[brainId]);
+  const missing = uniqueBrains.filter((brainId) => !implementations[brainId] && !getApprovedSpecialistBrainFactory(brainId));
   if (missing.length > 0) throw new Error(`No governed executable HELIX adapter exists for: ${missing.join(", ")}`);
   const depth = dependencyDepth(tasks);
   if (depth > input.maxDelegationDepth) {

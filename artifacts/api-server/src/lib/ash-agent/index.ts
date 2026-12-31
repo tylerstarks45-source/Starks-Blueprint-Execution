@@ -6,7 +6,7 @@ import { logger } from "../logger";
 import { OutOfCreditsError } from "../credits";
 import { ASH_TOOLS, ALL_TOOL_DEFS, getTool, checkToolArgs, editableMemoryFilter } from "./tools";
 import { decide, toolActionKind, type ToolActionKind } from "../ash-control/policy";
-import { customIntegrationScopeError, integrationActionKind, integrationExecutionFingerprint } from "../custom-integrations";
+import { customIntegrationScopeError, integrationActionKind } from "../custom-integrations";
 import { isTeamMemberPaused, recordTeamActivity } from "../ventures";
 import { canResumeLaunch, checkLaunchConnection, launchActionKind, launchInput, runLaunchAction } from "../launch";
 import { createPendingApproval } from "../approvals";
@@ -18,6 +18,7 @@ import { isFounderAdmin } from "../auth";
 import { SPECIALISTS, SPECIALIST_MAX_STEPS, SPECIALIST_MAX_CONSULTATIONS, customSpecialist, type SpecialistKey } from "./specialists";
 import { replayMissionAction, runMissionAction } from "../ash-missions/action-journal";
 import { runExecutiveBrain } from "../executive-brain";
+import { buildUnifiedToolApprovalPayload, executeUnifiedTool } from "../unified-tool-execution";
 
 export interface ClientToolCall {
   type: string;
@@ -93,12 +94,17 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     title = `${spec.name === "forget_memory" ? "Forget" : "Correct"} memory #${id}: ${topic}`;
   }
   signal?.throwIfAborted();
-  const integrationBusinessId = Number.isInteger(args["businessId"]) ? Number(args["businessId"]) : control.businessId ?? null;
-  const integrationFingerprint = spec.name === "run_integration_action"
-    ? await integrationExecutionFingerprint(userId, String(args["integration"] ?? ""), integrationBusinessId)
-    : null;
-  if (spec.name === "run_integration_action" && !integrationFingerprint) {
-    return { allowed: false, result: { error: "The custom integration is unavailable. Define it again before approving this action." }, step: { tool: spec.name, ok: false } };
+  const unifiedPayload = await buildUnifiedToolApprovalPayload({
+    userId,
+    toolName: spec.name,
+    args,
+    businessId,
+    missionId: control.missionId ?? null,
+    stepIndex: control.stepIndex ?? null,
+    actionKind: kind,
+  });
+  if (!unifiedPayload.ok) {
+    return { allowed: false, result: { error: unifiedPayload.error }, step: { tool: spec.name, ok: false } };
   }
   const approval = await createPendingApproval({
     businessId,
@@ -107,9 +113,10 @@ async function gate(userId: number, control: AgentControl, spec: { name: string;
     riskLevel: kind === "spend" || kind === "delete" || kind === "legal" ? "high" : "low",
     title,
     description: d.reason,
-    payload: { action: "ash_tool", tool: spec.name, args: journalArgs ?? args, ...(journalArgs && journalArgs !== args ? { executionArgs: args } : {}),
-      ...(control.missionId != null ? { missionId: control.missionId, stepIndex: control.stepIndex } : {}),
-      ...(connectionFingerprint ? { connectionFingerprint } : {}), ...(integrationFingerprint ? { integrationFingerprint } : {}) },
+    payload: {
+      ...unifiedPayload.payload,
+      ...(journalArgs && journalArgs !== args ? { args: journalArgs, journalArgs, executionArgs: args } : {}),
+    },
   });
   return {
     allowed: false,
@@ -405,9 +412,19 @@ export async function runAshAgent(opts: {
           steps.push(g.step);
           continue;
         }
-        const value = control.missionId != null && control.stepIndex != null && kind !== "read"
-          ? await runMissionAction(opts.userId, control.missionId, control.stepIndex, spec.name, args, () => spec.run!(opts.userId, actionArgs))
-          : await spec.run!(opts.userId, actionArgs);
+        const unified = await executeUnifiedTool({
+          userId: opts.userId,
+          toolName: spec.name,
+          arguments: actionArgs,
+          businessId: control.businessId ?? null,
+          missionId: control.missionId ?? null,
+          stepIndex: control.stepIndex ?? null,
+          interactive: control.interactive === true,
+          journalArguments: args,
+        });
+        const value = unified.result !== undefined
+          ? unified.result
+          : { error: unified.error ?? "Unified tool execution failed" };
         if (value && typeof value === "object" && "reconciliationRequired" in value && value.reconciliationRequired && "error" in value) {
           steps.push({ tool: spec.name, ok: false, reconciliationRequired: true });
           return { content: String(value.error), clientCalls, steps, model: result.model };

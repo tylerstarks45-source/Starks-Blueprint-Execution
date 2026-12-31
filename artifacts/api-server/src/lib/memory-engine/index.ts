@@ -7,6 +7,7 @@ import { getRelevantLongTermMemory } from "./long-term-memory";
 import { getRelevantProjectMemory } from "./project-memory";
 import { getBusinessMemoryForSystemInstance } from "./business-memory";
 import { getRelevantKnowledge } from "./knowledge-memory";
+import { retrieveGovernedMemory } from "./advanced-memory";
 import type { RelevantMemoryBundle } from "./types";
 
 export * from "./types";
@@ -18,6 +19,9 @@ export * as KnowledgeMemory from "./knowledge-memory";
 export { captureAutoMemory } from "./auto-memory";
 export { runMemoryMaintenance } from "./maintenance";
 export { recordProjectCompletionLessons } from "./learning";
+export * from "./advanced-memory";
+export * from "./memory-knowledge-graph";
+export * from "./memory-learning-orchestration";
 
 // ─── Memory Engine (ASH Brain v2.0 — Phase 1.2) ────────────────────────────
 // Single entry point: retrieve relevant memory across all 5 layers for the
@@ -56,15 +60,22 @@ export async function retrieveRelevantMemory(params: {
   ]);
 
   const contextNote = renderContextNote({ working, longTerm, project: projectMem, business, knowledge });
+  const governed = await retrieveGovernedMemory({
+    userId,
+    query: message,
+    businessId: businessId ?? null,
+    projectId: project.id,
+    crossBusinessMode,
+  });
 
-  return { working, longTerm, project: projectMem, business, knowledge, contextNote };
+  return { working, longTerm, project: projectMem, business, knowledge, contextNote, governed };
 }
 
 function logCatch(err: unknown, layer: string): void {
   logger.warn({ err, layer }, "Memory Engine: retrieval failed for a layer, continuing without it");
 }
 
-function renderContextNote(bundle: Omit<RelevantMemoryBundle, "contextNote">): string {
+function renderContextNote(bundle: Pick<RelevantMemoryBundle, "working" | "longTerm" | "project" | "business" | "knowledge">): string {
   const { working, longTerm, project, business, knowledge } = bundle;
   const lines: string[] = [];
 

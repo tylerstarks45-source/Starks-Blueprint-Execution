@@ -1,4 +1,5 @@
 import type { AshProject, AshGoal, AshTask, AshProjectMemory, BusinessMemory, AshKnowledgeEntry, UserMemory } from "@workspace/db";
+import type { GovernedMemoryRetrievalResult } from "./advanced-memory";
 
 // ─── ASH Brain v2.0 — Memory Engine (Phase 1.2) shared types ───────────────
 // Five layers, per the spec:
@@ -23,6 +24,9 @@ export interface RelevantMemoryBundle {
   knowledge: AshKnowledgeEntry[];
   // Rendered, ready-to-inject prompt note (already relevance-filtered/capped).
   contextNote: string;
+  // ASCENSION Phase 09 additive governed retrieval evidence. The original
+  // five-layer arrays above are preserved for existing callers.
+  governed: GovernedMemoryRetrievalResult;
 }
 
 // What the auto-memory extractor classifies a piece of text into.

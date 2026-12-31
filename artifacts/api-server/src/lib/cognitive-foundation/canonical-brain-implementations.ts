@@ -358,6 +358,7 @@ const memoryOutputSchema = z.object({
   business: unknownValue,
   knowledge: unknownArray,
   contextNote: z.string(),
+  governed: unknownValue,
 }).strict();
 
 export type CanonicalMemoryInput = z.infer<typeof memoryInputSchema> & {
@@ -387,8 +388,8 @@ export function memoryEngineImplementation(): BrainImplementation<CanonicalMemor
       return await retrieveRelevantMemory(input) as CanonicalMemoryOutput;
     },
     validateOutcome: async (output) => ({
-      passed: typeof output.contextNote === "string" && output.working != null,
-      summary: `Retrieved ${output.longTerm.length + output.project.length + output.knowledge.length} relevant memory item(s)`,
+      passed: typeof output.contextNote === "string" && output.working != null && output.governed != null,
+      summary: `Retrieved ${output.longTerm.length + output.project.length + output.knowledge.length} relevant memory item(s) through the governed canonical pipeline`,
     }),
   };
 }

@@ -162,8 +162,8 @@
     "Production deployment, public registration, paid advertising and live financial operation remain unauthorized."
   ],
   "reviewedSourceCheckpoint": {
-    "commit": "pending-until-controlled-commit",
-    "tree": "pending-until-controlled-commit",
+    "commit": "a05a205faea8efee16dc2c1800115616d39951fe",
+    "tree": "07da47afab1ffba942227911c3ba456d34edfb92",
     "branch": "devin/1798741208-ascension-phase21-financial-intelligence"
   }
 }

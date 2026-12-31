@@ -25,6 +25,7 @@ export * from "./business-brain-implementations";
 export * from "./canonical-business-workflow";
 export * from "./engineering-brain-implementations";
 export * from "./creative-strategic-brain-implementations";
+export * from "./helix-orchestrator";
 
 import { logger } from "../logger";
 import { countBrains, getCognitiveHealthReport } from "./brain-registry";
@@ -36,6 +37,7 @@ import { registerCoreBrains } from "./register-core-brains";
 import { registerBusinessBrains } from "./register-business-brains";
 import { registerEngineeringBrains } from "./register-engineering-brains";
 import { registerCreativeStrategicBrains } from "./register-creative-strategic-brains";
+import { registerHelixIntelligenceHooks } from "./helix-orchestrator";
 import { declareContextExtensionPoints } from "../executive-context/context-extension-points";
 import { declareJudgmentExtensionPoints } from "../executive-judgment/judgment-extension-points";
 import { declareGoalExtensionPoints } from "../executive-goal/goal-extension-points";
@@ -163,6 +165,7 @@ export function initializeCognitiveFoundation(): CognitiveFoundationSummary {
       registerBusinessBrains();
       registerEngineeringBrains();
       registerCreativeStrategicBrains();
+      registerHelixIntelligenceHooks();
       initialized = true;
 
       // Warm the health cache so the Executive Brain's zero-I/O advisory

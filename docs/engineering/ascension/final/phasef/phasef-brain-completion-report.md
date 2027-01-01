@@ -70,6 +70,8 @@ Long-term memory and project memory writes now use the governed audit pathway wi
 
 Research gathering uses the broader provider inventory through `searchWebForResearch`. Fallback is deliberately evidence-shape aware: for an unspecialized broad query, ASH does not fall through from high-coverage research providers into narrow vertical or intentionally limited instant-answer sources and then misrepresent that result as equivalent evidence. Specialized topics can use their authoritative vertical providers first and still fall back to broader providers.
 
+When no configured broad provider is available, `searchWebForResearch` preserves the existing Perplexity compatibility fallback as the terminal attempt. In production this exposes the ordinary centralized-inference configuration error instead of a misleading provider-selection error; in controlled tests it keeps the centralized inference boundary mockable without machine-local credentials or public-network dependence. This does not bypass strict accounting or make unavailable external search execution successful.
+
 Measured provider health is currently process-local. It is real adaptive execution evidence but not yet a durable multi-instance provider-reliability ledger; that limitation is explicit rather than hidden.
 
 ### Self-improving lesson narration

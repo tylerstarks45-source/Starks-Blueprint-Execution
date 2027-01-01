@@ -158,6 +158,15 @@ export async function searchWebForResearch(query: string, opts?: { userId?: numb
   // unrelated verticals and intentionally limited instant-answer sources are
   // never treated as equivalent evidence merely because they are available.
   ranked = ranked.filter((provider) => queryTopicAffinity(provider.id, query) >= 30);
+  // Preserve the legacy research compatibility contract when no configured
+  // broad provider exists: Perplexity remains the terminal attempt even if its
+  // environment is incomplete. In production that surfaces the ordinary
+  // configuration error rather than a misleading "no provider" outcome; in
+  // controlled tests the centralized inference boundary can be mocked without
+  // depending on machine-local credentials or public network access.
+  if (ranked.length === 0) {
+    ranked = [perplexitySearchProvider];
+  }
   let firstError: unknown = new Error("No research search provider is available");
   for (const provider of ranked.slice(0, 4)) {
     try {

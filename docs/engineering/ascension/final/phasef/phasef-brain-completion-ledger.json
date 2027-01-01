@@ -1,7 +1,7 @@
 {
   "ledgerVersion": "ascension-final.phasef-ledger.v1",
   "phase": "ASCENSION Final Phase F",
-  "generatedAtUtc": "2027-01-01T09:02:47.693687Z",
+  "generatedAtUtc": "2027-01-01T09:16:26.836572Z",
   "hashMethod": "sha256 canonical LF text",
   "scope": "controlled_backend_brain_completion",
   "preservation": {
@@ -117,7 +117,8 @@
     "certificationArtifact": "regenerated; certified_controlled_backend_scope; 25/25 brains; 24/24 operational subsystems; 145 implemented / 1 deferred capabilities",
     "secretScan": "controlled diff and new Phase F files scanned; zero actionable findings",
     "diffCheck": "passed",
-    "certificationArtifactDeterminism": "passed; repeated generation produced identical sha256 8bf6f6fe5cb7d776c62d444d2428c9d5a772096d61bffdba389f1cc9903011d8"
+    "certificationArtifactDeterminism": "passed; repeated generation produced identical sha256 8bf6f6fe5cb7d776c62d444d2428c9d5a772096d61bffdba389f1cc9903011d8",
+    "ciEnvironmentRemediation": "searchWebForResearch now preserves the existing Perplexity terminal compatibility fallback when no configured broad provider is available; full isolated regression revalidated green after the correction"
   },
   "intentionalSkips": [
     {
@@ -152,7 +153,7 @@
     "artifacts/api-server/src/lib/planning-engine/validation-engine/rules/ambiguity-rule.ts": "1bcceea70ebd8d74790fe4d8964238d110240b9c9aa3ad449790c952513ad094",
     "artifacts/api-server/src/lib/planning-engine/validation-engine/rules/index.ts": "d428fa25f9d17c18118ef55ab3654f814388eb025cbdc9f1bce9dea8d408d8f3",
     "artifacts/api-server/src/lib/research-engine/gatherer.ts": "e95431e588d29c9d04483c654be1e92e0c256489a0197fc8a09f101746583348",
-    "artifacts/api-server/src/lib/search-providers/index.ts": "aa4c4c2ae299fd97216cb02177dfecb1f048eb82b4d6b7669b7d8a6f9e502f55",
+    "artifacts/api-server/src/lib/search-providers/index.ts": "952f3e987abff8e66bf93d38c2c34c374a3b5a44a7f4553e786e271e995dc135",
     "docs/engineering/ascension/phase24/ascension-backend-certification.json": "8bf6f6fe5cb7d776c62d444d2428c9d5a772096d61bffdba389f1cc9903011d8",
     "artifacts/api-server/src/lib/research-engine/knowledge-lookup.ts": "7bc91adde8a1a448db128643ee1bf21d085af90c2bc03ccd708a6629eb9cd181",
     "artifacts/api-server/src/lib/research-engine/knowledge-writer.ts": "4b0d424aa4218c15179823b55a3dc2419bf7a0087f8898b3190b0d41c00f10f0"

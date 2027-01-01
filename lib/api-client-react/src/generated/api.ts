@@ -410,6 +410,7 @@ import type {
   GetUniversalConnectionsHubContractParams,
   GetUniversalConnectionsResearchContractParams,
   GetUniversalConnectionsSearchContractParams,
+  GetUniversalIntelligenceMissionsContractParams,
   GetUserCredentialsSummaryContractParams,
   GetUserToolSelectionsContractParams,
   GetWorkspaceActivityContractParams,
@@ -1084,6 +1085,7 @@ import type {
   PostUniversalExecutionSessionsSessionIdCancelContractBody,
   PostUniversalExecutionSessionsSessionIdPauseContractBody,
   PostUniversalExecutionSessionsSessionIdResumeContractBody,
+  PostUniversalIntelligenceMissionsContractBody,
   PostUserAffiliateLinksContractBody,
   PostUserCredentialsIdTestContractBody,
   PostUserToolSelectionsContractBody,
@@ -131927,6 +131929,319 @@ export function useGetCertificationAscensionBackendContract<TData = Awaited<Retu
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCertificationAscensionBackendContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetUniversalIntelligenceMetadataContractUrl = () => {
+
+
+
+
+  return `/api/universal-intelligence/metadata`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/metadata
+ */
+export const getUniversalIntelligenceMetadataContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetUniversalIntelligenceMetadataContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUniversalIntelligenceMetadataContractQueryKey = () => {
+    return [
+    `/api/universal-intelligence/metadata`
+    ] as const;
+    }
+
+
+export const getGetUniversalIntelligenceMetadataContractQueryOptions = <TData = Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUniversalIntelligenceMetadataContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>> = ({ signal }) => getUniversalIntelligenceMetadataContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUniversalIntelligenceMetadataContractQueryResult = NonNullable<Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>>
+export type GetUniversalIntelligenceMetadataContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /universal-intelligence/metadata
+ */
+
+export function useGetUniversalIntelligenceMetadataContract<TData = Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUniversalIntelligenceMetadataContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetUniversalIntelligenceMissionsContractUrl = (params?: GetUniversalIntelligenceMissionsContractParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/universal-intelligence/missions?${stringifiedParams}` : `/api/universal-intelligence/missions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/missions
+ */
+export const getUniversalIntelligenceMissionsContract = async (params?: GetUniversalIntelligenceMissionsContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetUniversalIntelligenceMissionsContractUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUniversalIntelligenceMissionsContractQueryKey = (params?: GetUniversalIntelligenceMissionsContractParams,) => {
+    return [
+    `/api/universal-intelligence/missions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetUniversalIntelligenceMissionsContractQueryOptions = <TData = Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>, TError = ErrorType<ErrorResponse>>(params?: GetUniversalIntelligenceMissionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUniversalIntelligenceMissionsContractQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>> = ({ signal }) => getUniversalIntelligenceMissionsContract(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUniversalIntelligenceMissionsContractQueryResult = NonNullable<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>>
+export type GetUniversalIntelligenceMissionsContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /universal-intelligence/missions
+ */
+
+export function useGetUniversalIntelligenceMissionsContract<TData = Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>, TError = ErrorType<ErrorResponse>>(
+ params?: GetUniversalIntelligenceMissionsContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUniversalIntelligenceMissionsContractQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostUniversalIntelligenceMissionsContractUrl = () => {
+
+
+
+
+  return `/api/universal-intelligence/missions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /universal-intelligence/missions
+ */
+export const postUniversalIntelligenceMissionsContract = async (postUniversalIntelligenceMissionsContractBody?: PostUniversalIntelligenceMissionsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostUniversalIntelligenceMissionsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postUniversalIntelligenceMissionsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostUniversalIntelligenceMissionsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>, TError,{data?: BodyType<PostUniversalIntelligenceMissionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>, TError,{data?: BodyType<PostUniversalIntelligenceMissionsContractBody>}, TContext> => {
+
+const mutationKey = ['postUniversalIntelligenceMissionsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>, {data?: BodyType<PostUniversalIntelligenceMissionsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postUniversalIntelligenceMissionsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostUniversalIntelligenceMissionsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>>
+    export type PostUniversalIntelligenceMissionsContractMutationBody = BodyType<PostUniversalIntelligenceMissionsContractBody> | undefined
+    export type PostUniversalIntelligenceMissionsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /universal-intelligence/missions
+ */
+export const usePostUniversalIntelligenceMissionsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>, TError,{data?: BodyType<PostUniversalIntelligenceMissionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postUniversalIntelligenceMissionsContract>>,
+        TError,
+        {data?: BodyType<PostUniversalIntelligenceMissionsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostUniversalIntelligenceMissionsContractMutationOptions(options));
+    }
+
+export const getGetUniversalIntelligenceMissionsMissionRefContractUrl = (missionRef: string,) => {
+
+
+
+
+  return `/api/universal-intelligence/missions/${missionRef}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/missions/{missionRef}
+ */
+export const getUniversalIntelligenceMissionsMissionRefContract = async (missionRef: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetUniversalIntelligenceMissionsMissionRefContractUrl(missionRef),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetUniversalIntelligenceMissionsMissionRefContractQueryKey = (missionRef: string,) => {
+    return [
+    `/api/universal-intelligence/missions/${missionRef}`
+    ] as const;
+    }
+
+
+export const getGetUniversalIntelligenceMissionsMissionRefContractQueryOptions = <TData = Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>, TError = ErrorType<ErrorResponse>>(missionRef: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetUniversalIntelligenceMissionsMissionRefContractQueryKey(missionRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>> = ({ signal }) => getUniversalIntelligenceMissionsMissionRefContract(missionRef, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: missionRef !== null && missionRef !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetUniversalIntelligenceMissionsMissionRefContractQueryResult = NonNullable<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>>
+export type GetUniversalIntelligenceMissionsMissionRefContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /universal-intelligence/missions/{missionRef}
+ */
+
+export function useGetUniversalIntelligenceMissionsMissionRefContract<TData = Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>, TError = ErrorType<ErrorResponse>>(
+ missionRef: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getUniversalIntelligenceMissionsMissionRefContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetUniversalIntelligenceMissionsMissionRefContractQueryOptions(missionRef,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

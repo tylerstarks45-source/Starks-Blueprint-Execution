@@ -22308,3 +22308,41 @@ export const PostExecutiveBrainControlledCreativeMarketingContractResponse = zod
  * @summary GET /certification/ascension-backend
  */
 export const GetCertificationAscensionBackendContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/metadata
+ */
+export const GetUniversalIntelligenceMetadataContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/missions
+ */
+export const GetUniversalIntelligenceMissionsContractQueryParams = zod.object({
+  "businessId": zod.coerce.string().optional()
+})
+
+export const GetUniversalIntelligenceMissionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /universal-intelligence/missions
+ */
+export const PostUniversalIntelligenceMissionsContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostUniversalIntelligenceMissionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /universal-intelligence/missions/{missionRef}
+ */
+export const GetUniversalIntelligenceMissionsMissionRefContractParams = zod.object({
+  "missionRef": zod.coerce.string()
+})
+
+export const GetUniversalIntelligenceMissionsMissionRefContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

@@ -32,7 +32,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | ASH Browser Intelligence | 2 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Business Operations | 20 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Financial Missions | 11 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
-| ASH Intelligence | 41 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
+| ASH Intelligence | 42 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | SGG Exchange | 6 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 | Owner Administration | 16 | Use generated React Query clients, server-backed state, explicit loading/empty/error states, business context where required, progress polling/events for durable work, and approval UI for sensitive mutations. |
 
@@ -179,6 +179,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `universal_canvas_engine` | Builder | 13 | `mission_control` (ash_intelligence_pathway) |
 | `universal_connections` | Universal Connections Hub | 33 | `assist_connection` (governed_ash_tool) |
 | `universal_execution` | ASH Intelligence | 9 | `mission_control` (ash_intelligence_pathway) |
+| `universal_intelligence` | ASH Intelligence | 4 | `mission_control` (ash_intelligence_pathway) |
 | `user_affiliate_links` | Financial Missions | 7 | `mission_control` (ash_intelligence_pathway) |
 | `user_credentials` | Universal Connections Hub | 6 | `list_integrations` (governed_ash_tool) |
 | `user_memory` | ASH Intelligence | 4 | `recall_memory` (governed_ash_tool) |

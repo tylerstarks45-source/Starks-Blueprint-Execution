@@ -10188,15 +10188,15 @@
   },
   "apiContracts": {
     "openApiPath": "lib/api-spec/openapi.yaml",
-    "openApiSha256": "fe73367990a3d39dec27651d540089ca800dac3bee25af5aa34abfd23b7fca92",
-    "operationCount": 1702,
-    "uniquePathCount": 1531,
+    "openApiSha256": "c43fe0f1abbdb46f810e997a114004abff05c184945ee66aee207be04966dfe8",
+    "operationCount": 1706,
+    "uniquePathCount": 1534,
     "generatedReactClientPath": "lib/api-client-react/src/generated/api.ts",
-    "generatedReactClientSha256": "d972fac80fd0ec0f092147e253d30932623f7761052924b8dda7740b7a46b765",
+    "generatedReactClientSha256": "37e5327d3ff06bf2670f0ef7c3817683480fb610edf287fa25f838c834c143a0",
     "generatedZodClientPath": "lib/api-zod/src/generated/api.ts",
-    "generatedZodClientSha256": "7e5970fded3351b3d11ab06f1a0369a6908371d4185c2e22a1bf48c02f1db1b4",
+    "generatedZodClientSha256": "eac2913467b4df8fa00d21fb360fb1b3e1ba02a9bdb74f46be87f60910861fe3",
     "phase43CapabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
-    "phase43CapabilityMapSha256": "63059692f8c28824dd7cec24890841a81ebd5b3f327d043628bb0ddba26300dd",
+    "phase43CapabilityMapSha256": "0134156e531b01be7af84920a8b6a73fb426378db3b71f1b17afc519ec002167",
     "missingScannedOperations": 0
   },
   "eventContracts": [
@@ -10304,7 +10304,7 @@
   "frontendIntegrationMatrix": {
     "capabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
     "markdownPath": "docs/engineering/titan/phase43-frontend-contracts.md",
-    "markdownSha256": "e138eae5a68680bd35ae9e369f3f0a200a3b1612619c86dbec9399edbb21ab6d",
+    "markdownSha256": "2103cb57f59a3fe180569c84a9712cd1df743733f79f4c5316a8b0666aa0e139",
     "pageCount": 12,
     "pages": [
       "ASH Browser Intelligence",
@@ -10320,8 +10320,8 @@
       "SGG Exchange",
       "Universal Connections Hub"
     ],
-    "capabilityCount": 155,
-    "operationCount": 1702,
+    "capabilityCount": 156,
+    "operationCount": 1706,
     "generatedClientsRequired": true,
     "serverStateAuthoritative": true,
     "fabricatedProgressProhibited": true
@@ -10440,8 +10440,8 @@
   },
   "migrationRequirements": {
     "migrationDirectory": "lib/db/drizzle",
-    "migrationFileCount": 70,
-    "journalEntryCount": 70,
+    "migrationFileCount": 71,
+    "journalEntryCount": 71,
     "journalSynchronized": true,
     "applyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate",
     "verifyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate:check",

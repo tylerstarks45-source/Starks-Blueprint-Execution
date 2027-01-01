@@ -35,6 +35,9 @@ import { OutOfCreditsError, DailyAiLimitError } from "../lib/credits";
 import { isKnownConnector, listConnectors } from "../lib/connectors/registry";
 import { z } from "zod";
 import { connectorScope, runConnectorAction } from "../lib/connector-actions";
+import { parseUniversalCapabilityConversationCommand } from "../lib/universal-intelligence/contract";
+import { startUniversalCapabilityMission } from "../lib/universal-intelligence";
+import { decide } from "../lib/ash-control/policy";
 
 const SOCIAL_PLATFORM_KEYS = [
   { key: "TIKTOK_ACCESS_TOKEN",    name: "TikTok" },
@@ -702,6 +705,67 @@ router.post("/ai-orchestrator/agent", async (req, res): Promise<void> => {
     const effectiveBusinessId = storedBusinessId ?? requestedBusinessContext?.businessId ?? null;
     const effectiveHistory = storedConversation?.messages.length ? storedConversation.messages : history;
     if (sessionId != null) await setAshConversationPhase(userId, sessionId, "active");
+
+    const universalCommand = parseUniversalCapabilityConversationCommand(message);
+    if (universalCommand.kind === "invalid") {
+      res.status(400).json({ error: universalCommand.error });
+      return;
+    }
+    if (universalCommand.kind === "mission") {
+      const missionInput = { ...universalCommand.input };
+      if (effectiveBusinessId != null && missionInput.businessId != null && missionInput.businessId !== effectiveBusinessId) {
+        res.status(409).json({ error: "Universal capability mission business context conflicts with this conversation" });
+        return;
+      }
+      if (effectiveBusinessId != null) missionInput.businessId = effectiveBusinessId;
+      const control = await decide({ userId, businessId: missionInput.businessId ?? null, kind: "build", interactive: true, clientTool: true });
+      if (control.decision !== "allow") {
+        res.status(403).json({ error: "ASH Control does not allow this", reason: control.reason });
+        return;
+      }
+      const missionResult = await startUniversalCapabilityMission(userId, missionInput);
+      if ("error" in missionResult) {
+        res.status(missionResult.status ?? 500).json({ error: missionResult.error });
+        return;
+      }
+      const detail = missionResult.detail && !("error" in missionResult.detail) ? missionResult.detail : null;
+      const mission = missionResult.mission;
+      const actionSummary = missionResult.duplicate
+        ? "reused the existing idempotent mission record"
+        : mission.status === "completed"
+          ? "completed the canonical controlled acquisition workflow"
+          : mission.status === "blocked"
+            ? "stopped safely at the recorded blocker"
+            : mission.status === "waiting_approval"
+              ? "paused at the required approval boundary"
+              : "stopped without fabricating completion";
+      const assistant = `Universal capability mission ${mission.missionId} ${mission.status}. I ${actionSummary} and persisted its available step evidence, validation results, resource usage and retained knowledge.`;
+      let conversation = null;
+      if (sessionId != null) {
+        conversation = await appendAshConversation({
+          userId,
+          sessionId,
+          userMessage: message,
+          assistantReply: assistant,
+          businessContext: requestedBusinessContext ? freezeBusinessContext(requestedBusinessContext) : null,
+          expectedBusinessId: effectiveBusinessId,
+        });
+      }
+      recordUserMessage(userId, message).catch((err) =>
+        req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "ASH style profile update failed"),
+      );
+      res.json({
+        content: assistant,
+        structuredData: { action: "universal_capability_mission", missionId: mission.missionId, status: mission.status, duplicate: missionResult.duplicate },
+        steps: [],
+        model: null,
+        universalCapabilityMission: detail,
+        ...(conversation ? { conversation } : {}),
+        ...(effectiveBusinessId != null ? { businessId: effectiveBusinessId } : {}),
+      });
+      return;
+    }
+
     const result = await runAshTurn({
       userId,
       message,

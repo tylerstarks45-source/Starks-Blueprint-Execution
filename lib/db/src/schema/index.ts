@@ -172,3 +172,4 @@ export * from "./nexus_operations";
 export * from "./adapt";
 export * from "./mcp";
 export * from "./computer_browser";
+export * from "./universal_intelligence";

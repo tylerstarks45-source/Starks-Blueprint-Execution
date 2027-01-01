@@ -49538,6 +49538,100 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /universal-intelligence/metadata:
+    get:
+      operationId: getUniversalIntelligenceMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /universal-intelligence/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /universal-intelligence/missions:
+    get:
+      operationId: getUniversalIntelligenceMissionsContract
+      tags: [phase43-contracts]
+      summary: "GET /universal-intelligence/missions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "businessId"
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postUniversalIntelligenceMissionsContract
+      tags: [phase43-contracts]
+      summary: "POST /universal-intelligence/missions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /universal-intelligence/missions/{missionRef}:
+    get:
+      operationId: getUniversalIntelligenceMissionsMissionRefContract
+      tags: [phase43-contracts]
+      summary: "GET /universal-intelligence/missions/{missionRef}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/universal-intelligence.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "missionRef"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   parameters:
     BusinessId:

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import app from "../app";
 import {
   canonicalCapabilitiesTable,
@@ -25,6 +25,7 @@ import {
   syncCanonicalCapabilityRegistry,
   validateCanonicalCapabilityRegistry,
 } from "../lib/canonical-capabilities";
+import { CANONICAL_CAPABILITY_SEED } from "../lib/canonical-capabilities/reconciliation-seed";
 import { requestMissingCapabilities } from "../lib/capabilities";
 import { ALL_TOOL_DEFS } from "../lib/ash-agent/tools";
 
@@ -53,8 +54,10 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
 
     const [counts] = await db.select({ count: sql<number>`count(*)::int` }).from(canonicalCapabilitiesTable);
     expect(counts!.count).toBeGreaterThanOrEqual(466);
+    const seedCanonicalIds = CANONICAL_CAPABILITY_SEED.map((row) => row.canonicalId);
     const rows = await db.select({ recordType: canonicalCapabilitiesTable.recordType, count: sql<number>`count(*)::int` })
       .from(canonicalCapabilitiesTable)
+      .where(inArray(canonicalCapabilitiesTable.canonicalId, seedCanonicalIds))
       .groupBy(canonicalCapabilitiesTable.recordType);
     const byType = Object.fromEntries(rows.map((row) => [row.recordType, row.count]));
     expect(byType).toMatchObject({

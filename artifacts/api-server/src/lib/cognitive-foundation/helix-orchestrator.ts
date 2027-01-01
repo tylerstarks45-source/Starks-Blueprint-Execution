@@ -193,7 +193,7 @@ const helixTaskSchema = z.object({
   claim: claimSchema.optional(),
 }).strict();
 
-const helixMissionInputSchema = z.object({
+export const helixMissionInputSchema = z.object({
   operation: z.literal("execute_multi_brain_mission"),
   userId: positiveId,
   businessId: positiveId.optional(),

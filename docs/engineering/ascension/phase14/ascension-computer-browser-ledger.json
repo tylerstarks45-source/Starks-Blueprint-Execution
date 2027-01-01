@@ -1,0 +1,121 @@
+{
+  "apiSurface": {
+    "authenticatedOperations": [
+      "GET /api/computer-browser/metadata",
+      "GET /api/computer-browser/sessions",
+      "POST /api/computer-browser/sessions",
+      "GET /api/computer-browser/sessions/{sessionId}",
+      "POST /api/computer-browser/sessions/{sessionId}/tasks",
+      "POST /api/computer-browser/sessions/{sessionId}/pause",
+      "POST /api/computer-browser/sessions/{sessionId}/resume",
+      "POST /api/computer-browser/sessions/{sessionId}/resolve-intervention",
+      "POST /api/computer-browser/sessions/{sessionId}/terminate",
+      "GET /api/computer-browser/sessions/{sessionId}/events"
+    ]
+  },
+  "contractVersions": {
+    "browserIntelligence": "browser-intelligence/v1",
+    "computeViewport": "nexus-compute-viewport/v1",
+    "computerBrowser": "ascension.computer-browser.v1",
+    "deviceControl": "device-browser-control/v1",
+    "openRouterInferenceGateway": "unchanged-centralized-gateway"
+  },
+  "controlledAcceptanceEvidence": {
+    "focusedTests": "3 passed / 0 failed / 0 skipped",
+    "migrations": "67/67 in both disposable SCRAM-authenticated PostgreSQL databases",
+    "operationsDemonstrated": [
+      "session establishment",
+      "cross-user isolation",
+      "idempotent session creation and conflict rejection",
+      "DOM/accessibility/visual evidence interpretation",
+      "interactive element inventory and visual change evidence",
+      "same-session controlled browser execution",
+      "interface-change recovery",
+      "outcome verification",
+      "task replay dedupe/conflict",
+      "live operational event subscription",
+      "event recording",
+      "runtime checkpoint recovery",
+      "human intervention blocking/resolution",
+      "pause/resume",
+      "immutable event rejection",
+      "termination",
+      "brain-mediated persistent lifecycle",
+      "device-control linked delegation and controlled simulated agent completion"
+    ]
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/computer-browser-operation/index.ts",
+    "artifacts/api-server/src/routes/computer-browser.ts",
+    "artifacts/api-server/src/routes/index.ts",
+    "artifacts/api-server/src/lib/browser-intelligence/index.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/engineering-brain-implementations.ts",
+    "lib/db/src/schema/computer_browser.ts",
+    "lib/db/src/schema/index.ts",
+    "lib/db/drizzle/0066_computer_browser_operation.sql",
+    "lib/db/drizzle/meta/0066_snapshot.json",
+    "lib/db/drizzle/meta/_journal.json",
+    "artifacts/api-server/src/__tests__/ascension-phase14-computer-browser.test.ts",
+    "docs/engineering/ascension/phase14/phase14-implementation-report.md"
+  ],
+  "executionPlanes": {
+    "device_agent": "thin orchestration/delegation through existing owner-approved device-control sessions and agent jobs",
+    "server_browser": "persistent platform-controlled Chromium-compatible browser session using existing browser-intelligence actions"
+  },
+  "generatedAtUtc": "2026-12-31T10:47:21Z",
+  "inheritedEngineeringInventory": {
+    "brains": 25,
+    "capabilities": 136,
+    "extensionPoints": 430,
+    "newAshToolAdded": false,
+    "unifiedAshToolContracts": 68
+  },
+  "ledgerVersion": "ascension.computer-browser-ledger.v1",
+  "remainingLimitations": [
+    "checkpoint recovery does not serialize cookies or in-memory page state",
+    "server-browser visibility is structured/evidence-hash state rather than video streaming",
+    "full desktop streaming remains in NEXUS viewport",
+    "SSE fanout is process-local",
+    "device execution remains asynchronous through existing agents",
+    "model-driven action planning not yet connected",
+    "no production deployment or public activation",
+    "semantic vision-model interpretation not yet connected"
+  ],
+  "reviewedSourceCheckpoint": {
+    "controlledPr": "pending",
+    "finalValidatedCommit": "d9aaa9a1234cb1782c1d7192cddbfb1d82ab5300",
+    "finalValidatedTree": "899d9cf0790fccab67ab4f6e4229a02db1f86f76",
+    "implementationCommit": "d9aaa9a1234cb1782c1d7192cddbfb1d82ab5300",
+    "implementationTree": "899d9cf0790fccab67ab4f6e4229a02db1f86f76"
+  },
+  "scope": "ASCENSION Phase 14 computer and browser operation",
+  "securityControls": [
+    "owner and business scope verification",
+    "device-control session verification",
+    "ASH Control publish authorization for interactive/mutating routes",
+    "public navigation/SSRF controls",
+    "no raw credential workflow payloads",
+    "hash-only visual evidence in the new API",
+    "session/task idempotency conflict rejection",
+    "immutable operational events",
+    "blocking human intervention after failed verification",
+    "no CAPTCHA/MFA/access-control/provider-restriction bypass",
+    "OpenRouter boundary unchanged"
+  ],
+  "validation": {
+    "apiTypecheck": "passed",
+    "cachedDiffCheck": "passed",
+    "focusedHarness": "passed",
+    "focusedTests": "3 passed / 0 failed / 0 skipped",
+    "fullIsolatedOrdinaryRegression": "1026 passed / 2 intentionally skipped / 0 failed across 150 passed files and one skipped file",
+    "fullIsolatedRegression": "passed",
+    "migrations": "67/67 in both disposable SCRAM-authenticated PostgreSQL databases",
+    "phase43MissingScannedOperations": 0,
+    "phase43Operations": 1690,
+    "phase43Verification": "passed with 1690 operations and zero missing scanned operations",
+    "stagedSecretScan": "passed; 30 files scanned with zero unique findings",
+    "typecheckLibs": "passed",
+    "webBuild": "passed",
+    "workerTeiRegression": "3 passed / 0 failed across 2 passed files"
+  }
+}

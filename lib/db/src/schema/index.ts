@@ -170,3 +170,4 @@ export * from "./nexus_capabilities";
 export * from "./nexus_operations";
 export * from "./adapt";
 export * from "./mcp";
+export * from "./computer_browser";

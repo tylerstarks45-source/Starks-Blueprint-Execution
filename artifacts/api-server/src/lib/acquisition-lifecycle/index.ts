@@ -316,7 +316,7 @@ export async function createAcquisitionCreative(userId: number, input: {
     }
     const generatedAssetUrl = mediaJob ? String(objectValue(mediaJob.result).assetUrl ?? "") : "";
     const assetUrl = input.assetUrl ?? (generatedAssetUrl || null);
-    if (mediaJob && input.assetUrl && generatedAssetUrl && input.assetUrl !== generatedAssetUrl) {
+    if (mediaJob && mediaJob.mediaType !== "copy" && input.assetUrl && generatedAssetUrl && input.assetUrl !== generatedAssetUrl) {
       fail(409, "Creative asset URL does not match the completed media job asset");
     }
     const [existing] = await db.select().from(acquisitionCreatives)

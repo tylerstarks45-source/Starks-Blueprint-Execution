@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
-import { chatSessionsTable, db } from "@workspace/db";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { builderSessions, businessProjects, chatSessionsTable, db } from "@workspace/db";
 import { completeStructured } from "../openrouter";
 import { createBuilderProject, executeBuilderOperation, readBuilderFile, startBuilderSession } from "../builder-backend";
 import { appendAshConversation, loadAshConversation } from "../ash-agent/conversation";
@@ -134,6 +134,7 @@ const creativeOutputSchema = z.object({
   businessId: positiveId,
   projectId: positiveId,
   workspaceId: positiveId,
+  builderSessionId: positiveId,
   brandName: z.string(),
   tagline: z.string(),
   assetCount: z.number().int().positive(),
@@ -184,21 +185,41 @@ export function creativeMediaBrainImplementation(): BrainImplementation<Creative
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
-      const project = requireServiceResult(await createBuilderProject(input.userId, {
-        name: input.projectName,
-        projectType: "website",
-        businessId: input.businessId,
-        description: `ASCENSION creative assets: ${input.objective}`,
-      }), "create Builder project") as { project?: { id?: unknown } };
-      const projectId = Number(project.project?.id);
+      const [existingProject] = await db.select().from(businessProjects).where(and(
+        eq(businessProjects.userId, input.userId),
+        eq(businessProjects.businessId, input.businessId),
+        eq(businessProjects.projectName, input.projectName),
+        eq(businessProjects.projectType, "website"),
+        sql`${businessProjects.metadata}->>'creativeIdempotencyKey' = ${input.idempotencyKey}`,
+      )).limit(1);
+      let projectId = Number(existingProject?.id ?? 0);
+      if (!Number.isInteger(projectId) || projectId <= 0) {
+        const project = requireServiceResult(await createBuilderProject(input.userId, {
+          name: input.projectName,
+          projectType: "website",
+          businessId: input.businessId,
+          description: `ASCENSION creative assets: ${input.objective}`,
+          metadata: { creativeIdempotencyKey: input.idempotencyKey },
+        }), "create Builder project") as { project?: { id?: unknown } };
+        projectId = Number(project.project?.id);
+      }
       if (!Number.isInteger(projectId) || projectId <= 0) throw new Error("Builder project creation did not return a valid project id");
-      const started = requireServiceResult(await startBuilderSession(input.userId, {
-        projectId,
-        businessId: input.businessId,
-        agentMode: "business",
-      }), "start Builder session") as { session?: { id?: unknown }; workspace?: { id?: unknown } };
-      const sessionId = Number(started.session?.id);
-      const workspaceId = Number(started.workspace?.id);
+      const [activeSession] = await db.select().from(builderSessions).where(and(
+        eq(builderSessions.projectId, projectId),
+        eq(builderSessions.userId, input.userId),
+        eq(builderSessions.sessionState, "active"),
+      )).orderBy(desc(builderSessions.lastActivityAt)).limit(1);
+      let sessionId = Number(activeSession?.id ?? 0);
+      let workspaceId = Number((activeSession?.metadata as Record<string, unknown> | null | undefined)?.engineeringWorkspaceId ?? 0);
+      if (!Number.isInteger(sessionId) || sessionId <= 0 || !Number.isInteger(workspaceId) || workspaceId <= 0) {
+        const started = requireServiceResult(await startBuilderSession(input.userId, {
+          projectId,
+          businessId: input.businessId,
+          agentMode: "business",
+        }), "start Builder session") as { session?: { id?: unknown }; workspace?: { id?: unknown } };
+        sessionId = Number(started.session?.id);
+        workspaceId = Number(started.workspace?.id);
+      }
       if (!Number.isInteger(sessionId) || sessionId <= 0 || !Number.isInteger(workspaceId) || workspaceId <= 0) throw new Error("Builder session did not return valid session/workspace ids");
 
       const authorityMaxCostMicros = context.task.authority.maxCostMicros ?? 500_000;
@@ -261,6 +282,7 @@ export function creativeMediaBrainImplementation(): BrainImplementation<Creative
         businessId: input.businessId,
         projectId,
         workspaceId,
+        builderSessionId: sessionId,
         brandName: plan.brandName,
         tagline: plan.tagline,
         assetCount: assetFiles.length,

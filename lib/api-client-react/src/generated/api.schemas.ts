@@ -9603,3 +9603,5 @@ export type PostEconomyFinancialIntelligenceControlledAnalysisContractBody = {
   [key: string]: unknown;
  };
 
+export type PostExecutiveBrainControlledCreativeMarketingContractBody = { [key: string]: unknown };
+

@@ -13,6 +13,7 @@ import { memoryAutoCaptureImplementation, memoryCompletionLearningImplementation
 import { businessOperationsBrainImplementation } from "../lib/cognitive-foundation/business-brain-implementations";
 import { controlledBusinessLifecycleClientInputSchema } from "../lib/business-lifecycle/controlled-end-to-end";
 import { multiBusinessOperationsClientInputSchema } from "../lib/business-lifecycle/multi-business-operations";
+import { controlledCreativeMarketingClientInputSchema, runControlledCreativeMarketingWorkflow } from "../lib/creative-marketing/workflow";
 import { invokeBrain } from "../lib/cognitive-foundation/brain-invocation";
 import { resolveBusinessContext } from "../lib/business-context";
 import { listProjects, getProject } from "../lib/executive-brain/project-manager";
@@ -409,6 +410,40 @@ router.post("/executive-brain/controlled-business-lifecycle", async (req, res): 
     }
     logger.error({ err, userId }, "Controlled business lifecycle execution failed");
     res.status(500).json({ error: "Controlled business lifecycle execution failed" });
+  }
+});
+
+// Execute the controlled Builder→Studio→creative→marketing composition for the authenticated owner.
+// The workflow uses governed creative/marketing brain invocations and keeps publishing, paid media,
+// production deployment and external analytics mutation disabled.
+router.post("/executive-brain/controlled-creative-marketing", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+
+  const requestBody = (typeof req.body === "object" && req.body !== null) ? req.body as Record<string, unknown> : {};
+  const { userId: _ignoredClientUserId, ...clientInput } = requestBody;
+  const parsed = controlledCreativeMarketingClientInputSchema.safeParse(clientInput);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid controlled creative-marketing request",
+      issues: parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })),
+    });
+    return;
+  }
+
+  try {
+    const result = await runControlledCreativeMarketingWorkflow({ ...parsed.data, userId }, {
+      trustedUserId: userId,
+      trustedTenantId: userId,
+    });
+    res.status(200).json(result);
+  } catch (err) {
+    if (err instanceof BrainAuthorityError) {
+      res.status(403).json({ error: err.message });
+      return;
+    }
+    logger.error({ err, userId }, "Controlled creative-marketing execution failed");
+    res.status(500).json({ error: "Controlled creative-marketing execution failed" });
   }
 });
 

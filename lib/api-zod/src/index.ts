@@ -431,6 +431,7 @@ export {
   PostExecutionSimulationSimulateExecutionBusinessIdContractBody,
   PostExecutiveBrainBusinessWorkflowContractBody,
   PostExecutiveBrainControlledBusinessLifecycleContractBody,
+  PostExecutiveBrainControlledCreativeMarketingContractBody,
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,

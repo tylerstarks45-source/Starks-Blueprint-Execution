@@ -836,6 +836,7 @@ import type {
   PostExecutionSimulationSimulateExecutionBusinessIdContractBody,
   PostExecutiveBrainBusinessWorkflowContractBody,
   PostExecutiveBrainControlledBusinessLifecycleContractBody,
+  PostExecutiveBrainControlledCreativeMarketingContractBody,
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,
@@ -131479,4 +131480,76 @@ export const usePostEconomyFinancialIntelligenceControlledAnalysisContract = <TE
         TContext
       > => {
       return useMutation(getPostEconomyFinancialIntelligenceControlledAnalysisContractMutationOptions(options));
+    }
+
+export const getPostExecutiveBrainControlledCreativeMarketingContractUrl = () => {
+
+
+
+
+  return `/api/executive-brain/controlled-creative-marketing`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/controlled-creative-marketing
+ */
+export const postExecutiveBrainControlledCreativeMarketingContract = async (postExecutiveBrainControlledCreativeMarketingContractBody?: PostExecutiveBrainControlledCreativeMarketingContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostExecutiveBrainControlledCreativeMarketingContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postExecutiveBrainControlledCreativeMarketingContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostExecutiveBrainControlledCreativeMarketingContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody>}, TContext> => {
+
+const mutationKey = ['postExecutiveBrainControlledCreativeMarketingContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>, {data?: BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postExecutiveBrainControlledCreativeMarketingContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostExecutiveBrainControlledCreativeMarketingContractMutationResult = NonNullable<Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>>
+    export type PostExecutiveBrainControlledCreativeMarketingContractMutationBody = BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody> | undefined
+    export type PostExecutiveBrainControlledCreativeMarketingContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /executive-brain/controlled-creative-marketing
+ */
+export const usePostExecutiveBrainControlledCreativeMarketingContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postExecutiveBrainControlledCreativeMarketingContract>>,
+        TError,
+        {data?: BodyType<PostExecutiveBrainControlledCreativeMarketingContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostExecutiveBrainControlledCreativeMarketingContractMutationOptions(options));
     }

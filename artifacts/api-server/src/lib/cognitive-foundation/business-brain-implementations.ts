@@ -16,8 +16,18 @@ import {
   createAcquisitionCampaign,
   createAcquisitionCreative,
   createAcquisitionMediaJob,
+  getAcquisitionCampaignDetail,
+  importAcquisitionResults,
   prepareAcquisitionCampaign,
+  scheduleAcquisitionPost,
 } from "../acquisition-lifecycle";
+import {
+  builderCreativeIntegrationInputSchema,
+  prepareIntegratedCreativeAssets,
+  registerControlledCampaignAsset,
+  syntheticPerformanceSchema,
+  type IntegratedCreativeAssets,
+} from "../creative-marketing/integration";
 import { runBusinessAnalysis } from "../business-analysis/analysis-orchestrator";
 import { runOpportunityDiscovery } from "../opportunity-discovery";
 import { runFutureSimulation } from "../future-simulation/simulation-orchestrator";
@@ -684,6 +694,8 @@ const marketingInputSchema = z.object({
   objective: objectiveSchema,
   creativeName: z.string().trim().min(3).max(160),
   creativeContent: z.string().trim().min(10).max(5_000),
+  builderCreativeIntegration: builderCreativeIntegrationInputSchema.optional(),
+  syntheticPerformance: syntheticPerformanceSchema.optional(),
   idempotencyKey: idempotencyKeySchema,
 }).strict();
 
@@ -699,6 +711,28 @@ const marketingOutputSchema = z.object({
   sandboxOnly: z.literal(true),
   externalPublishing: z.literal(false),
   paidMediaExecuted: z.literal(false),
+  builderIntegrated: z.boolean().optional(),
+  studioFileId: positiveId.optional(),
+  landingPageId: positiveId.optional(),
+  emailCampaignId: positiveId.optional(),
+  canonicalAssetIds: z.object({
+    logo: positiveId,
+    landingPage: positiveId,
+    campaign: positiveId,
+  }).strict().optional(),
+  audienceConfigured: z.boolean().optional(),
+  conversionTrackingConfigured: z.boolean().optional(),
+  socialPostDraftId: z.string().optional(),
+  performanceAnalysis: z.object({
+    impressions: z.number().int().nonnegative(),
+    clicks: z.number().int().nonnegative(),
+    conversions: z.number().int().nonnegative(),
+    revenueCents: z.number().int().nonnegative(),
+    spendCents: z.number().int().nonnegative(),
+    ctr: z.number().nonnegative(),
+    conversionRate: z.number().nonnegative(),
+    syntheticMeasurementOnly: z.literal(true),
+  }).strict().optional(),
 }).strict();
 
 export type MarketingSalesInput = z.infer<typeof marketingInputSchema>;
@@ -718,13 +752,42 @@ export function marketingSalesBrainImplementation(): BrainImplementation<Marketi
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusiness(input.userId, input.businessId);
+      if (input.syntheticPerformance && !input.builderCreativeIntegration) {
+        throw new Error("Synthetic performance analysis requires the integrated Builder creative workflow");
+      }
+
+      let integrated: IntegratedCreativeAssets | null = null;
+      if (input.builderCreativeIntegration) {
+        integrated = await prepareIntegratedCreativeAssets(input.userId, input.businessId, {
+          ...input.builderCreativeIntegration,
+          idempotencyKey: input.idempotencyKey,
+        });
+      }
+      const creativeContent = integrated?.creativeContent ?? input.creativeContent;
+      const integrationMetadata = integrated ? {
+        builderProjectId: integrated.builderProjectId,
+        builderSessionId: integrated.builderSessionId,
+        studioFileId: integrated.studioFileId,
+        landingPageId: integrated.landingPageId,
+        landingPageSlug: integrated.landingPageSlug,
+        emailCampaignId: integrated.emailCampaignId,
+        audienceConfiguration: integrated.audienceConfiguration,
+        conversionTracking: integrated.conversionTracking,
+        truthfulClaimsValidated: integrated.truthfulClaimsValidated,
+      } : {};
       const campaignResult = unwrapService(await createAcquisitionCampaign(input.userId, {
         businessId: input.businessId,
         name: input.name,
         channelType: "organic",
         objective: input.objective,
         idempotencyKey: input.idempotencyKey,
-        metadata: { sandboxOnly: true, createdByBrain: "marketing-sales-brain" },
+        attribution: integrated ? {
+          landingPageId: integrated.landingPageId,
+          audience: integrated.audience,
+          conversionTrackingMode: "controlled_internal_measurement",
+          syntheticMeasurementOnly: input.syntheticPerformance != null,
+        } : {},
+        metadata: { sandboxOnly: true, createdByBrain: "marketing-sales-brain", ...integrationMetadata },
       }), "acquisition campaign creation");
       const campaign = nestedRecord(campaignResult, "campaign");
       const campaignId = String(campaign.campaignId ?? "");
@@ -733,7 +796,7 @@ export function marketingSalesBrainImplementation(): BrainImplementation<Marketi
         campaignId,
         idempotencyKey: `${input.idempotencyKey}:media`,
         mediaType: "copy",
-        prompt: input.creativeContent,
+        prompt: creativeContent,
       }), "acquisition media job creation");
       const mediaJobId = String(nestedRecord(mediaResult, "mediaJob").mediaJobId ?? "");
       unwrapService(await completeAcquisitionMediaJob(input.userId, mediaJobId), "acquisition media job completion");
@@ -743,21 +806,108 @@ export function marketingSalesBrainImplementation(): BrainImplementation<Marketi
         mediaJobId,
         variantKey: "primary",
         name: input.creativeName,
-        content: input.creativeContent,
+        content: creativeContent,
+        ...(integrated ? { assetUrl: integrated.studioAssetUrl } : {}),
+        metadata: integrated ? {
+          builderProjectId: integrated.builderProjectId,
+          builderSessionId: integrated.builderSessionId,
+          studioFileId: integrated.studioFileId,
+          truthfulClaimsValidated: true,
+          generatedRasterImageClaimed: false,
+        } : {},
       }), "acquisition creative creation");
+      const creativeId = String(nestedRecord(creativeResult, "creative").creativeId ?? "");
       const prepared = unwrapService(await prepareAcquisitionCampaign(input.userId, campaignId), "acquisition campaign preparation");
+      const campaignCreatedAt = campaign.createdAt instanceof Date ? campaign.createdAt : new Date(String(campaign.createdAt ?? Date.now()));
+
+      let socialPostDraftId: string | undefined;
+      if (integrated) {
+        const scheduled = unwrapService(await scheduleAcquisitionPost(input.userId, {
+          businessId: input.businessId,
+          campaignId,
+          creativeId,
+          idempotencyKey: `${input.idempotencyKey}:post`,
+          platform: "twitter",
+          scheduledAt: new Date(campaignCreatedAt.getTime() + 24 * 60 * 60 * 1_000),
+          linkUrl: null,
+          draftOnly: true,
+        }), "acquisition draft social post scheduling");
+        socialPostDraftId = String(nestedRecord(scheduled, "post").postId ?? "");
+      }
+
+      let performanceAnalysis: MarketingSalesOutput["performanceAnalysis"];
+      if (integrated && input.syntheticPerformance) {
+        unwrapService(await importAcquisitionResults(input.userId, {
+          businessId: input.businessId,
+          campaignId,
+          creativeId,
+          importKey: `${input.idempotencyKey}:performance`,
+          impressions: input.syntheticPerformance.impressions,
+          clicks: input.syntheticPerformance.clicks,
+          conversions: input.syntheticPerformance.conversions,
+          revenueCents: input.syntheticPerformance.revenueCents,
+          spendCents: 0,
+          currency: input.syntheticPerformance.currency,
+          occurredAt: campaignCreatedAt,
+          attribution: {
+            landingPageId: integrated.landingPageId,
+            controlledSyntheticMeasurement: true,
+            externalAnalyticsProviderMutation: false,
+          },
+        }), "controlled acquisition performance import");
+        const detail = unwrapService(await getAcquisitionCampaignDetail(input.userId, campaignId), "controlled acquisition performance detail");
+        const metrics = objectRecord(objectRecord(detail).metrics);
+        const impressions = Number(metrics.impressions ?? 0);
+        const clicks = Number(metrics.clicks ?? 0);
+        const conversions = Number(metrics.conversions ?? 0);
+        performanceAnalysis = {
+          impressions,
+          clicks,
+          conversions,
+          revenueCents: Number(metrics.revenueCents ?? 0),
+          spendCents: Number(metrics.spendCents ?? 0),
+          ctr: impressions > 0 ? clicks / impressions : 0,
+          conversionRate: clicks > 0 ? conversions / clicks : 0,
+          syntheticMeasurementOnly: true,
+        };
+      }
+
+      const campaignCanonicalAssetId = integrated
+        ? await registerControlledCampaignAsset(input.userId, input.businessId, {
+          campaignId,
+          campaignName: input.name,
+          builderProjectId: integrated.builderProjectId,
+          landingPageId: integrated.landingPageId,
+        })
+        : null;
+
       return {
         operation: input.operation,
         businessId: input.businessId,
         campaignId,
         campaignStatus: String(nestedRecord(prepared, "campaign").status ?? "ready"),
         mediaJobId,
-        creativeId: String(nestedRecord(creativeResult, "creative").creativeId ?? ""),
+        creativeId,
         ready: objectRecord(prepared).ready === true,
         creativeCount: Number(objectRecord(prepared).creativeCount ?? 0),
         sandboxOnly: true,
         externalPublishing: false,
         paidMediaExecuted: false,
+        ...(integrated ? {
+          builderIntegrated: true,
+          studioFileId: integrated.studioFileId,
+          landingPageId: integrated.landingPageId,
+          emailCampaignId: integrated.emailCampaignId,
+          canonicalAssetIds: {
+            logo: integrated.canonicalAssetIds.logo,
+            landingPage: integrated.canonicalAssetIds.landingPage,
+            campaign: campaignCanonicalAssetId!,
+          },
+          audienceConfigured: true,
+          conversionTrackingConfigured: true,
+          ...(socialPostDraftId ? { socialPostDraftId } : {}),
+          ...(performanceAnalysis ? { performanceAnalysis } : {}),
+        } : {}),
       };
     },
     validateOutcome: async (output) => ({

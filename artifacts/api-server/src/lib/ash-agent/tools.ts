@@ -947,6 +947,30 @@ const SPECS: ToolSpec[] = [
     },
   },
   {
+    name: "creative_marketing",
+    description: "Generate and verify controlled Builder creative assets, connect the SVG logo into Media Studio, prepare draft landing/email/social surfaces, configure audience and internal conversion measurement, and analyze exact synthetic acquisition performance through the creative and marketing brains. External publishing, paid media, production deployment, external analytics mutation, raster-image/video/audio generation claims and revenue guarantees remain disabled.",
+    parameters: obj({
+      operation: { type: "string", enum: ["metadata", "run_controlled_workflow"] },
+      businessId: int("Owned business id"),
+      input: { type: "object", description: "Controlled workflow fields: objective, audience, campaignName, syntheticPerformance and idempotencyKey are required; tone, projectName, requestedModel and maxInferenceCostMicros are optional." },
+    }, ["operation"]),
+    kind: "server",
+    actionKind: (a) => String(a["operation"] ?? "") === "metadata" ? "read" : "build",
+    run: async (userId, a) => {
+      const operation = String(a["operation"] ?? "");
+      const workflow = await import("../creative-marketing/workflow");
+      if (operation === "metadata") return workflow.controlledCreativeMarketingMetadata();
+      if (operation !== "run_controlled_workflow") return { error: "Unsupported creative_marketing operation", status: 400 };
+      const input = a["input"] && typeof a["input"] === "object" && !Array.isArray(a["input"]) ? { ...(a["input"] as Record<string, unknown>) } : {};
+      if (typeof a["businessId"] === "number" && input["businessId"] == null) input["businessId"] = a["businessId"];
+      try {
+        return await workflow.runControlledCreativeMarketingWorkflow({ ...input, userId }, { trustedUserId: userId, trustedTenantId: userId });
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Controlled creative-marketing execution failed", status: 400 };
+      }
+    },
+  },
+  {
     name: "financial_growth",
     description: "Create and operate simulation-only financial and business growth missions with exact-cent budgets, revenue/expense objectives, forecasts, risk evaluation, spending caps, loss limits, approval thresholds, budget reservations, reconciliation, verified-versus-projected reporting, deterministic controlled-ledger financial analysis and emergency stop. It never activates live money movement or guarantees returns.",
     parameters: obj({

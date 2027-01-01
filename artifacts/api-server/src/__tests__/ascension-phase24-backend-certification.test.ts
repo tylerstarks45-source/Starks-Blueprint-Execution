@@ -78,7 +78,7 @@ describe("ASCENSION Phase 24 backend certification", () => {
     expect(certification.apiContracts.missingScannedOperations).toBe(0);
     expect(certification.frontendIntegrationMatrix.pageCount).toBeGreaterThanOrEqual(12);
     expect(certification.frontendIntegrationMatrix.operationCount).toBe(certification.apiContracts.operationCount);
-    expect(certification.eventContracts.map((row: any) => row.contractId)).toEqual(["cognitive.telemetry.v1", "runtime.job-events.v1"]);
+    expect(certification.eventContracts.map((row: any) => row.contractId)).toEqual(["cognitive.telemetry.v1", "runtime.job-events.v1", "ash-live.websocket.v1", "compute.viewport-rfb.websocket.v1"]);
     expect(certification.eventContracts[0].eventTypes).toContain("brain_task_completed");
     expect(certification.eventContracts[1].eventTypes).toContain("dead_lettered");
     expect(certification.migrationRequirements.journalSynchronized).toBe(true);

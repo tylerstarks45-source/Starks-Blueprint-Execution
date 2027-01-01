@@ -122,7 +122,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `health` | Public website/account shell | 3 | `mission_control` (ash_intelligence_pathway) |
 | `income_missions` | Financial Missions | 8 | `financial_growth` (governed_ash_tool) |
 | `knowledge_graph` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
-| `landing_pages` | Business Operations | 11 | `mission_control` (ash_intelligence_pathway) |
+| `landing_pages` | Business Operations | 12 | `mission_control` (ash_intelligence_pathway) |
 | `launch_hardening` | Owner Administration | 9 | `mission_control` (ash_intelligence_pathway) |
 | `launch` | Owner Administration | 1 | `mission_control` (ash_intelligence_pathway) |
 | `leaderboard` | Business Operations | 7 | `mission_control` (ash_intelligence_pathway) |

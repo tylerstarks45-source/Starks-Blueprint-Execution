@@ -49632,14 +49632,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /adapt/business-operating-system-contract:
     get:
       operationId: getAdaptBusinessOperatingSystemContractContract
       tags: [phase43-contracts]
       summary: "GET /adapt/business-operating-system-contract"
       description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /landing-pages/{id}/publish:
+    post:
+      operationId: postLandingPagesIdPublishContract
+      tags: [phase43-contracts]
+      summary: "POST /landing-pages/{id}/publish"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/landing-pages.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "publish":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              additionalProperties: true
       responses:
         "200":
           description: Successful JSON response

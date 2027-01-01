@@ -910,6 +910,7 @@ import type {
   PostLandingPagesFunnelContractBody,
   PostLandingPagesGenerateContractBody,
   PostLandingPagesIdPreviewSessionContractBody,
+  PostLandingPagesIdPublishContractBody,
   PostLandingPagesIdSubmitContractBody,
   PostLaunchHardeningImportAuditContractBody,
   PostLaunchHardeningRecalculateContractBody,
@@ -132325,3 +132326,82 @@ export function useGetAdaptBusinessOperatingSystemContractContract<TData = Await
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getPostLandingPagesIdPublishContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/landing-pages/${id}/publish`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/landing-pages.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /landing-pages/{id}/publish
+ */
+export const postLandingPagesIdPublishContract = async (id: string,
+    postLandingPagesIdPublishContractBody?: PostLandingPagesIdPublishContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostLandingPagesIdPublishContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postLandingPagesIdPublishContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostLandingPagesIdPublishContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>, TError,{id: string;data?: BodyType<PostLandingPagesIdPublishContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>, TError,{id: string;data?: BodyType<PostLandingPagesIdPublishContractBody>}, TContext> => {
+
+const mutationKey = ['postLandingPagesIdPublishContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>, {id: string;data?: BodyType<PostLandingPagesIdPublishContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postLandingPagesIdPublishContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostLandingPagesIdPublishContractMutationResult = NonNullable<Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>>
+    export type PostLandingPagesIdPublishContractMutationBody = BodyType<PostLandingPagesIdPublishContractBody> | undefined
+    export type PostLandingPagesIdPublishContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /landing-pages/{id}/publish
+ */
+export const usePostLandingPagesIdPublishContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>, TError,{id: string;data?: BodyType<PostLandingPagesIdPublishContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postLandingPagesIdPublishContract>>,
+        TError,
+        {id: string;data?: BodyType<PostLandingPagesIdPublishContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostLandingPagesIdPublishContractMutationOptions(options));
+    }

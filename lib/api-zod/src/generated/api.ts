@@ -22353,3 +22353,18 @@ export const GetUniversalIntelligenceMissionsMissionRefContractResponse = zod.re
  * @summary GET /adapt/business-operating-system-contract
  */
 export const GetAdaptBusinessOperatingSystemContractContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/landing-pages.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /landing-pages/{id}/publish
+ */
+export const PostLandingPagesIdPublishContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostLandingPagesIdPublishContractBody = zod.object({
+  "publish": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostLandingPagesIdPublishContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

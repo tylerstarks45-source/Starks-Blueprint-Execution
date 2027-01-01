@@ -1136,8 +1136,8 @@
     ]
   },
   "operationalSubsystems": {
-    "requiredCount": 24,
-    "verifiedCount": 24,
+    "requiredCount": 31,
+    "verifiedCount": 31,
     "rows": [
       {
         "id": "canonical-architectural-consolidation",
@@ -1542,6 +1542,283 @@
         "acceptanceEvidencePresent": true,
         "status": "verified",
         "failures": []
+      },
+      {
+        "id": "universal-intelligence",
+        "layer": "E/H — distributed capability acquisition and application intelligence",
+        "purpose": "Mission-level knowledge reuse, acquisition planning, controlled execution, validation and measured learning across unfamiliar capability domains.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/universal-intelligence/index.ts",
+          "artifacts/api-server/src/lib/universal-intelligence/contract.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "autonomous-capability-creation",
+        "layer": "E/H — governed capability expansion",
+        "purpose": "Reuse-before-build governance plus controlled new capability generation, validation and registration without uncontrolled duplication.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/universal-intelligence/index.ts",
+          "artifacts/api-server/src/lib/canonical-capabilities/index.ts",
+          "artifacts/api-server/src/lib/software-factory/index.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "cross-mission-learning",
+        "layer": "E — governed memory and measured improvement",
+        "purpose": "Measured mission outcomes, reusable evidence, controlled knowledge persistence and subsequent mission improvement without fabricated outcomes.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/learning-lifecycle/index.ts",
+          "artifacts/api-server/src/lib/memory-engine/index.ts",
+          "artifacts/api-server/src/lib/universal-intelligence/index.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "nexus-business-operating-system",
+        "layer": "H — business operating system",
+        "purpose": "Ten NEXUS business capabilities, lifecycle coverage, multi-business operating controls, autonomy measurement and SGG Exchange composition.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+          "artifacts/api-server/src/lib/nexus/business-operating-system.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phaseh-business-operating-system.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "builder-landing-page-publication",
+        "layer": "A/H — Builder publication contract",
+        "purpose": "Owned governed landing-page publication-state transitions with audit evidence, validation, zero-compute accounting truth and no external deployment claim.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/landing-page-publishing/index.ts",
+          "artifacts/api-server/src/routes/landing-pages.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "unified-certification-profiles",
+        "layer": "F — certification governance",
+        "purpose": "Versioned shared certification framework preserving TITAN legacy, ASCENSION 25-brain and launch-hardening compatibility while unifying genuinely duplicated scoring primitives.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/certification-framework/index.ts",
+          "artifacts/api-server/src/lib/certification",
+          "artifacts/api-server/src/lib/ascension-certification",
+          "artifacts/api-server/src/lib/launch-hardening"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
+      {
+        "id": "realtime-event-contracts",
+        "layer": "A/I — realtime user and device interaction contracts",
+        "purpose": "Separate declared ASH Live JSON event and compute viewport binary RFB contracts whose emitted event types are validated against implementation evidence.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/realtime-events.ts",
+          "artifacts/api-server/src/lib/ash-live/protocol.ts",
+          "artifacts/api-server/src/lib/ash-live/server.ts",
+          "artifacts/api-server/src/lib/compute/viewport-proxy-contract.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts",
+          "artifacts/api-server/src/__tests__/ash-live.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      }
+    ]
+  },
+  "requiredCoverage": {
+    "requiredCount": 30,
+    "satisfiedCount": 30,
+    "rows": [
+      {
+        "requirement": "all-25-brains",
+        "verifiedBy": "brains.rows",
+        "satisfied": true
+      },
+      {
+        "requirement": "required-cognitive-capabilities",
+        "verifiedBy": "inventories.capabilities",
+        "satisfied": true
+      },
+      {
+        "requirement": "universal-intelligence",
+        "verifiedBy": "universal-intelligence",
+        "satisfied": true
+      },
+      {
+        "requirement": "autonomous-capability-creation",
+        "verifiedBy": "autonomous-capability-creation",
+        "satisfied": true
+      },
+      {
+        "requirement": "cross-mission-learning",
+        "verifiedBy": "cross-mission-learning",
+        "satisfied": true
+      },
+      {
+        "requirement": "helix-coordination",
+        "verifiedBy": "helix-cognitive-orchestration",
+        "satisfied": true
+      },
+      {
+        "requirement": "openrouter-exclusivity",
+        "verifiedBy": "centralized-openrouter-gateway",
+        "satisfied": true
+      },
+      {
+        "requirement": "strict-nexus-accounting",
+        "verifiedBy": "nexus-compute-accounting",
+        "satisfied": true
+      },
+      {
+        "requirement": "omega-execution-and-recovery",
+        "verifiedBy": "omega-workforce",
+        "satisfied": true
+      },
+      {
+        "requirement": "durable-runtime",
+        "verifiedBy": "durable-runtime-execution",
+        "satisfied": true
+      },
+      {
+        "requirement": "adapt",
+        "verifiedBy": "adapt-governed-integrations",
+        "satisfied": true
+      },
+      {
+        "requirement": "mcp",
+        "verifiedBy": "governed-mcp-execution",
+        "satisfied": true
+      },
+      {
+        "requirement": "computer-browser-operations",
+        "verifiedBy": "computer-browser-operation",
+        "satisfied": true
+      },
+      {
+        "requirement": "business-lifecycle",
+        "verifiedBy": "business-lifecycle",
+        "satisfied": true
+      },
+      {
+        "requirement": "multi-business-isolation",
+        "verifiedBy": "multi-business-isolation",
+        "satisfied": true
+      },
+      {
+        "requirement": "all-ten-nexus-business-capabilities",
+        "verifiedBy": "nexus-business-operating-system",
+        "satisfied": true
+      },
+      {
+        "requirement": "financial-intelligence",
+        "verifiedBy": "financial-economic-intelligence",
+        "satisfied": true
+      },
+      {
+        "requirement": "commerce",
+        "verifiedBy": "commerce-and-business-operations",
+        "satisfied": true
+      },
+      {
+        "requirement": "creative-workflows",
+        "verifiedBy": "studio-media-and-creative-assets",
+        "satisfied": true
+      },
+      {
+        "requirement": "marketing-workflows",
+        "verifiedBy": "marketing-acquisition",
+        "satisfied": true
+      },
+      {
+        "requirement": "sgg-exchange",
+        "verifiedBy": "sgg-exchange-and-secure-transfers",
+        "satisfied": true
+      },
+      {
+        "requirement": "device-contracts",
+        "verifiedBy": "device-operations",
+        "satisfied": true
+      },
+      {
+        "requirement": "builder-contracts",
+        "verifiedBy": "builder-backend",
+        "satisfied": true
+      },
+      {
+        "requirement": "builder-publication-contract",
+        "verifiedBy": "builder-landing-page-publication",
+        "satisfied": true
+      },
+      {
+        "requirement": "authentication-and-security",
+        "verifiedBy": "authentication-authorization-security",
+        "satisfied": true
+      },
+      {
+        "requirement": "canonical-capability-ownership",
+        "verifiedBy": "canonical-capability-governance",
+        "satisfied": true
+      },
+      {
+        "requirement": "duplicate-prevention-controls",
+        "verifiedBy": "canonical-capability-governance",
+        "satisfied": true
+      },
+      {
+        "requirement": "frontend-integration-contracts",
+        "verifiedBy": "frontend-contract-integration",
+        "satisfied": true
+      },
+      {
+        "requirement": "realtime-event-contracts",
+        "verifiedBy": "realtime-event-contracts",
+        "satisfied": true
+      },
+      {
+        "requirement": "unified-certification-profiles",
+        "verifiedBy": "unified-certification-profiles",
+        "satisfied": true
       }
     ]
   },
@@ -10324,15 +10601,15 @@
   },
   "apiContracts": {
     "openApiPath": "lib/api-spec/openapi.yaml",
-    "openApiSha256": "8fbc11bee9367b567dd68c4977fda304795fd1b7f31ceadf2865bf9f73b23534",
-    "operationCount": 1707,
-    "uniquePathCount": 1535,
+    "openApiSha256": "6fc21a7f99429c212365cd59fe3859cab50f0f3eed7126ab55e3a6b6f167f476",
+    "operationCount": 1708,
+    "uniquePathCount": 1536,
     "generatedReactClientPath": "lib/api-client-react/src/generated/api.ts",
-    "generatedReactClientSha256": "f83d4a706eb39648a0a79b5886905aa2a74c20287131806db9dbad374c352c25",
+    "generatedReactClientSha256": "fc3b74b12dfa20685309d182f6e32ecddce04ad564d7ef7619eb3f0e956bd6b2",
     "generatedZodClientPath": "lib/api-zod/src/generated/api.ts",
-    "generatedZodClientSha256": "e6e675a011295290a317a4a9bb79a274af8c9a5c7d24309d11615620d3874f14",
+    "generatedZodClientSha256": "e4b4f425f50fabceb8b3fc7e319a980b03594abcaa4dda2c6fe9b657d5ef720c",
     "phase43CapabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
-    "phase43CapabilityMapSha256": "df0f6b5c56ae41c5b3c0ab28168a8c040d6f7d2e56fa31d1c8d559929798b7d0",
+    "phase43CapabilityMapSha256": "82dc2f0f9e63669ec5986d71690a147e9be1cd990d6065828d7cdd99504ddb69",
     "missingScannedOperations": 0
   },
   "eventContracts": [
@@ -10435,12 +10712,140 @@
         "createdAt"
       ],
       "sensitivePayloadsProhibited": true
+    },
+    {
+      "contractId": "ash-live.websocket.v1",
+      "transport": "authenticated WebSocket JSON messages",
+      "path": "/api/ash-live",
+      "subprotocol": "ash-live.v1",
+      "clientMessageSchemaExport": "ClientMessage",
+      "serverMessageSchemaExport": "AshLiveServerMessage",
+      "clientEventTypes": [
+        "session.start",
+        "session.clear",
+        "user.text",
+        "user.audio",
+        "user.speech_start",
+        "user.interrupt",
+        "ping"
+      ],
+      "serverEventTypes": [
+        "ash.speech",
+        "ash.speech.error",
+        "ash.text",
+        "ash.turn.end",
+        "avatar.cue",
+        "avatar.state",
+        "compute.progress",
+        "error",
+        "pong",
+        "session.cleared",
+        "session.history",
+        "session.ready",
+        "session.updated",
+        "task.progress",
+        "tasks.snapshot",
+        "transcript.user"
+      ],
+      "requiredServerEnvelopeFields": [
+        "type"
+      ],
+      "sensitivePayloadsProhibited": true,
+      "authentication": "active user credential offered through WebSocket subprotocol and verified server-side",
+      "emittedEventTypesInImplementation": [
+        "ash.speech",
+        "ash.speech.error",
+        "ash.text",
+        "ash.turn.end",
+        "avatar.cue",
+        "avatar.state",
+        "compute.progress",
+        "error",
+        "pong",
+        "session.cleared",
+        "session.history",
+        "session.ready",
+        "session.updated",
+        "task.progress",
+        "tasks.snapshot",
+        "transcript.user"
+      ],
+      "undeclaredEmittedEventTypes": [],
+      "declaredButNotEmittedEventTypes": []
+    },
+    {
+      "contractId": "compute.viewport-rfb.websocket.v1",
+      "transport": "websocket binary RFB proxy",
+      "path": "/api/compute/viewport-proxy/",
+      "subprotocol": "compute-viewport.v1",
+      "protocolFamily": "server_controlled_websocket_rfb_proxy",
+      "clientMessageSchemaExport": "RFB client messages parsed by parseRfbClientMessages in viewport-proxy implementation",
+      "serverMessageSchema": "binary RFB server frames; no JSON event envelope",
+      "binaryFrameTransport": true,
+      "providerStreamUrlExposed": false,
+      "providerAuthMaterialExposed": false,
+      "sensitivePayloadsProhibited": true,
+      "authentication": "short-lived viewport connection ticket offered through WebSocket subprotocol and verified server-side"
     }
   ],
+  "certificationFramework": {
+    "contractVersion": "certification-framework/v1",
+    "profiles": [
+      {
+        "profileId": "titan-legacy-six-brain-certification",
+        "version": "titan.legacy-six-brain.v1",
+        "engineModule": "artifacts/api-server/src/lib/certification",
+        "compatibilityAdapter": "runFullCertification preserves the legacy 21-domain/six-brain TITAN administrative certification contract without weakening its domain, law, dependency, health or readiness checks",
+        "scope": "legacy TITAN cognitive certification and launch readiness compatibility",
+        "brainCount": 6,
+        "controlledCertificationNotLiveProduction": true,
+        "existingAdminConsumersPreserved": true,
+        "historicalEvidencePreserved": true
+      },
+      {
+        "profileId": "ascension-25-brain-controlled-backend",
+        "version": "ascension.backend-certification.v1",
+        "engineModule": "artifacts/api-server/src/lib/ascension-certification",
+        "compatibilityAdapter": "buildAscensionBackendCertification remains the additive ASCENSION artifact builder consumed by the admin certification endpoint and generated artifact pipeline",
+        "scope": "current ASCENSION 25-brain controlled backend certification",
+        "brainCount": 25,
+        "controlledCertificationNotLiveProduction": true,
+        "existingAdminConsumersPreserved": true,
+        "historicalEvidencePreserved": true
+      },
+      {
+        "profileId": "launch-readiness-hardening",
+        "version": "launch-hardening.v1",
+        "engineModule": "artifacts/api-server/src/lib/launch-hardening",
+        "compatibilityAdapter": "runHardeningImport and fetchHardeningSummary preserve existing launch-hardening remediation, verification, regression and readiness consumers",
+        "scope": "launch-hardening findings, remediation verification and launch-readiness status",
+        "brainCount": null,
+        "controlledCertificationNotLiveProduction": true,
+        "existingAdminConsumersPreserved": true,
+        "historicalEvidencePreserved": true
+      }
+    ],
+    "sharedVerificationPrimitives": [
+      "versioned profile identity and compatibility adapters",
+      "shared verificationFraction scoring primitive",
+      "controlled certification versus live production boundary",
+      "structural evidence-path validation",
+      "historical evidence preservation"
+    ],
+    "unifiedGenuinelyDuplicatedVerification": {
+      "verificationFractionSharedByLegacyDependencyAndLaunchHardeningConfidenceScoring": true,
+      "semanticallyDistinctDependencyAndLaunchReadinessCriteriaPreserved": true,
+      "noEngineMergedWhereScopeOrCriteriaDiffer": true
+    },
+    "existingAdminConsumersPreserved": true,
+    "historicalEvidencePreserved": true,
+    "criteriaWeakened": false,
+    "controlledCertificationNotLiveProduction": true
+  },
   "frontendIntegrationMatrix": {
     "capabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
     "markdownPath": "docs/engineering/titan/phase43-frontend-contracts.md",
-    "markdownSha256": "8a7c8a2bd7be64b5e7f181f7e692f8d514dfc901554afadb599bbde1675ac681",
+    "markdownSha256": "302646ed15caf51ef838b4b158fff53ff314eb3d568eb79557e0b04d8c8ff4f5",
     "pageCount": 12,
     "pages": [
       "ASH Browser Intelligence",
@@ -10457,7 +10862,7 @@
       "Universal Connections Hub"
     ],
     "capabilityCount": 156,
-    "operationCount": 1707,
+    "operationCount": 1708,
     "generatedClientsRequired": true,
     "serverStateAuthoritative": true,
     "fabricatedProgressProhibited": true

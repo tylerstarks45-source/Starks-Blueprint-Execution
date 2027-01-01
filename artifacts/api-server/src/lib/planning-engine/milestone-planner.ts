@@ -18,8 +18,9 @@ export async function planMilestonesForGoal(params: {
   objective: string;
   isNewProject: boolean;
   userId?: number;
+  deterministic?: boolean;
 }): Promise<AshMilestone[]> {
-  const { projectId, goalId, objective, isNewProject, userId } = params;
+  const { projectId, goalId, objective, isNewProject, userId, deterministic } = params;
 
   // Continuing an existing project: reuse its current milestone set rather
   // than re-planning from scratch on every turn.
@@ -30,7 +31,7 @@ export async function planMilestonesForGoal(params: {
 
   if (objective.length < MILESTONE_THRESHOLD_CHARS) return [];
 
-  const generated = await generateMilestones(objective, userId);
+  const generated = deterministic === true ? deterministicMilestones(objective) : await generateMilestones(objective, userId);
   if (generated.length === 0) return [];
 
   const inserted: AshMilestone[] = [];
@@ -50,6 +51,21 @@ export async function planMilestonesForGoal(params: {
     inserted.push(row);
   }
   return inserted;
+}
+
+function deterministicMilestones(objective: string): GeneratedMilestone[] {
+  const segments = objective
+    .split(/(?:\n+|;+|\bthen\b|\band then\b)/i)
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 12)
+    .slice(0, 4);
+  if (segments.length < 2) return [];
+  return segments.map((segment, index) => ({
+    title: segment.slice(0, 200),
+    description: `Deterministic milestone for: ${segment.slice(0, 420)}`,
+    phase: index === 0 ? "Setup" : index === segments.length - 1 ? "Validation" : "Execution",
+    orderIndex: index,
+  }));
 }
 
 async function generateMilestones(objective: string, userId?: number): Promise<GeneratedMilestone[]> {

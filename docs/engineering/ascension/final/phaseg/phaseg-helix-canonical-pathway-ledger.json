@@ -1,0 +1,120 @@
+{
+  "ledgerVersion": "ascension-final.phaseg-ledger.v1",
+  "phase": "ASCENSION Final Phase G",
+  "generatedAtUtc": "2027-01-01T09:52:31.793270Z",
+  "hashMethod": "sha256 canonical LF text",
+  "scope": "controlled_backend_canonical_helix_execution_pathway",
+  "preservation": {
+    "helixCoordinationArchitecturePreserved": true,
+    "existing17IntelligenceHooksPreserved": true,
+    "all25ExistingBrainsPreserved": true,
+    "universalIntelligenceWorkflowPreserved": true,
+    "apexCompositionLayerPreserved": true,
+    "openRouterExclusiveInferenceGatewayPreserved": true,
+    "strictNexusAccountingPreserved": true,
+    "allReservedExtensionsArtificiallyActivated": false,
+    "destructiveDeletion": false,
+    "mergePerformed": false,
+    "replitSynchronized": false,
+    "productionDeployed": false,
+    "paidExternalActivation": false,
+    "liveFinancialTransactionExecuted": false,
+    "financialOutcomeGuaranteed": false
+  },
+  "extensionInventory": {
+    "totalExtensionPoints": 430,
+    "preexistingRequiredIntelligenceHooks": 17,
+    "phaseGActivatedRequiredLifecycleHooks": [
+      "execution-completed",
+      "execution-failed",
+      "execution-cancelled"
+    ],
+    "activeExecutableHooksAfterPhaseG": 20,
+    "remainingInactiveReservedExtensions": 410,
+    "originalReservedCountAfterSeventeenRequiredHooks": 413,
+    "remainingReservedDisposition": {
+      "consumerMissingOrReserved": {
+        "count": 363,
+        "disposition": "preserved reserved because no legitimate current consumer contract exists"
+      },
+      "existingConsumerProviderNotRequiredInPhase08": {
+        "count": 31,
+        "disposition": "preserved because declaring subsystems already own direct behavior and duplicate HELIX consumers are not required"
+      },
+      "optionalTargetedEnhancementNotRequiredInPhase08": {
+        "count": 18,
+        "disposition": "preserved except the terminal execution lifecycle evidence gap closed by exactly three providers"
+      },
+      "reservedOrOptional": {
+        "count": 1,
+        "disposition": "preserved reserved/optional"
+      }
+    },
+    "emptyOrMeaninglessProvidersRegistered": 0
+  },
+  "canonicalPathway": {
+    "ordinaryDeterministicExecutiveTurnsUseCanonicalPlanning": true,
+    "persistentMissionPlanningUsesCanonicalExecutiveScaffold": true,
+    "objectiveExecutiveCapabilityDiscoverySpecialistPlanningExecutionValidationCommunicationLearningComposed": true,
+    "missingCapabilityDiscoveryInvokesUniversalIntelligenceWorkflow": "existing canonical universal-capability workflow preserved; no duplicate workflow created",
+    "deterministicPlanningAvoidsAdditionalModelRoundTrip": true,
+    "promptMissionExecutionIsAuthorizedAshToolPlaneNotMisrepresentedAsBrainFactoryExecution": true
+  },
+  "crossBrainCollaboration": {
+    "specialistSelection": "existing registered brain factory selection preserved",
+    "sharedContext": "explicit dependency-scoped evidence mappings implemented; unrestricted automatic transformation intentionally unsupported",
+    "taskDelegation": "bounded dependency-wave orchestration preserved",
+    "evidenceSharing": "bounded scalar/array composition with character/cardinality limits and forbidden prototype-path rejection",
+    "conflictResolution": "existing deterministic evidence-weighted hook preserved",
+    "confidenceAggregation": "existing deterministic aggregate hook preserved; calibrated probability still not claimed",
+    "independentValidation": "brain outcome validation results preserved and counted in execution evidence",
+    "budgetEnforcement": "existing cumulative inference budget and brain/task authority limits preserved",
+    "cancellationPropagation": "dependents cancelled after upstream failure/cancellation; pre-start and in-progress mission cancellation race implemented",
+    "learningRetention": "completed lifecycle provider exposes reviewable learning candidates without auto-applying them",
+    "unnecessaryModelCallsPreventedInDeterministicPlanning": true,
+    "recursiveExecutionLoopsPreventedByExistingMissionToolExclusionsAndDelegationBounds": true
+  },
+  "validation": {
+    "focusedPhaseG": "5 passed / 0 failed / 0 skipped (included in final isolated regression)",
+    "fullRegression": "1,111 passed / 2 intentionally skipped / 0 failed across 166 passed files and one skipped file",
+    "workerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "migrations": "71/71 migration records verified in both disposable PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "rootTypecheck": "passed inside root production build",
+    "libraryTypecheck": "passed inside root production build and generated-client verification",
+    "apiBuild": "passed inside isolated harness and root production build",
+    "rootProductionBuild": "passed on final Phase G tree using node scripts/pnpm-shim.cjs run build",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "generatedClients": "orval regeneration passed with 715 export-collision preferences and no generated-client diff",
+    "phase43Verification": "passed",
+    "certificationArtifact": "regenerated; executable certification remains synchronized; lifecycle providers now structurally visible",
+    "certificationArtifactDeterminism": "passed; repeated generation produced identical sha256 8150b7ab17f16aacb66493407f4f0b820b3da7a32e2833131398fdcace7ad73c",
+    "secretScan": "controlled scan of 10 Phase G source/test/certification/documentation paths passed with zero findings",
+    "diffCheck": "passed on the final staged Phase G diff"
+  },
+  "intentionalSkips": [
+    {
+      "count": 2,
+      "reason": "external-provider dependent tests remain intentionally skipped in the controlled offline regression; no live provider activation is claimed"
+    }
+  ],
+  "limitations": [
+    "controlled execution evidence is not live production certification",
+    "cancellation prevents dependent orchestration and propagates the abort signal, but an underlying brain invocation that ignores cancellation cannot be forcibly killed inside the existing in-process orchestrator",
+    "prompt-based mission execution remains the authorized ASH-tool execution plane; structured HELIX/Universal workflows are the canonical specialist-brain pathway",
+    "remaining reserved extension seams stay inactive because no concrete current consumer contract justifies them",
+    "no revenue, profit or business success is guaranteed"
+  ],
+  "fileSha256": {
+    "artifacts/api-server/src/__tests__/ascension-final-phaseg-helix-canonical-pathway.test.ts": "962461fcc47fbcb58225c453a85385110d9fa029e10e59a9ffbf4fea7a7711bb",
+    "artifacts/api-server/src/lib/ash-missions/runner.ts": "3728109f5adef64c3cddd438eb7481b9263cc997e657ad81f774cbe010c60245",
+    "artifacts/api-server/src/lib/cognitive-foundation/helix-orchestrator.ts": "0496ecff0422e852b5e25bf54b4087f967b5e214b4f2ee77f3276aeda701af8f",
+    "artifacts/api-server/src/lib/executive-brain/index.ts": "17f18d423bb5dab1afc4f9082e1d1e2a8d9168d5ae295c7ef6d257d342ca817e",
+    "artifacts/api-server/src/lib/executive-brain/types.ts": "8ed79d7d2a31c04d70e3ffac2c5a43c88a79a7dfb8b7f592648389e733647821",
+    "artifacts/api-server/src/lib/planning-engine/decision-engine.ts": "20a274bf19574211cab85d59e5fb8b52ac9d1b824547656fbd56fc671bdf48e8",
+    "artifacts/api-server/src/lib/planning-engine/index.ts": "716098c800ecf9aa673df52c63e515f030dc45fe8b7c72d1180f799b1e0a5ef0",
+    "artifacts/api-server/src/lib/planning-engine/milestone-planner.ts": "b5c6a2daf4aaca196bc51f537c9c5f1bd0267eb526f0373376f36c3b1d5da461",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "8150b7ab17f16aacb66493407f4f0b820b3da7a32e2833131398fdcace7ad73c",
+    "docs/engineering/ascension/final/phaseg/phaseg-helix-canonical-pathway-report.md": "83fa2e51e43432ac38215555705048e0bc9168204eb017626723a5db99bf91f6"
+  }
+}

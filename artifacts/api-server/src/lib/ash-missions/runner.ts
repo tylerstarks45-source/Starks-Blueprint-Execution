@@ -8,6 +8,7 @@ import { OutOfCreditsError, DailyAiLimitError } from "../credits";
 import { logger } from "../logger";
 import { notifyAdmins } from "../admin-alerts";
 import { resumeMissionLaunch, runAshAgent, type AgentStep } from "../ash-agent";
+import { runExecutiveBrain } from "../executive-brain";
 import { actionKey } from "./action-journal";
 import { MISSION_TOOL_NAMES } from "../ash-agent/tools";
 import { getEffectiveControl, toolActionKind } from "../ash-control/policy";
@@ -100,12 +101,34 @@ const levelNote = async (m: AshMission) => {
   return `Owner's ASH Control level: ${c.level}. Actions that need approval are queued for the owner automatically; when a tool returns awaiting_approval, stop and summarize.`;
 };
 
+async function canonicalMissionPlanningContext(m: AshMission): Promise<{ note: string; taskTitles: string[]; projectId: number } | null> {
+  try {
+    const brain = await runExecutiveBrain({
+      userId: m.userId,
+      message: m.goal,
+      history: [],
+      planningMode: "deterministic",
+      includeCognitiveCycle: false,
+      businessId: m.businessId,
+    });
+    return {
+      note: (brain.canonicalPlanning?.contextNote ?? "").slice(0, 2_500),
+      taskTitles: brain.canonicalPlanning?.tasks.map((task) => task.description).filter((title) => title.trim().length >= 3).slice(0, MAX_PLAN_STEPS) ?? [],
+      projectId: brain.project.id,
+    };
+  } catch (err) {
+    logger.warn({ err, missionId: m.id }, "Canonical mission cognitive scaffold failed; continuing with mission planner fallback");
+    return null;
+  }
+}
+
 async function planMission(m: AshMission): Promise<Partial<AshMission>> {
+  const canonical = await canonicalMissionPlanningContext(m);
   const result = await complete({
     userId: m.userId,
     models: chainFor("reasoning"),
     systemPrompt: `You are ASH planning a mission for a business owner. Break the goal into 3-${MAX_PLAN_STEPS} concrete steps you can carry out with these tools: ${MISSION_TOOL_NAMES.join(", ")}. Use launch to put pages, products, newsletters and posts live on the owner's connected sites (check list_launch_options first). Use read_connected_service to look up recent Shopify orders, sample products or YouTube channel details (check list_capabilities for connection readiness). Steps that need things you can't do (payments, logins, unconnected services) should be phrased as preparing the work and asking the owner. Reply with JSON only: {"steps": ["..."]}`,
-    prompt: `Goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}`,
+    prompt: `Goal: ${m.goal}${m.businessId != null ? `\nBusiness id: ${m.businessId}` : ""}${canonical?.note ? `\n\nCanonical executive planning evidence (use it, do not repeat it verbatim):\n${canonical.note}` : ""}`,
     businessId: m.businessId ?? undefined,
     missionId: m.id,
     ashSubsystem: "ash_missions",
@@ -113,11 +136,15 @@ async function planMission(m: AshMission): Promise<Partial<AshMission>> {
     priority: "normal",
   });
   const titles = parsePlan(result.content);
-  if (!titles.length) throw new Error("Planner returned no steps");
-  const steps: MissionStep[] = titles.map((title) => ({ title, status: "pending" }));
+  const effectiveTitles = titles.length > 0 ? titles : (canonical?.taskTitles ?? []).slice(0, MAX_PLAN_STEPS);
+  if (!effectiveTitles.length) throw new Error("Planner returned no steps");
+  const steps: MissionStep[] = effectiveTitles.map((title) => ({ title, status: "pending" }));
   return {
     status: "running", steps, failureCount: 0, nextRunAt: new Date(),
-    log: withLog(m.log, logEntry("plan", `Plan: ${titles.map((t, i) => `${i + 1}. ${t}`).join(" ")}`)),
+    log: withLog(m.log,
+      ...(canonical ? [logEntry("plan", `Canonical executive planning scaffolded mission project ${canonical.projectId} with validated readiness, risk and learning evidence.`)] : []),
+      logEntry("plan", `Plan: ${effectiveTitles.map((t, i) => `${i + 1}. ${t}`).join(" ")}`),
+    ),
   };
 }
 

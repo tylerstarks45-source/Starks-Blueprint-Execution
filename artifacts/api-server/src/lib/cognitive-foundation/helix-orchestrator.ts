@@ -10,7 +10,7 @@ import { getExtensions, registerExtension } from "./extension-points";
 import { runWithInferenceBudget } from "./inference-budget";
 import { orchestrate } from "./orchestration";
 import { runReasoningPipeline } from "./reasoning";
-import type { BrainResultEnvelope } from "./contracts";
+import { brainResultEnvelopeSchema, type BrainResultEnvelope } from "./contracts";
 import {
   executiveBrainImplementation,
   memoryEngineImplementation,
@@ -72,6 +72,18 @@ export const HELIX_INTELLIGENCE_HOOKS = [
 
 export type HelixIntelligenceHook = (typeof HELIX_INTELLIGENCE_HOOKS)[number];
 
+// Phase G activates only the execution lifecycle seams that are genuinely
+// required for reliability, cancellation propagation and learning retention.
+// The remaining reserved extension inventory stays inactive rather than being
+// artificially populated to increase feature counts.
+export const HELIX_REQUIRED_LIFECYCLE_HOOKS = [
+  "execution-completed",
+  "execution-failed",
+  "execution-cancelled",
+] as const;
+
+export type HelixRequiredLifecycleHook = (typeof HELIX_REQUIRED_LIFECYCLE_HOOKS)[number];
+
 type UnknownRecord = Record<string, unknown>;
 
 const positiveId = z.number().int().positive();
@@ -104,6 +116,79 @@ function getPath(value: unknown, path: string): unknown {
     current = (current as UnknownRecord)[part];
   }
   return current;
+}
+
+function setPath(target: Record<string, unknown>, path: string, value: unknown): boolean {
+  const parts = path.split(".");
+  if (parts.some((part) => forbiddenPathSegments.has(part))) return false;
+  let current: unknown = target;
+  for (let index = 0; index < parts.length - 1; index += 1) {
+    const part = parts[index]!;
+    if (current == null || typeof current !== "object") return false;
+    const container = current as Record<string, unknown>;
+    if (container[part] == null) {
+      const nextPart = parts[index + 1]!;
+      container[part] = /^\d+$/.test(nextPart) ? [] : {};
+    }
+    current = container[part];
+  }
+  if (current == null || typeof current !== "object") return false;
+  (current as Record<string, unknown>)[parts[parts.length - 1]!] = value;
+  return true;
+}
+
+function evidenceScalar(value: unknown, maxChars: number): string {
+  const raw = typeof value === "string" ? value : JSON.stringify(value);
+  return String(raw ?? "").replace(/credential|password|secret|token|api[-_]?key|private[-_]?key/ig, "[redacted-key]").slice(0, maxChars);
+}
+
+function composeEvidenceInput(task: NormalizedHelixTask, sharedContext: Map<string, unknown>): { input: unknown; count: number; missing: string[] } {
+  const mappings = task.evidenceInputs ?? [];
+  if (mappings.length === 0) return { input: task.input, count: 0, missing: [] };
+  if (task.input == null || typeof task.input !== "object" || Array.isArray(task.input)) {
+    return { input: task.input, count: 0, missing: mappings.map((mapping) => `${mapping.fromTaskId}:${mapping.targetPath}`) };
+  }
+  const input = JSON.parse(JSON.stringify(task.input)) as Record<string, unknown>;
+  let count = 0;
+  const missing: string[] = [];
+  for (const mapping of mappings) {
+    if (!task.dependsOn.includes(mapping.fromTaskId)) {
+      if (mapping.required) missing.push(`${mapping.fromTaskId}:${mapping.targetPath}`);
+      continue;
+    }
+    const source = getPath(sharedContext.get(mapping.fromTaskId), mapping.sourcePath);
+    if (source == null || source === "") {
+      if (mapping.required) missing.push(`${mapping.fromTaskId}:${mapping.sourcePath}`);
+      continue;
+    }
+    const existingTarget = getPath(input, mapping.targetPath);
+    const scalar = evidenceScalar(source, mapping.maxChars);
+    const value = Array.isArray(existingTarget)
+      ? [...existingTarget, ...(Array.isArray(source) ? source.slice(0, 6).map((item) => evidenceScalar(item, mapping.maxChars)) : [scalar])].slice(0, 6)
+      : Array.isArray(source)
+        ? source.slice(0, 6).map((item) => evidenceScalar(item, mapping.maxChars))
+        : scalar;
+    if (!setPath(input, mapping.targetPath, value)) {
+      if (mapping.required) missing.push(`${mapping.fromTaskId}:${mapping.targetPath}`);
+      continue;
+    }
+    count += 1;
+  }
+  return { input, count, missing };
+}
+
+function cancelledEnvelope(taskId: string, brainId: string, message: string): BrainResultEnvelope {
+  return brainResultEnvelopeSchema.parse({
+    taskId,
+    brainId,
+    status: "cancelled",
+    error: { code: "helix_execution_cancelled", message, retryable: false },
+    output: {},
+    findings: [],
+    recommendations: [],
+    validationResults: [],
+    learningCandidates: [],
+  });
 }
 
 function confidenceRank(confidence: BrainResultEnvelope["confidence"]): number {
@@ -178,6 +263,9 @@ function dependencyDepth(tasks: NormalizedHelixTask[]): number {
   return tasks.length === 0 ? 0 : Math.max(...tasks.map((task) => visit(task.taskId, new Set())));
 }
 
+const forbiddenPathSegments = new Set(["__proto__", "prototype", "constructor"]);
+const safeEvidencePath = (value: string) => !value.split(".").some((part) => forbiddenPathSegments.has(part));
+
 const claimSchema = z.object({
   key: z.string().trim().min(2).max(80),
   path: z.string().trim().min(1).max(160).regex(/^[A-Za-z0-9_.-]+$/, "claim path may only contain object property segments"),
@@ -190,6 +278,13 @@ const helixTaskSchema = z.object({
   taskClassification: z.string().trim().min(2).max(100).optional(),
   input: z.unknown(),
   dependsOn: z.array(z.string().trim().min(2).max(80)).max(8).default([]),
+  evidenceInputs: z.array(z.object({
+    fromTaskId: z.string().trim().min(2).max(80),
+    sourcePath: z.string().trim().min(1).max(160).regex(/^[A-Za-z0-9_.-]+$/, "evidence source path may only contain object property segments").refine(safeEvidencePath, "evidence source path contains a forbidden object prototype segment"),
+    targetPath: z.string().trim().min(1).max(160).regex(/^[A-Za-z0-9_.-]+$/, "evidence target path may only contain object property segments").refine(safeEvidencePath, "evidence target path contains a forbidden object prototype segment"),
+    maxChars: z.number().int().min(20).max(500).default(180),
+    required: z.boolean().default(true),
+  }).strict()).max(8).optional(),
   claim: claimSchema.optional(),
 }).strict();
 
@@ -222,6 +317,7 @@ const taskExecutionSchema = z.object({
   validationCount: z.number().int().min(0),
   outputKeys: z.array(z.string()),
   artifactReferenceCount: z.number().int().min(0),
+  sharedEvidenceInputCount: z.number().int().min(0),
   evidence: z.unknown(),
   error: z.string().optional(),
 }).strict();
@@ -265,6 +361,14 @@ const helixMissionOutputSchema = z.object({
     totalTokens: z.number().int().min(0),
     actualCostMicros: z.number().int().min(0),
     operationalCostCents: z.number().int().min(0),
+  }).strict(),
+  executionLifecycle: z.object({
+    requiredReservedExtensionsActivated: z.array(z.enum(HELIX_REQUIRED_LIFECYCLE_HOOKS)),
+    completedEvidence: z.unknown(),
+    failureEvidence: z.unknown(),
+    cancellationEvidence: z.unknown(),
+    cancellationPropagated: z.boolean(),
+    learningRetentionEvidencePresent: z.boolean(),
   }).strict(),
   finalStatus: z.enum(["completed", "partial", "failed"]),
   majorityVoteUsed: z.literal(false),
@@ -310,7 +414,7 @@ export function helixBrainImplementations(): Record<string, () => BrainImplement
   return registrations;
 }
 
-function hookHandler(hook: HelixIntelligenceHook, ...args: unknown[]): unknown {
+function hookHandler(hook: HelixIntelligenceHook | HelixRequiredLifecycleHook, ...args: unknown[]): unknown {
   const provider = getExtensions(hook).find((extension) => typeof extension.handler === "function");
   if (!provider?.handler) throw new Error(`HELIX hook ${hook} has no executable provider`);
   return provider.handler(...args);
@@ -479,6 +583,45 @@ export function registerHelixIntelligenceHooks(): void {
     majorityVoteUsed: false,
     correctnessGuaranteed: false,
   }));
+
+  registerExtension({
+    extensionPointId: "execution-completed",
+    providerBrain: "self-improving-brain",
+    description: "HELIX completion lifecycle evidence retained for reviewed learning.",
+    handler: (results) => {
+      const rows = Array.isArray(results) ? results as BrainResultEnvelope[] : [];
+      return {
+        completedTaskIds: rows.filter((row) => row.status === "completed").map((row) => row.taskId),
+        reviewableLearningCandidateCount: rows.flatMap((row) => row.learningCandidates).length,
+        autoApplied: false,
+      };
+    },
+  });
+  registerExtension({
+    extensionPointId: "execution-failed",
+    providerBrain: "automation-execution-brain",
+    description: "HELIX failure lifecycle evidence requiring bounded recovery rather than blind retry.",
+    handler: (results) => {
+      const rows = Array.isArray(results) ? results as BrainResultEnvelope[] : [];
+      return {
+        failedTasks: rows.filter((row) => row.status === "failed").map((row) => ({ taskId: row.taskId, brainId: row.brainId, code: row.error?.code ?? null })),
+        blindRetryPermitted: false,
+        reconciliationRequired: rows.some((row) => row.error?.code === "brain_execution_failed"),
+      };
+    },
+  });
+  registerExtension({
+    extensionPointId: "execution-cancelled",
+    providerBrain: "automation-execution-brain",
+    description: "HELIX cancellation lifecycle evidence proving dependent work did not continue after failed or aborted upstream execution.",
+    handler: (results) => {
+      const rows = Array.isArray(results) ? results as BrainResultEnvelope[] : [];
+      return {
+        cancelledTasks: rows.filter((row) => row.status === "cancelled").map((row) => ({ taskId: row.taskId, brainId: row.brainId, reason: row.error?.message ?? null })),
+        downstreamExecutionPrevented: rows.some((row) => row.status === "cancelled"),
+      };
+    },
+  });
 }
 
 function normalizeTasks(input: z.infer<typeof helixMissionInputSchema>): NormalizedHelixTask[] {
@@ -491,17 +634,67 @@ function normalizeTasks(input: z.infer<typeof helixMissionInputSchema>): Normali
   });
 }
 
+function executionSummary(params: {
+  task: NormalizedHelixTask;
+  wave: number;
+  depth: number;
+  envelope: BrainResultEnvelope;
+  sharedEvidenceInputCount?: number;
+  evidence: unknown;
+}): z.infer<typeof taskExecutionSchema> {
+  const outputRecord = asRecord(params.envelope.output);
+  return {
+    taskId: params.task.taskId,
+    brainId: params.task.brainId,
+    wave: params.wave,
+    dependencyDepth: params.depth,
+    status: params.envelope.status,
+    validationPassed: params.envelope.validationResults.some((validation) => validation.status === "passed"),
+    validationCount: params.envelope.validationResults.length,
+    outputKeys: Object.keys(outputRecord).slice(0, 20),
+    artifactReferenceCount: params.envelope.artifactReferences.length,
+    sharedEvidenceInputCount: params.sharedEvidenceInputCount ?? 0,
+    evidence: sanitizeEvidence(params.evidence),
+    ...(params.envelope.error ? { error: params.envelope.error.message } : {}),
+  };
+}
+
 async function executeOneTask(params: {
   missionId: string;
   userId: number;
   businessId?: number;
-  task: HelixMissionTask & { taskId: string };
+  task: NormalizedHelixTask;
   wave: number;
   depth: number;
   maxCostMicros: number;
   externalSideEffectsAllowed: boolean;
+  sharedContext: Map<string, unknown>;
+  dependencyResults: Map<string, BrainResultEnvelope>;
   signal?: AbortSignal;
 }): Promise<{ envelope: BrainResultEnvelope; execution: z.infer<typeof taskExecutionSchema> }> {
+  if (params.signal?.aborted) {
+    const envelope = cancelledEnvelope(params.task.taskId, params.task.brainId, "HELIX mission cancellation propagated before task execution");
+    return {
+      envelope,
+      execution: executionSummary({ task: params.task, wave: params.wave, depth: params.depth, envelope, evidence: envelope.error }),
+    };
+  }
+  const incompleteDependencies = params.task.dependsOn.filter((dependency) => {
+    const status = params.dependencyResults.get(dependency)?.status;
+    return status !== "completed" && status !== "partial";
+  });
+  if (incompleteDependencies.length > 0) {
+    const envelope = cancelledEnvelope(
+      params.task.taskId,
+      params.task.brainId,
+      `HELIX dependency cancellation propagated from: ${incompleteDependencies.join(", ")}`,
+    );
+    return {
+      envelope,
+      execution: executionSummary({ task: params.task, wave: params.wave, depth: params.depth, envelope, evidence: envelope.error }),
+    };
+  }
+
   const implementations = helixBrainImplementations();
   const factory = implementations[params.task.brainId] ?? getApprovedSpecialistBrainFactory(params.task.brainId);
   if (!factory) {
@@ -526,23 +719,42 @@ async function executeOneTask(params: {
     };
     return {
       envelope,
-      execution: {
-        taskId: params.task.taskId,
-        brainId: params.task.brainId,
-        wave: params.wave,
-        dependencyDepth: params.depth,
-        status: envelope.status,
-        validationPassed: false,
-        validationCount: 0,
-        outputKeys: [],
-        artifactReferenceCount: 0,
-        evidence: sanitizeEvidence(envelope.error),
-        error: envelope.error?.message,
-      },
+      execution: executionSummary({ task: params.task, wave: params.wave, depth: params.depth, envelope, evidence: envelope.error }),
     };
   }
+
+  const composition = composeEvidenceInput(params.task, params.sharedContext);
+  if (composition.missing.length > 0) {
+    const envelope = brainResultEnvelopeSchema.parse({
+      taskId: params.task.taskId,
+      brainId: params.task.brainId,
+      status: "failed",
+      error: {
+        code: "helix_evidence_composition_failed",
+        message: `Required upstream evidence could not be composed into the strict brain input: ${composition.missing.join(", ")}`,
+        retryable: false,
+      },
+      output: {},
+      findings: [],
+      recommendations: [],
+      validationResults: [],
+      learningCandidates: [],
+    });
+    return {
+      envelope,
+      execution: executionSummary({
+        task: params.task,
+        wave: params.wave,
+        depth: params.depth,
+        envelope,
+        sharedEvidenceInputCount: composition.count,
+        evidence: envelope.error,
+      }),
+    };
+  }
+
   const implementation = factory();
-  const envelope = await invokeBrain(implementation, params.task.input, {
+  const invocation = invokeBrain(implementation, composition.input, {
     task: {
       taskId: randomUUID(),
       missionId: params.missionId,
@@ -567,24 +779,26 @@ async function executeOneTask(params: {
     trustedUserId: params.userId,
     trustedTenantId: params.userId,
     signal: params.signal,
+  }).then((value) => ({ kind: "completed" as const, value }));
+  const aborted = params.signal == null ? null : new Promise<{ kind: "cancelled" }>((resolve) => {
+    if (params.signal!.aborted) resolve({ kind: "cancelled" });
+    else params.signal!.addEventListener("abort", () => resolve({ kind: "cancelled" }), { once: true });
   });
-  const outputRecord = asRecord(envelope.output);
-  const validationPassed = envelope.validationResults.some((validation) => validation.status === "passed");
+  const raced = aborted == null ? await invocation : await Promise.race([invocation, aborted]);
+  void invocation.catch(() => undefined);
+  const envelope = raced.kind === "completed"
+    ? raced.value
+    : cancelledEnvelope(params.task.taskId, params.task.brainId, "HELIX mission cancellation propagated while the brain invocation was in progress");
   return {
     envelope,
-    execution: {
-      taskId: params.task.taskId,
-      brainId: params.task.brainId,
+    execution: executionSummary({
+      task: params.task,
       wave: params.wave,
-      dependencyDepth: params.depth,
-      status: envelope.status,
-      validationPassed,
-      validationCount: envelope.validationResults.length,
-      outputKeys: Object.keys(outputRecord).slice(0, 20),
-      artifactReferenceCount: envelope.artifactReferences.length,
-      evidence: sanitizeEvidence(envelope.output),
-      ...(envelope.error ? { error: envelope.error.message } : {}),
-    },
+      depth: params.depth,
+      envelope,
+      sharedEvidenceInputCount: composition.count,
+      evidence: envelope.output,
+    }),
   };
 }
 
@@ -629,6 +843,7 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
       const results: BrainResultEnvelope[] = [];
       const executions: Array<z.infer<typeof taskExecutionSchema>> = [];
       const sharedContext = new Map<string, unknown>();
+      const dependencyResults = new Map<string, BrainResultEnvelope>();
       const depthsById = new Map<string, number>();
       const computeDepth = (taskId: string, seen = new Set<string>()): number => {
         if (depthsById.has(taskId)) return depthsById.get(taskId) ?? 0;
@@ -651,11 +866,13 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
             missionId,
             userId: input.userId,
             businessId: input.businessId,
-            task: task as HelixMissionTask & { taskId: string },
+            task,
             wave: waveIndex,
             depth: depthsById.get(taskId) ?? 0,
             maxCostMicros: input.maxCostMicros,
             externalSideEffectsAllowed: input.externalSideEffectsAllowed,
+            sharedContext,
+            dependencyResults,
             signal: controller.signal,
           });
         }));
@@ -663,6 +880,7 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
           results.push(result.envelope);
           executions.push(result.execution);
           sharedContext.set(result.execution.taskId, result.execution.evidence);
+          dependencyResults.set(result.execution.taskId, result.envelope);
         }
       }
 
@@ -694,10 +912,15 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
       const learning = asRecord(hookHandler("learning-intelligence", results));
       const selfImprovement = asRecord(hookHandler("self-improvement", results));
       const voting = asRecord(hookHandler("voting", claims));
+      const executionCompletedLifecycle = asRecord(hookHandler("execution-completed", results));
+      const executionFailedLifecycle = asRecord(hookHandler("execution-failed", results));
+      const executionCancelledLifecycle = asRecord(hookHandler("execution-cancelled", results));
       const conflictCount = conflicts.length;
       const failedCount = results.filter((row) => row.status === "failed").length;
+      const cancelledCount = results.filter((row) => row.status === "cancelled").length;
       const completedCount = results.filter((row) => row.status === "completed").length;
-      const finalStatus = failedCount > 0 ? "failed" : results.some((row) => row.status === "partial") ? "partial" : "completed";
+      const learningCandidateCount = results.flatMap((row) => row.learningCandidates).length;
+      const finalStatus = failedCount > 0 || cancelledCount > 0 ? "failed" : results.some((row) => row.status === "partial") ? "partial" : "completed";
       const hookEvidence = HELIX_INTELLIGENCE_HOOKS.map((hook) => ({
         hook,
         providerBrain: hookProviderBrain(hook),
@@ -751,6 +974,14 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
           totalTokens,
           actualCostMicros,
           operationalCostCents,
+        },
+        executionLifecycle: {
+          requiredReservedExtensionsActivated: [...HELIX_REQUIRED_LIFECYCLE_HOOKS],
+          completedEvidence: executionCompletedLifecycle,
+          failureEvidence: executionFailedLifecycle,
+          cancellationEvidence: executionCancelledLifecycle,
+          cancellationPropagated: cancelledCount > 0,
+          learningRetentionEvidencePresent: learningCandidateCount > 0 || Number(executionCompletedLifecycle.reviewableLearningCandidateCount ?? 0) > 0,
         },
         finalStatus,
         majorityVoteUsed: false,

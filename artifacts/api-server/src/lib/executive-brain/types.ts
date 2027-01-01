@@ -36,6 +36,10 @@ export interface ExecutiveBrainResult {
   // AI Orchestrator so it has situational awareness of the plan. Never changes
   // orchestrator logic — purely additional context.
   brainContextNote: string;
+  // Canonical executable planning evidence produced by planning-engine for this
+  // request. Advisory executive-planning layers remain separate; this is the
+  // authoritative readiness, prioritization, risk, approval and learning context.
+  canonicalPlanning?: import("../planning-engine/types").PlanningEngineResult;
   // Build 003: structured reasoning output from the Executive Reasoning Pipeline.
   // Optional — absent when the pipeline was skipped or failed entirely.
   reasoningResult?: ExecutiveReasoningResult;

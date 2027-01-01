@@ -12,6 +12,9 @@ import {
 } from "../cognitive-foundation";
 import { ALL_TOOL_DEFS, MISSION_TOOL_NAMES, getTool } from "../ash-agent/tools";
 import { JOB_STATUSES, JOB_TYPES, RUNTIME_JOB_EVENT_TYPES } from "../runtime/jobs";
+import { ASH_LIVE_SERVER_EVENT_TYPES, REALTIME_EVENT_CONTRACTS } from "../realtime-events";
+import { certificationFrameworkMetadata } from "../certification-framework";
+import { NEXUS_ADVANCED_CAPABILITY_KEYS } from "../nexus/business-capabilities";
 
 export const ASCENSION_BACKEND_CERTIFICATION_VERSION = "ascension.backend-certification.v1";
 
@@ -259,6 +262,55 @@ export const ASCENSION_OPERATIONAL_SUBSYSTEMS: OperationalSubsystemRequirement[]
     implementationPaths: ["docs/engineering/titan/phase43-capability-map.json", "docs/engineering/titan/phase43-frontend-contracts.md", "lib/api-spec/openapi.yaml"],
     acceptanceEvidence: [test("phase43-contract-mapping.test.ts")],
   },
+  {
+    id: "universal-intelligence",
+    layer: "E/H — distributed capability acquisition and application intelligence",
+    purpose: "Mission-level knowledge reuse, acquisition planning, controlled execution, validation and measured learning across unfamiliar capability domains.",
+    implementationPaths: ["artifacts/api-server/src/lib/universal-intelligence/index.ts", "artifacts/api-server/src/lib/universal-intelligence/contract.ts"],
+    acceptanceEvidence: [test("ascension-final-phasee-universal-intelligence.test.ts")],
+  },
+  {
+    id: "autonomous-capability-creation",
+    layer: "E/H — governed capability expansion",
+    purpose: "Reuse-before-build governance plus controlled new capability generation, validation and registration without uncontrolled duplication.",
+    implementationPaths: ["artifacts/api-server/src/lib/universal-intelligence/index.ts", "artifacts/api-server/src/lib/canonical-capabilities/index.ts", "artifacts/api-server/src/lib/software-factory/index.ts"],
+    acceptanceEvidence: [test("ascension-final-phasee-universal-intelligence.test.ts"), test("ascension-final-phasea-canonical-capabilities.test.ts")],
+  },
+  {
+    id: "cross-mission-learning",
+    layer: "E — governed memory and measured improvement",
+    purpose: "Measured mission outcomes, reusable evidence, controlled knowledge persistence and subsequent mission improvement without fabricated outcomes.",
+    implementationPaths: ["artifacts/api-server/src/lib/learning-lifecycle/index.ts", "artifacts/api-server/src/lib/memory-engine/index.ts", "artifacts/api-server/src/lib/universal-intelligence/index.ts"],
+    acceptanceEvidence: [test("ascension-phase09-memory-learning.test.ts"), test("ascension-final-phasee-universal-intelligence.test.ts")],
+  },
+  {
+    id: "nexus-business-operating-system",
+    layer: "H — business operating system",
+    purpose: "Ten NEXUS business capabilities, lifecycle coverage, multi-business operating controls, autonomy measurement and SGG Exchange composition.",
+    implementationPaths: ["artifacts/api-server/src/lib/nexus/business-capabilities.ts", "artifacts/api-server/src/lib/nexus/business-operating-system.ts"],
+    acceptanceEvidence: [test("ascension-final-phaseh-business-operating-system.test.ts")],
+  },
+  {
+    id: "builder-landing-page-publication",
+    layer: "A/H — Builder publication contract",
+    purpose: "Owned governed landing-page publication-state transitions with audit evidence, validation, zero-compute accounting truth and no external deployment claim.",
+    implementationPaths: ["artifacts/api-server/src/lib/landing-page-publishing/index.ts", "artifacts/api-server/src/routes/landing-pages.ts"],
+    acceptanceEvidence: [test("ascension-final-phasei-backend-contracts.test.ts")],
+  },
+  {
+    id: "unified-certification-profiles",
+    layer: "F — certification governance",
+    purpose: "Versioned shared certification framework preserving TITAN legacy, ASCENSION 25-brain and launch-hardening compatibility while unifying genuinely duplicated scoring primitives.",
+    implementationPaths: ["artifacts/api-server/src/lib/certification-framework/index.ts", "artifacts/api-server/src/lib/certification", "artifacts/api-server/src/lib/ascension-certification", "artifacts/api-server/src/lib/launch-hardening"],
+    acceptanceEvidence: [test("ascension-final-phasei-backend-contracts.test.ts")],
+  },
+  {
+    id: "realtime-event-contracts",
+    layer: "A/I — realtime user and device interaction contracts",
+    purpose: "Separate declared ASH Live JSON event and compute viewport binary RFB contracts whose emitted event types are validated against implementation evidence.",
+    implementationPaths: ["artifacts/api-server/src/lib/realtime-events.ts", "artifacts/api-server/src/lib/ash-live/protocol.ts", "artifacts/api-server/src/lib/ash-live/server.ts", "artifacts/api-server/src/lib/compute/viewport-proxy-contract.ts"],
+    acceptanceEvidence: [test("ascension-final-phasei-backend-contracts.test.ts"), test("ash-live.test.ts")],
+  },
 ];
 
 function normalizeRepoPath(filePath: string): string {
@@ -439,6 +491,11 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
     if (!contract) failures.push(`frontend capability map is missing ${required.method} ${required.path}`);
     if (contract && (contract.permissions?.authenticated !== true || contract.permissions.public !== false)) failures.push(`${required.method} ${required.path} authorization metadata is incorrect`);
   }
+  const landingPagePublishContract = endpointContracts.find((endpoint) => endpoint.method === "POST" && endpoint.path === "/landing-pages/{id}/publish");
+  if (!landingPagePublishContract) failures.push("frontend capability map is missing POST /landing-pages/{id}/publish");
+  if (landingPagePublishContract && (landingPagePublishContract.permissions?.authenticated !== true || landingPagePublishContract.permissions.activeAccountRequired !== true || landingPagePublishContract.permissions.public !== false)) {
+    failures.push("landing-page publication endpoint authorization metadata is incorrect");
+  }
 
   const migrations = migrationStats(repoRoot);
   if (!migrations.synchronized) failures.push(`migration journal/file mismatch: files=${migrations.fileCount} journal=${migrations.journalEntryCount}`);
@@ -448,6 +505,14 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
   const emittedRuntimeEventTypes = [...new Set([...runtimeJobsSource.matchAll(/eventType:\s*"([^"]+)"/g)].map((match) => match[1]))].sort();
   const undeclaredRuntimeEventTypes = emittedRuntimeEventTypes.filter((eventType) => !(RUNTIME_JOB_EVENT_TYPES as readonly string[]).includes(eventType));
   if (undeclaredRuntimeEventTypes.length > 0) failures.push(`runtime job event types emitted but not declared: ${undeclaredRuntimeEventTypes.join(", ")}`);
+
+  const ashLiveServerSourcePath = "artifacts/api-server/src/lib/ash-live/server.ts";
+  const ashLiveServerSource = fs.readFileSync(path.join(repoRoot, ashLiveServerSourcePath), "utf8");
+  const emittedAshLiveEventTypes = [...new Set([...ashLiveServerSource.matchAll(/\.send\("([^"]+)"/g)].map((match) => match[1]))].sort();
+  const undeclaredAshLiveEventTypes = emittedAshLiveEventTypes.filter((eventType) => !(ASH_LIVE_SERVER_EVENT_TYPES as readonly string[]).includes(eventType));
+  const declaredButNotEmittedAshLiveEventTypes = ASH_LIVE_SERVER_EVENT_TYPES.filter((eventType) => !emittedAshLiveEventTypes.includes(eventType));
+  if (undeclaredAshLiveEventTypes.length > 0) failures.push(`ASH Live event types emitted but not declared: ${undeclaredAshLiveEventTypes.join(", ")}`);
+  if (declaredButNotEmittedAshLiveEventTypes.length > 0) failures.push(`ASH Live event types declared but not emitted: ${declaredButNotEmittedAshLiveEventTypes.join(", ")}`);
 
   const runtimeConfigFiles = [".replit", "replit.nix", "package.json", "artifacts/api-server/package.json", "artifacts/web/package.json", "scripts/package.json"]
     .map((repoPath) => ({ path: repoPath, present: fileExists(repoRoot, repoPath), sha256: sha256File(repoRoot, repoPath) }));
@@ -517,6 +582,44 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
   if (toolRows.some((row) => row.implementationState === "missing_server_executor")) failures.push("one or more server/delegate tools lack executable implementations");
   if (toolRows.length === 0) failures.push("ASH tool inventory is empty");
 
+  const subsystemVerified = (id: string) => subsystemRows.some((row) => row.id === id && row.status === "verified");
+  const subsystemCoverage = (id: string, requirement: string) => ({ requirement, verifiedBy: id, satisfied: subsystemVerified(id) });
+  const requiredCoverage = [
+    { requirement: "all-25-brains", verifiedBy: "brains.rows", satisfied: ASCENSION_REQUIRED_BRAINS.length === 25 && brainRows.length === 25 && brainRows.every((row) => row.status === "verified") },
+    { requirement: "required-cognitive-capabilities", verifiedBy: "inventories.capabilities", satisfied: foundation.capabilities > 0 && brainRows.every((row) => row.capabilityCount > 0 && row.status === "verified") },
+    subsystemCoverage("universal-intelligence", "universal-intelligence"),
+    subsystemCoverage("autonomous-capability-creation", "autonomous-capability-creation"),
+    subsystemCoverage("cross-mission-learning", "cross-mission-learning"),
+    subsystemCoverage("helix-cognitive-orchestration", "helix-coordination"),
+    subsystemCoverage("centralized-openrouter-gateway", "openrouter-exclusivity"),
+    subsystemCoverage("nexus-compute-accounting", "strict-nexus-accounting"),
+    subsystemCoverage("omega-workforce", "omega-execution-and-recovery"),
+    subsystemCoverage("durable-runtime-execution", "durable-runtime"),
+    subsystemCoverage("adapt-governed-integrations", "adapt"),
+    subsystemCoverage("governed-mcp-execution", "mcp"),
+    subsystemCoverage("computer-browser-operation", "computer-browser-operations"),
+    subsystemCoverage("business-lifecycle", "business-lifecycle"),
+    subsystemCoverage("multi-business-isolation", "multi-business-isolation"),
+    { requirement: "all-ten-nexus-business-capabilities", verifiedBy: "nexus-business-operating-system", satisfied: subsystemVerified("nexus-business-operating-system") && NEXUS_ADVANCED_CAPABILITY_KEYS.length === 10 },
+    subsystemCoverage("financial-economic-intelligence", "financial-intelligence"),
+    subsystemCoverage("commerce-and-business-operations", "commerce"),
+    subsystemCoverage("studio-media-and-creative-assets", "creative-workflows"),
+    subsystemCoverage("marketing-acquisition", "marketing-workflows"),
+    subsystemCoverage("sgg-exchange-and-secure-transfers", "sgg-exchange"),
+    subsystemCoverage("device-operations", "device-contracts"),
+    subsystemCoverage("builder-backend", "builder-contracts"),
+    subsystemCoverage("builder-landing-page-publication", "builder-publication-contract"),
+    subsystemCoverage("authentication-authorization-security", "authentication-and-security"),
+    subsystemCoverage("canonical-capability-governance", "canonical-capability-ownership"),
+    subsystemCoverage("canonical-capability-governance", "duplicate-prevention-controls"),
+    subsystemCoverage("frontend-contract-integration", "frontend-integration-contracts"),
+    subsystemCoverage("realtime-event-contracts", "realtime-event-contracts"),
+    subsystemCoverage("unified-certification-profiles", "unified-certification-profiles"),
+  ];
+  for (const row of requiredCoverage) {
+    if (!row.satisfied) failures.push(`required certification coverage unsatisfied: ${row.requirement}`);
+  }
+
   const output = {
     contractVersion: ASCENSION_BACKEND_CERTIFICATION_VERSION,
     status: failures.length === 0 ? "certified_controlled_backend_scope" : "failed",
@@ -538,6 +641,11 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
       requiredCount: ASCENSION_OPERATIONAL_SUBSYSTEMS.length,
       verifiedCount: subsystemRows.filter((row) => row.status === "verified").length,
       rows: subsystemRows,
+    },
+    requiredCoverage: {
+      requiredCount: requiredCoverage.length,
+      satisfiedCount: requiredCoverage.filter((row) => row.satisfied).length,
+      rows: requiredCoverage,
     },
     inventories: {
       capabilities: {
@@ -589,7 +697,16 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
         requiredFields: ["jobDbId", "eventType", "message", "payload", "createdAt"],
         sensitivePayloadsProhibited: true,
       },
+      ...REALTIME_EVENT_CONTRACTS.map((contract) => contract.contractId === "ash-live.websocket.v1"
+        ? {
+            ...contract,
+            emittedEventTypesInImplementation: emittedAshLiveEventTypes,
+            undeclaredEmittedEventTypes: undeclaredAshLiveEventTypes,
+            declaredButNotEmittedEventTypes: declaredButNotEmittedAshLiveEventTypes,
+          }
+        : contract),
     ],
+    certificationFramework: certificationFrameworkMetadata(),
     frontendIntegrationMatrix: {
       capabilityMapPath: "docs/engineering/titan/phase43-capability-map.json",
       markdownPath: "docs/engineering/titan/phase43-frontend-contracts.md",

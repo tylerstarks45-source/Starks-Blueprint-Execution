@@ -4,6 +4,7 @@
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import type { ValidationFinding } from "./types";
+import { verificationFraction } from "../certification-framework/scoring";
 
 interface DependencyCheck {
   code:        string;
@@ -59,5 +60,5 @@ export async function validateDependencies(): Promise<ValidationFinding[]> {
 export function computeDependencyScore(findings: ValidationFinding[]): number {
   if (findings.length === 0) return 1.0;
   const passed = findings.filter((f) => f.passed).length;
-  return passed / findings.length;
+  return verificationFraction(passed, findings.length, 1.0);
 }

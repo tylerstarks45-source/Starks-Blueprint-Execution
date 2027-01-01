@@ -9,6 +9,7 @@ import { z } from "zod";
 import { randomBytes } from "crypto";
 import { logger } from "../lib/logger";
 import { GENERATED_HTML_SANDBOX } from "../lib/generated-html";
+import { deriveUsername, LandingPagePublicationError, landingPagePublicUrl, setLandingPagePublicationState } from "../lib/landing-page-publishing";
 
 // ─── Short-lived, single-use preview exchange tokens ─────────────────────────
 // Opening an unpublished page preview in a new tab used to pass the user's
@@ -55,6 +56,10 @@ const UpdateLandingPageBody = z.object({
   emailListId: z.number().int().nullable().optional(),
 });
 
+const PublishLandingPageBody = z.object({
+  publish: z.boolean().default(true),
+}).strict();
+
 const GenerateLandingPageBody = z.object({
   pageId: z.number().int(),
   prompt: z.string().min(1).max(2000),
@@ -75,16 +80,6 @@ const CreateFunnelBody = z.object({
 
 function generateSlug(title: string): string {
   return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) + "-" + randomBytes(3).toString("hex");
-}
-
-function deriveUsername(email: string): string {
-  return email.split("@")[0]!.toLowerCase().replace(/[^a-z0-9]/g, "-").replace(/^-|-$/g, "");
-}
-
-function computePublicUrl(email: string, slug: string, isPublished: boolean): string | null {
-  if (!isPublished) return null;
-  // Frontend route /p/:username/:slug — served by PublicLandingPage (no /api/ prefix)
-  return `/p/${deriveUsername(email)}/${slug}`;
 }
 
 // ── GET /api/landing-pages ───────────────────────────────────────────────────
@@ -121,7 +116,7 @@ router.get("/landing-pages", async (req, res): Promise<void> => {
     .orderBy(desc(landingPagesTable.updatedAt));
   const enriched = rows.map(({ userEmail, ...r }) => ({
     ...r,
-    publicUrl: computePublicUrl(userEmail, r.slug, r.isPublished),
+    publicUrl: landingPagePublicUrl(userEmail, r.slug, r.isPublished),
   }));
   res.json(serialize(enriched));
 });
@@ -178,7 +173,7 @@ router.get("/landing-pages/:id", async (req, res): Promise<void> => {
   }
   res.json(serialize({
     ...row.page,
-    publicUrl: computePublicUrl(row.userEmail, row.page.slug, row.page.isPublished),
+    publicUrl: landingPagePublicUrl(row.userEmail, row.page.slug, row.page.isPublished),
   }));
 });
 
@@ -213,13 +208,19 @@ router.patch("/landing-pages/:id", async (req, res): Promise<void> => {
     }
   }
 
-  const updates: Record<string, unknown> = { ...parsed.data };
-  if (parsed.data.isPublished === true) updates.publishedAt = new Date();
+  const { isPublished, ...contentUpdates } = parsed.data;
+  if (isPublished !== undefined) {
+    try {
+      const published = await setLandingPagePublicationState(userId, id, isPublished, contentUpdates);
+      res.json(serialize(published));
+    } catch (error) {
+      if (error instanceof LandingPagePublicationError) res.status(error.status).json({ error: error.message, code: error.code });
+      else throw error;
+    }
+    return;
+  }
 
-  // Fetch email now so we can persist publicUrl into the DB column
-  const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, userId));
-
-  const [row] = await db.update(landingPagesTable).set(updates)
+  const [row] = await db.update(landingPagesTable).set(contentUpdates)
     .where(and(eq(landingPagesTable.id, id), eq(landingPagesTable.userId, userId)))
     .returning();
   if (!row) {
@@ -227,14 +228,35 @@ router.patch("/landing-pages/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  // Persist publicUrl to DB whenever slug or isPublished changes so the value
-  // is always queryable without a join (and satisfies the stored-field spec requirement).
-  const newPublicUrl = computePublicUrl(user?.email ?? "", row.slug, row.isPublished);
+  const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, userId));
+  const newPublicUrl = landingPagePublicUrl(user?.email ?? "", row.slug, row.isPublished);
   await db.update(landingPagesTable)
     .set({ publicUrl: newPublicUrl })
     .where(eq(landingPagesTable.id, row.id));
 
   res.json(serialize({ ...row, publicUrl: newPublicUrl }));
+});
+
+// ── POST /api/landing-pages/:id/publish ─────────────────────────────────────
+// Canonical governed publication-state transition used by Builder. The POST
+// itself is the explicit owner approval; ASH/automation publication remains a
+// separately governed action. No external deployment or compute charge occurs.
+router.post("/landing-pages/:id/publish", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
+  const parsed = PublishLandingPageBody.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const published = await setLandingPagePublicationState(userId, id, parsed.data.publish);
+    res.status(200).json(serialize(published));
+  } catch (error) {
+    if (error instanceof LandingPagePublicationError) res.status(error.status).json({ error: error.message, code: error.code });
+    else throw error;
+  }
 });
 
 // ── DELETE /api/landing-pages/:id ────────────────────────────────────────────

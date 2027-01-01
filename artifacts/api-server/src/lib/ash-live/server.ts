@@ -24,7 +24,7 @@ import { isComputeViewportProxyPath } from "../compute/viewport-proxy";
 import {
   ASH_LIVE_PATH, ASH_LIVE_PROTOCOL, ASH_LIVE_SUBPROTOCOL, AVATAR_STATES, EMOTIONS, GESTURES, LIVE_VOICES, DEFAULT_VOICE,
   FACIAL_EXPRESSIONS, MORPH_COMMANDS, SUPPORTED_VISEMES, VISUAL_FORMS, VISUAL_STATES,
-  ClientMessage, MAX_LIVE_HISTORY, cueForReply, facialExpressionForCue, toSpokenText,
+  AshLiveServerMessage, ClientMessage, MAX_LIVE_HISTORY, cueForReply, facialExpressionForCue, toSpokenText,
 } from "./protocol";
 
 const HEARTBEAT_MS = 30_000;
@@ -120,7 +120,14 @@ class LiveSession {
   }
 
   send(type: string, data: Record<string, unknown> = {}): void {
-    if (this.ws.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ type, ...data }));
+    if (this.ws.readyState !== WebSocket.OPEN) return;
+    const payload = { type, ...data };
+    const parsed = AshLiveServerMessage.safeParse(payload);
+    if (!parsed.success) {
+      logger.error({ eventType: type, issues: parsed.error.issues.map((issue) => ({ path: issue.path.join("."), code: issue.code })) }, "ASH Live server event rejected by realtime contract");
+      return;
+    }
+    this.ws.send(JSON.stringify(payload));
   }
   state(state: (typeof AVATAR_STATES)[number]): void { this.send("avatar.state", { state }); }
 

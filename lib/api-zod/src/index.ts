@@ -504,6 +504,7 @@ export {
   PostLandingPagesFunnelContractBody,
   PostLandingPagesGenerateContractBody,
   PostLandingPagesIdPreviewSessionContractBody,
+  PostLandingPagesIdPublishContractBody,
   PostLandingPagesIdSubmitContractBody,
   PostLaunchHardeningImportAuditContractBody,
   PostLaunchHardeningRecalculateContractBody,

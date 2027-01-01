@@ -1654,7 +1654,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1702,7 +1702,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1757,7 +1757,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1810,7 +1810,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1867,7 +1867,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1917,7 +1917,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -1972,7 +1972,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2027,7 +2027,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2084,7 +2084,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2141,7 +2141,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2193,7 +2193,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2248,7 +2248,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2298,7 +2298,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2348,7 +2348,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2398,7 +2398,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2455,7 +2455,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2508,7 +2508,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2566,7 +2566,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2616,7 +2616,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2676,7 +2676,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2736,7 +2736,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2788,7 +2788,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2843,7 +2843,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2891,7 +2891,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2946,7 +2946,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -2996,7 +2996,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3048,7 +3048,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3103,7 +3103,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3155,7 +3155,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3212,7 +3212,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3269,7 +3269,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3328,7 +3328,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3385,7 +3385,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3444,7 +3444,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3501,7 +3501,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3554,7 +3554,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3604,7 +3604,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3657,7 +3657,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3707,7 +3707,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3764,7 +3764,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3826,7 +3826,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3881,7 +3881,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3933,7 +3933,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -3983,7 +3983,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4035,7 +4035,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4090,7 +4090,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4140,7 +4140,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4197,7 +4197,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4254,7 +4254,7 @@
             "ascension-final-phaseh-business-operating-system.test.ts",
             "ascension-phase08-helix-extensions.test.ts",
             "nexus-business-capabilities-omega-compute.test.ts",
-            "phase13-devices.test.ts"
+            "nexus-security-recovery-owner-frontend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Adapt backend capability"
@@ -4319,7 +4319,7 @@
           "ascension-final-phaseh-business-operating-system.test.ts",
           "ascension-phase08-helix-extensions.test.ts",
           "nexus-business-capabilities-omega-compute.test.ts",
-          "phase13-devices.test.ts"
+          "nexus-security-recovery-owner-frontend.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -25719,6 +25719,7 @@
             "line": 45
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25762,6 +25763,7 @@
             "line": 166
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25807,6 +25809,7 @@
             "line": 147
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25850,6 +25853,7 @@
             "line": 179
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25900,6 +25904,7 @@
             "line": 91
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25943,6 +25948,7 @@
             "line": 194
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -25986,6 +25992,7 @@
             "line": 135
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -26036,6 +26043,7 @@
             "line": 112
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -26095,6 +26103,7 @@
             "line": 65
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -26138,6 +26147,7 @@
             "line": 218
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -26181,6 +26191,7 @@
             "line": 206
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
@@ -26239,6 +26250,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-final-phasei-backend-contracts.test.ts",
           "ascension-phase24-backend-certification.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
@@ -57347,9 +57359,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 91
+            "line": 96
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57418,9 +57431,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 130
+            "line": 135
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57463,9 +57477,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 558
+            "line": 594
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57538,9 +57553,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 257
+            "line": 293
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57621,9 +57637,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 379
+            "line": 415
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57668,9 +57685,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 241
+            "line": 277
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57715,9 +57733,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 166
+            "line": 171
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57807,9 +57826,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 186
+            "line": 191
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57854,9 +57874,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 535
+            "line": 571
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57903,9 +57924,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 489
+            "line": 525
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57962,9 +57984,71 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/landing-pages.ts",
-            "line": 463
+            "line": 499
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
+            "generated-content-isolation.test.ts",
+            "landing-page-isolation.test.ts",
+            "public-rate-limit.test.ts",
+            "route-auth-sweep.test.ts",
+            "security-hardening.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "valid for up to 24h. Instead, the authenticated Builder session exchanges"
+        },
+        {
+          "approvalRequirements": "owner_approval_required_for_sensitive_or_financial_mutation",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /landing-pages/{id}/publish",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postLandingPagesIdPublishContract",
+          "path": "/landing-pages/{id}/publish",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "publish": {
+                  "type": "boolean"
+                }
+              },
+              "optional": [
+                "publish"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [
+              "id"
+            ],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/landing-pages.ts",
+            "line": 258
+          },
+          "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -57999,7 +58083,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 6,
+        "mutatingOperations": 7,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -58027,6 +58111,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-final-phasei-backend-contracts.test.ts",
           "generated-content-isolation.test.ts",
           "landing-page-isolation.test.ts",
           "public-rate-limit.test.ts",
@@ -58552,12 +58637,12 @@
           "testEvidence": [
             "ascension-final-phasef-brain-completion.test.ts",
             "ascension-final-phaseg-helix-canonical-pathway.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase04-core-brains.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase10-unified-tools.test.ts",
-            "ascension-phase13-mcp.test.ts",
-            "ascension-phase15-apex-autonomous-software.test.ts"
+            "ascension-phase13-mcp.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Launch backend capability"
@@ -58614,12 +58699,12 @@
         "endpointSpecificStaticMatches": [
           "ascension-final-phasef-brain-completion.test.ts",
           "ascension-final-phaseg-helix-canonical-pathway.test.ts",
+          "ascension-final-phasei-backend-contracts.test.ts",
           "ascension-phase04-core-brains.test.ts",
           "ascension-phase05-business-brains.test.ts",
           "ascension-phase07-creative-strategic-brains.test.ts",
           "ascension-phase10-unified-tools.test.ts",
-          "ascension-phase13-mcp.test.ts",
-          "ascension-phase15-apex-autonomous-software.test.ts"
+          "ascension-phase13-mcp.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -68878,6 +68963,7 @@
             "line": 322
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "generated-content-isolation.test.ts",
             "landing-page-isolation.test.ts",
             "public-rate-limit.test.ts",
@@ -69082,6 +69168,7 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "application-framework-auth.test.ts",
+          "ascension-final-phasei-backend-contracts.test.ts",
           "experience-builder-isolation.test.ts",
           "generated-content-isolation.test.ts",
           "landing-page-isolation.test.ts",
@@ -69132,6 +69219,7 @@
             "line": 24
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
@@ -69233,6 +69321,7 @@
             "line": 55
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
@@ -69282,6 +69371,7 @@
             "line": 32
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
@@ -69332,6 +69422,7 @@
             "line": 227
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
@@ -69389,6 +69480,7 @@
             "line": 160
           },
           "testEvidence": [
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase05-business-brains.test.ts",
             "genesis-mission-connections.test.ts",
             "launch.test.ts",
@@ -69450,6 +69542,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-final-phasei-backend-contracts.test.ts",
           "ascension-phase05-business-brains.test.ts",
           "genesis-mission-connections.test.ts",
           "launch.test.ts",
@@ -70281,13 +70374,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70333,13 +70426,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70397,13 +70490,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70447,13 +70540,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70509,13 +70602,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70571,13 +70664,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70633,13 +70726,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70683,13 +70776,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70738,13 +70831,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70788,13 +70881,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70850,13 +70943,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70900,13 +70993,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70962,13 +71055,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -71024,13 +71117,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -71076,13 +71169,13 @@
           },
           "testEvidence": [
             "ascension-final-phasea-canonical-capabilities.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase16-durable-execution.test.ts",
             "ascension-phase17-omega-workforce.test.ts",
-            "ascension-phase19-multi-business.test.ts",
-            "ascension-phase20-nexus.test.ts"
+            "ascension-phase19-multi-business.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -71141,13 +71234,13 @@
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
           "ascension-final-phasea-canonical-capabilities.test.ts",
+          "ascension-final-phasei-backend-contracts.test.ts",
           "ascension-phase06-engineering-brains.test.ts",
           "ascension-phase11-evolution-technology.test.ts",
           "ascension-phase14-computer-browser.test.ts",
           "ascension-phase16-durable-execution.test.ts",
           "ascension-phase17-omega-workforce.test.ts",
-          "ascension-phase19-multi-business.test.ts",
-          "ascension-phase20-nexus.test.ts"
+          "ascension-phase19-multi-business.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -93922,7 +94015,8 @@
             "line": 30
           },
           "testEvidence": [
-            "ascension-final-phasee-universal-intelligence.test.ts"
+            "ascension-final-phasee-universal-intelligence.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Universal Intelligence backend capability"
@@ -93965,7 +94059,8 @@
             "line": 57
           },
           "testEvidence": [
-            "ascension-final-phasee-universal-intelligence.test.ts"
+            "ascension-final-phasee-universal-intelligence.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Universal Intelligence backend capability"
@@ -94016,7 +94111,8 @@
             "line": 36
           },
           "testEvidence": [
-            "ascension-final-phasee-universal-intelligence.test.ts"
+            "ascension-final-phasee-universal-intelligence.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Universal Intelligence backend capability"
@@ -94059,7 +94155,8 @@
             "line": 64
           },
           "testEvidence": [
-            "ascension-final-phasee-universal-intelligence.test.ts"
+            "ascension-final-phasee-universal-intelligence.test.ts",
+            "ascension-final-phasei-backend-contracts.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Universal Intelligence backend capability"
@@ -94117,7 +94214,8 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
-          "ascension-final-phasee-universal-intelligence.test.ts"
+          "ascension-final-phasee-universal-intelligence.test.ts",
+          "ascension-final-phasei-backend-contracts.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -100769,7 +100867,7 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2027-01-01T10:14:31.009049Z",
+  "generatedAtUtc": "2027-01-01T10:55:57.266906Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
@@ -100781,15 +100879,15 @@
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
+        "operations": 1708,
+        "pathEntries": 1536
+      },
+      "before": {
+        "coveredScannedOperations": 1707,
         "operations": 1707,
         "pathEntries": 1535
       },
-      "before": {
-        "coveredScannedOperations": 1706,
-        "operations": 1706,
-        "pathEntries": 1534
-      },
-      "generatedOperationsRefreshed": 1534,
+      "generatedOperationsRefreshed": 1535,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",
@@ -100807,11 +100905,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 156,
-    "operations": 1707,
+    "operations": 1708,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 156,
     "signedInCapabilities": 152,
-    "uniquePaths": 1535
+    "uniquePaths": 1536
   }
 }

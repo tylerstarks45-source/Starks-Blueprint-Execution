@@ -9627,3 +9627,9 @@ businessId?: string;
 
 export type PostUniversalIntelligenceMissionsContractBody = { [key: string]: unknown };
 
+export type PostLandingPagesIdPublishContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  publish?: boolean;
+  [key: string]: unknown;
+ };
+

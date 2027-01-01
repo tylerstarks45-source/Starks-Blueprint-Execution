@@ -80,6 +80,41 @@ export const ClientMessage = z.discriminatedUnion("type", [
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
 
+const serverObject = <T extends z.ZodRawShape>(shape: T) => z.object(shape).passthrough();
+const requiredTurnId = z.string().regex(/^[\w-]{1,64}$/);
+const progressJob = z.object({}).passthrough();
+
+export const AshLiveServerMessage = z.discriminatedUnion("type", [
+  serverObject({ type: z.literal("ash.speech"), turnId: requiredTurnId, seq: z.number().int().nonnegative(), last: z.boolean(), text: z.string(), mimeType: z.string(), audioBase64: z.string(), audioTiming: z.object({}).passthrough() }),
+  serverObject({ type: z.literal("ash.speech.error"), turnId: requiredTurnId, code: z.string(), message: z.string() }),
+  serverObject({ type: z.literal("ash.text"), turnId: requiredTurnId, text: z.string(), spokenText: z.string(), actions: z.array(z.unknown()), steps: z.array(z.unknown()) }),
+  serverObject({ type: z.literal("ash.turn.end"), turnId: requiredTurnId, interrupted: z.boolean() }),
+  serverObject({ type: z.literal("avatar.cue"), turnId: requiredTurnId, emotion: z.enum(EMOTIONS), gesture: z.enum(GESTURES), facialExpression: z.enum(FACIAL_EXPRESSIONS) }),
+  serverObject({ type: z.literal("avatar.state"), state: z.enum(AVATAR_STATES) }),
+  serverObject({ type: z.literal("compute.progress"), job: progressJob }),
+  serverObject({ type: z.literal("error"), code: z.string(), message: z.string(), turnId: requiredTurnId.optional() }),
+  serverObject({ type: z.literal("pong"), at: z.string() }),
+  serverObject({ type: z.literal("session.cleared") }),
+  serverObject({ type: z.literal("session.history"), deviceSessionId: z.string().nullable(), messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() })).nullable(), source: z.string() }),
+  serverObject({ type: z.literal("session.ready") }),
+  serverObject({ type: z.literal("session.updated"), settings: z.object({}).passthrough(), deviceSessionId: z.string().nullable().optional() }),
+  serverObject({
+    type: z.literal("task.progress"),
+    missionId: z.number().int(),
+    goal: z.string(),
+    status: z.string(),
+    businessId: z.number().int().nullable(),
+    stepsDone: z.number().int().nonnegative(),
+    stepsTotal: z.number().int().nonnegative(),
+    currentStep: z.string().nullable(),
+    waitingFor: z.unknown().optional(),
+    updatedAt: z.string(),
+  }),
+  serverObject({ type: z.literal("tasks.snapshot"), tasks: z.array(z.object({}).passthrough()), computeJobs: z.array(z.object({}).passthrough()) }),
+  serverObject({ type: z.literal("transcript.user"), turnId: requiredTurnId, text: z.string(), source: z.enum(["voice", "text"]) }),
+]);
+export type AshLiveServerMessage = z.infer<typeof AshLiveServerMessage>;
+
 const MAX_SPOKEN_CHARS = 2000;
 
 /** Plain text for TTS: drop markdown so the voice doesn't read symbols aloud, and say "ASH" as the name "Ash". */

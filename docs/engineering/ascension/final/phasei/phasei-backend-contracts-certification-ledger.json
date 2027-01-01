@@ -1,0 +1,1920 @@
+{
+  "apiContracts": {
+    "finalOperations": 1708,
+    "finalUniquePaths": 1536,
+    "generatedReactClientStable": true,
+    "generatedZodClientStable": true,
+    "missingScannedOperations": 0,
+    "openapiUpdated": true,
+    "originalReconciliationReportedOperations": 1698,
+    "originalReconciliationReportedUniquePaths": 1527,
+    "prePhaseIOperations": 1707,
+    "prePhaseIUniquePaths": 1535,
+    "staleOperationsRemoved": 0
+  },
+  "boundaries": {
+    "credentialsChanged": false,
+    "destructiveOrIrreversibleOperation": false,
+    "financialTransactionsExecuted": false,
+    "merged": false,
+    "paidExternalProviderActivated": false,
+    "productionDeployed": false,
+    "publicRegistrationOrCommercialLaunch": false,
+    "replitSynchronized": false
+  },
+  "builderPublication": {
+    "atomicMixedContentPublicationCompatibility": true,
+    "canonicalOperation": "POST /api/landing-pages/{id}/publish",
+    "concurrentDuplicateStateTransitionsWriteOneAuditRow": true,
+    "customerAttributableComputeMicrosCharged": 0,
+    "emptyContentRejected": true,
+    "externalDeploymentOccurred": false,
+    "idempotentRepeatDoesNotDuplicateAudit": true,
+    "mismatchDisposition": "genuine missing canonical POST operation; existing PATCH semantics preserved as compatibility adapter",
+    "ownershipAndActiveAccountRequired": true,
+    "realUserAssetPubliclyPublishedInControlledTesting": false,
+    "rowLockedTransaction": true
+  },
+  "certificationFramework": {
+    "criteriaWeakened": false,
+    "existingAdminConsumersPreserved": true,
+    "frameworkVersion": "certification-framework/v1",
+    "historicalEvidencePreserved": true,
+    "profiles": [
+      "titan-legacy-six-brain-certification",
+      "ascension-25-brain-controlled-backend",
+      "launch-readiness-hardening"
+    ],
+    "sharedScoringPrimitive": "verificationFraction"
+  },
+  "controlledCertificationNotLiveProductionCertification": true,
+  "fileSha256CanonicalLf": {
+    "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts": "143c7eded751d66c9b74c51be6eb4e1613cd6a56fbd6ed59ec0ea32c34ef7ba2",
+    "artifacts/api-server/src/__tests__/ascension-phase24-backend-certification.test.ts": "f1a1914c9b296af74539dd73b0f3621a6187865bf36f50a2e0d4a0d12550ec49",
+    "artifacts/api-server/src/lib/ascension-certification/index.ts": "0e8efbdd772877c14d21fe1676ef030bf01c34b47d73a19a068ed7bb544d1d3e",
+    "artifacts/api-server/src/lib/ash-live/protocol.ts": "e9d407b5d27d15ee8cdd927353943e6f07264a1239b3905c891c1b9aa347b872",
+    "artifacts/api-server/src/lib/ash-live/server.ts": "dfd4837d488c412ff799494f74bf189f9d2e6eac70c29393654e59a712454f5f",
+    "artifacts/api-server/src/lib/certification-framework/index.ts": "fb6fd6614351b6da0211d1e626761ee16ec876f245283b74735103294586449c",
+    "artifacts/api-server/src/lib/certification-framework/scoring.ts": "cb03e7144ee36980e1ab0d0ece218e63ae30af3c55242fa7849f58c59a253b82",
+    "artifacts/api-server/src/lib/certification/cert-dependency-engine.ts": "0e7fe4c2ced65209dff722919809d7d31921c65cdd53eab372414d9fd847d830",
+    "artifacts/api-server/src/lib/landing-page-publishing/index.ts": "0f63c97491d18f21857469b30cf565596cf49e400dfcb3dd11da925e8eaf0b27",
+    "artifacts/api-server/src/lib/launch-hardening/lh-launch-readiness-engine.ts": "bf51a71bbe19930e41a3bed3daed6e79788f4c22e4e1d28102e97425136d47a4",
+    "artifacts/api-server/src/lib/realtime-events.ts": "b6c19fe72c208ab40d06dba04063b053ca320f47a7a7bb4035e9631436bda3dc",
+    "artifacts/api-server/src/routes/landing-pages.ts": "daadaec9a996620b396b17b9cfc4db3dd3e5486db2976f1abc0be491c687b3a9",
+    "docs/engineering/ascension/final/phasei/phasei-backend-contracts-certification-report.md": "705ff1e3d40e2d7937aaa4f965f0f6c8344f7edaba5fbddf4c87f0f996e52194",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "3fa5570d066911c233f34da34ff53994aa3faf34ce95c57d9913b2e385bcb94e",
+    "docs/engineering/titan/phase43-audit.json": "b936fddd06fb074f4b8c6f3590c7bd91ef0a2c8b3b64e782d83b3e7883be3a8b",
+    "docs/engineering/titan/phase43-capability-map.json": "82dc2f0f9e63669ec5986d71690a147e9be1cd990d6065828d7cdd99504ddb69",
+    "docs/engineering/titan/phase43-frontend-contracts.md": "302646ed15caf51ef838b4b158fff53ff314eb3d568eb79557e0b04d8c8ff4f5",
+    "lib/api-client-react/src/generated/api.schemas.ts": "f7d110fa709daf6f9b82532b2ac333317d22e72cf670e8fb7393fe4b3d45f44a",
+    "lib/api-client-react/src/generated/api.ts": "fc3b74b12dfa20685309d182f6e32ecddce04ad564d7ef7619eb3f0e956bd6b2",
+    "lib/api-spec/openapi.yaml": "6fc21a7f99429c212365cd59fe3859cab50f0f3eed7126ab55e3a6b6f167f476",
+    "lib/api-zod/src/generated/api.ts": "e4b4f425f50fabceb8b3fc7e319a980b03594abcaa4dda2c6fe9b657d5ef720c",
+    "lib/api-zod/src/generated/types/index.ts": "a534d4ef113af5341747015934de2139d58b56fecfde861e2618c6be85ae79ec",
+    "lib/api-zod/src/generated/types/postLandingPagesIdPublishContractBody.ts": "7bb9abc6b1333012d3973aa2788d1b2386cbbbbbaa8eaa78d28de3bf9ff069e4",
+    "lib/api-zod/src/index.ts": "8579870a1b153dad6f0a409316e691eda3bef4176b5c3209adf6d385fd5479da"
+  },
+  "finalControlledBackendCertification": {
+    "artifactDeterministicAcrossTwoRegenerations": true,
+    "artifactSha256": "3fa5570d066911c233f34da34ff53994aa3faf34ce95c57d9913b2e385bcb94e",
+    "brains": {
+      "executableAdapterCount": 25,
+      "requiredCount": 25,
+      "rows": [
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "executive-brain/context-assembly",
+            "executive-brain/execution-integration",
+            "executive-brain/opportunity-integration",
+            "executive-brain/reflection-integration"
+          ],
+          "brainId": "executive-brain",
+          "capabilityCount": 20,
+          "deferredCapabilities": 1,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 19,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "memory",
+              "business",
+              "cognitive"
+            ],
+            "writeScopes": [
+              "projects",
+              "goals",
+              "tasks",
+              "cognitive"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "executive-request-resolution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "planning-engine/milestone-planner",
+            "planning-engine/dependency-manager",
+            "planning-engine/decision-engine",
+            "planning-engine/structural-approval-escalation",
+            "planning-engine/cross-project-coordination"
+          ],
+          "brainId": "planning-engine",
+          "capabilityCount": 13,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 13,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "projects",
+              "goals",
+              "tasks",
+              "credentials",
+              "approvals"
+            ],
+            "writeScopes": [
+              "tasks",
+              "milestones",
+              "decisions"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "planning-and-readiness"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "validation-engine/rule-registry",
+            "validation-engine/risk-detector",
+            "validation-engine/ai-assisted-ambiguity-resolution"
+          ],
+          "brainId": "validation-engine",
+          "capabilityCount": 11,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 11,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "tasks",
+              "credentials",
+              "approvals",
+              "integrations"
+            ],
+            "writeScopes": []
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "task-readiness-validation"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "research-engine/planner",
+            "research-engine/adaptive-search-providers",
+            "research-engine/knowledge-memory"
+          ],
+          "brainId": "research-knowledge-engine",
+          "capabilityCount": 12,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 12,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "same-business",
+            "readScopes": [
+              "knowledge",
+              "research"
+            ],
+            "writeScopes": [
+              "knowledge",
+              "research"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "research-and-knowledge-synthesis"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "memory-engine/long-term-memory",
+            "memory-engine/project-memory",
+            "memory-engine/knowledge-memory",
+            "memory-engine/lifecycle-decay"
+          ],
+          "brainId": "memory-engine",
+          "capabilityCount": 11,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 11,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "approved-only",
+            "readScopes": [
+              "memory",
+              "knowledge",
+              "business"
+            ],
+            "writeScopes": []
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "relevant-memory-retrieval"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "ash-lessons/retrieval",
+            "openrouter/lesson-narration"
+          ],
+          "brainId": "self-improving-brain",
+          "capabilityCount": 12,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 12,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "approved-only",
+            "readScopes": [
+              "lessons",
+              "outcomes"
+            ],
+            "writeScopes": [
+              "lessons"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "lesson-distillation",
+            "lesson-retrieval"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase18-business-lifecycle.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase19-multi-business.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "business-lifecycle/controlled-end-to-end",
+            "operations-lifecycle/workflows",
+            "business-lifecycle/multi-business-operations"
+          ],
+          "brainId": "business-operations-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Business Operations",
+            "Individual Business Workspace"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business"
+            ],
+            "writeScopes": [
+              "business-lifecycle",
+              "operations"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "business-lifecycle-creation",
+            "operations-workflow-creation",
+            "controlled-business-lifecycle-execution",
+            "multi-business-operations-execution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase21-financial-intelligence.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "financial-intelligence/deterministic-analysis",
+            "financial-growth/missions",
+            "economy-lifecycle/profitability"
+          ],
+          "brainId": "financial-intelligence-brain",
+          "capabilityCount": 7,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts; src/__tests__/ascension-phase21-financial-intelligence.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 7,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Financial Missions"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "finance"
+            ],
+            "writeScopes": [
+              "finance"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "financial-analysis",
+            "financial-growth-mission-provisioning",
+            "controlled-financial-ledger-analysis"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts",
+            "artifacts/api-server/src/__tests__/phase8-commerce.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "commerce-lifecycle/checkout",
+            "commerce-lifecycle/products",
+            "unified-customer-intelligence/profiles"
+          ],
+          "brainId": "ecommerce-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Business Operations"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "commerce"
+            ],
+            "writeScopes": [
+              "commerce",
+              "customers"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "sandbox-commerce-execution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase23-creative-marketing.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "acquisition-lifecycle/campaigns",
+            "acquisition-lifecycle/creative-media",
+            "creative-marketing/integration"
+          ],
+          "brainId": "marketing-sales-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Business Operations"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "marketing"
+            ],
+            "writeScopes": [
+              "marketing"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "controlled-marketing-workflow-preparation"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "business-analysis/orchestrator",
+            "opportunity-discovery/scanner"
+          ],
+          "brainId": "market-opportunity-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Empire",
+            "Main Dashboard"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "analysis",
+              "opportunities"
+            ],
+            "writeScopes": [
+              "analysis",
+              "opportunities"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "market-opportunity-discovery"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase05-business-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "future-simulation/orchestrator",
+            "decision-intelligence/orchestrator",
+            "executive-strategy/strategy-orchestrator",
+            "strategic-planning/planner"
+          ],
+          "brainId": "growth-strategy-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase05-business-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Empire"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "analysis",
+              "opportunities",
+              "strategy"
+            ],
+            "writeScopes": [
+              "analysis",
+              "opportunities",
+              "simulations",
+              "decisions",
+              "strategy",
+              "planning"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "growth-strategy-chain"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase15-apex-autonomous-software.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "software-engineering/workspaces",
+            "apex/autonomous-software-engineering"
+          ],
+          "brainId": "software-engineering-brain",
+          "capabilityCount": 6,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 6,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Builder"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "engineering"
+            ],
+            "writeScopes": [
+              "engineering"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "controlled-software-change",
+            "autonomous-software-engineering"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase14-computer-browser.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "browser-intelligence/workflows",
+            "architectural-consolidation/computer-browser-plane"
+          ],
+          "brainId": "computer-browser-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Device Control Center",
+            "ASH Browser Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "browser"
+            ],
+            "writeScopes": [
+              "browser-evidence"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "authorized-browser-operation",
+            "computer-execution-routing"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/project-adapt-unfamiliar-platform-e2e.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase13-mcp.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "custom-integrations/lifecycle",
+            "adapt/governed-connectors",
+            "mcp/governed-execution"
+          ],
+          "brainId": "universal-integration-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Universal Connections Hub"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "integrations"
+            ],
+            "writeScopes": [
+              "integrations"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "governed-integration-execution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase16-durable-execution.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "runtime/jobs",
+            "runtime/durable-workflows",
+            "runtime/workers"
+          ],
+          "brainId": "automation-execution-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Business Operations",
+            "Main Dashboard"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "runtime"
+            ],
+            "writeScopes": [
+              "runtime-jobs"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "recoverable-runtime-execution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase11-evolution-technology.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "global-technology/discovery",
+            "global-technology/compatibility",
+            "technology-evolution/evaluation-inventory"
+          ],
+          "brainId": "technology-evolution-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts; src/__tests__/ascension-phase11-evolution-technology.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "technology-catalog",
+              "platform-capabilities"
+            ],
+            "writeScopes": [
+              "technology-evaluation"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "technology-candidate-evaluation",
+            "ascension-technology-inventory-evaluation"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "execution-risk/security-risk-engine"
+          ],
+          "brainId": "cybersecurity-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Owner Administration"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "security",
+              "engineering"
+            ],
+            "writeScopes": [
+              "security-assessment"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "defensive-security-assessment"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase06-engineering-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase20-nexus.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "compute/sessions",
+            "compute/credits",
+            "compute/nexus-metered-operation"
+          ],
+          "brainId": "infrastructure-compute-brain",
+          "capabilityCount": 6,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 6,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Main Dashboard",
+            "ASH Device Control Center",
+            "Financial Missions"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "compute",
+              "credits"
+            ],
+            "writeScopes": [
+              "compute-ledger"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "compute-resource-accounting"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase23-creative-marketing.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "builder-backend/projects",
+            "builder-backend/file-operations",
+            "openrouter/structured-media-planning"
+          ],
+          "brainId": "creative-media-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase07.creative_brand_assets",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Builder",
+            "Business Operations"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "creative"
+            ],
+            "writeScopes": [
+              "creative"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "creative_generation",
+            "brand_development",
+            "marketing_asset_generation"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "ash-agent/conversation-memory",
+            "business-context/frozen-context"
+          ],
+          "brainId": "communication-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase07.communication_mission_concurrency",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "conversation",
+              "business"
+            ],
+            "writeScopes": [
+              "conversation"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "conversation",
+            "mission_progress",
+            "cross_page_continuity"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase22-sgg-exchange.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "ash-control/policy-decisions",
+            "execution-risk/operational-risk"
+          ],
+          "brainId": "negotiation-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase07.supplier_offer_comparison",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "SGG Exchange"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "negotiation"
+            ],
+            "writeScopes": [
+              "negotiation"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "negotiation",
+            "supplier_comparison",
+            "commercial_analysis"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase17-omega-workforce.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "omega-workforce/tasks",
+            "omega-workforce/project-execution",
+            "omega-workforce/telemetry"
+          ],
+          "brainId": "omega-workforce-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase17.omega_multidisciplinary_execution",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "omega"
+            ],
+            "writeScopes": [
+              "omega"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "workforce_coordination",
+            "multidisciplinary_project",
+            "specialist_execution"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "execution-risk/operational-risk",
+            "execution-risk/financial-risk",
+            "execution-risk/security-risk",
+            "execution-risk/privacy-risk",
+            "execution-risk/compliance-risk",
+            "execution-risk/mitigation-engine"
+          ],
+          "brainId": "risk-compliance-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase07.risk_compliance_workflow_evaluation",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "Owner Administration"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "risk"
+            ],
+            "writeScopes": [
+              "risk"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "risk_assessment",
+            "compliance_review",
+            "approval_evaluation"
+          ],
+          "targetCapabilities": 0
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase07-creative-strategic-brains.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "active": true,
+          "authorizedToolReferences": [
+            "decision-intelligence/scenario-orchestrator",
+            "decision-intelligence/scored-scenarios"
+          ],
+          "brainId": "decision-intelligence-brain",
+          "capabilityCount": 3,
+          "deferredCapabilities": 0,
+          "evaluationSuiteReference": "ascension.phase07.conflicting_recommendation_decision",
+          "executableAdapter": true,
+          "failures": [],
+          "healthProbeRegistered": true,
+          "implementedCapabilities": 3,
+          "inputSchemaPresent": true,
+          "intendedFrontendPlacement": [
+            "ASH Intelligence"
+          ],
+          "memoryPolicy": {
+            "crossBusinessAccess": "deny",
+            "readScopes": [
+              "business",
+              "decision"
+            ],
+            "writeScopes": [
+              "decision"
+            ]
+          },
+          "outputSchemaPresent": true,
+          "partialCapabilities": 0,
+          "registered": true,
+          "status": "verified",
+          "supportedTaskClassifications": [
+            "decision_analysis",
+            "conflicting_recommendations",
+            "strategic_choice"
+          ],
+          "targetCapabilities": 0
+        }
+      ],
+      "verifiedCount": 25
+    },
+    "operationalSubsystems": {
+      "requiredCount": 31,
+      "rows": [
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phaseb-architectural-consolidation.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "canonical-architectural-consolidation",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/architectural-consolidation/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "C/E/G/H \u2014 canonical architecture composition and execution authority",
+          "purpose": "Canonical executable planning, memory access, integration responsibility, factory production, durable execution and computer/browser/device plane consolidation with compatibility facades and duplicate-path validation.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "canonical-capability-governance",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/canonical-capabilities/index.ts",
+            "artifacts/api-server/src/routes/capabilities.ts",
+            "lib/db/src/schema/canonical_capabilities.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E \u2014 shared intelligence infrastructure",
+          "purpose": "Authoritative typed capability inventory, alias-safe discovery, reuse-before-build decisions, registration, validation and duplicate-prevention governance.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase03-gateway.test.ts",
+            "artifacts/api-server/src/__tests__/openrouter-infrastructure.test.ts",
+            "artifacts/api-server/src/__tests__/openrouter-media.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "centralized-openrouter-gateway",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/openrouter.ts",
+            "artifacts/api-server/src/lib/openrouter-media.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E \u2014 shared intelligence infrastructure",
+          "purpose": "Centralized governed inference, media modality enforcement, cost accounting and provider-boundary enforcement.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase08-helix-extensions.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "helix-cognitive-orchestration",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/cognitive-foundation/helix-orchestrator.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "C \u2014 HELIX cognitive orchestration",
+          "purpose": "Brain discovery, multi-specialist task execution, dependency waves, conflict evidence and learning feedback.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "shared-memory-learning",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/memory-engine/index.ts",
+            "artifacts/api-server/src/lib/learning-lifecycle/index.ts",
+            "artifacts/api-server/src/lib/cognitive-foundation/cognitive-memory.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E \u2014 shared intelligence infrastructure",
+          "purpose": "Governed memory retrieval, write scopes, learning evidence and measured-improvement loops.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase10-unified-tools.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "unified-tool-and-brain-execution",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/cognitive-foundation/brain-invocation.ts",
+            "artifacts/api-server/src/lib/cognitive-foundation/specialist-expansion.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "D/F \u2014 specialized brains and operational authority",
+          "purpose": "Schema-validated governed brain invocation, authority enforcement, specialist expansion and standardized envelopes.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase15-apex-autonomous-software.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "apex-autonomous-software",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/apex/index.ts",
+            "artifacts/api-server/src/lib/apex/software-engineering-autonomy.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Controlled autonomous software engineering with actual file, command, test and browser verification boundaries.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/project-adapt-unfamiliar-platform-e2e.test.ts",
+            "artifacts/api-server/src/__tests__/project-adapt-execution.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "adapt-governed-integrations",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/adapt/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Unfamiliar-platform discovery, governed connector preparation, execution and learning.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase13-mcp.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "governed-mcp-execution",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/mcp/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H/I \u2014 operational systems and external environment",
+          "purpose": "Pinned MCP server/tool execution with credential fingerprint binding, quarantine and audit evidence.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase14-computer-browser.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "computer-browser-operation",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/computer-browser-operation/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H/I \u2014 operational systems and external environment",
+          "purpose": "Persistent controlled browser/device execution, checkpoints, recovery and intervention boundaries.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase16-durable-execution.test.ts",
+            "artifacts/api-server/src/__tests__/runtime-durable-execution.test.ts",
+            "artifacts/api-server/src/__tests__/runtime-job-retry.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "durable-runtime-execution",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/runtime/jobs.ts",
+            "artifacts/api-server/src/lib/runtime/worker.ts",
+            "artifacts/api-server/src/lib/runtime/scheduler.ts",
+            "artifacts/api-server/src/lib/runtime/durable-workflows.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "G \u2014 durable execution",
+          "purpose": "Mission/job queues, leases, dependency completion, checkpoints, retries, cancellation and recovery.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase17-omega-workforce.test.ts",
+            "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "omega-workforce",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/omega-workforce/index.ts",
+            "artifacts/api-server/src/lib/omega-workforce/project-execution.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Governed specialist workforce coordination, execution, review and cost accounting.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase18-business-lifecycle.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "business-lifecycle",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/business-lifecycle/index.ts",
+            "artifacts/api-server/src/lib/business-lifecycle/controlled-end-to-end.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Controlled business creation and lifecycle execution from research through generated operational assets.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase19-multi-business.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "multi-business-isolation",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/business-lifecycle/multi-business-operations.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "F/H \u2014 operational authority and systems",
+          "purpose": "Concurrent controlled business workload execution with ownership, credential, financial and resource isolation.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase20-nexus.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasec-strict-accounting.test.ts",
+            "artifacts/api-server/src/__tests__/openrouter-media.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "nexus-compute-accounting",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/compute/index.ts",
+            "artifacts/api-server/src/lib/compute/nexus-metered-operation.ts",
+            "artifacts/api-server/src/lib/compute/credits.ts",
+            "artifacts/api-server/src/lib/compute/platform-funding.ts",
+            "artifacts/api-server/src/lib/openrouter.ts",
+            "artifacts/api-server/src/lib/openrouter-media.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H/F \u2014 operational systems and authority",
+          "purpose": "Exact compute-credit accounting, bounded reservations, strict customer inference/media authorization, platform-funded inference budgets, reconciliation and unauthorized-spend rejection.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase21-financial-intelligence.test.ts",
+            "artifacts/api-server/src/__tests__/phase35-financial-growth.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "financial-economic-intelligence",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/financial-growth/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Deterministic financial ledger analysis, exact-cent projections, approvals and non-guaranteed recommendations.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/phase8-commerce.test.ts",
+            "artifacts/api-server/src/__tests__/phase10-operations.test.ts",
+            "artifacts/api-server/src/__tests__/commerce-isolation.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "commerce-and-business-operations",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/commerce-lifecycle/index.ts",
+            "artifacts/api-server/src/lib/operations-lifecycle/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Sandbox commerce, customer operations, business workflows and recurring operating procedures.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/openrouter-media.test.ts",
+            "artifacts/api-server/src/__tests__/media-store.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-phase23-creative-marketing.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "studio-media-and-creative-assets",
+          "implementationPaths": [
+            "artifacts/api-server/src/routes/media-gen.ts",
+            "artifacts/api-server/src/lib/creative-marketing/integration.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "A/H \u2014 user interaction and operational systems",
+          "purpose": "Studio generated-file surfaces, centralized media modality boundaries and verified creative assets.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase23-creative-marketing.test.ts",
+            "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "marketing-acquisition",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
+            "artifacts/api-server/src/lib/creative-marketing/workflow.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Controlled draft-only marketing preparation, audience configuration, internal measurement and immutable acquisition events.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase22-sgg-exchange.test.ts",
+            "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+            "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "sgg-exchange-and-secure-transfers",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+            "artifacts/api-server/src/lib/secure-transfers/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 operational systems",
+          "purpose": "Controlled marketplace transaction preparation and governed ownership-transfer lifecycle evidence.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase14-computer-browser.test.ts",
+            "artifacts/api-server/src/__tests__/phase21-device-control.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "device-operations",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/device-control/index.ts",
+            "artifacts/api-server/src/lib/computer-browser-operation/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H/I \u2014 operational systems and external environment",
+          "purpose": "Permissioned device-control delegation, compute sessions and explicit intervention boundaries.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/phase30-builder-backend.test.ts",
+            "artifacts/api-server/src/__tests__/builder-runtime-isolation.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "builder-backend",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/builder-backend/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "A/H \u2014 user interaction and operational systems",
+          "purpose": "Real Builder projects, files, execution evidence, validation, review and ASH interaction surfaces.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/route-auth-sweep.test.ts",
+            "artifacts/api-server/src/__tests__/security-hardening.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "authentication-authorization-security",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/auth.ts",
+            "artifacts/api-server/src/middlewares/security.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "F \u2014 operational authority",
+          "purpose": "Authenticated user scope, active membership enforcement, security middleware and route authorization controls.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "frontend-contract-integration",
+          "implementationPaths": [
+            "docs/engineering/titan/phase43-capability-map.json",
+            "docs/engineering/titan/phase43-frontend-contracts.md",
+            "lib/api-spec/openapi.yaml"
+          ],
+          "implementationPresent": true,
+          "layer": "A \u2014 user interaction",
+          "purpose": "Complete backend-to-frontend operation placement, loading/error/empty states, approvals, execution status and generated clients.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "universal-intelligence",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/universal-intelligence/index.ts",
+            "artifacts/api-server/src/lib/universal-intelligence/contract.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E/H \u2014 distributed capability acquisition and application intelligence",
+          "purpose": "Mission-level knowledge reuse, acquisition planning, controlled execution, validation and measured learning across unfamiliar capability domains.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "autonomous-capability-creation",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/universal-intelligence/index.ts",
+            "artifacts/api-server/src/lib/canonical-capabilities/index.ts",
+            "artifacts/api-server/src/lib/software-factory/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E/H \u2014 governed capability expansion",
+          "purpose": "Reuse-before-build governance plus controlled new capability generation, validation and registration without uncontrolled duplication.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+            "artifacts/api-server/src/__tests__/ascension-final-phasee-universal-intelligence.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "cross-mission-learning",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/learning-lifecycle/index.ts",
+            "artifacts/api-server/src/lib/memory-engine/index.ts",
+            "artifacts/api-server/src/lib/universal-intelligence/index.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "E \u2014 governed memory and measured improvement",
+          "purpose": "Measured mission outcomes, reusable evidence, controlled knowledge persistence and subsequent mission improvement without fabricated outcomes.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phaseh-business-operating-system.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "nexus-business-operating-system",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/nexus/business-capabilities.ts",
+            "artifacts/api-server/src/lib/nexus/business-operating-system.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "H \u2014 business operating system",
+          "purpose": "Ten NEXUS business capabilities, lifecycle coverage, multi-business operating controls, autonomy measurement and SGG Exchange composition.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "builder-landing-page-publication",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/landing-page-publishing/index.ts",
+            "artifacts/api-server/src/routes/landing-pages.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "A/H \u2014 Builder publication contract",
+          "purpose": "Owned governed landing-page publication-state transitions with audit evidence, validation, zero-compute accounting truth and no external deployment claim.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "unified-certification-profiles",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/certification-framework/index.ts",
+            "artifacts/api-server/src/lib/certification",
+            "artifacts/api-server/src/lib/ascension-certification",
+            "artifacts/api-server/src/lib/launch-hardening"
+          ],
+          "implementationPresent": true,
+          "layer": "F \u2014 certification governance",
+          "purpose": "Versioned shared certification framework preserving TITAN legacy, ASCENSION 25-brain and launch-hardening compatibility while unifying genuinely duplicated scoring primitives.",
+          "status": "verified"
+        },
+        {
+          "acceptanceEvidence": [
+            "artifacts/api-server/src/__tests__/ascension-final-phasei-backend-contracts.test.ts",
+            "artifacts/api-server/src/__tests__/ash-live.test.ts"
+          ],
+          "acceptanceEvidencePresent": true,
+          "failures": [],
+          "id": "realtime-event-contracts",
+          "implementationPaths": [
+            "artifacts/api-server/src/lib/realtime-events.ts",
+            "artifacts/api-server/src/lib/ash-live/protocol.ts",
+            "artifacts/api-server/src/lib/ash-live/server.ts",
+            "artifacts/api-server/src/lib/compute/viewport-proxy-contract.ts"
+          ],
+          "implementationPresent": true,
+          "layer": "A/I \u2014 realtime user and device interaction contracts",
+          "purpose": "Separate declared ASH Live JSON event and compute viewport binary RFB contracts whose emitted event types are validated against implementation evidence.",
+          "status": "verified"
+        }
+      ],
+      "verifiedCount": 31
+    },
+    "requiredCoverage": {
+      "requiredCount": 30,
+      "rows": [
+        {
+          "requirement": "all-25-brains",
+          "satisfied": true,
+          "verifiedBy": "brains.rows"
+        },
+        {
+          "requirement": "required-cognitive-capabilities",
+          "satisfied": true,
+          "verifiedBy": "inventories.capabilities"
+        },
+        {
+          "requirement": "universal-intelligence",
+          "satisfied": true,
+          "verifiedBy": "universal-intelligence"
+        },
+        {
+          "requirement": "autonomous-capability-creation",
+          "satisfied": true,
+          "verifiedBy": "autonomous-capability-creation"
+        },
+        {
+          "requirement": "cross-mission-learning",
+          "satisfied": true,
+          "verifiedBy": "cross-mission-learning"
+        },
+        {
+          "requirement": "helix-coordination",
+          "satisfied": true,
+          "verifiedBy": "helix-cognitive-orchestration"
+        },
+        {
+          "requirement": "openrouter-exclusivity",
+          "satisfied": true,
+          "verifiedBy": "centralized-openrouter-gateway"
+        },
+        {
+          "requirement": "strict-nexus-accounting",
+          "satisfied": true,
+          "verifiedBy": "nexus-compute-accounting"
+        },
+        {
+          "requirement": "omega-execution-and-recovery",
+          "satisfied": true,
+          "verifiedBy": "omega-workforce"
+        },
+        {
+          "requirement": "durable-runtime",
+          "satisfied": true,
+          "verifiedBy": "durable-runtime-execution"
+        },
+        {
+          "requirement": "adapt",
+          "satisfied": true,
+          "verifiedBy": "adapt-governed-integrations"
+        },
+        {
+          "requirement": "mcp",
+          "satisfied": true,
+          "verifiedBy": "governed-mcp-execution"
+        },
+        {
+          "requirement": "computer-browser-operations",
+          "satisfied": true,
+          "verifiedBy": "computer-browser-operation"
+        },
+        {
+          "requirement": "business-lifecycle",
+          "satisfied": true,
+          "verifiedBy": "business-lifecycle"
+        },
+        {
+          "requirement": "multi-business-isolation",
+          "satisfied": true,
+          "verifiedBy": "multi-business-isolation"
+        },
+        {
+          "requirement": "all-ten-nexus-business-capabilities",
+          "satisfied": true,
+          "verifiedBy": "nexus-business-operating-system"
+        },
+        {
+          "requirement": "financial-intelligence",
+          "satisfied": true,
+          "verifiedBy": "financial-economic-intelligence"
+        },
+        {
+          "requirement": "commerce",
+          "satisfied": true,
+          "verifiedBy": "commerce-and-business-operations"
+        },
+        {
+          "requirement": "creative-workflows",
+          "satisfied": true,
+          "verifiedBy": "studio-media-and-creative-assets"
+        },
+        {
+          "requirement": "marketing-workflows",
+          "satisfied": true,
+          "verifiedBy": "marketing-acquisition"
+        },
+        {
+          "requirement": "sgg-exchange",
+          "satisfied": true,
+          "verifiedBy": "sgg-exchange-and-secure-transfers"
+        },
+        {
+          "requirement": "device-contracts",
+          "satisfied": true,
+          "verifiedBy": "device-operations"
+        },
+        {
+          "requirement": "builder-contracts",
+          "satisfied": true,
+          "verifiedBy": "builder-backend"
+        },
+        {
+          "requirement": "builder-publication-contract",
+          "satisfied": true,
+          "verifiedBy": "builder-landing-page-publication"
+        },
+        {
+          "requirement": "authentication-and-security",
+          "satisfied": true,
+          "verifiedBy": "authentication-authorization-security"
+        },
+        {
+          "requirement": "canonical-capability-ownership",
+          "satisfied": true,
+          "verifiedBy": "canonical-capability-governance"
+        },
+        {
+          "requirement": "duplicate-prevention-controls",
+          "satisfied": true,
+          "verifiedBy": "canonical-capability-governance"
+        },
+        {
+          "requirement": "frontend-integration-contracts",
+          "satisfied": true,
+          "verifiedBy": "frontend-contract-integration"
+        },
+        {
+          "requirement": "realtime-event-contracts",
+          "satisfied": true,
+          "verifiedBy": "realtime-event-contracts"
+        },
+        {
+          "requirement": "unified-certification-profiles",
+          "satisfied": true,
+          "verifiedBy": "unified-certification-profiles"
+        }
+      ],
+      "satisfiedCount": 30
+    },
+    "status": "certified_controlled_backend_scope"
+  },
+  "generatedAt": "2027-01-01T11:31:03.945117Z",
+  "ledgerVersion": "ascension-final-phasei-backend-contracts-ledger/v1",
+  "realtimeContracts": {
+    "ashLiveServerEventsRuntimeSchemaEnforced": true,
+    "computeViewportBinaryRfbSeparate": true,
+    "contractIds": [
+      "ash-live.websocket.v1",
+      "compute.viewport-rfb.websocket.v1"
+    ],
+    "emittedAshLiveEventTypesDeclared": true,
+    "separateFromRestOpenApi": true
+  },
+  "validationEvidence": {
+    "apiTypecheck": "passed",
+    "certificationArtifactDeterminism": "passed twice with identical sha256",
+    "controlledSecretScan": "25 intentional files scanned; 0 targeted secret-pattern findings",
+    "focusedPhaseIAndPhase24Tests": "6 passed / 0 failed",
+    "fullIsolatedBackendRegression": "1117 passed / 2 intentional external-provider skips / 0 failed across 168 passed and 1 skipped test files",
+    "generatedClientVerification": "api-spec codegen completed twice; exact generated React schema output preserved after CI determinism correction",
+    "intentionalSkips": "2 existing external-provider-dependent tests intentionally skipped by the isolated harness",
+    "migrations": "71/71 applied and journal verified in two disposable databases",
+    "phase43ContractVerification": "passed",
+    "rootProductionBuild": "passed; 19 web route files prerendered",
+    "workerAndTeiRegression": "3 passed / 0 failed"
+  }
+}

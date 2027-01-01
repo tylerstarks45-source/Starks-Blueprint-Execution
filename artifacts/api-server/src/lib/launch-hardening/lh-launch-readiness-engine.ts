@@ -16,6 +16,7 @@ import type { LaunchStatus, LaunchReadinessResult } from "./types";
 import { getUnverifiedFixed } from "./lh-verification-engine";
 import { getHighRegressionRisk } from "./lh-regression-engine";
 import { logger } from "../logger";
+import { verificationFraction } from "../certification-framework/scoring";
 
 // Terminal statuses — a finding in these states is no longer "open"
 const RESOLVED_STATUSES = new Set(["verified", "deferred", "accepted_risk"]);
@@ -81,9 +82,7 @@ export async function computeLaunchReadiness(): Promise<LaunchReadinessResult> {
   const launchBlockingResolved = registry.filter(r =>
     (r.priority === "BLOCKER" || r.priority === "PRE_LAUNCH") && RESOLVED_STATUSES.has(r.status)
   ).length;
-  const launchConfidence = launchBlockingTotal > 0
-    ? Math.round((launchBlockingResolved / launchBlockingTotal) * 100)
-    : 0;
+  const launchConfidence = Math.round(verificationFraction(launchBlockingResolved, launchBlockingTotal, 0) * 100);
 
   // Determine launch status
   let launchStatus: LaunchStatus;

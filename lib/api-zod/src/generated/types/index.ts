@@ -1047,6 +1047,7 @@ export * from './postLandingPagesFunnelContractBodyBrandColors';
 export * from './postLandingPagesGenerateContractBody';
 export * from './postLandingPagesGenerateContractBodyBrandColors';
 export * from './postLandingPagesIdPreviewSessionContractBody';
+export * from './postLandingPagesIdPublishContractBody';
 export * from './postLandingPagesIdSubmitContractBody';
 export * from './postLaunchHardeningImportAuditContractBody';
 export * from './postLaunchHardeningRecalculateContractBody';

@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireAuthActive } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { apexMetadata, authorizeApexCycle, getApexCycleDetail, listApexCycles, resumeApexCycle, startApexCycle } from "../lib/apex";
+import { decide } from "../lib/ash-control/policy";
+import { autonomousSoftwareEngineeringInputSchema, autonomousSoftwareMetadata, executeAutonomousSoftwareEngineering } from "../lib/apex/software-engineering-autonomy";
 
 const router: IRouter = Router();
 const zerr = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`).join("; ").slice(0, 600);
@@ -54,6 +56,34 @@ router.get("/apex/metadata", async (req, res): Promise<void> => {
   const userId = await userIdOrNull(req, res);
   if (userId === null) return;
   res.json(serialize(apexMetadata()));
+});
+
+
+router.get("/apex/software-engineering/metadata", async (req, res): Promise<void> => {
+  const userId = await userIdOrNull(req, res);
+  if (userId === null) return;
+  res.json(serialize(autonomousSoftwareMetadata()));
+});
+
+router.post("/apex/software-engineering/tasks", async (req, res): Promise<void> => {
+  const userId = await userIdOrNull(req, res);
+  if (userId === null) return;
+  const parsed = autonomousSoftwareEngineeringInputSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: zerr(parsed.error) });
+    return;
+  }
+  const control = await decide({ userId, businessId: parsed.data.businessId ?? null, kind: "build", interactive: true, clientTool: true });
+  if (control.decision !== "allow") {
+    res.status(403).json({ error: "ASH Control does not allow this", reason: control.reason });
+    return;
+  }
+  try {
+    const result = await executeAutonomousSoftwareEngineering(userId, parsed.data, { authorityMaxCostMicros: 2_000_000 });
+    res.status(201).json(serialize(result));
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
+  }
 });
 
 router.get("/apex/cycles", async (req, res): Promise<void> => {

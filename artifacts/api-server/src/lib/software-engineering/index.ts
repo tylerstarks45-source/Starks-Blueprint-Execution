@@ -37,6 +37,8 @@ export const ENGINEERING_OPERATION_TYPES = [
   "run_terminal",
   "install_dependencies",
   "run_tests",
+  "run_typecheck",
+  "run_build",
   "start_preview",
   "browser_test",
   "inspect_logs",
@@ -490,6 +492,10 @@ async function writeEngineeringEvent(input: { workspaceId: number; operationId?:
   await db.insert(engineeringEvents).values({ ...input, severity: input.severity ?? "info", details: input.details ?? {} });
 }
 
+export async function recordEngineeringArtifact(input: { workspaceId: number; operationId?: number | null; userId: number; artifactType: string; name: string; content: Record<string, unknown> }) {
+  return writeEngineeringArtifact(input);
+}
+
 async function git(workspace: WorkspaceRow, args: string[], timeoutMs = DEFAULT_COMMAND_TIMEOUT_MS): Promise<CommandResult> {
   return runCommand("git", args, { cwd: workspace.rootPath, timeoutMs });
 }
@@ -863,8 +869,13 @@ async function browserTest(workspace: WorkspaceRow, input: Record<string, unknow
     await page.waitForTimeout(500);
     const title = await page.title();
     const text = (await page.locator("body").innerText().catch(() => "")).slice(0, 8_000);
+    const expectations = Array.isArray(input.expectText) ? input.expectText.map((row) => String(row).slice(0, 500)).filter(Boolean).slice(0, 10) : typeof input.expectText === "string" && input.expectText.trim() ? [input.expectText.trim().slice(0, 500)] : [];
+    const missingExpectations = expectations.filter((expectation) => !text.includes(expectation));
     const screenshot = await page.screenshot({ fullPage: true });
-    return { url, statusCode: response?.status() ?? null, title, textDigest: sha256(text), textPreview: text.slice(0, 1_000), screenshotDigest: sha256(screenshot), screenshotBytes: screenshot.length, browserValidated: true, validatedAt: new Date().toISOString() };
+    if (missingExpectations.length) {
+      return { url, statusCode: response?.status() ?? null, title, textDigest: sha256(text), textPreview: text.slice(0, 1_000), expectations, missingExpectations, screenshotDigest: sha256(screenshot), screenshotBytes: screenshot.length, browserValidated: false, expectationMet: false, validatedAt: new Date().toISOString() };
+    }
+    return { url, statusCode: response?.status() ?? null, title, textDigest: sha256(text), textPreview: text.slice(0, 1_000), expectations, missingExpectations: [], expectationMet: expectations.length > 0, screenshotDigest: sha256(screenshot), screenshotBytes: screenshot.length, browserValidated: true, validatedAt: new Date().toISOString() };
   } finally {
     await browser.close().catch(() => undefined);
   }
@@ -885,6 +896,21 @@ async function runTests(workspace: WorkspaceRow, control: { signal?: AbortSignal
   const result = await runCommand(argv[0]!, argv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, signal: control.signal });
   if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
   return { command: argv.join(" "), ...result, passed: result.exitCode === 0 && !result.timedOut, treeDigest: treeDigest(files) };
+}
+
+async function runPackageScript(workspace: WorkspaceRow, scriptName: "typecheck" | "build", control: { signal?: AbortSignal } = {}): Promise<Record<string, unknown>> {
+  const files = await collectFiles(workspace.rootPath);
+  const pkg = parsePackageJson(files);
+  const scripts = (pkg?.scripts as Record<string, unknown> | undefined) ?? {};
+  if (typeof scripts[scriptName] !== "string" || !String(scripts[scriptName]).trim()) {
+    throw new Error(`No ${scriptName} package script exists; autonomous verification cannot claim ${scriptName} success`);
+  }
+  const script = String(scripts[scriptName]);
+  let argv = validateTerminalCommand(workspace, script);
+  argv = withNodePermissions(workspace, normalizePackageManagerArgv(argv));
+  const result = await runCommand(argv[0]!, argv.slice(1), { cwd: workspace.rootPath, timeoutMs: MAX_COMMAND_TIMEOUT_MS, signal: control.signal });
+  if (result.cancelled) throw new Error("Engineering operation cancelled by session control");
+  return { command: script, scriptName, ...result, passed: result.exitCode === 0 && !result.timedOut, treeDigest: treeDigest(files) };
 }
 
 async function gitCommit(workspace: WorkspaceRow, input: Record<string, unknown>): Promise<Record<string, unknown>> {
@@ -975,6 +1001,8 @@ async function executeInner(workspace: WorkspaceRow, operationKey: string, type:
       return { output: { dependencies, ...result, installed: result.exitCode === 0 && !result.timedOut }, artifactType: "dependency_install_receipt", artifactName: "Dependency installation receipt", phase: "build" };
     }
     case "run_tests": return { output: await runTests(workspace, control), artifactType: "test_report", artifactName: "Engineering regression tests", phase: "test" };
+    case "run_typecheck": return { output: await runPackageScript(workspace, "typecheck", control), artifactType: "typecheck_report", artifactName: "Static type verification", phase: "validate" };
+    case "run_build": return { output: await runPackageScript(workspace, "build", control), artifactType: "build_report", artifactName: "Application build verification", phase: "build" };
     case "start_preview": return { output: await startPreview(workspace, operationKey, input), artifactType: "preview_receipt", artifactName: "Preview startup receipt", phase: "preview" };
     case "browser_test": return { output: await browserTest(workspace, input), artifactType: "browser_test_report", artifactName: "Browser validation", phase: "validate" };
     case "inspect_logs": {

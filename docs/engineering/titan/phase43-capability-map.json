@@ -8852,9 +8852,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 59
+            "line": 89
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -8953,9 +8954,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 66
+            "line": 96
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -8998,9 +9000,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 78
+            "line": 108
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -9043,9 +9046,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 90
+            "line": 120
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -9095,9 +9099,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 84
+            "line": 114
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -9138,9 +9143,105 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/apex.ts",
-            "line": 53
+            "line": 55
           },
           "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "phase33-apex-intelligence.test.ts",
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Apex backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /apex/software-engineering/metadata",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getApexSoftwareEngineeringMetadataContract",
+          "path": "/apex/software-engineering/metadata",
+          "permissions": {
+            "activeAccountRequired": false,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/apex.ts",
+            "line": 62
+          },
+          "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "phase33-apex-intelligence.test.ts",
+            "phase36-business-lifecycle.test.ts",
+            "project-adapt-orchestration.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Apex backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /apex/software-engineering/tasks",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postApexSoftwareEngineeringTasksContract",
+          "path": "/apex/software-engineering/tasks",
+          "permissions": {
+            "activeAccountRequired": false,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {},
+              "optional": [],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/apex.ts",
+            "line": 68
+          },
+          "testEvidence": [
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "phase33-apex-intelligence.test.ts",
             "phase36-business-lifecycle.test.ts",
             "project-adapt-orchestration.test.ts"
@@ -9178,7 +9279,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 2,
+        "mutatingOperations": 3,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -9203,6 +9304,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase15-apex-autonomous-software.test.ts",
           "phase33-apex-intelligence.test.ts",
           "phase36-business-lifecycle.test.ts",
           "project-adapt-orchestration.test.ts"
@@ -57643,9 +57745,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "ash-control-missions.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Launch backend capability"
@@ -57705,9 +57807,9 @@
           "ascension-phase07-creative-strategic-brains.test.ts",
           "ascension-phase10-unified-tools.test.ts",
           "ascension-phase13-mcp.test.ts",
+          "ascension-phase15-apex-autonomous-software.test.ts",
           "ash-control-missions.test.ts",
-          "ash-insights.test.ts",
-          "ash-live.test.ts"
+          "ash-insights.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -63899,8 +64001,8 @@
             "ascension-phase04-core-brains.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase07-creative-strategic-brains.test.ts",
-            "ash-agent-recorded-eval.test.ts",
-            "ash-agent.test.ts"
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "ash-agent-recorded-eval.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Openrouter backend capability"
@@ -63947,8 +64049,8 @@
             "ascension-phase04-core-brains.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase07-creative-strategic-brains.test.ts",
-            "ash-agent-recorded-eval.test.ts",
-            "ash-agent.test.ts"
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "ash-agent-recorded-eval.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Openrouter backend capability"
@@ -63995,8 +64097,8 @@
             "ascension-phase04-core-brains.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase07-creative-strategic-brains.test.ts",
-            "ash-agent-recorded-eval.test.ts",
-            "ash-agent.test.ts"
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "ash-agent-recorded-eval.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Openrouter backend capability"
@@ -64043,8 +64145,8 @@
             "ascension-phase04-core-brains.test.ts",
             "ascension-phase06-engineering-brains.test.ts",
             "ascension-phase07-creative-strategic-brains.test.ts",
-            "ash-agent-recorded-eval.test.ts",
-            "ash-agent.test.ts"
+            "ascension-phase15-apex-autonomous-software.test.ts",
+            "ash-agent-recorded-eval.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Openrouter backend capability"
@@ -64105,8 +64207,8 @@
           "ascension-phase04-core-brains.test.ts",
           "ascension-phase06-engineering-brains.test.ts",
           "ascension-phase07-creative-strategic-brains.test.ts",
-          "ash-agent-recorded-eval.test.ts",
-          "ash-agent.test.ts"
+          "ascension-phase15-apex-autonomous-software.test.ts",
+          "ash-agent-recorded-eval.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -74553,9 +74655,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "nexus-compute-architecture.test.ts",
-            "phase29-software-engineering.test.ts",
-            "phase39-ash-omega-communication.test.ts"
+            "phase29-software-engineering.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -74639,9 +74741,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "nexus-compute-architecture.test.ts",
-            "phase29-software-engineering.test.ts",
-            "phase39-ash-omega-communication.test.ts"
+            "phase29-software-engineering.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -74689,9 +74791,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "nexus-compute-architecture.test.ts",
-            "phase29-software-engineering.test.ts",
-            "phase39-ash-omega-communication.test.ts"
+            "phase29-software-engineering.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -74746,9 +74848,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "nexus-compute-architecture.test.ts",
-            "phase29-software-engineering.test.ts",
-            "phase39-ash-omega-communication.test.ts"
+            "phase29-software-engineering.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -74818,9 +74920,9 @@
             "ascension-phase07-creative-strategic-brains.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase14-computer-browser.test.ts",
+            "ascension-phase15-apex-autonomous-software.test.ts",
             "nexus-compute-architecture.test.ts",
-            "phase29-software-engineering.test.ts",
-            "phase39-ash-omega-communication.test.ts"
+            "phase29-software-engineering.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -74880,9 +74982,9 @@
           "ascension-phase07-creative-strategic-brains.test.ts",
           "ascension-phase11-evolution-technology.test.ts",
           "ascension-phase14-computer-browser.test.ts",
+          "ascension-phase15-apex-autonomous-software.test.ts",
           "nexus-compute-architecture.test.ts",
-          "phase29-software-engineering.test.ts",
-          "phase39-ash-omega-communication.test.ts"
+          "phase29-software-engineering.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -99473,20 +99575,20 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-31T10:54:28.943420Z",
+  "generatedAtUtc": "2026-12-31T11:43:57.702481Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 0,
-        "pathEntries": 0
+        "operations": 2,
+        "pathEntries": 2
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1690,
-        "pathEntries": 1519
+        "operations": 1692,
+        "pathEntries": 1521
       },
       "before": {
         "coveredScannedOperations": 1690,
@@ -99511,11 +99613,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 155,
-    "operations": 1690,
+    "operations": 1692,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 155,
     "signedInCapabilities": 151,
-    "uniquePaths": 1519
+    "uniquePaths": 1521
   }
 }

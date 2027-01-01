@@ -1,0 +1,165 @@
+{
+  "apiSurface": {
+    "authenticatedOperations": [
+      "GET /api/apex/software-engineering/metadata",
+      "POST /api/apex/software-engineering/tasks"
+    ]
+  },
+  "brainLedger": {
+    "modifiedBrains": [
+      "software-engineering-brain"
+    ],
+    "newCapabilities": [
+      "autonomous-requirement-decomposition",
+      "build-preview-browser-verification",
+      "generated-patch-safety"
+    ],
+    "newOperations": [
+      "execute_autonomous_software_task"
+    ],
+    "preservedOperations": [
+      "execute_controlled_software_change"
+    ],
+    "resourceLimits": {
+      "maxCostMicros": 2000000,
+      "maxExecutionMs": 300000,
+      "maxInferenceRequests": 4
+    }
+  },
+  "contractVersions": {
+    "apexAutonomousSoftware": "ascension.apex-autonomous-software.v1",
+    "browserVerification": "pre-existing controlled loopback browser validation extended with explicit expected text",
+    "openRouterInferenceGateway": "unchanged-centralized-gateway",
+    "softwareEngineeringWorkspace": "pre-existing governed execution authority"
+  },
+  "controlledAcceptanceEvidence": {
+    "focusedTests": "2 passed / 0 failed / 0 skipped",
+    "migrations": "67/67 in both disposable SCRAM-authenticated PostgreSQL databases",
+    "operationsDemonstrated": [
+      "controlled existing application intake",
+      "baseline commit",
+      "baseline failing-test reproduction",
+      "centralized schema-shaped debugging patch",
+      "actual workspace file mutation",
+      "baseline fault repair",
+      "inference-generated feature implementation",
+      "generated regression test",
+      "post-feature passing tests",
+      "typecheck script execution",
+      "application build execution",
+      "loopback preview execution",
+      "browser visible-text verification",
+      "browser screenshot/text evidence hashes",
+      "code/security/performance review artifacts",
+      "local final Git commit",
+      "pull-request evidence package",
+      "deployment preparation without deployment",
+      "durable recovery checkpoint",
+      "dependency-manifest mutation rejection"
+    ]
+  },
+  "costAndPerformance": {
+    "apiExecutionMode": "synchronous and intentionally conservative",
+    "brainApiAuthorityCostCeilingMicros": 2000000,
+    "controlledProviderCost": "zero; completeStructured was deterministically mocked",
+    "maxInferenceRequestsPerTask": 4,
+    "workspaceContextLimit": "12 files / 120000 prompt characters per request"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/apex/software-engineering-autonomy.ts",
+    "artifacts/api-server/src/lib/apex/index.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/engineering-brain-implementations.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/register-engineering-brains.ts",
+    "artifacts/api-server/src/lib/software-engineering/index.ts",
+    "artifacts/api-server/src/routes/apex.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase15-apex-autonomous-software.test.ts",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/index.ts",
+    "lib/api-zod/src/generated/types/postApexSoftwareEngineeringTasksContractBody.ts",
+    "docs/engineering/ascension/phase15/phase15-implementation-report.md",
+    "docs/engineering/ascension/phase15/ascension-apex-autonomous-software-ledger.json"
+  ],
+  "executionPlanes": {
+    "autonomy": "APEX centralized structured-inference patch planning and bounded debugging decisions",
+    "execution": "existing owner-scoped software-engineering workspace operations remain the only file/terminal/preview/Git authority",
+    "handoff": "local reviewed-change package and deployment preparation evidence only; no external pull request or production deployment",
+    "verification": "deterministic unit/integration tests, package typecheck/build scripts, loopback preview and explicit visible browser text"
+  },
+  "frontendContracts": {
+    "generatedBodyTypeLimitation": "OpenAPI generation cannot fully represent the imported refined schema; server-side zod validation remains authoritative",
+    "newOperations": [
+      "GET /api/apex/software-engineering/metadata",
+      "POST /api/apex/software-engineering/tasks"
+    ],
+    "runtimeFrontendChanged": false
+  },
+  "generatedAtUtc": "2026-12-31T12:02:00Z",
+  "inheritedEngineeringInventory": {
+    "brains": 25,
+    "capabilities": 139,
+    "extensionPoints": 430,
+    "newAshToolAdded": false,
+    "unifiedAshToolContracts": 68
+  },
+  "ledgerVersion": "ascension.apex-autonomous-software-ledger.v1",
+  "remainingLimitations": [
+    "controlled validation mocks centralized inference rather than spending live provider cost",
+    "dependency analysis remains evidence-only; dependency manifests/lockfiles are blocked from autonomous mutation",
+    "private repository credential handling not implemented",
+    "synchronous API execution; no distributed background continuation",
+    "failed tasks archive rather than automatically resume",
+    "typecheck/build require project package scripts",
+    "typecheck/build package scripts must resolve to one existing allowlisted bounded command; shell composition and package-script indirection are rejected",
+    "browser verification is explicit visible text rather than generalized multi-step browser planning",
+    "generated-patch static safety checks are heuristic layered over sandboxing",
+    "no external pull request, merge, deployment, public activation, financial transaction or live provider inference"
+  ],
+  "reviewedSourceCheckpoint": {
+    "controlledPr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/143",
+    "implementationCommit": "63b26ed9d01f7d46d488825a2e3d11ee0da36e96",
+    "implementationTree": "b5e020004d8d4c645bf787911b0b1651e1f10413",
+    "validatedImplementationHead": "6a0e9daef7963aa0acdc7f9f217dfd91a1e74898",
+    "validatedImplementationHeadTree": "0a154131189b7508f1ef36315516d6a5f7e9b726"
+  },
+  "scope": "ASCENSION Phase 15 APEX autonomous software engineering",
+  "securityControls": [
+    "authenticated owner-scoped execution",
+    "business/project ownership verification",
+    "ASH Control build authorization",
+    "centralized OpenRouter only",
+    "cumulative four-request inference budget",
+    "cumulative cost budget enforcement for direct service and brain invocation",
+    "bounded 12-file/120000-character workspace context",
+    "credential-like file exclusion",
+    "generated-patch sensitive/path/dependency-manifest/process/environment/dynamic-code rejection",
+    "existing workspace filesystem and command sandbox",
+    "loopback-only browser validation",
+    "no host credential exposure",
+    "no unrestricted production shell",
+    "no external pull request or deployment"
+  ],
+  "validation": {
+    "apiTypecheck": "passed",
+    "cachedDiffCheck": "passed",
+    "focusedHarness": "passed",
+    "focusedTests": "2 passed / 0 failed / 0 skipped",
+    "fullIsolatedOrdinaryRegression": "1028 passed / 2 intentionally skipped / 0 failed across 151 passed files and one skipped file",
+    "fullIsolatedRegression": "passed",
+    "generatedClients": "react and zod regenerated/typechecked",
+    "migrations": "67/67 in both disposable SCRAM-authenticated PostgreSQL databases",
+    "phase43MissingScannedOperations": 0,
+    "phase43Operations": 1692,
+    "phase43Verification": "passed with 1692 operations and zero missing scanned operations",
+    "sensitiveMaterialScan": "passed with zero unique findings",
+    "typecheckLibs": "passed",
+    "webBuild": "passed",
+    "workerTeiRegression": "3 passed / 0 failed across 2 passed files"
+  }
+}

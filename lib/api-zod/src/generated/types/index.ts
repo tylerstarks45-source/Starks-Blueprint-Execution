@@ -658,6 +658,7 @@ export * from './postApexCyclesContractBodyMetadata';
 export * from './postApexCyclesContractBodyReinvestment';
 export * from './postApexCyclesContractBodySandbox';
 export * from './postApexCyclesCycleRefResumeContractBody';
+export * from './postApexSoftwareEngineeringTasksContractBody';
 export * from './postApplicationsCapabilitiesContractBody';
 export * from './postApplicationsManifestContractBody';
 export * from './postApplicationsPagesContractBody';

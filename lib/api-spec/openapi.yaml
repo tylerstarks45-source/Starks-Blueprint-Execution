@@ -49206,6 +49206,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /apex/software-engineering/metadata:
+    get:
+      operationId: getApexSoftwareEngineeringMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /apex/software-engineering/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/apex.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /apex/software-engineering/tasks:
+    post:
+      operationId: postApexSoftwareEngineeringTasksContract
+      tags: [phase43-contracts]
+      summary: "POST /apex/software-engineering/tasks"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/apex.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   parameters:
     BusinessId:

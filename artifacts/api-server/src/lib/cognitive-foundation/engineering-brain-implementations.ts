@@ -3,6 +3,7 @@ import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import { db, engineeringWorkspaces } from "@workspace/db";
 import { createEngineeringWorkspace, executeEngineeringOperation, archiveEngineeringWorkspace, type EngineeringOperationType } from "../software-engineering";
+import { autonomousSoftwareEngineeringInputBaseSchema, executeAutonomousSoftwareEngineering } from "../apex/software-engineering-autonomy";
 import { runBrowserIntelligenceWorkflow } from "../browser-intelligence";
 import { createComputerBrowserSession, executeComputerBrowserTask, getComputerBrowserSessionState } from "../computer-browser-operation";
 import { routeDeviceExecution } from "../device-control";
@@ -89,7 +90,7 @@ const fileChangeSchema = z.object({
 
 // ─── Software Engineering Brain ─────────────────────────────────────────────
 
-const softwareInputSchema = z.object({
+const controlledSoftwareInputSchema = z.object({
   operation: z.literal("execute_controlled_software_change"),
   userId: positiveId,
   businessId: positiveId.optional(),
@@ -104,7 +105,17 @@ const softwareInputSchema = z.object({
   idempotencyKey: idempotencyKeySchema,
 }).strict();
 
-const softwareOutputSchema = z.object({
+const autonomousSoftwareInputSchema = autonomousSoftwareEngineeringInputBaseSchema.extend({
+  operation: z.literal("execute_autonomous_software_task"),
+  userId: positiveId,
+}).strict();
+
+const softwareInputSchema = z.discriminatedUnion("operation", [
+  controlledSoftwareInputSchema,
+  autonomousSoftwareInputSchema,
+]);
+
+const controlledSoftwareOutputSchema = z.object({
   operation: z.literal("execute_controlled_software_change"),
   workspaceId: positiveId,
   workspaceKey: z.string(),
@@ -126,10 +137,40 @@ const softwareOutputSchema = z.object({
   unrestrictedShellAccess: z.boolean(),
 }).strict();
 
+const autonomousSoftwareOutputSchema = z.object({
+  operation: z.literal("execute_autonomous_software_task"),
+  workspaceId: positiveId,
+  workspaceKey: z.string(),
+  objective: z.string(),
+  operations: z.array(z.string()),
+  initialTestsPassed: z.boolean(),
+  finalTestsPassed: z.boolean(),
+  typecheckPassed: z.boolean().nullable(),
+  buildPassed: z.boolean().nullable(),
+  browserValidated: z.boolean(),
+  browserExpectationMet: z.boolean(),
+  securityScanPassed: z.boolean(),
+  pullRequestPrepared: z.boolean(),
+  externalPullRequestCreated: z.boolean(),
+  deploymentPrepared: z.boolean(),
+  productionDeployment: z.boolean(),
+  unrestrictedShellAccess: z.boolean(),
+  centralizedGatewayUsed: z.boolean(),
+  inferenceRequestCount: z.number().int().positive(),
+  faultDiagnosed: z.boolean(),
+  repairIterations: z.number().int().nonnegative(),
+}).passthrough();
+
+const softwareOutputSchema = z.discriminatedUnion("operation", [
+  controlledSoftwareOutputSchema,
+  autonomousSoftwareOutputSchema,
+]);
+
+type ControlledSoftwareEngineeringInput = z.infer<typeof controlledSoftwareInputSchema>;
 export type SoftwareEngineeringInput = z.infer<typeof softwareInputSchema>;
 export type SoftwareEngineeringOutput = z.infer<typeof softwareOutputSchema>;
 
-async function findOrCreateEngineeringWorkspace(input: SoftwareEngineeringInput): Promise<{ workspace: typeof engineeringWorkspaces.$inferSelect; deduplicated: boolean }> {
+async function findOrCreateEngineeringWorkspace(input: ControlledSoftwareEngineeringInput): Promise<{ workspace: typeof engineeringWorkspaces.$inferSelect; deduplicated: boolean }> {
   const branchName = `ash/eng-${sha256(`${input.userId}:${input.idempotencyKey}`).slice(0, 16)}`;
   const existing = await db.select().from(engineeringWorkspaces).where(and(
     eq(engineeringWorkspaces.userId, input.userId),
@@ -175,13 +216,32 @@ export function softwareEngineeringBrainImplementation(): BrainImplementation<So
     outputSchema: softwareOutputSchema,
     memoryPolicy: { readScopes: ["business", "engineering"], writeScopes: ["engineering"], crossBusinessAccess: "deny" },
     authorityRequirements: { permission: "brain:software-engineering-brain" },
-    supportedTaskClassifications: ["controlled-software-change"],
-    modelProfiles: [],
-    resourceLimits: { maxExecutionMs: 180_000, maxInferenceRequests: 0 },
+    supportedTaskClassifications: ["controlled-software-change", "autonomous-software-engineering"],
+    modelProfiles: ["software_engineering"],
+    resourceLimits: { maxExecutionMs: 300_000, maxInferenceRequests: 4, maxCostMicros: 2_000_000 },
     evaluationSuiteReference: "src/__tests__/ascension-phase06-engineering-brains.test.ts",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
+      if (input.operation === "execute_autonomous_software_task") {
+        const authorityMaxCostMicros = context.task.authority.maxCostMicros ?? 2_000_000;
+        const result = await executeAutonomousSoftwareEngineering(input.userId, {
+          businessId: input.businessId,
+          projectId: input.projectId,
+          factoryBuildId: input.factoryBuildId,
+          repositoryUrl: input.repositoryUrl,
+          workspaceName: input.workspaceName,
+          objective: input.objective,
+          initialFiles: input.initialFiles,
+          networkPolicy: input.networkPolicy,
+          browserExpectText: input.browserExpectText,
+          previewCommand: input.previewCommand,
+          maxDebugIterations: input.maxDebugIterations,
+          maxInferenceCostMicros: input.maxInferenceCostMicros == null ? authorityMaxCostMicros : Math.min(input.maxInferenceCostMicros, authorityMaxCostMicros),
+          idempotencyKey: input.idempotencyKey,
+        }, { authorityMaxCostMicros, signal: context.signal });
+        return { operation: input.operation, ...result } as SoftwareEngineeringOutput;
+      }
       const { workspace, deduplicated } = await findOrCreateEngineeringWorkspace(input);
       const operations: string[] = [];
       const op = async (type: EngineeringOperationType, opInput: Record<string, unknown> = {}, suffix: string = type) => {
@@ -251,18 +311,34 @@ export function softwareEngineeringBrainImplementation(): BrainImplementation<So
         await archiveEngineeringWorkspace(input.userId, workspace.id).catch(() => null);
       }
     },
-    validateOutcome: async (output) => ({
-      passed: output.initialTestsPassed
-        && output.archived
-        && output.browserValidated
-        && output.securityScanPassed
-        && output.pullRequestPrepared
-        && !output.externalPullRequestCreated
-        && !output.productionDeployment
-        && !output.unrestrictedShellAccess
-        && (output.faultReproduced == null || (output.faultReproduced && output.faultRepaired === true)),
-      summary: `Software workspace ${output.workspaceKey} completed ${output.operations.length} controlled operations with browser validation ${output.browserValidated}`,
-    }),
+    validateOutcome: async (output) => output.operation === "execute_autonomous_software_task"
+      ? {
+        passed: output.finalTestsPassed
+          && output.browserValidated
+          && output.browserExpectationMet
+          && output.securityScanPassed
+          && output.pullRequestPrepared
+          && output.centralizedGatewayUsed
+          && output.inferenceRequestCount > 0
+          && (output.initialTestsPassed || output.faultDiagnosed)
+          && Number(output.generatedTestFileCount ?? 0) > 0
+          && !output.externalPullRequestCreated
+          && !output.productionDeployment
+          && !output.unrestrictedShellAccess,
+        summary: `APEX autonomous software workspace ${output.workspaceKey} completed ${output.operations.length} governed operations with ${output.inferenceRequestCount} centralized inference planning/debugging requests`,
+      }
+      : {
+        passed: output.initialTestsPassed
+          && output.archived
+          && output.browserValidated
+          && output.securityScanPassed
+          && output.pullRequestPrepared
+          && !output.externalPullRequestCreated
+          && !output.productionDeployment
+          && !output.unrestrictedShellAccess
+          && (output.faultReproduced == null || (output.faultReproduced && output.faultRepaired === true)),
+        summary: `Software workspace ${output.workspaceKey} completed ${output.operations.length} controlled operations with browser validation ${output.browserValidated}`,
+      },
   };
 }
 

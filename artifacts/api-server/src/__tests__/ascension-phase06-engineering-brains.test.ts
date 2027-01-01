@@ -190,8 +190,8 @@ afterAll(async () => {
 });
 
 describe("ASCENSION Phase 06 engineering-brain implementations", () => {
-  it("registers all nineteen active brains with the original twelve preserved", () => {
-    expect(countBrains()).toBe(19);
+  it("preserves all nineteen prior active brains inside the expanded twenty-five-brain registry", () => {
+    expect(countBrains()).toBe(25);
     for (const name of [
       "executive-brain",
       "planning-engine",

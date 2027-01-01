@@ -111,8 +111,8 @@ function workflowRequestBody(idempotencyKey: string) {
 }
 
 describe("ASCENSION Phase 05 business-brain implementations", () => {
-  it("preserves all twelve business/core brains inside the expanded nineteen-brain registry", () => {
-    expect(countBrains()).toBe(19);
+  it("preserves all twelve business/core brains inside the expanded twenty-five-brain registry", () => {
+    expect(countBrains()).toBe(25);
     for (const name of [
       "executive-brain",
       "planning-engine",

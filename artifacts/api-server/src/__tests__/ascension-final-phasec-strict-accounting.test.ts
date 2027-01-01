@@ -82,6 +82,8 @@ afterEach(() => {
 });
 
 describe("ASCENSION Final Phase C strict prepaid NEXUS enforcement", () => {
+  process.env.OPENROUTER_API_KEY ??= "test-key";
+
   it("migrates legacy balances into exact micros reversibly, idempotently, and without overwriting historical evidence", async () => {
     const userId = await makeUser("legacy-migration", 100, 50);
     const first = await ensureLegacyComputeCompatibility(userId);

@@ -11,7 +11,8 @@ import {
   pool,
 } from "@workspace/db";
 import { resolveBusinessContext } from "../business-context";
-import { enqueue, requestJobCancellation } from "../runtime/jobs";
+import { requestJobCancellation } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { complete } from "../openrouter";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT, omegaCatalogMetadata, omegaDepartment, omegaRole, OMEGA_WORKFORCE_CONTRACT_VERSION } from "./catalog";
 import { ServiceException } from "./errors";
@@ -320,7 +321,7 @@ export async function createOmegaTask(userId: number, input: {
     }
   }
 
-  const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: taskId, userId, businessId: input.businessId ?? null }, {
+  const runtimeJobId = await enqueueCanonicalRuntimeJob("omega_agent_task", { omegaTaskId: taskId, userId, businessId: input.businessId ?? null }, {
     userId,
     businessId: input.businessId ?? null,
     priority,
@@ -975,7 +976,7 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
   if (!policy) fail(500, "missing policy");
   const dependencyRows = task.dependsOn ? await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, strings(task.dependsOn)))) : [];
   let retriedTask: typeof task | null = null;
-  const runtimeJobId = await enqueue("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
+  const runtimeJobId = await enqueueCanonicalRuntimeJob("omega_agent_task", { omegaTaskId: task.taskId, userId, businessId: task.businessId ?? null }, {
     userId,
     businessId: task.businessId ?? undefined,
     priority: task.priority,

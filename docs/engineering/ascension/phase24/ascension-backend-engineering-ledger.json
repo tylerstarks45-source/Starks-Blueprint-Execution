@@ -1,10 +1,10 @@
 {
   "ledgerVersion": "ascension.engineering-ledger.v1",
   "phase": 24,
-  "generatedAtUtc": "2026-12-31T21:32:13.567224Z",
+  "generatedAtUtc": "2027-01-01T02:14:20.387688Z",
   "certificationArtifact": {
     "path": "docs/engineering/ascension/phase24/ascension-backend-certification.json",
-    "sha256": "8ec2397a2914e1c01e40617f352f462175210dacb400c8963b1422d6fa0eba4d",
+    "sha256": "ee56e4f14403e1ae4ccda869c66e9e72b9440bd4d5993725fd569f4115054ba1",
     "contractVersion": "ascension.backend-certification.v1",
     "status": "certified_controlled_backend_scope"
   },
@@ -3426,7 +3426,7 @@
     },
     {
       "extensionPointId": "cert.administrator.certification",
-      "description": "Intercept administrator certification \u2014 produces certification packages with executive summary, findings, evidence, pass/fail status",
+      "description": "Intercept administrator certification — produces certification packages with executive summary, findings, evidence, pass/fail status",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3442,7 +3442,7 @@
     },
     {
       "extensionPointId": "cert.architecture.validation",
-      "description": "Intercept architecture validation \u2014 verifies every foundational subsystem is present and correctly registered",
+      "description": "Intercept architecture validation — verifies every foundational subsystem is present and correctly registered",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3450,7 +3450,7 @@
     },
     {
       "extensionPointId": "cert.audit.synchronization",
-      "description": "Intercept certification audit synchronization \u2014 propagates certification results to the knowledge graph",
+      "description": "Intercept certification audit synchronization — propagates certification results to the knowledge graph",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3458,7 +3458,7 @@
     },
     {
       "extensionPointId": "cert.dependency.validation",
-      "description": "Intercept dependency validation \u2014 verifies orchestrator waves, graph relationships, registries, and cross-engine dependencies",
+      "description": "Intercept dependency validation — verifies orchestrator waves, graph relationships, registries, and cross-engine dependencies",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3466,7 +3466,7 @@
     },
     {
       "extensionPointId": "cert.health.certification",
-      "description": "Intercept health certification \u2014 measures health, reliability, availability, performance, coverage, consistency, confidence",
+      "description": "Intercept health certification — measures health, reliability, availability, performance, coverage, consistency, confidence",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3474,7 +3474,7 @@
     },
     {
       "extensionPointId": "cert.launch.readiness",
-      "description": "Intercept launch readiness \u2014 produces launch score, critical issues, warnings, recommendations, readiness level, blocked items",
+      "description": "Intercept launch readiness — produces launch score, critical issues, warnings, recommendations, readiness level, blocked items",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3482,7 +3482,7 @@
     },
     {
       "extensionPointId": "cert.law.compliance",
-      "description": "Intercept law compliance checking \u2014 verifies all permanent architectural laws from Builds 001\u2013045",
+      "description": "Intercept law compliance checking — verifies all permanent architectural laws from Builds 001–045",
       "declaredBy": "certification-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3610,7 +3610,7 @@
     },
     {
       "extensionPointId": "decision-report-generated",
-      "description": "Fired when the full Decision Report \u2014 executive summary, selected decision, rejection rationales, evidence, trade-offs, confidence \u2014 is assembled.",
+      "description": "Fired when the full Decision Report — executive summary, selected decision, rejection rationales, evidence, trade-offs, confidence — is assembled.",
       "declaredBy": "decision-intelligence",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3650,7 +3650,7 @@
     },
     {
       "extensionPointId": "dol.audit.synchronization",
-      "description": "Intercept audit synchronization \u2014 ensures every receipt is propagated to the knowledge graph and governance layer",
+      "description": "Intercept audit synchronization — ensures every receipt is propagated to the knowledge graph and governance layer",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3658,7 +3658,7 @@
     },
     {
       "extensionPointId": "dol.capability.binding",
-      "description": "Intercept capability binding \u2014 maps approved capabilities to authorized execution channels",
+      "description": "Intercept capability binding — maps approved capabilities to authorized execution channels",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3666,7 +3666,7 @@
     },
     {
       "extensionPointId": "dol.channel.execution",
-      "description": "Intercept execution channel \u2014 standardized runtime channel for desktop/browser/filesystem/terminal/cloud/api/database",
+      "description": "Intercept execution channel — standardized runtime channel for desktop/browser/filesystem/terminal/cloud/api/database",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3674,7 +3674,7 @@
     },
     {
       "extensionPointId": "dol.diagnostics",
-      "description": "Intercept runtime diagnostics \u2014 measures availability, latency, reliability, session health, connector health",
+      "description": "Intercept runtime diagnostics — measures availability, latency, reliability, session health, connector health",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3682,7 +3682,7 @@
     },
     {
       "extensionPointId": "dol.environment.discovery",
-      "description": "Intercept environment discovery \u2014 detects approved operating environments without privilege escalation",
+      "description": "Intercept environment discovery — detects approved operating environments without privilege escalation",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3690,7 +3690,7 @@
     },
     {
       "extensionPointId": "dol.receipt.generation",
-      "description": "Intercept receipt generation \u2014 immutable audit record for every external operation performed by ASH",
+      "description": "Intercept receipt generation — immutable audit record for every external operation performed by ASH",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3698,7 +3698,7 @@
     },
     {
       "extensionPointId": "dol.session.management",
-      "description": "Intercept session management \u2014 creates and tracks managed execution sessions with full lifecycle",
+      "description": "Intercept session management — creates and tracks managed execution sessions with full lifecycle",
       "declaredBy": "digital-operating-layer",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3724,7 +3724,7 @@
     },
     {
       "extensionPointId": "epi.allocation.intelligence",
-      "description": "Intercept or extend resource allocation intelligence \u2014 budget, people, infrastructure, compute, time, attention",
+      "description": "Intercept or extend resource allocation intelligence — budget, people, infrastructure, compute, time, attention",
       "declaredBy": "executive-portfolio-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3740,7 +3740,7 @@
     },
     {
       "extensionPointId": "epi.capacity.intelligence",
-      "description": "Intercept or extend capacity intelligence \u2014 utilization, headroom, constraint pressure, expansion readiness",
+      "description": "Intercept or extend capacity intelligence — utilization, headroom, constraint pressure, expansion readiness",
       "declaredBy": "executive-portfolio-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3748,7 +3748,7 @@
     },
     {
       "extensionPointId": "epi.exposure.intelligence",
-      "description": "Intercept or extend risk exposure detection \u2014 single-point dependencies, vendor/execution/technology/financial concentration",
+      "description": "Intercept or extend risk exposure detection — single-point dependencies, vendor/execution/technology/financial concentration",
       "declaredBy": "executive-portfolio-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3764,7 +3764,7 @@
     },
     {
       "extensionPointId": "epi.portfolio.construction",
-      "description": "Intercept or extend portfolio construction \u2014 add custom initiative grouping or classification rules",
+      "description": "Intercept or extend portfolio construction — add custom initiative grouping or classification rules",
       "declaredBy": "executive-portfolio-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3772,7 +3772,7 @@
     },
     {
       "extensionPointId": "epi.portfolio.recommendation",
-      "description": "Intercept or extend portfolio recommendation synthesis \u2014 rebalance, delay, accelerate, consolidate, retire, expand",
+      "description": "Intercept or extend portfolio recommendation synthesis — rebalance, delay, accelerate, consolidate, retire, expand",
       "declaredBy": "executive-portfolio-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3788,7 +3788,7 @@
     },
     {
       "extensionPointId": "epri.attention.allocation",
-      "description": "Intercept or extend executive attention allocation \u2014 load, saturation, focus drift, critical window utilization",
+      "description": "Intercept or extend executive attention allocation — load, saturation, focus drift, critical window utilization",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3796,7 +3796,7 @@
     },
     {
       "extensionPointId": "epri.dependency.priority",
-      "description": "Intercept or extend dependency priority analysis \u2014 upstream/downstream relationships, critical path detection, delay risk assessment",
+      "description": "Intercept or extend dependency priority analysis — upstream/downstream relationships, critical path detection, delay risk assessment",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3804,7 +3804,7 @@
     },
     {
       "extensionPointId": "epri.escalation.intelligence",
-      "description": "Intercept or extend escalation classification \u2014 normal, important, high, critical, executive levels; classification only, never execution",
+      "description": "Intercept or extend escalation classification — normal, important, high, critical, executive levels; classification only, never execution",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3820,7 +3820,7 @@
     },
     {
       "extensionPointId": "epri.priority.aging",
-      "description": "Intercept or extend priority aging analysis \u2014 neglected work, recurring postponement, priority decay, stale recommendations",
+      "description": "Intercept or extend priority aging analysis — neglected work, recurring postponement, priority decay, stale recommendations",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3828,7 +3828,7 @@
     },
     {
       "extensionPointId": "epri.priority.recommendation",
-      "description": "Intercept or extend executive priority recommendations \u2014 execute_now, prepare, monitor, delegate, delay, retire with evidence/impact/cost/risk/confidence/trace",
+      "description": "Intercept or extend executive priority recommendations — execute_now, prepare, monitor, delegate, delay, retire with evidence/impact/cost/risk/confidence/trace",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3836,7 +3836,7 @@
     },
     {
       "extensionPointId": "epri.priority.scoring",
-      "description": "Intercept or extend priority scoring \u2014 strategic value, business impact, urgency, dependency criticality, resource availability, risk reduction, confidence, time sensitivity",
+      "description": "Intercept or extend priority scoring — strategic value, business impact, urgency, dependency criticality, resource availability, risk reduction, confidence, time sensitivity",
       "declaredBy": "executive-priority-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3852,7 +3852,7 @@
     },
     {
       "extensionPointId": "eti.constraint.modeling",
-      "description": "Intercept or extend constraint modeling \u2014 add custom constraint types or validation rules",
+      "description": "Intercept or extend constraint modeling — add custom constraint types or validation rules",
       "declaredBy": "executive-tradeoff-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3900,7 +3900,7 @@
     },
     {
       "extensionPointId": "eti.sensitivity.analysis",
-      "description": "Intercept or extend sensitivity analysis \u2014 how recommendations change when constraints change",
+      "description": "Intercept or extend sensitivity analysis — how recommendations change when constraints change",
       "declaredBy": "executive-tradeoff-intelligence-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -3932,7 +3932,7 @@
     },
     {
       "extensionPointId": "execution-intelligence",
-      "description": "Execution-outcome awareness and recovery coordination (closes the plan\u2192execute\u2192outcome loop for the Executive Brain).",
+      "description": "Execution-outcome awareness and recovery coordination (closes the plan→execute→outcome loop for the Executive Brain).",
       "declaredBy": "cognitive-foundation",
       "registeredProviderCount": 1,
       "providerBrains": [
@@ -4158,7 +4158,7 @@
     },
     {
       "extensionPointId": "execution-started",
-      "description": "Fires when an execution transitions from approved \u2192 running. Future Observation systems subscribe here to begin monitoring. Payload: ExecutiveExecution.",
+      "description": "Fires when an execution transitions from approved → running. Future Observation systems subscribe here to begin monitoring. Payload: ExecutiveExecution.",
       "declaredBy": "executive-execution",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4294,7 +4294,7 @@
     },
     {
       "extensionPointId": "goal-status-changed",
-      "description": "Fires when a goal's status transitions (e.g. active\u2192blocked). Future Reflection systems subscribe here to evaluate transitions. Payload: { goal, previousStatus, newStatus }.",
+      "description": "Fires when a goal's status transitions (e.g. active→blocked). Future Reflection systems subscribe here to evaluate transitions. Payload: { goal, previousStatus, newStatus }.",
       "declaredBy": "executive-goal",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4310,7 +4310,7 @@
     },
     {
       "extensionPointId": "hardening.advisory.generation",
-      "description": "Generate hardening advisory for Executive Brain \u2014 extend the standard advisory with project-specific blockers or context",
+      "description": "Generate hardening advisory for Executive Brain — extend the standard advisory with project-specific blockers or context",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4318,7 +4318,7 @@
     },
     {
       "extensionPointId": "hardening.dependency.resolution",
-      "description": "Resolve fix ordering conflicts \u2014 add or override remediation dependencies detected by the dependency engine",
+      "description": "Resolve fix ordering conflicts — add or override remediation dependencies detected by the dependency engine",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4326,7 +4326,7 @@
     },
     {
       "extensionPointId": "hardening.finding.classification",
-      "description": "Intercept finding import \u2014 classify new audit findings, add custom severity overrides or additional metadata before persistence",
+      "description": "Intercept finding import — classify new audit findings, add custom severity overrides or additional metadata before persistence",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4334,7 +4334,7 @@
     },
     {
       "extensionPointId": "hardening.launch.readiness",
-      "description": "Compute launch confidence score \u2014 add custom launch readiness signals beyond the standard blocked/verified/deferred counts",
+      "description": "Compute launch confidence score — add custom launch readiness signals beyond the standard blocked/verified/deferred counts",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4342,7 +4342,7 @@
     },
     {
       "extensionPointId": "hardening.priority.assessment",
-      "description": "Override automated priority decisions \u2014 change BLOCKER/PRE_LAUNCH/POST_LAUNCH/OBSERVATION for any finding based on project context",
+      "description": "Override automated priority decisions — change BLOCKER/PRE_LAUNCH/POST_LAUNCH/OBSERVATION for any finding based on project context",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4350,7 +4350,7 @@
     },
     {
       "extensionPointId": "hardening.regression.analysis",
-      "description": "Analyse regression risk \u2014 augment subsystem impact analysis with live dependency graph data from the Knowledge Graph",
+      "description": "Analyse regression risk — augment subsystem impact analysis with live dependency graph data from the Knowledge Graph",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4358,7 +4358,7 @@
     },
     {
       "extensionPointId": "hardening.snapshot.creation",
-      "description": "Post-snapshot hook \u2014 trigger downstream notifications, Slack alerts, or Certification Framework re-runs after each hardening snapshot",
+      "description": "Post-snapshot hook — trigger downstream notifications, Slack alerts, or Certification Framework re-runs after each hardening snapshot",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4366,7 +4366,7 @@
     },
     {
       "extensionPointId": "hardening.verification.execution",
-      "description": "Run custom verification checks \u2014 augment the standard verification methods with automated test execution or external tooling",
+      "description": "Run custom verification checks — augment the standard verification methods with automated test execution or external tooling",
       "declaredBy": "launch-hardening",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4382,7 +4382,7 @@
     },
     {
       "extensionPointId": "hub.audit.synchronization",
-      "description": "Intercept audit synchronization \u2014 ensures every connection lifecycle event propagates to the knowledge graph",
+      "description": "Intercept audit synchronization — ensures every connection lifecycle event propagates to the knowledge graph",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4390,7 +4390,7 @@
     },
     {
       "extensionPointId": "hub.capability.discovery",
-      "description": "Intercept capability discovery \u2014 determines what each provider can do and validates API version compatibility",
+      "description": "Intercept capability discovery — determines what each provider can do and validates API version compatibility",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4398,7 +4398,7 @@
     },
     {
       "extensionPointId": "hub.compatibility",
-      "description": "Intercept compatibility mapping \u2014 determines which providers can satisfy the same capability for failover/comparison",
+      "description": "Intercept compatibility mapping — determines which providers can satisfy the same capability for failover/comparison",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4406,7 +4406,7 @@
     },
     {
       "extensionPointId": "hub.connection.health",
-      "description": "Intercept connection health \u2014 tracks availability, latency, quota, rate limits, auth state, version compatibility",
+      "description": "Intercept connection health — tracks availability, latency, quota, rate limits, auth state, version compatibility",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4414,7 +4414,7 @@
     },
     {
       "extensionPointId": "hub.lifecycle",
-      "description": "Intercept connection lifecycle \u2014 tracks created/connected/suspended/revoked/expired/migrated/archived transitions",
+      "description": "Intercept connection lifecycle — tracks created/connected/suspended/revoked/expired/migrated/archived transitions",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4422,7 +4422,7 @@
     },
     {
       "extensionPointId": "hub.provider.registry",
-      "description": "Intercept provider registry \u2014 canonical record creation and deduplication for external providers",
+      "description": "Intercept provider registry — canonical record creation and deduplication for external providers",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4430,7 +4430,7 @@
     },
     {
       "extensionPointId": "hub.recommendation",
-      "description": "Intercept integration recommendations \u2014 migration, failover, redundancy, upgrades, expansion, risk reduction",
+      "description": "Intercept integration recommendations — migration, failover, redundancy, upgrades, expansion, risk reduction",
       "declaredBy": "connections-hub",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4486,7 +4486,7 @@
     },
     {
       "extensionPointId": "kg.confidence.linking",
-      "description": "Intercept confidence linking \u2014 propagating certainty through graph edges without losing provenance",
+      "description": "Intercept confidence linking — propagating certainty through graph edges without losing provenance",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4494,7 +4494,7 @@
     },
     {
       "extensionPointId": "kg.evidence.linking",
-      "description": "Intercept evidence linking \u2014 connecting conclusions to their supporting evidence nodes",
+      "description": "Intercept evidence linking — connecting conclusions to their supporting evidence nodes",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4502,7 +4502,7 @@
     },
     {
       "extensionPointId": "kg.explanation.path",
-      "description": "Intercept explanation path generation \u2014 reasoning paths showing how any conclusion was reached",
+      "description": "Intercept explanation path generation — reasoning paths showing how any conclusion was reached",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4510,7 +4510,7 @@
     },
     {
       "extensionPointId": "kg.identity.resolution",
-      "description": "Intercept graph identity resolution \u2014 deterministic hashing and canonical ID creation",
+      "description": "Intercept graph identity resolution — deterministic hashing and canonical ID creation",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4518,7 +4518,7 @@
     },
     {
       "extensionPointId": "kg.merge.resolution",
-      "description": "Intercept graph merge resolution \u2014 duplicate detection and history-preserving merge",
+      "description": "Intercept graph merge resolution — duplicate detection and history-preserving merge",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4526,7 +4526,7 @@
     },
     {
       "extensionPointId": "kg.semantic.traversal",
-      "description": "Intercept semantic traversal \u2014 deterministic BFS/DFS across all registered domains",
+      "description": "Intercept semantic traversal — deterministic BFS/DFS across all registered domains",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4534,7 +4534,7 @@
     },
     {
       "extensionPointId": "kg.temporal.evolution",
-      "description": "Intercept temporal evolution \u2014 time-aware graph snapshots enabling historical comparison",
+      "description": "Intercept temporal evolution — time-aware graph snapshots enabling historical comparison",
       "declaredBy": "knowledge-graph",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4542,7 +4542,7 @@
     },
     {
       "extensionPointId": "learning-cycle-completed",
-      "description": "A full learning cycle has completed (pattern \u2192 principle \u2192 validation).",
+      "description": "A full learning cycle has completed (pattern → principle → validation).",
       "declaredBy": "executive-principle-learning-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4698,7 +4698,7 @@
     },
     {
       "extensionPointId": "opportunity-lifecycle-changed",
-      "description": "Seam for opportunity status transitions (active\u2192resolved/dismissed)",
+      "description": "Seam for opportunity status transitions (active→resolved/dismissed)",
       "declaredBy": "opportunity-discovery-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -4780,7 +4780,7 @@
     },
     {
       "extensionPointId": "plan-status-changed",
-      "description": "Fires when a plan's status transitions (e.g. draft\u2192active, active\u2192archived). Future Reflection systems subscribe here to evaluate planning transitions. Payload: { plan, previousStatus, newStatus }.",
+      "description": "Fires when a plan's status transitions (e.g. draft→active, active→archived). Future Reflection systems subscribe here to evaluate planning transitions. Payload: { plan, previousStatus, newStatus }.",
       "declaredBy": "executive-plan",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5318,7 +5318,7 @@
     },
     {
       "extensionPointId": "strategy-formed",
-      "description": "Fired when an Executive Strategy is formed from an executive decision \u2014 strategic vision, competitive positioning, and time horizon established.",
+      "description": "Fired when an Executive Strategy is formed from an executive decision — strategic vision, competitive positioning, and time horizon established.",
       "declaredBy": "executive-strategy",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5326,7 +5326,7 @@
     },
     {
       "extensionPointId": "strategy-objective-defined",
-      "description": "Fired after measurable, outcome-oriented strategic objectives are generated for each pillar \u2014 never task-oriented, always outcome-oriented.",
+      "description": "Fired after measurable, outcome-oriented strategic objectives are generated for each pillar — never task-oriented, always outcome-oriented.",
       "declaredBy": "executive-strategy",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5334,7 +5334,7 @@
     },
     {
       "extensionPointId": "strategy-pillar-defined",
-      "description": "Fired after all strategic pillars are defined for the strategy \u2014 each pillar represents a long-term area of business focus with weight and priority.",
+      "description": "Fired after all strategic pillars are defined for the strategy — each pillar represents a long-term area of business focus with weight and priority.",
       "declaredBy": "executive-strategy",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5342,7 +5342,7 @@
     },
     {
       "extensionPointId": "strategy-report-generated",
-      "description": "Fired when the full Strategy Report \u2014 executive summary, pillars, objectives, dependencies, constraints, alignment, confidence, evidence \u2014 is assembled and persisted.",
+      "description": "Fired when the full Strategy Report — executive summary, pillars, objectives, dependencies, constraints, alignment, confidence, evidence — is assembled and persisted.",
       "declaredBy": "executive-strategy",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5486,7 +5486,7 @@
     },
     {
       "extensionPointId": "uaf.application_registry",
-      "description": "Owns every platform application \u2014 registration, state, discovery, and search across all apps.",
+      "description": "Owns every platform application — registration, state, discovery, and search across all apps.",
       "declaredBy": "unified-application-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5502,7 +5502,7 @@
     },
     {
       "extensionPointId": "uaf.capability",
-      "description": "Declares what every application can do \u2014 capabilities, ASH-invocable actions, and permission requirements.",
+      "description": "Declares what every application can do — capabilities, ASH-invocable actions, and permission requirements.",
       "declaredBy": "unified-application-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5518,7 +5518,7 @@
     },
     {
       "extensionPointId": "uaf.future_application",
-      "description": "Reserved seam for future applications not yet built \u2014 they inherit UAF from day one.",
+      "description": "Reserved seam for future applications not yet built — they inherit UAF from day one.",
       "declaredBy": "unified-application-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5526,7 +5526,7 @@
     },
     {
       "extensionPointId": "uaf.lifecycle",
-      "description": "Tracks application lifecycle \u2014 install, enable, disable, upgrade, deprecation, and version compatibility.",
+      "description": "Tracks application lifecycle — install, enable, disable, upgrade, deprecation, and version compatibility.",
       "declaredBy": "unified-application-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5534,7 +5534,7 @@
     },
     {
       "extensionPointId": "uaf.manifest",
-      "description": "Creates and validates immutable application manifests \u2014 version, permissions, compatibility, and hash.",
+      "description": "Creates and validates immutable application manifests — version, permissions, compatibility, and hash.",
       "declaredBy": "unified-application-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5686,7 +5686,7 @@
     },
     {
       "extensionPointId": "ubre.change_history",
-      "description": "Maintains deterministic undo/redo chains per session \u2014 every builder operation recorded",
+      "description": "Maintains deterministic undo/redo chains per session — every builder operation recorded",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5694,7 +5694,7 @@
     },
     {
       "extensionPointId": "ubre.draft_management",
-      "description": "Manages immutable draft revisions \u2014 autosave, manual save, preview, publish, discard",
+      "description": "Manages immutable draft revisions — autosave, manual save, preview, publish, discard",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5702,7 +5702,7 @@
     },
     {
       "extensionPointId": "ubre.runtime_diagnostics",
-      "description": "Monitors runtime health \u2014 crash detection, performance, memory, latency diagnostics",
+      "description": "Monitors runtime health — crash detection, performance, memory, latency diagnostics",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5710,7 +5710,7 @@
     },
     {
       "extensionPointId": "ubre.runtime_events",
-      "description": "Publishes lifecycle events for every builder action \u2014 session_started, draft_saved, published, undo, redo\u2026",
+      "description": "Publishes lifecycle events for every builder action — session_started, draft_saved, published, undo, redo…",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5718,7 +5718,7 @@
     },
     {
       "extensionPointId": "ubre.runtime_session",
-      "description": "Owns every active builder editing session across all builders \u2014 start, pause, resume, end",
+      "description": "Owns every active builder editing session across all builders — start, pause, resume, end",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5734,7 +5734,7 @@
     },
     {
       "extensionPointId": "ubre.validation_pipeline",
-      "description": "Runs builder-independent validation pipeline before publish \u2014 errors block, warnings advise",
+      "description": "Runs builder-independent validation pipeline before publish — errors block, warnings advise",
       "declaredBy": "unified-builder-runtime",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5838,7 +5838,7 @@
     },
     {
       "extensionPointId": "ucie.quality.analyzed",
-      "description": "Data quality analysis run \u2014 completeness scored, duplicates flagged",
+      "description": "Data quality analysis run — completeness scored, duplicates flagged",
       "declaredBy": "unified-customer-intelligence",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5878,7 +5878,7 @@
     },
     {
       "extensionPointId": "ucos.confidence.propagation",
-      "description": "Intercept or extend confidence propagation \u2014 carries certainty through the complete cognitive pipeline so final recommendations reflect cumulative confidence",
+      "description": "Intercept or extend confidence propagation — carries certainty through the complete cognitive pipeline so final recommendations reflect cumulative confidence",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5886,7 +5886,7 @@
     },
     {
       "extensionPointId": "ucos.dependency.resolution",
-      "description": "Intercept or extend dependency resolution \u2014 determines which engines must execute first based on evidence and context dependencies",
+      "description": "Intercept or extend dependency resolution — determines which engines must execute first based on evidence and context dependencies",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5894,7 +5894,7 @@
     },
     {
       "extensionPointId": "ucos.evidence.propagation",
-      "description": "Intercept or extend evidence propagation \u2014 ensures downstream engines receive upstream evidence without duplication",
+      "description": "Intercept or extend evidence propagation — ensures downstream engines receive upstream evidence without duplication",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5902,7 +5902,7 @@
     },
     {
       "extensionPointId": "ucos.execution.diagnostics",
-      "description": "Intercept or extend execution diagnostics \u2014 records execution time, engine participation, dependency satisfaction, health, confidence variance, pipeline completeness",
+      "description": "Intercept or extend execution diagnostics — records execution time, engine participation, dependency satisfaction, health, confidence variance, pipeline completeness",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5910,7 +5910,7 @@
     },
     {
       "extensionPointId": "ucos.execution.scheduler",
-      "description": "Intercept or extend execution scheduling \u2014 creates deterministic execution waves with parallel groups and sequential barriers",
+      "description": "Intercept or extend execution scheduling — creates deterministic execution waves with parallel groups and sequential barriers",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5918,7 +5918,7 @@
     },
     {
       "extensionPointId": "ucos.orchestration",
-      "description": "Intercept or extend the full unified cognitive orchestration pipeline \u2014 the single authoritative execution coordinator for the Cognitive Operating System",
+      "description": "Intercept or extend the full unified cognitive orchestration pipeline — the single authoritative execution coordinator for the Cognitive Operating System",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5926,7 +5926,7 @@
     },
     {
       "extensionPointId": "ucos.synchronization",
-      "description": "Intercept or extend synchronization \u2014 coordinates all engine outputs before Executive Brain synthesis through synchronization barriers",
+      "description": "Intercept or extend synchronization — coordinates all engine outputs before Executive Brain synthesis through synchronization barriers",
       "declaredBy": "unified-cognitive-orchestration-engine",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5934,7 +5934,7 @@
     },
     {
       "extensionPointId": "uecios.connection.lifecycle",
-      "description": "Hook into provider connection state transitions (pending \u2192 connected, connected \u2192 drifted, etc.) for downstream automation.",
+      "description": "Hook into provider connection state transitions (pending → connected, connected → drifted, etc.) for downstream automation.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5942,7 +5942,7 @@
     },
     {
       "extensionPointId": "uecios.credential.expiry",
-      "description": "Intercept credential expiry events \u2014 trigger rotation workflows, notify owners, or auto-refresh OAuth tokens.",
+      "description": "Intercept credential expiry events — trigger rotation workflows, notify owners, or auto-refresh OAuth tokens.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5950,7 +5950,7 @@
     },
     {
       "extensionPointId": "uecios.drift.detected",
-      "description": "Intercept drift detection events \u2014 unexpected permission changes, scope revocations, or API version incompatibilities.",
+      "description": "Intercept drift detection events — unexpected permission changes, scope revocations, or API version incompatibilities.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5958,7 +5958,7 @@
     },
     {
       "extensionPointId": "uecios.governance.policy-applied",
-      "description": "React when a UECIOS governance policy is applied to a connection \u2014 log audit, enforce restrictions, notify affected users.",
+      "description": "React when a UECIOS governance policy is applied to a connection — log audit, enforce restrictions, notify affected users.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5966,7 +5966,7 @@
     },
     {
       "extensionPointId": "uecios.health.degraded",
-      "description": "React when a provider health score drops below threshold \u2014 emit diagnostics, alert admins, or pause dependent workflows.",
+      "description": "React when a provider health score drops below threshold — emit diagnostics, alert admins, or pause dependent workflows.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5974,7 +5974,7 @@
     },
     {
       "extensionPointId": "uecios.provider.registered",
-      "description": "React to a new external provider being registered in the UECIOS catalog \u2014 trigger discovery, health check, and manifest fetch.",
+      "description": "React to a new external provider being registered in the UECIOS catalog — trigger discovery, health check, and manifest fetch.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5982,7 +5982,7 @@
     },
     {
       "extensionPointId": "uecios.recommendation.generated",
-      "description": "React when a new infrastructure or capability recommendation is generated \u2014 route to FOUNDER_ADMIN notification channel.",
+      "description": "React when a new infrastructure or capability recommendation is generated — route to FOUNDER_ADMIN notification channel.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -5990,7 +5990,7 @@
     },
     {
       "extensionPointId": "uecios.sync.completed",
-      "description": "Hook into sync job completion events \u2014 update dependent capability registries, refresh cached health scores.",
+      "description": "Hook into sync job completion events — update dependent capability registries, refresh cached health scores.",
       "declaredBy": "unified-external-capability",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6062,7 +6062,7 @@
     },
     {
       "extensionPointId": "upos.activity_stream",
-      "description": "Intercept activity stream \u2014 appends every meaningful platform event to the unified activity timeline",
+      "description": "Intercept activity stream — appends every meaningful platform event to the unified activity timeline",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6070,7 +6070,7 @@
     },
     {
       "extensionPointId": "upos.advisory",
-      "description": "Intercept UPOS advisory generation \u2014 produces the runtime context summary delivered to the Executive Brain context note",
+      "description": "Intercept UPOS advisory generation — produces the runtime context summary delivered to the Executive Brain context note",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6078,7 +6078,7 @@
     },
     {
       "extensionPointId": "upos.application_registry",
-      "description": "Intercept application registry \u2014 registration, capability declaration, health reporting, and manifest management for all UPOS applications",
+      "description": "Intercept application registry — registration, capability declaration, health reporting, and manifest management for all UPOS applications",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6086,7 +6086,7 @@
     },
     {
       "extensionPointId": "upos.command_routing",
-      "description": "Intercept global command routing \u2014 command registration, authority validation, and ASH-initiated command dispatch",
+      "description": "Intercept global command routing — command registration, authority validation, and ASH-initiated command dispatch",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6094,7 +6094,7 @@
     },
     {
       "extensionPointId": "upos.context_awareness",
-      "description": "Intercept context awareness \u2014 continuously tracks current page/app/project/workspace/permissions for ASH operating context",
+      "description": "Intercept context awareness — continuously tracks current page/app/project/workspace/permissions for ASH operating context",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6102,7 +6102,7 @@
     },
     {
       "extensionPointId": "upos.runtime_state",
-      "description": "Intercept platform runtime state \u2014 tracks authenticated user runtime per session, owns the per-user runtime lifecycle",
+      "description": "Intercept platform runtime state — tracks authenticated user runtime per session, owns the per-user runtime lifecycle",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6110,7 +6110,7 @@
     },
     {
       "extensionPointId": "upos.search_index",
-      "description": "Intercept global search index \u2014 indexes every registered application for unified discovery across the platform",
+      "description": "Intercept global search index — indexes every registered application for unified discovery across the platform",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6118,7 +6118,7 @@
     },
     {
       "extensionPointId": "upos.workspace_lifecycle",
-      "description": "Intercept workspace lifecycle \u2014 creation, archival, restoration, and configuration of platform workspaces",
+      "description": "Intercept workspace lifecycle — creation, archival, restoration, and configuration of platform workspaces",
       "declaredBy": "unified-platform",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6126,7 +6126,7 @@
     },
     {
       "extensionPointId": "urcmp.catalog.pre-publish",
-      "description": "Intercept catalog before it is published \u2014 validate completeness, apply SEO rules, enforce governance policy.",
+      "description": "Intercept catalog before it is published — validate completeness, apply SEO rules, enforce governance policy.",
       "declaredBy": "unified-revenue-commerce",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6134,7 +6134,7 @@
     },
     {
       "extensionPointId": "urcmp.checkout.readiness",
-      "description": "Inject additional checkout readiness validators \u2014 payment gateway presence, legal compliance, fulfillment config.",
+      "description": "Inject additional checkout readiness validators — payment gateway presence, legal compliance, fulfillment config.",
       "declaredBy": "unified-revenue-commerce",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6142,7 +6142,7 @@
     },
     {
       "extensionPointId": "urcmp.contract.acceptance",
-      "description": "React to contract acceptance events \u2014 trigger onboarding processes, billing setup, or customer lifecycle updates.",
+      "description": "React to contract acceptance events — trigger onboarding processes, billing setup, or customer lifecycle updates.",
       "declaredBy": "unified-revenue-commerce",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6182,7 +6182,7 @@
     },
     {
       "extensionPointId": "urcmp.subscription.lifecycle",
-      "description": "Hook into subscription state transitions (trial \u2192 active, active \u2192 past_due, cancelled) for downstream automation.",
+      "description": "Hook into subscription state transitions (trial → active, active → past_due, cancelled) for downstream automation.",
       "declaredBy": "unified-revenue-commerce",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6206,7 +6206,7 @@
     },
     {
       "extensionPointId": "uvcf.component_registry",
-      "description": "Owns every platform visual component \u2014 registration, versioning, discovery, and health tracking.",
+      "description": "Owns every platform visual component — registration, versioning, discovery, and health tracking.",
       "declaredBy": "unified-visual-component-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6230,7 +6230,7 @@
     },
     {
       "extensionPointId": "uvcf.future_component",
-      "description": "Reserved seam for future visual components not yet designed \u2014 inherit UVCF from day one.",
+      "description": "Reserved seam for future visual components not yet designed — inherit UVCF from day one.",
       "declaredBy": "unified-visual-component-framework",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6262,7 +6262,7 @@
     },
     {
       "extensionPointId": "uwps.asset_registry",
-      "description": "Registers every platform asset \u2014 type, version, owner, project, deployment status",
+      "description": "Registers every platform asset — type, version, owner, project, deployment status",
       "declaredBy": "unified-workspace",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6270,7 +6270,7 @@
     },
     {
       "extensionPointId": "uwps.asset_relationships",
-      "description": "Maps dependencies and relationships between assets \u2014 ASH traverses for impact analysis",
+      "description": "Maps dependencies and relationships between assets — ASH traverses for impact analysis",
       "declaredBy": "unified-workspace",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6310,7 +6310,7 @@
     },
     {
       "extensionPointId": "uwps.workspace_activity",
-      "description": "Records everything that occurs inside a workspace \u2014 append-only activity timeline",
+      "description": "Records everything that occurs inside a workspace — append-only activity timeline",
       "declaredBy": "unified-workspace",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6376,7 +6376,7 @@
     },
     {
       "extensionPointId": "workflow-execution.workflow-phase-organized",
-      "description": "Fired after workflow nodes are organized into execution phases: preparation \u2192 configuration \u2192 validation \u2192 deployment \u2192 verification \u2192 completion.",
+      "description": "Fired after workflow nodes are organized into execution phases: preparation → configuration → validation → deployment → verification → completion.",
       "declaredBy": "workflow-execution",
       "registeredProviderCount": 0,
       "providerBrains": [],
@@ -6393,8 +6393,40 @@
   ],
   "operationalSystemMap": [
     {
+      "id": "canonical-architectural-consolidation",
+      "layer": "C/E/G/H — canonical architecture composition and execution authority",
+      "purpose": "Canonical executable planning, memory access, integration responsibility, factory production, durable execution and computer/browser/device plane consolidation with compatibility facades and duplicate-path validation.",
+      "implementationPaths": [
+        "artifacts/api-server/src/lib/architectural-consolidation/index.ts"
+      ],
+      "acceptanceEvidence": [
+        "artifacts/api-server/src/__tests__/ascension-final-phaseb-architectural-consolidation.test.ts"
+      ],
+      "implementationPresent": true,
+      "acceptanceEvidencePresent": true,
+      "status": "verified",
+      "failures": []
+    },
+    {
+      "id": "canonical-capability-governance",
+      "layer": "E — shared intelligence infrastructure",
+      "purpose": "Authoritative typed capability inventory, alias-safe discovery, reuse-before-build decisions, registration, validation and duplicate-prevention governance.",
+      "implementationPaths": [
+        "artifacts/api-server/src/lib/canonical-capabilities/index.ts",
+        "artifacts/api-server/src/routes/capabilities.ts",
+        "lib/db/src/schema/canonical_capabilities.ts"
+      ],
+      "acceptanceEvidence": [
+        "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts"
+      ],
+      "implementationPresent": true,
+      "acceptanceEvidencePresent": true,
+      "status": "verified",
+      "failures": []
+    },
+    {
       "id": "centralized-openrouter-gateway",
-      "layer": "E \u2014 shared intelligence infrastructure",
+      "layer": "E — shared intelligence infrastructure",
       "purpose": "Centralized governed inference, media modality enforcement, cost accounting and provider-boundary enforcement.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/openrouter.ts",
@@ -6412,7 +6444,7 @@
     },
     {
       "id": "helix-cognitive-orchestration",
-      "layer": "C \u2014 HELIX cognitive orchestration",
+      "layer": "C — HELIX cognitive orchestration",
       "purpose": "Brain discovery, multi-specialist task execution, dependency waves, conflict evidence and learning feedback.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/cognitive-foundation/helix-orchestrator.ts"
@@ -6427,7 +6459,7 @@
     },
     {
       "id": "shared-memory-learning",
-      "layer": "E \u2014 shared intelligence infrastructure",
+      "layer": "E — shared intelligence infrastructure",
       "purpose": "Governed memory retrieval, write scopes, learning evidence and measured-improvement loops.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/memory-engine/index.ts",
@@ -6444,7 +6476,7 @@
     },
     {
       "id": "unified-tool-and-brain-execution",
-      "layer": "D/F \u2014 specialized brains and operational authority",
+      "layer": "D/F — specialized brains and operational authority",
       "purpose": "Schema-validated governed brain invocation, authority enforcement, specialist expansion and standardized envelopes.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/cognitive-foundation/brain-invocation.ts",
@@ -6460,7 +6492,7 @@
     },
     {
       "id": "apex-autonomous-software",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Controlled autonomous software engineering with actual file, command, test and browser verification boundaries.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/apex/index.ts",
@@ -6476,7 +6508,7 @@
     },
     {
       "id": "adapt-governed-integrations",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Unfamiliar-platform discovery, governed connector preparation, execution and learning.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/adapt/index.ts"
@@ -6492,7 +6524,7 @@
     },
     {
       "id": "governed-mcp-execution",
-      "layer": "H/I \u2014 operational systems and external environment",
+      "layer": "H/I — operational systems and external environment",
       "purpose": "Pinned MCP server/tool execution with credential fingerprint binding, quarantine and audit evidence.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/mcp/index.ts"
@@ -6507,7 +6539,7 @@
     },
     {
       "id": "computer-browser-operation",
-      "layer": "H/I \u2014 operational systems and external environment",
+      "layer": "H/I — operational systems and external environment",
       "purpose": "Persistent controlled browser/device execution, checkpoints, recovery and intervention boundaries.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/computer-browser-operation/index.ts"
@@ -6522,7 +6554,7 @@
     },
     {
       "id": "durable-runtime-execution",
-      "layer": "G \u2014 durable execution",
+      "layer": "G — durable execution",
       "purpose": "Mission/job queues, leases, dependency completion, checkpoints, retries, cancellation and recovery.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/runtime/jobs.ts",
@@ -6542,7 +6574,7 @@
     },
     {
       "id": "omega-workforce",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Governed specialist workforce coordination, execution, review and cost accounting.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/omega-workforce/index.ts",
@@ -6559,7 +6591,7 @@
     },
     {
       "id": "business-lifecycle",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Controlled business creation and lifecycle execution from research through generated operational assets.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/business-lifecycle/index.ts",
@@ -6575,7 +6607,7 @@
     },
     {
       "id": "multi-business-isolation",
-      "layer": "F/H \u2014 operational authority and systems",
+      "layer": "F/H — operational authority and systems",
       "purpose": "Concurrent controlled business workload execution with ownership, credential, financial and resource isolation.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/business-lifecycle/multi-business-operations.ts"
@@ -6590,7 +6622,7 @@
     },
     {
       "id": "nexus-compute-accounting",
-      "layer": "H/F \u2014 operational systems and authority",
+      "layer": "H/F — operational systems and authority",
       "purpose": "Exact compute-credit accounting, bounded reservations, reconciliation and unauthorized-spend rejection.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/compute/index.ts",
@@ -6606,7 +6638,7 @@
     },
     {
       "id": "financial-economic-intelligence",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Deterministic financial ledger analysis, exact-cent projections, approvals and non-guaranteed recommendations.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/financial-growth/index.ts"
@@ -6622,7 +6654,7 @@
     },
     {
       "id": "commerce-and-business-operations",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Sandbox commerce, customer operations, business workflows and recurring operating procedures.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/commerce-lifecycle/index.ts",
@@ -6640,7 +6672,7 @@
     },
     {
       "id": "studio-media-and-creative-assets",
-      "layer": "A/H \u2014 user interaction and operational systems",
+      "layer": "A/H — user interaction and operational systems",
       "purpose": "Studio generated-file surfaces, centralized media modality boundaries and verified creative assets.",
       "implementationPaths": [
         "artifacts/api-server/src/routes/media-gen.ts",
@@ -6658,7 +6690,7 @@
     },
     {
       "id": "marketing-acquisition",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Controlled draft-only marketing preparation, audience configuration, internal measurement and immutable acquisition events.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/acquisition-lifecycle/index.ts",
@@ -6675,7 +6707,7 @@
     },
     {
       "id": "sgg-exchange-and-secure-transfers",
-      "layer": "H \u2014 operational systems",
+      "layer": "H — operational systems",
       "purpose": "Controlled marketplace transaction preparation and governed ownership-transfer lifecycle evidence.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/sgg-exchange/index.ts",
@@ -6693,7 +6725,7 @@
     },
     {
       "id": "device-operations",
-      "layer": "H/I \u2014 operational systems and external environment",
+      "layer": "H/I — operational systems and external environment",
       "purpose": "Permissioned device-control delegation, compute sessions and explicit intervention boundaries.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/device-control/index.ts",
@@ -6710,7 +6742,7 @@
     },
     {
       "id": "builder-backend",
-      "layer": "A/H \u2014 user interaction and operational systems",
+      "layer": "A/H — user interaction and operational systems",
       "purpose": "Real Builder projects, files, execution evidence, validation, review and ASH interaction surfaces.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/builder-backend/index.ts"
@@ -6726,7 +6758,7 @@
     },
     {
       "id": "authentication-authorization-security",
-      "layer": "F \u2014 operational authority",
+      "layer": "F — operational authority",
       "purpose": "Authenticated user scope, active membership enforcement, security middleware and route authorization controls.",
       "implementationPaths": [
         "artifacts/api-server/src/lib/auth.ts",
@@ -6743,7 +6775,7 @@
     },
     {
       "id": "frontend-contract-integration",
-      "layer": "A \u2014 user interaction",
+      "layer": "A — user interaction",
       "purpose": "Complete backend-to-frontend operation placement, loading/error/empty states, approvals, execution status and generated clients.",
       "implementationPaths": [
         "docs/engineering/titan/phase43-capability-map.json",
@@ -6762,7 +6794,7 @@
   "frontendIntegrationMatrix": {
     "capabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
     "markdownPath": "docs/engineering/titan/phase43-frontend-contracts.md",
-    "markdownSha256": "3d6f042cdd9f98a1446187595b00feb20c640bc4df94e40b806533aa6e3175fd",
+    "markdownSha256": "e138eae5a68680bd35ae9e369f3f0a200a3b1612619c86dbec9399edbb21ab6d",
     "pageCount": 12,
     "pages": [
       "ASH Browser Intelligence",
@@ -6779,7 +6811,7 @@
       "Universal Connections Hub"
     ],
     "capabilityCount": 155,
-    "operationCount": 1698,
+    "operationCount": 1702,
     "generatedClientsRequired": true,
     "serverStateAuthoritative": true,
     "fabricatedProgressProhibited": true
@@ -7054,6 +7086,7 @@
   ],
   "postPhase24AdditiveChanges": [
     "ASCENSION Final Phase A added canonical capability governance operations and migration 0067; counts/hashes updated additively without weakening Phase 24 controls.",
-    "ASCENSION Final Phase A added canonical capability governance as a certified operational subsystem with endpoint authorization certification checks."
+    "ASCENSION Final Phase A added canonical capability governance as a certified operational subsystem with endpoint authorization certification checks.",
+    "ASCENSION Final Phase B added canonical architectural consolidation as a certified operational subsystem; compatibility facades route canonical planning, memory, factory, durable execution and governed computer/browser consumers through one consolidation authority."
   ]
 }

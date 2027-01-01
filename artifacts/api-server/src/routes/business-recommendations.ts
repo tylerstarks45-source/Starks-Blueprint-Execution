@@ -3,7 +3,7 @@ import { serialize } from "../lib/serialize";
 import { eq, and, desc } from "drizzle-orm";
 import { db, businessRecommendationsTable } from "@workspace/db";
 import { getActiveCallerPayload } from "../lib/auth";
-import { enqueue } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { findOwnedBusiness } from "../lib/governance/ownership";
 import { updateRecommendation } from "../lib/governance/writes/recommendations-writes";
 import { payloadWithBaseline } from "../lib/recommendation-outcomes";
@@ -71,7 +71,7 @@ router.post("/businesses/:id/recommendations/generate", async (req, res): Promis
     return;
   }
 
-  const jobId = await enqueue(
+  const jobId = await enqueueCanonicalRuntimeJob(
     "business_improvement_pass",
     { businessId: business.id, userId: caller.id },
     { priority: 5 },

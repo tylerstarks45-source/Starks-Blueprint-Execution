@@ -1,0 +1,78 @@
+{
+  "ledgerVersion": "ascension-final.phaseb-ledger.v1",
+  "phase": "ASCENSION Final Phase B",
+  "generatedAtUtc": "2027-01-01T02:30:51.715533Z",
+  "scope": "controlled_backend_architectural_consolidation",
+  "contractVersion": "ascension-final.architectural-consolidation/v1",
+  "canonicalPlanes": [
+    "executable-planning",
+    "memory-access",
+    "external-integration",
+    "asset-software-production",
+    "durable-execution",
+    "computer-browser-device-environment"
+  ],
+  "registry": {
+    "seedCount": 465,
+    "addedCanonicalIds": [
+      "shared-infrastructure:canonical-architectural-consolidation"
+    ],
+    "automaticDeletionBySimilarity": false
+  },
+  "certification": {
+    "operationalSubsystemCount": 24,
+    "apiOperationCount": 1702,
+    "apiPathCount": 1531,
+    "additiveOnly": true
+  },
+  "integrationSharedContract": {
+    "schema": "canonicalIntegrationExecutionContractSchema",
+    "secretMaterialPermitted": false,
+    "credentialEvidenceKeysRejected": true
+  },
+  "durableExecution": {
+    "secondQueueIntroduced": false,
+    "runtimeInternalWritePathsAllowed": true,
+    "rawExternalEnqueueCallersRemaining": 0
+  },
+  "destructiveOperations": {
+    "sourceDeleted": false,
+    "databaseDataDeleted": false,
+    "historyRewritten": false,
+    "securityControlRemoved": false
+  },
+  "fileSha256": {
+    "artifacts/api-server/src/lib/architectural-consolidation/index.ts": "b850d2e188e2d91a650b4f98a7895c2732b9049387a6f1edc644876d2f23f509",
+    "artifacts/api-server/src/__tests__/ascension-final-phaseb-architectural-consolidation.test.ts": "9417246effacf1efe2f27719ed2bda9eab6b2724c93f67305d2b0f1710416c94",
+    "artifacts/api-server/src/lib/canonical-capabilities/reconciliation-seed.ts": "d3581c63e6d7767b00b29dec361cbae1a93606e9d312e6837bbb856ee486e7e4",
+    "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts": "23117a942e7032f414afdccbe04b921cd986bde06b892b50d178b6ef3cb7ec5d",
+    "artifacts/api-server/src/lib/ascension-certification/index.ts": "4975c486aeae767f8ae0699fd460c9207e6d5d910465ca1c1aca6d74dac6df31",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "ee56e4f14403e1ae4ccda869c66e9e72b9440bd4d5993725fd569f4115054ba1",
+    "docs/engineering/ascension/phase24/ascension-backend-engineering-ledger.json": "4db960c79cc3b4702970c9f35d022fdcae58f1b4d3bbbd4ec4166bfed3d956f1",
+    "docs/engineering/ascension/phase24/phase24-implementation-report.md": "b30c8245a2277a0017375eb489fb76542cd4b2b7738f11aa6bebc5b52119e87b",
+    "docs/engineering/ascension/final/phaseb/phaseb-architectural-consolidation-report.md": "cf43bfe622cd406108f6aa3beb6cbefd80e3fb3bc509632e0d8c7ae1305f030c"
+  },
+  "validation": {
+    "focusedPhaseB": "5/5 passed",
+    "focusedPhaseACompatibility": "7/7 passed",
+    "combinedFocusedPhaseAB": "12/12 passed",
+    "fullBackendRegression": "1083 passed / 2 intentional external-provider skips / 0 failed across 162 passed files and 1 skipped file",
+    "workerTei": "3/3 passed",
+    "migrations": "68/68 in two disposable databases",
+    "typechecks": "root build references and API no-emit passed",
+    "apiBuild": "passed inside isolated harness",
+    "generatedClients": "codegen passed; 714 generated export-collision preferences resolved; library typecheck passed",
+    "phase43Verification": "passed with zero missing scanned operations",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "scanResult": "38 changed files scanned; 0 actionable findings",
+    "diffCheck": "passed"
+  },
+  "boundaries": {
+    "merged": false,
+    "replitSynchronized": false,
+    "productionDeployed": false,
+    "paidExternalActivation": false,
+    "financialTransactions": false,
+    "publicRegistration": false
+  }
+}

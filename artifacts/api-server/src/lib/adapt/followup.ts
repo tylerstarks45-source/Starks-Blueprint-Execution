@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db, runtimeJobsTable, type AdaptOperation } from "@workspace/db";
-import { enqueue } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { objectOf } from "./shared";
 import { updateAdaptOperation } from "./operations";
 
@@ -25,7 +25,7 @@ export async function scheduleAdaptExecutionFollowUp(userId: number, operation: 
   }
   const boundedDelay = Math.max(5_000, Math.min(5 * 60_000, Math.trunc(delayMs) || FOLLOW_UP_DELAY_MS));
   const bucket = Math.floor((Date.now() + boundedDelay) / boundedDelay);
-  const jobId = await enqueue("adapt_operation", {
+  const jobId = await enqueueCanonicalRuntimeJob("adapt_operation", {
     userId,
     businessId: operation.businessId ?? undefined,
     operationDbId: operation.id,

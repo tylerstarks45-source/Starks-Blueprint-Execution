@@ -35,7 +35,7 @@ import { runBusinessAnalysis } from "../business-analysis/analysis-orchestrator"
 import { runOpportunityDiscovery } from "../opportunity-discovery";
 import { createProcess } from "../unified-business-process/process-definition-engine";
 import { createBuilderProject } from "../builder-backend";
-import { createFactoryBuild, runFactoryBuild } from "../software-factory";
+import { createCanonicalFactoryBuild, executeCanonicalFactoryBuild } from "../architectural-consolidation";
 import { buildUniversalConnectionsHub } from "../universal-connections";
 import {
   completeAcquisitionMediaJob,
@@ -729,7 +729,7 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
       )).orderBy(desc(factoryBuilds.createdAt)).limit(1))[0] ?? null;
       let canonicalAssetId = build?.canonicalAssetId ?? null;
       if (!build) {
-        const built = unwrap(await createFactoryBuild({
+        const built = unwrap(await createCanonicalFactoryBuild({
           userId,
           projectId,
           productType: profile.factoryProductType,
@@ -781,7 +781,7 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
     case "test": {
       const buildId = Number(artifacts["factoryBuildId"]);
       if (!Number.isInteger(buildId) || buildId <= 0) fail(409, "Factory build artifact is missing; rerun the build stage");
-      const tested = await runFactoryBuild(userId, buildId);
+      const tested = await executeCanonicalFactoryBuild(userId, buildId);
       if (!tested) fail(404, "Factory build not found");
       if (!tested.report.ok) fail(409, "Sandbox factory tests failed");
       artifacts["testReportArtifactId"] = tested.artifact.id;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { detectResearchIntent } from "../research-engine";
-import { retrieveGovernedMemory } from "../memory-engine";
+import { retrieveCanonicalGovernedMemory } from "../architectural-consolidation";
 import { invokeBrain, type BrainImplementation } from "./brain-invocation";
 import { getBrain, listBrains } from "./brain-registry";
 import { getApprovedSpecialistBrainFactory } from "./specialist-expansion";
@@ -421,7 +421,7 @@ export function registerHelixIntelligenceHooks(): void {
         governedMemory: { available: false, reason: "trusted user scope unavailable" },
       };
     }
-    const governed = await retrieveGovernedMemory({
+    const governed = await retrieveCanonicalGovernedMemory({
       userId,
       businessId: typeof typedScope.businessId === "number" ? typedScope.businessId : null,
       query: String(objective ?? ""),

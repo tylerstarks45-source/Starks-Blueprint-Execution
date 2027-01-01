@@ -2,9 +2,8 @@ import { z } from "zod";
 import { and, eq, inArray } from "drizzle-orm";
 import { ashGoalsTable, ashProjectsTable, ashTasksTable, businessesTable, db, systemInstancesTable, type AshGoal, type AshProject, type AshTask } from "@workspace/db";
 import { runExecutiveBrain } from "../executive-brain";
-import { runPlanningEngine } from "../planning-engine";
 import { runResearchEngine } from "../research-engine";
-import { captureAutoMemory, recordProjectCompletionLessons, retrieveRelevantMemory } from "../memory-engine";
+import { captureCanonicalAutoMemory, recordCanonicalProjectCompletionLessons, retrieveCanonicalMemory, runCanonicalExecutablePlanning } from "../architectural-consolidation";
 import { runValidationEngine } from "../planning-engine/validation-engine";
 import { distillAshBrain, formatLessonsForPrompt, retrieveRelevantLessons } from "../ash-brain";
 import { getBrain } from "./brain-registry";
@@ -215,7 +214,7 @@ export function planningEngineImplementation(): BrainImplementation<CanonicalPla
       await requireOwnedProjectScope(input.userId, input.project);
       if (input.goal) await requireProjectRowsInScope(input.project.id, "goal", [input.goal]);
       await requireProjectRowsInScope(input.project.id, "task", input.tasks);
-      return await runPlanningEngine(input) as CanonicalPlanningOutput;
+      return await runCanonicalExecutablePlanning(input) as CanonicalPlanningOutput;
     },
     validateOutcome: async (output) => ({
       passed: Array.isArray(output.tasks) && typeof output.contextNote === "string",
@@ -385,7 +384,7 @@ export function memoryEngineImplementation(): BrainImplementation<CanonicalMemor
       await requireProjectRowsInScope(input.project.id, "task", input.tasks);
       await requireOwnedBusinessScope(input.userId, input.businessId);
       await requireOwnedSystemInstanceScope(input.userId, input.project.systemInstanceId);
-      return await retrieveRelevantMemory(input) as CanonicalMemoryOutput;
+      return await retrieveCanonicalMemory(input) as CanonicalMemoryOutput;
     },
     validateOutcome: async (output) => ({
       passed: typeof output.contextNote === "string" && output.working != null && output.governed != null,
@@ -431,7 +430,7 @@ export function memoryAutoCaptureImplementation(): BrainImplementation<Canonical
     execute: async (input) => {
       await requireOwnedProjectScope(input.userId, input.project);
       await requireOwnedSystemInstanceScope(input.userId, input.project.systemInstanceId);
-      return await captureAutoMemory(input);
+      return await captureCanonicalAutoMemory(input);
     },
     validateOutcome: async (output) => ({
       passed: !output.extractionFailed && output.persistedCount === output.eligibleCount,
@@ -471,7 +470,7 @@ export function memoryCompletionLearningImplementation(): BrainImplementation<Ca
       await requireProjectRowsInScope(input.project.id, "goal", input.goals);
       await requireProjectRowsInScope(input.project.id, "task", input.tasks);
       await requireOwnedSystemInstanceScope(input.userId, input.project.systemInstanceId);
-      return await recordProjectCompletionLessons(input);
+      return await recordCanonicalProjectCompletionLessons(input);
     },
     validateOutcome: async (output) => ({
       passed: output.recorded,

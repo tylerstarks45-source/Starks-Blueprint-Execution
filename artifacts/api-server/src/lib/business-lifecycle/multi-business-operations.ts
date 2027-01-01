@@ -2,7 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { inArray } from "drizzle-orm";
 import { computerBrowserSessions, db, deviceControlSessions, runtimeJobsTable } from "@workspace/db";
-import { claimNextJob, enqueue, getJobById } from "../runtime/jobs";
+import { claimNextJob, getJobById } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { registerRuntimeWorker, stopRuntimeWorker, type RuntimeWorkerRegistration } from "../runtime/workers";
 import { executeClaimedRuntimeJob } from "../runtime/worker";
 import { BUSINESS_LIFECYCLE_MODELS } from "./index";
@@ -223,7 +224,7 @@ export async function runMultiBusinessOperations(rawInput: MultiBusinessOperatio
         sandboxOnly: true,
       },
     };
-    const jobId = await enqueue("business_lifecycle_controlled", payload, {
+    const jobId = await enqueueCanonicalRuntimeJob("business_lifecycle_controlled", payload, {
       userId: input.userId,
       businessId: item.businessId,
       idempotencyKey: item.runtimeIdempotencyKey,

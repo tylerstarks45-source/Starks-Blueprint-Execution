@@ -1006,9 +1006,24 @@
     ]
   },
   "operationalSubsystems": {
-    "requiredCount": 23,
-    "verifiedCount": 23,
+    "requiredCount": 24,
+    "verifiedCount": 24,
     "rows": [
+      {
+        "id": "canonical-architectural-consolidation",
+        "layer": "C/E/G/H — canonical architecture composition and execution authority",
+        "purpose": "Canonical executable planning, memory access, integration responsibility, factory production, durable execution and computer/browser/device plane consolidation with compatibility facades and duplicate-path validation.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/architectural-consolidation/index.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phaseb-architectural-consolidation.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
       {
         "id": "canonical-capability-governance",
         "layer": "E — shared intelligence infrastructure",

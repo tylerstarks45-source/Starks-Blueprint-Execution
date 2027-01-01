@@ -20,7 +20,7 @@ The implementation provides:
 
 No production deployment, public registration, live-provider activation, paid advertising, financial transaction, external ownership mutation, Replit synchronization or commercial certification was added.
 
-> Post-Phase 24 additive note: ASCENSION Final Phase A later added canonical capability governance and migration `0067`. On this branch the regenerated certification/contract evidence therefore records 1,702 operations, 1,531 path entries, 68 migrations and 23 operational subsystems. The Phase 24 validation counts below remain the historical Phase 24 baseline.
+> Post-Phase 24 additive note: ASCENSION Final Phase A later added canonical capability governance and migration `0067`; ASCENSION Final Phase B adds canonical architectural consolidation. On this branch the regenerated certification/contract evidence therefore records 1,702 operations, 1,531 path entries, 68 migrations and 24 operational subsystems. The Phase 24 validation counts below remain the historical Phase 24 baseline.
 
 ## 2. Exact changed source paths
 

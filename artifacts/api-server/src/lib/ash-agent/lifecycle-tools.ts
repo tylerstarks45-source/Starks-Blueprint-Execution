@@ -8,16 +8,16 @@ import { resolveBusinessContext } from "../business-context";
 import { userOwnsBusiness } from "../tenant-access";
 import {
   FACTORY_PRODUCT_TYPES,
-  createFactoryBuild,
-  createFactoryRevision,
-  deployFactoryBuild,
-  getFactoryBuildDetail,
-  listFactoryBuilds,
-  performFactoryMaintenance,
-  rollbackFactoryDeployment,
-  runFactoryBuild,
-  stopFactoryDeployment,
-} from "../software-factory";
+  createCanonicalFactoryBuild,
+  createCanonicalFactoryRevision,
+  deployCanonicalFactoryBuild,
+  executeCanonicalFactoryBuild,
+  getCanonicalFactoryBuildDetail,
+  listCanonicalFactoryBuilds,
+  performCanonicalFactoryMaintenance,
+  rollbackCanonicalFactoryDeployment,
+  stopCanonicalFactoryDeployment,
+} from "../architectural-consolidation";
 import { advanceProjectPhase, archiveProject, createProject, listProjects } from "../unified-workspace/project-lifecycle-engine";
 import {
   createEngineeringWorkspace,
@@ -289,27 +289,27 @@ const softwareFactoryOperations: Record<string, OperationDef> = {
     schema: z.object({ projectId: z.number().int().positive() }),
     run: async (userId, input) => (await archiveProject(input.projectId, userId)) ? { archived: true, projectId: input.projectId } : { error: "Project not found" },
   },
-  list_builds: { schema: z.object({ projectId: z.number().int().positive().optional(), businessId: biz.optional() }), run: (userId, input) => listFactoryBuilds(userId, input) },
-  get_build: { schema: z.object({ buildId: z.number().int().positive() }), run: async (userId, input) => (await getFactoryBuildDetail(userId, input.buildId)) ?? { error: "Build not found" } },
+  list_builds: { schema: z.object({ projectId: z.number().int().positive().optional(), businessId: biz.optional() }), run: (userId, input) => listCanonicalFactoryBuilds(userId, input) },
+  get_build: { schema: z.object({ buildId: z.number().int().positive() }), run: async (userId, input) => (await getCanonicalFactoryBuildDetail(userId, input.buildId)) ?? { error: "Build not found" } },
   create_build: {
     schema: z.object({ projectId: z.number().int().positive(), productType: z.enum(FACTORY_PRODUCT_TYPES), name: z.string().trim().min(2).max(120), objective: z.string().trim().min(10).max(4000), requirements: json.default({}) }),
-    run: (userId, input) => createFactoryBuild({ userId, ...input }),
+    run: (userId, input) => createCanonicalFactoryBuild({ userId, ...input }),
   },
-  run_build: { schema: z.object({ buildId: z.number().int().positive() }), timeoutMs: 50_000, run: async (userId, input) => (await runFactoryBuild(userId, input.buildId)) ?? { error: "Build not found" } },
+  run_build: { schema: z.object({ buildId: z.number().int().positive() }), timeoutMs: 50_000, run: async (userId, input) => (await executeCanonicalFactoryBuild(userId, input.buildId)) ?? { error: "Build not found" } },
   create_revision: {
     schema: z.object({ buildId: z.number().int().positive(), businessId: biz.optional(), objective: z.string().trim().min(10).max(4000).optional(), requirements: json.optional(), changeSummary: z.string().trim().max(500).optional() }),
     run: async (userId, input) => {
-      const detail = await getFactoryBuildDetail(userId, input.buildId);
+      const detail = await getCanonicalFactoryBuildDetail(userId, input.buildId);
       if (!detail) return { error: "Build not found" };
       if (input.businessId != null && detail.build.businessId !== input.businessId) return { error: "Build does not belong to the verified business context" };
       const { buildId, businessId: _businessId, ...rest } = input;
-      return (await createFactoryRevision({ userId, buildId, ...rest })) ?? { error: "Build not found" };
+      return (await createCanonicalFactoryRevision({ userId, buildId, ...rest })) ?? { error: "Build not found" };
     },
   },
-  deploy_build: { schema: z.object({ buildId: z.number().int().positive(), adapter: z.enum(["local_process", "sandbox_host"]) }), timeoutMs: 50_000, run: async (userId, input) => (await deployFactoryBuild(userId, input.buildId, input.adapter)) ?? { error: "Build not found" } },
-  maintain_build: { schema: z.object({ buildId: z.number().int().positive(), action: z.enum(["health_check", "restart"]) }), run: async (userId, input) => (await performFactoryMaintenance(userId, input.buildId, input.action)) ?? { error: "Build not found" } },
-  rollback_deployment: { schema: z.object({ deploymentId: z.number().int().positive(), toVersion: z.string().trim().regex(/^\d+\.\d+\.\d+$/) }), timeoutMs: 50_000, run: async (userId, input) => (await rollbackFactoryDeployment(userId, input.deploymentId, input.toVersion)) ?? { error: "Deployment not found" } },
-  stop_deployment: { schema: z.object({ deploymentId: z.number().int().positive() }), run: async (userId, input) => (await stopFactoryDeployment(userId, input.deploymentId)) ?? { error: "Deployment not found" } },
+  deploy_build: { schema: z.object({ buildId: z.number().int().positive(), adapter: z.enum(["local_process", "sandbox_host"]) }), timeoutMs: 50_000, run: async (userId, input) => (await deployCanonicalFactoryBuild(userId, input.buildId, input.adapter)) ?? { error: "Build not found" } },
+  maintain_build: { schema: z.object({ buildId: z.number().int().positive(), action: z.enum(["health_check", "restart"]) }), run: async (userId, input) => (await performCanonicalFactoryMaintenance(userId, input.buildId, input.action)) ?? { error: "Build not found" } },
+  rollback_deployment: { schema: z.object({ deploymentId: z.number().int().positive(), toVersion: z.string().trim().regex(/^\d+\.\d+\.\d+$/) }), timeoutMs: 50_000, run: async (userId, input) => (await rollbackCanonicalFactoryDeployment(userId, input.deploymentId, input.toVersion)) ?? { error: "Deployment not found" } },
+  stop_deployment: { schema: z.object({ deploymentId: z.number().int().positive() }), run: async (userId, input) => (await stopCanonicalFactoryDeployment(userId, input.deploymentId)) ?? { error: "Deployment not found" } },
 };
 
 const commerceOperations: Record<string, OperationDef> = {

@@ -1,6 +1,6 @@
 import { z } from "zod/v4";
 import { complete } from "../openrouter";
-import { addKnowledgeEntry } from "../memory-engine/knowledge-memory";
+import { addCanonicalKnowledgeEntry } from "../architectural-consolidation";
 import type { ComputeProviderGateway } from "./contracts";
 import { executeComputeAction, redactSecretPatterns } from "./control";
 import { ComputeSessionError, getComputeSessionForUser, recordComputeEvent } from "./sessions";
@@ -124,7 +124,7 @@ async function recordComputeKnowledge(input: {
     `Verified outcome: ${input.result.summary.slice(0, 800)}`,
     `Bounded steps recorded: ${input.result.steps.length}`,
   ].join("\n");
-  await addKnowledgeEntry({
+  await addCanonicalKnowledgeEntry({
     userId: input.userId,
     category: "project_retrospective",
     title,

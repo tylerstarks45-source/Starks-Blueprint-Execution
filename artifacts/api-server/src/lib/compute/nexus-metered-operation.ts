@@ -16,7 +16,8 @@ import {
   getComputeCreditAccount,
   reserveComputeCreditsForOperation,
 } from "./credits";
-import { claimNextJob, enqueue, getJobById } from "../runtime/jobs";
+import { claimNextJob, getJobById } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { executeClaimedRuntimeJob, type JobExecutionContext } from "../runtime/worker";
 import { registerRuntimeWorker, stopRuntimeWorker, type RuntimeWorkerRegistration } from "../runtime/workers";
 
@@ -387,7 +388,7 @@ export async function runControlledNexusMission(rawInput: ControlledNexusMission
     };
     const fingerprint = stableHash(payload);
     payload.nexusMeteredOperation.payloadFingerprint = fingerprint;
-    const jobId = await enqueue("nexus_metered_operation", payload, {
+    const jobId = await enqueueCanonicalRuntimeJob("nexus_metered_operation", payload, {
       userId: input.userId,
       businessId: input.businessId ?? null,
       idempotencyKey: `${input.idempotencyKey}:op:${operation.operationKey}:job`,

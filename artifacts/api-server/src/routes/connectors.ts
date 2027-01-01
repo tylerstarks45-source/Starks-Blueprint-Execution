@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireAuthActive } from "../lib/auth";
 import { listConnectors, getConnector, isKnownConnector } from "../lib/connectors/registry";
 import { buildCatalogStatus } from "../lib/connectors/catalog-map";
-import { enqueue } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { logEvent } from "../lib/log-event";
 import { recordConnectionTestHealth } from "../lib/provider-gateway/execution";
 import { connectorScope, loadConnectorCredentials } from "../lib/connector-actions";
@@ -55,7 +55,7 @@ router.post("/connectors/:id/test", async (req, res): Promise<void> => {
       res.status(404).json({ error: "System instance not found" });
       return;
     }
-    const jobId = await enqueue(
+    const jobId = await enqueueCanonicalRuntimeJob(
       "connector_test",
       { connectorId, systemInstanceId, credentials },
       { systemInstanceId, priority: 2 },

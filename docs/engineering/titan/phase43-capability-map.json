@@ -9351,14 +9351,14 @@
             "line": 28
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "ash-control-missions.test.ts",
             "connector-authority.test.ts",
             "custom-integrations.test.ts",
             "genesis-mission-connections.test.ts",
             "phase10-operations.test.ts",
             "phase28-ash-capabilities.test.ts",
-            "phase30-builder-backend.test.ts",
-            "phase32-business-import.test.ts"
+            "phase30-builder-backend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Approvals backend capability"
@@ -9408,14 +9408,14 @@
             "line": 53
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "ash-control-missions.test.ts",
             "connector-authority.test.ts",
             "custom-integrations.test.ts",
             "genesis-mission-connections.test.ts",
             "phase10-operations.test.ts",
             "phase28-ash-capabilities.test.ts",
-            "phase30-builder-backend.test.ts",
-            "phase32-business-import.test.ts"
+            "phase30-builder-backend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Approvals backend capability"
@@ -9465,14 +9465,14 @@
             "line": 133
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "ash-control-missions.test.ts",
             "connector-authority.test.ts",
             "custom-integrations.test.ts",
             "genesis-mission-connections.test.ts",
             "phase10-operations.test.ts",
             "phase28-ash-capabilities.test.ts",
-            "phase30-builder-backend.test.ts",
-            "phase32-business-import.test.ts"
+            "phase30-builder-backend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Approvals backend capability"
@@ -9522,14 +9522,14 @@
             "line": 182
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "ash-control-missions.test.ts",
             "connector-authority.test.ts",
             "custom-integrations.test.ts",
             "genesis-mission-connections.test.ts",
             "phase10-operations.test.ts",
             "phase28-ash-capabilities.test.ts",
-            "phase30-builder-backend.test.ts",
-            "phase32-business-import.test.ts"
+            "phase30-builder-backend.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Approvals backend capability"
@@ -9584,14 +9584,14 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase21-financial-intelligence.test.ts",
           "ash-control-missions.test.ts",
           "connector-authority.test.ts",
           "custom-integrations.test.ts",
           "genesis-mission-connections.test.ts",
           "phase10-operations.test.ts",
           "phase28-ash-capabilities.test.ts",
-          "phase30-builder-backend.test.ts",
-          "phase32-business-import.test.ts"
+          "phase30-builder-backend.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -37874,9 +37874,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 194
+            "line": 230
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -37919,9 +37920,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 186
+            "line": 222
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -37964,9 +37966,107 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 190
+            "line": 226
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
+            "phase12-economy.test.ts",
+            "phase14-regression.test.ts",
+            "phase35-financial-growth.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Economy Lifecycle backend capability"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "required",
+          "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "POST /economy/financial-intelligence/controlled-analysis",
+          "executionStatus": "synchronous_mutation",
+          "method": "POST",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "postEconomyFinancialIntelligenceControlledAnalysisContract",
+          "path": "/economy/financial-intelligence/controlled-analysis",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": false,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": {
+              "additionalProperties": true,
+              "fieldTypes": {
+                "analysisKey": {
+                  "type": "string"
+                },
+                "businessId": {
+                  "type": "integer"
+                },
+                "cashOnHandCents": {
+                  "type": "integer"
+                },
+                "confirmControlledLedger": {
+                  "enum": [
+                    true
+                  ],
+                  "type": "boolean"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "customersAcquired": {
+                  "type": "integer"
+                },
+                "periodDays": {
+                  "type": "integer"
+                },
+                "requestedExternalAction": {
+                  "type": "object"
+                },
+                "scenarioAssumptions": {
+                  "type": "object"
+                },
+                "transactions": {
+                  "type": "array"
+                }
+              },
+              "optional": [
+                "cashOnHandCents",
+                "customersAcquired",
+                "periodDays",
+                "requestedExternalAction",
+                "scenarioAssumptions"
+              ],
+              "precision": "statically_inferred_field_names_and_simple_types; server-side validation remains authoritative",
+              "required": [
+                "analysisKey",
+                "businessId",
+                "confirmControlledLedger",
+                "currency",
+                "transactions"
+              ],
+              "type": "object"
+            },
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 201,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
+            "line": 181
+          },
+          "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38014,9 +38114,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 202
+            "line": 238
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38066,9 +38167,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 210
+            "line": 246
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38118,9 +38220,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 206
+            "line": 242
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38168,9 +38271,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 158
+            "line": 177
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38218,9 +38322,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 162
+            "line": 198
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38261,9 +38366,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 198
+            "line": 234
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38311,9 +38417,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 182
+            "line": 218
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38361,9 +38468,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 166
+            "line": 202
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38413,9 +38521,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 174
+            "line": 210
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38465,9 +38574,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 178
+            "line": 214
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38517,9 +38627,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 170
+            "line": 206
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38567,9 +38678,10 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/economy-lifecycle.ts",
-            "line": 154
+            "line": 173
           },
           "testEvidence": [
+            "ascension-phase21-financial-intelligence.test.ts",
             "phase12-economy.test.ts",
             "phase14-regression.test.ts",
             "phase35-financial-growth.test.ts"
@@ -38602,7 +38714,7 @@
         "timeout_uncertain"
       ],
       "executionStatus": {
-        "mutatingOperations": 11,
+        "mutatingOperations": 12,
         "readOperations": true,
         "statusModel": "synchronous response plus durable polling/events where endpoint metadata declares progressEvents"
       },
@@ -38627,6 +38739,7 @@
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
         "endpointSpecificStaticMatches": [
+          "ascension-phase21-financial-intelligence.test.ts",
           "phase12-economy.test.ts",
           "phase14-regression.test.ts",
           "phase35-financial-growth.test.ts"
@@ -99788,27 +99901,27 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-31T17:23:39.786921Z",
+  "generatedAtUtc": "2026-12-31T18:34:25.071511Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 1,
-        "pathEntries": 1
+        "operations": 0,
+        "pathEntries": 0
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1695,
-        "pathEntries": 1524
+        "operations": 1696,
+        "pathEntries": 1525
       },
       "before": {
-        "coveredScannedOperations": 1694,
-        "operations": 1694,
-        "pathEntries": 1523
+        "coveredScannedOperations": 1696,
+        "operations": 1696,
+        "pathEntries": 1525
       },
-      "generatedOperationsRefreshed": 1522,
+      "generatedOperationsRefreshed": 1524,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",
@@ -99826,11 +99939,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 155,
-    "operations": 1695,
+    "operations": 1696,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 155,
     "signedInCapabilities": 151,
-    "uniquePaths": 1524
+    "uniquePaths": 1525
   }
 }

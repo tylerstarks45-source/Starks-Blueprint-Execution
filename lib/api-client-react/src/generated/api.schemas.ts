@@ -9569,3 +9569,37 @@ export type PostExecutiveBrainControlledBusinessLifecycleContractBody = { [key: 
 
 export type PostExecutiveBrainMultiBusinessOperationsContractBody = { [key: string]: unknown };
 
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostEconomyFinancialIntelligenceControlledAnalysisContractBodyRequestedExternalAction = { [key: string]: unknown };
+
+/**
+ * Statically inferred field/type; server-side validation remains authoritative
+ */
+export type PostEconomyFinancialIntelligenceControlledAnalysisContractBodyScenarioAssumptions = { [key: string]: unknown };
+
+export type PostEconomyFinancialIntelligenceControlledAnalysisContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  analysisKey: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  cashOnHandCents?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  confirmControlledLedger: true;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  currency: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  customersAcquired?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  periodDays?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  requestedExternalAction?: PostEconomyFinancialIntelligenceControlledAnalysisContractBodyRequestedExternalAction;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  scenarioAssumptions?: PostEconomyFinancialIntelligenceControlledAnalysisContractBodyScenarioAssumptions;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  transactions: unknown[];
+  [key: string]: unknown;
+ };
+

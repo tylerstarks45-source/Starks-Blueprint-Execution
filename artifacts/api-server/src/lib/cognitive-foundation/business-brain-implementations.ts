@@ -7,6 +7,7 @@ import { runControlledBusinessLifecycle } from "../business-lifecycle/controlled
 import { multiBusinessWorkloadSchema, runMultiBusinessOperations } from "../business-lifecycle/multi-business-operations";
 import { createOperationsWorkflow } from "../operations-lifecycle";
 import { createFinancialGrowthMission } from "../financial-growth";
+import { analyzeControlledFinancialLedger, controlledFinancialAnalysisRequestSchema, controlledFinancialAnalysisResultSchema } from "../financial-intelligence/deterministic-analysis";
 import { getEconomyProfitability } from "../economy-lifecycle";
 import { completeCheckoutSession, createCheckoutSession } from "../commerce-lifecycle";
 import { createCustomerProfile } from "../unified-customer-intelligence/identity-engine";
@@ -359,10 +360,15 @@ const financialInputSchema = z.discriminatedUnion("operation", [
     plannedMonthlyCostCents: cents.optional(),
     idempotencyKey: idempotencyKeySchema.optional(),
   }).strict(),
+  z.object({
+    operation: z.literal("analyze_controlled_ledger"),
+    userId: positiveId,
+    ...controlledFinancialAnalysisRequestSchema.shape,
+  }).strict(),
 ]);
 
 const financialOutputSchema = z.object({
-  operation: z.enum(["analyze_profitability", "create_growth_mission"]),
+  operation: z.enum(["analyze_profitability", "create_growth_mission", "analyze_controlled_ledger"]),
   businessId: positiveId,
   simulationOnly: z.boolean(),
   liveMoneyActivated: z.boolean(),
@@ -375,6 +381,7 @@ const financialOutputSchema = z.object({
   walletId: z.string().nullable().optional(),
   reservationId: z.string().nullable().optional(),
   duplicate: z.boolean().optional(),
+  analysis: controlledFinancialAnalysisResultSchema.optional(),
 }).strict();
 
 export type FinancialIntelligenceInput = z.infer<typeof financialInputSchema>;
@@ -387,13 +394,24 @@ export function financialIntelligenceBrainImplementation(): BrainImplementation<
     outputSchema: financialOutputSchema,
     memoryPolicy: { readScopes: ["business", "finance"], writeScopes: ["finance"], crossBusinessAccess: "deny" },
     authorityRequirements: { permission: "brain:financial-intelligence-brain" },
-    supportedTaskClassifications: ["financial-analysis", "financial-growth-mission-provisioning"],
+    supportedTaskClassifications: ["financial-analysis", "financial-growth-mission-provisioning", "controlled-financial-ledger-analysis"],
     modelProfiles: [],
     resourceLimits: { maxExecutionMs: 30_000, maxInferenceRequests: 0 },
-    evaluationSuiteReference: "src/__tests__/ascension-phase05-business-brains.test.ts",
+    evaluationSuiteReference: "src/__tests__/ascension-phase05-business-brains.test.ts; src/__tests__/ascension-phase21-financial-intelligence.test.ts",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusiness(input.userId, input.businessId);
+      if (input.operation === "analyze_controlled_ledger") {
+        const { operation: _operation, userId: _inputUserId, ...analysisInput } = input;
+        const analysis = await analyzeControlledFinancialLedger(input.userId, analysisInput);
+        return {
+          operation: input.operation,
+          businessId: input.businessId,
+          simulationOnly: true,
+          liveMoneyActivated: false,
+          analysis,
+        };
+      }
       if (input.operation === "analyze_profitability") {
         const result = unwrapService(await getEconomyProfitability(input.userId, input.businessId, input.currency), "profitability analysis");
         const metrics = nestedRecord(result, "metrics");
@@ -440,12 +458,19 @@ export function financialIntelligenceBrainImplementation(): BrainImplementation<
       };
     },
     validateOutcome: async (output) => ({
-      passed: output.operation === "analyze_profitability"
-        ? typeof output.netRevenueCents === "number" && typeof output.costCents === "number"
-        : typeof output.missionId === "string" && output.missionId.length > 0 && output.liveMoneyActivated === false,
-      summary: output.operation === "analyze_profitability"
-        ? `Profitability net revenue ${output.netRevenueCents ?? 0} cents, cost ${output.costCents ?? 0} cents`
-        : `Financial mission ${output.missionId ?? "missing"} status ${output.missionStatus ?? "unknown"}; live money ${output.liveMoneyActivated}`,
+      passed: output.operation === "analyze_controlled_ledger"
+        ? output.analysis?.dataQuality.authoritativeLedgerReplayed === true &&
+          output.analysis.dataQuality.duplicateTransactionsRejected === true &&
+          output.analysis.externalActionsExecuted === false &&
+          output.analysis.scenarioAnalysis.guarantee === false
+        : output.operation === "analyze_profitability"
+          ? typeof output.netRevenueCents === "number" && typeof output.costCents === "number"
+          : typeof output.missionId === "string" && output.missionId.length > 0 && output.liveMoneyActivated === false,
+      summary: output.operation === "analyze_controlled_ledger"
+        ? `Controlled ledger net revenue ${output.analysis?.metrics.netRevenueCents ?? 0} cents, net profit ${output.analysis?.metrics.netProfitCents ?? 0} cents, approval ${output.analysis?.approval.status ?? "missing"}`
+        : output.operation === "analyze_profitability"
+          ? `Profitability net revenue ${output.netRevenueCents ?? 0} cents, cost ${output.costCents ?? 0} cents`
+          : `Financial mission ${output.missionId ?? "missing"} status ${output.missionStatus ?? "unknown"}; live money ${output.liveMoneyActivated}`,
     }),
   };
 }

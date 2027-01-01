@@ -1,0 +1,169 @@
+{
+  "ledgerVersion": "ascension.engineering-ledger.v1",
+  "generatedAtUtc": "2026-12-31T18:40:00Z",
+  "contractVersions": {
+    "financialIntelligence": "ascension.financial-intelligence.v1",
+    "cognitive": "ascension.cognitive.v1"
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "financial-intelligence-brain",
+      "newOperation": "analyze_controlled_ledger",
+      "newCapabilities": [
+        "financial-transaction-normalization",
+        "deterministic-unit-economics",
+        "financial-scenario-modeling",
+        "financial-approval-governance"
+      ],
+      "toolsOrSystemsComposed": [
+        "authoritative economy ledger",
+        "economy lifecycle exact-cent records",
+        "pending approval queue",
+        "ASH financial_growth tool",
+        "cognitive authority and validation envelope",
+        "authenticated economy lifecycle REST contract"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "authenticated POST /economy/financial-intelligence/controlled-analysis generated contract; no runtime page added in Phase 21"
+    }
+  ],
+  "operationalSystemMap": {
+    "financialAuthority": "existing economy_ledger_entries exact-cent ledger; no duplicate financial database",
+    "transactionIdentity": "business-scoped controlled transaction ids with transaction fingerprints and exact replay",
+    "approvalAuthority": "existing pending_approvals ashAction high-risk records; no financial executor added",
+    "scenarioEngine": "deterministic integer-cent cash-cost projection with explicit growth assumptions and guarantee:false",
+    "aiInference": "none required for deterministic calculations; centralized OpenRouter gateway remains the only inference path for any future interpretation"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/financial-intelligence/deterministic-analysis.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/business-brain-implementations.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/register-business-brains.ts",
+    "artifacts/api-server/src/lib/ash-agent/tools.ts",
+    "artifacts/api-server/src/routes/economy-lifecycle.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase21-financial-intelligence.test.ts",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postEconomyFinancialIntelligenceControlledAnalysisContractBody.ts",
+    "lib/api-zod/src/generated/types/postEconomyFinancialIntelligenceControlledAnalysisContractBodyRequestedExternalAction.ts",
+    "lib/api-zod/src/generated/types/postEconomyFinancialIntelligenceControlledAnalysisContractBodyScenarioAssumptions.ts",
+    "lib/api-zod/src/index.ts",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase21/ascension-financial-intelligence-ledger.json",
+    "docs/engineering/ascension/phase21/phase21-implementation-report.md"
+  ],
+  "architectureDecisions": [
+    "Use the existing economy ledger as the only financial authority.",
+    "Use deterministic integer-cent and BigInt arithmetic rather than model arithmetic.",
+    "Reject duplicate or conflicting transaction identifiers and support exact unchanged replay.",
+    "Scope transaction and approval idempotency by business.",
+    "Distinguish accrued accounting expense from cash flow and liability payments.",
+    "Model scenarios as cash-cost assumptions and never as guaranteed outcomes.",
+    "Create approval evidence only for external financial actions; do not implement a financial executor in this controlled phase."
+  ],
+  "implementation": {
+    "endpoint": "POST /economy/financial-intelligence/controlled-analysis",
+    "brainOperation": "analyze_controlled_ledger",
+    "ashToolOperation": "financial_growth analyze_controlled_ledger",
+    "transactionTypes": [
+      "sale",
+      "refund",
+      "advertising_expense",
+      "fulfillment_cost",
+      "platform_fee",
+      "payment_fee",
+      "operating_expense",
+      "accrued_expense",
+      "liability_payment"
+    ],
+    "requiredCalculations": [
+      "gross revenue",
+      "net revenue",
+      "gross profit",
+      "contribution margin",
+      "operating expenses",
+      "customer acquisition cost",
+      "break-even volume",
+      "return on advertising spend",
+      "cash runway",
+      "refund impact",
+      "platform and payment fees"
+    ],
+    "externalActionsExecuted": false,
+    "liveMoneyActivated": false,
+    "guarantee": false
+  },
+  "frontendContracts": {
+    "operationsAdded": [
+      "postEconomyFinancialIntelligenceControlledAnalysisContract"
+    ],
+    "generatedReactClient": true,
+    "generatedZodClient": true,
+    "runtimePageAdded": false,
+    "capabilityCount": 155,
+    "openapiOperations": 1696,
+    "openapiPathEntries": 1525
+  },
+  "securityVerification": {
+    "ownedBusinessRequired": true,
+    "authenticatedEndpoint": true,
+    "strictInputValidation": true,
+    "duplicateTransactionsRejected": true,
+    "conflictingTransactionReuseRejected": true,
+    "businessScopedIdempotency": true,
+    "approvalRequiredForExternalFinancialAction": true,
+    "financialExecutorAdded": false,
+    "secretsCommitted": false,
+    "liveMoneyActivated": false
+  },
+  "costAndPerformance": {
+    "aiInferenceRequests": 0,
+    "paidProviderUsage": false,
+    "maxTransactionsPerAnalysis": 200,
+    "maxScenarioMonths": 24,
+    "calculationComplexity": "linear in controlled transaction count and scenario months",
+    "knownScaleLimitation": "controlled ingestion scans existing business ledger rows before metadata filtering"
+  },
+  "testEvidence": {
+    "focused": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "filesPassed": 1
+    },
+    "workerTei": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "filesPassed": 2
+    },
+    "fullOrdinary": {
+      "passed": 1064,
+      "failed": 0,
+      "intentionallySkipped": 2
+    },
+    "migrationsVerifiedPerDisposableDatabase": 67,
+    "apiTypecheck": "passed",
+    "libraryTypecheck": "passed",
+    "webBuild": "passed",
+    "phase43Verification": "passed",
+    "secretScan": "passed",
+    "diffCheck": "passed"
+  },
+  "remainingLimitations": [
+    "No live financial integration or provider synchronization is active.",
+    "Controlled transactions are user-supplied or synthetic records.",
+    "External financial actions have approval evidence only and no executor.",
+    "Scenario projections are assumptions-based and never income guarantees.",
+    "Production deployment, public registration, paid advertising and live financial operation remain unauthorized."
+  ],
+  "reviewedSourceCheckpoint": {
+    "commit": "a05a205faea8efee16dc2c1800115616d39951fe",
+    "tree": "07da47afab1ffba942227911c3ba456d34edfb92",
+    "branch": "devin/1798741208-ascension-phase21-financial-intelligence"
+  }
+}

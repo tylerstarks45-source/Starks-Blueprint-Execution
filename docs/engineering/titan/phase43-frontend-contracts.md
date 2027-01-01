@@ -99,7 +99,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `device_lifecycle` | ASH Device Control Center | 12 | `device_control` (governed_ash_tool) |
 | `digital_operating_layer` | Business Operations | 10 | `mission_control` (ash_intelligence_pathway) |
 | `domains` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
-| `economy_lifecycle` | Financial Missions | 15 | `business_economy` (governed_ash_tool) |
+| `economy_lifecycle` | Financial Missions | 16 | `business_economy` (governed_ash_tool) |
 | `email_marketing` | Business Operations | 29 | `customer_acquisition` (governed_ash_tool) |
 | `empire` | Empire | 17 | `get_empire_overview` (governed_ash_tool) |
 | `execution_orchestration` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |

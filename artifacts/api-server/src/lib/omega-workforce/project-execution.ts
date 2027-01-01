@@ -3,9 +3,9 @@ import { z } from "zod";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, omegaWorkforceEvents, omegaWorkforceTasks } from "@workspace/db";
 import { resolveBusinessContext } from "../business-context";
-import { claimNextJob, completeJob, failJob, getJobById, heartbeatJob } from "../runtime/jobs";
+import { cancelClaimedJob, claimNextJob, completeJob, failJob, getJobById, heartbeatJob } from "../runtime/jobs";
 import { registerRuntimeWorker, stopRuntimeWorker } from "../runtime/workers";
-import { cancelOmegaTask, createOmegaTask, executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, initializeOmegaWorkforce } from "./index";
+import { cancelOmegaTask, createOmegaTask, executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, initializeOmegaWorkforce, OmegaTaskDeadlineExceededError, OmegaTaskOwnershipLostError } from "./index";
 
 export const OMEGA_PROJECT_CONTRACT_VERSION = "ascension.omega-project.v1";
 
@@ -139,24 +139,11 @@ async function mapWithConcurrency<T, TResult>(items: T[], concurrency: number, f
 
 
 
-class OmegaControlledExecutionTimeoutError extends Error {
-  constructor(taskId: string, timeoutMs: number) {
-    super(`OMEGA task ${taskId} exceeded its controlled runtime timeout of ${timeoutMs}ms`);
-    this.name = "OmegaControlledExecutionTimeoutError";
-  }
-}
-
-async function executeOmegaTaskWithTimeout(taskId: string, timeoutMs: number) {
-  let timer: NodeJS.Timeout | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new OmegaControlledExecutionTimeoutError(taskId, timeoutMs)), timeoutMs);
-    timer.unref();
-  });
-  try {
-    return await Promise.race([executeOmegaRuntimeTask({ omegaTaskId: taskId }), timeout]);
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+async function executeOmegaTaskWithTimeout(taskId: string, timeoutMs: number, ownership?: { workerId?: string | null; claimToken?: string | null }, signal?: AbortSignal) {
+  // Cancellation and the deadline are propagated into the task executor rather
+  // than racing a detached promise. This lets the executor abort provider work,
+  // settle uncertainty, and release its advisory lease before returning.
+  return executeOmegaRuntimeTask({ omegaTaskId: taskId }, { timeoutMs, ownership, signal });
 }
 
 async function executeTaskThroughSharedRuntime(input: {
@@ -187,12 +174,17 @@ async function executeTaskThroughSharedRuntime(input: {
         leaseMs: 60_000,
       });
       if (claimed) {
+        const ownershipAbort = new AbortController();
         const heartbeatTimer = setInterval(() => {
-          heartbeatJob(input.runtimeJobId, input.worker.workerId, claimed.claimToken!, 60_000).catch(() => false);
+          heartbeatJob(input.runtimeJobId, input.worker.workerId, claimed.claimToken!, 60_000)
+            .then((ok) => {
+              if (!ok) ownershipAbort.abort(new OmegaTaskOwnershipLostError(input.taskId));
+            })
+            .catch(() => false);
         }, 10_000);
         heartbeatTimer.unref();
         try {
-          const execution = await executeOmegaTaskWithTimeout(input.taskId, Number(existing.timeoutMs ?? 120_000));
+          const execution = await executeOmegaTaskWithTimeout(input.taskId, Number(existing.timeoutMs ?? 120_000), { workerId: input.worker.workerId, claimToken: claimed.claimToken }, ownershipAbort.signal);
           const completed = await completeJob(input.runtimeJobId, {
             omegaProjectExecution: true,
             omegaTaskId: input.taskId,
@@ -207,7 +199,7 @@ async function executeTaskThroughSharedRuntime(input: {
           if (!completed) throw new Error("Shared runtime did not accept OMEGA task completion");
           return { ...execution, runtimeJobId: input.runtimeJobId, runtimeJobStatus: "completed", runtimeReplayedExisting: false };
         } catch (error) {
-          if (error instanceof OmegaControlledExecutionTimeoutError) {
+          if (error instanceof OmegaTaskDeadlineExceededError) {
             const settlement = await failOmegaRuntimeTaskExecution(input.taskId, {
               attempt: claimed.attempt,
               maxAttempts: claimed.maxAttempts,
@@ -232,12 +224,26 @@ async function executeTaskThroughSharedRuntime(input: {
             }
             throw error;
           }
+          if (error instanceof OmegaTaskOwnershipLostError) throw error;
+          const [terminalOmegaTask] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, input.taskId)).limit(1).catch(() => []);
+          const claim = { workerId: input.worker.workerId, claimToken: claimed.claimToken!, workerDbId: input.worker.id };
+          if (terminalOmegaTask?.status === "cancelled") {
+            await cancelClaimedJob(input.runtimeJobId, claim).catch(() => false);
+            throw error;
+          }
+          if (terminalOmegaTask?.status === "failed" || terminalOmegaTask?.status === "escalated") {
+            // The OMEGA executor has already made the task terminal. Force the
+            // shared runtime job terminal as well so project retry machinery
+            // cannot start another generation over unresolved provider effects.
+            await failJob(input.runtimeJobId, error instanceof Error ? error.message.slice(0, 500) : "OMEGA project execution failed", claimed.maxAttempts, claimed.maxAttempts, claim).catch(() => false);
+            throw error;
+          }
           await failJob(
             input.runtimeJobId,
             error instanceof Error ? error.message.slice(0, 500) : "OMEGA project execution failed",
             claimed.attempt,
             claimed.maxAttempts,
-            { workerId: input.worker.workerId, claimToken: claimed.claimToken!, workerDbId: input.worker.id },
+            claim,
           ).catch(() => false);
           if (claimed.attempt < claimed.maxAttempts) continue;
           throw error;

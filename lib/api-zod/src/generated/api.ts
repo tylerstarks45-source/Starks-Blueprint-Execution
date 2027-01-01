@@ -16394,6 +16394,7 @@ export const PostOmegaWorkforceTasksTaskIdRetryContractParams = zod.object({
 })
 
 export const PostOmegaWorkforceTasksTaskIdRetryContractBody = zod.object({
+  "acknowledgeUncertainty": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "idempotencyKey": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 

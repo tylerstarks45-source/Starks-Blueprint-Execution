@@ -2,7 +2,9 @@ modules = ["nodejs-24", "web", "bash", "python-base-3.13", "postgresql-16"]
 
 [deployment]
 router = "application"
-deploymentTarget = "autoscale"
+deploymentTarget = "vm"
+build = ["node", "scripts/pnpm-shim.cjs", "run", "build"]
+run = ["bash", "scripts/replit-production-start.sh"]
 
 [deployment.postBuild]
 args = ["pnpm", "store", "prune"]

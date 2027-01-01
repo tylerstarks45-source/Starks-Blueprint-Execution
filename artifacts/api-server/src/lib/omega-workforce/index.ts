@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import {
+  computeCreditReservationsTable,
   db,
   omegaWorkforceAgents,
   omegaWorkforceEvents,
@@ -14,6 +15,7 @@ import { resolveBusinessContext } from "../business-context";
 import { requestJobCancellation } from "../runtime/jobs";
 import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { complete } from "../openrouter";
+import { ComputeCreditError } from "../compute/credits";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT, omegaCatalogMetadata, omegaDepartment, omegaRole, OMEGA_WORKFORCE_CONTRACT_VERSION } from "./catalog";
 import { ServiceException } from "./errors";
 import { recordOmegaRuntimeReport, requestOmegaPermission } from "./communication-shared";
@@ -23,6 +25,26 @@ export { ServiceException } from "./errors";
 export class OmegaTaskCancelledError extends Error {
   constructor() { super("OMEGA task cancellation acknowledged"); }
 }
+
+export class OmegaTaskDeadlineExceededError extends Error {
+  constructor(taskId: string, timeoutMs: number) {
+    super(`OMEGA task ${taskId} exceeded its controlled execution deadline of ${timeoutMs}ms`);
+    this.name = "OmegaTaskDeadlineExceededError";
+  }
+}
+
+export class OmegaTaskOwnershipLostError extends Error {
+  constructor(taskId: string) {
+    super(`OMEGA task ${taskId} execution ownership was lost`);
+    this.name = "OmegaTaskOwnershipLostError";
+  }
+}
+
+type OmegaExecutionOptions = {
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  ownership?: { workerId?: string | null; claimToken?: string | null };
+};
 
 function fail(status: number, message: string): never {
   throw new ServiceException(status, message);
@@ -652,12 +674,22 @@ async function acquireExecutionLease(userId: number, agentDbId: number): Promise
   }
 }
 
-async function releaseExecutionLease(lease: OmegaExecutionLease) {
-  let failed = false;
+async function releaseExecutionLease(lease: OmegaExecutionLease): Promise<boolean> {
+  let failure: unknown = null;
   for (const key of lease.locks.reverse()) {
-    await lease.client.query("select pg_advisory_unlock($1, $2)", key).catch(() => { failed = true; });
+    try {
+      await lease.client.query("select pg_advisory_unlock($1, $2)", key);
+    } catch (error) {
+      failure = error;
+      break;
+    }
   }
-  lease.client.release(failed ? new Error("OMEGA advisory lock release failed") : undefined);
+  // Passing an error to the pg client release destroys the connection. That is
+  // intentional recovery behavior: PostgreSQL advisory locks are session-scoped,
+  // so an uncertain unlock cannot leave a phantom owner behind after the socket
+  // is discarded and a replacement connection is created by the pool.
+  lease.client.release(failure ? (failure instanceof Error ? failure : new Error("OMEGA advisory lock release failed")) : undefined);
+  return failure == null;
 }
 
 async function terminalExecutionResult(task: typeof omegaWorkforceTasks.$inferSelect) {
@@ -702,7 +734,18 @@ export async function failOmegaRuntimeTaskExecution(
     const [latest] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     return { status: latest?.status ?? "missing", transitioned: false };
   }
-  await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, input.runtimeJobId);
+  const uncertainExternalEffect = objectValue(task.metadata).modelExecutionStarted === true;
+  if (uncertainExternalEffect) {
+    await db.update(omegaWorkforceTasks).set({
+      metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{uncertaintyOutstanding}'::text[], 'true'::jsonb, true)`,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(omegaWorkforceTasks.id, task.id),
+      sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${input.runtimeJobId}`,
+    ));
+  } else {
+    await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, input.runtimeJobId);
+  }
   if (task.agentDbId) {
     await db.update(omegaWorkforceAgents).set({
       tasksFailed: sql`tasks_failed + 1`,
@@ -710,7 +753,8 @@ export async function failOmegaRuntimeTaskExecution(
       updatedAt: new Date(),
     }).where(eq(omegaWorkforceAgents.id, task.agentDbId));
   }
-  await audit(task.userId, "task.escalated", { taskId, error: message, attempt: input.attempt, maxAttempts: input.maxAttempts, runtimeTimeout: true }, { taskDbId: task.id, agentDbId: task.agentDbId });
+  if (uncertainExternalEffect) await audit(task.userId, "task.execution_deadline_uncertain", { taskId, error: message, attempt: input.attempt, maxAttempts: input.maxAttempts, runtimeTimeout: true, externalEffectUncertainty: true, budgetReservationRetained: true }, { taskDbId: task.id, agentDbId: task.agentDbId });
+  await audit(task.userId, "task.escalated", { taskId, error: message, attempt: input.attempt, maxAttempts: input.maxAttempts, runtimeTimeout: true, externalEffectUncertainty: uncertainExternalEffect, budgetReservationRetained: uncertainExternalEffect }, { taskDbId: task.id, agentDbId: task.agentDbId });
   return { status: "escalated", transitioned: true };
 }
 
@@ -721,7 +765,69 @@ export class OmegaTaskExecutionInProgressError extends Error {
   }
 }
 
-export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) {
+function omegaInferenceOperationKey(taskId: string, runtimeJobId: string | null): string {
+  return `omega-inference:${taskId}:${runtimeJobId ?? "direct"}`;
+}
+
+function abortReasonName(signal: AbortSignal | undefined): string {
+  const reason = signal?.reason as { name?: unknown; message?: unknown } | undefined;
+  return typeof reason?.name === "string" ? reason.name : typeof reason?.message === "string" ? reason.message : "";
+}
+
+function signalIsDeadline(signal: AbortSignal | undefined): boolean {
+  return /deadline|timed?\s*out|timeout/i.test(abortReasonName(signal));
+}
+
+async function findInferenceReservation(userId: number, operationKey: string | null) {
+  if (!operationKey) return null;
+  const rows = await db.select({
+    status: computeCreditReservationsTable.status,
+    consumedMicros: computeCreditReservationsTable.consumedMicros,
+  }).from(computeCreditReservationsTable).where(and(
+    eq(computeCreditReservationsTable.userId, userId),
+    eq(computeCreditReservationsTable.providerId, "openrouter"),
+    sql`${computeCreditReservationsTable.metadata}->>'operationKey' = ${operationKey}`,
+  )).orderBy(desc(computeCreditReservationsTable.createdAt)).limit(1);
+  return rows[0] ?? null;
+}
+
+async function unresolvedInferenceReservation(userId: number, operationKey: string | null): Promise<boolean> {
+  const reservation = await findInferenceReservation(userId, operationKey);
+  return !!reservation && ["active", "reconciliation_required"].includes(reservation.status);
+}
+
+async function observeOmegaExecutionControl(input: {
+  taskDbId: number;
+  expectedRuntimeJobId: string | null;
+  ownership?: { workerId?: string | null; claimToken?: string | null };
+}): Promise<"cancelled" | "ownership_lost" | null> {
+  const [row] = await db.select({ status: omegaWorkforceTasks.status, runtimeJobId: omegaWorkforceTasks.runtimeJobId }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, input.taskDbId)).limit(1);
+  if (!row || (row.runtimeJobId ?? null) !== input.expectedRuntimeJobId) return "ownership_lost";
+  if (row.status === "cancelled") return "cancelled";
+  if (!input.expectedRuntimeJobId) return null;
+  const [job] = await db.select({ status: runtimeJobsTable.status, cancellationRequested: runtimeJobsTable.cancellationRequested, ownerWorkerId: runtimeJobsTable.ownerWorkerId, claimToken: runtimeJobsTable.claimToken }).from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, input.expectedRuntimeJobId)).limit(1);
+  if (!job) return "ownership_lost";
+  if (input.ownership?.claimToken && job.claimToken !== input.ownership.claimToken) return "ownership_lost";
+  if (input.ownership?.workerId && job.ownerWorkerId !== input.ownership.workerId) return "ownership_lost";
+  if (job.status === "cancelled" || job.cancellationRequested) return "cancelled";
+  return null;
+}
+
+function throwIfOmegaExecutionAborted(input: {
+  taskId: string;
+  timeoutMs: number;
+  timedOut: boolean;
+  cancellationObserved: boolean;
+  ownershipLost: boolean;
+  controller: AbortController;
+  externalSignal?: AbortSignal;
+}): void {
+  if (input.ownershipLost || /ownership/i.test(abortReasonName(input.controller.signal)) || /ownership/i.test(abortReasonName(input.externalSignal))) throw new OmegaTaskOwnershipLostError(input.taskId);
+  if (input.timedOut || signalIsDeadline(input.controller.signal) || signalIsDeadline(input.externalSignal)) throw new OmegaTaskDeadlineExceededError(input.taskId, input.timeoutMs);
+  if (input.cancellationObserved || input.controller.signal.aborted || input.externalSignal?.aborted) throw new OmegaTaskCancelledError();
+}
+
+export async function executeOmegaRuntimeTask(payload: Record<string, unknown>, executionOptions: OmegaExecutionOptions = {}) {
   const taskId = String(payload.omegaTaskId ?? "");
   if (!taskId) throw new Error("omega_agent_task payload requires omegaTaskId");
   let [task] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.taskId, taskId)).limit(1);
@@ -740,6 +846,8 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
   if (!agent) throw new Error("OMEGA assigned agent not found");
   const [runtimeJob] = task.runtimeJobId ? await db.select().from(runtimeJobsTable).where(eq(runtimeJobsTable.jobId, task.runtimeJobId)).limit(1) : [null];
   const expectedRuntimeJobId = task.runtimeJobId ?? null;
+  if (executionOptions.ownership?.claimToken && runtimeJob?.claimToken && executionOptions.ownership.claimToken !== runtimeJob.claimToken) throw new OmegaTaskOwnershipLostError(taskId);
+  if (executionOptions.ownership?.workerId && runtimeJob?.ownerWorkerId && executionOptions.ownership.workerId !== runtimeJob.ownerWorkerId) throw new OmegaTaskOwnershipLostError(taskId);
   const lease = await acquireExecutionLease(task.userId, agent.id);
   if (!lease) {
     const finalAttempt = Number(runtimeJob?.attempt ?? 1) >= Number(runtimeJob?.maxAttempts ?? task.maxRetries + 1);
@@ -767,10 +875,42 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
 
   let leaseReleased = false;
   const releaseLease = async () => {
-    if (leaseReleased) return;
+    if (leaseReleased) return true;
     leaseReleased = true;
-    await releaseExecutionLease(lease);
+    return releaseExecutionLease(lease);
   };
+
+  const timeoutMs = Math.max(25, Math.min(600_000, Number(executionOptions.timeoutMs ?? runtimeJob?.timeoutMs ?? 120_000)));
+  const controller = new AbortController();
+  let timedOut = false;
+  let cancellationObserved = false;
+  let ownershipLost = false;
+  const abortForDeadline = () => {
+    timedOut = true;
+    controller.abort(new OmegaTaskDeadlineExceededError(taskId, timeoutMs));
+  };
+  const deadlineTimer = setTimeout(abortForDeadline, timeoutMs);
+  deadlineTimer.unref();
+  const onExternalAbort = () => {
+    if (signalIsDeadline(executionOptions.signal)) timedOut = true;
+    controller.abort(executionOptions.signal?.reason ?? new OmegaTaskCancelledError());
+  };
+  if (executionOptions.signal?.aborted) onExternalAbort();
+  else executionOptions.signal?.addEventListener("abort", onExternalAbort, { once: true });
+  const controlPoll = setInterval(() => {
+    observeOmegaExecutionControl({ taskDbId: task.id, expectedRuntimeJobId, ownership: executionOptions.ownership }).then((control) => {
+      if (control === "ownership_lost") ownershipLost = true;
+      if (control === "cancelled") cancellationObserved = true;
+      if (control) controller.abort(control === "ownership_lost" ? new OmegaTaskOwnershipLostError(taskId) : new OmegaTaskCancelledError());
+    }).catch(() => {});
+  }, 250);
+  controlPoll.unref();
+  const clearExecutionControls = () => {
+    clearTimeout(deadlineTimer);
+    clearInterval(controlPoll);
+    executionOptions.signal?.removeEventListener("abort", onExternalAbort);
+  };
+  let providerExecutionStarted = false;
 
   try {
     // A duplicate worker/manual invocation can read the queued task before the
@@ -808,6 +948,7 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     });
     const [beforeExecution] = await db.select({ status: omegaWorkforceTasks.status }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     if (beforeExecution?.status === "cancelled" || runtimeJob?.cancellationRequested) throw new OmegaTaskCancelledError();
+    throwIfOmegaExecutionAborted({ taskId, timeoutMs, timedOut, cancellationObserved, ownershipLost, controller, externalSignal: executionOptions.signal });
 
     let tokensUsed = 0;
     let modelCostCents = 0;
@@ -815,21 +956,47 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     const deterministicCost = estimateCostCents(task.instructions, task.input, task.costBudgetCents);
     let result = executorEvidence(task, agent);
     if (objectValue(task.input).useModelInference === true) {
+      const operationKey = omegaInferenceOperationKey(task.taskId, expectedRuntimeJobId);
+      const modelStartRows = await db.update(omegaWorkforceTasks).set({
+        metadata: sql`jsonb_set(jsonb_set(jsonb_set(coalesce(metadata, '{}'::jsonb), '{modelExecutionStarted}'::text[], 'true'::jsonb, true), '{omegaInferenceOperationKey}'::text[], ${JSON.stringify(operationKey)}::jsonb, true), '{modelExecutionRuntimeJobId}'::text[], ${JSON.stringify(expectedRuntimeJobId)}::jsonb, true)`,
+        updatedAt: new Date(),
+      }).where(and(
+        eq(omegaWorkforceTasks.id, task.id),
+        inArray(omegaWorkforceTasks.status, ["active", "leased"]),
+        sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${expectedRuntimeJobId}`,
+      )).returning({ id: omegaWorkforceTasks.id });
+      if (!modelStartRows.length) throw new OmegaTaskCancelledError();
+      const immediateControl = await observeOmegaExecutionControl({ taskDbId: task.id, expectedRuntimeJobId, ownership: executionOptions.ownership });
+      if (immediateControl === "ownership_lost") ownershipLost = true;
+      if (immediateControl === "cancelled") cancellationObserved = true;
+      throwIfOmegaExecutionAborted({ taskId, timeoutMs, timedOut, cancellationObserved, ownershipLost, controller, externalSignal: executionOptions.signal });
+      providerExecutionStarted = true;
       const completion = await complete({
         userId: task.userId,
         businessId: task.businessId ?? undefined,
         agentId: agent.agentId,
         omegaDepartment: task.departmentKey,
         capability: "omega_workforce_task",
+        requestId: `omega-inference-${task.taskId}-${runtimeJob?.attempt ?? 1}`,
+        signal: controller.signal,
+        nexusBilling: {
+          mode: "strict_compute",
+          operationKey,
+          taskKey: `omega-task:${task.taskId}`,
+          resourceKind: "model_inference",
+          maximumCostMicros: task.costBudgetCents * 10_000,
+        },
         systemPrompt: "You are one bounded OMEGA workforce role. Do not claim authority to merge protected changes, deploy production, bypass controls or guarantee financial outcomes.",
         prompt: `Role: ${agent.name}\nResponsibilities: ${JSON.stringify(agent.responsibilities)}\nTask: ${task.title}\nInstructions: ${task.instructions.slice(0, 2000)}`,
         maxTokens: Math.min(500, Number(objectValue(agent.resourceLimits).maxTokens ?? 0) || 250),
       });
+      throwIfOmegaExecutionAborted({ taskId, timeoutMs, timedOut, cancellationObserved, ownershipLost, controller, externalSignal: executionOptions.signal });
       modelInferenceUsed = true;
       tokensUsed = completion.totalTokens;
       modelCostCents = completion.actualCost || completion.estimatedCost ? Math.max(1, Math.ceil(Number(completion.actualCost ?? completion.estimatedCost) * 100)) : 0;
       result = { ...result, noModelInference: false, modelInference: { gateway: "OpenRouter", model: completion.model, requestId: completion.requestId, totalTokens: tokensUsed, contentPreview: completion.content.slice(0, 1000) } };
     }
+    throwIfOmegaExecutionAborted({ taskId, timeoutMs, timedOut, cancellationObserved, ownershipLost, controller, externalSignal: executionOptions.signal });
     const actualCost = Math.min(task.costBudgetCents, deterministicCost + modelCostCents);
     const { review } = await completeTaskAtomically({ task, agent, result, actualCost, tokensUsed, modelInferenceUsed });
 
@@ -844,14 +1011,40 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     if (Array.isArray(result.recommendations) && result.recommendations.length) await recordOmegaRuntimeReport({ userId: task.userId, reportType: "report_recommendation", taskDbId: task.id, agentDbId: agent.id, reportKey: `${task.taskId}:${runtimeJob?.attempt ?? 1}:recommendation`, payload: { ...reportBase, recommendations: result.recommendations } });
     return { skipped: false, taskId, status: "completed", result, costCents: actualCost, tokensUsed, reviewDecision: review?.decision ?? null, qualityScore: review?.score ?? null };
   } catch (error) {
-    const [current] = await db.select({ status: omegaWorkforceTasks.status, costCents: omegaWorkforceTasks.costCents, runtimeJobId: omegaWorkforceTasks.runtimeJobId }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
+    if (/ownership/i.test(abortReasonName(controller.signal)) || /ownership/i.test(abortReasonName(executionOptions.signal))) {
+      error = new OmegaTaskOwnershipLostError(taskId);
+    } else if (timedOut || signalIsDeadline(controller.signal) || signalIsDeadline(executionOptions.signal)) {
+      error = new OmegaTaskDeadlineExceededError(taskId, timeoutMs);
+    }
+    if (error instanceof OmegaTaskOwnershipLostError || ownershipLost) {
+      await audit(task.userId, "task.execution_ownership_lost", { taskId, runtimeJobId: expectedRuntimeJobId, attempt: runtimeJob?.attempt ?? 1 }, { taskDbId: task.id, agentDbId: agent.id }).catch(() => {});
+      throw error instanceof Error ? error : new OmegaTaskOwnershipLostError(taskId);
+    }
+    const [current] = await db.select({ status: omegaWorkforceTasks.status, costCents: omegaWorkforceTasks.costCents, runtimeJobId: omegaWorkforceTasks.runtimeJobId, metadata: omegaWorkforceTasks.metadata }).from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     if (current?.status === "cancelled" && (current.runtimeJobId ?? null) === expectedRuntimeJobId) {
-      if ((current.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
-      await audit(task.userId, "task.cancellation_acknowledged", { taskId }, { taskDbId: task.id, agentDbId: agent.id });
+      const uncertaintyOutstanding = providerExecutionStarted || objectValue(current.metadata).modelExecutionStarted === true || objectValue(current.metadata).uncertaintyOutstanding === true;
+      if (uncertaintyOutstanding) {
+        await db.update(omegaWorkforceTasks).set({
+          metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{uncertaintyOutstanding}'::text[], 'true'::jsonb, true)`,
+          updatedAt: new Date(),
+        }).where(and(eq(omegaWorkforceTasks.id, task.id), sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${expectedRuntimeJobId}`));
+        await audit(task.userId, "task.cancellation_uncertain", { taskId, externalEffectUncertainty: true, budgetReservationRetained: true, operationKey: objectValue(current.metadata).omegaInferenceOperationKey ?? null }, { taskDbId: task.id, agentDbId: agent.id });
+      } else {
+        if ((current.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
+        await audit(task.userId, "task.cancellation_acknowledged", { taskId }, { taskDbId: task.id, agentDbId: agent.id });
+      }
       throw error instanceof OmegaTaskCancelledError ? error : new OmegaTaskCancelledError();
     }
+    // Once provider execution has begun, an ordinary execution error is still
+    // externally ambiguous: the provider may have accepted work even though the
+    // client did not receive a durable outcome. Conservative terminal uncertainty
+    // is safer than an automatic overlapping retry. Deterministic local strict
+    // accounting rejections are excluded because they occur before provider work.
+    const localStrictAuthorizationFailure = error instanceof ComputeCreditError;
+    const providerExecutionUncertainty = (providerExecutionStarted || objectValue(current?.metadata).modelExecutionStarted === true) && !localStrictAuthorizationFailure;
+    const deadlineUncertainty = error instanceof OmegaTaskDeadlineExceededError && providerExecutionUncertainty;
     const message = error instanceof Error ? error.message.slice(0, 1000) : "OMEGA task failed";
-    const finalAttempt = Number(runtimeJob?.attempt ?? 1) >= Number(runtimeJob?.maxAttempts ?? task.maxRetries + 1);
+    const finalAttempt = providerExecutionUncertainty || Number(runtimeJob?.attempt ?? 1) >= Number(runtimeJob?.maxAttempts ?? task.maxRetries + 1);
     const nextStatus = finalAttempt ? "escalated" : "retrying";
     const failureRows = await db.update(omegaWorkforceTasks).set({ status: nextStatus, error: message, retryCount: Math.max(0, Number(runtimeJob?.attempt ?? 1) - 1), updatedAt: new Date() }).where(and(
       eq(omegaWorkforceTasks.id, task.id),
@@ -862,19 +1055,35 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
       const [latest] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
       if (latest?.status === "completed") return terminalExecutionResult(latest);
       if (latest?.status === "cancelled" && (latest.runtimeJobId ?? null) === expectedRuntimeJobId) {
-        if ((latest.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
-        await audit(task.userId, "task.cancellation_acknowledged", { taskId }, { taskDbId: task.id, agentDbId: agent.id });
+        const uncertaintyOutstanding = providerExecutionStarted || objectValue(latest.metadata).modelExecutionStarted === true || objectValue(latest.metadata).uncertaintyOutstanding === true;
+        if (uncertaintyOutstanding) {
+          await db.update(omegaWorkforceTasks).set({
+            metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{uncertaintyOutstanding}'::text[], 'true'::jsonb, true)`,
+            updatedAt: new Date(),
+          }).where(eq(omegaWorkforceTasks.id, task.id));
+          await audit(task.userId, "task.cancellation_uncertain", { taskId, externalEffectUncertainty: true, budgetReservationRetained: true }, { taskDbId: task.id, agentDbId: agent.id });
+        } else {
+          if ((latest.costCents ?? 0) === 0) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
+          await audit(task.userId, "task.cancellation_acknowledged", { taskId }, { taskDbId: task.id, agentDbId: agent.id });
+        }
         throw new OmegaTaskCancelledError();
       }
       throw new Error("OMEGA task execution state changed while failure state was being recorded");
     }
-    if (finalAttempt) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
+    if (finalAttempt && providerExecutionUncertainty) {
+      await db.update(omegaWorkforceTasks).set({
+        metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{uncertaintyOutstanding}'::text[], 'true'::jsonb, true)`,
+        updatedAt: new Date(),
+      }).where(eq(omegaWorkforceTasks.id, task.id));
+      await audit(task.userId, deadlineUncertainty ? "task.execution_deadline_uncertain" : "task.execution_uncertain", { taskId, error: message, attempt: runtimeJob?.attempt ?? 1, externalEffectUncertainty: true, budgetReservationRetained: true }, { taskDbId: task.id, agentDbId: agent.id });
+    }
+    if (finalAttempt && !providerExecutionUncertainty) await releaseTaskReservationOnce(task.userId, task.id, task.costBudgetCents, expectedRuntimeJobId);
     await db.update(omegaWorkforceAgents).set({
       tasksFailed: sql`tasks_failed + 1`,
       ...(finalAttempt ? { tasksEscalated: sql`tasks_escalated + 1` } : {}),
       updatedAt: new Date(),
     }).where(eq(omegaWorkforceAgents.id, agent.id));
-    await audit(task.userId, finalAttempt ? "task.escalated" : "task.retry_scheduled", { taskId, error: message, attempt: runtimeJob?.attempt ?? 1, maxAttempts: runtimeJob?.maxAttempts ?? task.maxRetries + 1 }, { taskDbId: task.id, agentDbId: agent.id });
+    await audit(task.userId, finalAttempt ? "task.escalated" : "task.retry_scheduled", { taskId, error: message, attempt: runtimeJob?.attempt ?? 1, maxAttempts: runtimeJob?.maxAttempts ?? task.maxRetries + 1, externalEffectUncertainty: providerExecutionUncertainty, budgetReservationRetained: providerExecutionUncertainty }, { taskDbId: task.id, agentDbId: agent.id });
     await recordOmegaRuntimeReport({
       userId: task.userId,
       reportType: "report_failure",
@@ -898,7 +1107,11 @@ export async function executeOmegaRuntimeTask(payload: Record<string, unknown>) 
     }
     throw error;
   } finally {
-    await releaseLease().catch(() => {});
+    clearExecutionControls();
+    const leaseReleasedCleanly = await releaseLease().catch(() => false);
+    if (!leaseReleasedCleanly) {
+      await audit(task.userId, "task.execution_lock_recovered", { taskId, runtimeJobId: expectedRuntimeJobId, recovery: "database connection discarded so session-scoped advisory locks were released" }, { taskDbId: task.id, agentDbId: agent.id }).catch(() => {});
+    }
   }
 }
 
@@ -963,15 +1176,34 @@ export async function cancelOmegaTask(userId: number, taskId: string, input: { r
     const [current] = await db.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1);
     return { duplicate: current?.status === "cancelled", cancellationTooLate: current?.status === "completed", task: current ?? task };
   }
+  if (["active", "leased"].includes(task.status)) {
+    await db.update(omegaWorkforceTasks).set({
+      metadata: sql`jsonb_set(coalesce(metadata, '{}'::jsonb), '{uncertaintyOutstanding}'::text[], 'true'::jsonb, true)`,
+      updatedAt: now,
+    }).where(and(
+      eq(omegaWorkforceTasks.id, task.id),
+      sql`coalesce((metadata->>'modelExecutionStarted')::boolean, false) = true`,
+      sql`${omegaWorkforceTasks.runtimeJobId} is not distinct from ${task.runtimeJobId ?? null}`,
+    ));
+  }
   if (task.costCents === 0 && !["active", "leased"].includes(task.status)) await releaseTaskReservationOnce(userId, task.id, task.costBudgetCents, task.runtimeJobId);
   await audit(userId, "task.cancelled", { taskId, reason: input.reason ?? null, idempotencyKey: input.idempotencyKey }, { taskDbId: task.id, agentDbId: task.agentDbId });
   return { duplicate: false, task: updated[0] };
 }
 
-export async function retryOmegaTask(userId: number, taskId: string, input: { idempotencyKey: string }) {
+export async function retryOmegaTask(userId: number, taskId: string, input: { idempotencyKey: string; acknowledgeUncertainty?: boolean }) {
   const detail = await getOmegaTask(userId, taskId);
   const task = detail.task;
   if (!["failed", "escalated", "cancelled"].includes(task.status)) fail(409, `Only failed, escalated or cancelled OMEGA tasks can be retried; current status is ${task.status}`);
+  const taskMetadata = objectValue(task.metadata);
+  const uncertaintyOutstanding = taskMetadata.uncertaintyOutstanding === true;
+  if (uncertaintyOutstanding && input.acknowledgeUncertainty !== true) {
+    fail(409, "OMEGA task recovery requires explicit owner acknowledgement because cancellation or deadline uncertainty may involve an unresolved external side effect");
+  }
+  const priorOperationKey = typeof taskMetadata.omegaInferenceOperationKey === "string" ? taskMetadata.omegaInferenceOperationKey : null;
+  if (uncertaintyOutstanding && await unresolvedInferenceReservation(userId, priorOperationKey)) {
+    fail(409, "OMEGA task recovery is blocked until the prior strict NEXUS provider reservation is reconciled");
+  }
   const policy = await requireActivePolicy(userId);
   if (!policy) fail(500, "missing policy");
   const dependencyRows = task.dependsOn ? await db.select().from(omegaWorkforceTasks).where(and(eq(omegaWorkforceTasks.userId, userId), inArray(omegaWorkforceTasks.taskId, strings(task.dependsOn)))) : [];
@@ -993,7 +1225,7 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
       const lockedRows = await tx.select().from(omegaWorkforceTasks).where(eq(omegaWorkforceTasks.id, task.id)).limit(1).for("update");
       const lockedTask = lockedRows[0];
       if (!lockedTask) fail(409, "OMEGA task terminal state changed before retry commit");
-      const transferExistingReservation = lockedTask.status === "cancelled" && objectValue(lockedTask.metadata).budgetReservationOutstanding === true;
+      const transferExistingReservation = objectValue(lockedTask.metadata).budgetReservationOutstanding === true;
       let budgetRows: Array<{ id: number }> = [{ id: policy.id }];
       if (!transferExistingReservation) {
         budgetRows = await tx.update(omegaWorkforcePolicies).set({
@@ -1012,7 +1244,13 @@ export async function retryOmegaTask(userId: number, taskId: string, input: { id
         result: {},
         completedAt: null,
         cancelledAt: null,
-        metadata: { ...objectValue(lockedTask.metadata), budgetReservationOutstanding: true },
+        metadata: {
+          ...objectValue(lockedTask.metadata),
+          budgetReservationOutstanding: true,
+          modelExecutionStarted: false,
+          uncertaintyOutstanding: false,
+          ...(uncertaintyOutstanding ? { uncertaintyRecovery: { ownerAcknowledged: true, acknowledgedAt: new Date().toISOString(), idempotencyKey: input.idempotencyKey, priorOperationKey } } : {}),
+        },
         updatedAt: new Date(),
       }).where(and(
         eq(omegaWorkforceTasks.id, task.id),

@@ -7394,6 +7394,8 @@ export type PostOmegaWorkforceTasksTaskIdCancelContractBody = {
 
 export type PostOmegaWorkforceTasksTaskIdRetryContractBody = {
   /** Statically inferred field/type; server-side validation remains authoritative */
+  acknowledgeUncertainty?: boolean;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   idempotencyKey: string;
   [key: string]: unknown;
  };

@@ -105,7 +105,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `execution_orchestration` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `execution_risk` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
 | `execution_simulation` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
-| `executive_brain` | ASH Intelligence | 41 | `mission_control` (ash_intelligence_pathway) |
+| `executive_brain` | ASH Intelligence | 42 | `mission_control` (ash_intelligence_pathway) |
 | `executive_context` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |
 | `executive_execution` | ASH Intelligence | 24 | `mission_control` (ash_intelligence_pathway) |
 | `executive_goal` | ASH Intelligence | 20 | `mission_control` (ash_intelligence_pathway) |

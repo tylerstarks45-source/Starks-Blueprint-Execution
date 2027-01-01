@@ -1,0 +1,202 @@
+{
+  "ledgerVersion": "ascension.phase18.business-lifecycle.v1",
+  "generatedAtUtc": "2026-12-31T16:05:00Z",
+  "contractVersions": {
+    "controlledBusinessLifecycle": "ascension.business-lifecycle.v1",
+    "businessLifecycle": "business-lifecycle/v1",
+    "businessImport": "business-import/v1",
+    "operationsLifecycle": "operations-lifecycle/v1",
+    "exactlyOnceExternalExecution": false,
+    "sandboxOnly": true
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "business-operations-brain",
+      "newOperation": "execute_controlled_business_lifecycle",
+      "newCapabilities": [
+        "controlled end-to-end business lifecycle composition",
+        "controlled operations workflow completion",
+        "generated business asset verification"
+      ],
+      "toolsOrSystemsComposed": [
+        "empire business intake",
+        "business import onboarding",
+        "23-stage business lifecycle",
+        "operations lifecycle",
+        "commerce lifecycle",
+        "business analysis monitoring",
+        "growth optimization",
+        "cognitive authority and validation envelope"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "generated API contract available for future Builder/Empire lifecycle controls; no runtime page added in Phase 18"
+    },
+    {
+      "brainId": "executive-brain",
+      "newOperation": "authenticated REST exposure of controlled business lifecycle execution",
+      "newCapabilities": [
+        "trusted user identity enforcement",
+        "controlled cognitive execution envelope response"
+      ],
+      "toolsOrSystemsComposed": [
+        "executive brain router",
+        "business operations brain implementation"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "POST /executive-brain/controlled-business-lifecycle generated into React-query and Zod contracts"
+    }
+  ],
+  "operationalSystemMap": {
+    "businessCreation": "existing Empire createEmpireBusiness pathway with controlled idempotency marker and advisory lock",
+    "existingBusinessOnboarding": "existing importExistingBusiness read-only pathway",
+    "lifecycleExecution": "existing createBusinessLifecycle/runBusinessLifecycle 23-stage sandbox composition",
+    "operationsExecution": "existing operations lifecycle customer/consent/deal/contract/invoice/service/support transitions",
+    "storefrontEvidence": "existing internal commerce product, customer, checkout, order and exact-cent economy ledger evidence plus generated landing surfaces",
+    "monitoring": "existing runBusinessAnalysis report and economy overview",
+    "optimization": "existing lifecycle optimize stage verdict/evidence",
+    "computeDecision": "existing operations compute-necessity decision; no unnecessary virtual computer launch required"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/business-lifecycle/controlled-end-to-end.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/business-brain-implementations.ts",
+    "artifacts/api-server/src/routes/executive-brain.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase18-business-lifecycle.test.ts",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postExecutiveBrainControlledBusinessLifecycleContractBody.ts",
+    "lib/api-zod/src/index.ts",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase18/ascension-business-lifecycle-ledger.json",
+    "docs/engineering/ascension/phase18/phase18-implementation-report.md"
+  ],
+  "architectureDecisions": {
+    "duplicateLifecycleEngine": "not introduced",
+    "duplicateOperationsStore": "not introduced",
+    "parallelStorefront": "not introduced; existing commerce lifecycle evidence composed",
+    "publicDeployment": false,
+    "productionWorkerReplacement": false,
+    "openRouter": "exclusive inference gateway preserved; no new inference call added",
+    "idempotencyConflictPolicy": "reject different business/objective/model for the same lifecycle key"
+  },
+  "implementation": {
+    "endpoint": "POST /executive-brain/controlled-business-lifecycle",
+    "authentication": "requireAuthActive with server-derived trusted user id",
+    "requiredInput": [
+      "exactly one of businessId or newBusiness",
+      "objective",
+      "businessModel",
+      "confirmSandboxOperations true",
+      "idempotencyKey"
+    ],
+    "controlledComposition": [
+      "resolve or create business",
+      "import/onboard business read-only",
+      "create or reuse lifecycle",
+      "run all 23 lifecycle stages",
+      "extract generated artifact references",
+      "complete generated operations workflow",
+      "strictly verify lifecycle, generated assets, monitoring, optimization and operations completion"
+    ],
+    "operationsEvidence": {
+      "customer": "synthetic example.invalid controlled sandbox customer",
+      "consent": "service_delivery/contracts/invoices/support/operations_updates granted internally for sandbox evidence",
+      "deal": "controlled sandbox service engagement progressed to negotiation/won path",
+      "contract": "controlled sandbox operating contract accepted",
+      "invoice": "exact-cent internal sandbox settlement only",
+      "service": "one-time controlled deliverable completed through existing service runtime",
+      "support": "controlled support ticket resolved without external contact"
+    },
+    "generatedAssetVerification": [
+      "builderProjectId",
+      "factoryBuildId",
+      "testReportArtifactId",
+      "acquisitionCampaignId",
+      "acquisitionCreativeId",
+      "landingPageId",
+      "emailCampaignId",
+      "commerceProductId",
+      "customerProfileId",
+      "checkoutId",
+      "commerceOrderId",
+      "revenueLedgerEntryId",
+      "monitoringReportId",
+      "operationsWorkflowId"
+    ]
+  },
+  "frontendContracts": {
+    "newPublicEndpoints": [
+      "POST /executive-brain/controlled-business-lifecycle"
+    ],
+    "generatedReactClient": true,
+    "generatedZodClient": true,
+    "frontendRuntimeChanged": false,
+    "phase43Operations": 1693,
+    "phase43PathEntries": 1522,
+    "genericResponseContract": "standard cognitive execution envelope; server validation remains authoritative"
+  },
+  "securityVerification": {
+    "trustedUserIdentity": true,
+    "clientUserIdStripped": true,
+    "crossOwnerRejectedBeforeMutation": true,
+    "sandboxConfirmationRequired": true,
+    "readOnlyImportPreserved": true,
+    "externalCustomerContact": false,
+    "externalPaymentProviderUsed": false,
+    "realMoney": false,
+    "externalPublishing": false,
+    "paidAdvertising": false,
+    "productionDeployment": false,
+    "directInferenceProvider": false,
+    "secretScanFindings": 0
+  },
+  "costAndPerformance": {
+    "newLiveInferenceCost": "none",
+    "newExternalProviderCost": "none",
+    "focusedInitialControlledRequestApproxSeconds": 1.5,
+    "focusedExactReplayApproxSeconds": 0.07,
+    "brainMaxExecutionMs": 240000,
+    "newDatabaseMigration": false,
+    "newDependency": false,
+    "sandboxFinancialAmountsHaveCashValue": false
+  },
+  "testEvidence": {
+    "focusedPhase18": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "filesPassed": 1
+    },
+    "focusedMigrationRecordsPerDisposableDatabase": 67,
+    "fullOrdinaryRegression": {"passed": 1041, "failed": 0, "skipped": 2, "filesPassed": 154, "filesSkipped": 1},
+    "workerTeiRegression": {"passed": 3, "failed": 0, "skipped": 0, "filesPassed": 2},
+    "apiTypecheckPassed": true,
+    "workspaceLibraryTypecheckPassed": true,
+    "generatedClientTypecheckPassed": true,
+    "webBuildPassed": true,
+    "apiBuildPassed": true,
+    "phase43VerificationPassed": true,
+    "ledgerJsonValidationPassed": true,
+    "gitDiffCheckPassed": true
+  },
+  "remainingLimitations": [
+    "controlled execution is synchronous and bounded rather than a durable production worker replacement",
+    "existing-business import remains read-only/unverified until the separate ownership pathway completes",
+    "commerce/order/invoice evidence is sandbox state rather than externally settled revenue",
+    "storefront evidence is internal commerce/catalog/checkout plus generated landing surfaces, not a public deployed storefront",
+    "exactly-once external provider execution is not claimed",
+    "no owner-facing frontend runtime screen was added in Phase 18"
+  ],
+  "reviewedSourceCheckpoint": {
+    "branch": "devin/1798730000-ascension-phase18-business-lifecycle",
+    "implementationCommit": "3fb8201a779cf4bc9dbc913c1800bbc12fbe65ed",
+    "implementationTree": "73c51078321814defc347b1dd40acc5dc924ffe4",
+    "liveExternalInference": false,
+    "productionDeployment": false,
+    "replitSynchronized": false
+  }
+}

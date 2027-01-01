@@ -22206,3 +22206,12 @@ export const GetApexSoftwareEngineeringMetadataContractResponse = zod.record(zod
 export const PostApexSoftwareEngineeringTasksContractBody = zod.record(zod.string(), zod.unknown())
 
 export const PostApexSoftwareEngineeringTasksContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/controlled-business-lifecycle
+ */
+export const PostExecutiveBrainControlledBusinessLifecycleContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostExecutiveBrainControlledBusinessLifecycleContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

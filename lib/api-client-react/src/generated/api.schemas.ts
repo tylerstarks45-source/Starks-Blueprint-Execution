@@ -9565,3 +9565,5 @@ export type PostComputerBrowserSessionsSessionIdTerminateContractBody = {
 
 export type PostApexSoftwareEngineeringTasksContractBody = { [key: string]: unknown };
 
+export type PostExecutiveBrainControlledBusinessLifecycleContractBody = { [key: string]: unknown };
+

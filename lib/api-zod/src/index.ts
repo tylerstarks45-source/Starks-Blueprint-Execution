@@ -429,6 +429,7 @@ export {
   PostExecutionRiskAssessRiskBusinessIdContractBody,
   PostExecutionSimulationSimulateExecutionBusinessIdContractBody,
   PostExecutiveBrainBusinessWorkflowContractBody,
+  PostExecutiveBrainControlledBusinessLifecycleContractBody,
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,

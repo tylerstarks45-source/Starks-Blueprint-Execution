@@ -834,6 +834,7 @@ import type {
   PostExecutionRiskAssessRiskBusinessIdContractBody,
   PostExecutionSimulationSimulateExecutionBusinessIdContractBody,
   PostExecutiveBrainBusinessWorkflowContractBody,
+  PostExecutiveBrainControlledBusinessLifecycleContractBody,
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,
@@ -131182,4 +131183,76 @@ export const usePostApexSoftwareEngineeringTasksContract = <TError = ErrorType<E
         TContext
       > => {
       return useMutation(getPostApexSoftwareEngineeringTasksContractMutationOptions(options));
+    }
+
+export const getPostExecutiveBrainControlledBusinessLifecycleContractUrl = () => {
+
+
+
+
+  return `/api/executive-brain/controlled-business-lifecycle`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/controlled-business-lifecycle
+ */
+export const postExecutiveBrainControlledBusinessLifecycleContract = async (postExecutiveBrainControlledBusinessLifecycleContractBody?: PostExecutiveBrainControlledBusinessLifecycleContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostExecutiveBrainControlledBusinessLifecycleContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postExecutiveBrainControlledBusinessLifecycleContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostExecutiveBrainControlledBusinessLifecycleContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody>}, TContext> => {
+
+const mutationKey = ['postExecutiveBrainControlledBusinessLifecycleContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>, {data?: BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postExecutiveBrainControlledBusinessLifecycleContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostExecutiveBrainControlledBusinessLifecycleContractMutationResult = NonNullable<Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>>
+    export type PostExecutiveBrainControlledBusinessLifecycleContractMutationBody = BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody> | undefined
+    export type PostExecutiveBrainControlledBusinessLifecycleContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /executive-brain/controlled-business-lifecycle
+ */
+export const usePostExecutiveBrainControlledBusinessLifecycleContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>, TError,{data?: BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postExecutiveBrainControlledBusinessLifecycleContract>>,
+        TError,
+        {data?: BodyType<PostExecutiveBrainControlledBusinessLifecycleContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostExecutiveBrainControlledBusinessLifecycleContractMutationOptions(options));
     }

@@ -8,6 +8,7 @@ import { integrationExecutionFingerprint, runIntegrationAction } from "./custom-
 import { executeApprovedBusinessImportSandboxImprovement } from "./business-import";
 import { executeApprovedApexSandboxLaunch } from "./apex";
 import { executeApprovedFinancialGrowthSpending } from "./financial-growth";
+import { executeApprovedUnifiedTool } from "./unified-tool-execution";
 
 // ─── Autonomous action executor ───────────────────────────────────────────────
 //
@@ -39,7 +40,7 @@ export function isExecutableApproval(approval: Pick<PendingApproval, "payload">)
   return typeof action === "string" && KNOWN_ACTIONS.has(action);
 }
 
-const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "run_connector_action", "business_import_sandbox_improvement", "apex_sandbox_launch", "financial_growth_mission_spending"]);
+const KNOWN_ACTIONS = new Set(["promote_ab_variant", "ash_tool", "unified_tool", "run_connector_action", "business_import_sandbox_improvement", "apex_sandbox_launch", "financial_growth_mission_spending"]);
 
 // ─── Execute an approved action ───────────────────────────────────────────────
 
@@ -56,6 +57,8 @@ export async function executeApprovedAction(approval: PendingApproval): Promise<
       return promoteAbVariant(approval, payload);
     case "ash_tool":
       return runApprovedAshTool(approval, payload);
+    case "unified_tool":
+      return runApprovedUnifiedToolAction(approval);
     case "run_connector_action":
       return runApprovedConnectorAction(approval, payload);
     case "business_import_sandbox_improvement":
@@ -67,6 +70,34 @@ export async function executeApprovedAction(approval: PendingApproval): Promise<
     default:
       return { executed: false, reversible: false, detail: `Unknown action: ${action}` };
   }
+}
+
+async function runApprovedUnifiedToolAction(approval: PendingApproval): Promise<ExecutionResult> {
+  const result = await executeApprovedUnifiedTool(approval);
+  if (result.status !== "completed") {
+    return { executed: false, reversible: false, detail: result.error ?? "Unified tool execution did not verify." };
+  }
+  const payload = approval.payload && typeof approval.payload === "object" && !Array.isArray(approval.payload)
+    ? approval.payload as Record<string, unknown>
+    : {};
+  const executionInput = payload["executionInput"] && typeof payload["executionInput"] === "object" && !Array.isArray(payload["executionInput"])
+    ? payload["executionInput"] as Record<string, unknown>
+    : {};
+  const checkoutUrl = payload["tool"] === "launch" && executionInput["connectorId"] === "stripe" &&
+    result.result && typeof result.result === "object" && !Array.isArray(result.result) &&
+    typeof (result.result as Record<string, unknown>)["url"] === "string"
+    ? String((result.result as Record<string, unknown>)["url"])
+    : undefined;
+  return {
+    executed: true,
+    reversible: false,
+    detail: JSON.stringify({
+      executionId: result.receipt?.executionId,
+      verificationPassed: result.receipt?.verification.passed === true,
+      resultPreview: result.result,
+    }).slice(0, 500),
+    ...(checkoutUrl ? { checkoutUrl } : {}),
+  };
 }
 
 // A server-side ASH tool call that the owner's ASH Control settings held back.

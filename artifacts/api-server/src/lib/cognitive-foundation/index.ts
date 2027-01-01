@@ -26,6 +26,7 @@ export * from "./canonical-business-workflow";
 export * from "./engineering-brain-implementations";
 export * from "./creative-strategic-brain-implementations";
 export * from "./helix-orchestrator";
+export * from "./specialist-expansion";
 
 import { logger } from "../logger";
 import { countBrains, getCognitiveHealthReport } from "./brain-registry";

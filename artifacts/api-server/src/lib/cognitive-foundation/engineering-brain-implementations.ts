@@ -12,6 +12,7 @@ import { discoverTechnologies } from "../global-technology/gti-discovery-engine"
 import { assessCompatibility } from "../global-technology/gti-compatibility-engine";
 import { benchmarkTechnology } from "../global-technology/gti-benchmark-engine";
 import { generateRecommendation } from "../global-technology/gti-recommendation-engine";
+import { ASCENSION_TECHNOLOGY_EVALUATIONS, summarizeAscensionTechnologyInventory } from "../technology-evolution/ascension-technology-inventory";
 import { assessSecurityRisk } from "../execution-risk/security-risk-engine";
 import { createComputeSessionIntent } from "../compute/sessions";
 import { getComputeCreditAccount, recordComputeUsage, releaseComputeReservation, reserveComputeCreditsForSession } from "../compute/credits";
@@ -597,7 +598,8 @@ const technologyInputSchema = z.object({
   userId: positiveId,
   capabilityGap: z.string().trim().min(10).max(1000),
   existingSystemKeys: z.array(z.string().trim().min(2).max(120)).min(1).max(20),
-  candidateKeys: z.array(z.string().trim().min(2).max(120)).min(2).max(6),
+  candidateKeys: z.array(z.string().trim().min(2).max(120)).min(2).max(22),
+  inventoryEvaluation: z.literal("ascension22").optional(),
 }).strict();
 
 const technologyOutputSchema = z.object({
@@ -619,13 +621,39 @@ const technologyOutputSchema = z.object({
   }).strict()),
   autonomousInstallationPerformed: z.boolean(),
   ownerApprovalRequiredForAdoption: z.boolean(),
+  ascensionInventory: z.object({
+    inventoryCount: z.literal(22),
+    completeInventory: z.boolean(),
+    adoptionDecisionCounts: z.record(z.string(), z.number()),
+    deferredKeys: z.array(z.string()),
+    internalPatternKeys: z.array(z.string()),
+    alreadyIntegratedKeys: z.array(z.string()),
+    rejectedKeys: z.array(z.string()),
+    ownerReviewKeys: z.array(z.string()),
+    duplicationPreventedCount: z.number().int().nonnegative(),
+    averageCompositeScore: z.number(),
+    externalInstallationsPerformed: z.literal(0),
+    openRouterBypassed: z.literal(false),
+    verifiedImprovements: z.array(z.string()),
+  }).strict().optional(),
+  technologyDecisions: z.array(z.object({
+    key: z.string(),
+    name: z.string(),
+    adoptionDecision: z.string(),
+    compositeScore: z.number(),
+    decisionRationale: z.string(),
+    reviewedArchitectureDecision: z.string(),
+    ownerApprovalRequiredBeforeExternalAdoption: z.literal(true),
+    autonomousInstallationPermitted: z.literal(false),
+  }).strict()).optional(),
+  technologyInventoryHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
 }).strict();
 
 export type TechnologyEvolutionInput = z.infer<typeof technologyInputSchema>;
 export type TechnologyEvolutionOutput = z.infer<typeof technologyOutputSchema>;
 
 const alreadyIntegratedTechnologyKeys = new Set([
-  "postgresql:database", "pgvector:extension", "nodejs:runtime", "nixos:platform", "chromium:browser", "playwright:automation", "replit:platform", "openrouter:platform", "stripe:payments", "resend:email",
+  "postgresql:database", "nodejs:runtime", "nixos:platform", "chromium:browser", "playwright:automation", "replit:platform", "openrouter:platform", "stripe:payments", "resend:email",
 ]);
 
 export function technologyEvolutionBrainImplementation(): BrainImplementation<TechnologyEvolutionInput, TechnologyEvolutionOutput> {
@@ -635,12 +663,53 @@ export function technologyEvolutionBrainImplementation(): BrainImplementation<Te
     outputSchema: technologyOutputSchema,
     memoryPolicy: { readScopes: ["technology-catalog", "platform-capabilities"], writeScopes: ["technology-evaluation"], crossBusinessAccess: "deny" },
     authorityRequirements: { permission: "brain:technology-evolution-brain" },
-    supportedTaskClassifications: ["technology-candidate-evaluation"],
+    supportedTaskClassifications: ["technology-candidate-evaluation", "ascension-technology-inventory-evaluation"],
     modelProfiles: [],
     resourceLimits: { maxExecutionMs: 30_000, maxInferenceRequests: 0 },
-    evaluationSuiteReference: "src/__tests__/ascension-phase06-engineering-brains.test.ts",
+    evaluationSuiteReference: "src/__tests__/ascension-phase06-engineering-brains.test.ts; src/__tests__/ascension-phase11-evolution-technology.test.ts",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
+      if (input.inventoryEvaluation === "ascension22") {
+        const requiredKeys = ASCENSION_TECHNOLOGY_EVALUATIONS.map((row) => row.key);
+        const missing = requiredKeys.filter((key) => !input.candidateKeys.includes(key));
+        const unexpected = input.candidateKeys.filter((key) => !requiredKeys.includes(key));
+        if (missing.length > 0 || unexpected.length > 0 || input.candidateKeys.length !== 22) {
+          throw new Error(`ASCENSION inventory evaluation requires exactly the 22 verified candidate keys; missing=${missing.join(",") || "none"}; unexpected=${unexpected.join(",") || "none"}`);
+        }
+        const summary = summarizeAscensionTechnologyInventory();
+        return {
+          operation: input.operation,
+          capabilityGap: input.capabilityGap,
+          evaluatedCandidates: 22,
+          duplicationRejected: summary.duplicationPreventedCount > 0,
+          duplicateKeys: [...summary.internalPatternKeys, ...summary.rejectedKeys],
+          recommendedKey: null,
+          recommendationType: null,
+          evidence: ASCENSION_TECHNOLOGY_EVALUATIONS.map((row) => ({
+            key: row.key,
+            name: row.name,
+            compositeScore: row.benchmarkResults.compositeScore,
+            compatibilityScore: row.benchmarkResults.runtimeFitScore,
+            costScore: row.benchmarkResults.infrastructureBurdenInverseScore,
+            securityPostureScore: row.benchmarkResults.securityPostureScore,
+            duplicated: row.adoptionDecision === "retain_internal_pattern" || row.adoptionDecision === "reject_duplicate_or_unjustified" || row.adoptionDecision === "already_integrated",
+          })),
+          autonomousInstallationPerformed: false,
+          ownerApprovalRequiredForAdoption: true,
+          ascensionInventory: summary,
+          technologyDecisions: ASCENSION_TECHNOLOGY_EVALUATIONS.map((row) => ({
+            key: row.key,
+            name: row.name,
+            adoptionDecision: row.adoptionDecision,
+            compositeScore: row.benchmarkResults.compositeScore,
+            decisionRationale: row.decisionRationale,
+            reviewedArchitectureDecision: row.reviewedArchitectureDecision,
+            ownerApprovalRequiredBeforeExternalAdoption: true as const,
+            autonomousInstallationPermitted: false as const,
+          })),
+          technologyInventoryHash: sha256(ASCENSION_TECHNOLOGY_EVALUATIONS),
+        };
+      }
       const catalog = discoverTechnologies();
       const allBenchmarks = new Map(catalog.map((entry) => [entry.key, benchmarkTechnology(entry)]));
       const rows = input.candidateKeys.map((key) => {
@@ -675,10 +744,18 @@ export function technologyEvolutionBrainImplementation(): BrainImplementation<Te
         ownerApprovalRequiredForAdoption: true,
       };
     },
-    validateOutcome: async (output) => ({
-      passed: output.evaluatedCandidates >= 2 && output.duplicationRejected && output.recommendedKey != null && !output.autonomousInstallationPerformed && output.ownerApprovalRequiredForAdoption,
-      summary: `Evaluated ${output.evaluatedCandidates} technology candidates; recommended ${output.recommendedKey} with duplication keys ${output.duplicateKeys.join(",")}`,
-    }),
+    validateOutcome: async (output) => {
+      if (output.ascensionInventory) {
+        return {
+          passed: output.evaluatedCandidates === 22 && output.ascensionInventory.completeInventory && output.ascensionInventory.externalInstallationsPerformed === 0 && output.ascensionInventory.openRouterBypassed === false && output.duplicationRejected && output.ownerApprovalRequiredForAdoption,
+          summary: `Evaluated the complete 22-technology ASCENSION inventory; duplication-prevention decisions ${output.ascensionInventory.duplicationPreventedCount}; no external installation performed`,
+        };
+      }
+      return {
+        passed: output.evaluatedCandidates >= 2 && output.duplicationRejected && output.recommendedKey != null && !output.autonomousInstallationPerformed && output.ownerApprovalRequiredForAdoption,
+        summary: `Evaluated ${output.evaluatedCandidates} technology candidates; recommended ${output.recommendedKey} with duplication keys ${output.duplicateKeys.join(",")}`,
+      };
+    },
   };
 }
 

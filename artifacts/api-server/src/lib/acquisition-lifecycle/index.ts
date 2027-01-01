@@ -177,7 +177,7 @@ export async function createAcquisitionCampaign(userId: number, input: {
     }
 
     const metadata = { ...(input.metadata ?? {}), requestFingerprint: expectedFingerprint };
-    const [campaign] = await db.insert(acquisitionCampaigns).values({
+    const inserted = await db.insert(acquisitionCampaigns).values({
       campaignId: publicId("acqcmp"),
       userId,
       businessId: input.businessId,
@@ -191,7 +191,16 @@ export async function createAcquisitionCampaign(userId: number, input: {
       abTestDbId,
       attribution: input.attribution ?? {},
       metadata,
-    }).returning();
+    }).onConflictDoNothing().returning();
+    let campaign = inserted[0];
+    if (!campaign) {
+      const [raced] = await db.select().from(acquisitionCampaigns)
+        .where(and(eq(acquisitionCampaigns.businessId, input.businessId), eq(acquisitionCampaigns.idempotencyKey, input.idempotencyKey)));
+      if (!raced) fail(409, "Campaign insert conflicted without a readable row");
+      if (!sameFingerprint(raced, expectedFingerprint)) fail(409, "Campaign idempotency key was already used with different parameters");
+      campaign = raced;
+      return { duplicate: true, campaign };
+    }
     return { duplicate: false, campaign };
   } catch (error) {
     return serviceError(error) ?? Promise.reject(error);
@@ -221,7 +230,7 @@ export async function createAcquisitionMediaJob(userId: number, input: {
       if (!sameFingerprint({ payload: existing.result }, expectedFingerprint)) fail(409, "Media job idempotency key was already used with different parameters");
       return { duplicate: true, mediaJob: existing };
     }
-    const [mediaJob] = await db.insert(acquisitionMediaJobs).values({
+    const inserted = await db.insert(acquisitionMediaJobs).values({
       mediaJobId: publicId("acqmed"),
       userId,
       businessId: input.businessId,
@@ -230,7 +239,16 @@ export async function createAcquisitionMediaJob(userId: number, input: {
       mediaType: input.mediaType,
       prompt: input.prompt,
       result: { requestFingerprint: expectedFingerprint },
-    }).returning();
+    }).onConflictDoNothing().returning();
+    let mediaJob = inserted[0];
+    if (!mediaJob) {
+      const [raced] = await db.select().from(acquisitionMediaJobs)
+        .where(and(eq(acquisitionMediaJobs.businessId, input.businessId), eq(acquisitionMediaJobs.idempotencyKey, input.idempotencyKey)));
+      if (!raced) fail(409, "Media job insert conflicted without a readable row");
+      if (!sameFingerprint({ payload: raced.result }, expectedFingerprint)) fail(409, "Media job idempotency key was already used with different parameters");
+      mediaJob = raced;
+      return { duplicate: true, mediaJob };
+    }
     return { duplicate: false, mediaJob };
   } catch (error) {
     return serviceError(error) ?? Promise.reject(error);
@@ -311,7 +329,7 @@ export async function createAcquisitionCreative(userId: number, input: {
       if (!sameCreative) fail(409, "Creative variant key already exists for this campaign");
       return { duplicate: true, creative: existing };
     }
-    const [creative] = await db.insert(acquisitionCreatives).values({
+    const inserted = await db.insert(acquisitionCreatives).values({
       creativeId: publicId("acqcrt"),
       userId,
       businessId: input.businessId,
@@ -322,7 +340,20 @@ export async function createAcquisitionCreative(userId: number, input: {
       content: input.content,
       assetUrl: assetUrl ?? null,
       metadata: input.metadata ?? {},
-    }).returning();
+    }).onConflictDoNothing().returning();
+    let creative = inserted[0];
+    if (!creative) {
+      const [raced] = await db.select().from(acquisitionCreatives)
+        .where(and(eq(acquisitionCreatives.campaignDbId, campaign.id), eq(acquisitionCreatives.variantKey, input.variantKey)));
+      if (!raced) fail(409, "Creative insert conflicted without a readable row");
+      const sameCreative = raced.mediaJobDbId === mediaJobDbId
+        && raced.name === input.name
+        && raced.content === input.content
+        && (raced.assetUrl ?? null) === (assetUrl ?? null);
+      if (!sameCreative) fail(409, "Creative variant key already exists for this campaign");
+      creative = raced;
+      return { duplicate: true, creative };
+    }
     return { duplicate: false, creative };
   } catch (error) {
     return serviceError(error) ?? Promise.reject(error);

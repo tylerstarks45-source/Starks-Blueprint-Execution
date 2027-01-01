@@ -126,13 +126,18 @@ function bestMatch(
  * research." Only returns an entry fresh and confident enough to skip
  * research entirely — a stale or low-confidence match is NOT reusable, even
  * if it's the best topical match (see findExistingEntryForTopic for that case).
+ * When a business scope is active, business-scoped entries from other
+ * businesses are excluded; deliberately global/reusable knowledge remains
+ * shareable under the existing memory-scope contract.
  */
 export async function findReusableKnowledge(params: {
   userId: number;
   researchType: AshResearchType;
   objective: string;
+  businessId?: number | null;
 }): Promise<KnowledgeLookupResult> {
-  const rows = await entriesForCategory(params.userId, params.researchType);
+  const rows = (await entriesForCategory(params.userId, params.researchType))
+    .filter((entry) => params.businessId == null || entry.scope !== "business" || entry.businessId === params.businessId);
   const staleAfterDays = STALENESS_DAYS[params.researchType] ?? DEFAULT_STALENESS_DAYS;
 
   const best = bestMatch(rows, params.objective, {

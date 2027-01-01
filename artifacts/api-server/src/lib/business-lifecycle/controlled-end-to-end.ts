@@ -151,6 +151,14 @@ async function resolveControlledBusiness(input: ControlledBusinessLifecycleInput
   });
 }
 
+export async function prepareControlledBusinessScope(input: ControlledBusinessLifecycleInput): Promise<{
+  business: typeof businessesTable.$inferSelect;
+  created: boolean;
+  idempotencyMarker: string | null;
+}> {
+  return resolveControlledBusiness(controlledBusinessLifecycleInputSchema.parse(input));
+}
+
 export async function executeControlledOperationsWorkflow(input: {
   userId: number;
   businessId: number;

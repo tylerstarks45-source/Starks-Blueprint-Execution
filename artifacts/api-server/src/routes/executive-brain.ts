@@ -12,6 +12,7 @@ import { BrainAuthorityError } from "../lib/cognitive-foundation/brain-invocatio
 import { memoryAutoCaptureImplementation, memoryCompletionLearningImplementation } from "../lib/cognitive-foundation/canonical-brain-implementations";
 import { businessOperationsBrainImplementation } from "../lib/cognitive-foundation/business-brain-implementations";
 import { controlledBusinessLifecycleClientInputSchema } from "../lib/business-lifecycle/controlled-end-to-end";
+import { multiBusinessOperationsClientInputSchema } from "../lib/business-lifecycle/multi-business-operations";
 import { invokeBrain } from "../lib/cognitive-foundation/brain-invocation";
 import { resolveBusinessContext } from "../lib/business-context";
 import { listProjects, getProject } from "../lib/executive-brain/project-manager";
@@ -408,6 +409,45 @@ router.post("/executive-brain/controlled-business-lifecycle", async (req, res): 
     }
     logger.error({ err, userId }, "Controlled business lifecycle execution failed");
     res.status(500).json({ error: "Controlled business lifecycle execution failed" });
+  }
+});
+
+// Execute durable concurrent controlled workloads across distinct authenticated-owner businesses.
+// This composes the existing runtime scheduler and workers; it does not expose a second scheduler.
+router.post("/executive-brain/multi-business-operations", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+
+  const requestBody = (typeof req.body === "object" && req.body !== null) ? req.body as Record<string, unknown> : {};
+  const { userId: _ignoredClientUserId, ...clientInput } = requestBody;
+  const parsed = multiBusinessOperationsClientInputSchema.safeParse(clientInput);
+  if (!parsed.success) {
+    res.status(400).json({
+      error: "Invalid multi-business operations request",
+      issues: parsed.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })),
+    });
+    return;
+  }
+
+  try {
+    const result = await invokeBrain(businessOperationsBrainImplementation(), {
+      operation: "execute_multi_business_operations",
+      userId,
+      objective: parsed.data.objective,
+      workloads: parsed.data.workloads,
+      businessModel: parsed.data.businessModel,
+      confirmSandboxOperations: parsed.data.confirmSandboxOperations,
+      maxConcurrency: parsed.data.maxConcurrency,
+      idempotencyKey: parsed.data.idempotencyKey,
+    }, postResponseBrainContext(userId, "business-operations-brain", "multi-business-operations-execution", parsed.data.objective));
+    res.status(result.status === "completed" ? 200 : 409).json(result);
+  } catch (err) {
+    if (err instanceof BrainAuthorityError) {
+      res.status(403).json({ error: err.message });
+      return;
+    }
+    logger.error({ err, userId }, "Multi-business operations execution failed");
+    res.status(500).json({ error: "Multi-business operations execution failed" });
   }
 });
 

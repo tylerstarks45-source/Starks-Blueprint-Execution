@@ -48,6 +48,7 @@ import { executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, getOmegaRuntime
 import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProvisionJob } from "../compute/orchestrator";
 import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
 import { executeScheduledTaskJob } from "./scheduled-task-execution";
+import { controlledBusinessLifecycleInputSchema, runControlledBusinessLifecycle } from "../business-lifecycle/controlled-end-to-end";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -124,6 +125,8 @@ export interface JobExecutionContext {
   workerId: string;
   claimToken: string;
   workerDbId?: number | null;
+  userId: number | null;
+  businessId: number | null;
   checkpoint(stage: string, progress: number, data?: Record<string, unknown>): Promise<void>;
   checkCancellation(): Promise<void>;
 }
@@ -145,6 +148,7 @@ const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
   scheduled_task:             9 * 60_000, // 9 min   (watchdog fires at 10 min)
   business_health_analysis:   9 * 60_000,
   business_improvement_pass:  9 * 60_000,
+  business_lifecycle_controlled: 9 * 60_000,
   omega_agent_task:           2 * 60_000,
   compute_provision:          4 * 60_000,
   compute_execute_task:      14 * 60_000,
@@ -180,6 +184,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>, contex
     case "send_email":              return handleSendEmail(payload);
     case "business_health_analysis":return handleBusinessHealthAnalysis(payload);
     case "business_improvement_pass":return handleBusinessImprovementPass(payload);
+    case "business_lifecycle_controlled": return handleControlledBusinessLifecycleJob(payload, context);
     case "omega_agent_task":          return executeOmegaRuntimeTask(payload);
     case "compute_provision":         return handleComputeProvisionJob(payload);
     case "compute_execute_task":      return handleComputeExecuteTaskJob(payload);
@@ -393,6 +398,20 @@ async function handleSendEmail(payload: Record<string, unknown>): Promise<unknow
 
   if (!result.ok) throw new Error(result.error ?? "Email send failed");
   return { ok: true, to, subject };
+}
+
+async function handleControlledBusinessLifecycleJob(payload: Record<string, unknown>, context?: JobExecutionContext): Promise<unknown> {
+  const parsed = controlledBusinessLifecycleInputSchema.safeParse(payload.controlled);
+  if (!parsed.success) {
+    throw new PermanentJobError(`Controlled business lifecycle job payload is invalid: ${parsed.error.issues[0]?.message ?? "schema validation failed"}`);
+  }
+  if (context?.userId != null && parsed.data.userId !== context.userId) {
+    throw new PermanentJobError("Controlled business lifecycle payload user scope does not match the claimed runtime job");
+  }
+  if (context?.businessId != null && parsed.data.businessId !== context.businessId) {
+    throw new PermanentJobError("Controlled business lifecycle payload business scope does not match the claimed runtime job");
+  }
+  return runControlledBusinessLifecycle(parsed.data);
 }
 
 // ─── business_health_analysis handler ────────────────────────────────────────
@@ -801,6 +820,8 @@ function createJobContext(job: RuntimeJob, registration: RuntimeWorkerRegistrati
     workerId: registration.workerId,
     claimToken: job.claimToken!,
     workerDbId: registration.id,
+    userId: job.userId,
+    businessId: job.businessId,
   };
   return {
     ...base,
@@ -1006,6 +1027,11 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
   } finally {
     clearInterval(heartbeatTimer);
   }
+}
+
+export async function executeClaimedRuntimeJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): Promise<void> {
+  if (job.ownerWorkerId !== registration.workerId) throw new Error("Claimed job worker ownership does not match the executing worker registration");
+  return processClaimedJob(job, registration);
 }
 
 function trackClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): void {

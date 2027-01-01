@@ -49251,13 +49251,39 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /executive-brain/controlled-business-lifecycle:
     post:
       operationId: postExecutiveBrainControlledBusinessLifecycleContract
       tags: [phase43-contracts]
       summary: "POST /executive-brain/controlled-business-lifecycle"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /executive-brain/multi-business-operations:
+    post:
+      operationId: postExecutiveBrainMultiBusinessOperationsContract
+      tags: [phase43-contracts]
+      summary: "POST /executive-brain/multi-business-operations"
       description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       requestBody:
         required: false

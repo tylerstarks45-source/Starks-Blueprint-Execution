@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { commerceCheckoutSessions, commerceProducts, customerProfiles, db } from "@workspace/db";
 import { createBusinessLifecycle } from "../business-lifecycle";
 import { runControlledBusinessLifecycle } from "../business-lifecycle/controlled-end-to-end";
+import { multiBusinessWorkloadSchema, runMultiBusinessOperations } from "../business-lifecycle/multi-business-operations";
 import { createOperationsWorkflow } from "../operations-lifecycle";
 import { createFinancialGrowthMission } from "../financial-growth";
 import { getEconomyProfitability } from "../economy-lifecycle";
@@ -123,10 +124,20 @@ const businessOperationsInputSchema = z.discriminatedUnion("operation", [
     confirmSandboxOperations: z.literal(true),
     idempotencyKey: idempotencyKeySchema,
   }).strict(),
+  z.object({
+    operation: z.literal("execute_multi_business_operations"),
+    userId: positiveId,
+    objective: z.string().trim().min(10).max(1_600),
+    workloads: z.array(multiBusinessWorkloadSchema).min(2).max(20),
+    businessModel: z.enum(["ecommerce", "saas", "affiliate_marketing", "digital_products", "professional_services", "unfamiliar"]).default("digital_products"),
+    confirmSandboxOperations: z.literal(true),
+    maxConcurrency: z.number().int().min(2).max(20).default(4),
+    idempotencyKey: idempotencyKeySchema,
+  }).strict(),
 ]);
 
 const businessOperationsOutputSchema = z.object({
-  operation: z.enum(["create_lifecycle", "create_operations_workflow", "execute_controlled_business_lifecycle"]),
+  operation: z.enum(["create_lifecycle", "create_operations_workflow", "execute_controlled_business_lifecycle", "execute_multi_business_operations"]),
   businessId: positiveId,
   duplicate: z.boolean(),
   simulationOnly: z.boolean(),
@@ -149,6 +160,23 @@ const businessOperationsOutputSchema = z.object({
   optimizationEvidencePresent: z.boolean().optional(),
   verificationPassed: z.boolean().optional(),
   generatedAssets: z.record(z.string(), z.unknown()).optional(),
+  multiBusinessContractVersion: z.string().optional(),
+  multiBusinessBatchId: z.string().optional(),
+  businessIds: z.array(positiveId).optional(),
+  workloadCount: z.number().int().nonnegative().optional(),
+  requestedMaxConcurrency: z.number().int().positive().optional(),
+  maxObservedConcurrency: z.number().int().nonnegative().optional(),
+  completedWorkloads: z.number().int().nonnegative().optional(),
+  failedWorkloads: z.number().int().nonnegative().optional(),
+  throughputPerMinute: z.number().nonnegative().optional(),
+  executionWindowMs: z.number().nonnegative().optional(),
+  measuredConcurrentExecution: z.boolean().optional(),
+  isolationVerificationPassed: z.boolean().optional(),
+  noCrossBusinessLeakage: z.boolean().optional(),
+  businessesCreated: z.number().int().nonnegative().optional(),
+  workloads: z.array(z.record(z.string(), z.unknown())).optional(),
+  scheduler: z.record(z.string(), z.unknown()).optional(),
+  isolationVerification: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
 export type BusinessOperationsInput = z.infer<typeof businessOperationsInputSchema>;
@@ -161,12 +189,48 @@ export function businessOperationsBrainImplementation(): BrainImplementation<Bus
     outputSchema: businessOperationsOutputSchema,
     memoryPolicy: { readScopes: ["business"], writeScopes: ["business-lifecycle", "operations"], crossBusinessAccess: "deny" },
     authorityRequirements: { permission: "brain:business-operations-brain" },
-    supportedTaskClassifications: ["business-lifecycle-creation", "operations-workflow-creation", "controlled-business-lifecycle-execution"],
+    supportedTaskClassifications: ["business-lifecycle-creation", "operations-workflow-creation", "controlled-business-lifecycle-execution", "multi-business-operations-execution"],
     modelProfiles: [],
     resourceLimits: { maxExecutionMs: 240_000, maxInferenceRequests: 0 },
     evaluationSuiteReference: "src/__tests__/ascension-phase05-business-brains.test.ts",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
+      if (input.operation === "execute_multi_business_operations") {
+        const result = objectRecord(await runMultiBusinessOperations({
+          userId: input.userId,
+          objective: input.objective,
+          workloads: input.workloads,
+          businessModel: input.businessModel,
+          confirmSandboxOperations: input.confirmSandboxOperations,
+          maxConcurrency: input.maxConcurrency,
+          idempotencyKey: input.idempotencyKey,
+        }));
+        const isolation = nestedRecord(result, "isolationVerification");
+        const businessIds = Array.isArray(result.businessIds) ? result.businessIds.map((value) => Number(value)) : [];
+        return {
+          operation: input.operation,
+          businessId: Number(businessIds[0] ?? 0),
+          duplicate: result.duplicate === true,
+          simulationOnly: true,
+          multiBusinessContractVersion: typeof result.contractVersion === "string" ? result.contractVersion : undefined,
+          multiBusinessBatchId: typeof result.batchId === "string" ? result.batchId : undefined,
+          businessIds,
+          workloadCount: Number(result.workloadCount ?? 0),
+          requestedMaxConcurrency: Number(result.requestedMaxConcurrency ?? 0),
+          maxObservedConcurrency: Number(result.maxObservedConcurrency ?? 0),
+          completedWorkloads: Number(result.completedWorkloads ?? 0),
+          failedWorkloads: Number(result.failedWorkloads ?? 0),
+          throughputPerMinute: Number(result.throughputPerMinute ?? 0),
+          executionWindowMs: Number(result.executionWindowMs ?? 0),
+          measuredConcurrentExecution: result.measuredConcurrentExecution === true,
+          isolationVerificationPassed: isolation.passed === true,
+          noCrossBusinessLeakage: isolation.passed === true && Number(result.failedWorkloads ?? 1) === 0,
+          businessesCreated: Number(result.businessesCreated ?? 0),
+          workloads: Array.isArray(result.workloads) ? result.workloads.map((value) => objectRecord(value)) : [],
+          scheduler: objectRecord(result.scheduler),
+          isolationVerification: isolation,
+        };
+      }
       if (input.operation === "execute_controlled_business_lifecycle") {
         const result = objectRecord(await runControlledBusinessLifecycle({
           userId: input.userId,
@@ -250,12 +314,20 @@ export function businessOperationsBrainImplementation(): BrainImplementation<Bus
         ? typeof output.lifecycleId === "string" && (output.stageCount ?? 0) > 0
         : output.operation === "create_operations_workflow"
           ? typeof output.workflowId === "string" && output.workflowId.length > 0 && (output.stepCount ?? 0) > 0
-          : output.verificationPassed === true && output.operationsCompleted === true && (output.generatedAssetCount ?? 0) >= 10,
+          : output.operation === "execute_multi_business_operations"
+            ? output.measuredConcurrentExecution === true &&
+              output.completedWorkloads === output.workloadCount &&
+              output.failedWorkloads === 0 &&
+              output.isolationVerificationPassed === true &&
+              output.noCrossBusinessLeakage === true
+            : output.verificationPassed === true && output.operationsCompleted === true && (output.generatedAssetCount ?? 0) >= 10,
       summary: output.operation === "create_lifecycle"
         ? `Lifecycle ${output.lifecycleId ?? "missing"} with ${output.stageCount ?? 0} stage(s)`
         : output.operation === "create_operations_workflow"
           ? `Workflow ${output.workflowId ?? "missing"} with ${output.stepCount ?? 0} step(s)`
-          : `Controlled lifecycle ${output.lifecycleId ?? "missing"} completed ${output.lifecycleCompletedStages ?? 0} stages, operations ${output.operationsCompleted === true ? "completed" : "incomplete"}, ${output.generatedAssetCount ?? 0} generated asset reference(s)`,
+          : output.operation === "execute_multi_business_operations"
+            ? `Multi-business batch ${output.multiBusinessBatchId ?? "missing"} completed ${output.completedWorkloads ?? 0}/${output.workloadCount ?? 0} workloads with peak concurrency ${output.maxObservedConcurrency ?? 0}`
+            : `Controlled lifecycle ${output.lifecycleId ?? "missing"} completed ${output.lifecycleCompletedStages ?? 0} stages, operations ${output.operationsCompleted === true ? "completed" : "incomplete"}, ${output.generatedAssetCount ?? 0} generated asset reference(s)`,
     }),
   };
 }

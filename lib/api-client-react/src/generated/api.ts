@@ -838,6 +838,7 @@ import type {
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,
+  PostExecutiveBrainMultiBusinessOperationsContractBody,
   PostExecutiveBrainStreamContractBody,
   PostExecutiveContextContextsContractBody,
   PostExecutiveContextContextsIdActivateContractBody,
@@ -131255,4 +131256,76 @@ export const usePostExecutiveBrainControlledBusinessLifecycleContract = <TError 
         TContext
       > => {
       return useMutation(getPostExecutiveBrainControlledBusinessLifecycleContractMutationOptions(options));
+    }
+
+export const getPostExecutiveBrainMultiBusinessOperationsContractUrl = () => {
+
+
+
+
+  return `/api/executive-brain/multi-business-operations`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/multi-business-operations
+ */
+export const postExecutiveBrainMultiBusinessOperationsContract = async (postExecutiveBrainMultiBusinessOperationsContractBody?: PostExecutiveBrainMultiBusinessOperationsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostExecutiveBrainMultiBusinessOperationsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postExecutiveBrainMultiBusinessOperationsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostExecutiveBrainMultiBusinessOperationsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>, TError,{data?: BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>, TError,{data?: BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody>}, TContext> => {
+
+const mutationKey = ['postExecutiveBrainMultiBusinessOperationsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>, {data?: BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postExecutiveBrainMultiBusinessOperationsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostExecutiveBrainMultiBusinessOperationsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>>
+    export type PostExecutiveBrainMultiBusinessOperationsContractMutationBody = BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody> | undefined
+    export type PostExecutiveBrainMultiBusinessOperationsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /executive-brain/multi-business-operations
+ */
+export const usePostExecutiveBrainMultiBusinessOperationsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>, TError,{data?: BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postExecutiveBrainMultiBusinessOperationsContract>>,
+        TError,
+        {data?: BodyType<PostExecutiveBrainMultiBusinessOperationsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostExecutiveBrainMultiBusinessOperationsContractMutationOptions(options));
     }

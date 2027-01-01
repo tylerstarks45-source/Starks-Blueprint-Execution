@@ -122,6 +122,7 @@ import {
   verifySecureTransfer,
   verifyTransferPayment,
 } from "../secure-transfers";
+import { listCapabilityReuseDecisions } from "../canonical-capabilities";
 import { startComputeWorkflow, lifecycleComputeSession } from "../compute/orchestrator";
 import { createComputeCredentialGrant, executeComputeCommandWithCredential, listComputeCredentialGrants, revokeComputeCredentialGrant, sanitizeComputeCredentialGrant } from "../compute/credentials";
 import { listComputeSessionActions } from "../compute/control";
@@ -324,8 +325,11 @@ const SPECS: ToolSpec[] = [
       const result = await discoverCapabilities(userId, a.businessId == null ? null : Number(a.businessId), String(a.query ?? "").slice(0, 160));
       if ("error" in result) return result;
       const requests = await listCapabilityRequests(userId);
+      const reuseDecisions = await listCapabilityReuseDecisions(userId, 10);
       return {
         capabilities: result.capabilities.map(({ key, name, status, note, actions, execution }) => ({ key, name, status, note, actions, execution })),
+        canonicalCapabilities: result.canonicalCapabilities,
+        reuseDecisions: reuseDecisions.map((r) => ({ id: r.id, proposedCapabilityName: r.proposedCapabilityName, canonicalId: r.canonicalId, outcome: r.outcome, rationale: r.rationale })),
         openRequests: requests.map((r) => ({ id: r.id, capability: r.capability, kind: r.kind, reason: r.reason })),
       };
     },

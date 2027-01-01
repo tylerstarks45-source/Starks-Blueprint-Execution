@@ -4559,6 +4559,20 @@ export type GetCanvasViewsContractParams = {
 canvasId?: string;
 };
 
+export type PostCanonicalCapabilityReuseDecisionsContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  businessId?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  idempotencyKey?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  newImplementationReason?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  objective: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  proposedCapabilityName: string;
+  [key: string]: unknown;
+ };
+
 export type GetCapabilitiesAuditsContractParams = {
 action?: string;
 providerId?: string;

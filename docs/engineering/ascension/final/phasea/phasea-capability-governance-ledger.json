@@ -1,0 +1,138 @@
+{
+  "apiContracts": {
+    "canonicalOperations": [
+      "GET /canonical-capabilities",
+      "GET /canonical-capabilities/{id}",
+      "POST /canonical-capability-reuse-decisions",
+      "GET /canonical-capability-registry/validation"
+    ],
+    "generatedReactClient": "lib/api-client-react/src/generated/api.ts",
+    "generatedZodClient": "lib/api-zod/src/generated/api.ts",
+    "missingScannedOperations": 0,
+    "operationCount": 1702,
+    "uniquePathCount": 1531
+  },
+  "baseline": {
+    "authoritativeMain": "b570c4f2a2e91dea24504464ddafa4f721441505",
+    "phase24Head": "d4e5cf0dd6675723f7736597b317729fd44310a7",
+    "reconciliationPackageSha256": "9e45721546c18cd0c967dd5e6479325cb6e6200ec59547e17289c0732ec8f13a",
+    "recoveryCheckpointBranch": "recovery/ascension-phase24-d4e5cf0d"
+  },
+  "boundaries": {
+    "credentialChanges": false,
+    "financialTransactions": false,
+    "merged": false,
+    "paidProviderActivation": false,
+    "persistentDataDeletion": false,
+    "productionDeployment": false,
+    "publicRegistrationOrCommercialLaunch": false,
+    "replitModified": false
+  },
+  "certification": {
+    "artifact": "docs/engineering/ascension/phase24/ascension-backend-certification.json",
+    "artifactSha256": "8ec2397a2914e1c01e40617f352f462175210dacb400c8963b1422d6fa0eba4d",
+    "canonicalCapabilityGovernanceSubsystem": true,
+    "failures": [],
+    "operationalSubsystemsRequired": 23,
+    "operationalSubsystemsVerified": 23
+  },
+  "controlledValidation": {
+    "builds": "API production build passed inside isolated harness; web production build and static prerender passed",
+    "focusedPhaseA": "7/7 passed",
+    "fullBackendRegression": "1078 passed / 2 intentional external-provider skips / 0 failed across 161 passed files and 1 skipped file",
+    "migrations": "68/68 in two disposable databases",
+    "phase43Verification": "passed with zero missing scanned operations",
+    "scanResult": "0 actionable findings",
+    "typechecks": "root build references and API no-emit passed; generated client typecheck passed through api-spec codegen",
+    "workerTei": "3/3 passed"
+  },
+  "fileHashes": {
+    "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts": "4d68434b8ebf5dcec10eb17bdfbdec56ff865ff635bf0fd8c115870976a27373",
+    "artifacts/api-server/src/lib/canonical-capabilities/index.ts": "d8ef865fcac704d44b42cc99801b3a076c34fb38509a70d719dad40f9841bad2",
+    "artifacts/api-server/src/lib/canonical-capabilities/reconciliation-seed.ts": "ea9230ae88be6c1c0236c84c60f0b5de8fb05db339e0b3288f20834f6a8c8d15",
+    "artifacts/api-server/src/lib/canonical-capabilities/types.ts": "7e8813cf8091d55735a476fea09acf2ad950597235035fba3f4dc20ab089dbf5",
+    "lib/api-spec/openapi.yaml": "3cb46ac4b520f81e8c6ef56c356eeaf0eec895b867bf49206fe5fd4afc27237e",
+    "lib/db/drizzle/0067_canonical_capability_registry.sql": "d6019340abad1448b67386842276d894eb28c81b976a10b0a2f724ad99d4ebaf",
+    "lib/db/src/schema/canonical_capabilities.ts": "ed01602dd43e8e5d6587fb2cadf585694dcef5c551086b529249140ab0f08ebe"
+  },
+  "generatedAtUtc": "2027-01-01T01:42:48.743769Z",
+  "ledgerVersion": "ascension.final.phasea.capability-governance/v1",
+  "limitations": [
+    "seed dependency/accounting metadata is reconciliation-derived and not independent proof of endpoint-specific live enforcement",
+    "Universal Intelligence acquisition workflow remains Phase E",
+    "strict accounting migration remains Phase C",
+    "frontend modernization remains later controlled scope"
+  ],
+  "phase": "ASCENSION Final Phase A \u2014 permanent capability governance",
+  "registry": {
+    "ambiguousAliasResolution": "multi-candidate; never first-candidate ownership",
+    "apiOperationContracts": "1,698 reconciled endpoint entries normalized to structured endpoint objects plus explicit governance method/path operations",
+    "automaticDeletionBySimilarity": false,
+    "migration": "lib/db/drizzle/0067_canonical_capability_registry.sql",
+    "perBusinessCapabilityRegistryPreserved": true,
+    "postImplementationRegisteredRows": [
+      "shared-infrastructure:canonical-capability-governance"
+    ],
+    "reconciliationStartingRows": 463,
+    "recordTypeCounts": {
+      "backend_feature_capability": 155,
+      "cognitive_capability": 146,
+      "internal_subsystem": 140,
+      "nexus_business_capability": 10,
+      "shared_infrastructure": 13
+    },
+    "seedCount": 464,
+    "tables": [
+      "canonical_capabilities",
+      "canonical_capability_aliases",
+      "canonical_capability_registry_events",
+      "capability_reuse_decisions"
+    ],
+    "typedInventoryNotIndependentCustomerFeatures": true
+  },
+  "reuseBeforeBuild": {
+    "auditEvents": [
+      "registry_sync_completed",
+      "reuse_decision_recorded",
+      "capability_registered"
+    ],
+    "businessAttribution": "verified owned business when user-scoped businessId is supplied",
+    "idempotency": [
+      "user-scoped unique key",
+      "null-user partial unique key",
+      "duplicate-key conflict recovery",
+      "new-implementation reason included in fallback key"
+    ],
+    "integratedCallers": [
+      "ASH requestMissingCapabilities",
+      "authenticated owner API",
+      "internal registerCanonicalCapability pathway"
+    ],
+    "outcomes": [
+      "reuse",
+      "extend",
+      "new_implementation",
+      "review_required"
+    ]
+  },
+  "securityAndPrivacy": {
+    "adminOnlyValidationEndpoint": true,
+    "crossTenantBusinessAttributionRejected": true,
+    "publicCanonicalResponses": "implementation entry points, source identity and internal/shared dependency details",
+    "secretValuesIncluded": false,
+    "sharedInfrastructureHiddenFromOrdinaryDetailLookup": true,
+    "unauthenticatedDiscoveryRejected": true
+  },
+  "validationChecks": [
+    "duplicate canonical identifiers",
+    "missing/conflicting ownership signals",
+    "unauthorized inference gateways",
+    "direct-provider inference declarations",
+    "strict NEXUS declaration required for customer-attributable inference",
+    "competing financial authority outside NEXUS",
+    "unregistered operational tool references against the 69-tool inventory",
+    "incompatible API operation contracts",
+    "implementation entry point presence",
+    "ambiguous alias warnings"
+  ]
+}

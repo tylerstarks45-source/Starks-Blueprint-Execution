@@ -629,6 +629,7 @@ import type {
   PostBusinessLifecycleRunsLifecycleRefBranchesBranchTypeContractBody,
   PostBusinessLifecycleRunsLifecycleRefRepeatContractBody,
   PostBusinessLifecycleRunsLifecycleRefRunContractBody,
+  PostCanonicalCapabilityReuseDecisionsContractBody,
   PostCanvasHistoryContractBody,
   PostCanvasLayoutContractBody,
   PostCanvasSelectionContractBody,
@@ -36570,6 +36571,312 @@ export function useGetCapabilitiesContract<TData = Awaited<ReturnType<typeof get
 
 
 
+
+export const getGetCanonicalCapabilitiesContractUrl = () => {
+
+
+
+
+  return `/api/canonical-capabilities`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capabilities
+ */
+export const getCanonicalCapabilitiesContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetCanonicalCapabilitiesContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCanonicalCapabilitiesContractQueryKey = () => {
+    return [
+    `/api/canonical-capabilities`
+    ] as const;
+    }
+
+
+export const getGetCanonicalCapabilitiesContractQueryOptions = <TData = Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCanonicalCapabilitiesContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>> = ({ signal }) => getCanonicalCapabilitiesContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCanonicalCapabilitiesContractQueryResult = NonNullable<Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>>
+export type GetCanonicalCapabilitiesContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /canonical-capabilities
+ */
+
+export function useGetCanonicalCapabilitiesContract<TData = Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCanonicalCapabilitiesContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCanonicalCapabilitiesIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/canonical-capabilities/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capabilities/{id}
+ */
+export const getCanonicalCapabilitiesIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetCanonicalCapabilitiesIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCanonicalCapabilitiesIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/canonical-capabilities/${id}`
+    ] as const;
+    }
+
+
+export const getGetCanonicalCapabilitiesIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCanonicalCapabilitiesIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>> = ({ signal }) => getCanonicalCapabilitiesIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCanonicalCapabilitiesIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>>
+export type GetCanonicalCapabilitiesIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /canonical-capabilities/{id}
+ */
+
+export function useGetCanonicalCapabilitiesIdContract<TData = Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilitiesIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCanonicalCapabilitiesIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCanonicalCapabilityRegistryValidationContractUrl = () => {
+
+
+
+
+  return `/api/canonical-capability-registry/validation`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capability-registry/validation
+ */
+export const getCanonicalCapabilityRegistryValidationContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetCanonicalCapabilityRegistryValidationContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCanonicalCapabilityRegistryValidationContractQueryKey = () => {
+    return [
+    `/api/canonical-capability-registry/validation`
+    ] as const;
+    }
+
+
+export const getGetCanonicalCapabilityRegistryValidationContractQueryOptions = <TData = Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCanonicalCapabilityRegistryValidationContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>> = ({ signal }) => getCanonicalCapabilityRegistryValidationContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCanonicalCapabilityRegistryValidationContractQueryResult = NonNullable<Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>>
+export type GetCanonicalCapabilityRegistryValidationContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /canonical-capability-registry/validation
+ */
+
+export function useGetCanonicalCapabilityRegistryValidationContract<TData = Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCanonicalCapabilityRegistryValidationContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCanonicalCapabilityRegistryValidationContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostCanonicalCapabilityReuseDecisionsContractUrl = () => {
+
+
+
+
+  return `/api/canonical-capability-reuse-decisions`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /canonical-capability-reuse-decisions
+ */
+export const postCanonicalCapabilityReuseDecisionsContract = async (postCanonicalCapabilityReuseDecisionsContractBody: PostCanonicalCapabilityReuseDecisionsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostCanonicalCapabilityReuseDecisionsContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postCanonicalCapabilityReuseDecisionsContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostCanonicalCapabilityReuseDecisionsContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>, TError,{data: BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>, TError,{data: BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>}, TContext> => {
+
+const mutationKey = ['postCanonicalCapabilityReuseDecisionsContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>, {data: BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postCanonicalCapabilityReuseDecisionsContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostCanonicalCapabilityReuseDecisionsContractMutationResult = NonNullable<Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>>
+    export type PostCanonicalCapabilityReuseDecisionsContractMutationBody = BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>
+    export type PostCanonicalCapabilityReuseDecisionsContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /canonical-capability-reuse-decisions
+ */
+export const usePostCanonicalCapabilityReuseDecisionsContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>, TError,{data: BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postCanonicalCapabilityReuseDecisionsContract>>,
+        TError,
+        {data: BodyType<PostCanonicalCapabilityReuseDecisionsContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostCanonicalCapabilityReuseDecisionsContractMutationOptions(options));
+    }
 
 export const getGetCapabilitiesAuditsContractUrl = (params?: GetCapabilitiesAuditsContractParams,) => {
   const normalizedParams = new URLSearchParams();

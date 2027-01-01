@@ -740,6 +740,7 @@ export * from './postBusinessLifecycleRunsContractBody';
 export * from './postBusinessLifecycleRunsLifecycleRefBranchesBranchTypeContractBody';
 export * from './postBusinessLifecycleRunsLifecycleRefRepeatContractBody';
 export * from './postBusinessLifecycleRunsLifecycleRefRunContractBody';
+export * from './postCanonicalCapabilityReuseDecisionsContractBody';
 export * from './postCanvasHistoryContractBody';
 export * from './postCanvasLayoutContractBody';
 export * from './postCanvasSelectionContractBody';

@@ -224,6 +224,7 @@ export {
   PostBusinessLifecycleRunsLifecycleRefBranchesBranchTypeContractBody,
   PostBusinessLifecycleRunsLifecycleRefRepeatContractBody,
   PostBusinessLifecycleRunsLifecycleRefRunContractBody,
+  PostCanonicalCapabilityReuseDecisionsContractBody,
   PostCanvasHistoryContractBody,
   PostCanvasLayoutContractBody,
   PostCanvasSelectionContractBody,

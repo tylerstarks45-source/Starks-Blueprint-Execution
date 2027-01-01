@@ -38,17 +38,17 @@ function completionPayload(content: string, cost?: number) {
     id: `provider-${randomUUID()}`,
     model: "test/model",
     choices: [{ message: { content } }],
-    usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7, ...(cost == null ? {} : { cost }) },
+    usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7, cost: cost ?? 0.000001 },
   };
 }
 
-async function makeUser(prefix: string): Promise<number> {
+async function makeUser(prefix: string, creditsBalance = 1_000): Promise<number> {
   const [user] = await db.insert(usersTable).values({
     email: `phase20-${prefix}-${randomUUID()}@test.internal`,
     role: "USER",
     membershipStatus: "active",
     membershipTier: "starter",
-    creditsBalance: 1_000,
+    creditsBalance,
   }).returning({ id: usersTable.id });
   return user!.id;
 }
@@ -205,7 +205,7 @@ describe("ASCENSION Phase 20 NEXUS exact compute accounting", () => {
   });
 
   it("rejects insufficiently funded strict inference before provider execution", async () => {
-    const userId = await makeUser("strict-unfunded");
+    const userId = await makeUser("strict-unfunded", 0);
     await issueComputeCredits(userId, 10_000);
     const requestId = `asc20-unfunded-${randomUUID()}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch");
@@ -248,7 +248,7 @@ describe("ASCENSION Phase 20 NEXUS exact compute accounting", () => {
     expect(reservation).toMatchObject({ status: "settled", consumedMicros: 1, releasedMicros: 99_999 });
   });
 
-  it("marks provider 5xx inference as uncertain, blocks new spend, and resolves manual reconciliation exactly once", async () => {
+  it("marks provider 5xx inference as uncertain, blocks additional spend until reconciliation, and resolves manual reconciliation exactly once", async () => {
     const userId = await makeUser("strict-uncertain");
     await issueComputeCredits(userId, 200_000);
     const requestId = `asc20-uncertain-${randomUUID()}`;
@@ -265,16 +265,24 @@ describe("ASCENSION Phase 20 NEXUS exact compute accounting", () => {
     const [reservation] = await reservationsForTask(userId, taskKey);
     expect(reservation).toMatchObject({ status: "reconciliation_required", consumedMicros: 0, releasedMicros: 0 });
 
-    const blockedRequestId = `asc20-blocked-${randomUUID()}`;
+    const isolatedRequestId = `asc20-isolated-${randomUUID()}`;
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     fetchSpy.mockClear();
+    fetchSpy.mockResolvedValueOnce(jsonResponse(completionPayload("isolated", 0.000001)));
     await expect(complete({
-      prompt: "blocked while reconciliation is unresolved",
+      prompt: "additional spend remains blocked while the prior reservation is unresolved",
       model: "test/model",
       userId,
-      requestId: blockedRequestId,
-      nexusBilling: { mode: "strict_compute", operationKey: `op-${blockedRequestId}`, taskKey: `mission:${blockedRequestId}`, maximumCostMicros: 1_000 },
-    })).rejects.toMatchObject({ code: "usage_reconciliation_required" });
+      requestId: isolatedRequestId,
+      nexusBilling: { mode: "strict_compute", operationKey: `op-${isolatedRequestId}`, taskKey: `mission:${isolatedRequestId}`, maximumCostMicros: 1_000 },
+    })).rejects.toMatchObject({ name: "ComputeCreditError", code: "usage_reconciliation_required" });
+    await expect(complete({
+      prompt: "the unresolved operation itself must not repeat",
+      model: "test/model",
+      userId,
+      requestId,
+      nexusBilling: { mode: "strict_compute", operationKey: `op-${requestId}`, taskKey, maximumCostMicros: 100_000 },
+    })).rejects.toMatchObject({ name: "ComputeCreditError" });
     expect(fetchSpy).not.toHaveBeenCalled();
 
     const resolution = await resolveComputeReservationManually(userId, {

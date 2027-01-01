@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
-import { businessesTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
+import { businessesTable, computeCreditAccountsTable, computeUsageRecordsTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
 import { complete, completeStructured, completeUnifiedInference, getOpenRouterQueueStats, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
 import { OpenRouterConnector } from "../lib/connectors/openrouter-connector";
 import { runWithInferenceBudget } from "../lib/cognitive-foundation/inference-budget";
@@ -20,7 +20,7 @@ const completionPayload = (content: string, model = "served/model", cost?: numbe
   id: `provider-${model}`,
   model,
   choices: [{ message: { content } }],
-  usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7, ...(cost == null ? {} : { cost }) },
+  usage: { prompt_tokens: 3, completion_tokens: 4, total_tokens: 7, cost: cost ?? 0.000001 },
 });
 
 function rejectWhenSignalAborts(...args: Parameters<typeof fetch>): Promise<Response> {
@@ -550,25 +550,25 @@ describe("centralized OpenRouter infrastructure", () => {
     expect(fullSystemBody.messages.find((message) => message.role === "system")!.content.length).toBe(900);
   });
 
-  it("rechecks spending limits when queued inference reaches the front of the queue", async () => {
+  it("reserves exact prepaid compute before queueing and rejects over-commitment before provider execution", async () => {
     process.env.OPENROUTER_MAX_CONCURRENCY = "1";
     const [limitedUser] = await db.insert(usersTable).values({
       email: `openrouter_limited_${stamp}@test.internal`,
       role: "USER",
       membershipStatus: "active",
       membershipTier: "starter",
-      creditsBalance: 1,
+      creditsBalance: 0,
     }).returning({ id: usersTable.id });
     const limitedUserId = limitedUser!.id;
+    await db.insert(computeCreditAccountsTable).values({ userId: limitedUserId, availableMicros: 1_000 });
     const resolvers: Array<(response: Response) => void> = [];
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>((resolve) => resolvers.push(resolve)));
     try {
-      const first = complete({ prompt: "first", model: "test/model", userId: limitedUserId });
+      const first = complete({ prompt: "first", model: "openai/gpt-4o-mini", userId: limitedUserId, maxCostMicros: 1_000, enforceStrictAccountingInControlledTest: true });
       await vi.waitFor(() => expect(resolvers).toHaveLength(1));
       const rejectedRequestId = `infra-spend-recheck-${stamp}`;
-      const second = complete({ prompt: "second", model: "test/model", userId: limitedUserId, requestId: rejectedRequestId });
-      const secondRejection = expect(second).rejects.toMatchObject({ code: "out_of_credits" });
-      await waitForQueuedInference(1);
+      const second = complete({ prompt: "second", model: "openai/gpt-4o-mini", userId: limitedUserId, requestId: rejectedRequestId, maxCostMicros: 1_000, enforceStrictAccountingInControlledTest: true });
+      const secondRejection = expect(second).rejects.toMatchObject({ code: "insufficient_compute_credits" });
 
       resolvers[0]!(jsonResponse(completionPayload("first")));
       await first;
@@ -577,11 +577,14 @@ describe("centralized OpenRouter infrastructure", () => {
       const row = await db.select().from(openrouterUsageTable).where(eq(openrouterUsageTable.requestId, rejectedRequestId));
       expect(row).toHaveLength(1);
       expect(row[0]!.success).toBe("false");
-      expect(row[0]!.errorMessage).toContain("out of AI credits");
+      expect(row[0]!.errorMessage).toContain("available compute credits");
     } finally {
       await db.delete(creditTransactionsTable).where(eq(creditTransactionsTable.userId, limitedUserId));
       await db.delete(openrouterUsageTable).where(eq(openrouterUsageTable.userId, limitedUserId));
-      await db.delete(usersTable).where(eq(usersTable.id, limitedUserId));
+      await db.delete(computeUsageRecordsTable).where(eq(computeUsageRecordsTable.userId, limitedUserId));
+      // Strict NEXUS ledger/reservation rows are immutable financial evidence. This
+      // isolated database is disposable, so the fixture account and user remain rather
+      // than weakening production immutability for test cleanup convenience.
     }
   });
 

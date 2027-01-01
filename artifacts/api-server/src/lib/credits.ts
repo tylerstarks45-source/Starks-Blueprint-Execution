@@ -1,5 +1,5 @@
 import { sql, eq, desc, and, gte } from "drizzle-orm";
-import { db, usersTable, creditTransactionsTable } from "@workspace/db";
+import { db, usersTable, creditTransactionsTable, computeCreditAccountsTable, computeUsageRecordsTable, legacyCreditCompatibilityStatesTable } from "@workspace/db";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type DbExecutor = typeof db | Tx;
@@ -104,16 +104,33 @@ export async function getBalance(userId: number): Promise<{ monthly: number; wal
   return { monthly, wallet, total: monthly + wallet };
 }
 
-// FOUNDER_ADMIN always has credits — usage still tracked, just never blocked.
+async function unconvertedLegacyCredits(userId: number, monthly: number, wallet: number): Promise<number> {
+  const [state] = await db.select().from(legacyCreditCompatibilityStatesTable).where(eq(legacyCreditCompatibilityStatesTable.userId, userId)).limit(1);
+  if (!state) return Math.max(0, monthly) + Math.max(0, wallet);
+  const [latestGrant] = await db.select({ id: creditTransactionsTable.id, type: creditTransactionsTable.type })
+    .from(creditTransactionsTable)
+    .where(and(eq(creditTransactionsTable.userId, userId), sql`${creditTransactionsTable.type} in ('signup_grant', 'tier_grant')`))
+    .orderBy(desc(creditTransactionsTable.id))
+    .limit(1);
+  const cycleKey = latestGrant ? `${latestGrant.type}:${latestGrant.id}` : "legacy-initial";
+  const monthlyConverted = state.monthlyCycleKey === cycleKey ? state.monthlyLegacyCreditsConverted : 0;
+  return Math.max(0, monthly - monthlyConverted) + Math.max(0, wallet - state.walletLegacyCreditsConverted);
+}
+
+// Legacy balances remain preserved as evidence after conversion, but converted
+// value is spendable only through exact NEXUS micros so it cannot be spent twice.
 export async function hasCredits(userId: number): Promise<boolean> {
   const [row] = await db
-    .select({ monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, role: usersTable.role, active: usersTable.active })
+    .select({ monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, active: usersTable.active })
     .from(usersTable)
     .where(eq(usersTable.id, userId));
   if (row?.active !== true) return false;
-  if (row?.role === "FOUNDER_ADMIN") return true;
-  const total = (row?.monthly ?? 0) + (row?.wallet ?? 0);
-  return total > 0;
+  if (await unconvertedLegacyCredits(userId, row?.monthly ?? 0, row?.wallet ?? 0) > 0) return true;
+  const [compute] = await db
+    .select({ availableMicros: computeCreditAccountsTable.availableMicros })
+    .from(computeCreditAccountsTable)
+    .where(eq(computeCreditAccountsTable.userId, userId));
+  return (compute?.availableMicros ?? 0) > 0;
 }
 
 // Adjust monthly credits (creditsBalance). Delta may be negative.
@@ -281,20 +298,45 @@ export async function aiCreditsUsedToday(userId: number, now = new Date()): Prom
       eq(creditTransactionsTable.type, "usage"),
       gte(creditTransactionsTable.createdAt, startOfDay),
     ));
-  return Number(row?.used ?? 0);
+  const [strictRow] = await db
+    .select({ micros: sql<number>`coalesce(sum(${computeUsageRecordsTable.amountMicros}), 0)::bigint` })
+    .from(computeUsageRecordsTable)
+    .where(and(
+      eq(computeUsageRecordsTable.userId, userId),
+      gte(computeUsageRecordsTable.usageEndedAt, startOfDay),
+    ));
+  // Compatibility units: one legacy AI credit represented $0.02 at the
+  // documented non-promotional base rate, exactly 20,000 NEXUS micros.
+  const strictLegacyEquivalent = Math.ceil(Number(strictRow?.micros ?? 0) / 20_000);
+  return Number(row?.used ?? 0) + strictLegacyEquivalent;
 }
 
-/** Throws OutOfCreditsError / DailyAiLimitError when a user may not start another AI call. Founders are exempt. */
+/** Throws OutOfCreditsError / DailyAiLimitError when a user may not start another AI call. */
 export async function assertCanSpendAi(userId: number): Promise<void> {
   const [row] = await db
     .select({ role: usersTable.role, monthly: usersTable.creditsBalance, wallet: usersTable.walletBalance, active: usersTable.active })
     .from(usersTable)
     .where(eq(usersTable.id, userId));
   if (row?.active !== true) throw new OutOfCreditsError("This account is inactive and cannot start AI usage.");
-  if (row?.role === "FOUNDER_ADMIN") return;
-  if ((row?.monthly ?? 0) + (row?.wallet ?? 0) <= 0) throw new OutOfCreditsError();
+  const [compute] = await db
+    .select({ availableMicros: computeCreditAccountsTable.availableMicros })
+    .from(computeCreditAccountsTable)
+    .where(eq(computeCreditAccountsTable.userId, userId));
+  if (await unconvertedLegacyCredits(userId, row?.monthly ?? 0, row?.wallet ?? 0) <= 0 && (compute?.availableMicros ?? 0) <= 0) throw new OutOfCreditsError();
   const limit = dailyAiCreditLimit();
-  if (limit > 0 && (await aiCreditsUsedToday(userId)) >= limit) throw new DailyAiLimitError(limit);
+  if (limit > 0) {
+    const startOfDay = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+    const [legacyRow] = await db
+      .select({ used: sql<number>`coalesce(sum(-${creditTransactionsTable.amount}), 0)::int` })
+      .from(creditTransactionsTable)
+      .where(and(eq(creditTransactionsTable.userId, userId), eq(creditTransactionsTable.type, "usage"), gte(creditTransactionsTable.createdAt, startOfDay)));
+    const [strictRow] = await db
+      .select({ micros: sql<number>`coalesce(sum(${computeUsageRecordsTable.amountMicros}), 0)::bigint` })
+      .from(computeUsageRecordsTable)
+      .where(and(eq(computeUsageRecordsTable.userId, userId), gte(computeUsageRecordsTable.usageEndedAt, startOfDay)));
+    const usedMicros = Number(legacyRow?.used ?? 0) * 20_000 + Number(strictRow?.micros ?? 0);
+    if (usedMicros >= limit * 20_000) throw new DailyAiLimitError(limit);
+  }
 }
 
 export class SystemLimitError extends Error {

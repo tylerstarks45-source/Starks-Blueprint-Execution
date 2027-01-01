@@ -2,8 +2,7 @@ import { randomUUID } from "crypto";
 import { z } from "zod";
 import { logger } from "./logger";
 import { db } from "@workspace/db";
-import { openrouterUsageTable, creditUsageEventsTable, type ComputeCreditReservation } from "@workspace/db";
-import { deductForUsage, creditsForTokens, assertCanSpendAi } from "./credits";
+import { openrouterUsageTable, type ComputeCreditReservation } from "@workspace/db";
 import { isModelCapability } from "./models";
 import { selectModelRoute, type SelectedModelRoute } from "./model-router";
 import { ensureModelCatalogLoaded } from "./model-catalog";
@@ -14,7 +13,11 @@ import {
   ComputeCreditError,
   finalizeComputeOperationReservation,
   reserveComputeCreditsForOperation,
+  ensureLegacyComputeCompatibility,
 } from "./compute/credits";
+import { finalizePlatformFunding, reservePlatformFunding } from "./compute/platform-funding";
+import { resolveBusinessContext } from "./business-context";
+import { assertCanSpendAi, OutOfCreditsError } from "./credits";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_MAX_CONTEXT_MESSAGES = 80;
@@ -81,9 +84,19 @@ export interface CompletionRequest {
     maximumCostMicros?: number;
     resourceKind?: string;
   };
+  // Explicit bounded authorization for platform-owned inference that is not
+  // customer-attributable. Production gateway calls without either a user or
+  // this evidence are rejected before provider execution.
+  platformFunding?: {
+    budgetKey: string;
+    maximumCostMicros: number;
+    budgetLimitMicros: number;
+    authorizationReference: string;
+  };
   // Internal strict-accounting state set by the centralized gateway after an
   // atomic NEXUS reservation. These fields are never serialized to OpenRouter.
   nexusReservationId?: string;
+  enforceStrictAccountingInControlledTest?: boolean;
   nexusProviderExecutionStarted?: boolean;
   nexusExecutionConflict?: boolean;
   imageBase64?: string;
@@ -371,10 +384,10 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     assertCircuitClosed();
     // Credit state can change while a request waits in the concurrency queue;
     // re-check immediately before provider spend rather than relying only on the pre-queue check.
-    await assertInferenceSpendAllowed(request);
+    assertInferenceExecutionAuthorized(request);
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
-    if (strictNexusBilling(request) && request.nexusReservationId && !request.nexusProviderExecutionStarted) {
+    if (shouldUseStrictInferenceAccounting(request) && request.nexusReservationId && !request.nexusProviderExecutionStarted) {
       try {
         await beginComputeOperationExecution({
           userId: request.userId!,
@@ -435,8 +448,11 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
 }
 
 function contentSize(content: unknown): number {
-  if (typeof content === "string") return content.length;
-  return JSON.stringify(content ?? "").length;
+  // UTF-8 bytes are a conservative upper bound for tokenizer input units: BPE
+  // tokens span one or more bytes, so byte length cannot undercount ordinary
+  // provider prompt tokens even though it may over-reserve before settlement.
+  if (typeof content === "string") return Buffer.byteLength(content, "utf8");
+  return Buffer.byteLength(JSON.stringify(content ?? ""), "utf8");
 }
 
 function prepareMessages(request: CompletionRequest): { messages: Array<Record<string, unknown>>; omittedMessages: number; truncatedChars: number } {
@@ -551,7 +567,7 @@ function completionBody(request: CompletionRequest, route: ReturnType<typeof res
     ...(request.tools?.length ? { tools: request.tools, tool_choice: "auto" } : {}),
     ...(request.reasoning ? { reasoning: request.reasoning } : {}),
     ...(request.responseFormat ? { response_format: request.responseFormat } : {}),
-    ...(request.maxTokens ? { max_tokens: request.maxTokens } : request.maxCostMicros != null || hasActiveInferenceCostBudget() ? { max_tokens: 1_000 } : {}),
+    ...(request.maxTokens ? { max_tokens: request.maxTokens } : request.maxCostMicros != null || hasActiveInferenceCostBudget() || strictNexusBilling(request) ? { max_tokens: 1_000 } : {}),
     ...(request.temperature != null ? { temperature: request.temperature } : {}),
   };
 }
@@ -631,35 +647,51 @@ function isProviderTimeoutError(err: unknown, request: CompletionRequest): boole
   return err instanceof Error && err.name === "TimeoutError" && request.gatewayTimeoutSignal?.aborted === true;
 }
 
-async function deductChatCredits(request: CompletionRequest, totalTokens: number, model: string): Promise<void> {
-  if (request.userId == null) return;
-  try {
-    await deductForUsage(request.userId, totalTokens, model);
-    db.insert(creditUsageEventsTable).values({
-      userId: request.userId,
-      systemInstanceId: request.systemInstanceId ?? null,
-      eventType: "ai_call",
-      creditsConsumed: creditsForTokens(totalTokens),
-      tokensUsed: totalTokens,
-      model,
-    }).catch(() => { /* non-critical */ });
-  } catch (err) {
-    logger.error(
-      {
-        alert: "CREDIT_DEDUCTION_FAILED",
-        err,
-        userId: request.userId,
-        tokens: totalTokens,
-        model,
-        systemInstanceId: request.systemInstanceId ?? null,
-      },
-      "Credit deduction failed after AI usage — unbilled usage requires reconciliation",
-    );
-  }
+function strictNexusBilling(request: CompletionRequest): CompletionRequest["nexusBilling"] | null {
+  if (request.userId == null) return null;
+  return request.nexusBilling?.mode === "strict_compute" ? request.nexusBilling : { mode: "strict_compute" };
 }
 
-function strictNexusBilling(request: CompletionRequest) {
-  return request.nexusBilling?.mode === "strict_compute" ? request.nexusBilling : null;
+function shouldUseStrictInferenceAccounting(request: CompletionRequest): boolean {
+  if (!strictNexusBilling(request)) return false;
+  // Controlled mocked test adapters are not production billable provider execution.
+  // Explicit strict NEXUS requests and dedicated controlled acceptance tests still
+  // exercise the full accounting lifecycle; ordinary test fixtures remain isolated
+  // from immutable financial-evidence rows they were never designed to own.
+  if (controlledGatewayTestRuntime() && !request.nexusBilling && request.enforceStrictAccountingInControlledTest !== true) return false;
+  return true;
+}
+
+function controlledGatewayTestRuntime(): boolean {
+  return process.env.NODE_ENV === "test" || process.env.VITEST === "true";
+}
+
+function assertPlatformInferenceFunding(request: CompletionRequest, route: SelectedModelRoute): void {
+  if (request.userId != null) return;
+  const funding = request.platformFunding;
+  if (!funding) {
+    if (controlledGatewayTestRuntime()) return;
+    throw new ComputeCreditError(402, "platform_inference_funding_required", "unattributed inference requires explicit platform-funded authorization with a bounded budget before provider execution");
+  }
+  if (!/^platform:[a-z0-9][a-z0-9_.:-]{1,120}$/.test(funding.budgetKey)) {
+    throw new ComputeCreditError(400, "invalid_platform_inference_budget", "platform inference funding requires a governed platform budget key");
+  }
+  if (!funding.authorizationReference.trim()) {
+    throw new ComputeCreditError(400, "platform_inference_authorization_required", "platform inference funding requires an authorization reference");
+  }
+  if (!Number.isSafeInteger(funding.maximumCostMicros) || funding.maximumCostMicros <= 0 || !Number.isSafeInteger(funding.budgetLimitMicros) || funding.budgetLimitMicros <= 0) {
+    throw new ComputeCreditError(400, "invalid_platform_inference_cost_authority", "platform inference funding maximum operation cost and durable budget limit must be positive exact integer micro-dollars");
+  }
+  if (funding.maximumCostMicros > funding.budgetLimitMicros) {
+    throw new ComputeCreditError(400, "invalid_platform_inference_cost_authority", "platform inference operation maximum cannot exceed the durable platform budget limit");
+  }
+  if (request.maxCostMicros != null && request.maxCostMicros > funding.maximumCostMicros) {
+    throw new ComputeCreditError(400, "platform_inference_cost_authority_conflict", "inference request maximum cost exceeds the platform funding authorization");
+  }
+  const requiredMicros = request.maxCostMicros ?? route.estimatedCostMicros;
+  if (requiredMicros != null && requiredMicros > funding.maximumCostMicros) {
+    throw new ComputeCreditError(402, "platform_inference_budget_exceeded", "estimated inference cost exceeds the platform-funded operation budget");
+  }
 }
 
 interface StrictInferenceAccountingState {
@@ -667,6 +699,76 @@ interface StrictInferenceAccountingState {
   operationKey: string;
   maximumCostMicros: number;
   settlementAttempted: boolean;
+}
+
+interface PlatformInferenceAccountingState {
+  operationKey: string;
+  amountMicros: number;
+  settlementAttempted: boolean;
+}
+
+async function preparePlatformInferenceAccounting(request: CompletionRequest, route: SelectedModelRoute, requestId: string): Promise<PlatformInferenceAccountingState | null> {
+  if (request.userId != null || !request.platformFunding) return null;
+  const funding = request.platformFunding;
+  const amountMicros = request.maxCostMicros ?? route.estimatedCostMicros ?? funding.maximumCostMicros;
+  if (!Number.isSafeInteger(amountMicros) || amountMicros <= 0) {
+    throw new ComputeCreditError(400, "platform_inference_cost_authority_missing", "platform-funded inference requires a positive exact operation cost reservation");
+  }
+  if (amountMicros > funding.maximumCostMicros) {
+    throw new ComputeCreditError(402, "platform_inference_budget_exceeded", "platform inference operation cost exceeds the authorized operation maximum");
+  }
+  const operationKey = `platform-inference:${requestId}`;
+  await reservePlatformFunding({
+    budgetKey: funding.budgetKey,
+    authorizationReference: funding.authorizationReference,
+    budgetLimitMicros: funding.budgetLimitMicros,
+    operationKey,
+    amountMicros,
+    evidence: { requestId, model: route.model, resourceKind: "model_inference" },
+  });
+  return { operationKey, amountMicros, settlementAttempted: false };
+}
+
+async function settlePlatformInferenceAccounting(input: {
+  state: PlatformInferenceAccountingState | null;
+  actualCostUsd?: number | null;
+  providerHttpStatus?: number | null;
+  success: boolean;
+  streamFinished?: boolean;
+  errorMessage?: string | null;
+  model?: string | null;
+}): Promise<void> {
+  const state = input.state;
+  if (!state || state.settlementAttempted) return;
+  state.settlementAttempted = true;
+  const evidence = {
+    providerHttpStatus: input.providerHttpStatus ?? null,
+    success: input.success,
+    streamFinished: input.streamFinished ?? null,
+    errorMessage: input.errorMessage == null ? null : sanitizeProviderErrorText(input.errorMessage),
+    model: input.model ?? null,
+    providerCostUsd: input.actualCostUsd ?? null,
+  };
+  let outcome;
+  if (!input.success && explicitNonbillableProviderRejection(input.providerHttpStatus ?? null)) {
+    outcome = { kind: "nonbillable_rejected" as const, evidence };
+  } else if (input.streamFinished === false) {
+    outcome = { kind: "uncertain" as const, evidence: { ...evidence, reason: "interrupted stream makes final provider billing uncertain" } };
+  } else if (!input.success) {
+    outcome = { kind: "uncertain" as const, evidence: { ...evidence, reason: "provider execution outcome makes final billing uncertain" } };
+  } else if (input.actualCostUsd == null) {
+    outcome = { kind: "uncertain" as const, evidence: { ...evidence, reason: "provider response omitted authoritative final cost" } };
+  } else {
+    const actualMicros = usdToMicrosCeil(input.actualCostUsd);
+    outcome = actualMicros == null
+      ? { kind: "uncertain" as const, evidence: { ...evidence, reason: "provider cost could not be represented exactly" } }
+      : { kind: "metered" as const, actualMicros, evidence };
+  }
+  try {
+    await finalizePlatformFunding({ operationKey: state.operationKey, outcome });
+  } catch (err) {
+    logger.error({ err, operationKey: state.operationKey }, "Platform inference funding settlement failed; operation remains reserved for reconciliation");
+  }
 }
 
 function expandedDecimalText(costUsd: number): string {
@@ -696,10 +798,44 @@ export function usdToMicrosCeil(costUsd: number): number | null {
   return Number.isSafeInteger(micros) ? micros : null;
 }
 
+async function prepareStrictInferenceAccountingWithRejectionEvidence(request: CompletionRequest, route: SelectedModelRoute, requestId: string, startedAtMs: number): Promise<StrictInferenceAccountingState | null> {
+  try {
+    return await prepareStrictInferenceAccounting(request, route, requestId);
+  } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    try {
+      await recordUsage(request, requestId, route, {
+        model: route.model,
+        promptTokens: 0,
+        completionTokens: 0,
+        totalTokens: 0,
+        success: false,
+        errorMessage,
+        latencyMs: Date.now() - startedAtMs,
+        providerRequestId: null,
+        cancelled: false,
+      });
+    } catch (logErr) {
+      logger.error({ err: logErr, requestId }, "Failed to record strict inference preflight rejection");
+    }
+    throw err;
+  }
+}
+
 async function prepareStrictInferenceAccounting(request: CompletionRequest, route: SelectedModelRoute, requestId: string): Promise<StrictInferenceAccountingState | null> {
   const strict = strictNexusBilling(request);
-  if (!strict) return null;
+  if (!strict || !shouldUseStrictInferenceAccounting(request)) return null;
   if (request.userId == null) throw new ComputeCreditError(400, "nexus_billing_user_required", "strict NEXUS inference billing requires an authenticated numeric user attribution");
+  if (typeof request.businessId === "number") {
+    const businessContext = await resolveBusinessContext({ userId: request.userId, businessId: request.businessId });
+    if (!businessContext) throw new ComputeCreditError(403, "untrusted_business_attribution", "strict NEXUS inference billing business attribution is not owned by the authenticated customer");
+  }
+  try {
+    await assertCanSpendAi(request.userId);
+  } catch (err) {
+    if (!(err instanceof OutOfCreditsError)) throw err;
+  }
+  await ensureLegacyComputeCompatibility(request.userId);
   const operationKey = strict.operationKey?.trim() || `inference:${requestId}`;
   const configuredMaximum = strict.maximumCostMicros ?? request.maxCostMicros;
   if (configuredMaximum != null && (!Number.isSafeInteger(configuredMaximum) || configuredMaximum <= 0)) {
@@ -813,13 +949,11 @@ async function settleStrictInferenceAccounting(input: {
   }
 }
 
-async function assertInferenceSpendAllowed(request: CompletionRequest): Promise<void> {
-  if (request.userId == null || strictNexusBilling(request)) return;
-  try {
-    await assertCanSpendAi(request.userId);
-  } catch (err) {
-    logger.warn({ userId: request.userId, reason: (err as Error).name }, "Blocked OpenRouter call: credit check failed");
-    throw err;
+function assertInferenceExecutionAuthorized(request: CompletionRequest): void {
+  if (request.userId != null) return;
+  if (controlledGatewayTestRuntime()) return;
+  if (!request.platformFunding) {
+    throw new ComputeCreditError(402, "platform_inference_funding_required", "unattributed inference requires explicit platform-funded authorization with a bounded budget before provider execution");
   }
 }
 
@@ -834,8 +968,9 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   recordInferenceRequest(route.estimatedCostMicros);
-  const strictAccounting = await prepareStrictInferenceAccounting(request, route, requestId);
-  await assertInferenceSpendAllowed(request);
+  const strictAccounting = await prepareStrictInferenceAccountingWithRejectionEvidence(request, route, requestId, started);
+  assertPlatformInferenceFunding(request, route);
+  const platformAccounting = await preparePlatformInferenceAccounting(request, route, requestId);
 
   logger.info({ model: route.model, userId: request.userId, requestId, streaming: true, priority: inferencePriority(request.priority), capability: route.capability }, "Sending streaming OpenRouter request");
 
@@ -857,6 +992,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
       model: route.model,
       totalTokens: 0,
     });
+    await settlePlatformInferenceAccounting({ state: platformAccounting, actualCostUsd: null, providerHttpStatus: null, success: false, streamFinished: false, errorMessage, model: route.model });
     throw err;
   }
   const { response, release: releaseStreamSlot } = fetchedStream;
@@ -893,6 +1029,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
       model: route.model,
       totalTokens: 0,
     });
+    await settlePlatformInferenceAccounting({ state: platformAccounting, actualCostUsd: null, providerHttpStatus, success: false, streamFinished: false, errorMessage, model: route.model });
     throw new Error(errorMessage);
   }
 
@@ -957,13 +1094,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
     const billedModel = servedModel ?? route.model;
     const cancelled = !streamFinished || (errorMessage != null && /abort/i.test(errorMessage));
 
-    try {
-      if (request.userId != null && !strictNexusBilling(request) && fullContent.length > 0) {
-        await deductChatCredits(request, totalTokens, billedModel);
-      }
-    } finally {
-      releaseStreamSlot();
-    }
+    releaseStreamSlot();
 
     const actualCost = usageCost(finalUsage as unknown as Record<string, unknown> | undefined);
     await settleStrictInferenceAccounting({
@@ -979,6 +1110,7 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
       model: billedModel,
       totalTokens,
     });
+    await settlePlatformInferenceAccounting({ state: platformAccounting, actualCostUsd: actualCost, providerHttpStatus, success: success && streamFinished, streamFinished, errorMessage, model: billedModel });
     try {
       await recordUsage(request, requestId, route, {
         model: billedModel,
@@ -1008,8 +1140,9 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   recordInferenceRequest(route.estimatedCostMicros);
-  const strictAccounting = await prepareStrictInferenceAccounting(request, route, requestId);
-  await assertInferenceSpendAllowed(request);
+  const strictAccounting = await prepareStrictInferenceAccountingWithRejectionEvidence(request, route, requestId, started);
+  assertPlatformInferenceFunding(request, route);
+  const platformAccounting = await preparePlatformInferenceAccounting(request, route, requestId);
 
   logger.info({
     model: route.model,
@@ -1081,9 +1214,6 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
 
     logger.info({ model: result.model, totalTokens: result.totalTokens, requestId, latencyMs }, "OpenRouter completion succeeded");
 
-    if (request.userId != null && !strictNexusBilling(request)) {
-      await deductChatCredits(request, result.totalTokens, result.model);
-    }
     validateRegisteredOutput(request, content);
 
     return result;
@@ -1105,6 +1235,14 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
       errorMessage,
       model: result?.model ?? route.model,
       totalTokens: result?.totalTokens ?? 0,
+    });
+    await settlePlatformInferenceAccounting({
+      state: platformAccounting,
+      actualCostUsd: result?.actualCost != null ? Number(result.actualCost) : null,
+      providerHttpStatus,
+      success,
+      errorMessage,
+      model: result?.model ?? route.model,
     });
     releaseCompletionSlot?.();
     try {

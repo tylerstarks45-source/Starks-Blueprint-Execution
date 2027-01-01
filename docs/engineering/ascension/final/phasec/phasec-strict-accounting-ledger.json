@@ -1,0 +1,125 @@
+{
+  "ledgerVersion": "ascension-final.phasec-ledger.v1",
+  "phase": "ASCENSION Final Phase C",
+  "generatedAtUtc": "2027-01-01T03:55:17.251927Z",
+  "scope": "controlled_backend_strict_prepaid_nexus_accounting",
+  "accounting": {
+    "exactMicrosPerDollar": 1000000,
+    "computeCreditEqualsUsd": true,
+    "zeroMarkup": true,
+    "customerInferenceStrictByDefault": true,
+    "legacyPostHocProductionDeductionRemoved": true,
+    "unauthorizedAutoRechargePermitted": false,
+    "reservationSequence": [
+      "authenticate_user",
+      "trusted_tenant_business_scope",
+      "maximum_authorized_cost",
+      "available_balance_validation",
+      "atomic_reservation",
+      "operation_identity_binding",
+      "authorization",
+      "execution_start",
+      "actual_usage_tracking",
+      "finalize_or_reconcile",
+      "release_unused_reservation",
+      "immutable_ledger_evidence"
+    ],
+    "controlledTestStrictOptInFlag": "enforceStrictAccountingInControlledTest"
+  },
+  "legacyCompatibility": {
+    "migrationVersion": "legacy-credit-compute-compat/v1",
+    "microsPerLegacyCredit": 20000,
+    "baseRate": "50 legacy credits per USD",
+    "originalBalancesPreserved": true,
+    "doubleSpendPrevented": true,
+    "silentOverwrite": false,
+    "correctionReversibleEvidence": true
+  },
+  "platformFunding": {
+    "tables": [
+      "platform_funding_budgets",
+      "platform_funding_operations"
+    ],
+    "durableBoundedBudgets": true,
+    "anonymousProductionInferenceAllowed": false,
+    "selfHealingResearchBudgetKey": "platform:self-healing-research",
+    "selfHealingResearchBudgetLimitMicros": 1000000
+  },
+  "mediaAccounting": {
+    "sameStrictAuthorityAsInference": true,
+    "coveredKinds": [
+      "transcription",
+      "speech",
+      "image"
+    ],
+    "unfundedProviderExecutionBlocked": true
+  },
+  "resourceBoundaries": {
+    "cloudComputerSessions": "existing strict NEXUS compute substrate retained",
+    "persistentMeteredWorkers": "existing strict NEXUS metered-operation substrate retained",
+    "browserSessions": "current in-process controlled browser execution is not externally metered provider execution; no fabricated internal cost; externally metered future provider requires strict or independent authorization",
+    "nonAiBusinessOperations": "provider contracts plus ADAPT exact-micro independent financial authorization/evidence retained"
+  },
+  "registry": {
+    "seedCount": 466,
+    "addedCanonicalIds": [
+      "shared-infrastructure:compute:strict-prepaid-nexus-enforcement"
+    ]
+  },
+  "certification": {
+    "operationalSubsystemCount": 24,
+    "apiOperationCount": 1702,
+    "apiPathCount": 1531,
+    "migrationFileCount": 70,
+    "journalEntryCount": 70
+  },
+  "validation": {
+    "focusedPhaseC": "8 passed / 0 failed / 0 skipped",
+    "fullRegression": "1,091 passed / 2 intentionally skipped / 0 failed across 163 passed files and one skipped file",
+    "workerTei": "3 passed / 0 failed / 0 skipped",
+    "migrations": "70/70 migration records verified in both disposable PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "apiBuild": "passed inside isolated harness",
+    "secretScan": "33 changed files scanned; zero actionable findings; credential-shaped synthetic fixtures confirmed false positives",
+    "diffCheck": "passed",
+    "rootTypecheck": "passed",
+    "libraryTypecheck": "passed",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "generatedClients": "codegen passed with 714 export-collision preferences and no generated-client diff"
+  },
+  "acceptance": {
+    "insufficientBalanceBlocksProviderExecution": true,
+    "concurrentRequestsCannotOverspend": true,
+    "customerInferenceRequiresStrictAuthorization": true,
+    "mediaUsesSameAccountingAuthority": true,
+    "retriesDoNotDuplicateCharges": true,
+    "cancellationReconcilesUsage": true,
+    "providerUncertaintyHandledSafely": true,
+    "tenantBusinessAttributionIsolated": true,
+    "historicalBalancesPreserved": true,
+    "unauthorizedAutoRechargeAbsent": true,
+    "liveFinancialTransactionExecuted": false
+  },
+  "limitations": [
+    "controlled mocked provider evidence is not live production certification",
+    "legacy migration is correction-reversible rather than destructive rollback",
+    "internal browser/server CPU cost is not fabricated as provider cost",
+    "ambiguous non-AI provider side effects still require provider receipt reconciliation",
+    "platform funding owner-facing administration polish remains later integration work"
+  ],
+  "fileSha256": {
+    "artifacts/api-server/src/__tests__/ascension-final-phasec-strict-accounting.test.ts": "06a901d6b53d52ef5b56984dd09aeaa1f266c8be835b7a2d25e5af4b36c5d7c7",
+    "artifacts/api-server/src/lib/compute/credits.ts": "f06d0f43113cb4a7533a6a96a5a6d45f500c0dd9b1a480b4abe464f3a185c5ff",
+    "artifacts/api-server/src/lib/compute/platform-funding.ts": "4e0056fccdde4804be4a0cbb93f083b48fa44b352cce07785fbb4809bc984dc0",
+    "artifacts/api-server/src/lib/credits.ts": "2dd23eff2df7ce6a7a52dec75589b8bbbd2bc140b632ade919c72b46cf8aca95",
+    "artifacts/api-server/src/lib/model-router.ts": "947ea7f6533b195a4a844a79f517596315449c4990792b5920880a425585ef2d",
+    "artifacts/api-server/src/lib/openrouter.ts": "77d6b435c177db5c105da644d423369f4dce8a0928e42c14aa6d215c82e60747",
+    "artifacts/api-server/src/lib/openrouter-media.ts": "efc8d01f2f7140286bd5f80e951fbae817e7480ae83e43139e71893561b33e80",
+    "artifacts/api-server/src/lib/research-loop.ts": "4ba9fb03ebdcce7bd176d031fa3863d1e96c7764c9c3f064a0e88a5e26caccfb",
+    "artifacts/api-server/src/lib/ascension-certification/index.ts": "5eeed5e704c27c5252dc4c48efb86ec05da7ac4634ad9d881bfa5d6daed85041",
+    "lib/db/src/schema/compute.ts": "755a594a7a967546d37d2e5ef72f202fcb439800fef37184fdc894bdc1622d59",
+    "lib/db/drizzle/0068_chemical_the_spike.sql": "3232a0b95b0cc5673a2e60fcd72825fde176e7489e70b272c8e22e9e34cbf4c8",
+    "lib/db/drizzle/0069_platform_funding_budgets.sql": "3f2f8a4977ddfcb27eda283a28f52bf7fe563a8531a943e3fd87d1d9839be41f",
+    "docs/engineering/ascension/final/phasec/phasec-strict-accounting-report.md": "791cb65a042016d8b5e58c72fe94ff2bb5956b7b081ae5a0a151c4ec13df15d5"
+  }
+}

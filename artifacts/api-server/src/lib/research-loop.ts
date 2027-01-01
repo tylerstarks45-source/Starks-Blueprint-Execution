@@ -2,6 +2,8 @@ import { complete } from "./openrouter";
 import { MODELS, chainFor } from "./models";
 import { logEvent } from "./log-event";
 import { logger } from "./logger";
+import { and, eq } from "drizzle-orm";
+import { businessesTable, db, systemInstancesTable } from "@workspace/db";
 
 // ─── Root-cause research loop (Task #248, step 3) ──────────────────────────
 // Triggered by Continuous Monitoring / self-healing when a system error is
@@ -43,7 +45,37 @@ export interface RootCauseResearchResult {
  * and propose a fix. Never throws — on any failure returns a low-confidence
  * fallback result so callers can still create a meaningful Pending Approval.
  */
+async function resolveRootCauseCustomerAttribution(input: RootCauseResearchInput): Promise<{ userId: number | null }> {
+  if (input.businessId != null) {
+    const [business] = await db.select({ ownerId: businessesTable.ownerId }).from(businessesTable)
+      .where(eq(businessesTable.id, input.businessId)).limit(1);
+    if (business) return { userId: business.ownerId };
+  }
+  if (input.systemInstanceId != null) {
+    const [system] = await db.select({ userId: systemInstancesTable.userId }).from(systemInstancesTable)
+      .where(eq(systemInstancesTable.id, input.systemInstanceId)).limit(1);
+    if (system) return { userId: system.userId };
+    if (input.businessId != null) {
+      const [business] = await db.select({ ownerId: businessesTable.ownerId }).from(businessesTable)
+        .where(and(eq(businessesTable.id, input.businessId), eq(businessesTable.systemInstanceId, input.systemInstanceId))).limit(1);
+      if (business) return { userId: business.ownerId };
+    }
+  }
+  return { userId: null };
+}
+
 export async function runRootCauseResearch(input: RootCauseResearchInput): Promise<RootCauseResearchResult> {
+  const attribution = await resolveRootCauseCustomerAttribution(input).catch(() => ({ userId: null }));
+  const inferenceAttribution = attribution.userId == null
+    ? {
+        platformFunding: {
+          budgetKey: "platform:self-healing-research",
+          maximumCostMicros: 200_000,
+          budgetLimitMicros: 1_000_000,
+          authorizationReference: `self-healing-research:${input.component}:${input.systemInstanceId ?? "none"}:${input.businessId ?? "none"}`,
+        },
+      }
+    : { userId: attribution.userId, ...(input.businessId != null ? { businessId: input.businessId } : {}) };
   await logEvent({
     systemInstanceId: input.systemInstanceId,
     businessId: input.businessId,
@@ -60,6 +92,7 @@ export async function runRootCauseResearch(input: RootCauseResearchInput): Promi
     const searchResult = await complete({
       prompt: searchQuery,
       models: chainFor("research"),
+      ...inferenceAttribution,
     }).catch((err) => {
       logger.warn({ err }, "Research loop: web search step failed, continuing with base knowledge only");
       return { content: "[Web search unavailable — using base knowledge only]", model: RESEARCH_MODEL, promptTokens: 0, completionTokens: 0, totalTokens: 0, estimatedCost: null };
@@ -89,6 +122,7 @@ Respond with ONLY a single JSON object (no markdown, no prose) shaped exactly li
         "You are ASH's root-cause research engine. You give specific, evidence-based diagnoses — never vague filler. " +
         "Always respond with strictly valid JSON matching the requested shape.",
       model: SYNTHESIS_MODEL,
+      ...inferenceAttribution,
     });
 
     const jsonMatch = synthesis.content.match(/\{[\s\S]*\}/);

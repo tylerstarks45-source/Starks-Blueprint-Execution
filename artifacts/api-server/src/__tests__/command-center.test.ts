@@ -17,7 +17,7 @@ let bizIds: number[] = [];
 let token: string;
 
 const chat = (content: string) =>
-  new Response(JSON.stringify({ model: "test/model", choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }), {
+  new Response(JSON.stringify({ model: "test/model", choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cost: 0.000001 } }), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });

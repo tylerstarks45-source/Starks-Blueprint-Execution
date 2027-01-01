@@ -84,7 +84,7 @@ describe("ASCENSION final Phase B architectural consolidation", () => {
   });
 
   it("registers the consolidation implementation in the canonical capability inventory", () => {
-    expect(CANONICAL_CAPABILITY_SEED).toHaveLength(465);
+    expect(CANONICAL_CAPABILITY_SEED).toHaveLength(466);
     const row = CANONICAL_CAPABILITY_SEED.find((candidate) => candidate.canonicalId === "shared-infrastructure:canonical-architectural-consolidation");
     expect(row).toBeTruthy();
     expect(row?.authoritativeOwner).toBe("architectural-consolidation");

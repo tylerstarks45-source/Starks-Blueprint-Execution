@@ -11,6 +11,7 @@ import { SERVICE_READ_ACTIONS, businessConnectorScope, connectorScope, loadConne
 import { LAUNCH_ACTIONS, launchConnectorCredentials } from "../launch";
 import { toolActionKind } from "../ash-control/policy";
 import { getProviderOperationContract } from "../provider-gateway/contracts";
+import { recordCapabilityReuseDecision, searchCanonicalCapabilities } from "../canonical-capabilities";
 
 export type CapabilityStatus = "ready" | "connect" | "manual" | "missing";
 
@@ -197,14 +198,25 @@ export async function discoverCapabilities(userId: number, businessId: number | 
   if (!scope) return { error: "Business not found or its system connection is unavailable." } as const;
   if (!scope.businessActive) return { error: "The business is paused or archived." } as const;
   const capabilities = await capabilitiesInScope(scope);
+  const canonicalMatches = query.trim()
+    ? await searchCanonicalCapabilities({ query, includeInternal: false, limit: 8 })
+    : [];
+  const canonical = canonicalMatches.map((row) => ({
+    canonicalId: row.canonicalId,
+    name: row.name,
+    recordType: row.recordType,
+    authoritativeOwner: row.authoritativeOwner,
+    operationalMaturity: row.operationalMaturity,
+    scoreBasisPoints: Math.min(row.searchScoreBasisPoints, 10_000),
+  }));
   const terms = query.toLowerCase().match(/[a-z0-9]{2,}/g)?.slice(0, 12) ?? [];
-  if (!terms.length) return { capabilities };
+  if (!terms.length) return { capabilities, canonicalCapabilities: canonical };
   const ranked = capabilities.map(c => {
     const names = [c.name, c.key, ...c.actions.flatMap(a => [a.id, a.label]), ...c.providers.map(p => p.name)].join(" ").toLowerCase();
     const detail = [c.example, c.detail, ...c.tools].join(" ").toLowerCase();
     return { c, score: terms.reduce((score, term) => score + (names.includes(term) ? 3 : detail.includes(term) ? 1 : 0), 0) };
   });
-  return { capabilities: ranked.filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.c) };
+  return { capabilities: ranked.filter(r => r.score > 0).sort((a, b) => b.score - a.score).map(r => r.c), canonicalCapabilities: canonical };
 }
 
 export async function checkCapabilities(userId: number, keys: string[]): Promise<CapabilityView[]> {
@@ -217,6 +229,16 @@ export async function checkCapabilities(userId: number, keys: string[]): Promise
 
 /** Opens a request for each capability that isn't ready, skipping ones already open. */
 export async function requestMissingCapabilities(userId: number, keys: string[], ctx: { planId?: number | null; missionId?: number | null; reason?: string }) {
+  // Permanent reuse-before-build policy: every missing-capability request leaves
+  // an auditable canonical-registry decision before the platform considers new work.
+  for (const key of keys.slice(0, 16)) {
+    await recordCapabilityReuseDecision({
+      userId,
+      requester: "ash",
+      objective: ctx.reason ?? `Capability required: ${key}`,
+      proposedCapabilityName: key,
+    });
+  }
   const notReady = (await checkCapabilities(userId, keys)).filter((c) => c.status !== "ready");
   if (!notReady.length) return [];
   const open = await db.select({ capability: capabilityRequestsTable.capability }).from(capabilityRequestsTable)

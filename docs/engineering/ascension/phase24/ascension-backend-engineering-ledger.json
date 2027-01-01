@@ -4,7 +4,7 @@
   "generatedAtUtc": "2026-12-31T21:32:13.567224Z",
   "certificationArtifact": {
     "path": "docs/engineering/ascension/phase24/ascension-backend-certification.json",
-    "sha256": "bdab3ad2ba5e08ea33f285582353b9c05966765984edad0099d2c67123fd5dd8",
+    "sha256": "8ec2397a2914e1c01e40617f352f462175210dacb400c8963b1422d6fa0eba4d",
     "contractVersion": "ascension.backend-certification.v1",
     "status": "certified_controlled_backend_scope"
   },
@@ -6786,15 +6786,15 @@
   },
   "apiContracts": {
     "openApiPath": "lib/api-spec/openapi.yaml",
-    "openApiSha256": "76d79eb2a39dbb04fca41abc421525da7644be6eca777dd00aa386a3e8c0c1bd",
-    "operationCount": 1698,
-    "uniquePathCount": 1527,
+    "openApiSha256": "3cb46ac4b520f81e8c6ef56c356eeaf0eec895b867bf49206fe5fd4afc27237e",
+    "operationCount": 1702,
+    "uniquePathCount": 1531,
     "generatedReactClientPath": "lib/api-client-react/src/generated/api.ts",
-    "generatedReactClientSha256": "830fa8c7b84bb5fe4b6129e8cfd9870dfa2959e026fd814403bba2f392af611f",
+    "generatedReactClientSha256": "d972fac80fd0ec0f092147e253d30932623f7761052924b8dda7740b7a46b765",
     "generatedZodClientPath": "lib/api-zod/src/generated/api.ts",
-    "generatedZodClientSha256": "d05be181b934a04ac59089011c0eda1ea4535828707899fd733adc3f859c8167",
+    "generatedZodClientSha256": "ff1eb5c1f924f7549f86f3c38e7cea414152db6480586051802e4894d32e3d46",
     "phase43CapabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
-    "phase43CapabilityMapSha256": "7bd7263df4d1b39547199fb1c4e55156aac19e26c345e0f78675cf30622adb58",
+    "phase43CapabilityMapSha256": "78cea5d8f7ff4502b3e26b439a8356c0950127744b5b87006adde69376edb862",
     "missingScannedOperations": 0
   },
   "eventContracts": [
@@ -7013,8 +7013,8 @@
   },
   "migrationRequirements": {
     "migrationDirectory": "lib/db/drizzle",
-    "migrationFileCount": 67,
-    "journalEntryCount": 67,
+    "migrationFileCount": 68,
+    "journalEntryCount": 68,
     "journalSynchronized": true,
     "applyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate",
     "verifyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate:check",
@@ -7051,5 +7051,9 @@
     "17 extension hooks active; 413 declared extension points intentionally remain non-executable seams",
     "generated OpenAPI response remains a compatible object envelope while the committed artifact is the precise machine-readable output",
     "no live inference, unsupported media modality, payment settlement, external ownership mutation, deployment or public registration is claimed"
+  ],
+  "postPhase24AdditiveChanges": [
+    "ASCENSION Final Phase A added canonical capability governance operations and migration 0067; counts/hashes updated additively without weakening Phase 24 controls.",
+    "ASCENSION Final Phase A added canonical capability governance as a certified operational subsystem with endpoint authorization certification checks."
   ]
 }

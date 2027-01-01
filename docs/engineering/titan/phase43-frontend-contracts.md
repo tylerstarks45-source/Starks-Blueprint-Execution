@@ -74,7 +74,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | `business_lifecycle` | Individual Business Workspace | 7 | `business_lifecycle` (governed_ash_tool) |
 | `business_recommendations` | Individual Business Workspace | 4 | `review_strategy` (governed_ash_tool) |
 | `businesses` | Individual Business Workspace | 9 | `business_maintenance` (governed_ash_tool) |
-| `capabilities` | ASH Intelligence | 3 | `mission_control` (ash_intelligence_pathway) |
+| `capabilities` | ASH Intelligence | 7 | `mission_control` (ash_intelligence_pathway) |
 | `capability_intelligence` | ASH Intelligence | 8 | `mission_control` (ash_intelligence_pathway) |
 | `capability_planning` | ASH Intelligence | 10 | `mission_control` (ash_intelligence_pathway) |
 | `certification` | Owner Administration | 11 | `mission_control` (ash_intelligence_pathway) |

@@ -1006,9 +1006,26 @@
     ]
   },
   "operationalSubsystems": {
-    "requiredCount": 22,
-    "verifiedCount": 22,
+    "requiredCount": 23,
+    "verifiedCount": 23,
     "rows": [
+      {
+        "id": "canonical-capability-governance",
+        "layer": "E — shared intelligence infrastructure",
+        "purpose": "Authoritative typed capability inventory, alias-safe discovery, reuse-before-build decisions, registration, validation and duplicate-prevention governance.",
+        "implementationPaths": [
+          "artifacts/api-server/src/lib/canonical-capabilities/index.ts",
+          "artifacts/api-server/src/routes/capabilities.ts",
+          "lib/db/src/schema/canonical_capabilities.ts"
+        ],
+        "acceptanceEvidence": [
+          "artifacts/api-server/src/__tests__/ascension-final-phasea-canonical-capabilities.test.ts"
+        ],
+        "implementationPresent": true,
+        "acceptanceEvidencePresent": true,
+        "status": "verified",
+        "failures": []
+      },
       {
         "id": "centralized-openrouter-gateway",
         "layer": "E — shared intelligence infrastructure",
@@ -10150,15 +10167,15 @@
   },
   "apiContracts": {
     "openApiPath": "lib/api-spec/openapi.yaml",
-    "openApiSha256": "76d79eb2a39dbb04fca41abc421525da7644be6eca777dd00aa386a3e8c0c1bd",
-    "operationCount": 1698,
-    "uniquePathCount": 1527,
+    "openApiSha256": "3cb46ac4b520f81e8c6ef56c356eeaf0eec895b867bf49206fe5fd4afc27237e",
+    "operationCount": 1702,
+    "uniquePathCount": 1531,
     "generatedReactClientPath": "lib/api-client-react/src/generated/api.ts",
-    "generatedReactClientSha256": "830fa8c7b84bb5fe4b6129e8cfd9870dfa2959e026fd814403bba2f392af611f",
+    "generatedReactClientSha256": "d972fac80fd0ec0f092147e253d30932623f7761052924b8dda7740b7a46b765",
     "generatedZodClientPath": "lib/api-zod/src/generated/api.ts",
-    "generatedZodClientSha256": "d05be181b934a04ac59089011c0eda1ea4535828707899fd733adc3f859c8167",
+    "generatedZodClientSha256": "ff1eb5c1f924f7549f86f3c38e7cea414152db6480586051802e4894d32e3d46",
     "phase43CapabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
-    "phase43CapabilityMapSha256": "7bd7263df4d1b39547199fb1c4e55156aac19e26c345e0f78675cf30622adb58",
+    "phase43CapabilityMapSha256": "78cea5d8f7ff4502b3e26b439a8356c0950127744b5b87006adde69376edb862",
     "missingScannedOperations": 0
   },
   "eventContracts": [
@@ -10266,7 +10283,7 @@
   "frontendIntegrationMatrix": {
     "capabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
     "markdownPath": "docs/engineering/titan/phase43-frontend-contracts.md",
-    "markdownSha256": "3d6f042cdd9f98a1446187595b00feb20c640bc4df94e40b806533aa6e3175fd",
+    "markdownSha256": "e138eae5a68680bd35ae9e369f3f0a200a3b1612619c86dbec9399edbb21ab6d",
     "pageCount": 12,
     "pages": [
       "ASH Browser Intelligence",
@@ -10283,7 +10300,7 @@
       "Universal Connections Hub"
     ],
     "capabilityCount": 155,
-    "operationCount": 1698,
+    "operationCount": 1702,
     "generatedClientsRequired": true,
     "serverStateAuthoritative": true,
     "fabricatedProgressProhibited": true
@@ -10402,8 +10419,8 @@
   },
   "migrationRequirements": {
     "migrationDirectory": "lib/db/drizzle",
-    "migrationFileCount": 67,
-    "journalEntryCount": 67,
+    "migrationFileCount": 68,
+    "journalEntryCount": 68,
     "journalSynchronized": true,
     "applyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate",
     "verifyCommand": "node scripts/pnpm-shim.cjs --filter @workspace/scripts run db:migrate:check",

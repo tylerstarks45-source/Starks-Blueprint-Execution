@@ -92,6 +92,13 @@ interface OperationalSubsystemRequirement {
 
 export const ASCENSION_OPERATIONAL_SUBSYSTEMS: OperationalSubsystemRequirement[] = [
   {
+    id: "canonical-capability-governance",
+    layer: "E — shared intelligence infrastructure",
+    purpose: "Authoritative typed capability inventory, alias-safe discovery, reuse-before-build decisions, registration, validation and duplicate-prevention governance.",
+    implementationPaths: ["artifacts/api-server/src/lib/canonical-capabilities/index.ts", "artifacts/api-server/src/routes/capabilities.ts", "lib/db/src/schema/canonical_capabilities.ts"],
+    acceptanceEvidence: [test("ascension-final-phasea-canonical-capabilities.test.ts")],
+  },
+  {
     id: "centralized-openrouter-gateway",
     layer: "E — shared intelligence infrastructure",
     purpose: "Centralized governed inference, media modality enforcement, cost accounting and provider-boundary enforcement.",
@@ -407,6 +414,21 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
   if (!certificationEndpointContract) failures.push("frontend capability map is missing the ASCENSION backend certification endpoint");
   if (certificationEndpointContract?.permissions?.authenticated !== true || certificationEndpointContract.permissions.activeAccountRequired !== true || certificationEndpointContract.permissions.adminRequired !== true || certificationEndpointContract.permissions.public !== false) {
     failures.push("ASCENSION backend certification endpoint authorization metadata is incorrect");
+  }
+  const endpointContracts = (phase43.capabilities ?? []).flatMap((capability) => capability.apiEndpoints ?? []);
+  const canonicalValidationContract = endpointContracts.find((endpoint) => endpoint.method === "GET" && endpoint.path === "/canonical-capability-registry/validation");
+  if (!canonicalValidationContract) failures.push("frontend capability map is missing canonical capability registry validation");
+  if (canonicalValidationContract?.permissions?.authenticated !== true || canonicalValidationContract.permissions.adminRequired !== true || canonicalValidationContract.permissions.public !== false) {
+    failures.push("canonical capability registry validation endpoint authorization metadata is incorrect");
+  }
+  for (const required of [
+    { method: "GET", path: "/canonical-capabilities" },
+    { method: "GET", path: "/canonical-capabilities/{id}" },
+    { method: "POST", path: "/canonical-capability-reuse-decisions" },
+  ]) {
+    const contract = endpointContracts.find((endpoint) => endpoint.method === required.method && endpoint.path === required.path);
+    if (!contract) failures.push(`frontend capability map is missing ${required.method} ${required.path}`);
+    if (contract && (contract.permissions?.authenticated !== true || contract.permissions.public !== false)) failures.push(`${required.method} ${required.path} authorization metadata is incorrect`);
   }
 
   const migrations = migrationStats(repoRoot);

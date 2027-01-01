@@ -13118,6 +13118,112 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /canonical-capabilities:
+    get:
+      operationId: getCanonicalCapabilitiesContract
+      tags: [phase43-contracts]
+      summary: "GET /canonical-capabilities"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /canonical-capabilities/{id}:
+    get:
+      operationId: getCanonicalCapabilitiesIdContract
+      tags: [phase43-contracts]
+      summary: "GET /canonical-capabilities/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /canonical-capability-registry/validation:
+    get:
+      operationId: getCanonicalCapabilityRegistryValidationContract
+      tags: [phase43-contracts]
+      summary: "GET /canonical-capability-registry/validation"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /canonical-capability-reuse-decisions:
+    post:
+      operationId: postCanonicalCapabilityReuseDecisionsContract
+      tags: [phase43-contracts]
+      summary: "POST /canonical-capability-reuse-decisions"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                "businessId":
+                  type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "idempotencyKey":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "newImplementationReason":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "objective":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "proposedCapabilityName":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["objective","proposedCapabilityName"]
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /capabilities/audits:
     get:
       operationId: getCapabilitiesAuditsContract

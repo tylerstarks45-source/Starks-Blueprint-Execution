@@ -7766,6 +7766,46 @@ export const GetCapabilitiesContractResponse = zod.record(zod.string(), zod.unkn
 
 
 /**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capabilities
+ */
+export const GetCanonicalCapabilitiesContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capabilities/{id}
+ */
+export const GetCanonicalCapabilitiesIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetCanonicalCapabilitiesIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /canonical-capability-registry/validation
+ */
+export const GetCanonicalCapabilityRegistryValidationContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/capabilities.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /canonical-capability-reuse-decisions
+ */
+export const PostCanonicalCapabilityReuseDecisionsContractBody = zod.object({
+  "businessId": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "idempotencyKey": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "newImplementationReason": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "objective": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "proposedCapabilityName": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
+
+export const PostCanonicalCapabilityReuseDecisionsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
  * Phase 43 generated baseline contract for artifacts/api-server/src/routes/unified-external-capability.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary GET /capabilities/audits
  */

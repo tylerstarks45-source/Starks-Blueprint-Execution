@@ -190,12 +190,13 @@ export async function runPlanningEngine(params: {
   goal: AshGoal | null;
   tasks: AshTask[];
   isNewProject: boolean;
+  decisionMode?: "ai" | "deterministic";
 }): Promise<PlanningEngineResult> {
   const { userId, project, goal, tasks, isNewProject } = params;
 
   // 1. Milestones/phases (large objectives only; no-op for short chat turns).
   let milestones = await safeStep(
-    () => planMilestonesForGoal({ projectId: project.id, goalId: goal?.id ?? null, objective: project.objective ?? "", isNewProject, userId }),
+    () => planMilestonesForGoal({ projectId: project.id, goalId: goal?.id ?? null, objective: project.objective ?? "", isNewProject, userId, deterministic: params.decisionMode === "deterministic" }),
     [],
     "milestone planning",
   );
@@ -236,7 +237,7 @@ export async function runPlanningEngine(params: {
     const currentTask = nextTask;
     const connectedCredentialCount = await safeStep(() => countConnectedCredentials(userId), 0, "credential count");
     decision = await safeStep(
-      () => evaluateExecutionDecision({ task: currentTask, goal, connectedCredentialCount, userId, lessonEvidence: learningEvidence.consultedLessons }),
+      () => evaluateExecutionDecision({ task: currentTask, goal, connectedCredentialCount, userId, lessonEvidence: learningEvidence.consultedLessons, decisionMode: params.decisionMode ?? "ai" }),
       null,
       "decision evaluation",
     );

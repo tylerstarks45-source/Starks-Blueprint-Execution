@@ -4473,25 +4473,31 @@
           "extensionPointId": "execution-cancelled",
           "description": "Fires when an execution is cancelled. Future Reflection systems subscribe to evaluate cancellation patterns. Payload: { execution: ExecutiveExecution, reason?: string }.",
           "declaredBy": "executive-execution",
-          "registeredProviderCount": 0,
-          "providerBrains": [],
-          "executableHandlers": false
+          "registeredProviderCount": 1,
+          "providerBrains": [
+            "automation-execution-brain"
+          ],
+          "executableHandlers": true
         },
         {
           "extensionPointId": "execution-completed",
           "description": "Fires when an execution transitions to completed (success=true). Future Learning and Reflection systems subscribe here. Payload: ExecutiveExecution.",
           "declaredBy": "executive-execution",
-          "registeredProviderCount": 0,
-          "providerBrains": [],
-          "executableHandlers": false
+          "registeredProviderCount": 1,
+          "providerBrains": [
+            "self-improving-brain"
+          ],
+          "executableHandlers": true
         },
         {
           "extensionPointId": "execution-failed",
           "description": "Fires when an execution transitions to failed. Future Recovery Intelligence and Learning systems subscribe here. Payload: { execution: ExecutiveExecution, failureReason: string }.",
           "declaredBy": "executive-execution",
-          "registeredProviderCount": 0,
-          "providerBrains": [],
-          "executableHandlers": false
+          "registeredProviderCount": 1,
+          "providerBrains": [
+            "automation-execution-brain"
+          ],
+          "executableHandlers": true
         },
         {
           "extensionPointId": "execution-intelligence",

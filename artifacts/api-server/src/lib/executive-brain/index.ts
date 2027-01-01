@@ -6,6 +6,7 @@ import { consolidate } from "../cognitive-foundation/cognitive-memory";
 import { resolveActiveProject, updateProjectRollup } from "./project-manager";
 import { resolveGoalForRequest } from "./goal-manager";
 import { planTasks } from "./task-planner";
+import { runPlanningEngine } from "../planning-engine";
 import type { ExecutiveBrainRequest, ExecutiveBrainResult } from "./types";
 import type { ExecutiveReasoningResult } from "../cognitive-foundation/types";
 // Build 006: Executive Context Engine
@@ -251,7 +252,24 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
     throw err;
   }
 
-  const firstPendingTask = tasks.find((t) => t.status === "pending") ?? tasks[0] ?? null;
+  // Canonical executable planning validates readiness, consults verified
+  // lessons, prioritizes the backlog and evaluates the next execution decision.
+  // It is fail-open here only to preserve the existing conversation fallback;
+  // deterministic conversation mode does not add a model round trip.
+  let canonicalPlanning: ExecutiveBrainResult["canonicalPlanning"];
+  try {
+    canonicalPlanning = await runPlanningEngine({
+      userId,
+      project,
+      goal,
+      tasks,
+      isNewProject: isNew,
+      decisionMode: req.planningMode ?? "ai",
+    });
+  } catch (err) {
+    logger.warn({ err, userId }, "Executive Brain: canonical executable planning failed — continuing without its context note");
+  }
+  const firstPendingTask = canonicalPlanning?.nextTask ?? tasks.find((t) => t.status === "pending") ?? tasks[0] ?? null;
   const nextPhase = isNew ? "planning" : (project.currentPhase ?? "execution");
 
   try {
@@ -607,7 +625,8 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
     logger.warn({ err }, "Executive Brain: unified cognitive cycle failed (ignored) — all summaries undefined");
   }
 
-  const brainContextNote = await buildContextNote({ isNew, project, goal, tasks, orchestrationResult, reasoningResult, contextSnapshot, judgmentId, activeGoals, activePlans, activePlanId, activeExecutions, activeExecutionId, observationSummary, reflectionSummary, learningSummary, governanceSummary, businessGraphSummary, businessAnalysisSummary, opportunityDiscoverySummary, simulationSummary, decisionSummary, strategySummary, planningSummary, capabilitySummary, operationalSummary, executionOrchestrationSummary, authoritySummary, executionRiskSummary, executionSimulationSummary, workflowSummary, universalExecutionSummary, adapterFrameworkSummary, capabilityIntelligenceSummary, platformInfrastructureSummary, globalTechnologySummary, technologyRelationshipSummary, technologyEvolutionSummary, systemsDynamicsSummary, tradeoffIntelligenceSummary, portfolioIntelligenceSummary, priorityIntelligenceSummary, unifiedOrchestrationSummary, unifiedGraphView, operatingLayerSummary, connectionHubSummary, certificationSummary, hardeningSummary, uposSummary, uwpsSummary, ubafSummary, ubreSummary, uafSummary, uvcfSummary, uceSummary, bebSummary, ucieSummary, ubpeSummary, urcmpSummary, ueciosSummary, userId });
+  const baseBrainContextNote = await buildContextNote({ isNew, project, goal, tasks, orchestrationResult, reasoningResult, contextSnapshot, judgmentId, activeGoals, activePlans, activePlanId, activeExecutions, activeExecutionId, observationSummary, reflectionSummary, learningSummary, governanceSummary, businessGraphSummary, businessAnalysisSummary, opportunityDiscoverySummary, simulationSummary, decisionSummary, strategySummary, planningSummary, capabilitySummary, operationalSummary, executionOrchestrationSummary, authoritySummary, executionRiskSummary, executionSimulationSummary, workflowSummary, universalExecutionSummary, adapterFrameworkSummary, capabilityIntelligenceSummary, platformInfrastructureSummary, globalTechnologySummary, technologyRelationshipSummary, technologyEvolutionSummary, systemsDynamicsSummary, tradeoffIntelligenceSummary, portfolioIntelligenceSummary, priorityIntelligenceSummary, unifiedOrchestrationSummary, unifiedGraphView, operatingLayerSummary, connectionHubSummary, certificationSummary, hardeningSummary, uposSummary, uwpsSummary, ubafSummary, ubreSummary, uafSummary, uvcfSummary, uceSummary, bebSummary, ucieSummary, ubpeSummary, urcmpSummary, ueciosSummary, userId });
+  const brainContextNote = `${baseBrainContextNote}${canonicalPlanning?.contextNote ?? ""}`;
 
   logger.info(
     {
@@ -633,6 +652,7 @@ export async function runExecutiveBrain(req: ExecutiveBrainRequest): Promise<Exe
     tasks,
     isNewProject: isNew,
     brainContextNote,
+    canonicalPlanning,
     reasoningResult,
     contextSnapshotId,
     judgmentId,

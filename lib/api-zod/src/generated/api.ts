@@ -5174,9 +5174,11 @@ export const PostAiOpenrouterSendTestPromptContractResponse = zod.record(zod.str
 
 
 /**
- * Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /ai/openrouter/test-connection
  */
+export const PostAiOpenrouterTestConnectionContractBody = zod.record(zod.string(), zod.unknown())
+
 export const PostAiOpenrouterTestConnectionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
@@ -5794,6 +5796,7 @@ export const PostAssetsTranslateContractResponse = zod.record(zod.string(), zod.
  * @summary POST /auth/admin-bootstrap
  */
 export const PostAuthAdminBootstrapContractBody = zod.object({
+  "confirmPrivilegedRoleAssignment": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "email": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "newPassword": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "role": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
@@ -5899,6 +5902,7 @@ export const PostAuthRequestResetContractResponse = zod.record(zod.string(), zod
  * @summary POST /auth/resend-verification
  */
 export const PostAuthResendVerificationContractBody = zod.object({
+  "confirmPrivilegedRoleAssignment": zod.boolean().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "email": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "newPassword": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
   "role": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
@@ -9377,7 +9381,9 @@ export const PostCustomIntegrationsIdRevokeContractParams = zod.object({
   "id": zod.coerce.string()
 })
 
-export const PostCustomIntegrationsIdRevokeContractBody = zod.record(zod.string(), zod.unknown())
+export const PostCustomIntegrationsIdRevokeContractBody = zod.object({
+  "reason": zod.unknown().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+})
 
 export const PostCustomIntegrationsIdRevokeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
@@ -15561,47 +15567,53 @@ export const GetMediaGenJobsJobIdContractResponse = zod.record(zod.string(), zod
 
 
 /**
- * Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/music
  */
 export const PostMediaGenMusicContractBody = zod.object({
-  "durationSeconds": zod.number().optional(),
-  "mood": zod.string().optional(),
-  "prompt": zod.string(),
-  "style": zod.string().optional()
+  "durationSeconds": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "mood": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "prompt": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "style": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
-export const PostMediaGenMusicContractResponse = zod.void()
+export const PostMediaGenMusicContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
 /**
- * Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/tts
  */
 export const PostMediaGenTtsContractBody = zod.object({
-  "model": zod.string().optional(),
-  "text": zod.string(),
-  "voice": zod.string().optional()
+  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
 export const PostMediaGenTtsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
 /**
- * Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/video
  */
 export const PostMediaGenVideoContractBody = zod.object({
-  "aspectRatio": zod.string().optional(),
-  "avatarId": zod.string().optional(),
-  "durationSeconds": zod.number().optional(),
-  "prompt": zod.string(),
-  "script": zod.string().optional(),
-  "style": zod.string().optional(),
-  "voiceId": zod.string().optional()
+  "aspectRatio": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "avatarId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "durationSeconds": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "prompt": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "script": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "style": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
+  "voiceId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
 })
 
-export const PostMediaGenVideoContractResponse = zod.void()
+export const PostMediaGenVideoContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
 /**
@@ -21630,6 +21642,10 @@ export const GetAdaptIntegrationsIdContractParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const GetAdaptIntegrationsIdContractQueryParams = zod.object({
+  "includeLifecycle": zod.coerce.string().optional()
+})
+
 export const GetAdaptIntegrationsIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
@@ -21886,3 +21902,148 @@ export const PostAdaptProceduresIdRevalidateContractResponse = zod.record(zod.st
  * @summary GET /diagnostics/runtime
  */
 export const GetDiagnosticsRuntimeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/business-workflow
+ */
+export const PostExecutiveBrainBusinessWorkflowContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostExecutiveBrainBusinessWorkflowContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/metadata
+ */
+export const GetMcpMetadataContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers
+ */
+export const GetMcpServersContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers
+ */
+export const PostMcpServersContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpServersContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers/{id}
+ */
+export const GetMcpServersIdContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetMcpServersIdContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/approve-config
+ */
+export const PostMcpServersIdApproveConfigContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostMcpServersIdApproveConfigContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpServersIdApproveConfigContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers/{id}/audit
+ */
+export const GetMcpServersIdAuditContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetMcpServersIdAuditContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/discover
+ */
+export const PostMcpServersIdDiscoverContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostMcpServersIdDiscoverContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpServersIdDiscoverContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/health
+ */
+export const PostMcpServersIdHealthContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostMcpServersIdHealthContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpServersIdHealthContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/revoke
+ */
+export const PostMcpServersIdRevokeContractParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const PostMcpServersIdRevokeContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpServersIdRevokeContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/approve
+ */
+export const PostMcpToolsToolIdApproveContractParams = zod.object({
+  "toolId": zod.coerce.string()
+})
+
+export const PostMcpToolsToolIdApproveContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpToolsToolIdApproveContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/execute
+ */
+export const PostMcpToolsToolIdExecuteContractParams = zod.object({
+  "toolId": zod.coerce.string()
+})
+
+export const PostMcpToolsToolIdExecuteContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpToolsToolIdExecuteContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/reject
+ */
+export const PostMcpToolsToolIdRejectContractParams = zod.object({
+  "toolId": zod.coerce.string()
+})
+
+export const PostMcpToolsToolIdRejectContractBody = zod.record(zod.string(), zod.unknown())
+
+export const PostMcpToolsToolIdRejectContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')

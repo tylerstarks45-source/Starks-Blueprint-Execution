@@ -1,0 +1,259 @@
+{
+  "apiSurface": {
+    "authenticatedOperations": [
+      "GET /api/mcp/metadata",
+      "POST /api/mcp/servers",
+      "GET /api/mcp/servers",
+      "GET /api/mcp/servers/{id}",
+      "POST /api/mcp/servers/{id}/approve-config",
+      "POST /api/mcp/servers/{id}/discover",
+      "POST /api/mcp/servers/{id}/health",
+      "POST /api/mcp/servers/{id}/revoke",
+      "GET /api/mcp/servers/{id}/audit",
+      "POST /api/mcp/tools/{toolId}/approve",
+      "POST /api/mcp/tools/{toolId}/reject",
+      "POST /api/mcp/tools/{toolId}/execute"
+    ],
+    "newAshToolAdded": false,
+    "newBackendOperationsAdded": true,
+    "reason": "Per-invocation MCP argument authorization is not yet represented as an exact unified approval binding; exposing autonomous ASH execution now would weaken owner control. Authenticated owner/API execution is the controlled Phase 13 surface."
+  },
+  "contractVersions": {
+    "mcp": "ascension.mcp.v1",
+    "mcpProtocolInitializeVersion": "2025-06-18",
+    "openRouterInferenceGateway": "unchanged-centralized-gateway",
+    "phase43Contracts": "regenerated-structural-baseline"
+  },
+  "controlledAcceptanceEvidence": {
+    "externalCommercialServiceUsed": false,
+    "liveProviderInferenceUsed": false,
+    "operationsDemonstrated": [
+      "registration without launch",
+      "cross-user isolation",
+      "credential-sharing conflict rejection",
+      "pre-approval discovery rejection",
+      "exact config approval",
+      "discovery and malicious quarantine",
+      "unapproved execution rejection",
+      "malicious approval/execution rejection",
+      "strict schema and raw-secret rejection",
+      "approved execution with scoped credential evidence",
+      "credential-rotation denial",
+      "health check",
+      "live schema-change denial before rediscovery",
+      "schema-change renewed review and re-execution",
+      "live identity-change denial before rediscovery",
+      "identity-change renewed review and re-execution",
+      "revocation denial",
+      "immutable audit verification"
+    ],
+    "realCredentialUsed": false,
+    "serverMode": "locally generated controlled MCP stdio fixture"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/mcp/index.ts",
+    "artifacts/api-server/src/lib/mcp/security.ts",
+    "artifacts/api-server/src/lib/mcp/stdio-client.ts",
+    "artifacts/api-server/src/routes/mcp.ts",
+    "artifacts/api-server/src/routes/index.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase13-mcp.test.ts",
+    "lib/db/src/schema/mcp.ts",
+    "lib/db/src/schema/index.ts",
+    "lib/db/drizzle/0065_governed_mcp.sql",
+    "lib/db/drizzle/meta/0065_snapshot.json",
+    "lib/db/drizzle/meta/_journal.json",
+    "lib/api-spec/openapi.yaml",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase13/ascension-mcp-ledger.json",
+    "docs/engineering/ascension/phase13/phase13-implementation-report.md",
+    "lib/api-client-react/src/generated/api.schemas.ts",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "lib/api-zod/src/generated/types/index.ts",
+    "lib/api-zod/src/generated/types/postAuthAdminBootstrapContractBody.ts",
+    "lib/api-zod/src/generated/types/postAuthResendVerificationContractBody.ts",
+    "lib/api-zod/src/generated/types/postCustomIntegrationsIdRevokeContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenMusicContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenTtsContractBody.ts",
+    "lib/api-zod/src/generated/types/postMediaGenVideoContractBody.ts",
+    "lib/api-zod/src/index.ts",
+    "lib/api-zod/src/generated/types/getAdaptIntegrationsIdContractParams.ts",
+    "lib/api-zod/src/generated/types/postAiOpenrouterTestConnectionContractBody.ts",
+    "lib/api-zod/src/generated/types/postExecutiveBrainBusinessWorkflowContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdApproveConfigContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdDiscoverContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdHealthContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpServersIdRevokeContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdApproveContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdExecuteContractBody.ts",
+    "lib/api-zod/src/generated/types/postMcpToolsToolIdRejectContractBody.ts"
+  ],
+  "frontendContractUpdates": {
+    "frontendRuntimeSourceChanged": false,
+    "generatedReactAndZodClientsRegenerated": true,
+    "openApiRegenerated": true,
+    "operatorVisualControlsImplemented": false,
+    "phase43CapabilityMapRegenerated": true,
+    "replitSynchronizationPerformed": false,
+    "structuralVerificationPassed": true
+  },
+  "generatedAtUtc": "2026-12-31T09:33:03Z",
+  "inheritedEngineeringInventory": {
+    "brains": 25,
+    "cognitiveCapabilities": 136,
+    "extensionPoints": 430,
+    "note": "Inherited inventory preserved; no brain, cognitive capability, extension point or ASH tool contract was added or removed in Phase 13.",
+    "sourceLedger": "docs/engineering/ascension/phase12/ascension-adapt-connector-lifecycle-ledger.json",
+    "sourceLedgerSha256": "403343493d38ef3218aac91148ad03e55c699e312fd8824fd513956b943219ad",
+    "unifiedAshToolContracts": 68
+  },
+  "ledgerVersion": "ascension-phase13-mcp-v1",
+  "mcpLifecycle": {
+    "implementedTransports": [
+      "stdio"
+    ],
+    "steps": [
+      "register_without_launch",
+      "exact_config_owner_approval",
+      "sandboxed_initialize",
+      "paginated_tool_discovery",
+      "server_identity_pinning",
+      "tool_definition_pinning",
+      "malicious_tool_quarantine",
+      "exact_tool_owner_approval",
+      "execution_time_identity_verification",
+      "execution_time_tool_definition_verification",
+      "controlled_execution",
+      "health_monitoring",
+      "credential_renewal_reapproval",
+      "revocation_without_history_deletion"
+    ],
+    "supportedCapabilitySurface": [
+      "tools"
+    ],
+    "unsupportedCapabilitySurfaces": [
+      "resources",
+      "prompts",
+      "subscriptions",
+      "sampling"
+    ],
+    "unsupportedTransports": [
+      "streamable_http",
+      "sse",
+      "websocket"
+    ]
+  },
+  "remainingLimitations": [
+    "Only local stdio transport is implemented; remote transports are explicitly unsupported.",
+    "MCP resources, prompts, subscriptions and sampling are not implemented.",
+    "The constrained process sandbox is not complete mandatory OS isolation; non-Node commands do not receive Node permission-model restrictions and network egress is not comprehensively blocked.",
+    "Schema validation covers the governed subset rather than complete JSON Schema semantics.",
+    "Schema pinning cannot make a malicious server implementation honest when the public schema is unchanged.",
+    "MCP execution is not exposed as an autonomous ASH tool pending exact per-invocation approval binding.",
+    "Controlled fixture evidence is not live external commercial MCP service operation."
+  ],
+  "reviewedSourceCheckpoint": {
+    "ciAtFinalValidatedCommit": "passed",
+    "controlledPr": "https://github.com/tylerstarks45-source/Starks-Blueprint-Execution/pull/141",
+    "devinReviewAtFinalValidatedCommit": "passed",
+    "finalValidatedCommit": "13bcdf00156729f17b6d8b7537509da71f415b73",
+    "finalValidatedTree": "465ae095235021e5e38ba48f415bb718161e9352",
+    "implementationCommit": "80ecebb9a8d998b15f2d9177b81d20d417110b28"
+  },
+  "sandboxProfile": {
+    "argumentCapBytes": 20000,
+    "environment": "scrubbed_runtime_allowlist_plus_declared_saved_credential_bindings",
+    "ephemeralWorkingDirectory": true,
+    "networkEgressComprehensivelyBlocked": false,
+    "nodePermissionModel": "enabled for direct node/node.exe commands launching an absolute .js/.cjs/.mjs entrypoint",
+    "osMandatoryIsolation": false,
+    "resultCapBytes": 50000,
+    "shell": false,
+    "stdoutCapBytes": 1000000,
+    "timeoutMs": 10000,
+    "type": "constrained_process_sandbox"
+  },
+  "scope": "ASCENSION Phase 13 governed MCP client, exact server/tool authorization, controlled stdio execution, malicious-tool rejection, credential isolation, immutable audit evidence and frontend contract mapping",
+  "securityControls": {
+    "auditEventsImmutable": true,
+    "automaticRetry": false,
+    "credentialFingerprintBoundToApproval": true,
+    "credentialRotationBlocksExecution": true,
+    "credentialValuesReturnedOrPersisted": false,
+    "criticalMaliciousToolsApprovable": false,
+    "exactApprovedToolDefinitionPinned": true,
+    "exactConfigApprovalRequiredBeforeLaunch": true,
+    "inheritedProviderSecretsPresentInChild": false,
+    "liveToolDefinitionVerifiedBeforeExecution": true,
+    "mcpSamplingImplemented": false,
+    "openRouterBypassIntroduced": false,
+    "rawSecretsInCommandOrArgumentsRejected": true,
+    "registrationLaunchesProcess": false,
+    "sameCredentialReferenceShareableAcrossServers": false,
+    "savedCredentialReferencesOnly": true,
+    "serverIdentityVerifiedBeforeExecution": true,
+    "shellInterpretersRejectedAsCommands": true,
+    "shellUsed": false,
+    "unapprovedToolsExecutable": false
+  },
+  "validation": {
+    "apiClientCodegen": {
+      "libraryTypecheck": true,
+      "reactClient": true,
+      "status": "passed",
+      "zodClient": true
+    },
+    "apiTypecheck": {
+      "status": "passed"
+    },
+    "diffCheck": {
+      "command": "git diff --cached --check",
+      "status": "passed"
+    },
+    "focused": {
+      "filesPassed": 1,
+      "migrationRecordsPerDisposableDatabase": 66,
+      "status": "passed",
+      "testsFailed": 0,
+      "testsPassed": 1,
+      "testsSkipped": 0
+    },
+    "fullRegression": {
+      "filesPassed": 149,
+      "filesSkipped": 1,
+      "migrationRecordsPerDisposableDatabase": 66,
+      "status": "passed",
+      "testsFailed": 0,
+      "testsPassed": 1023,
+      "testsSkipped": 2
+    },
+    "phase43Contracts": {
+      "extraOpenApiOperations": 0,
+      "missingOpenApiOperations": 0,
+      "resolvedOperations": 1680,
+      "status": "passed"
+    },
+    "secretScan": {
+      "mode": "staged",
+      "objectsOrFilesScanned": 17,
+      "status": "passed",
+      "uniqueFindings": 0
+    },
+    "webProductionBuild": {
+      "status": "passed"
+    },
+    "workerTeiRegression": {
+      "filesPassed": 2,
+      "status": "passed",
+      "testsFailed": 0,
+      "testsPassed": 3,
+      "testsSkipped": 0
+    },
+    "workspaceTypecheck": {
+      "status": "passed"
+    }
+  }
+}

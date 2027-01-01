@@ -117,6 +117,7 @@ import type {
   GetAdaptFinancialEntriesContractParams,
   GetAdaptFinancialSummaryContractParams,
   GetAdaptIntegrationsContractParams,
+  GetAdaptIntegrationsIdContractParams,
   GetAdaptLearningEventsContractParams,
   GetAdaptOperationsContractParams,
   GetAdaptPlatformsContractParams,
@@ -530,6 +531,7 @@ import type {
   PostAdminStripeProvisionUserContractBody,
   PostAffiliateLinkIdConversionContractBody,
   PostAiOpenrouterSendTestPromptContractBody,
+  PostAiOpenrouterTestConnectionContractBody,
   PostAiOpenrouterTestModelContractBody,
   PostAiOrchestratorAgentContractBody,
   PostAiOrchestratorAgentStreamContractBody,
@@ -823,6 +825,7 @@ import type {
   PostExecutionOrchestrationOrchestrateBusinessIdContractBody,
   PostExecutionRiskAssessRiskBusinessIdContractBody,
   PostExecutionSimulationSimulateExecutionBusinessIdContractBody,
+  PostExecutiveBrainBusinessWorkflowContractBody,
   PostExecutiveBrainGraphClustersContractBody,
   PostExecutiveBrainGraphClustersIdMembersContractBody,
   PostExecutiveBrainGraphRelationshipsContractBody,
@@ -907,6 +910,14 @@ import type {
   PostLearningPackagesPackageIdVersionsContractBody,
   PostLearningResearchCyclesContractBody,
   PostLearningResearchCyclesRunDueContractBody,
+  PostMcpServersContractBody,
+  PostMcpServersIdApproveConfigContractBody,
+  PostMcpServersIdDiscoverContractBody,
+  PostMcpServersIdHealthContractBody,
+  PostMcpServersIdRevokeContractBody,
+  PostMcpToolsToolIdApproveContractBody,
+  PostMcpToolsToolIdExecuteContractBody,
+  PostMcpToolsToolIdRejectContractBody,
   PostMediaGenImageContractBody,
   PostMediaGenMusicContractBody,
   PostMediaGenTtsContractBody,
@@ -20015,17 +20026,17 @@ export const getPostAiOpenrouterTestConnectionContractUrl = () => {
 }
 
 /**
- * Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /ai/openrouter/test-connection
  */
-export const postAiOpenrouterTestConnectionContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+export const postAiOpenrouterTestConnectionContract = async (postAiOpenrouterTestConnectionContractBody?: PostAiOpenrouterTestConnectionContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
 
   return customFetch<ContractJsonObject>(getPostAiOpenrouterTestConnectionContractUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postAiOpenrouterTestConnectionContractBody)
   }
 );}
 
@@ -20034,8 +20045,8 @@ export const postAiOpenrouterTestConnectionContract = async ( options?: RequestI
 
 
 export const getPostAiOpenrouterTestConnectionContractMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,{data?: BodyType<PostAiOpenrouterTestConnectionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,{data?: BodyType<PostAiOpenrouterTestConnectionContractBody>}, TContext> => {
 
 const mutationKey = ['postAiOpenrouterTestConnectionContract'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -20047,10 +20058,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, {data?: BodyType<PostAiOpenrouterTestConnectionContractBody>}> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  postAiOpenrouterTestConnectionContract(requestOptions)
+          return  postAiOpenrouterTestConnectionContract(data,requestOptions)
         }
 
 
@@ -20061,18 +20072,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostAiOpenrouterTestConnectionContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>>
-
+    export type PostAiOpenrouterTestConnectionContractMutationBody = BodyType<PostAiOpenrouterTestConnectionContractBody> | undefined
     export type PostAiOpenrouterTestConnectionContractMutationError = ErrorType<ErrorResponse>
 
     /**
  * @summary POST /ai/openrouter/test-connection
  */
 export const usePostAiOpenrouterTestConnectionContract = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,{data?: BodyType<PostAiOpenrouterTestConnectionContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>,
         TError,
-        void,
+        {data?: BodyType<PostAiOpenrouterTestConnectionContractBody>},
         TContext
       > => {
       return useMutation(getPostAiOpenrouterTestConnectionContractMutationOptions(options));
@@ -88149,12 +88160,12 @@ export const getPostMediaGenMusicContractUrl = () => {
 }
 
 /**
- * Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/music
  */
-export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: PostMediaGenMusicContractBody, options?: RequestInit): Promise<ErrorResponse> => {
+export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: PostMediaGenMusicContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
 
-  return customFetch<ErrorResponse>(getPostMediaGenMusicContractUrl(),
+  return customFetch<ContractJsonObject>(getPostMediaGenMusicContractUrl(),
   {
     ...options,
     method: 'POST',
@@ -88167,7 +88178,7 @@ export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: P
 
 
 
-export const getPostMediaGenMusicContractMutationOptions = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
+export const getPostMediaGenMusicContractMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext> => {
 
@@ -88196,12 +88207,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostMediaGenMusicContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMediaGenMusicContract>>>
     export type PostMediaGenMusicContractMutationBody = BodyType<PostMediaGenMusicContractBody>
-    export type PostMediaGenMusicContractMutationError = ErrorType<ContractJsonObject | ErrorResponse>
+    export type PostMediaGenMusicContractMutationError = ErrorType<ErrorResponse>
 
     /**
  * @summary POST /media-gen/music
  */
-export const usePostMediaGenMusicContract = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
+export const usePostMediaGenMusicContract = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postMediaGenMusicContract>>,
@@ -88221,7 +88232,7 @@ export const getPostMediaGenTtsContractUrl = () => {
 }
 
 /**
- * Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/tts
  */
 export const postMediaGenTtsContract = async (postMediaGenTtsContractBody: PostMediaGenTtsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
@@ -88293,12 +88304,12 @@ export const getPostMediaGenVideoContractUrl = () => {
 }
 
 /**
- * Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented.
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary POST /media-gen/video
  */
-export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: PostMediaGenVideoContractBody, options?: RequestInit): Promise<ErrorResponse> => {
+export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: PostMediaGenVideoContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
 
-  return customFetch<ErrorResponse>(getPostMediaGenVideoContractUrl(),
+  return customFetch<ContractJsonObject>(getPostMediaGenVideoContractUrl(),
   {
     ...options,
     method: 'POST',
@@ -88311,7 +88322,7 @@ export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: P
 
 
 
-export const getPostMediaGenVideoContractMutationOptions = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
+export const getPostMediaGenVideoContractMutationOptions = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext> => {
 
@@ -88340,12 +88351,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostMediaGenVideoContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMediaGenVideoContract>>>
     export type PostMediaGenVideoContractMutationBody = BodyType<PostMediaGenVideoContractBody>
-    export type PostMediaGenVideoContractMutationError = ErrorType<ContractJsonObject | ErrorResponse>
+    export type PostMediaGenVideoContractMutationError = ErrorType<ErrorResponse>
 
     /**
  * @summary POST /media-gen/video
  */
-export const usePostMediaGenVideoContract = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
+export const usePostMediaGenVideoContract = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postMediaGenVideoContract>>,
@@ -127598,21 +127609,30 @@ export const usePostAdaptIntegrationsAcquireContract = <TError = ErrorType<Error
       return useMutation(getPostAdaptIntegrationsAcquireContractMutationOptions(options));
     }
 
-export const getGetAdaptIntegrationsIdContractUrl = (id: string,) => {
+export const getGetAdaptIntegrationsIdContractUrl = (id: string,
+    params?: GetAdaptIntegrationsIdContractParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/adapt/integrations/${id}`
+  return stringifiedParams.length > 0 ? `/api/adapt/integrations/${id}?${stringifiedParams}` : `/api/adapt/integrations/${id}`
 }
 
 /**
  * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
  * @summary GET /adapt/integrations/{id}
  */
-export const getAdaptIntegrationsIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+export const getAdaptIntegrationsIdContract = async (id: string,
+    params?: GetAdaptIntegrationsIdContractParams, options?: RequestInit): Promise<ContractJsonObject> => {
 
-  return customFetch<ContractJsonObject>(getGetAdaptIntegrationsIdContractUrl(id),
+  return customFetch<ContractJsonObject>(getGetAdaptIntegrationsIdContractUrl(id,params),
   {
     ...options,
     method: 'GET'
@@ -127625,23 +127645,25 @@ export const getAdaptIntegrationsIdContract = async (id: string, options?: Reque
 
 
 
-export const getGetAdaptIntegrationsIdContractQueryKey = (id: string,) => {
+export const getGetAdaptIntegrationsIdContractQueryKey = (id: string,
+    params?: GetAdaptIntegrationsIdContractParams,) => {
     return [
-    `/api/adapt/integrations/${id}`
+    `/api/adapt/integrations/${id}`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getGetAdaptIntegrationsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetAdaptIntegrationsIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError = ErrorType<ErrorResponse>>(id: string,
+    params?: GetAdaptIntegrationsIdContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAdaptIntegrationsIdContractQueryKey(id);
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptIntegrationsIdContractQueryKey(id,params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>> = ({ signal }) => getAdaptIntegrationsIdContract(id, { signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>> = ({ signal }) => getAdaptIntegrationsIdContract(id,params, { signal, ...requestOptions });
 
 
 
@@ -127659,11 +127681,12 @@ export type GetAdaptIntegrationsIdContractQueryError = ErrorType<ErrorResponse>
  */
 
 export function useGetAdaptIntegrationsIdContract<TData = Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError = ErrorType<ErrorResponse>>(
- id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ id: string,
+    params?: GetAdaptIntegrationsIdContractParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptIntegrationsIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getGetAdaptIntegrationsIdContractQueryOptions(id,options)
+  const queryOptions = getGetAdaptIntegrationsIdContractQueryOptions(id,params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
@@ -129273,3 +129296,976 @@ export function useGetDiagnosticsRuntimeContract<TData = Awaited<ReturnType<type
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getPostExecutiveBrainBusinessWorkflowContractUrl = () => {
+
+
+
+
+  return `/api/executive-brain/business-workflow`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /executive-brain/business-workflow
+ */
+export const postExecutiveBrainBusinessWorkflowContract = async (postExecutiveBrainBusinessWorkflowContractBody?: PostExecutiveBrainBusinessWorkflowContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostExecutiveBrainBusinessWorkflowContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postExecutiveBrainBusinessWorkflowContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostExecutiveBrainBusinessWorkflowContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>, TError,{data?: BodyType<PostExecutiveBrainBusinessWorkflowContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>, TError,{data?: BodyType<PostExecutiveBrainBusinessWorkflowContractBody>}, TContext> => {
+
+const mutationKey = ['postExecutiveBrainBusinessWorkflowContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>, {data?: BodyType<PostExecutiveBrainBusinessWorkflowContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postExecutiveBrainBusinessWorkflowContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostExecutiveBrainBusinessWorkflowContractMutationResult = NonNullable<Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>>
+    export type PostExecutiveBrainBusinessWorkflowContractMutationBody = BodyType<PostExecutiveBrainBusinessWorkflowContractBody> | undefined
+    export type PostExecutiveBrainBusinessWorkflowContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /executive-brain/business-workflow
+ */
+export const usePostExecutiveBrainBusinessWorkflowContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>, TError,{data?: BodyType<PostExecutiveBrainBusinessWorkflowContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postExecutiveBrainBusinessWorkflowContract>>,
+        TError,
+        {data?: BodyType<PostExecutiveBrainBusinessWorkflowContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostExecutiveBrainBusinessWorkflowContractMutationOptions(options));
+    }
+
+export const getGetMcpMetadataContractUrl = () => {
+
+
+
+
+  return `/api/mcp/metadata`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/metadata
+ */
+export const getMcpMetadataContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetMcpMetadataContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMcpMetadataContractQueryKey = () => {
+    return [
+    `/api/mcp/metadata`
+    ] as const;
+    }
+
+
+export const getGetMcpMetadataContractQueryOptions = <TData = Awaited<ReturnType<typeof getMcpMetadataContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMcpMetadataContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMcpMetadataContract>>> = ({ signal }) => getMcpMetadataContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMcpMetadataContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMcpMetadataContractQueryResult = NonNullable<Awaited<ReturnType<typeof getMcpMetadataContract>>>
+export type GetMcpMetadataContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /mcp/metadata
+ */
+
+export function useGetMcpMetadataContract<TData = Awaited<ReturnType<typeof getMcpMetadataContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpMetadataContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMcpMetadataContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMcpServersContractUrl = () => {
+
+
+
+
+  return `/api/mcp/servers`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers
+ */
+export const getMcpServersContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetMcpServersContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMcpServersContractQueryKey = () => {
+    return [
+    `/api/mcp/servers`
+    ] as const;
+    }
+
+
+export const getGetMcpServersContractQueryOptions = <TData = Awaited<ReturnType<typeof getMcpServersContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMcpServersContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMcpServersContract>>> = ({ signal }) => getMcpServersContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMcpServersContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMcpServersContractQueryResult = NonNullable<Awaited<ReturnType<typeof getMcpServersContract>>>
+export type GetMcpServersContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /mcp/servers
+ */
+
+export function useGetMcpServersContract<TData = Awaited<ReturnType<typeof getMcpServersContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMcpServersContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostMcpServersContractUrl = () => {
+
+
+
+
+  return `/api/mcp/servers`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers
+ */
+export const postMcpServersContract = async (postMcpServersContractBody?: PostMcpServersContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpServersContractUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpServersContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpServersContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersContract>>, TError,{data?: BodyType<PostMcpServersContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpServersContract>>, TError,{data?: BodyType<PostMcpServersContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpServersContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpServersContract>>, {data?: BodyType<PostMcpServersContractBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  postMcpServersContract(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpServersContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpServersContract>>>
+    export type PostMcpServersContractMutationBody = BodyType<PostMcpServersContractBody> | undefined
+    export type PostMcpServersContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/servers
+ */
+export const usePostMcpServersContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersContract>>, TError,{data?: BodyType<PostMcpServersContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpServersContract>>,
+        TError,
+        {data?: BodyType<PostMcpServersContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpServersContractMutationOptions(options));
+    }
+
+export const getGetMcpServersIdContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers/{id}
+ */
+export const getMcpServersIdContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetMcpServersIdContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMcpServersIdContractQueryKey = (id: string,) => {
+    return [
+    `/api/mcp/servers/${id}`
+    ] as const;
+    }
+
+
+export const getGetMcpServersIdContractQueryOptions = <TData = Awaited<ReturnType<typeof getMcpServersIdContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMcpServersIdContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMcpServersIdContract>>> = ({ signal }) => getMcpServersIdContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMcpServersIdContractQueryResult = NonNullable<Awaited<ReturnType<typeof getMcpServersIdContract>>>
+export type GetMcpServersIdContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /mcp/servers/{id}
+ */
+
+export function useGetMcpServersIdContract<TData = Awaited<ReturnType<typeof getMcpServersIdContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMcpServersIdContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostMcpServersIdApproveConfigContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}/approve-config`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/approve-config
+ */
+export const postMcpServersIdApproveConfigContract = async (id: string,
+    postMcpServersIdApproveConfigContractBody?: PostMcpServersIdApproveConfigContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpServersIdApproveConfigContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpServersIdApproveConfigContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpServersIdApproveConfigContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdApproveConfigContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdApproveConfigContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpServersIdApproveConfigContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>, {id: string;data?: BodyType<PostMcpServersIdApproveConfigContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postMcpServersIdApproveConfigContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpServersIdApproveConfigContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>>
+    export type PostMcpServersIdApproveConfigContractMutationBody = BodyType<PostMcpServersIdApproveConfigContractBody> | undefined
+    export type PostMcpServersIdApproveConfigContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/servers/{id}/approve-config
+ */
+export const usePostMcpServersIdApproveConfigContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdApproveConfigContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpServersIdApproveConfigContract>>,
+        TError,
+        {id: string;data?: BodyType<PostMcpServersIdApproveConfigContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpServersIdApproveConfigContractMutationOptions(options));
+    }
+
+export const getGetMcpServersIdAuditContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}/audit`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /mcp/servers/{id}/audit
+ */
+export const getMcpServersIdAuditContract = async (id: string, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetMcpServersIdAuditContractUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMcpServersIdAuditContractQueryKey = (id: string,) => {
+    return [
+    `/api/mcp/servers/${id}/audit`
+    ] as const;
+    }
+
+
+export const getGetMcpServersIdAuditContractQueryOptions = <TData = Awaited<ReturnType<typeof getMcpServersIdAuditContract>>, TError = ErrorType<ErrorResponse>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdAuditContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMcpServersIdAuditContractQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMcpServersIdAuditContract>>> = ({ signal }) => getMcpServersIdAuditContract(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdAuditContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMcpServersIdAuditContractQueryResult = NonNullable<Awaited<ReturnType<typeof getMcpServersIdAuditContract>>>
+export type GetMcpServersIdAuditContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /mcp/servers/{id}/audit
+ */
+
+export function useGetMcpServersIdAuditContract<TData = Awaited<ReturnType<typeof getMcpServersIdAuditContract>>, TError = ErrorType<ErrorResponse>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMcpServersIdAuditContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMcpServersIdAuditContractQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getPostMcpServersIdDiscoverContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}/discover`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/discover
+ */
+export const postMcpServersIdDiscoverContract = async (id: string,
+    postMcpServersIdDiscoverContractBody?: PostMcpServersIdDiscoverContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpServersIdDiscoverContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpServersIdDiscoverContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpServersIdDiscoverContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdDiscoverContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdDiscoverContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpServersIdDiscoverContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>, {id: string;data?: BodyType<PostMcpServersIdDiscoverContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postMcpServersIdDiscoverContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpServersIdDiscoverContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>>
+    export type PostMcpServersIdDiscoverContractMutationBody = BodyType<PostMcpServersIdDiscoverContractBody> | undefined
+    export type PostMcpServersIdDiscoverContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/servers/{id}/discover
+ */
+export const usePostMcpServersIdDiscoverContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdDiscoverContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpServersIdDiscoverContract>>,
+        TError,
+        {id: string;data?: BodyType<PostMcpServersIdDiscoverContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpServersIdDiscoverContractMutationOptions(options));
+    }
+
+export const getPostMcpServersIdHealthContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}/health`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/health
+ */
+export const postMcpServersIdHealthContract = async (id: string,
+    postMcpServersIdHealthContractBody?: PostMcpServersIdHealthContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpServersIdHealthContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpServersIdHealthContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpServersIdHealthContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdHealthContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdHealthContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdHealthContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdHealthContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpServersIdHealthContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpServersIdHealthContract>>, {id: string;data?: BodyType<PostMcpServersIdHealthContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postMcpServersIdHealthContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpServersIdHealthContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpServersIdHealthContract>>>
+    export type PostMcpServersIdHealthContractMutationBody = BodyType<PostMcpServersIdHealthContractBody> | undefined
+    export type PostMcpServersIdHealthContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/servers/{id}/health
+ */
+export const usePostMcpServersIdHealthContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdHealthContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdHealthContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpServersIdHealthContract>>,
+        TError,
+        {id: string;data?: BodyType<PostMcpServersIdHealthContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpServersIdHealthContractMutationOptions(options));
+    }
+
+export const getPostMcpServersIdRevokeContractUrl = (id: string,) => {
+
+
+
+
+  return `/api/mcp/servers/${id}/revoke`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/servers/{id}/revoke
+ */
+export const postMcpServersIdRevokeContract = async (id: string,
+    postMcpServersIdRevokeContractBody?: PostMcpServersIdRevokeContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpServersIdRevokeContractUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpServersIdRevokeContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpServersIdRevokeContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdRevokeContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpServersIdRevokeContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>, {id: string;data?: BodyType<PostMcpServersIdRevokeContractBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  postMcpServersIdRevokeContract(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpServersIdRevokeContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>>
+    export type PostMcpServersIdRevokeContractMutationBody = BodyType<PostMcpServersIdRevokeContractBody> | undefined
+    export type PostMcpServersIdRevokeContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/servers/{id}/revoke
+ */
+export const usePostMcpServersIdRevokeContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>, TError,{id: string;data?: BodyType<PostMcpServersIdRevokeContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpServersIdRevokeContract>>,
+        TError,
+        {id: string;data?: BodyType<PostMcpServersIdRevokeContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpServersIdRevokeContractMutationOptions(options));
+    }
+
+export const getPostMcpToolsToolIdApproveContractUrl = (toolId: string,) => {
+
+
+
+
+  return `/api/mcp/tools/${toolId}/approve`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/approve
+ */
+export const postMcpToolsToolIdApproveContract = async (toolId: string,
+    postMcpToolsToolIdApproveContractBody?: PostMcpToolsToolIdApproveContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpToolsToolIdApproveContractUrl(toolId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpToolsToolIdApproveContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpToolsToolIdApproveContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdApproveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdApproveContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpToolsToolIdApproveContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>, {toolId: string;data?: BodyType<PostMcpToolsToolIdApproveContractBody>}> = (props) => {
+          const {toolId,data} = props ?? {};
+
+          return  postMcpToolsToolIdApproveContract(toolId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpToolsToolIdApproveContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>>
+    export type PostMcpToolsToolIdApproveContractMutationBody = BodyType<PostMcpToolsToolIdApproveContractBody> | undefined
+    export type PostMcpToolsToolIdApproveContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/tools/{toolId}/approve
+ */
+export const usePostMcpToolsToolIdApproveContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdApproveContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpToolsToolIdApproveContract>>,
+        TError,
+        {toolId: string;data?: BodyType<PostMcpToolsToolIdApproveContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpToolsToolIdApproveContractMutationOptions(options));
+    }
+
+export const getPostMcpToolsToolIdExecuteContractUrl = (toolId: string,) => {
+
+
+
+
+  return `/api/mcp/tools/${toolId}/execute`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/execute
+ */
+export const postMcpToolsToolIdExecuteContract = async (toolId: string,
+    postMcpToolsToolIdExecuteContractBody?: PostMcpToolsToolIdExecuteContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpToolsToolIdExecuteContractUrl(toolId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpToolsToolIdExecuteContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpToolsToolIdExecuteContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdExecuteContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpToolsToolIdExecuteContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>, {toolId: string;data?: BodyType<PostMcpToolsToolIdExecuteContractBody>}> = (props) => {
+          const {toolId,data} = props ?? {};
+
+          return  postMcpToolsToolIdExecuteContract(toolId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpToolsToolIdExecuteContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>>
+    export type PostMcpToolsToolIdExecuteContractMutationBody = BodyType<PostMcpToolsToolIdExecuteContractBody> | undefined
+    export type PostMcpToolsToolIdExecuteContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/tools/{toolId}/execute
+ */
+export const usePostMcpToolsToolIdExecuteContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdExecuteContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpToolsToolIdExecuteContract>>,
+        TError,
+        {toolId: string;data?: BodyType<PostMcpToolsToolIdExecuteContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpToolsToolIdExecuteContractMutationOptions(options));
+    }
+
+export const getPostMcpToolsToolIdRejectContractUrl = (toolId: string,) => {
+
+
+
+
+  return `/api/mcp/tools/${toolId}/reject`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary POST /mcp/tools/{toolId}/reject
+ */
+export const postMcpToolsToolIdRejectContract = async (toolId: string,
+    postMcpToolsToolIdRejectContractBody?: PostMcpToolsToolIdRejectContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getPostMcpToolsToolIdRejectContractUrl(toolId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(postMcpToolsToolIdRejectContractBody)
+  }
+);}
+
+
+
+
+
+export const getPostMcpToolsToolIdRejectContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdRejectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdRejectContractBody>}, TContext> => {
+
+const mutationKey = ['postMcpToolsToolIdRejectContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>, {toolId: string;data?: BodyType<PostMcpToolsToolIdRejectContractBody>}> = (props) => {
+          const {toolId,data} = props ?? {};
+
+          return  postMcpToolsToolIdRejectContract(toolId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostMcpToolsToolIdRejectContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>>
+    export type PostMcpToolsToolIdRejectContractMutationBody = BodyType<PostMcpToolsToolIdRejectContractBody> | undefined
+    export type PostMcpToolsToolIdRejectContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /mcp/tools/{toolId}/reject
+ */
+export const usePostMcpToolsToolIdRejectContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>, TError,{toolId: string;data?: BodyType<PostMcpToolsToolIdRejectContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postMcpToolsToolIdRejectContract>>,
+        TError,
+        {toolId: string;data?: BodyType<PostMcpToolsToolIdRejectContractBody>},
+        TContext
+      > => {
+      return useMutation(getPostMcpToolsToolIdRejectContractMutationOptions(options));
+    }

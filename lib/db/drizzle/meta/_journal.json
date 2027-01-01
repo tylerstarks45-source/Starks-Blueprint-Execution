@@ -456,6 +456,13 @@
       "when": 1798667826186,
       "tag": "0064_openrouter_provider_request_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798707453927,
+      "tag": "0065_governed_mcp",
+      "breakpoints": true
     }
   ]
 }

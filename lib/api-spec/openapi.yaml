@@ -6703,7 +6703,14 @@ paths:
       operationId: postAiOpenrouterTestConnectionContract
       tags: [phase43-contracts]
       summary: "POST /ai/openrouter/test-connection"
-      description: "Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend."
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
       responses:
         "200":
           description: Successful JSON response
@@ -8274,6 +8281,9 @@ paths:
             schema:
               type: object
               properties:
+                "confirmPrivilegedRoleAssignment":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "email":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
@@ -8571,6 +8581,9 @@ paths:
             schema:
               type: object
               properties:
+                "confirmPrivilegedRoleAssignment":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "email":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"
@@ -17198,6 +17211,9 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                "reason":
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
               additionalProperties: true
       responses:
         "200":
@@ -32481,7 +32497,7 @@ paths:
       operationId: postMediaGenMusicContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/music"
-      description: "Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented."
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       requestBody:
         required: true
         content:
@@ -32491,17 +32507,30 @@ paths:
               properties:
                 "durationSeconds":
                   type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "model":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "mood":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "prompt":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "style":
                   type: string
-              required: ["prompt"]
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "text":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "voice":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["prompt","text"]
               additionalProperties: true
       responses:
-        "501":
-          description: Unsupported until an approved OpenRouter music-generation route exists
+        "200":
+          description: Successful JSON response
           content:
             application/json:
               schema:
@@ -32517,7 +32546,7 @@ paths:
       operationId: postMediaGenTtsContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/tts"
-      description: "Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used."
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       requestBody:
         required: true
         content:
@@ -32527,10 +32556,13 @@ paths:
               properties:
                 "model":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "text":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "voice":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
               required: ["text"]
               additionalProperties: true
       responses:
@@ -32551,7 +32583,7 @@ paths:
       operationId: postMediaGenVideoContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/video"
-      description: "Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented."
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       requestBody:
         required: true
         content:
@@ -32561,23 +32593,39 @@ paths:
               properties:
                 "aspectRatio":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "avatarId":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "durationSeconds":
                   type: integer
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "model":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "prompt":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "script":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "style":
                   type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "text":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+                "voice":
+                  type: string
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "voiceId":
                   type: string
-              required: ["prompt"]
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
+              required: ["prompt","text"]
               additionalProperties: true
       responses:
-        "501":
-          description: Unsupported until an approved OpenRouter video-generation route exists
+        "200":
+          description: Successful JSON response
           content:
             application/json:
               schema:
@@ -47772,6 +47820,11 @@ paths:
           required: true
           schema:
             type: string
+        - name: "includeLifecycle"
+          in: query
+          required: false
+          schema:
+            type: string
       responses:
         "200":
           description: Successful JSON response
@@ -48409,14 +48462,377 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /diagnostics/runtime:
     get:
       operationId: getDiagnosticsRuntimeContract
       tags: [phase43-contracts]
       summary: "GET /diagnostics/runtime"
       description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/health.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /executive-brain/business-workflow:
+    post:
+      operationId: postExecutiveBrainBusinessWorkflowContract
+      tags: [phase43-contracts]
+      summary: "POST /executive-brain/business-workflow"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/executive-brain.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/metadata:
+    get:
+      operationId: getMcpMetadataContract
+      tags: [phase43-contracts]
+      summary: "GET /mcp/metadata"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers:
+    get:
+      operationId: getMcpServersContract
+      tags: [phase43-contracts]
+      summary: "GET /mcp/servers"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: postMcpServersContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/servers"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "201":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}:
+    get:
+      operationId: getMcpServersIdContract
+      tags: [phase43-contracts]
+      summary: "GET /mcp/servers/{id}"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}/approve-config:
+    post:
+      operationId: postMcpServersIdApproveConfigContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/servers/{id}/approve-config"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}/audit:
+    get:
+      operationId: getMcpServersIdAuditContract
+      tags: [phase43-contracts]
+      summary: "GET /mcp/servers/{id}/audit"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}/discover:
+    post:
+      operationId: postMcpServersIdDiscoverContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/servers/{id}/discover"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}/health:
+    post:
+      operationId: postMcpServersIdHealthContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/servers/{id}/health"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/servers/{id}/revoke:
+    post:
+      operationId: postMcpServersIdRevokeContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/servers/{id}/revoke"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "id"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/tools/{toolId}/approve:
+    post:
+      operationId: postMcpToolsToolIdApproveContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/tools/{toolId}/approve"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "toolId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/tools/{toolId}/execute:
+    post:
+      operationId: postMcpToolsToolIdExecuteContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/tools/{toolId}/execute"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "toolId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /mcp/tools/{toolId}/reject:
+    post:
+      operationId: postMcpToolsToolIdRejectContract
+      tags: [phase43-contracts]
+      summary: "POST /mcp/tools/{toolId}/reject"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/mcp.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      parameters:
+        - name: "toolId"
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
       responses:
         "200":
           description: Successful JSON response

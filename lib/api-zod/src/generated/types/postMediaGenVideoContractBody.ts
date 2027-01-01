@@ -7,12 +7,25 @@
  */
 
 export type PostMediaGenVideoContractBody = {
+  /** Statically inferred field/type; server-side validation remains authoritative */
   aspectRatio?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   avatarId?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   durationSeconds?: number;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  model?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   prompt: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   script?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   style?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  text: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
+  voice?: string;
+  /** Statically inferred field/type; server-side validation remains authoritative */
   voiceId?: string;
   [key: string]: unknown;
  };

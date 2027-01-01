@@ -44,7 +44,7 @@ const createTaskSchema = z.object({
   idempotencyKey: id,
 });
 const cancelSchema = z.object({ reason: z.string().trim().max(500).optional(), idempotencyKey: id });
-const retrySchema = z.object({ idempotencyKey: id });
+const retrySchema = z.object({ idempotencyKey: id, acknowledgeUncertainty: z.boolean().optional() });
 const statusSchema = z.object({ status: z.enum(["active", "paused", "disabled"]), reason: z.string().trim().max(500).optional() });
 const agentStatusSchema = z.object({ status: z.enum(["active", "paused", "disabled"]), reason: z.string().trim().max(500).optional() });
 

@@ -7068,14 +7068,14 @@
   "validation": {
     "focusedHarness": "33 passed / 0 failed / 0 skipped across 5 passed files",
     "focusedWorkerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
-    "fullRegression": "1,091 passed / 2 intentionally skipped / 0 failed across 163 passed files and one skipped file",
+    "fullRegression": "1,094 passed / 2 intentionally skipped / 0 failed across 163 passed files and one skipped file",
     "fullWorkerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
     "migrations": "70/70 migration records verified in both disposable SCRAM-authenticated PostgreSQL databases",
     "apiTypecheck": "passed",
     "libraryTypecheck": "passed",
     "apiBuild": "passed",
     "webBuildPrerender": "passed with 19 prerendered route files",
-    "openapiCoverage": "1,698 operations / 1,527 path entries / zero missing scanned operations",
+    "openapiCoverage": "1,702 operations / 1,531 path entries / zero missing scanned operations",
     "diffCheck": "passed",
     "generatedClientVerification": "codegen passed with 714 export-collision preferences and no generated-client diff"
   },
@@ -7090,6 +7090,7 @@
     "ASCENSION Final Phase A added canonical capability governance operations and migration 0067; counts/hashes updated additively without weakening Phase 24 controls.",
     "ASCENSION Final Phase A added canonical capability governance as a certified operational subsystem with endpoint authorization certification checks.",
     "ASCENSION Final Phase B added canonical architectural consolidation as a certified operational subsystem; compatibility facades route canonical planning, memory, factory, durable execution and governed computer/browser consumers through one consolidation authority.",
-    "ASCENSION Final Phase C added strict default customer inference/media NEXUS authorization, reversible legacy compatibility conversion evidence, bounded durable platform-funded inference accounting, migration 0068-0069 controls, and certification evidence updates."
+    "ASCENSION Final Phase C added strict default customer inference/media NEXUS authorization, reversible legacy compatibility conversion evidence, bounded durable platform-funded inference accounting, migration 0068-0069 controls, and certification evidence updates.",
+    "ASCENSION Final Phase D added end-to-end OMEGA cancellation/deadline propagation, provider-effect uncertainty recovery gates, advisory-lock connection recovery, terminal duplicate-retry prevention, and future Replit Reserved VM persistent-worker startup preparation."
   ]
 }

@@ -60,13 +60,13 @@ afterAll(async () => {
   await db.delete(landingPagesTable).where(inArray(landingPagesTable.userId, userIds));
   await db.delete(scheduledPostsTable).where(inArray(scheduledPostsTable.userId, userIds));
   await db.delete(systemInstancesTable).where(inArray(systemInstancesTable.userId, userIds));
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
     try {
       await db.delete(usersTable).where(inArray(usersTable.id, userIds));
       return;
     } catch (error) {
-      if (!String(error).includes("deadlock detected") || attempt === 4) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+      if (!String(error).includes("deadlock detected") || attempt === 11) throw error;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(1000, 250 * (attempt + 1))));
     }
   }
 }, 120_000);

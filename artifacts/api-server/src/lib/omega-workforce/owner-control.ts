@@ -254,7 +254,7 @@ export async function cancelOmegaOwnerTask(userId: number, taskId: string, input
   return cancelOmegaTask(userId, taskId, input);
 }
 
-export async function retryOmegaOwnerTask(userId: number, taskId: string, input: { idempotencyKey: string }) {
+export async function retryOmegaOwnerTask(userId: number, taskId: string, input: { idempotencyKey: string; acknowledgeUncertainty?: boolean }) {
   return retryOmegaTask(userId, taskId, input);
 }
 

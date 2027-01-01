@@ -34620,6 +34620,9 @@ paths:
             schema:
               type: object
               properties:
+                "acknowledgeUncertainty":
+                  type: boolean
+                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "idempotencyKey":
                   type: string
                   description: "Statically inferred field/type; server-side validation remains authoritative"

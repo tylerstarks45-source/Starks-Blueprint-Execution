@@ -7,6 +7,7 @@ import app from "../app";
 import {
   db,
   businessesTable,
+  computeCreditReservationsTable,
   omegaWorkforceAgents,
   omegaWorkforceEvents,
   omegaWorkforcePolicies,
@@ -19,6 +20,7 @@ import {
   pool,
 } from "@workspace/db";
 import { executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, retryOmegaTask } from "../lib/omega-workforce";
+import { registerRuntimeWorker } from "../lib/runtime/workers";
 import { OMEGA_DEPARTMENTS, OMEGA_REVIEW_ROLE_KEY, OMEGA_ROLE_COUNT } from "../lib/omega-workforce/catalog";
 
 
@@ -90,6 +92,7 @@ afterAll(async () => {
   await db.delete(omegaWorkforceTasks).where(inArray(omegaWorkforceTasks.userId, userIds));
   await db.delete(omegaWorkforceAgents).where(inArray(omegaWorkforceAgents.userId, userIds));
   await db.delete(omegaWorkforcePolicies).where(inArray(omegaWorkforcePolicies.userId, userIds));
+  await db.delete(computeCreditReservationsTable).where(inArray(computeCreditReservationsTable.userId, userIds));
   await db.delete(businessesTable).where(eq(businessesTable.ownerId, ownerId));
   await db.delete(usersTable).where(inArray(usersTable.id, userIds));
 });
@@ -291,7 +294,7 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
   }, 120_000);
 
-  it("rolls back completion budget and review evidence when cancellation wins during execution", async () => {
+  it("blocks completion and preserves uncertainty evidence when cancellation wins during execution", async () => {
     omegaCompleteMock.mockReset();
     let resolveCompletion: ((value: unknown) => void) | undefined;
     omegaCompleteMock.mockImplementation(() => new Promise((resolve) => { resolveCompletion = resolve; }));
@@ -316,10 +319,12 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(detail.body.task.costCents).toBe(0);
     expect(detail.body.review).toBeNull();
     expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("review.completed");
-    expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.cancellation_acknowledged");
+    expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.cancellation_uncertain");
+    expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.cancellation_acknowledged");
+    expect(detail.body.task.metadata.uncertaintyOutstanding).toBe(true);
     const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
-    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents - created.body.task.costBudgetCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
   }, 120_000);
 
   it("transfers an unsettled cancellation reservation to an explicit owner retry", async () => {
@@ -340,7 +345,8 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalledTimes(1), { timeout: 5000, interval: 10 });
     const cancel = await request(app).post(`/api/omega/workforce/tasks/${created.body.task.taskId}/cancel`).set(await as(ownerId)).send({ reason: "cancel before retry transfer", idempotencyKey: "cancel-before-retry-transfer" });
     expect(cancel.status).toBe(200);
-    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-cancel-transfer" });
+    await expect(retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-cancel-transfer-unacknowledged" })).rejects.toThrow(/acknowledgement|uncertainty/i);
+    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-cancel-transfer", acknowledgeUncertainty: true });
     expect(retry.task.status).toBe("queued");
     const [afterRetryPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterRetryPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
@@ -373,8 +379,9 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     await vi.waitFor(() => expect(omegaCompleteMock).toHaveBeenCalled(), { timeout: 5000, interval: 10 });
     const settlement = await failOmegaRuntimeTaskExecution(created.body.task.taskId, { attempt: 1, maxAttempts: 1, message: "runtime timeout fixture", runtimeJobId: created.body.task.runtimeJobId });
     expect(settlement).toEqual({ status: "escalated", transitioned: true });
+    await expect(retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-after-runtime-timeout-unacknowledged" })).rejects.toThrow(/acknowledgement|uncertainty/i);
 
-    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-after-runtime-timeout" });
+    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-after-runtime-timeout", acknowledgeUncertainty: true });
     expect(retry.task.status).toBe("queued");
     expect(retry.runtimeJobId).not.toBe(created.body.task.runtimeJobId);
     const [afterRetryPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
@@ -391,6 +398,102 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(detail.body.events.map((row: any) => row.eventType)).not.toContain("task.cancellation_acknowledged");
     const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
     expect(afterPolicy!.spentCents).toBe(beforePolicy!.spentCents);
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
+  }, 120_000);
+
+  it("refuses mismatched worker claim ownership before provider execution", async () => {
+    omegaCompleteMock.mockReset();
+    omegaCompleteMock.mockImplementation(async () => ({ content: "owned completion", model: "test-model", requestId: "owned-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 }));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-ownership-fence", useModelInference: true },
+    }, "p38-ownership-fence");
+    expect(created.status).toBe(201);
+    await registerRuntimeWorker({ workerKind: "runtime", workerId: "omega-owner-worker", capacity: 1, metadata: { phase38OwnershipFixture: true } });
+    await db.update(runtimeJobsTable).set({ ownerWorkerId: "omega-owner-worker", claimToken: "omega-owner-claim" }).where(eq(runtimeJobsTable.jobId, created.body.task.runtimeJobId));
+
+    await expect(executeOmegaRuntimeTask({ omegaTaskId: created.body.task.taskId }, { ownership: { workerId: "wrong-worker", claimToken: "wrong-claim" } })).rejects.toThrow(/ownership/i);
+    expect(omegaCompleteMock).not.toHaveBeenCalled();
+
+    const execution = await executeOmegaRuntimeTask({ omegaTaskId: created.body.task.taskId }, { ownership: { workerId: "omega-owner-worker", claimToken: "omega-owner-claim" } });
+    expect(execution.status).toBe("completed");
+    expect(omegaCompleteMock).toHaveBeenCalledTimes(1);
+  }, 120_000);
+
+  it("treats post-provider execution errors as terminal uncertainty rather than automatic retry", async () => {
+    omegaCompleteMock.mockReset();
+    omegaCompleteMock.mockImplementation(async () => ({ content: "default controlled completion", model: "test-model", requestId: "default-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 }));
+    omegaCompleteMock.mockRejectedValueOnce(new Error("provider socket lost after execution started"));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-provider-error-uncertainty", useModelInference: true },
+    }, "p38-provider-error-uncertainty");
+    expect(created.status).toBe(201);
+
+    await expect(executeOmegaRuntimeTask({ omegaTaskId: created.body.task.taskId })).rejects.toThrow(/provider socket lost/i);
+    expect(omegaCompleteMock).toHaveBeenCalledTimes(1);
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.status).toBe(200);
+    expect(detail.body.task.status).toBe("escalated");
+    expect(detail.body.task.metadata.uncertaintyOutstanding).toBe(true);
+    expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.execution_uncertain");
+    await expect(retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-provider-error-unacknowledged" })).rejects.toThrow(/acknowledgement|uncertainty/i);
+  }, 120_000);
+
+  it("propagates execution deadlines into provider cancellation and requires acknowledged recovery", async () => {
+    omegaCompleteMock.mockReset();
+    let providerAbortObserved = false;
+    omegaCompleteMock.mockImplementation(({ signal }: { signal?: AbortSignal }) => new Promise((_, reject) => {
+      signal?.addEventListener("abort", () => {
+        providerAbortObserved = true;
+        const error = new Error("provider request aborted");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    }));
+    const created = await createTask({
+      departmentKey: "business-research",
+      input: { target: "p38-deadline-signal", useModelInference: true },
+    }, "p38-deadline-signal");
+    expect(created.status).toBe(201);
+    const [beforePolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+
+    await expect(executeOmegaRuntimeTask({ omegaTaskId: created.body.task.taskId }, { timeoutMs: 1_000 })).rejects.toThrow(/deadline|timeout/i);
+    expect(providerAbortObserved).toBe(true);
+    expect(omegaCompleteMock.mock.calls[0]?.[0]?.signal).toBeInstanceOf(AbortSignal);
+    expect(omegaCompleteMock.mock.calls[0]?.[0]?.nexusBilling).toMatchObject({
+      mode: "strict_compute",
+      operationKey: `omega-inference:${created.body.task.taskId}:${created.body.task.runtimeJobId}`,
+      taskKey: `omega-task:${created.body.task.taskId}`,
+      resourceKind: "model_inference",
+    });
+
+    const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
+    expect(detail.body.task.status).toBe("escalated");
+    expect(detail.body.task.metadata.uncertaintyOutstanding).toBe(true);
+    expect(detail.body.events.map((row: any) => row.eventType)).toContain("task.execution_deadline_uncertain");
+    const [afterPolicy] = await db.select().from(omegaWorkforcePolicies).where(eq(omegaWorkforcePolicies.userId, ownerId));
+    expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
+    await expect(retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-deadline-signal-unacknowledged" })).rejects.toThrow(/acknowledgement|uncertainty/i);
+    const priorOperationKey = `omega-inference:${created.body.task.taskId}:${created.body.task.runtimeJobId}`;
+    await db.insert(computeCreditReservationsTable).values({
+      reservationId: "res-phase38-deadline-active",
+      userId: ownerId,
+      providerId: "openrouter",
+      taskKey: `omega-task:${created.body.task.taskId}`,
+      status: "active",
+      amountMicros: 50_000,
+      consumedMicros: 0,
+      releasedMicros: 0,
+      expiresAt: new Date(Date.now() + 60_000),
+      idempotencyKey: "phase38-deadline-active-reservation",
+      metadata: { operationKey: priorOperationKey },
+    });
+    await expect(retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-deadline-signal-blocked", acknowledgeUncertainty: true })).rejects.toThrow(/reservation.*reconciled|reconciliation/i);
+    await db.update(computeCreditReservationsTable).set({ status: "released", releasedMicros: 50_000, settledAt: new Date(), updatedAt: new Date() }).where(eq(computeCreditReservationsTable.reservationId, "res-phase38-deadline-active"));
+    const retry = await retryOmegaTask(ownerId, created.body.task.taskId, { idempotencyKey: "retry-deadline-signal", acknowledgeUncertainty: true });
+    expect(retry.task.status).toBe("queued");
     expect(afterPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
   }, 120_000);
 

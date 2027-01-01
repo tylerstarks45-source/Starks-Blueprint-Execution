@@ -1,0 +1,115 @@
+{
+  "ledgerVersion": "ascension-final.phased-ledger.v1",
+  "phase": "ASCENSION Final Phase D",
+  "generatedAtUtc": "2027-01-01T05:14:56.772209Z",
+  "scope": "controlled_backend_omega_cancellation_durable_execution_reliability",
+  "preservation": {
+    "omegaRoleCount": 150,
+    "omegaDepartmentCount": 15,
+    "sharedRuntimePreserved": true,
+    "competingOmegaEnginesCreated": 0,
+    "destructiveDeletion": false,
+    "mergePerformed": false,
+    "replitSynchronized": false,
+    "productionDeployed": false,
+    "liveFinancialTransactionExecuted": false
+  },
+  "cancellation": {
+    "detachedProjectPromiseRaceRemoved": true,
+    "omegaGenericOuterWorkerTimeoutRaceRemoved": true,
+    "abortSignalPropagatedToOpenRouter": true,
+    "deadlineTimerBounded": "25ms..600000ms",
+    "databaseControlPollMs": 250,
+    "workerHeartbeatOwnershipLossAbortsExecution": true,
+    "projectHeartbeatOwnershipLossAbortsExecution": true,
+    "preProviderCompletionFence": true,
+    "postProviderCompletionUncertaintyTerminal": true
+  },
+  "uncertaintyRecovery": {
+    "strictOperationKeyFormat": "omega-inference:<taskId>:<runtimeJobId>",
+    "modelExecutionStartRecordedBeforeProviderInvocation": true,
+    "cancellationEvents": [
+      "task.cancellation_acknowledged",
+      "task.cancellation_uncertain"
+    ],
+    "deadlineEvent": "task.execution_deadline_uncertain",
+    "genericPostProviderErrorEvent": "task.execution_uncertain",
+    "ownerAcknowledgementField": "acknowledgeUncertainty",
+    "unresolvedStrictReservationStatusesBlockingRetry": [
+      "active",
+      "reconciliation_required"
+    ],
+    "automaticRetryAfterUnresolvedProviderEffectPrevented": true,
+    "projectTerminalTaskDuplicateRetryPrevented": true
+  },
+  "advisoryLockRecovery": {
+    "locks": "PostgreSQL session-scoped advisory locks",
+    "uncertainUnlockConnectionDestroyed": true,
+    "phantomOwnershipPreventedOnDiscardedConnection": true,
+    "auditEvent": "task.execution_lock_recovered"
+  },
+  "durableExecution": {
+    "canonicalSubstrate": "existing durable runtime jobs",
+    "workerStartupVerifiedByRegression": true,
+    "leaseHeartbeatCheckpointRestartCancellationDeadletterCoverage": "existing worker/TEI and runtime regression suites retained",
+    "multiTenantConcurrencyCoverage": "existing full regression retained",
+    "safeShutdown": "combined startup script terminates both critical processes on signal or sibling exit"
+  },
+  "replitPreparation": {
+    "deploymentTarget": "vm",
+    "buildCommand": "node scripts/pnpm-shim.cjs run build",
+    "runCommand": "bash scripts/replit-production-start.sh",
+    "configurationOnly": true,
+    "availabilityClaimed24x7": false,
+    "tomlParsed": true,
+    "shellSyntaxChecked": true
+  },
+  "contracts": {
+    "acknowledgeUncertaintyOptional": true,
+    "apiOperationCount": 1702,
+    "apiPathCount": 1531,
+    "generatedClientsRefreshed": true,
+    "certificationArtifactRegenerated": true
+  },
+  "validation": {
+    "focusedPhaseD": "14 passed / 0 failed / 0 skipped",
+    "fullRegression": "1,094 passed / 2 intentionally skipped / 0 failed across 163 passed files and one skipped file",
+    "workerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "migrations": "70/70 migration records verified in both disposable PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "rootTypecheck": "passed",
+    "libraryTypecheck": "passed",
+    "apiBuild": "passed inside isolated harness and root production build",
+    "rootProductionBuild": "passed using node scripts/pnpm-shim.cjs run build",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "generatedClients": "codegen passed with 714 export-collision preferences and no generated-client diff",
+    "replitTomlParse": "passed",
+    "startupScriptShellSyntax": "passed",
+    "secretScan": "19 controlled files scanned; zero actionable findings; one pre-existing credential-shaped documentation string confirmed false positive",
+    "diffCheck": "passed"
+  },
+  "limitations": [
+    "controlled mocked provider evidence is not live production certification",
+    "Replit worker configuration is prepared but not synchronized, published, paid for, or verified in the hosting runtime",
+    "an external provider can ignore standards-compliant cancellation after accepting work; SGG responds with uncertainty, reconciliation, no unacknowledged overlap, and owner-approved recovery",
+    "close-out-without-retry administrative tooling remains future integration work"
+  ],
+  "fileSha256": {
+    ".replit": "75db7cb550f4ebe5cd7a239681485878bd7bb109fa89cbfa402d3ade8c85cf43",
+    "scripts/replit-production-start.sh": "5ecc32754d99a430cffc8752e598290002f0e9b9fa314b13c4019cd86be45b0f",
+    "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts": "6fd9d28a1e414a4a9ad31d565a203d73de040008c1c5da746767d4461c4b5637",
+    "artifacts/api-server/src/__tests__/phase9-acquisition.test.ts": "8cd62621f72be32b3c200ce0aa5c4eea984774b315acccf2335c446868337c12",
+    "artifacts/api-server/src/lib/omega-workforce/index.ts": "47f6ca0977f5e0699bb93ee2efbf36cb500aae56e0d2c4097b263a884e004173",
+    "artifacts/api-server/src/lib/omega-workforce/owner-control.ts": "90f7ddd910ba82dff208ed3de238326b13cd1f823ea213a3294ac6928563344e",
+    "artifacts/api-server/src/lib/omega-workforce/project-execution.ts": "b1982152e791044a1ff414e19f1d30ff3f911b4703eea5abfa5f966b4a0f2f02",
+    "artifacts/api-server/src/lib/runtime/worker.ts": "420031aa00fb59cd9858c1a5b0ef40466c682cc8a7e288f47989cdfcf69da2de",
+    "artifacts/api-server/src/routes/omega-workforce.ts": "ef58d7630f1c9e76375f259fb333aa88bd9462b999928682e5fb45987417880b",
+    "docs/engineering/ascension/final/phased/phased-omega-durable-execution-report.md": "296aeb177ec4d3490d42a728b1895997af8b04e77eb02ab45178cf134a2a2300",
+    "lib/api-spec/openapi.yaml": "fe73367990a3d39dec27651d540089ca800dac3bee25af5aa34abfd23b7fca92",
+    "lib/api-client-react/src/generated/api.schemas.ts": "0412f78d80a15165e00f2323de3f5a52dfcf9321ed3a4f58c98ea4e8bdd23614",
+    "lib/api-zod/src/generated/api.ts": "7e5970fded3351b3d11ab06f1a0369a6908371d4185c2e22a1bf48c02f1db1b4",
+    "lib/api-zod/src/generated/types/postOmegaWorkforceTasksTaskIdRetryContractBody.ts": "6da9545107327bae90cf5efd59ab5361e724efa05c9ed7c93b09cb5a7b8de990",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "2db831e83fba1251d72156924a978c8ab891fb36b243e40d572211e259a7e60c",
+    "docs/engineering/ascension/phase24/ascension-backend-engineering-ledger.json": "0ae90d7357588cd9519f2eb280cf3615bbcbc8a6488b9e265ede8ea94fd96d2a"
+  }
+}

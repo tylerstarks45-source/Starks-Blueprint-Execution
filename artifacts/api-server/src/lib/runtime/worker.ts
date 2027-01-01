@@ -128,18 +128,16 @@ export interface JobExecutionContext {
   workerDbId?: number | null;
   userId: number | null;
   businessId: number | null;
+  signal: AbortSignal;
   checkpoint(stage: string, progress: number, data?: Record<string, unknown>): Promise<void>;
   checkCancellation(): Promise<void>;
 }
 
 // ─── Per-job execution timeout ────────────────────────────────────────────────
-// Each handler runs inside Promise.race with a deadline. The timeout fires
-// before the DB-level watchdog (reclaimHungJobs) so the worker can fail the
-// job cleanly through the normal failJob path and then immediately claim the
-// next one — the loop is never blocked indefinitely by a hung handler.
-//
-// Timeout < watchdog threshold ensures the worker handles the timeout first;
-// the watchdog is a safety net for the rare case where Node.js itself stalls.
+// Each handler still has an outer bounded watchdog, but the timeout now aborts
+// the job execution signal before rejecting. Cooperative handlers (including
+// OMEGA/provider inference) propagate that signal into their underlying work,
+// while the database watchdog remains a safety net if Node.js itself stalls.
 const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
   connector_test:              90_000,  // 1.5 min  (watchdog fires at 2 min)
   system_startup:              90_000,
@@ -161,11 +159,16 @@ const JOB_EXEC_TIMEOUT_MS: Record<string, number> = {
 
 const DEFAULT_EXEC_TIMEOUT_MS = 5 * 60_000;
 
-function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string, timeoutMs?: number | null): Promise<T> {
+function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string, timeoutMs?: number | null, onTimeout?: (error: Error) => void): Promise<T> {
   const ms = timeoutMs ?? JOB_EXEC_TIMEOUT_MS[jobType] ?? DEFAULT_EXEC_TIMEOUT_MS;
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(
-      () => reject(new Error(`Job execution timed out after ${ms / 1000}s (type: ${jobType})`)),
+      () => {
+        const error = new Error(`Job execution timed out after ${ms / 1000}s (type: ${jobType})`);
+        error.name = "JobExecutionTimeoutError";
+        onTimeout?.(error);
+        reject(error);
+      },
       ms,
     );
     promise.then(
@@ -175,7 +178,7 @@ function withJobTimeout<T>(promise: Promise<T>, jobType: string, jobId: string, 
   });
 }
 
-// Dispatch to the correct handler without awaiting — used by withJobTimeout.
+// Dispatch to the correct handler; timeout/cancellation controls are applied by the caller.
 function invokeHandler(jobType: string, payload: Record<string, unknown>, context?: JobExecutionContext): Promise<unknown> {
   switch (jobType) {
     case "connector_test":          return handleConnectorTest(payload);
@@ -188,7 +191,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>, contex
     case "business_improvement_pass":return handleBusinessImprovementPass(payload);
     case "business_lifecycle_controlled": return handleControlledBusinessLifecycleJob(payload, context);
     case "nexus_metered_operation": return handleNexusMeteredOperationJob(payload, context);
-    case "omega_agent_task":          return executeOmegaRuntimeTask(payload);
+    case "omega_agent_task":          return executeOmegaRuntimeTask(payload, context ? { signal: context.signal, ownership: { workerId: context.workerId, claimToken: context.claimToken } } : {});
     case "compute_provision":         return handleComputeProvisionJob(payload);
     case "compute_execute_task":      return handleComputeExecuteTaskJob(payload);
     case "compute_monitor_session":   return handleComputeMonitorJob(payload);
@@ -817,7 +820,7 @@ async function handleMediaGenAudio(payload: Record<string, unknown>, context?: J
 
 // ─── Main Worker Loop ─────────────────────────────────────────────────────────
 
-function createJobContext(job: RuntimeJob, registration: RuntimeWorkerRegistration): JobExecutionContext {
+function createJobContext(job: RuntimeJob, registration: RuntimeWorkerRegistration, signal: AbortSignal): JobExecutionContext {
   const base = {
     jobId: job.jobId,
     workerId: registration.workerId,
@@ -828,6 +831,7 @@ function createJobContext(job: RuntimeJob, registration: RuntimeWorkerRegistrati
   };
   return {
     ...base,
+    signal,
     async checkpoint(stage, progress, data) {
       const ok = await updateJobCheckpoint({
         ...base,
@@ -920,6 +924,13 @@ async function settleOmegaAfterWorkerError(
     if (completed) logger.info({ jobId: job.jobId, taskId }, "OMEGA runtime job settled from completed task after worker timeout");
     return completed;
   }
+  if (status === "cancelled") return cancelClaimedJob(job.jobId, claim);
+  if (status === "failed" || status === "escalated") {
+    // The OMEGA task is already terminal. Do not let the generic runtime retry
+    // machinery create another execution generation for an operation that may
+    // have unresolved external provider effects.
+    return failJob(job.jobId, `OMEGA task reached terminal ${status} state during execution settlement`, job.maxAttempts, job.maxAttempts, claim);
+  }
   if (status === "active" || status === "leased") {
     const activeWorkDeferrals = Number(job.checkpoint?.activeWorkDeferrals ?? 0);
     if (activeWorkDeferrals >= 10) {
@@ -958,7 +969,8 @@ async function settleOmegaAfterWorkerError(
 async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerRegistration): Promise<void> {
   if (!job.claimToken) return;
   const claim = { workerId: registration.workerId, claimToken: job.claimToken, workerDbId: registration.id };
-  const context = createJobContext(job, registration);
+  const executionAbort = new AbortController();
+  const context = createJobContext(job, registration, executionAbort.signal);
   let ownershipLost = false;
 
   const heartbeatTimer = setInterval(() => {
@@ -966,6 +978,7 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
       .then((ok) => {
         if (!ok) {
           ownershipLost = true;
+          executionAbort.abort(new JobOwnershipLostError());
           logger.warn({ jobId: job.jobId }, "Job heartbeat lost ownership");
         }
       })
@@ -979,14 +992,19 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
     const payload = (job.payload ?? {}) as Record<string, unknown>;
     await context.checkpoint("execution_started", 5, { jobType: job.jobType, attempt: job.attempt });
 
-    // Run the handler inside a timeout so a hung external call cannot block
-    // the worker indefinitely. Per-job timeoutMs overrides the type default.
-    const result = await withJobTimeout(
-      invokeHandler(job.jobType, payload, context),
-      job.jobType,
-      job.jobId,
-      job.timeoutMs,
-    );
+    // OMEGA owns its end-to-end deadline internally so timeout cancellation can
+    // reach provider execution and finish uncertainty settlement before the
+    // worker observes failure. Other job types keep the outer bounded watchdog.
+    const invocation = invokeHandler(job.jobType, payload, context);
+    const result = job.jobType === "omega_agent_task"
+      ? await invocation
+      : await withJobTimeout(
+        invocation,
+        job.jobType,
+        job.jobId,
+        job.timeoutMs,
+        (timeoutError) => executionAbort.abort(timeoutError),
+      );
 
     await context.checkCancellation();
     const completed = await completeJob(job.jobId, result, claim);

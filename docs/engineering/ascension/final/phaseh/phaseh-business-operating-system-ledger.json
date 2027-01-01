@@ -1,0 +1,143 @@
+{
+  "ledgerVersion": "ascension-final.phaseh-ledger.v1",
+  "phase": "ASCENSION Final Phase H",
+  "generatedAtUtc": "2027-01-01T10:38:35.409096Z",
+  "hashMethod": "sha256 canonical LF text",
+  "scope": "controlled_backend_business_operating_system_completion",
+  "preservation": {
+    "allTenNexusCapabilitiesPreserved": true,
+    "competingNexusImplementationCreated": false,
+    "existing23StageBusinessLifecyclePreserved": true,
+    "phase19MultiBusinessImplementationReusedNotRecreated": true,
+    "sggExchangeAndSecureTransferImplementationsPreserved": true,
+    "strictNexusAccountingPreserved": true,
+    "openRouterExclusiveInferenceGatewayPreserved": true,
+    "destructiveDeletion": false,
+    "mergePerformed": false,
+    "replitSynchronized": false,
+    "productionDeployed": false,
+    "paidExternalActivation": false,
+    "liveFinancialTransactionExecuted": false,
+    "externalLegalOwnershipMutated": false,
+    "financialOutcomeGuaranteed": false,
+    "autonomyOutcomeGuaranteed": false
+  },
+  "nexusCapabilityIntegration": {
+    "capabilityCount": 10,
+    "executionIntegrationPersistedInWorkflowEvidence": true,
+    "specializedBrainBackingSystemsValidatedAgainstRegisteredBrains": true,
+    "brainConnectionMode": "backing-system composition; direct specialist-brain invocation remains available through canonical HELIX/Universal workflows when cognitive orchestration is selected",
+    "directDeterministicCompositionMisrepresentedAsModelInvocation": false,
+    "strictAccountingMetadataIncludesExactIntegerMicroAccounting": true,
+    "computeEstimateIsForecastNotActualCharge": true,
+    "exactlyOnceExternalProviderExecutionNotClaimed": true
+  },
+  "businessLifecycle": {
+    "directiveLifecycleCoverageCount": 14,
+    "lifecycleCoverageComplete": true,
+    "existingLifecycleStageCount": 23,
+    "newAndExistingConnectedBusinessesSupported": true,
+    "stalePhase40Phase41DeferralLanguageCorrected": true,
+    "exitTransferPreparationComposesGovernedSggExchangeWorkflow": true,
+    "unpublishedUnlistedListingPreparationOnly": true,
+    "zeroEvidenceBusinessesDoNotReceiveFabricatedZeroPriceListings": true,
+    "externalSettlementEscrowBindingAgreementsAndOwnershipMutationRequireSeparateAuthorization": true
+  },
+  "multiBusinessOperations": {
+    "targetConcurrentBusinessesPerAuthorizedPortfolio": 20,
+    "measuredControlledTargetNotUnlimitedClaim": true,
+    "phase19EvidenceReused": "20 controlled distinct workloads completed with measured bounded concurrency and isolation evidence",
+    "independentStateDimensions": [
+      "business identity",
+      "files",
+      "memory",
+      "credentials",
+      "finances",
+      "integrations",
+      "operational tasks",
+      "resource usage",
+      "approval state"
+    ]
+  },
+  "humanInvolvementMeasurement": {
+    "categoriesMeasured": [
+      "tasks completed autonomously",
+      "tasks requiring approval",
+      "tasks requiring external verification",
+      "tasks requiring human expertise",
+      "failed or blocked tasks",
+      "time spent in human intervention"
+    ],
+    "approximately90PercentAutonomyObjectiveEngineeringTargetNotGuarantee": true,
+    "humanVerificationAndAuthorizationNeverBypassedForMetrics": true,
+    "runtimeInfrastructureJobsExcludedFromBusinessAutonomyRate": true,
+    "businessScopedPermissionMeasurementLimitedToRecentInScopeOmegaTasks": true,
+    "substrateRowsNotDeduplicatedAcrossExecutionPlanes": true
+  },
+  "sggExchange": {
+    "controlledWorkflows": [
+      "listings",
+      "business passports",
+      "valuation evidence",
+      "due diligence",
+      "buyer and seller authorization",
+      "asset inventories",
+      "transfer preparation",
+      "ownership verification",
+      "secure transfer state",
+      "dispute and recovery handling"
+    ],
+    "internalOwnershipRecordsAreNotExternalLegalOwnership": true,
+    "externalSettlementEscrowBindingAgreementsAndAccountOwnershipMutationRequireSeparateAuthorization": true
+  },
+  "validation": {
+    "focusedPhaseH": "3 passed / 0 failed / 0 skipped (included in final isolated regression)",
+    "fullRegression": "1,114 passed / 2 intentionally skipped / 0 failed across 167 passed files and one skipped file",
+    "workerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "migrations": "71/71 migration records verified in both disposable PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "rootTypecheck": "passed inside root production build",
+    "apiBuild": "passed inside isolated harness and root production build",
+    "rootProductionBuild": "passed on final Phase H tree using node scripts/pnpm-shim.cjs run build",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "generatedClients": "repeated orval regeneration followed by the repository EOF-newline normalization produced stable canonical LF sha256 react f83d4a706eb39648a0a79b5886905aa2a74c20287131806db9dbad374c352c25, zod e6e675a011295290a317a4a9bb79a274af8c9a5c7d24309d11615620d3874f14",
+    "phase43Verification": "passed",
+    "certificationArtifact": "regenerated after final source and generated-client stabilization",
+    "certificationArtifactDeterminism": "passed; repeated generation produced identical sha256 574323a4d497668b01a2e6b171edd0b641ad7eb891afb78f85dce0782ec10349",
+    "secretScan": "controlled scan of 18 Phase H source/test/contract/generated/documentation paths passed with zero actionable findings; two credential-shaped test fixtures were classified confirmed false positives by the scanner",
+    "diffCheck": "passed on the controlled Phase H diff"
+  },
+  "intentionalSkips": [
+    {
+      "count": 2,
+      "reason": "external-provider dependent tests remain intentionally skipped in the controlled offline regression; no live provider activation is claimed"
+    }
+  ],
+  "limitations": [
+    "controlled execution evidence is not live production certification",
+    "the approximately 90 percent autonomy objective remains an engineering target, not an established guarantee",
+    "up to 20 concurrent businesses is a measured controlled target, not an unlimited capacity claim",
+    "autonomy metrics are recent-window operational measurements, not a complete audit of every historical human action outside recorded platform events",
+    "direct deterministic NEXUS composition is backing-system composition and is not misrepresented as model-driven specialist-brain invocation",
+    "no revenue, profit, autonomy rate or business success is guaranteed"
+  ],
+  "fileSha256": {
+    "artifacts/api-server/src/__tests__/ascension-final-phaseh-business-operating-system.test.ts": "b09a9d8e55af12c68f05668eaf05ce4d2bf1d3931b50b5035d7ddda2eae67b6b",
+    "artifacts/api-server/src/__tests__/nexus-business-capabilities-omega-compute.test.ts": "827c72f4afb39df6667f6fa79e4d64111ad9e555d0b25ba0d5255eee1eb484f2",
+    "artifacts/api-server/src/__tests__/nexus-security-recovery-owner-frontend.test.ts": "5aa1dd65c7cfab9d5b0ecd041fe3b89b292660299c39a3e22e6f5b4fa333c224",
+    "artifacts/api-server/src/__tests__/phase36-business-lifecycle.test.ts": "8d246457f7490f3ba1aa3264a71687531b038e753c9e97e61331fdf13855e075",
+    "artifacts/api-server/src/lib/business-lifecycle/index.ts": "3701e4f77aa95a8ece9188cc186c6d3afc2df51c8bff5fe1d5c04ce0ea7e4b1a",
+    "artifacts/api-server/src/lib/nexus/business-capabilities.ts": "18205c0992171a57f9ec3d008523bfbca8827c5655248f9b0fd1624523511e0d",
+    "artifacts/api-server/src/lib/nexus/business-operating-system.ts": "4d4276a4485f0b4bee63215e6decd65631bc2e3c112fef167403c68a08dfa420",
+    "artifacts/api-server/src/lib/nexus/frontend-integration.ts": "2348f4f9c1ea2352e68e0799b52a66fa92a0a36f12d34916af6ad86d047ae7ea",
+    "artifacts/api-server/src/routes/adapt.ts": "1deedc3cd6b39d4e42578bda06577e3292b1fadde8c6cc9b3ffdd360975bed65",
+    "docs/engineering/ascension/final/phaseh/phaseh-business-operating-system-report.md": "d77bfaf1696bb63b84e48fe76b0fe0e6d8e30056cdcc1570efa3f4b24c1d0c85",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "574323a4d497668b01a2e6b171edd0b641ad7eb891afb78f85dce0782ec10349",
+    "docs/engineering/titan/phase43-audit.json": "8fddd8103ef9f3f32d5b70b607e096ee0622299f18e6eb289998ec3aa8425706",
+    "docs/engineering/titan/phase43-capability-map.json": "df0f6b5c56ae41c5b3c0ab28168a8c040d6f7d2e56fa31d1c8d559929798b7d0",
+    "docs/engineering/titan/phase43-frontend-contracts.md": "8a7c8a2bd7be64b5e7f181f7e692f8d514dfc901554afadb599bbde1675ac681",
+    "lib/api-spec/openapi.yaml": "8fbc11bee9367b567dd68c4977fda304795fd1b7f31ceadf2865bf9f73b23534",
+    "lib/api-client-react/src/generated/api.ts": "f83d4a706eb39648a0a79b5886905aa2a74c20287131806db9dbad374c352c25",
+    "lib/api-zod/src/generated/api.ts": "e6e675a011295290a317a4a9bb79a274af8c9a5c7d24309d11615620d3874f14"
+  }
+}

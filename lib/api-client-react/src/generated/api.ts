@@ -132247,3 +132247,81 @@ export function useGetUniversalIntelligenceMissionsMissionRefContract<TData = Aw
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getGetAdaptBusinessOperatingSystemContractContractUrl = () => {
+
+
+
+
+  return `/api/adapt/business-operating-system-contract`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/adapt.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /adapt/business-operating-system-contract
+ */
+export const getAdaptBusinessOperatingSystemContractContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetAdaptBusinessOperatingSystemContractContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdaptBusinessOperatingSystemContractContractQueryKey = () => {
+    return [
+    `/api/adapt/business-operating-system-contract`
+    ] as const;
+    }
+
+
+export const getGetAdaptBusinessOperatingSystemContractContractQueryOptions = <TData = Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdaptBusinessOperatingSystemContractContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>> = ({ signal }) => getAdaptBusinessOperatingSystemContractContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdaptBusinessOperatingSystemContractContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>>
+export type GetAdaptBusinessOperatingSystemContractContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /adapt/business-operating-system-contract
+ */
+
+export function useGetAdaptBusinessOperatingSystemContractContract<TData = Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdaptBusinessOperatingSystemContractContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdaptBusinessOperatingSystemContractContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

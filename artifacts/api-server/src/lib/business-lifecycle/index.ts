@@ -58,6 +58,7 @@ import { createLearningResearchCycle } from "../learning-lifecycle";
 import { saveNode } from "../business-graph/business-registry";
 import { completeCheckoutSession, createCheckoutSession } from "../commerce-lifecycle";
 import { computeOptimizationAnalytics, queueComputeWorkload } from "../compute/optimization";
+import { prepareBusinessSale, prepareBusinessValuation } from "../sgg-exchange";
 
 export { BUSINESS_LIFECYCLE_CONTRACT_VERSION, BUSINESS_LIFECYCLE_STAGE_KEYS, BUSINESS_LIFECYCLE_BRANCH_TYPES };
 
@@ -262,13 +263,13 @@ export function businessLifecycleMetadata() {
     optionalBranches: BUSINESS_LIFECYCLE_BRANCH_TYPES.map((branchType) => ({
       branchType,
       optional: true,
-      phaseBoundary: branchType === "acquisition" ? "business acquisition marketplace depth is Phase 40" : branchType === "transferring" ? "secure transfer execution is Phase 41" : "marketplace execution depth is Phase 40",
+      controlledWorkflow: branchType === "acquisition" ? "governed SGG Exchange acquisition workflow" : branchType === "transferring" ? "governed secure transfer workflow" : "governed SGG Exchange marketplace workflow",
     })),
     connectedSystems: [
       "ASH", "APEX", "Empire OS", "Software Factory", "Builder", "Universal Connections", "browser intelligence",
       "computer execution", "commerce", "acquisition", "operations", "learning", "economy", "revenue synchronization",
       "marketing", "media", "social publishing", "email marketing", "landing pages", "products", "customer management",
-      "business monitoring", "SGG Exchange optional future branch", "OMEGA optional future delegation",
+      "business monitoring", "SGG Exchange governed marketplace branch", "secure transfer governed branch", "OMEGA optional workforce delegation",
     ],
     boundaries: {
       sandboxAcceptanceOnly: true,
@@ -409,7 +410,7 @@ export async function createBusinessLifecycle(userId: number, input: Metadata) {
         payload: {
           optional: true,
           executionDeferred: true,
-          phaseBoundary: branchType === "transferring" ? "Phase 41 secure transfer execution" : "Phase 40 SGG Exchange marketplace depth",
+          controlledWorkflowAvailable: branchType === "transferring" ? "secure transfer execution exists as a governed separate workflow" : "SGG Exchange marketplace depth exists as a governed separate workflow",
         },
       })));
       return { row, created: true };
@@ -444,9 +445,9 @@ function lifecycleSystemBindings(): Metadata {
     contractVersion: BUSINESS_LIFECYCLE_CONTRACT_VERSION,
     coordinatedSystems: businessLifecycleMetadata().connectedSystems,
     stageSystems: STAGE_SYSTEMS,
-    omega: { optionalFutureDelegation: true, required: false, phaseBoundary: "Phases 38-39" },
-    sggExchange: { optionalBranch: true, phaseBoundary: "Phase 40" },
-    secureTransfer: { optionalBranch: true, phaseBoundary: "Phase 41" },
+    omega: { optionalControlledDelegation: true, required: false },
+    sggExchange: { optionalBranch: true, controlledWorkflowAvailable: true, executionRequiresExplicitGovernedWorkflow: true },
+    secureTransfer: { optionalBranch: true, controlledWorkflowAvailable: true, executionRequiresExplicitGovernedWorkflow: true },
   };
 }
 
@@ -529,6 +530,70 @@ async function ensureLifecycleMarketingDraftSurfaces(lifecycle: LifecycleRow, mo
     status: "draft",
   }).returning())[0];
   return { landingPage, emailCampaign, model };
+}
+
+
+export function lifecycleRequestsExitOrTransferPreparation(objective: string): boolean {
+  return /\b(exit|sell|sale|transfer|acquisition|divest)\b/i.test(objective);
+}
+
+export async function prepareLifecycleExitTransfer(userId: number, input: { businessId: number; objective: string; idempotencyKey: string }) {
+  const valuationEvidence = await prepareBusinessValuation(userId, { businessId: input.businessId });
+  const valuation = valuationEvidence.valuation;
+  const base = {
+    exitTransferPreparationRequested: true,
+    controlledPreparationExecuted: true,
+    passportId: valuationEvidence.passport?.passportId ?? null,
+    passportVersion: valuationEvidence.passport?.version ?? null,
+    valuationId: valuation?.valuationId ?? null,
+    valuationRangeCents: valuation ? { low: valuation.lowCents, mid: valuation.midCents, high: valuation.highCents } : null,
+    ownershipBoundary: "internal SGG ownership/control records are evidence only and are not external legal ownership",
+    externalSettlementEscrowBindingAgreementsAndAccountOwnershipMutationRequireSeparateAuthorization: true,
+  };
+  if (!valuation || valuation.midCents <= 0) {
+    return {
+      ...base,
+      ownershipVerificationId: valuationEvidence.passport ? objectValue(valuationEvidence.passport.ownership).verificationId ?? null : null,
+      listingId: null,
+      listingStatus: "deferred_insufficient_verified_financial_evidence",
+      listingVisibility: null,
+      listingPublished: false,
+      listingPreparationDeferredRatherThanFabricatingZeroPriceEvidence: true,
+      readiness: {
+        ownershipVerified: true,
+        performanceInspected: true,
+        transferableAssetsIdentified: objectValue(valuationEvidence.passport?.transferEligibility).transferableAssetsIdentified === true,
+        termsEstablished: false,
+        operatingMaintenanceContinues: true,
+      },
+    };
+  }
+  const prepared = await prepareBusinessSale(userId, {
+    businessId: input.businessId,
+    objective: input.objective,
+    visibility: "unlisted",
+    publish: false,
+    maintenanceInstruction: "continue",
+    terms: {
+      internalLifecycleExitPreparationOnly: true,
+      bindingAgreementRequiresSeparateAuthorization: true,
+      externalSettlementEscrowAndLegalOwnershipMutationRequireSeparateAuthorization: true,
+    },
+    idempotencyKey: input.idempotencyKey,
+  });
+  return {
+    ...base,
+    ownershipVerificationId: prepared.ownershipVerification?.verificationId ?? null,
+    passportId: prepared.passport?.passportId ?? base.passportId,
+    passportVersion: prepared.passport?.version ?? base.passportVersion,
+    valuationId: prepared.valuation?.valuationId ?? base.valuationId,
+    valuationRangeCents: prepared.valuation ? { low: prepared.valuation.lowCents, mid: prepared.valuation.midCents, high: prepared.valuation.highCents } : base.valuationRangeCents,
+    listingId: prepared.listing?.listingId ?? null,
+    listingStatus: prepared.listing?.status ?? null,
+    listingVisibility: prepared.listing?.visibility ?? null,
+    listingPublished: prepared.publishResult?.published === true,
+    readiness: prepared.readiness,
+  };
 }
 
 async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts: Metadata): Promise<{ evidence: Metadata; artifactRefs: Metadata }> {
@@ -1198,14 +1263,27 @@ async function executeStage(lifecycle: LifecycleRow, stage: StageRow, artifacts:
         optionalBranches: Object.fromEntries(branches.map((branch) => [branch.branchType, { optional: true, status: objectValue(artifacts["expansionBranches"])[branch.branchType] }])),
         updatedAt: new Date(),
       }).where(eq(businessLifecycleRuns.id, lifecycle.id));
+      const exitTransferPreparation = lifecycleRequestsExitOrTransferPreparation(lifecycle.objective)
+        ? await prepareLifecycleExitTransfer(userId, {
+            businessId: lifecycle.businessId,
+            objective: lifecycle.objective,
+            idempotencyKey: scopedIdempotencyKey("blc-exit-transfer", key, cycle),
+          })
+        : {
+            exitTransferPreparationRequested: false,
+            controlledPreparationExecuted: false,
+            executionDeferredUntilObjectiveRequestsExitSaleTransferAcquisitionOrDivestiture: true,
+          };
+      artifacts["exitTransferPreparation"] = exitTransferPreparation;
       return {
         evidence: {
           optionalBranches: artifacts["expansionBranches"],
-          sggExchangeDeferredToPhase40: true,
-          secureTransferDeferredToPhase41: true,
+          sggExchangeControlledWorkflowAvailable: true,
+          secureTransferControlledWorkflowAvailable: true,
+          exitTransferPreparation,
           omegaOptionalAndNotRequired: true,
         },
-        artifactRefs: { expansionBranches: artifacts["expansionBranches"] },
+        artifactRefs: { expansionBranches: artifacts["expansionBranches"], exitTransferPreparation },
       };
     }
     case "reinvest": {
@@ -1445,7 +1523,9 @@ export async function configureBusinessLifecycleBranch(userId: number, lifecycle
       ...objectValue(branch.payload),
       note: clip(input["note"] ?? "", 800),
       executionDeferred: true,
-      marketplaceExecutionBoundary: branchType === "transferring" ? "Phase 41" : "Phase 40",
+      executionDeferredToExplicitGovernedWorkflow: true,
+      controlledWorkflowAvailable: true,
+      bindingMarketplaceOrTransferExecutionRequiresSeparateAuthorization: true,
       noOwnershipTransferOrSaleExecuted: true,
     };
     const updatedRows = await db.update(businessLifecycleBranches).set({ status, payload, updatedAt: new Date() })
@@ -1454,7 +1534,7 @@ export async function configureBusinessLifecycleBranch(userId: number, lifecycle
       optionalBranches: { ...objectValue(lifecycle.optionalBranches), [branchType]: { optional: true, status } },
       updatedAt: new Date(),
     }).where(eq(businessLifecycleRuns.id, lifecycle.id));
-    await audit(lifecycle, { eventType: "business_lifecycle_branch_configured", payload: { branchType, status, executionDeferred: true } });
+    await audit(lifecycle, { eventType: "business_lifecycle_branch_configured", payload: { branchType, status, executionDeferredToExplicitGovernedWorkflow: true } });
     return { branch: updatedRows[0] ?? branch, simulationOnly: true, executionDeferred: true };
   });
 }

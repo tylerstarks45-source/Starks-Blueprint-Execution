@@ -10324,15 +10324,15 @@
   },
   "apiContracts": {
     "openApiPath": "lib/api-spec/openapi.yaml",
-    "openApiSha256": "c43fe0f1abbdb46f810e997a114004abff05c184945ee66aee207be04966dfe8",
-    "operationCount": 1706,
-    "uniquePathCount": 1534,
+    "openApiSha256": "8fbc11bee9367b567dd68c4977fda304795fd1b7f31ceadf2865bf9f73b23534",
+    "operationCount": 1707,
+    "uniquePathCount": 1535,
     "generatedReactClientPath": "lib/api-client-react/src/generated/api.ts",
-    "generatedReactClientSha256": "37e5327d3ff06bf2670f0ef7c3817683480fb610edf287fa25f838c834c143a0",
+    "generatedReactClientSha256": "f83d4a706eb39648a0a79b5886905aa2a74c20287131806db9dbad374c352c25",
     "generatedZodClientPath": "lib/api-zod/src/generated/api.ts",
-    "generatedZodClientSha256": "eac2913467b4df8fa00d21fb360fb1b3e1ba02a9bdb74f46be87f60910861fe3",
+    "generatedZodClientSha256": "e6e675a011295290a317a4a9bb79a274af8c9a5c7d24309d11615620d3874f14",
     "phase43CapabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
-    "phase43CapabilityMapSha256": "0134156e531b01be7af84920a8b6a73fb426378db3b71f1b17afc519ec002167",
+    "phase43CapabilityMapSha256": "df0f6b5c56ae41c5b3c0ab28168a8c040d6f7d2e56fa31d1c8d559929798b7d0",
     "missingScannedOperations": 0
   },
   "eventContracts": [
@@ -10440,7 +10440,7 @@
   "frontendIntegrationMatrix": {
     "capabilityMapPath": "docs/engineering/titan/phase43-capability-map.json",
     "markdownPath": "docs/engineering/titan/phase43-frontend-contracts.md",
-    "markdownSha256": "2103cb57f59a3fe180569c84a9712cd1df743733f79f4c5316a8b0666aa0e139",
+    "markdownSha256": "8a7c8a2bd7be64b5e7f181f7e692f8d514dfc901554afadb599bbde1675ac681",
     "pageCount": 12,
     "pages": [
       "ASH Browser Intelligence",
@@ -10457,7 +10457,7 @@
       "Universal Connections Hub"
     ],
     "capabilityCount": 156,
-    "operationCount": 1706,
+    "operationCount": 1707,
     "generatedClientsRequired": true,
     "serverStateAuthoritative": true,
     "fabricatedProgressProhibited": true

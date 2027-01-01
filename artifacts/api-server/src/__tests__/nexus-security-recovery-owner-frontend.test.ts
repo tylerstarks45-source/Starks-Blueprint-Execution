@@ -657,6 +657,7 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
     const pages = response.body.pages;
     expect(Object.keys(pages).sort()).toEqual([
       "ash_computer_center",
+      "business_operating_system",
       "business_workspaces",
       "connection_hub",
       "credits_billing_center",
@@ -672,6 +673,7 @@ describe("NEXUS enterprise security, recovery, owner center and frontend integra
       expect(page.responseSchemas).toBeTruthy();
       expect(Array.isArray(page.operationalBehavior)).toBe(true);
     }
+    expect(pages.business_operating_system.requiredEndpoints).toContain("GET /api/adapt/autonomy-metrics");
     expect(pages.owner_command_center.requiredEndpoints).toContain("GET /api/compute/nexus/owner/overview");
     expect(pages.ash_computer_center.requiredEndpoints).toContain("POST /api/compute/nexus/recovery/checkpoints");
     expect(pages.ash_computer_center.requiredEndpoints).toContain("POST /api/compute/sessions/:sessionId/credential-grants");

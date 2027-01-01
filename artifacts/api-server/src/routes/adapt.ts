@@ -48,6 +48,7 @@ import {
   upsertAdaptFinancialPolicy,
 } from "../lib/adapt/finance";
 import { adaptAutonomyMetrics } from "../lib/adapt/metrics";
+import { businessOperatingSystemAutonomyMetrics, businessOperatingSystemContract } from "../lib/nexus/business-operating-system";
 import {
   adaptDomainPortfolioSummary,
   authorizeAdaptDomainTransaction,
@@ -407,7 +408,18 @@ router.get("/adapt/financial-summary", async (req, res): Promise<void> => {
 router.get("/adapt/autonomy-metrics", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
-  await handle(res, () => adaptAutonomyMetrics(userId, { businessId: idQuery(req.query["businessId"]) }));
+  await handle(res, async () => {
+    const businessId = idQuery(req.query["businessId"]);
+    const adapt = await adaptAutonomyMetrics(userId, { businessId });
+    const businessOperatingSystem = await businessOperatingSystemAutonomyMetrics(userId, { businessId });
+    return { ...adapt, businessOperatingSystem };
+  });
+});
+
+router.get("/adapt/business-operating-system-contract", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  await handle(res, async () => businessOperatingSystemContract());
 });
 
 router.get("/adapt/domains", async (req, res): Promise<void> => {

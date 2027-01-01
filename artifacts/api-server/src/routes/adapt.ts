@@ -24,6 +24,7 @@ import {
   startAdaptIntegrationAcquisition,
   testAdaptIntegrationRun,
 } from "../lib/adapt/integrations";
+import { ADAPT_CONNECTOR_LIFECYCLE_CONTRACT_VERSION, getAdaptConnectorLifecycle } from "../lib/adapt/connector-lifecycle";
 import {
   createAndExecuteAdaptExecution,
   executeAdaptExecutionRequest,
@@ -95,6 +96,7 @@ router.get("/adapt/metadata", async (req, res): Promise<void> => {
   if (userId === null) return;
   res.json({
     contractVersion: ADAPT_CONTRACT_VERSION,
+    connectorLifecycleContractVersion: ADAPT_CONNECTOR_LIFECYCLE_CONTRACT_VERSION,
     operationTypes: ADAPT_OPERATION_TYPES,
     integrationTypes: ADAPT_INTEGRATION_TYPES,
     executionKinds: ADAPT_EXECUTION_KINDS,
@@ -106,6 +108,8 @@ router.get("/adapt/metadata", async (req, res): Promise<void> => {
     noLiveFinancialExecution: true,
     noCaptchaMfaOrAccessBypass: true,
     noProfitabilityGuarantees: true,
+    noAutomaticExposureOfDiscoveredOperations: true,
+    ownerInitiatedRevocationSupported: true,
   });
 });
 
@@ -254,7 +258,9 @@ router.post("/adapt/integrations/acquire", async (req, res): Promise<void> => {
 router.get("/adapt/integrations/:id", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);
   if (userId === null) return;
-  await handle(res, () => requireAdaptIntegrationRun(userId, refParam(req)));
+  await handle(res, () => req.query["includeLifecycle"] === "true"
+    ? getAdaptConnectorLifecycle(userId, refParam(req))
+    : requireAdaptIntegrationRun(userId, refParam(req)));
 });
 
 router.post("/adapt/integrations/:id/test", async (req, res): Promise<void> => {

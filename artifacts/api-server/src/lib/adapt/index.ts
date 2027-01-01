@@ -4,6 +4,7 @@ export * from "./platform-profiles";
 export * from "./capabilities";
 export * from "./discovery";
 export * from "./integrations";
+export * from "./connector-lifecycle";
 export * from "./execution";
 export * from "./learning";
 export * from "./finance";

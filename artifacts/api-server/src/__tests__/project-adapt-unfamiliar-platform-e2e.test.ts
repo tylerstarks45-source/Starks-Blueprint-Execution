@@ -5,6 +5,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
 import jwt from "jsonwebtoken";
+import { and, eq } from "drizzle-orm";
 
 vi.mock("../lib/openrouter", () => ({ complete: vi.fn() }));
 vi.mock("../lib/connectors/public-https", async (importOriginal) => {
@@ -151,8 +152,46 @@ describe("Project ADAPT unfamiliar-platform end-to-end acceptance fixture", () =
     });
     expect(acquired.status).toBe(201);
     const runId = acquired.body.processed.run.integrationRunId;
+    const integrationDbId = acquired.body.processed.run.customIntegrationDbId;
+    expect(Number.isInteger(integrationDbId)).toBe(true);
     expect(acquired.body.processed.run.status).toBe("generated");
     expect(acquired.body.processed.run.securityReview.noArbitraryCodeExecution).toBe(true);
+
+    const draftLifecycle = await request(app).get(`/api/adapt/integrations/${runId}?includeLifecycle=true`).set(as(ownerId));
+    expect(draftLifecycle.status).toBe(200);
+    expect(draftLifecycle.body.contractVersion).toBe("ascension.adapt-connector-lifecycle.v1");
+    expect(draftLifecycle.body.lifecycle).toHaveLength(12);
+    expect(draftLifecycle.body.lifecycle.map((row: any) => row.key)).toEqual([
+      "discovery",
+      "technical_evaluation",
+      "permission_evaluation",
+      "configuration",
+      "authentication",
+      "capability_registration",
+      "connection_verification",
+      "controlled_execution",
+      "operational_monitoring",
+      "credential_renewal",
+      "revocation",
+      "recovery",
+    ]);
+    expect(draftLifecycle.body.authentication).toMatchObject({
+      type: "bearer",
+      credentialReferenceKey: "UNFAMILIAR_FIXTURE_TOKEN",
+      credentialConfigured: true,
+      authenticationReady: true,
+      rawCredentialValuesIncluded: false,
+    });
+    expect(draftLifecycle.body.capabilityMapping.normalizedToolDefinitionCount).toBe(2);
+    expect(draftLifecycle.body.capabilityMapping.noAutomaticExposureUponDiscovery).toBe(true);
+    expect(draftLifecycle.body.capabilityMapping.exposedOperationNames).toEqual([]);
+    const listReportsTool = draftLifecycle.body.capabilityMapping.normalizedTools.find((row: any) => row.actionName === "listReports");
+    expect(listReportsTool.inputSchema).toMatchObject({ type: "object", required: [], additionalProperties: false });
+    expect(listReportsTool.inputSchema.properties.limit).toBeTruthy();
+    expect(listReportsTool.permissionMapping).toMatchObject({ ashControlKind: "connect_service", sideEffectClassification: "read", ownerApprovalRequiredBeforeExecution: true });
+    expect(draftLifecycle.body.controlledExecution.ready).toBe(false);
+    expect(draftLifecycle.body.controlledExecution.blockers.join(" ")).toContain("Read-only connection verification");
+    expect(JSON.stringify(draftLifecycle.body)).not.toContain("fixture-secret");
 
     const tested = await request(app).post(`/api/adapt/integrations/${runId}/test`).set(as(ownerId)).send({ params: { limit: 1 } });
     expect(tested.status).toBe(200);
@@ -163,9 +202,43 @@ describe("Project ADAPT unfamiliar-platform end-to-end acceptance fixture", () =
     expect(approved.status).toBe(200);
     expect(approved.body.run.status).toBe("approved");
 
+    const approvedLifecycle = await request(app).get(`/api/adapt/integrations/${runId}?includeLifecycle=true`).set(as(ownerId));
+    expect(approvedLifecycle.status).toBe(200);
+    expect(approvedLifecycle.body.controlledExecution).toMatchObject({
+      ready: true,
+      approvalFingerprintBound: true,
+      currentFingerprintMatchesApproval: true,
+      explicitOwnerApprovalRequired: true,
+    });
+    expect(approvedLifecycle.body.lifecycleComplete).toBe(true);
+    expect(approvedLifecycle.body.capabilityMapping.exposedOperationNames).toEqual(["listReports", "createAnnotation"]);
+    expect(approvedLifecycle.body.capabilityMapping.normalizedTools.every((row: any) => row.exposure.executableNow === true)).toBe(true);
+
+    await db.update(userCredentialsTable).set({ encryptedValue: encrypt("rotated-fixture-secret") }).where(and(eq(userCredentialsTable.userId, ownerId), eq(userCredentialsTable.credentialKey, "UNFAMILIAR_FIXTURE_TOKEN")));
+    const rotatedLifecycle = await request(app).get(`/api/adapt/integrations/${runId}?includeLifecycle=true`).set(as(ownerId));
+    expect(rotatedLifecycle.status).toBe(200);
+    expect(rotatedLifecycle.body.authentication).toMatchObject({ authenticationReady: true, credentialConfigured: true, rawCredentialValuesIncluded: false });
+    expect(rotatedLifecycle.body.controlledExecution).toMatchObject({ ready: false, approvalFingerprintBound: false, currentFingerprintMatchesApproval: false });
+    expect(rotatedLifecycle.body.controlledExecution.blockers.join(" ")).toContain("changed after approval");
+    const hitCountBeforeRotatedExecution = fixtureHits.length;
+    const rotatedExecution = await request(app).post(`/api/adapt/integrations/${runId}/execute`).set(as(ownerId)).send({ actionName: "listReports", params: { limit: 1 }, businessId });
+    expect(rotatedExecution.status).toBe(502);
+    expect(rotatedExecution.body.error).toContain("changed after approval");
+    expect(fixtureHits).toHaveLength(hitCountBeforeRotatedExecution);
+    expect(JSON.stringify(rotatedLifecycle.body)).not.toContain("rotated-fixture-secret");
+    await db.update(userCredentialsTable).set({ encryptedValue: encrypt("fixture-secret") }).where(and(eq(userCredentialsTable.userId, ownerId), eq(userCredentialsTable.credentialKey, "UNFAMILIAR_FIXTURE_TOKEN")));
+    const restoredLifecycle = await request(app).get(`/api/adapt/integrations/${runId}?includeLifecycle=true`).set(as(ownerId));
+    expect(restoredLifecycle.body.controlledExecution.ready).toBe(true);
+
     const budgetDenied = await request(app).post(`/api/adapt/integrations/${runId}/execute`).set(as(ownerId)).send({ actionName: "listReports", estimatedCostMicros: 1 });
     expect(budgetDenied.status).toBe(403);
     expect(budgetDenied.body.error).toContain("no_financial_policy");
+
+    const hitCountBeforeInvalid = fixtureHits.length;
+    const invalidParams = await request(app).post(`/api/adapt/integrations/${runId}/execute`).set(as(ownerId)).send({ actionName: "listReports", params: { limit: 1, undeclared: true }, businessId });
+    expect(invalidParams.status).toBe(400);
+    expect(invalidParams.body.code).toBe("integration_action_params_invalid");
+    expect(fixtureHits).toHaveLength(hitCountBeforeInvalid);
 
     const executed = await request(app).post(`/api/adapt/integrations/${runId}/execute`).set(as(ownerId)).send({ actionName: "listReports", params: { limit: 1 }, businessId });
     expect(executed.status).toBe(200);
@@ -183,5 +256,18 @@ describe("Project ADAPT unfamiliar-platform end-to-end acceptance fixture", () =
     expect(capability).toBeTruthy();
     expect(capability.verificationStatus).toBe("sandbox_verified");
     expect(meta(capability.metadata).ownerApproved).toBe(true);
+
+    const revoked = await request(app).post(`/api/custom-integrations/${integrationDbId}/revoke`).set(as(ownerId)).send({ reason: "End of controlled acceptance fixture" });
+    expect(revoked.status).toBe(200);
+    expect(revoked.body.status).toBe("revoked");
+    const revokedLifecycle = await request(app).get(`/api/adapt/integrations/${runId}?includeLifecycle=true`).set(as(ownerId));
+    expect(revokedLifecycle.status).toBe(200);
+    expect(revokedLifecycle.body.run.status).toBe("revoked");
+    expect(revokedLifecycle.body.capabilityMapping.capabilityVerificationStatus).toBe("revoked");
+    expect(revokedLifecycle.body.controlledExecution.ready).toBe(false);
+    expect(revokedLifecycle.body.controlledExecution.blockers).toContain("Integration package is revoked");
+    const executionAfterRevoke = await request(app).post(`/api/adapt/integrations/${runId}/execute`).set(as(ownerId)).send({ actionName: "listReports", params: { limit: 1 }, businessId });
+    expect(executionAfterRevoke.status).toBe(409);
+    expect(JSON.stringify(revokedLifecycle.body)).not.toContain("fixture-secret");
   }, 60_000);
 });

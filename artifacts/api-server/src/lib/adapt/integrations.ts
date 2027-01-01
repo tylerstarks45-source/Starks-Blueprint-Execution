@@ -465,6 +465,20 @@ export async function rollbackAdaptIntegrationRun(userId: number, runRef: string
   return { run, integration: rolled.integration };
 }
 
+function validateActionParams(action: { method: string; path: string; query?: string[] }, params: Metadata): string | null {
+  const pathParameters = [...action.path.matchAll(/\{([A-Za-z0-9_]+)\}/g)].map((match) => match[1]!);
+  const allowed = new Set([...pathParameters, ...(action.query ?? [])]);
+  if (action.method !== "GET") allowed.add("body");
+  const unknown = Object.keys(params).filter((key) => !allowed.has(key));
+  if (unknown.length > 0) return `Undeclared parameter${unknown.length === 1 ? "" : "s"}: ${unknown.slice(0, 5).join(", ")}`;
+  for (const key of [...allowed].filter((name) => name !== "body")) {
+    const value = params[key];
+    if (value != null && (typeof value === "object" || typeof value === "function" || typeof value === "symbol")) return `Parameter ${key} must be a scalar value`;
+  }
+  if (action.method !== "GET" && params["body"] != null && (typeof params["body"] !== "object" || Array.isArray(params["body"]))) return "Parameter body must be a JSON object";
+  return null;
+}
+
 export async function executeAdaptIntegrationAction(userId: number, runRef: string | number, input: {
   actionName: string;
   params?: Metadata;
@@ -481,6 +495,8 @@ export async function executeAdaptIntegrationAction(userId: number, runRef: stri
   const actionName = boundedText(input.actionName, "actionName", 120);
   const action = integration.actions.find((row) => row.name === actionName);
   if (!action) fail(404, "integration_action_not_found", "Integration action not found");
+  const invalidParams = validateActionParams(action, input.params ?? {});
+  if (invalidParams) fail(400, "integration_action_params_invalid", invalidParams);
   assertNoSecrets(input.params ?? {}, "params");
 
   if (["spend", "delete"].includes(String(action.kind ?? ""))) {

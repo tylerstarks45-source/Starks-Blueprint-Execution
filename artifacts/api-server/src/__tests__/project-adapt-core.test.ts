@@ -412,7 +412,11 @@ describe("Project ADAPT learning and measured autonomy", () => {
     expect(tool).toBeTruthy();
     expect(tool?.kind).toBe("server");
     expect(tool?.description).toContain("does not bypass");
+    expect(JSON.stringify(tool?.parameters)).toContain('"integration_lifecycle"');
     expect(JSON.stringify(tool?.parameters)).not.toContain('"financial_policy"');
+    expect(typeof tool?.actionKind === "function" ? tool.actionKind({ operation: "integration_lifecycle" }) : null).toBe("read");
+    const metadata = await tool?.run?.(ownerId, { operation: "metadata" });
+    expect(metadata).toMatchObject({ connectorLifecycleContractVersion: "ascension.adapt-connector-lifecycle.v1", usesOpenRouterExclusively: true });
     const denied = await tool?.run?.(ownerId, { operation: "financial_policy", input: { businessId, maximumBudgetMicros: 999_000_000 } });
     expect(denied).toMatchObject({ status: 403 });
     const selfApproval = await tool?.run?.(ownerId, { operation: "approve_integration", integrationRef: "air_test" });

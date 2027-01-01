@@ -1,0 +1,206 @@
+{
+  "ledgerVersion": "ascension-phase12-adapt-connector-lifecycle-v1",
+  "generatedAtUtc": "2026-12-31T08:38:00Z",
+  "scope": "ASCENSION Phase 12 ADAPT connector lifecycle completion, authentication coordination, capability mapping, controlled execution hardening, credential-renewal invalidation evidence and owner-initiated revocation recovery",
+  "inheritedEngineeringInventory": {
+    "sourceLedger": "docs/engineering/ascension/phase11/ascension-evolution-technology-ledger.json",
+    "sourceLedgerSha256": "be7656d6d571d1e7d4f8d421316005a6b2d08b36b9e38bcf79fb6c8b32ee417a",
+    "brains": 25,
+    "cognitiveCapabilities": 136,
+    "extensionPoints": 430,
+    "unifiedAshToolContracts": 68,
+    "note": "Phase 12 preserves the inherited ASCENSION cognitive inventory. It completes ADAPT connector lifecycle evidence and controls without adding a brain, migration, provider, duplicate orchestration system or frontend runtime source change."
+  },
+  "contractVersions": {
+    "adaptConnectorLifecycle": "ascension.adapt-connector-lifecycle.v1",
+    "existingAdapt": "project-adapt/v1",
+    "openRouterInferenceGateway": "centralized_existing_gateway_only"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/adapt/connector-lifecycle.ts",
+    "artifacts/api-server/src/lib/adapt/integrations.ts",
+    "artifacts/api-server/src/lib/adapt/index.ts",
+    "artifacts/api-server/src/lib/ash-agent/tools.ts",
+    "artifacts/api-server/src/lib/custom-integrations/index.ts",
+    "artifacts/api-server/src/routes/adapt.ts",
+    "artifacts/api-server/src/routes/custom-integrations.ts",
+    "artifacts/api-server/src/__tests__/project-adapt-core.test.ts",
+    "artifacts/api-server/src/__tests__/project-adapt-discovery-integration.test.ts",
+    "artifacts/api-server/src/__tests__/project-adapt-unfamiliar-platform-e2e.test.ts",
+    "docs/engineering/ascension/phase12/ascension-adapt-connector-lifecycle-ledger.json",
+    "docs/engineering/ascension/phase12/phase12-implementation-report.md"
+  ],
+  "connectorLifecycleSteps": [
+    "discovery",
+    "technical_evaluation",
+    "permission_evaluation",
+    "configuration",
+    "authentication",
+    "capability_registration",
+    "connection_verification",
+    "controlled_execution",
+    "operational_monitoring",
+    "credential_renewal",
+    "revocation",
+    "recovery"
+  ],
+  "implementationUnits": [
+    {
+      "key": "connector_lifecycle_contract",
+      "path": "artifacts/api-server/src/lib/adapt/connector-lifecycle.ts",
+      "status": "implemented",
+      "facts": [
+        "derives all twelve lifecycle steps from live Project ADAPT, custom-integration, capability, test, approval, credential-reference and fingerprint state",
+        "returns normalized non-secret tool definitions for declarative integration actions",
+        "does not mutate state, perform external execution or return credential values",
+        "distinguishes declarative integrations from browser-only capabilities instead of fabricating equivalent readiness"
+      ]
+    },
+    {
+      "key": "authentication_coordination",
+      "path": "artifacts/api-server/src/lib/adapt/connector-lifecycle.ts",
+      "status": "implemented",
+      "facts": [
+        "uses saved credential references through the existing account/business connector scope",
+        "reports configured, missing-credential, invalid-contract and unavailable-scope coordination states",
+        "never serializes or persists raw credential values in lifecycle output",
+        "binds credential/revision changes to approval fingerprint invalidation"
+      ]
+    },
+    {
+      "key": "capability_mapping",
+      "path": "artifacts/api-server/src/lib/adapt/connector-lifecycle.ts",
+      "status": "implemented",
+      "facts": [
+        "maps fixed declarative actions to normalized tool names, input schemas, external destinations, authentication scopes, ASH Control permission kinds and side-effect classifications",
+        "marks financial and destructive actions explicitly",
+        "records that discovery does not automatically expose operations and that execution remains controlled"
+      ]
+    },
+    {
+      "key": "controlled_execution_schema_validation",
+      "path": "artifacts/api-server/src/lib/adapt/integrations.ts",
+      "status": "implemented",
+      "facts": [
+        "rejects undeclared execution parameters before financial authorization or external transmission",
+        "rejects non-scalar path/query parameters and non-object JSON bodies",
+        "preserves declared-host, fixed-action, no-redirect and secret-reference constraints enforced by custom integrations"
+      ]
+    },
+    {
+      "key": "owner_initiated_revocation_cascade",
+      "path": "artifacts/api-server/src/lib/custom-integrations/index.ts",
+      "status": "implemented",
+      "facts": [
+        "the existing owner revocation endpoint now transactionally revokes the installed package, linked current ADAPT acquisition run and linked capability registration",
+        "revocation evidence is merged into ADAPT security and validation metadata without deleting history",
+        "linked capabilities are deactivated and marked revoked",
+        "the existing rollback flow remains the recovery path through a new immutable draft version requiring fresh testing and owner approval"
+      ]
+    },
+    {
+      "key": "ash_lifecycle_read_path",
+      "path": "artifacts/api-server/src/lib/ash-agent/tools.ts",
+      "status": "implemented",
+      "facts": [
+        "ASH can read connector lifecycle state through the existing governed adapt_operations server tool using integration_lifecycle",
+        "the operation is classified as read-only",
+        "ASH still cannot self-approve integrations or mutate financial policy through that tool"
+      ]
+    }
+  ],
+  "apiSurface": {
+    "newBackendOperationsAdded": 0,
+    "lifecycleReadSurface": "GET /api/adapt/integrations/:id?includeLifecycle=true using the existing authenticated integration-status operation",
+    "ownerRevocationSurface": "POST /api/custom-integrations/:id/revoke using the existing authenticated custom-integration revocation operation with optional bounded reason",
+    "reasonForNoNewOperations": "Avoided unmapped endpoint proliferation and preserved the existing Phase 43 exact-operation contract surface while exposing lifecycle state through existing authenticated operations."
+  },
+  "controlledAcceptanceEvidence": {
+    "serviceFamiliarity": "previously unfamiliar controlled fixture service with no prebuilt connector",
+    "documentationMode": "fixture official documentation URL redirected only inside the controlled test fixture",
+    "serviceMode": "local HTTP fixture presented through the mocked public HTTPS/transport boundary",
+    "externalCommercialServiceUsed": false,
+    "realCredentialUsed": false,
+    "livePaidProviderUsed": false,
+    "operationsDemonstrated": [
+      "documentation discovery and extraction",
+      "REST integration generation",
+      "host-pinned declarative package registration",
+      "bearer credential-reference coordination",
+      "read-only sandbox verification",
+      "explicit owner approval",
+      "normalized tool definitions and permission mapping",
+      "approval fingerprint binding",
+      "credential rotation invalidation and blocked execution before external transmission",
+      "strict rejection of undeclared parameters before external transmission",
+      "actual controlled authenticated GET execution",
+      "financial-policy fail-closed denial for nonzero estimated cost without policy",
+      "owner-initiated revocation through the existing custom-integration endpoint",
+      "ADAPT run/capability revocation cascade",
+      "post-revocation execution denial"
+    ]
+  },
+  "securityControls": {
+    "openRouterExclusivelyForInference": true,
+    "noDirectAlternativeInferenceProvider": true,
+    "noArbitraryUrlsOrCodeInGeneratedPackages": true,
+    "declaredHostOnly": true,
+    "redirectsNotFollowed": true,
+    "rawCredentialValuesInLifecycleOutput": false,
+    "rawCredentialValuesInTestsOrReports": false,
+    "readOnlyGetSandboxBeforeApproval": true,
+    "explicitOwnerApprovalRequired": true,
+    "ashSelfApprovalAllowed": false,
+    "approvalFingerprintBindsIntegrationRevisionAndCredentialState": true,
+    "credentialRenewalInvalidatesPriorApprovalFingerprint": true,
+    "strictExecutionInputSchemaEnforced": true,
+    "spendAndDeleteRequireAdditionalHumanAuthorization": true,
+    "financialPolicyFailClosedForNonzeroCost": true,
+    "revocationDoesNotDeleteHistory": true,
+    "productionDeploymentOrExternalAccountActivation": false
+  },
+  "validation": {
+    "focused": {
+      "command": "sh /tmp/run-phase12-focused.sh",
+      "files": 3,
+      "testsPassed": 24,
+      "testsFailed": 0,
+      "testsSkipped": 0
+    },
+    "typecheck": {
+      "command": "cd artifacts/api-server && node ../../node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+      "status": "passed"
+    },
+    "fullRegression": {
+      "command": "sh scripts/test-convergence-backend-isolated.sh",
+      "status": "passed",
+      "ordinaryTestsPassed": 1022,
+      "ordinaryTestsSkipped": 2,
+      "ordinaryTestsFailed": 0,
+      "ordinaryFilesPassed": 148,
+      "ordinaryFilesSkipped": 1,
+      "workerTeiTestsPassed": 3,
+      "workerTeiTestsFailed": 0,
+      "migrationsVerifiedPerDisposableDatabase": 65
+    },
+    "workspaceTypecheck": { "status": "passed" },
+    "webProductionBuild": { "status": "passed" },
+    "secretScan": { "status": "passed", "objectsOrFilesScanned": 12, "uniqueFindings": 0 },
+    "diffCheck": { "status": "passed" }
+  },
+  "frontendContractUpdates": {
+    "frontendRuntimeSourceChanged": false,
+    "newBackendRoutesAdded": false,
+    "ashToolContractUpdated": true,
+    "existingAuthenticatedSurfacesUsed": true,
+    "replitIntegrationNote": "Replit can surface lifecycle state through the existing authenticated ADAPT integration-status endpoint with includeLifecycle=true and through governed ASH adapt_operations integration_lifecycle. Owner revocation remains the existing custom-integration revocation control."
+  },
+  "remainingLimitations": [
+    "GraphQL, webhook, MCP, OAuth, SDK, file, database, cloud and custom protocol executors remain truthfully unsupported rather than falsely represented as operational.",
+    "The controlled fixture proves actual execution against an unfamiliar controlled service; it is not evidence of live commercial external-platform operation.",
+    "Package-level owner approval currently approves the fixed generated action set as a package; there is no separate per-action selective approval interface.",
+    "Lifecycle state is derived and non-mutating; it is not a replacement for the existing durable operation/runtime recovery systems.",
+    "Browser-only capabilities still require separate explicitly authorized browser execution requests and do not falsely share declarative REST readiness.",
+    "No production deployment, public registration, external account change, live financial transaction or paid provider activation was performed."
+  ]
+}

@@ -536,6 +536,17 @@ describe("Project ADAPT discovery and integration factory", () => {
     expect(acquired.body.processed.integration.auth.type).toBe("bearer");
     expect(acquired.body.processed.integration.actions.map((action: any) => action.name)).toEqual(["listAuthenticatedReports"]);
     expect(acquired.body.processed.run.generationEvidence.operationsOmitted).toEqual([expect.objectContaining({ path: "/external-reports", method: "GET", reason: "cross_origin_authenticated_server_override" })]);
+    const lifecycle = await authed(ownerId, "get", `/api/adapt/integrations/${acquired.body.processed.run.integrationRunId}?includeLifecycle=true`);
+    expect(lifecycle.status).toBe(200);
+    expect(lifecycle.body.authentication).toMatchObject({
+      type: "bearer",
+      authenticationReady: false,
+      credentialConfigured: false,
+      coordinationState: "missing_saved_credential",
+      rawCredentialValuesIncluded: false,
+    });
+    expect(lifecycle.body.controlledExecution.ready).toBe(false);
+    expect(lifecycle.body.controlledExecution.blockers.join(" ")).toContain("Save the AUTHENTICATEDOVERRIDEGRID_TOKEN credential reference");
   });
 
   it("records intentional integration failures and supports retry recovery without bypassing approval", async () => {

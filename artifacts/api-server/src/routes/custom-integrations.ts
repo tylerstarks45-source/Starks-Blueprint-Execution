@@ -65,7 +65,8 @@ router.post("/custom-integrations/:id/revoke", async (req, res): Promise<void> =
   const caller = await getActiveCallerPayload(req, res);
   if (!caller) return;
   const id = idOf(req.params["id"]);
-  const r = id ? await revokeIntegration(caller.id, id) : { error: "Not found", status: 404 };
+  const reason = typeof (req.body ?? {})["reason"] === "string" ? String((req.body ?? {})["reason"]).slice(0, 500) : "Revoked by owner";
+  const r = id ? await revokeIntegration(caller.id, id, reason) : { error: "Not found", status: 404 };
   if ("error" in r) { res.status(r.status ?? 409).json({ error: r.error }); return; }
   res.json(serialize(r.integration));
 });

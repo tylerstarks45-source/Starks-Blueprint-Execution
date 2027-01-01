@@ -45,7 +45,7 @@ const TestAINetworkButton = () => {
         </div>
         <h3 className="text-xl font-semibold mb-2 tracking-tight text-foreground">System-Wide Diagnostic</h3>
         <p className="text-sm text-muted-foreground mb-7 max-w-sm leading-relaxed">
-          Run a comprehensive test across all configured AI models to verify connectivity, latency, and response formatting.
+          Run a comprehensive test across the canonical OpenRouter model set to verify connectivity, latency, and response formatting.
         </p>
         <Button 
           onClick={handleTestAll} 

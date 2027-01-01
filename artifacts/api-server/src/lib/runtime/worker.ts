@@ -25,7 +25,7 @@ import { eq, and, inArray } from "drizzle-orm";
 import { logger } from "../logger";
 import { complete } from "../openrouter";
 import { OutOfCreditsError } from "../credits";
-import { chainFor } from "../models";
+import { chainFor, MODELS } from "../models";
 import { getRevenueSummaryForInstance, revenueContextLine } from "../revenue-summary";
 import { retrieveRelevantLessons, formatLessonsForPrompt } from "../ash-brain";
 import { getRecommendationLessons, calibrateConfidence, formatRecommendationLessons } from "../recommendation-outcomes";
@@ -111,6 +111,10 @@ class JobCancelledError extends Error {
 
 class JobOwnershipLostError extends Error {
   constructor() { super("Job ownership was lost before completion"); }
+}
+
+class PermanentJobError extends Error {
+  constructor(message: string) { super(message); }
 }
 
 export interface JobExecutionContext {
@@ -229,7 +233,7 @@ async function handleConnectorTest(payload: Record<string, unknown>): Promise<un
   const connector = getConnector(connectorId, effectiveCreds);
   if (!connector) throw new Error(`Unknown connector: ${connectorId}`);
 
-  const result = await connector.testConnection();
+  const result = await connector.testConnection(ownerId == null ? undefined : { userId: ownerId, tenantId: ownerId, systemInstanceId: systemInstanceId ?? undefined });
 
   if (systemInstanceId) {
     if (!adHocCredentials && ownerId != null) {
@@ -328,7 +332,7 @@ async function handleAshTask(payload: Record<string, unknown>): Promise<unknown>
     systemPrompt:
       "You are ASH, an AI automation assistant. A webhook has triggered a task for the user's automation system. " +
       "Process the request concisely and report what you did or recommend.",
-    model: "openai/gpt-4o-mini",
+    model: MODELS.utility,
     userId,
     systemInstanceId,
     ashSubsystem: "runtime_worker",
@@ -762,11 +766,9 @@ Produce 3-6 concrete, categorized improvement recommendations. Respond with ONLY
 }
 
 // ─── media_gen_audio handler (Task #283) ──────────────────────────────────────
-// ElevenLabs music/sound generation, run as a proper queued worker job with
-// checkpoints and cancellation. Provider generation is non-idempotent, so an
-// expired lease moves the single-attempt job to dead-letter review rather than
-// blindly repeating a possibly completed external generation. The result stores
-// the saved generated_files id for the client poll.
+// Legacy music/sound generation jobs fail closed. The centralized inference
+// gateway currently has no owner-approved OpenRouter music-generation route,
+// and direct ElevenLabs execution is prohibited.
 
 interface MediaGenAudioPayload {
   userId: number;
@@ -781,60 +783,11 @@ async function handleMediaGenAudio(payload: Record<string, unknown>, context?: J
   const p = payload as unknown as MediaGenAudioPayload;
   const userId = Number(p.userId);
   if (!Number.isInteger(userId)) throw new Error("media_gen_audio job missing userId");
-
-  if (context) await context.checkCancellation();
-  const { ELEVENLABS_API_KEY: elevenLabsKey } = await loadConnectorCredentials(
-    (await connectorScope(userId, null))!, ["ELEVENLABS_API_KEY"],
-  );
-  if (!elevenLabsKey) throw new Error("ElevenLabs API key is not connected");
-  if (context) await context.checkpoint("credentials_ready", 15, { provider: "elevenlabs" });
-
-  const text =
-    p.fullPrompt ??
-    [p.prompt, p.style ? `${p.style} style` : "", p.mood ? `${p.mood} mood` : ""].filter(Boolean).join(", ");
-  const cappedDuration = Math.min(Number(p.durationSeconds) || 30, 300);
-
   if (context) {
     await context.checkCancellation();
-    await context.checkpoint("provider_generation_started", 30, { durationSeconds: cappedDuration });
+    await context.checkpoint("unsupported_gateway_blocked", 15, { provider: "openrouter", modality: "music" });
   }
-  const soundRes = await fetch("https://api.elevenlabs.io/v1/sound-generation", {
-    method: "POST",
-    headers: {
-      "xi-api-key": elevenLabsKey,
-      "Content-Type": "application/json",
-      Accept: "audio/mpeg",
-    },
-    body: JSON.stringify({ text, duration_seconds: cappedDuration, prompt_influence: 0.3 }),
-  });
-
-  if (!soundRes.ok) {
-    const errText = await soundRes.text();
-    throw new Error(`ElevenLabs sound-generation failed (${soundRes.status}): ${errText.slice(0, 300)}`);
-  }
-
-  const audioBuffer = await soundRes.arrayBuffer();
-  if (context) {
-    await context.checkpoint("provider_generation_received", 70, { bytes: audioBuffer.byteLength });
-    await context.checkCancellation();
-  }
-  const base64Audio = Buffer.from(audioBuffer).toString("base64");
-  const dataUri = `data:audio/mpeg;base64,${base64Audio}`;
-
-  const [file] = await db
-    .insert(generatedFilesTable)
-    .values({
-      userId,
-      name: `music-${Date.now()}.mp3`,
-      fileType: "audio",
-      content: dataUri,
-      description: `AI music: ${text.slice(0, 100)}`,
-    })
-    .returning({ id: generatedFilesTable.id });
-
-  if (context) await context.checkpoint("artifact_stored", 90, { fileId: file!.id });
-  logger.info({ userId, fileId: file!.id }, "media_gen_audio job completed");
-  return { fileId: file!.id, mimeType: "audio/mpeg" };
+  throw new PermanentJobError("Music generation is unsupported: direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music-generation route is implemented");
 }
 
 // ─── Main Worker Loop ─────────────────────────────────────────────────────────
@@ -1037,14 +990,15 @@ async function processClaimedJob(job: RuntimeJob, registration: RuntimeWorkerReg
     })) return;
 
     const error = err instanceof Error ? err.message : String(err);
-    const settled = await failJob(job.jobId, error, job.attempt, job.maxAttempts, claim);
+    const failureAttempt = err instanceof PermanentJobError ? job.maxAttempts : job.attempt;
+    const settled = await failJob(job.jobId, error, failureAttempt, job.maxAttempts, claim);
     if (!settled) {
       logger.warn({ jobId: job.jobId, jobType: job.jobType }, "Job failure settlement skipped because ownership was lost");
       return;
     }
     logger.warn({ jobId: job.jobId, error, attempt: job.attempt }, "Job failed");
 
-    const finalFailure = job.attempt >= job.maxAttempts;
+    const finalFailure = failureAttempt >= job.maxAttempts;
     if (finalFailure) await notifyFinalFailure(job, error);
   } finally {
     clearInterval(heartbeatTimer);

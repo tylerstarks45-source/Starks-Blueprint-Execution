@@ -4,8 +4,14 @@ import { db, openrouterUsageTable, creditUsageEventsTable } from "@workspace/db"
 import { logger } from "./logger";
 import { deductForUsage, creditsForUsd, assertCanSpendAi } from "./credits";
 import { MEDIA_MODELS } from "./models";
+import { ensureModelCatalogLoaded, getCachedModelCatalog, type ModelModality } from "./model-catalog";
+import { recordInferenceRequest } from "./cognitive-foundation/inference-budget";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+const MEDIA_TIMEOUT_MS = (() => {
+  const n = Number(process.env.OPENROUTER_MEDIA_TIMEOUT_MS ?? 120_000);
+  return Number.isFinite(n) ? Math.max(1_000, Math.min(600_000, Math.round(n))) : 120_000;
+})();
 
 // Used when OpenRouter does not report a cost for the call.
 const FALLBACK_USD = { transcription: 0.01, speech: 0.015, image: 0.04 } as const;
@@ -19,8 +25,30 @@ export const speechCostUsd = (text: string): number =>
 type MediaKind = keyof typeof FALLBACK_USD;
 
 export class MediaProviderError extends Error {
-  constructor(public status: number) {
+  constructor(public status: number, public providerRequestId: string | null = null) {
     super(`OpenRouter media request failed (${status})`);
+  }
+}
+
+const MEDIA_MODALITY_REQUIREMENTS: Record<MediaKind, { input: ModelModality[]; output: ModelModality[] }> = {
+  transcription: { input: ["audio"], output: ["text"] },
+  speech: { input: ["text"], output: ["audio"] },
+  image: { input: ["text"], output: ["image"] },
+};
+
+async function assertCatalogApprovedMediaRoute(kind: MediaKind, model: string): Promise<void> {
+  await ensureModelCatalogLoaded();
+  const catalog = getCachedModelCatalog();
+  const entry = catalog.models.find((candidate) => candidate.modelId === model);
+  if (!entry || entry.availability === "unavailable") {
+    throw new Error(`OpenRouter media model ${model} is not available in the centralized catalog`);
+  }
+  const requirements = MEDIA_MODALITY_REQUIREMENTS[kind];
+  for (const modality of requirements.input) {
+    if (!entry.inputModalities.includes(modality)) throw new Error(`OpenRouter media model ${model} does not accept ${modality} input in the centralized catalog`);
+  }
+  for (const modality of requirements.output) {
+    if (!entry.outputModalities.includes(modality)) throw new Error(`OpenRouter media model ${model} does not produce ${modality} output in the centralized catalog`);
   }
 }
 
@@ -32,9 +60,10 @@ async function assertCanSpend(userId: number | undefined): Promise<void> {
 async function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   const apiKey = process.env["OPENROUTER_API_KEY"];
   if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
+  const timeoutSignal = AbortSignal.timeout(MEDIA_TIMEOUT_MS);
   const response = await fetch(`${OPENROUTER_BASE_URL}${path}`, {
     method: "POST",
-    signal,
+    signal: signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal,
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
@@ -46,7 +75,7 @@ async function post(path: string, body: unknown, signal?: AbortSignal): Promise<
   if (!response.ok) {
     // Provider error bodies can echo request details; log the status only.
     logger.warn({ path, status: response.status }, "OpenRouter media request failed");
-    throw new MediaProviderError(response.status);
+    throw new MediaProviderError(response.status, response.headers.get("x-request-id"));
   }
   return response;
 }
@@ -63,9 +92,10 @@ export interface MediaUsageAttribution {
   requestId?: string;
   parentRequestId?: string;
   priority?: "high" | "normal" | "low";
+  latencyMs?: number;
 }
 
-type MediaCostEvidence = { usd?: number; costSource?: "actual" | "estimated" };
+type MediaCostEvidence = { usd?: number; costSource?: "actual" | "estimated"; providerRequestId?: string | null };
 
 async function record(kind: MediaKind, model: string, userId: number | undefined, evidence: MediaCostEvidence | undefined, success: boolean, attribution: MediaUsageAttribution = {}): Promise<void> {
   const cost = evidence?.usd ?? FALLBACK_USD[kind];
@@ -93,8 +123,10 @@ async function record(kind: MediaKind, model: string, userId: number | undefined
       agentId: attribution.agentId == null ? null : String(attribution.agentId),
       omegaDepartment: attribution.omegaDepartment ?? null,
       requestId: attribution.requestId ?? null,
+      providerRequestId: evidence?.providerRequestId ?? null,
       parentRequestId: attribution.parentRequestId ?? null,
       priority: attribution.priority ?? "normal",
+      latencyMs: attribution.latencyMs == null ? null : Math.round(attribution.latencyMs),
       capability: kind === "transcription" ? "speech_to_text" : kind === "speech" ? "text_to_speech" : "image_generation",
       routingMode: "manual",
       model,
@@ -110,14 +142,22 @@ async function record(kind: MediaKind, model: string, userId: number | undefined
     .catch((err) => logger.error({ err }, "Failed to log OpenRouter media usage"));
 }
 
-async function run<T>(kind: MediaKind, model: string, userId: number | undefined, attribution: MediaUsageAttribution, call: () => Promise<{ value: T } & MediaCostEvidence>): Promise<T> {
+function estimateMediaCostMicros(kind: MediaKind, text?: string): number {
+  const usd = kind === "speech" && text != null ? speechCostUsd(text) : FALLBACK_USD[kind];
+  return Math.ceil(usd * 1_000_000);
+}
+
+async function run<T>(kind: MediaKind, model: string, userId: number | undefined, attribution: MediaUsageAttribution, estimatedCostMicros: number, call: () => Promise<{ value: T } & MediaCostEvidence>): Promise<T> {
   await assertCanSpend(userId);
+  await assertCatalogApprovedMediaRoute(kind, model);
+  recordInferenceRequest(estimatedCostMicros);
+  const started = Date.now();
   try {
-    const { value, usd, costSource } = await call();
-    await record(kind, model, userId, { usd, costSource }, true, attribution);
+    const { value, usd, costSource, providerRequestId } = await call();
+    await record(kind, model, userId, { usd, costSource, providerRequestId }, true, { ...attribution, latencyMs: Date.now() - started });
     return value;
   } catch (err) {
-    await record(kind, model, userId, undefined, false, attribution);
+    await record(kind, model, userId, err instanceof MediaProviderError ? { providerRequestId: err.providerRequestId } : undefined, false, { ...attribution, latencyMs: Date.now() - started });
     throw err;
   }
 }
@@ -155,14 +195,14 @@ export function audioFormatFor(mimeType: string | undefined, audio?: Buffer): st
 
 export function transcribeAudio(opts: { audio: Buffer; format: string; userId?: number; language?: string; signal?: AbortSignal; attribution?: MediaUsageAttribution }): Promise<string> {
   const model = MEDIA_MODELS.transcription;
-  return run("transcription", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("transcription", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("transcription"), async () => {
     const res = await post("/audio/transcriptions", {
       model,
       input_audio: { data: opts.audio.toString("base64"), format: opts.format },
       ...(opts.language ? { language: opts.language } : {}),
     }, opts.signal);
     const data = (await res.json()) as { text?: string; usage?: { cost?: number } };
-    return { value: data.text ?? "", usd: data.usage?.cost, costSource: typeof data.usage?.cost === "number" ? "actual" : "estimated" };
+    return { value: data.text ?? "", usd: data.usage?.cost, costSource: typeof data.usage?.cost === "number" ? "actual" : "estimated", providerRequestId: res.headers.get("x-request-id") };
   });
 }
 
@@ -183,7 +223,7 @@ export const speechVoice = (voice: string): string =>
 
 export function synthesizeSpeech(opts: { text: string; voice: string; userId?: number; instructions?: string; signal?: AbortSignal; attribution?: MediaUsageAttribution }): Promise<Buffer> {
   const model = MEDIA_MODELS.speech;
-  return run("speech", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("speech", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("speech", opts.text), async () => {
     const res = await post("/audio/speech", {
       model,
       input: opts.text,
@@ -191,17 +231,17 @@ export function synthesizeSpeech(opts: { text: string; voice: string; userId?: n
       response_format: "mp3",
       ...(opts.instructions ? { instructions: opts.instructions } : {}),
     }, opts.signal);
-    return { value: Buffer.from(await res.arrayBuffer()), usd: speechCostUsd(opts.text), costSource: "estimated" };
+    return { value: Buffer.from(await res.arrayBuffer()), usd: speechCostUsd(opts.text), costSource: "estimated", providerRequestId: res.headers.get("x-request-id") };
   });
 }
 
 export function generateImage(opts: { prompt: string; aspectRatio?: string; userId?: number; attribution?: MediaUsageAttribution }): Promise<{ b64: string; revisedPrompt?: string }> {
   const model = MEDIA_MODELS.image;
-  return run("image", model, opts.userId, opts.attribution ?? {}, async () => {
+  return run("image", model, opts.userId, opts.attribution ?? {}, estimateMediaCostMicros("image"), async () => {
     const res = await post("/images", { model, prompt: opts.prompt, n: 1, ...(opts.aspectRatio ? { aspect_ratio: opts.aspectRatio } : {}) });
     const data = (await res.json()) as { data?: Array<{ b64_json?: string; revised_prompt?: string }>; usage?: { cost?: number } };
     const image = data.data?.[0];
     if (!image?.b64_json) throw new MediaProviderError(502);
-    return { value: { b64: image.b64_json, revisedPrompt: image.revised_prompt }, usd: data.usage?.cost, costSource: typeof data.usage?.cost === "number" ? "actual" : "estimated" };
+    return { value: { b64: image.b64_json, revisedPrompt: image.revised_prompt }, usd: data.usage?.cost, costSource: typeof data.usage?.cost === "number" ? "actual" : "estimated", providerRequestId: res.headers.get("x-request-id") };
   });
 }

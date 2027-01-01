@@ -8,9 +8,9 @@ export const getApiHeaders = () => {
   const token = localStorage.getItem('sbep_auth_token');
   const stored = localStorage.getItem('sbep_active_client_workspace');
   const headers = {
-    Authorization: `Bearer ${token}`,
     'Content-Type': 'application/json',
   };
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (stored) {
     try {
       const ws = JSON.parse(stored);

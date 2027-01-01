@@ -9,8 +9,10 @@ import { getConnector } from "./registry";
 // status for the frontend catalog (GET /api/connectors/catalog-status).
 //
 // `keyMap` remaps a catalog credential key to the exact key name the connector
-// constructor reads, for the rare cases they differ (e.g. OpenRouter's
-// connector reads `api_key`, LinkedIn's reads LINKEDIN_ACCESS_TOKEN). Sibling
+// constructor reads, for the rare cases they differ (e.g. LinkedIn's catalog
+// key maps to LINKEDIN_ACCESS_TOKEN). User-supplied OpenRouter keys are deliberately
+// absent because ASH inference uses only the platform governed centralized gateway.
+// Sibling
 // keys for multi-credential connectors (e.g. SHOPIFY_SHOP_DOMAIN alongside
 // SHOPIFY_ACCESS_TOKEN) use their natural names the connector already reads, so
 // they need no keyMap.
@@ -19,7 +21,6 @@ export const CATALOG_CONNECTOR_MAP: Record<
   { connectorId: string; keyMap?: Record<string, string> }
 > = {
   // AI / LLM
-  OPENROUTER_API_KEY: { connectorId: "openrouter", keyMap: { OPENROUTER_API_KEY: "api_key" } },
   // Payments
   STRIPE_SECRET_KEY: { connectorId: "stripe" },
   // Social
@@ -54,12 +55,9 @@ export const CATALOG_CONNECTOR_MAP: Record<
 };
 
 // Credential keys that ASH can genuinely use even though they are NOT backed by
-// a BaseConnector — e.g. ElevenLabs is consumed directly by the media-gen TTS
-// route. Listed here so the catalog can honestly mark them functional (with
-// their real capability) instead of demoting them to "affiliate only".
-export const PLATFORM_FUNCTIONAL_KEYS: Record<string, { actions: string[] }> = {
-  ELEVENLABS_API_KEY: { actions: ["textToSpeech"] },
-};
+// a BaseConnector. Direct external model/media inference keys are deliberately
+// absent: inference must use the centralized OpenRouter gateway.
+export const PLATFORM_FUNCTIONAL_KEYS: Record<string, { actions: string[] }> = {};
 
 export interface CatalogKeyStatus {
   functional: boolean;

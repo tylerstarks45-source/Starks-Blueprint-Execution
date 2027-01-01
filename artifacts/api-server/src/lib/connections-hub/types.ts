@@ -27,7 +27,7 @@ export type ConnectionStatus =
 export type CapabilityType = "read" | "write" | "execute" | "webhook" | "stream" | "batch";
 export type AuthState = "valid" | "expired" | "revoked" | "unknown";
 export type AuditType =
-  | "registered" | "connected" | "disconnected" | "health_check" | "rotation" | "revoked" | "migrated";
+  | "registered" | "updated" | "connected" | "disconnected" | "health_check" | "rotation" | "revoked" | "migrated";
 
 // ── Lightweight runtime objects ───────────────────────────────────────────
 export interface ProviderRecord {
@@ -117,11 +117,14 @@ export interface SeededProvider {
 
 export const SEEDED_PROVIDERS: SeededProvider[] = [
   // AI Providers
-  { name: "OpenRouter",     domain: "ai_providers",          type: "key",   baseUrl: "https://openrouter.ai/api/v1",    caps: [{ name: "completions", type: "execute" }, { name: "chat", type: "execute" }] },
-  { name: "OpenAI",         domain: "ai_providers",          type: "key",   baseUrl: "https://api.openai.com/v1",       caps: [{ name: "completions", type: "execute" }, { name: "embeddings", type: "execute" }, { name: "tts", type: "execute" }] },
-  { name: "Anthropic",      domain: "ai_providers",          type: "key",   baseUrl: "https://api.anthropic.com/v1",    caps: [{ name: "completions", type: "execute" }] },
-  { name: "Google Gemini",  domain: "ai_providers",          type: "key",   baseUrl: "https://generativelanguage.googleapis.com", caps: [{ name: "completions", type: "execute" }] },
-  { name: "ElevenLabs",     domain: "ai_providers",          type: "key",   baseUrl: "https://api.elevenlabs.io",       caps: [{ name: "tts", type: "execute" }, { name: "voice_clone", type: "execute" }] },
+  // AI-provider accounts may be recorded as external account metadata, but
+  // direct model/media inference through them is not an executable platform
+  // capability. Inference is centralized in the governed OpenRouter gateway.
+  { name: "OpenRouter",     domain: "ai_providers",          type: "key",   baseUrl: "https://openrouter.ai/api/v1",    caps: [] },
+  { name: "OpenAI",         domain: "ai_providers",          type: "key",   baseUrl: "https://api.openai.com/v1",       caps: [] },
+  { name: "Anthropic",      domain: "ai_providers",          type: "key",   baseUrl: "https://api.anthropic.com/v1",    caps: [] },
+  { name: "Google Gemini",  domain: "ai_providers",          type: "key",   baseUrl: "https://generativelanguage.googleapis.com", caps: [] },
+  { name: "ElevenLabs",     domain: "ai_providers",          type: "key",   baseUrl: "https://api.elevenlabs.io",       caps: [] },
   // Cloud Providers
   { name: "AWS",            domain: "cloud_providers",       type: "key",   baseUrl: "https://aws.amazon.com",          caps: [{ name: "compute", type: "execute" }, { name: "storage", type: "write" }, { name: "database", type: "read" }] },
   { name: "Google Cloud",   domain: "cloud_providers",       type: "oauth", baseUrl: "https://cloud.google.com",        caps: [{ name: "compute", type: "execute" }, { name: "storage", type: "write" }] },

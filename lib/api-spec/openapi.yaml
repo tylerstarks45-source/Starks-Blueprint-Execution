@@ -1955,6 +1955,25 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
   # ── OpenRouter ────────────────────────────────────────────────────────────
+  /openrouter/model-catalog:
+    get:
+      operationId: getOpenrouterModelCatalog
+      tags: [openrouter]
+      summary: Get the non-secret centralized OpenRouter model capability catalog
+      responses:
+        "200":
+          description: Current cached model catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenrouterModelCatalog"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /openrouter/complete:
     post:
       operationId: openrouterComplete
@@ -6680,11 +6699,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
   /ai/openrouter/test-connection:
-    get:
-      operationId: getAiOpenrouterTestConnectionContract
+    post:
+      operationId: postAiOpenrouterTestConnectionContract
       tags: [phase43-contracts]
-      summary: "GET /ai/openrouter/test-connection"
-      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      summary: "POST /ai/openrouter/test-connection"
+      description: "Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend."
       responses:
         "200":
           description: Successful JSON response
@@ -32462,7 +32481,7 @@ paths:
       operationId: postMediaGenMusicContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/music"
-      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      description: "Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented."
       requestBody:
         required: true
         content:
@@ -32472,30 +32491,17 @@ paths:
               properties:
                 "durationSeconds":
                   type: integer
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "model":
-                  type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "mood":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "prompt":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "style":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "text":
-                  type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "voice":
-                  type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-              required: ["prompt","text"]
+              required: ["prompt"]
               additionalProperties: true
       responses:
-        "200":
-          description: Successful JSON response
+        "501":
+          description: Unsupported until an approved OpenRouter music-generation route exists
           content:
             application/json:
               schema:
@@ -32511,7 +32517,7 @@ paths:
       operationId: postMediaGenTtsContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/tts"
-      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      description: "Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used."
       requestBody:
         required: true
         content:
@@ -32521,13 +32527,10 @@ paths:
               properties:
                 "model":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "text":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "voice":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
               required: ["text"]
               additionalProperties: true
       responses:
@@ -32548,7 +32551,7 @@ paths:
       operationId: postMediaGenVideoContract
       tags: [phase43-contracts]
       summary: "POST /media-gen/video"
-      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
+      description: "Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented."
       requestBody:
         required: true
         content:
@@ -32558,36 +32561,23 @@ paths:
               properties:
                 "aspectRatio":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "avatarId":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "durationSeconds":
                   type: integer
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "model":
-                  type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "prompt":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "script":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
                 "style":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "text":
+                "voiceId":
                   type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-                "voice":
-                  type: string
-                  description: "Statically inferred field/type; server-side validation remains authoritative"
-              required: ["prompt","text"]
+              required: ["prompt"]
               additionalProperties: true
       responses:
-        "200":
-          description: Successful JSON response
+        "501":
+          description: Unsupported until an approved OpenRouter video-generation route exists
           content:
             application/json:
               schema:
@@ -49357,6 +49347,71 @@ components:
       required: [credentialKey, encryptedValue]
 
     # ── OpenRouter ──────────────────────────────────────────────────────────
+    OpenrouterModelCatalogEntry:
+      type: object
+      properties:
+        modelId:
+          type: string
+        displayName:
+          type: string
+        inputModalities:
+          type: array
+          items:
+            type: string
+        outputModalities:
+          type: array
+          items:
+            type: string
+        contextTokens:
+          type: ["integer", "null"]
+        maxOutputTokens:
+          type: ["integer", "null"]
+        supportsTools:
+          type: boolean
+        supportsStructuredOutput:
+          type: boolean
+        supportsReasoning:
+          type: boolean
+        supportsStreaming:
+          type: boolean
+        promptCostMicrosPerMillion:
+          type: ["integer", "null"]
+        completionCostMicrosPerMillion:
+          type: ["integer", "null"]
+        availability:
+          type: string
+        dataRestrictions:
+          type: array
+          items:
+            type: string
+        approvedCategories:
+          type: array
+          items:
+            type: string
+        measuredReliability:
+          type: ["number", "null"]
+        measuredLatencyMs:
+          type: ["integer", "null"]
+        source:
+          type: string
+      required: [modelId, inputModalities, outputModalities, supportsTools, supportsStructuredOutput, supportsReasoning, supportsStreaming, availability, dataRestrictions, approvedCategories, source]
+
+    OpenrouterModelCatalog:
+      type: object
+      properties:
+        catalogVersion:
+          type: string
+        refreshedAt:
+          type: ["string", "null"]
+          format: date-time
+        source:
+          type: string
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenrouterModelCatalogEntry"
+      required: [catalogVersion, source, models]
+
     OpenrouterRequest:
       type: object
       properties:
@@ -49371,6 +49426,22 @@ components:
           type: integer
         capability:
           type: string
+        routingProfile:
+          type: string
+          description: ASCENSION routing profile identifier. Automatic capability routing is used when omitted.
+          enum: [executive_reasoning, complex_planning, fast_classification, research_synthesis, software_engineering, structured_data_extraction, tool_execution, independent_validation, financial_analysis_assistance, business_strategy, vision_interface_interpretation, embedding_generation, creative_generation, speech_audio, long_context_processing, low_cost_routine_execution]
+        dataSensitivity:
+          type: string
+          enum: [public, internal, confidential, restricted]
+        maxCostMicros:
+          type: integer
+          minimum: 0
+        deadlineAt:
+          type: string
+          format: date-time
+        outputSchemaReference:
+          type: string
+          enum: [ascension.brain_result.v1]
         priority:
           type: string
           enum: [high, normal, low]
@@ -49380,6 +49451,8 @@ components:
           type: object
         maxTokens:
           type: integer
+          minimum: 1
+          maximum: 100000
         temperature:
           type: number
         maxContextMessages:
@@ -49454,7 +49527,34 @@ components:
           type: ["string", "null"]
         omegaDepartment:
           type: ["string", "null"]
+        tenantId:
+          type: ["string", "null"]
+        traceId:
+          type: ["string", "null"]
+        brainId:
+          type: ["string", "null"]
+        specialistRoleId:
+          type: ["string", "null"]
+        taskClassification:
+          type: ["string", "null"]
+        routingProfile:
+          type: ["string", "null"]
+        dataSensitivity:
+          type: ["string", "null"]
+        maxCostMicros:
+          type: ["integer", "null"]
+        estimatedCostMicros:
+          type: ["integer", "null"]
+        catalogVersion:
+          type: ["string", "null"]
+        catalogRefreshedAt:
+          type: ["string", "null"]
+          format: date-time
+        selectionReason:
+          type: ["string", "null"]
         requestId:
+          type: ["string", "null"]
+        providerRequestId:
           type: ["string", "null"]
         parentRequestId:
           type: ["string", "null"]

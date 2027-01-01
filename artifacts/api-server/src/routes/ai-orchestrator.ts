@@ -47,7 +47,7 @@ import { hasCredits } from "../lib/credits";
 import { requireAuthActive, requireAdmin, isFounderAdmin } from "../lib/auth";
 import { encrypt, decrypt } from "../lib/crypto";
 import { z } from "zod";
-import { connectorScope, loadConnectorCredentials, runConnectorAction } from "../lib/connector-actions";
+import { connectorScope, runConnectorAction } from "../lib/connector-actions";
 import { appendDeviceSessionEvent, getDeviceSessionEventByIdempotencyKey, validateDeviceSessionWriteAccess } from "../lib/device-lifecycle";
 
 const router: IRouter = Router();
@@ -57,6 +57,20 @@ async function ownsSystemInstance(userId: number, systemInstanceId: number): Pro
     .where(and(eq(systemInstancesTable.id, systemInstanceId), eq(systemInstancesTable.userId, userId)))
     .limit(1);
   return owned != null;
+}
+
+
+const INFERENCE_ONLY_CREDENTIAL_KEYS = new Set([
+  "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "PERPLEXITY_API_KEY",
+  "DEEPSEEK_API_KEY", "MISTRAL_API_KEY", "ELEVENLABS_API_KEY", "HEYGEN_API_KEY", "RUNWAY_API_KEY",
+]);
+
+function executableIntegrationName(credentialKey: string): string | undefined {
+  // Provider keys for model/media inference are external account metadata only.
+  // They are not executable ASH capabilities because all inference must use the
+  // centralized platform OpenRouter gateway.
+  if (INFERENCE_ONLY_CREDENTIAL_KEYS.has(credentialKey)) return undefined;
+  return INTEGRATION_NAMES[credentialKey];
 }
 
 // ─── Integration name map (credential key → human-readable name) ──────────────
@@ -488,10 +502,10 @@ For collecting credentials (PHASE 2 — after user confirms plan):
 
 IMPORTANT — alternatives field:
 Include "alternatives" on each credential whenever the user could reasonably substitute a different tool for the same function. Examples:
-- AI text/chat → recommend OpenAI, alternatives: Claude (anthropic_api_key), Gemini (gemini_api_key)
+- Model inference → never recommend direct AI-provider inference keys; the platform uses its centralized OpenRouter gateway
 - Email marketing → recommend Mailchimp, alternatives: ConvertKit (convertkit_api_key), ActiveCampaign (activecampaign_api_key)
 - Image generation → recommend Stability AI, alternatives: Midjourney (midjourney_api_key), DALL-E (already covered by openai_api_key)
-- Video → recommend HeyGen, alternatives: Runway (runway_api_key)
+- Video/music generation → do not recommend direct inference providers while no approved OpenRouter modality route exists
 - SMS/messaging → recommend Twilio, alternatives: Vonage (vonage_api_key)
 - Payment → recommend Stripe, alternatives: PayPal (paypal_client_id)
 Omit alternatives only for tools with no real substitute for that exact function (e.g., a specific social platform's API key).
@@ -578,16 +592,14 @@ You can call these tools at any time to enrich your responses. Use them proactiv
    Use for: brand logos, YouTube thumbnails, social media graphics, product mockups, ad creatives, marketing banners.
    SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "image", "prompt": "detailed visual description, style, colors, mood"}]}
 
-3. **Video Generation** (AI — short-form video clips for TikTok/Reels/YouTube Shorts)
-   Use for: content clips, product demos, ad creatives, intro sequences. Requires HeyGen or Runway API key.
-   SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "generate_video", "prompt": "detailed scene description", "aspectRatio": "9:16", "durationSeconds": 6}]}
+3. **Video Generation** (currently unsupported)
+   Direct HeyGen/Runway inference is prohibited. Do not recommend user keys or emit generate_video until an owner-approved OpenRouter video route exists.
 
-4. **Music Generation** (AI — original background tracks and soundbeds)
-   Use for: video background music, podcast intros, ad soundbeds, content creation. Requires ElevenLabs API key.
-   SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "generate_music", "prompt": "upbeat hip-hop instrumental, energetic, motivational", "durationSeconds": 30}]}
+4. **Music Generation** (currently unsupported)
+   Direct ElevenLabs inference is prohibited. Do not recommend user keys or emit generate_music until an owner-approved OpenRouter music route exists.
 
-5. **Text-to-Speech** (ElevenLabs — ultra-realistic AI voiceovers)
-   Use for: podcast episodes, YouTube narration, ad scripts, course content, audiobooks. Requires ElevenLabs API key.
+5. **Text-to-Speech** (centralized OpenRouter speech gateway)
+   Use for: podcast episodes, YouTube narration, ad scripts, course content, audiobooks.
    SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "text_to_speech", "text": "complete script text here", "voice": "warm narrator"}]}
 
 6. **File Generation** (Creates real downloadable files in the user's workspace)
@@ -651,8 +663,8 @@ Use tools when:
 - User asks for market research → search + return findings
 - User wants visuals or brand assets → generate images automatically
 - User needs documents → create real files they can download
-- User wants audio content → text_to_speech or generate_music (note: ElevenLabs key required)
-- User wants video clips → generate_video (note: HeyGen/Runway key required)
+- User wants voiceover audio → text_to_speech through the centralized OpenRouter gateway; music generation is unsupported until an approved OpenRouter route exists
+- User wants video clips → explain that video generation is unsupported until an approved OpenRouter route exists; do not recommend direct HeyGen/Runway inference
 - User wants to post/send/trigger something on a connected service → connector_action (ONLY if user has connected that service)
 - General questions → just answer with action "general" (no tools needed)
 
@@ -662,10 +674,8 @@ Examples: "generate an image of a sunset", "create a logo for my brand", "make m
 SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "image", "prompt": "detailed description of exactly what to generate"}]}
 Write a rich, detailed prompt (colors, style, mood, composition) — the quality of the generated image depends entirely on your prompt detail.
 
-**CRITICAL — Direct video generation commands:**
-When the user explicitly asks to generate or create a video clip, emit:
-SBEP_DATA: {"action": "tool_calls", "calls": [{"type": "generate_video", "prompt": "detailed scene description", "aspectRatio": "9:16", "durationSeconds": 6}]}
-Note: video generation requires HeyGen or Runway credentials in the Connections Hub. If not connected, tell the user exactly that and link them to /connections.
+**CRITICAL — Direct video or music generation commands:**
+When the user explicitly asks to generate video or music, explain that the modality is currently unsupported because no owner-approved OpenRouter route exists. Do not recommend direct HeyGen, Runway or ElevenLabs inference and do not emit generate_video or generate_music.
 
 DO NOT call tools for every response — only when genuinely useful for the user's goal.
 DO NOT call connector_action unless the user's connected credentials for that connector are available.
@@ -676,7 +686,7 @@ When a user's goal matches one of these patterns, ASH proactively uses these too
 
 **YouTube / Long-Form Video:**
 → Auto-generate: images (thumbnails + channel art), file (scripts, video descriptions, SEO titles), search (keyword + niche research)
-→ Recommend connecting: HEYGEN_API_KEY (AI avatar videos), ELEVENLABS_API_KEY (voiceover), YOUTUBE_API_KEY
+→ Use centralized OpenRouter image/speech generation; recommend connecting: YOUTUBE_API_KEY
 → Revenue: AdSense + affiliate commissions + sponsorships
 
 **TikTok / Short-Form Social:**
@@ -701,7 +711,7 @@ When a user's goal matches one of these patterns, ASH proactively uses these too
 
 **Podcast / Audio Content:**
 → Auto-generate: file (episode scripts, show notes, chapter markers), search (topic + guest research)
-→ Recommend connecting: ELEVENLABS_API_KEY (AI host voice), BEEHIIV_API_KEY (newsletter companion)
+→ Use centralized OpenRouter speech generation; recommend connecting: BEEHIIV_API_KEY (newsletter companion)
 → Revenue: Sponsorships ($20-50 CPM) + premium episodes + affiliate
 
 **AI Phone / Outreach Agent:**
@@ -825,12 +835,17 @@ router.post("/ai-orchestrator/chat", async (req, res): Promise<void> => {
 
     const storedKeys = storedCreds.map((c) => c.credentialKey);
     const connectedKeys = storedCreds.filter((c) => c.status === "connected").map((c) => c.credentialKey);
-    const storedCredNote = storedKeys.length > 0
-      ? `\n\n=== USER'S STORED CREDENTIALS (ALREADY ON FILE — DO NOT REQUEST THESE) ===\n${storedKeys.join(", ")}\nIf the blueprint you select requires any of these keys, skip them from requiredCredentials. The system will use the stored values automatically.`
+    const storedExecutableKeys = storedKeys.filter((key) => !INFERENCE_ONLY_CREDENTIAL_KEYS.has(key));
+    const storedInferenceOnlyKeys = storedKeys.filter((key) => INFERENCE_ONLY_CREDENTIAL_KEYS.has(key));
+    const storedCredNote = storedExecutableKeys.length > 0
+      ? `\n\n=== USER'S STORED CREDENTIALS (ALREADY ON FILE — DO NOT REQUEST THESE) ===\n${storedExecutableKeys.join(", ")}\nIf the blueprint you select requires any of these keys, skip them from requiredCredentials. The system will use the stored values automatically.`
+      : "";
+    const inferenceCredentialNote = storedInferenceOnlyKeys.length > 0
+      ? `\n\n=== INFERENCE-ONLY PROVIDER CREDENTIALS (NOT EXECUTABLE BY ASH) ===\n${storedInferenceOnlyKeys.join(", ")}\nThese provider keys are external account metadata only. ASH and platform inference must use the centralized OpenRouter gateway and must not use these keys as inference bypasses.`
       : "";
 
     // Human-readable connected integrations note for ASH planning
-    const connectedNames = [...new Set(connectedKeys.map((k) => INTEGRATION_NAMES[k]).filter(Boolean))];
+    const connectedNames = [...new Set(connectedKeys.map((k) => executableIntegrationName(k)).filter(Boolean))];
     const connectedToolsNote = connectedNames.length > 0
       ? `\n\n=== USER'S ACTIVE CONNECTED INTEGRATIONS ===\nThese tools are fully connected and ready to use — DO NOT ask for credentials for any of them:\n${connectedNames.join(", ")}\n\nWhen building a plan that uses any of these, present them as already connected. If a plan requires a tool NOT listed here, include a clear note: "⚠️ This system requires [Tool Name] — head to the Connections Hub (/connections) to connect it before proceeding."`
       : `\n\n=== CONNECTED INTEGRATIONS ===\nThe user has no integrations connected yet. If a blueprint requires external tools (Stripe, Shopify, social platforms, email providers, etc.), include a clear note in your plan: "⚠️ You'll need to connect [Tool Name] at /connections before this system can go live."`;
@@ -925,7 +940,7 @@ PACING:
     }) + await buildOpportunityResearchNote(parsed.data.message);
 
     const completionArgs = {
-      systemPrompt: buildSystemPrompt(blueprintKB, toolKB) + storedCredNote + connectedToolsNote + socialNote + skillAdditions + (contextNote ? `\n\n=== USER CONTEXT ===\n${contextNote}` : "") + learnedPatternsNote + depthNote + planModeNote + beginnerNote + chatOnlyNote,
+      systemPrompt: buildSystemPrompt(blueprintKB, toolKB) + storedCredNote + inferenceCredentialNote + connectedToolsNote + socialNote + skillAdditions + (contextNote ? `\n\n=== USER CONTEXT ===\n${contextNote}` : "") + learnedPatternsNote + depthNote + planModeNote + beginnerNote + chatOnlyNote,
       prompt: `${historyCtx}\n\nUser: ${parsed.data.message}`,
       userId,
       systemInstanceId: parsed.data.systemInstanceId,
@@ -962,7 +977,7 @@ PACING:
         if (structuredData && Array.isArray((structuredData as Record<string, unknown>).requiredCredentials)) {
           (structuredData as Record<string, unknown>).requiredCredentials =
             (structuredData.requiredCredentials as { key?: string }[])
-              .filter((c) => !(c.key && storedKeys.includes(c.key)));
+              .filter((c) => !(c.key && (storedKeys.includes(c.key) || INFERENCE_ONLY_CREDENTIAL_KEYS.has(c.key))));
         }
       } catch { /* ignored */ }
     }
@@ -977,7 +992,7 @@ PACING:
         if (Array.isArray((structuredData as Record<string, unknown>).requiredCredentials)) {
           (structuredData as Record<string, unknown>).requiredCredentials =
             (structuredData.requiredCredentials as { key?: string }[])
-              .filter((c) => !(c.key && storedKeys.includes(c.key)));
+              .filter((c) => !(c.key && (storedKeys.includes(c.key) || INFERENCE_ONLY_CREDENTIAL_KEYS.has(c.key))));
         }
         req.log.info({ action: (structuredData as Record<string, unknown>).action }, "SBEP_DATA recovered successfully");
       }
@@ -1260,12 +1275,17 @@ router.post("/ai-orchestrator/stream", async (req, res): Promise<void> => {
 
     const storedKeys = storedCreds.map((c) => c.credentialKey);
     const connectedKeys = storedCreds.filter((c) => c.status === "connected").map((c) => c.credentialKey);
-    const storedCredNote = storedKeys.length > 0
-      ? `\n\n=== USER'S STORED CREDENTIALS (ALREADY ON FILE — DO NOT REQUEST THESE) ===\n${storedKeys.join(", ")}\nIf the blueprint you select requires any of these keys, skip them from requiredCredentials.`
+    const storedExecutableKeys = storedKeys.filter((key) => !INFERENCE_ONLY_CREDENTIAL_KEYS.has(key));
+    const storedInferenceOnlyKeys = storedKeys.filter((key) => INFERENCE_ONLY_CREDENTIAL_KEYS.has(key));
+    const storedCredNote = storedExecutableKeys.length > 0
+      ? `\n\n=== USER'S STORED CREDENTIALS (ALREADY ON FILE — DO NOT REQUEST THESE) ===\n${storedExecutableKeys.join(", ")}\nIf the blueprint you select requires any of these keys, skip them from requiredCredentials.`
+      : "";
+    const inferenceCredentialNote = storedInferenceOnlyKeys.length > 0
+      ? `\n\n=== INFERENCE-ONLY PROVIDER CREDENTIALS (NOT EXECUTABLE BY ASH) ===\n${storedInferenceOnlyKeys.join(", ")}\nThese provider keys are external account metadata only. ASH and platform inference must use the centralized OpenRouter gateway and must not use these keys as inference bypasses.`
       : "";
 
     // Human-readable connected integrations note for ASH planning
-    const connectedNames = [...new Set(connectedKeys.map((k) => INTEGRATION_NAMES[k]).filter(Boolean))];
+    const connectedNames = [...new Set(connectedKeys.map((k) => executableIntegrationName(k)).filter(Boolean))];
     const connectedToolsNote = connectedNames.length > 0
       ? `\n\n=== USER'S ACTIVE CONNECTED INTEGRATIONS ===\nThese tools are fully connected and ready to use — DO NOT ask for credentials for any of them:\n${connectedNames.join(", ")}\n\nWhen building a plan that uses any of these, present them as already connected. If a plan requires a tool NOT listed here, include a clear note: "⚠️ This system requires [Tool Name] — head to the Connections Hub (/connections) to connect it before proceeding."`
       : `\n\n=== CONNECTED INTEGRATIONS ===\nThe user has no integrations connected yet. If a blueprint requires external tools (Stripe, Shopify, social platforms, email providers, etc.), include a clear note in your plan: "⚠️ You'll need to connect [Tool Name] at /connections before this system can go live."`;
@@ -1336,7 +1356,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
     }) + await buildOpportunityResearchNote(parsed.data.message);
 
     const systemPrompt = buildSystemPrompt(blueprintKB, toolKB) +
-      storedCredNote + connectedToolsNote + skillAdditions + memoryNote + platformStateNote +
+      storedCredNote + inferenceCredentialNote + connectedToolsNote + skillAdditions + memoryNote + platformStateNote +
       (contextNote ? `\n\n=== USER CONTEXT ===\n${contextNote}` : "") + learnedPatternsNote + depthNote + planModeNote;
     const prompt = `${historyCtx}\n\nUser: ${parsed.data.message}`;
 
@@ -1441,7 +1461,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
         if (structuredData && Array.isArray((structuredData as Record<string, unknown>).requiredCredentials)) {
           (structuredData as Record<string, unknown>).requiredCredentials =
             (structuredData.requiredCredentials as { key?: string }[])
-              .filter((c) => !(c.key && storedKeys.includes(c.key)));
+              .filter((c) => !(c.key && (storedKeys.includes(c.key) || INFERENCE_ONLY_CREDENTIAL_KEYS.has(c.key))));
         }
       } catch { /* ignored */ }
     }
@@ -1457,7 +1477,7 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
         if (Array.isArray((structuredData as Record<string, unknown>).requiredCredentials)) {
           (structuredData as Record<string, unknown>).requiredCredentials =
             (structuredData.requiredCredentials as { key?: string }[])
-              .filter((c) => !(c.key && storedKeys.includes(c.key)));
+              .filter((c) => !(c.key && (storedKeys.includes(c.key) || INFERENCE_ONLY_CREDENTIAL_KEYS.has(c.key))));
         }
         req.log.info({ action: (structuredData as Record<string, unknown>).action }, "Stream: SBEP_DATA recovered successfully");
       }
@@ -1592,12 +1612,9 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       }
     }
 
-    // Track video jobs submitted this turn so we can stream progress events
-    const pendingMediaJobIds: Array<{ jobId: string; prompt: string }> = [];
-
     // ── Server-side generate_video / generate_music handling ─────────────────
-    // Process these media gen tool_calls server-side: submit jobs to external
-    // providers and stream back tool_result SSE events with job IDs or audio.
+    // These modalities currently fail closed because direct external-provider
+    // inference is prohibited and no approved OpenRouter route exists.
     if (
       structuredData != null &&
       structuredData.action === "tool_calls" &&
@@ -1607,102 +1624,21 @@ Do NOT invent IDs — only use exact integer IDs shown above.`;
       const mediaGenCalls = allCalls.filter(c => c.type === "generate_video" || c.type === "generate_music");
 
       if (mediaGenCalls.length > 0) {
-        const mediaCredentials = await loadConnectorCredentials(
-          (await connectorScope(userId, null))!,
-          ["HEYGEN_API_KEY", "RUNWAY_API_KEY", "ELEVENLABS_API_KEY"],
-        );
-
         for (const call of mediaGenCalls) {
-          try {
-            if (call.type === "generate_video") {
-              const hasVideo = mediaCredentials["HEYGEN_API_KEY"] || mediaCredentials["RUNWAY_API_KEY"];
-              if (!hasVideo) {
-                send({
-                  type: "tool_result",
-                  tool: "generate_video",
-                  data: {
-                    ok: false,
-                    status: "needs_credentials",
-                    message: "Connect HeyGen or Runway in the Connections Hub to generate videos.",
-                    connectUrl: "/connections?category=video-ai",
-                    prompt: call.prompt,
-                  },
-                });
-              } else {
-                const genRes = await fetch(
-                  `http://localhost:${process.env.PORT ?? 8080}/api/media-gen/video`,
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "Authorization": (req.headers["authorization"] as string) ?? "",
-                    },
-                    body: JSON.stringify({
-                      prompt: (call.prompt as string) ?? "",
-                      aspectRatio: (call.aspectRatio as string) ?? "9:16",
-                      durationSeconds: (call.durationSeconds as number) ?? 6,
-                    }),
-                  },
-                );
-                const genData = (await genRes.json()) as Record<string, unknown>;
-                send({
-                  type: "tool_result",
-                  tool: "generate_video",
-                  data: { ok: genData.status !== "failed" && genData.status !== "needs_credentials", ...genData },
-                });
-                // Track job for SSE progress loop below
-                if (genData["status"] === "generating" && typeof genData["jobId"] === "string") {
-                  pendingMediaJobIds.push({ jobId: genData["jobId"], prompt: (call.prompt as string) ?? "" });
-                }
-              }
-            }
-
-            if (call.type === "generate_music") {
-              const hasMusic = mediaCredentials["ELEVENLABS_API_KEY"];
-              if (!hasMusic) {
-                send({
-                  type: "tool_result",
-                  tool: "generate_music",
-                  data: {
-                    ok: false,
-                    status: "needs_credentials",
-                    message: "Connect ElevenLabs in the Connections Hub to generate music.",
-                    connectUrl: "/connections?category=voice-ai",
-                    prompt: call.prompt,
-                  },
-                });
-              } else {
-                const genRes = await fetch(
-                  `http://localhost:${process.env.PORT ?? 8080}/api/media-gen/music`,
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      "Authorization": (req.headers["authorization"] as string) ?? "",
-                    },
-                    body: JSON.stringify({
-                      prompt: (call.prompt as string) ?? "",
-                      durationSeconds: (call.durationSeconds as number) ?? 30,
-                    }),
-                  },
-                );
-                const genData = (await genRes.json()) as Record<string, unknown>;
-                // Strip audioBase64 from SSE (too large) — frontend polls job for result
-                const { audioBase64: _stripped, ...safeData } = genData as Record<string, unknown> & { audioBase64?: unknown };
-                send({
-                  type: "tool_result",
-                  tool: "generate_music",
-                  data: { ok: genData["status"] === "generating" || genData["status"] === "success", ...safeData },
-                });
-                // Track audio job for SSE progress loop
-                if (genData["status"] === "generating" && typeof genData["jobId"] === "string") {
-                  pendingMediaJobIds.push({ jobId: genData["jobId"], prompt: (call.prompt as string) ?? "" });
-                }
-              }
-            }
-          } catch (mediaErr) {
-            req.log.warn({ mediaErr, callType: call.type }, "Media gen tool_call failed in stream");
-          }
+          const tool = call.type === "generate_video" ? "generate_video" : "generate_music";
+          send({
+            type: "tool_result",
+            tool,
+            data: {
+              ok: false,
+              status: "unsupported",
+              code: tool === "generate_video" ? "openrouter_video_unavailable" : "openrouter_music_unavailable",
+              message: tool === "generate_video"
+                ? "Video generation is disabled because direct HeyGen/Runway inference is prohibited and no approved OpenRouter video route is implemented."
+                : "Music generation is disabled because direct ElevenLabs inference is prohibited and no approved OpenRouter music route is implemented.",
+              prompt: call.prompt,
+            },
+          });
         }
 
         (structuredData as Record<string, unknown>).calls = allCalls.filter(
@@ -2126,58 +2062,6 @@ Return ONLY valid JSON: {"emails":[{"stepNumber":1,"delayDays":0,"subject":"subj
           structuredData = null;
         } catch (pubErr) {
           req.log.warn({ pubErr }, "Failed to publish content from ASH");
-        }
-      }
-    }
-
-    // ── SSE progress streaming for pending video generation jobs ─────────────
-    // Keep the SSE stream alive after AI text completes, emitting live provider
-    // status updates for in-flight HeyGen / Runway jobs (up to 3 minutes).
-    // The frontend receives media_progress and media_complete events it can use
-    // to update video job cards in real time without its own polling.
-    if (pendingMediaJobIds.length > 0) {
-      const port = process.env.PORT ?? "8080";
-      const authHeader = (req.headers["authorization"] as string) ?? "";
-      const settled = new Set<string>();
-      const started = Date.now();
-      const MAX_POLL_MS = 3 * 60 * 1000; // 3-minute cap
-      const POLL_INTERVAL_MS = 6000;
-
-      while (settled.size < pendingMediaJobIds.length && Date.now() - started < MAX_POLL_MS) {
-        await new Promise<void>(r => setTimeout(r, POLL_INTERVAL_MS));
-        for (const { jobId, prompt } of pendingMediaJobIds) {
-          if (settled.has(jobId)) continue;
-          try {
-            const pr = await fetch(
-              `http://localhost:${port}/api/media-gen/jobs/${jobId}`,
-              { headers: { Authorization: authHeader } },
-            );
-            if (!pr.ok) continue;
-            const pd = (await pr.json()) as Record<string, unknown>;
-            if (pd["status"] === "completed" || pd["status"] === "failed") {
-              settled.add(jobId);
-              send({
-                type: "media_complete",
-                jobId,
-                status: pd["status"],
-                mediaUrl: pd["mediaUrl"] ?? null,
-                fileId: pd["fileId"] ?? null,
-                error: pd["error"] ?? null,
-                provider: pd["provider"] ?? null,
-                prompt,
-              });
-            } else {
-              send({
-                type: "media_progress",
-                jobId,
-                status: pd["status"] ?? "active",
-                progress: pd["progress"] ?? "Generating…",
-                progressRatio: pd["progressRatio"] ?? null,
-                provider: pd["provider"] ?? null,
-                prompt,
-              });
-            }
-          } catch { /* non-fatal — keep polling */ }
         }
       }
     }

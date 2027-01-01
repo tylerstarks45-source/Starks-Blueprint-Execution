@@ -298,7 +298,7 @@ Return ONLY valid JSON, no markdown:
 {"optin":{"title":"...","slug":"...","description":"..."},"thankyou":{"title":"...","slug":"...","description":"..."},"upsell":{"title":"...","slug":"...","description":"..."}}
 Slugs must be lowercase letters, numbers, and hyphens only. Keep them short (≤40 chars). Make titles punchy.`,
     prompt: `Niche: ${niche}\nGoal: ${goal}`,
-    model: "openai/gpt-4o-mini",
+    model: MODELS.utility,
     userId,
   });
 
@@ -437,7 +437,7 @@ Title: ${page.title}
 ${page.description ? `Description: ${page.description}` : ""}
 
 Generate a complete HTML page that would genuinely convert visitors into buyers/subscribers.`,
-    model: "openai/gpt-4o",
+    model: MODELS.swift,
     userId,
   });
 

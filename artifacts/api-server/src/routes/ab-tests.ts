@@ -4,6 +4,7 @@ import { eq, and, desc, sql } from "drizzle-orm";
 import { db, pool, abTestsTable, abVariantsTable, landingPagesTable, systemInstancesTable } from "@workspace/db";
 import { requireAuthActive } from "../lib/auth";
 import { complete } from "../lib/openrouter";
+import { MODELS } from "../lib/models";
 import { randomBytes } from "crypto";
 import { z } from "zod";
 
@@ -222,7 +223,7 @@ Original subject: ${parsed.data.originalContent}
 Title/context: ${parsed.data.pageTitle ?? "email campaign"}
 Make each variant test a different angle: curiosity, urgency, social proof, or direct benefit.
 Keep subjects under 60 characters.`,
-      model: "openai/gpt-4o-mini",
+      model: MODELS.utility,
       userId,
     });
     try {
@@ -259,7 +260,7 @@ Return ONLY valid JSON, no markdown:
 Page title: ${parsed.data.pageTitle ?? test.name}
 Original content: ${parsed.data.originalContent.slice(0, 300)}
 Each variant should change ONE thing: headline hook, CTA copy, hero section structure, or social proof placement.`,
-      model: "openai/gpt-4o-mini",
+      model: MODELS.utility,
       userId,
     });
 
@@ -287,7 +288,7 @@ Change to apply: ${plan.changeDescription}
 
 Original HTML:
 ${baseHtml.slice(0, 6000)}`,
-        model: "openai/gpt-4o",
+        model: MODELS.swift,
         userId,
       });
       const htmlMatch = htmlResult.content.match(/<!DOCTYPE html>[\s\S]*/i) ?? htmlResult.content.match(/<html[\s\S]*/i);

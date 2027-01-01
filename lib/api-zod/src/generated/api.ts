@@ -1940,8 +1940,42 @@ export const DeleteUserDomainResponse = zod.void()
 
 
 /**
+ * @summary Get the non-secret centralized OpenRouter model capability catalog
+ */
+export const GetOpenrouterModelCatalogResponse = zod.object({
+  "catalogVersion": zod.string(),
+  "refreshedAt": zod.coerce.date().nullish(),
+  "source": zod.string(),
+  "models": zod.array(zod.object({
+  "modelId": zod.string(),
+  "displayName": zod.string().optional(),
+  "inputModalities": zod.array(zod.string()),
+  "outputModalities": zod.array(zod.string()),
+  "contextTokens": zod.number().nullish(),
+  "maxOutputTokens": zod.number().nullish(),
+  "supportsTools": zod.boolean(),
+  "supportsStructuredOutput": zod.boolean(),
+  "supportsReasoning": zod.boolean(),
+  "supportsStreaming": zod.boolean(),
+  "promptCostMicrosPerMillion": zod.number().nullish(),
+  "completionCostMicrosPerMillion": zod.number().nullish(),
+  "availability": zod.string(),
+  "dataRestrictions": zod.array(zod.string()),
+  "approvedCategories": zod.array(zod.string()),
+  "measuredReliability": zod.number().nullish(),
+  "measuredLatencyMs": zod.number().nullish(),
+  "source": zod.string()
+}))
+})
+
+
+/**
  * @summary Send a completion request to OpenRouter
  */
+
+export const openrouterCompleteBodyMaxCostMicrosMin = 0;
+
+export const openrouterCompleteBodyMaxTokensMax = 100000;
 
 
 
@@ -1951,6 +1985,11 @@ export const OpenrouterCompleteBody = zod.object({
   "systemPrompt": zod.string().optional(),
   "systemInstanceId": zod.number().optional(),
   "capability": zod.string().optional(),
+  "routingProfile": zod.enum(['executive_reasoning', 'complex_planning', 'fast_classification', 'research_synthesis', 'software_engineering', 'structured_data_extraction', 'tool_execution', 'independent_validation', 'financial_analysis_assistance', 'business_strategy', 'vision_interface_interpretation', 'embedding_generation', 'creative_generation', 'speech_audio', 'long_context_processing', 'low_cost_routine_execution']).optional().describe('ASCENSION routing profile identifier. Automatic capability routing is used when omitted.'),
+  "dataSensitivity": zod.enum(['public', 'internal', 'confidential', 'restricted']).optional(),
+  "maxCostMicros": zod.number().min(openrouterCompleteBodyMaxCostMicrosMin).optional(),
+  "deadlineAt": zod.coerce.date().optional(),
+  "outputSchemaReference": zod.enum(['ascension.brain_result.v1']).optional(),
   "priority": zod.enum(['high', 'normal', 'low']).optional(),
   "reasoning": zod.looseObject({
 
@@ -1958,7 +1997,7 @@ export const OpenrouterCompleteBody = zod.object({
   "responseFormat": zod.looseObject({
 
 }).optional(),
-  "maxTokens": zod.number().optional(),
+  "maxTokens": zod.number().min(1).max(openrouterCompleteBodyMaxTokensMax).optional(),
   "temperature": zod.number().optional(),
   "maxContextMessages": zod.number().optional(),
   "maxContextChars": zod.number().optional()
@@ -2006,7 +2045,20 @@ export const ListOpenrouterUsageResponseItem = zod.object({
   "ashSubsystem": zod.string().nullish(),
   "agentId": zod.string().nullish(),
   "omegaDepartment": zod.string().nullish(),
+  "tenantId": zod.string().nullish(),
+  "traceId": zod.string().nullish(),
+  "brainId": zod.string().nullish(),
+  "specialistRoleId": zod.string().nullish(),
+  "taskClassification": zod.string().nullish(),
+  "routingProfile": zod.string().nullish(),
+  "dataSensitivity": zod.string().nullish(),
+  "maxCostMicros": zod.number().nullish(),
+  "estimatedCostMicros": zod.number().nullish(),
+  "catalogVersion": zod.string().nullish(),
+  "catalogRefreshedAt": zod.coerce.date().nullish(),
+  "selectionReason": zod.string().nullish(),
   "requestId": zod.string().nullish(),
+  "providerRequestId": zod.string().nullish(),
   "parentRequestId": zod.string().nullish(),
   "capability": zod.string().nullish(),
   "routingMode": zod.string().nullish(),
@@ -5122,10 +5174,10 @@ export const PostAiOpenrouterSendTestPromptContractResponse = zod.record(zod.str
 
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
- * @summary GET /ai/openrouter/test-connection
+ * Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend.
+ * @summary POST /ai/openrouter/test-connection
  */
-export const GetAiOpenrouterTestConnectionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+export const PostAiOpenrouterTestConnectionContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
 /**
@@ -15509,52 +15561,47 @@ export const GetMediaGenJobsJobIdContractResponse = zod.record(zod.string(), zod
 
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented.
  * @summary POST /media-gen/music
  */
 export const PostMediaGenMusicContractBody = zod.object({
-  "durationSeconds": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "mood": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "prompt": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "style": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+  "durationSeconds": zod.number().optional(),
+  "mood": zod.string().optional(),
+  "prompt": zod.string(),
+  "style": zod.string().optional()
 })
 
-export const PostMediaGenMusicContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+export const PostMediaGenMusicContractResponse = zod.void()
 
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used.
  * @summary POST /media-gen/tts
  */
 export const PostMediaGenTtsContractBody = zod.object({
-  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+  "model": zod.string().optional(),
+  "text": zod.string(),
+  "voice": zod.string().optional()
 })
 
 export const PostMediaGenTtsContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
 
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented.
  * @summary POST /media-gen/video
  */
 export const PostMediaGenVideoContractBody = zod.object({
-  "aspectRatio": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "avatarId": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "durationSeconds": zod.number().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "model": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "prompt": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "script": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "style": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "text": zod.string().describe('Statically inferred field\/type; server-side validation remains authoritative'),
-  "voice": zod.string().optional().describe('Statically inferred field\/type; server-side validation remains authoritative')
+  "aspectRatio": zod.string().optional(),
+  "avatarId": zod.string().optional(),
+  "durationSeconds": zod.number().optional(),
+  "prompt": zod.string(),
+  "script": zod.string().optional(),
+  "style": zod.string().optional(),
+  "voiceId": zod.string().optional()
 })
 
-export const PostMediaGenVideoContractResponse = zod.record(zod.string(), zod.unknown()).describe('Phase 43 compatible JSON object response envelope. Endpoint-specific envelope keys are documented in the Phase 43 capability map.')
+export const PostMediaGenVideoContractResponse = zod.void()
 
 
 /**

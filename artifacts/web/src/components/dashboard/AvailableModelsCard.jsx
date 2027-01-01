@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Box, Loader2, RefreshCw, AlertCircle } from 'lucide-react';
-import apiServerClient from '@/lib/apiServerClient.js';
+import { fetchOpenRouterCatalogModels } from '@/lib/openrouterCatalog.js';
 
 const AvailableModelsCard = () => {
   const [models, setModels] = useState([]);
@@ -15,11 +15,7 @@ const AvailableModelsCard = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await apiServerClient.fetch('/ai/openrouter/models');
-      if (!response.ok) throw new Error('Failed to fetch models');
-      const data = await response.json();
-      // Handle both direct array and wrapped object responses
-      setModels(Array.isArray(data) ? data : data.models || []);
+      setModels(await fetchOpenRouterCatalogModels());
     } catch (err) {
       console.error('Error fetching models:', err);
       setError(err.message);
@@ -79,7 +75,7 @@ const AvailableModelsCard = () => {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right text-xs font-mono text-muted-foreground">
-                    ${model.costPer1k || '0.00'}
+                    {model.costPer1k == null ? 'Unavailable' : `$${Number(model.costPer1k).toFixed(6)}`}
                   </TableCell>
                 </TableRow>
               ))}

@@ -5,6 +5,13 @@ export interface TestResult {
   details?: Record<string, unknown>;
 }
 
+export interface ConnectorTestContext {
+  userId?: number;
+  tenantId?: number;
+  systemInstanceId?: number;
+  requestId?: string;
+}
+
 export interface ExecResult {
   ok: boolean;
   data?: unknown;
@@ -50,7 +57,7 @@ export abstract class BaseConnector {
     return this.requiredCredentials.every((k) => !!this.creds[k]);
   }
 
-  abstract testConnection(): Promise<TestResult>;
+  abstract testConnection(context?: ConnectorTestContext): Promise<TestResult>;
   abstract execute(action: string, params: Record<string, unknown>): Promise<ExecResult>;
 
   describe(): ConnectorMeta {

@@ -18,6 +18,7 @@ import {
 import { z } from "zod/v4";
 import { getActiveCallerPayload, requireAdmin } from "../lib/auth";
 import { complete } from "../lib/openrouter";
+import { MODELS } from "../lib/models";
 import { sendWeeklyDigestEmail } from "../lib/email";
 import { sendPushNotification } from "../lib/push";
 import { logger } from "../lib/logger";
@@ -862,7 +863,7 @@ router.post("/analytics/admin/weekly-digest", async (req, res): Promise<void> =>
       const result = await complete({
         userId: user.id,
         prompt: `Write a concise, motivating 2–3 sentence "What's Working" weekly digest for this SBEP user. Mention a specific win if there is revenue, and suggest one concrete next action. Context: ${context}`,
-        model: "openai/gpt-4o-mini",
+        model: MODELS.utility,
         systemPrompt: "You are the SBEP AI advisor. Write short, encouraging, actionable weekly digests. Be specific and upbeat. No fluff.",
       });
 

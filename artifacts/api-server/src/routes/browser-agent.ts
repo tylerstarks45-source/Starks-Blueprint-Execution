@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { requireAuthActive } from "../lib/auth";
 import { redactSecrets, runBrowserAgent } from "../lib/browser/agent";
 import { complete } from "../lib/openrouter";
+import { MODELS } from "../lib/models";
 import { logEvent } from "../lib/log-event";
 import { decide } from "../lib/ash-control/policy";
 import { resolveBusinessContext } from "../lib/business-context";
@@ -224,7 +225,7 @@ router.post("/browser-agent/credential-fetch", async (req, res): Promise<void> =
         // 2nd pass — AI extraction from the full result text
         try {
           const extractResult = await complete({
-            model: "openai/gpt-4o-mini",
+            model: MODELS.utility,
             prompt:
               `You are extracting an API credential from a browser automation result.\n` +
               `Tool: ${toolName}\n` +

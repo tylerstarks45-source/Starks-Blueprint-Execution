@@ -445,6 +445,7 @@ import type {
   NotFoundResponse,
   Notification,
   NotificationInput,
+  OpenrouterModelCatalog,
   OpenrouterRequest,
   OpenrouterResponse,
   OpenrouterUsageRecord,
@@ -7161,6 +7162,83 @@ export const useDeleteUserDomain = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getDeleteUserDomainMutationOptions(options));
     }
+
+export const getGetOpenrouterModelCatalogUrl = () => {
+
+
+
+
+  return `/api/openrouter/model-catalog`
+}
+
+/**
+ * @summary Get the non-secret centralized OpenRouter model capability catalog
+ */
+export const getOpenrouterModelCatalog = async ( options?: RequestInit): Promise<OpenrouterModelCatalog> => {
+
+  return customFetch<OpenrouterModelCatalog>(getGetOpenrouterModelCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpenrouterModelCatalogQueryKey = () => {
+    return [
+    `/api/openrouter/model-catalog`
+    ] as const;
+    }
+
+
+export const getGetOpenrouterModelCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getOpenrouterModelCatalog>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterModelCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpenrouterModelCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpenrouterModelCatalog>>> = ({ signal }) => getOpenrouterModelCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterModelCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpenrouterModelCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getOpenrouterModelCatalog>>>
+export type GetOpenrouterModelCatalogQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get the non-secret centralized OpenRouter model capability catalog
+ */
+
+export function useGetOpenrouterModelCatalog<TData = Awaited<ReturnType<typeof getOpenrouterModelCatalog>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpenrouterModelCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpenrouterModelCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getOpenrouterCompleteUrl = () => {
 
@@ -19928,7 +20006,7 @@ export const usePostAiOpenrouterSendTestPromptContract = <TError = ErrorType<Err
       return useMutation(getPostAiOpenrouterSendTestPromptContractMutationOptions(options));
     }
 
-export const getGetAiOpenrouterTestConnectionContractUrl = () => {
+export const getPostAiOpenrouterTestConnectionContractUrl = () => {
 
 
 
@@ -19937,15 +20015,15 @@ export const getGetAiOpenrouterTestConnectionContractUrl = () => {
 }
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/admin-ai.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
- * @summary GET /ai/openrouter/test-connection
+ * Admin-invoked OpenRouter connection diagnostic. This performs a small centralized inference request and is not executed automatically by the frontend.
+ * @summary POST /ai/openrouter/test-connection
  */
-export const getAiOpenrouterTestConnectionContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+export const postAiOpenrouterTestConnectionContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
 
-  return customFetch<ContractJsonObject>(getGetAiOpenrouterTestConnectionContractUrl(),
+  return customFetch<ContractJsonObject>(getPostAiOpenrouterTestConnectionContractUrl(),
   {
     ...options,
-    method: 'GET'
+    method: 'POST'
 
 
   }
@@ -19955,56 +20033,50 @@ export const getAiOpenrouterTestConnectionContract = async ( options?: RequestIn
 
 
 
-export const getGetAiOpenrouterTestConnectionContractQueryKey = () => {
-    return [
-    `/api/ai/openrouter/test-connection`
-    ] as const;
-    }
+export const getPostAiOpenrouterTestConnectionContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext> => {
 
-
-export const getGetAiOpenrouterTestConnectionContractQueryOptions = <TData = Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetAiOpenrouterTestConnectionContractQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>> = ({ signal }) => getAiOpenrouterTestConnectionContract({ signal, ...requestOptions });
+const mutationKey = ['postAiOpenrouterTestConnectionContract'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
 
 
 
 
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>, TError, TData> & { queryKey: QueryKey }
-}
-
-export type GetAiOpenrouterTestConnectionContractQueryResult = NonNullable<Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>>
-export type GetAiOpenrouterTestConnectionContractQueryError = ErrorType<ErrorResponse>
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, void> = () => {
 
 
-/**
- * @summary GET /ai/openrouter/test-connection
+          return  postAiOpenrouterTestConnectionContract(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostAiOpenrouterTestConnectionContractMutationResult = NonNullable<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>>
+
+    export type PostAiOpenrouterTestConnectionContractMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary POST /ai/openrouter/test-connection
  */
-
-export function useGetAiOpenrouterTestConnectionContract<TData = Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAiOpenrouterTestConnectionContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
-
- ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-
-  const queryOptions = getGetAiOpenrouterTestConnectionContractQueryOptions(options)
-
-  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
+export const usePostAiOpenrouterTestConnectionContract = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof postAiOpenrouterTestConnectionContract>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getPostAiOpenrouterTestConnectionContractMutationOptions(options));
+    }
 
 export const getPostAiOpenrouterTestModelContractUrl = () => {
 
@@ -88077,12 +88149,12 @@ export const getPostMediaGenMusicContractUrl = () => {
 }
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Music generation currently fails closed with 501 because direct ElevenLabs inference is prohibited and no owner-approved OpenRouter music route is implemented.
  * @summary POST /media-gen/music
  */
-export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: PostMediaGenMusicContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: PostMediaGenMusicContractBody, options?: RequestInit): Promise<ErrorResponse> => {
 
-  return customFetch<ContractJsonObject>(getPostMediaGenMusicContractUrl(),
+  return customFetch<ErrorResponse>(getPostMediaGenMusicContractUrl(),
   {
     ...options,
     method: 'POST',
@@ -88095,7 +88167,7 @@ export const postMediaGenMusicContract = async (postMediaGenMusicContractBody: P
 
 
 
-export const getPostMediaGenMusicContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+export const getPostMediaGenMusicContractMutationOptions = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext> => {
 
@@ -88124,12 +88196,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostMediaGenMusicContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMediaGenMusicContract>>>
     export type PostMediaGenMusicContractMutationBody = BodyType<PostMediaGenMusicContractBody>
-    export type PostMediaGenMusicContractMutationError = ErrorType<ErrorResponse>
+    export type PostMediaGenMusicContractMutationError = ErrorType<ContractJsonObject | ErrorResponse>
 
     /**
  * @summary POST /media-gen/music
  */
-export const usePostMediaGenMusicContract = <TError = ErrorType<ErrorResponse>,
+export const usePostMediaGenMusicContract = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenMusicContract>>, TError,{data: BodyType<PostMediaGenMusicContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postMediaGenMusicContract>>,
@@ -88149,7 +88221,7 @@ export const getPostMediaGenTtsContractUrl = () => {
 }
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Text-to-speech executes only through the centralized OpenRouter speech gateway; user-supplied direct-provider speech keys are not used.
  * @summary POST /media-gen/tts
  */
 export const postMediaGenTtsContract = async (postMediaGenTtsContractBody: PostMediaGenTtsContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
@@ -88221,12 +88293,12 @@ export const getPostMediaGenVideoContractUrl = () => {
 }
 
 /**
- * Phase 43 generated baseline contract for artifacts/api-server/src/routes/media-gen.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * Video generation currently fails closed with 501 because direct HeyGen/Runway inference is prohibited and no owner-approved OpenRouter video route is implemented.
  * @summary POST /media-gen/video
  */
-export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: PostMediaGenVideoContractBody, options?: RequestInit): Promise<ContractJsonObject> => {
+export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: PostMediaGenVideoContractBody, options?: RequestInit): Promise<ErrorResponse> => {
 
-  return customFetch<ContractJsonObject>(getPostMediaGenVideoContractUrl(),
+  return customFetch<ErrorResponse>(getPostMediaGenVideoContractUrl(),
   {
     ...options,
     method: 'POST',
@@ -88239,7 +88311,7 @@ export const postMediaGenVideoContract = async (postMediaGenVideoContractBody: P
 
 
 
-export const getPostMediaGenVideoContractMutationOptions = <TError = ErrorType<ErrorResponse>,
+export const getPostMediaGenVideoContractMutationOptions = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext> => {
 
@@ -88268,12 +88340,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PostMediaGenVideoContractMutationResult = NonNullable<Awaited<ReturnType<typeof postMediaGenVideoContract>>>
     export type PostMediaGenVideoContractMutationBody = BodyType<PostMediaGenVideoContractBody>
-    export type PostMediaGenVideoContractMutationError = ErrorType<ErrorResponse>
+    export type PostMediaGenVideoContractMutationError = ErrorType<ContractJsonObject | ErrorResponse>
 
     /**
  * @summary POST /media-gen/video
  */
-export const usePostMediaGenVideoContract = <TError = ErrorType<ErrorResponse>,
+export const usePostMediaGenVideoContract = <TError = ErrorType<ContractJsonObject | ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postMediaGenVideoContract>>, TError,{data: BodyType<PostMediaGenVideoContractBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof postMediaGenVideoContract>>,

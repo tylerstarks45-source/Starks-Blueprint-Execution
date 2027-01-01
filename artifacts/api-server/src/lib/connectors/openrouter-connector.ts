@@ -1,6 +1,9 @@
 import { BaseConnector, TestResult, ExecResult } from "./base";
 import { complete, type ChatMessage, type ToolDefinition } from "../openrouter";
 import { CHAINS, MODELS } from "../models";
+import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../model-catalog";
+
+const OPENROUTER_KEY_METADATA_URL = "https://openrouter.ai/api/v1/key";
 
 export class OpenRouterConnector extends BaseConnector {
   readonly id = "openrouter";
@@ -13,19 +16,29 @@ export class OpenRouterConnector extends BaseConnector {
   async testConnection(): Promise<TestResult> {
     const start = Date.now();
     try {
-      if (!process.env["OPENROUTER_API_KEY"]) {
+      const apiKey = process.env["OPENROUTER_API_KEY"];
+      if (!apiKey) {
         return { ok: false, latencyMs: 0, message: "OPENROUTER_API_KEY not configured" };
       }
-      const result = await complete({
-        prompt: "Reply with the single word: pong",
-        model: "openai/gpt-4o-mini",
+      // Connection health checks must not spend tenant or platform inference
+      // credits. OpenRouter's key-metadata endpoint validates the configured
+      // credential without creating a completion or other billable operation.
+      const response = await fetch(OPENROUTER_KEY_METADATA_URL, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(10_000),
       });
       const latencyMs = Date.now() - start;
+      if (!response.ok) {
+        return { ok: false, latencyMs, message: `OpenRouter key metadata validation failed (${response.status})` };
+      }
       return {
         ok: true,
         latencyMs,
-        message: "OpenRouter connection verified",
-        details: { model: result.model, tokens: result.totalTokens },
+        message: "OpenRouter API key verified without inference spend",
+        details: {
+          verification: "key_metadata",
+          providerRequestId: response.headers.get("x-request-id"),
+        },
       };
     } catch (err: unknown) {
       return { ok: false, latencyMs: Date.now() - start, message: String(err) };
@@ -83,13 +96,19 @@ export class OpenRouterConnector extends BaseConnector {
     }
     if (action === "getModels") {
       const chains = Object.fromEntries(Object.entries(CHAINS).map(([name, chain]) => [name, [...chain]]));
+      await ensureModelCatalogLoaded();
+      const catalog = getCachedModelCatalog();
       return {
         ok: true,
         data: {
-          models: Object.values(MODELS),
+          models: catalog.models,
+          canonicalModels: Object.values(MODELS),
           chains,
-          count: Object.values(MODELS).length,
-          message: "Configured OpenRouter model catalog",
+          count: catalog.models.length,
+          catalogVersion: catalog.catalogVersion,
+          catalogRefreshedAt: catalog.refreshedAt,
+          source: catalog.source,
+          message: "Centralized OpenRouter model catalog",
         },
       };
     }

@@ -1,0 +1,255 @@
+{
+  "generatedAtUtc": "2026-12-30T20:45:00Z",
+  "brains": [
+    {
+      "brainNumber": 1,
+      "brainId": "executive-brain",
+      "requiredName": "Executive Brain",
+      "currentEvidence": "executive-brain + cognitive-foundation registry/orchestration",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active brain; canonical invocation and advanced decision modules partial",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Executive Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 2,
+      "brainId": "memory-engine",
+      "requiredName": "Memory Engine",
+      "currentEvidence": "memory-engine + cognitive artifacts/knowledge graph tables",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active brain; heuristic retrieval, pgvector/semantic indexing not active",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Memory Engine has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 3,
+      "brainId": "planning-engine",
+      "requiredName": "Planning Engine",
+      "currentEvidence": "planning-engine + validation integration",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active brain; cross-project coordination and richer recovery partial",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Planning Engine has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 4,
+      "brainId": "research-knowledge-engine",
+      "requiredName": "Research and Knowledge Engine",
+      "currentEvidence": "research-engine + search-providers + ash_knowledge_entries",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active brain; provider abstraction exists; adaptive provider selection partial",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Research and Knowledge Engine has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 5,
+      "brainId": "self-improving-brain",
+      "requiredName": "Self-Improving Brain",
+      "currentEvidence": "ash-brain/self-improving deterministic lesson distillation",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active brain; deterministic lessons active; evaluation-based model improvement partial",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Self-Improving Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 6,
+      "brainId": "validation-engine",
+      "requiredName": "Validation Engine",
+      "currentEvidence": "planning-engine/validation-engine + pending approvals",
+      "formalBrainRegistrationToday": true,
+      "existingVersusMissing": "formally registered active rule-based validation brain; AI-assisted ambiguous validation missing",
+      "proposedAdditiveAction": "preserve and reconcile first",
+      "acceptanceCriteria": "Validation Engine has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 7,
+      "brainId": "business-operations-brain",
+      "requiredName": "Business Operations Brain",
+      "currentEvidence": "business-lifecycle, business-intelligence, operations-lifecycle, business-health",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "substantial operational subsystems exist but are not one specialized brain",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Business Operations Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 8,
+      "brainId": "financial-intelligence-brain",
+      "requiredName": "Financial Intelligence Brain",
+      "currentEvidence": "revenue, economy-lifecycle, financial-growth, compute credits/NEXUS ledgers",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "financial/accounting infrastructure substantial; deterministic advisory brain incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Financial Intelligence Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 9,
+      "brainId": "ecommerce-brain",
+      "requiredName": "E-commerce Brain",
+      "currentEvidence": "commerce-lifecycle, unified-revenue-commerce, sgg-exchange",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "commerce workflows substantial; brain-level orchestration incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "E-commerce Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 10,
+      "brainId": "marketing-sales-brain",
+      "requiredName": "Marketing and Sales Brain",
+      "currentEvidence": "email-marketing, publishing, social, acquisition-lifecycle, media-gen",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "external-gated operational workflows exist; unified brain orchestration incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Marketing and Sales Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 11,
+      "brainId": "market-opportunity-brain",
+      "requiredName": "Market and Opportunity Brain",
+      "currentEvidence": "opportunity-discovery, business-analysis, research-engine opportunity scan",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "partially implemented",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Market and Opportunity Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 12,
+      "brainId": "growth-strategy-brain",
+      "requiredName": "Growth and Strategy Brain",
+      "currentEvidence": "strategic-planning, financial-growth, portfolio/priority intelligence, strategy-reviews",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "partially implemented",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Growth and Strategy Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 13,
+      "brainId": "software-engineering-brain",
+      "requiredName": "Software Engineering Brain",
+      "currentEvidence": "software-engineering, software-factory, apex, builder-backend",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "controlled implementation exists; full autonomous repository-to-preview lifecycle incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Software Engineering Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 14,
+      "brainId": "computer-browser-brain",
+      "requiredName": "Computer and Browser Brain",
+      "currentEvidence": "browser, browser-intelligence, browser-agent, device-control, compute viewport",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "controlled browser/device infrastructure exists; universal desktop control external-gated and incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Computer and Browser Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 15,
+      "brainId": "universal-integration-brain",
+      "requiredName": "Universal Integration Brain",
+      "currentEvidence": "adapt, custom-integrations, connectors, universal-connections, connections-hub",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "ADAPT/custom integration significant; general MCP execution missing",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Universal Integration Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 16,
+      "brainId": "automation-execution-brain",
+      "requiredName": "Automation and Execution Brain",
+      "currentEvidence": "runtime jobs, workflow-execution, execution-orchestration, income-missions, scheduler",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "durable execution substantial; unified brain interface incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Automation and Execution Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 17,
+      "brainId": "technology-evolution-brain",
+      "requiredName": "Technology Evolution Brain",
+      "currentEvidence": "technology-evolution TEI modules",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "substantial TEI subsystem exists; adoption decisions/evaluation incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Technology Evolution Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 18,
+      "brainId": "cybersecurity-brain",
+      "requiredName": "Cybersecurity Brain",
+      "currentEvidence": "validation, compute/security, launch-hardening, authority-resolution, secure transfers",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "security controls exist but no unified specialized brain",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Cybersecurity Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 19,
+      "brainId": "infrastructure-compute-brain",
+      "requiredName": "Infrastructure and Compute Brain",
+      "currentEvidence": "compute, nexus, platform-infrastructure",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "NEXUS compute/resource accounting substantial; brain interface incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Infrastructure and Compute Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 20,
+      "brainId": "creative-media-brain",
+      "requiredName": "Creative and Media Brain",
+      "currentEvidence": "media-gen/openrouter-media, unified-asset, studio/frontend assets",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "partially implemented; external modality support depends on OpenRouter capability",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Creative and Media Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 21,
+      "brainId": "communication-brain",
+      "requiredName": "Communication Brain",
+      "currentEvidence": "ash-agent, ash-live, chat-sessions, notifications, omega communication",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "conversation and continuity substantial; specialized brain interface incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Communication Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 22,
+      "brainId": "negotiation-brain",
+      "requiredName": "Negotiation Brain",
+      "currentEvidence": "sgg-exchange negotiations/offers",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "no dedicated cognitive implementation found",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Negotiation Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 23,
+      "brainId": "omega-workforce-brain",
+      "requiredName": "OMEGA Workforce Brain",
+      "currentEvidence": "omega-workforce catalog/tasks/events/reviews/communication",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "150-role definitions and infrastructure exist; operational specialist execution partial",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "OMEGA Workforce Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 24,
+      "brainId": "risk-compliance-brain",
+      "requiredName": "Risk and Compliance Brain",
+      "currentEvidence": "execution-risk, governance, authority-resolution, validation engine",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "risk/governance subsystems exist; consolidated brain incomplete",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Risk and Compliance Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    },
+    {
+      "brainNumber": 25,
+      "brainId": "decision-intelligence-brain",
+      "requiredName": "Decision Intelligence Brain",
+      "currentEvidence": "decision-intelligence, executive-judgment, priority/tradeoff intelligence",
+      "formalBrainRegistrationToday": false,
+      "existingVersusMissing": "partially implemented",
+      "proposedAdditiveAction": "wrap or implement through canonical contracts; do not duplicate operational infrastructure",
+      "acceptanceCriteria": "Decision Intelligence Brain has registered identity, governed task/result envelopes, validated tools, explicit health state, evaluation suite and controlled execution evidence through the canonical ASH/HELIX pathway."
+    }
+  ]
+}

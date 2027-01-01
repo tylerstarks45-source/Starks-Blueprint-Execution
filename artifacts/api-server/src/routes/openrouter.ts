@@ -3,14 +3,31 @@ import { serialize } from "../lib/serialize";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db, openrouterUsageTable, systemInstancesTable } from "@workspace/db";
 import { complete } from "../lib/openrouter";
+import { ensureModelCatalogLoaded, getCachedModelCatalog } from "../lib/model-catalog";
 import { requireAuthActive } from "../lib/auth";
 import {
   OpenrouterCompleteBody,
+  GetOpenrouterModelCatalogResponse,
   ListOpenrouterUsageResponse,
   GetOpenrouterUsageSummaryResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+router.get("/openrouter/model-catalog", async (req, res): Promise<void> => {
+  const userId = await requireAuthActive(req, res);
+  if (userId === null) return;
+  await ensureModelCatalogLoaded();
+  const catalog = getCachedModelCatalog();
+  res.json(GetOpenrouterModelCatalogResponse.parse(serialize({
+    catalogVersion: catalog.catalogVersion,
+    refreshedAt: catalog.refreshedAt,
+    source: catalog.source,
+    // Measured performance is aggregated across tenants for routing. Do not
+    // expose those cross-tenant operational signals through the user catalog.
+    models: catalog.models.map((model) => ({ ...model, measuredReliability: null, measuredLatencyMs: null })),
+  })));
+});
 
 router.post("/openrouter/complete", async (req, res): Promise<void> => {
   const userId = await requireAuthActive(req, res);
@@ -32,8 +49,25 @@ router.post("/openrouter/complete", async (req, res): Promise<void> => {
         return;
       }
     }
+    const { deadlineAt, maxCostMicros, ...requestData } = parsed.data;
+    if (maxCostMicros != null && (!Number.isSafeInteger(maxCostMicros) || maxCostMicros < 0)) {
+      res.status(400).json({ error: "maxCostMicros must be a nonnegative safe integer" });
+      return;
+    }
+    if (requestData.maxTokens != null && (!Number.isSafeInteger(requestData.maxTokens) || requestData.maxTokens < 1 || requestData.maxTokens > 100_000)) {
+      res.status(400).json({ error: "maxTokens must be an integer between 1 and 100000" });
+      return;
+    }
     // Authoritative user id from the JWT — never trust a client-supplied userId for billing.
-    const result = await complete({ ...parsed.data, userId, ashSubsystem: "openrouter_api", agentId: "user_completion" });
+    const result = await complete({
+      ...requestData,
+      ...(deadlineAt ? { deadlineAt: deadlineAt.toISOString() } : {}),
+      ...(maxCostMicros != null ? { maxCostMicros: Number(maxCostMicros) } : {}),
+      userId,
+      tenantId: userId,
+      ashSubsystem: "openrouter_api",
+      agentId: "user_completion",
+    });
     res.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : "OpenRouter request failed";

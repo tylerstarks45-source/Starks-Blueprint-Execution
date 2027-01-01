@@ -5,6 +5,7 @@ import { startScheduler, stopScheduler } from "./lib/runtime/scheduler";
 import { startMissionRunner, stopMissionRunner } from "./lib/ash-missions/runner";
 import { startRevenueSync, stopRevenueSync } from "./lib/revenue/sync";
 import { assertWorkerDatabaseIsolation } from "./lib/runtime/worker-isolation";
+import { initializeCognitiveFoundation } from "./lib/cognitive-foundation";
 import { pool, missionLockPool } from "@workspace/db";
 
 process.on("unhandledRejection", (reason) => {
@@ -24,6 +25,7 @@ async function start() {
     throw new Error(`Missing or invalid worker configuration: ${env.errors.join("; ")}`);
   }
 
+  initializeCognitiveFoundation();
   startWorker();
   startScheduler();
   startMissionRunner();

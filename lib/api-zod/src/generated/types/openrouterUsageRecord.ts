@@ -34,7 +34,33 @@ export interface OpenrouterUsageRecord {
   /** @nullable */
   omegaDepartment?: string | null;
   /** @nullable */
+  tenantId?: string | null;
+  /** @nullable */
+  traceId?: string | null;
+  /** @nullable */
+  brainId?: string | null;
+  /** @nullable */
+  specialistRoleId?: string | null;
+  /** @nullable */
+  taskClassification?: string | null;
+  /** @nullable */
+  routingProfile?: string | null;
+  /** @nullable */
+  dataSensitivity?: string | null;
+  /** @nullable */
+  maxCostMicros?: number | null;
+  /** @nullable */
+  estimatedCostMicros?: number | null;
+  /** @nullable */
+  catalogVersion?: string | null;
+  /** @nullable */
+  catalogRefreshedAt?: Date | null;
+  /** @nullable */
+  selectionReason?: string | null;
+  /** @nullable */
   requestId?: string | null;
+  /** @nullable */
+  providerRequestId?: string | null;
   /** @nullable */
   parentRequestId?: string | null;
   /** @nullable */

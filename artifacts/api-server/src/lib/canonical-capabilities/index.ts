@@ -410,22 +410,28 @@ export async function registerCanonicalCapability(input: Omit<CanonicalCapabilit
       if (existing.sourceHash !== seed.sourceHash) throw new Error(`Canonical capability identifier conflict: ${seed.canonicalId}`);
       return { capability: existing, created: false };
     }
-    const [capability] = await tx.insert(canonicalCapabilitiesTable).values(seedPayload(seed)).returning();
+    const [insertedCapability] = await tx.insert(canonicalCapabilitiesTable).values(seedPayload(seed)).onConflictDoNothing({ target: canonicalCapabilitiesTable.canonicalId }).returning();
+    const capability = insertedCapability ?? (await tx.select().from(canonicalCapabilitiesTable).where(eq(canonicalCapabilitiesTable.canonicalId, seed.canonicalId)).limit(1))[0];
+    if (!capability) throw new Error(`Canonical capability registration did not produce a readable row: ${seed.canonicalId}`);
+    if (!insertedCapability) {
+      if (capability.sourceHash !== seed.sourceHash) throw new Error(`Canonical capability identifier conflict: ${seed.canonicalId}`);
+      return { capability, created: false };
+    }
     const aliasValues = uniq([seed.canonicalId, seed.name, ...seed.aliases, normalizeCapabilityAlias(seed.name)])
       .map((rawAlias) => normalizeCapabilityAlias(rawAlias))
       .filter(Boolean)
-      .map((alias) => ({ canonicalCapabilityDbId: capability!.id, canonicalId: seed.canonicalId, alias, sourceProgram: seed.originalProgram }));
+      .map((alias) => ({ canonicalCapabilityDbId: capability.id, canonicalId: seed.canonicalId, alias, sourceProgram: seed.originalProgram }));
     if (aliasValues.length) {
       await tx.insert(canonicalCapabilityAliasesTable).values(aliasValues).onConflictDoNothing({ target: [canonicalCapabilityAliasesTable.canonicalId, canonicalCapabilityAliasesTable.alias] });
     }
     await tx.insert(canonicalCapabilityRegistryEventsTable).values({
       eventType: "capability_registered",
       actor,
-      canonicalCapabilityDbId: capability!.id,
+      canonicalCapabilityDbId: capability.id,
       canonicalId: seed.canonicalId,
       payload: { canonicalId: seed.canonicalId, recordType: seed.recordType, authoritativeOwner: seed.authoritativeOwner, sourceHash: seed.sourceHash },
     });
-    return { capability: capability!, created: true };
+    return { capability, created: true };
   });
 }
 

@@ -9621,3 +9621,9 @@ export type PostEconomyFinancialIntelligenceControlledAnalysisContractBody = {
 
 export type PostExecutiveBrainControlledCreativeMarketingContractBody = { [key: string]: unknown };
 
+export type GetUniversalIntelligenceMissionsContractParams = {
+businessId?: string;
+};
+
+export type PostUniversalIntelligenceMissionsContractBody = { [key: string]: unknown };
+

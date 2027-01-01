@@ -679,6 +679,7 @@ export {
   PostUniversalExecutionSessionsSessionIdCancelContractBody,
   PostUniversalExecutionSessionsSessionIdPauseContractBody,
   PostUniversalExecutionSessionsSessionIdResumeContractBody,
+  PostUniversalIntelligenceMissionsContractBody,
   PostUserAffiliateLinksContractBody,
   PostUserCredentialsIdTestContractBody,
   PostUserToolSelectionsContractBody,

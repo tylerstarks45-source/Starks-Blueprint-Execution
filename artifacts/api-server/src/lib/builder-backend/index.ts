@@ -30,7 +30,7 @@ import {
   readEngineeringWorkspaceFile,
   type EngineeringOperationType,
 } from "../software-engineering";
-import { deployFactoryBuild, rollbackFactoryDeployment, runFactoryBuild } from "../software-factory";
+import { deployCanonicalFactoryBuild, executeCanonicalFactoryBuild, rollbackCanonicalFactoryDeployment } from "../architectural-consolidation";
 import { runAshTurn, type AgentStep } from "../ash-agent";
 import { buildAshSystemPrompt } from "../ash-agent/context";
 import { complete, type ChatMessage } from "../openrouter";
@@ -754,9 +754,9 @@ export async function deployBuilderProject(userId: number, sessionId: number, ad
   const sync = await executeBuilderOperation(userId, sessionId, "sync_factory_revision");
   if (sync.error || sync.operation?.status !== "succeeded") return { error: sync.error ?? sync.operation?.error ?? "Factory revision synchronization failed", status: 422, sync } as const;
   await recordBuilderEvent({ session, eventType: "deployment_started", summary: "Builder sandbox deployment started", particleState: "deploying", progress: 0, details: { buildId, adapter, progressBasis: "lifecycle_event" } });
-  const tested = await runFactoryBuild(userId, buildId);
+  const tested = await executeCanonicalFactoryBuild(userId, buildId);
   if (!tested) return { error: "Factory build not found", status: 404 } as const;
-  const deployed = await deployFactoryBuild(userId, buildId, adapter);
+  const deployed = await deployCanonicalFactoryBuild(userId, buildId, adapter);
   if (!deployed) return { error: "Factory build not found", status: 404 } as const;
   if ("error" in deployed) return { error: deployed.error, status: 422 } as const;
   if (!("deployment" in deployed)) return { error: "Factory deployment did not produce a deployment receipt", status: 422 } as const;
@@ -772,7 +772,7 @@ export async function rollbackBuilderDeployment(userId: number, sessionId: numbe
   const [targetDeployment] = await db.select().from(factoryDeployments).where(and(eq(factoryDeployments.id, deploymentId), eq(factoryDeployments.userId, userId))).limit(1);
   if (!targetDeployment) return { error: "Deployment not found", status: 404 } as const;
   if (detail.workspace.factoryBuildId != null && targetDeployment.buildId !== detail.workspace.factoryBuildId) return { error: "Deployment is outside the selected Builder session", status: 409 } as const;
-  const result = await rollbackFactoryDeployment(userId, deploymentId, toVersion);
+  const result = await rollbackCanonicalFactoryDeployment(userId, deploymentId, toVersion);
   if (!result) return { error: "Deployment not found", status: 404 } as const;
   if ("error" in result) return { error: result.error, status: 422 } as const;
   if (!("deployment" in result)) return { error: "Rollback did not produce a deployment receipt", status: 422 } as const;

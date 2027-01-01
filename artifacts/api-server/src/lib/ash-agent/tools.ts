@@ -71,7 +71,7 @@ import { reviewMission } from "../strategy-reviews";
 import { LAUNCH_ACTIONS, LAUNCH_CONNECTORS, launchInput, launchOptions, runLaunchAction } from "../launch";
 import { readConnectedService, SERVICE_READ_ACTIONS } from "../connector-actions";
 import { getEffectiveControl, type ToolActionKind } from "../ash-control/policy";
-import { getRelevantLongTermMemory, longTermMemoryKey, upsertLongTermMemory, withLongTermMemoryWriteLock } from "../memory-engine/long-term-memory";
+import { canonicalLongTermMemoryKey, retrieveCanonicalLongTermMemory, upsertCanonicalLongTermMemory, withCanonicalLongTermMemoryWriteLock } from "../architectural-consolidation";
 import { ASH_STYLE_KEY } from "./persona";
 import { LIFECYCLE_TOOL_SPECS } from "./lifecycle-tools";
 import {
@@ -561,7 +561,7 @@ const SPECS: ToolSpec[] = [
       const topic = String(a["topic"] ?? "").trim().slice(0, 60);
       const fact = String(a["fact"] ?? "").trim().slice(0, 1000);
       if (!fact) return { error: "Give the fact to remember" };
-      if (a["memoryId"] != null) return withLongTermMemoryWriteLock(userId, async (tx) => {
+      if (a["memoryId"] != null) return withCanonicalLongTermMemoryWriteLock(userId, async (tx) => {
         const id = Number(a["memoryId"]);
         const filter = editableMemoryFilter(userId, id);
         const [existing] = await tx.select({ key: userMemoryTable.memoryKey, category: userMemoryTable.category })
@@ -570,7 +570,7 @@ const SPECS: ToolSpec[] = [
         let key = `ash:corrected:${topic || `Memory #${id}`}`;
         if (existing.category === "user_stated") {
           if (!topic) return { error: "Give a topic for the corrected memory" };
-          key = longTermMemoryKey("user_stated", topic);
+          key = canonicalLongTermMemoryKey("user_stated", topic);
           if (key !== existing.key) {
             const [duplicate] = await tx.select({ id: userMemoryTable.id }).from(userMemoryTable).where(and(
               eq(userMemoryTable.userId, userId), eq(userMemoryTable.memoryKey, key), isNull(userMemoryTable.systemInstanceId),
@@ -585,7 +585,7 @@ const SPECS: ToolSpec[] = [
         return updated.length ? { remembered: true, corrected: true } : { error: "Memory not found" };
       });
       if (!topic) return { error: "Give a topic for the new memory" };
-      await upsertLongTermMemory({ userId, category: "user_stated", title: topic, content: fact, tags: ["remembered"], importanceScore: 80, confidenceScore: 100 });
+      await upsertCanonicalLongTermMemory({ userId, category: "user_stated", title: topic, content: fact, tags: ["remembered"], importanceScore: 80, confidenceScore: 100 });
       return { remembered: true, note: "Saved. The user can review or delete it on /memory." };
     },
   },
@@ -594,7 +594,7 @@ const SPECS: ToolSpec[] = [
     description: "Search what you remember about this user. Returns memory IDs you can pass to remember for corrections or to forget_memory for deletion.",
     parameters: obj({ query: str("What to look for") }, ["query"]),
     kind: "server",
-    run: async (userId, a) => (await getRelevantLongTermMemory({ userId, message: String(a["query"] ?? ""), limit: 9 }))
+    run: async (userId, a) => (await retrieveCanonicalLongTermMemory({ userId, message: String(a["query"] ?? ""), limit: 9 }))
       .filter((m) => m.memoryKey !== ASH_STYLE_KEY).slice(0, 8)
       .map((m) => ({ id: m.id, topic: m.memoryKey.replace(/^(auto|ash):[^:]+:/, "").replace(/_/g, " "), fact: m.memoryValue.slice(0, 400) })),
   },

@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { eq } from "drizzle-orm";
 import { db, computeSessionsTable, type ComputeSession } from "@workspace/db";
-import { enqueue } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import type { ComputeProviderGateway, ComputeSessionState } from "./contracts";
 import { createComputeProvider } from "./provider-gateway";
 import {
@@ -52,7 +52,7 @@ export async function startComputeWorkflow(userId: number, input: CreateComputeS
   const key = input.idempotencyKey?.trim() || `compute-workflow-${createHash("sha256").update(stableWorkflowJson({ userId, input })).digest("hex").slice(0, 40)}`;
   const created = await createComputeSessionIntent(userId, { ...input, idempotencyKey: key });
   if (input.runInBackground !== false) {
-    const jobId = await enqueue("compute_execute_task", {
+    const jobId = await enqueueCanonicalRuntimeJob("compute_execute_task", {
       userId,
       businessId: created.session.businessId ?? undefined,
       sessionId: created.session.sessionId,

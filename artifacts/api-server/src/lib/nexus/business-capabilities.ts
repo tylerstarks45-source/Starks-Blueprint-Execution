@@ -21,7 +21,7 @@ import { runOpportunityDiscovery } from "../opportunity-discovery";
 import { runFutureSimulation } from "../future-simulation";
 import { createContinuousResearchMission, runContinuousResearchMission } from "../continuous-intelligence";
 import { createBuilderProject } from "../builder-backend";
-import { createFactoryBuild, deployFactoryBuild, performFactoryMaintenance, runFactoryBuild, stopFactoryDeployment, type FactoryProductType } from "../software-factory";
+import { createCanonicalFactoryBuild, deployCanonicalFactoryBuild, executeCanonicalFactoryBuild, performCanonicalFactoryMaintenance, stopCanonicalFactoryDeployment, type FactoryProductType } from "../architectural-consolidation";
 import { createBusinessLifecycle, runBusinessLifecycle } from "../business-lifecycle";
 import {
   completeAcquisitionMediaJob,
@@ -527,7 +527,7 @@ async function executeCapability(userId: number, workflow: NexusCapabilityWorkfl
       tags: ["nexus", key],
     }) as never, "builder project");
     const project = objectValue(projectResult).project as { id?: number };
-    const buildResult = unwrap(await createFactoryBuild({
+    const buildResult = unwrap(await createCanonicalFactoryBuild({
       userId,
       projectId: Number(project.id),
       productType,
@@ -536,7 +536,7 @@ async function executeCapability(userId: number, workflow: NexusCapabilityWorkfl
       requirements: objectValue(input.requirements),
     }) as never, "software factory build");
     const build = objectValue(buildResult).build as { id?: number };
-    const tested = await runFactoryBuild(userId, Number(build.id));
+    const tested = await executeCanonicalFactoryBuild(userId, Number(build.id));
     if (!tested) fail(404, "factory_test_missing", "factory build test report was not produced");
     if (!tested.report.ok) fail(409, "factory_test_failed", "generated asset failed sandbox tests");
     const computePlan = await computeFor({ requiresFilesystem: true, requiresTerminal: true });
@@ -653,17 +653,17 @@ async function executeCapability(userId: number, workflow: NexusCapabilityWorkfl
     if (input.factoryBuildId != null) {
       const buildId = Number(input.factoryBuildId);
       if (!Number.isInteger(buildId) || buildId <= 0) fail(400, "invalid_factory_build", "factoryBuildId must be a positive integer");
-      const deployment = await deployFactoryBuild(userId, buildId, "local_process");
+      const deployment = await deployCanonicalFactoryBuild(userId, buildId, "local_process");
       if (!deployment) fail(404, "factory_build_not_found", "factory build does not belong to the authenticated user");
       if (isError(deployment)) fail(typeof deployment.status === "number" ? deployment.status : 409, "factory_deployment_failed", String(deployment.error));
       const deploymentId = Number(objectValue(objectValue(deployment).deployment).id ?? 0);
-      const maintenance = await performFactoryMaintenance(userId, buildId, "restart");
+      const maintenance = await performCanonicalFactoryMaintenance(userId, buildId, "restart");
       if (!maintenance) fail(404, "factory_build_not_found", "factory build does not belong to the authenticated user");
       if (isError(maintenance)) fail(typeof maintenance.status === "number" ? maintenance.status : 409, "factory_maintenance_failed", String(maintenance.error));
       const restarted = objectValue(maintenance).restarted;
       if (isError(restarted)) fail(typeof restarted.status === "number" ? restarted.status : 409, "factory_restart_failed", String(restarted.error));
       const restartedDeploymentId = Number(objectValue(objectValue(restarted).deployment).id ?? objectValue(restarted).id ?? 0);
-      const stopped = restartedDeploymentId ? await stopFactoryDeployment(userId, restartedDeploymentId) : null;
+      const stopped = restartedDeploymentId ? await stopCanonicalFactoryDeployment(userId, restartedDeploymentId) : null;
       maintenanceEvidence = {
         factoryBuildId: buildId,
         initialDeploymentId: deploymentId || null,

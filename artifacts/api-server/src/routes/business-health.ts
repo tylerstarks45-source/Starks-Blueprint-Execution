@@ -3,7 +3,7 @@ import { serialize } from "../lib/serialize";
 import { eq, desc, and } from "drizzle-orm";
 import { db, businessHealthScoresTable, runtimeJobsTable } from "@workspace/db";
 import { getActiveCallerPayload } from "../lib/auth";
-import { enqueue } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { findOwnedBusiness } from "../lib/governance/ownership";
 import {
   GetBusinessHealthParams,
@@ -82,7 +82,7 @@ router.post("/businesses/:id/health/analyze", async (req, res): Promise<void> =>
     return;
   }
 
-  const jobId = await enqueue(
+  const jobId = await enqueueCanonicalRuntimeJob(
     "business_health_analysis",
     { businessId: business.id, userId: caller.id },
     { priority: 5 },

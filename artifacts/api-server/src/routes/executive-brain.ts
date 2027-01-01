@@ -19,7 +19,7 @@ import { resolveBusinessContext } from "../lib/business-context";
 import { listProjects, getProject } from "../lib/executive-brain/project-manager";
 import { listGoals } from "../lib/executive-brain/goal-manager";
 import { listTasks } from "../lib/executive-brain/task-planner";
-import { MilestonePlanner, DependencyManager, handleTaskFailure, handleTaskCompletion } from "../lib/planning-engine";
+import { canonicalDependencyManager, canonicalMilestonePlanner, completeCanonicalPlanningTask, failCanonicalPlanningTask } from "../lib/architectural-consolidation";
 import {
   assembleBusinessContextPackage,
   assembleCrossBusinessSummary,
@@ -543,7 +543,7 @@ router.get("/executive-brain/projects/:id/milestones", async (req, res): Promise
     res.status(404).json({ error: "Project not found" });
     return;
   }
-  res.json({ milestones: await MilestonePlanner.listMilestones(projectId) });
+  res.json({ milestones: await canonicalMilestonePlanner.listMilestones(projectId) });
 });
 
 router.get("/executive-brain/projects/:id/readiness", async (req, res): Promise<void> => {
@@ -555,7 +555,7 @@ router.get("/executive-brain/projects/:id/readiness", async (req, res): Promise<
     res.status(404).json({ error: "Project not found" });
     return;
   }
-  res.json({ tasks: await DependencyManager.classifyProjectTasks(projectId) });
+  res.json({ tasks: await canonicalDependencyManager.classifyProjectTasks(projectId) });
 });
 
 // ─── Task outcome reporting (Phase 1.3) ────────────────────────────────────
@@ -601,7 +601,7 @@ router.patch("/executive-brain/tasks/:id", async (req, res): Promise<void> => {
       if (parsed.data.result !== undefined) {
         await db.update(ashTasksTable).set({ result: parsed.data.result }).where(eq(ashTasksTable.id, taskId));
       }
-      const updated = await handleTaskCompletion({ taskId });
+      const updated = await completeCanonicalPlanningTask({ taskId });
       if (project.systemInstanceId != null) {
         const [business] = await db
           .select({ id: businessesTable.id })
@@ -621,7 +621,7 @@ router.patch("/executive-brain/tasks/:id", async (req, res): Promise<void> => {
       }
       res.json({ task: updated, action: "completed" });
     } else {
-      const { action, task: updated } = await handleTaskFailure({
+      const { action, task: updated } = await failCanonicalPlanningTask({
         taskId,
         userId,
         errorMessage: parsed.data.errorMessage ?? "Task failed with no error message provided.",

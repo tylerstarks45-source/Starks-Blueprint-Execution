@@ -5,8 +5,7 @@ import { db, ashMissionsTable, businessesTable } from "@workspace/db";
 import { and, desc, eq, notInArray } from "drizzle-orm";
 import { ASH_AGENT_PROMPT } from "./index";
 import { ASH_STYLE_KEY, loadStyleProfile, personaNote } from "./persona";
-import { getRelevantLongTermMemory } from "../memory-engine/long-term-memory";
-import { getRelevantKnowledge } from "../memory-engine/knowledge-memory";
+import { retrieveCanonicalKnowledgeMemory, retrieveCanonicalLongTermMemory } from "../architectural-consolidation";
 import { getEmpireOverview } from "../empire/overview";
 import { logger } from "../logger";
 import { VERIFIED_PORTFOLIO_CAPACITY } from "../business-context";
@@ -26,7 +25,7 @@ const MISSION_LIMIT = 5;
 
 /** What ASH remembers about this user that's relevant to the message (never another user's memory). */
 export async function memoryNote(userId: number, message: string, businessId?: number | null): Promise<string> {
-  const rows = await getRelevantLongTermMemory({ userId, message, businessId: businessId ?? null, limit: MEMORY_LIMIT + 1 });
+  const rows = await retrieveCanonicalLongTermMemory({ userId, message, businessId: businessId ?? null, limit: MEMORY_LIMIT + 1 });
   const facts = rows.filter((r) => r.memoryKey !== ASH_STYLE_KEY).slice(0, MEMORY_LIMIT);
   if (!facts.length) return "";
   const lines = facts.map((r) => `- [memory #${r.id}] ${r.memoryKey.replace(/^(auto|ash):[^:]+:/, "").replace(/_/g, " ")}: ${r.memoryValue.slice(0, 400)}`);
@@ -69,7 +68,7 @@ export async function businessNote(userId: number): Promise<string> {
 
 /** Reusable research/pattern knowledge with provenance and confidence. */
 export async function knowledgeNote(userId: number, message: string, businessId?: number | null): Promise<string> {
-  const rows = await getRelevantKnowledge({ userId, message, businessId: businessId ?? null, limit: 4 });
+  const rows = await retrieveCanonicalKnowledgeMemory({ userId, message, businessId: businessId ?? null, limit: 4 });
   if (!rows.length) return "";
   const lines = rows.map((row) => {
     const sources = Array.isArray(row.sources) ? row.sources.slice(0, 3).map((source) => {

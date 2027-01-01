@@ -6,7 +6,7 @@ import {
   db, businessesTable, businessWorkspaces, businessMemoryTable, businessTeamTable, businessExpensesTable,
   ashMissionsTable, ashSpendEventsTable, revenueStreams, type IncomePlanDetail,
 } from "@workspace/db";
-import { getOrCreateBusinessMemory, mergeBusinessMemory } from "../memory-engine/business-memory";
+import { getOrCreateCanonicalBusinessMemory, mergeCanonicalBusinessMemory } from "../architectural-consolidation";
 import { getEmpireOverview } from "../empire/overview";
 import { ownedBusinessIds } from "../empire/assets";
 import { SPECIALISTS, type SpecialistKey } from "../ash-agent/specialists";
@@ -36,14 +36,14 @@ export async function ensureVenture(userId: number, businessId: number, ctx: { p
   // Two setups can race to create the memory row (unique per business); the loser retries and merges.
   for (let attempt = 0; attempt < 2; attempt++) try {
     if (ctx.plan) {
-      await mergeBusinessMemory(businessId, {
+      await mergeCanonicalBusinessMemory(businessId, {
         businessModel: ctx.plan.newType?.description || ctx.plan.typeKey.replace(/_/g, " "),
         customers: ctx.plan.market ? [ctx.plan.market.slice(0, 300)] : [],
         revenueGoals: ctx.goal?.slice(0, 500),
         marketingStrategy: ctx.plan.strategy.slice(0, 2000),
       });
     } else {
-      await getOrCreateBusinessMemory(businessId);
+      await getOrCreateCanonicalBusinessMemory(businessId);
     }
     break;
   } catch (err) {

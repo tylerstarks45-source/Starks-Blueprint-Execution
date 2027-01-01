@@ -9,7 +9,8 @@ import {
   archiveSystem,
   DeploymentError,
 } from "../lib/runtime/deployment";
-import { getJobsBySystem, getJobById, enqueue, cancelSystemJobs, pauseJob, resumeJob, requestJobCancellation, getJobEvents } from "../lib/runtime/jobs";
+import { getJobsBySystem, getJobById, cancelSystemJobs, pauseJob, resumeJob, requestJobCancellation, getJobEvents } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { serialize } from "../lib/serialize";
 
 const router: IRouter = Router();
@@ -225,7 +226,7 @@ router.post("/runtime/jobs/:jobId/retry", async (req, res): Promise<void> => {
   const payload = (job.payload ?? {}) as Record<string, unknown>;
 
   // Re-enqueue with same payload
-  const newJobId = await enqueue(
+  const newJobId = await enqueueCanonicalRuntimeJob(
     job.jobType as any,
     payload,
     {

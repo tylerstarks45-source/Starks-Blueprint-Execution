@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { adaptExecutionRequests, adaptIntegrationRuns, adaptOperations, db, runtimeJobsTable, type AdaptOperation } from "@workspace/db";
-import { enqueue } from "../runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../architectural-consolidation";
 import { startApexCycle } from "../apex";
 import {
   boundedText,
@@ -37,7 +37,7 @@ export async function enqueueAdaptOperation(userId: number, operationRef: string
     }
     if (existingJob) idempotencyKey = `${idempotencyKey}:rerun-after-job:${existingJob.id}`;
   }
-  const jobId = await enqueue("adapt_operation", {
+  const jobId = await enqueueCanonicalRuntimeJob("adapt_operation", {
     userId,
     businessId: operation.businessId ?? undefined,
     operationDbId: operation.id,

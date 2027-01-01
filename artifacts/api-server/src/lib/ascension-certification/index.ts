@@ -92,6 +92,13 @@ interface OperationalSubsystemRequirement {
 
 export const ASCENSION_OPERATIONAL_SUBSYSTEMS: OperationalSubsystemRequirement[] = [
   {
+    id: "canonical-architectural-consolidation",
+    layer: "C/E/G/H — canonical architecture composition and execution authority",
+    purpose: "Canonical executable planning, memory access, integration responsibility, factory production, durable execution and computer/browser/device plane consolidation with compatibility facades and duplicate-path validation.",
+    implementationPaths: ["artifacts/api-server/src/lib/architectural-consolidation/index.ts"],
+    acceptanceEvidence: [test("ascension-final-phaseb-architectural-consolidation.test.ts")],
+  },
+  {
     id: "canonical-capability-governance",
     layer: "E — shared intelligence infrastructure",
     purpose: "Authoritative typed capability inventory, alias-safe discovery, reuse-before-build decisions, registration, validation and duplicate-prevention governance.",

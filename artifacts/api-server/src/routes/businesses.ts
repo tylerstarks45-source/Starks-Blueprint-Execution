@@ -20,7 +20,7 @@ import {
 } from "@workspace/db";
 import { getActiveCallerPayload, validateClientWorkspaceId } from "../lib/auth";
 import { requireOperationsTier } from "../lib/operations-gate";
-import { enqueue } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { logger } from "../lib/logger";
 import { publishBusinessEvent } from "../lib/business-intelligence";
 import { afterBusinessCreated } from "../lib/empire/after-create";

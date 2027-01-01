@@ -11,7 +11,7 @@ import { businessConnectorScope, loadConnectorCredentials } from "../connector-a
 import { runBrowserAgent } from "../browser/agent";
 import { startComputeWorkflow } from "../compute/orchestrator";
 import { createDeviceControlJob, getDeviceControlJob } from "../device-control";
-import { createFactoryBuild, runFactoryBuild } from "../software-factory";
+import { createCanonicalFactoryBuild, executeCanonicalFactoryBuild } from "../architectural-consolidation";
 import {
   ADAPT_EXECUTION_KINDS,
   assertAdaptOperationReference,
@@ -475,7 +475,7 @@ async function executeSoftwareRequest(userId: number, execution: AdaptExecutionR
   const projectId = optionalPositiveInteger(input.projectId, "projectId");
   if (!projectId) fail(400, "project_required", "projectId is required for software development execution");
   const productType = boundedText(input.productType ?? "website", "productType", 80);
-  const created = await createFactoryBuild({
+  const created = await createCanonicalFactoryBuild({
     userId,
     projectId,
     productType: productType as never,
@@ -484,7 +484,7 @@ async function executeSoftwareRequest(userId: number, execution: AdaptExecutionR
     requirements: sanitizeMetadata(input.params?.["requirements"] ?? {}),
   });
   if ("error" in created) fail(created.status ?? 500, "software_build_failed", created.error ?? "Software build failed");
-  const tested = await runFactoryBuild(userId, created.build.id);
+  const tested = await executeCanonicalFactoryBuild(userId, created.build.id);
   if (!tested) fail(404, "software_build_not_found", "Software build not found");
   const ok = tested.report.ok === true;
   return updateExecution(execution, {

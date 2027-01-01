@@ -2,14 +2,14 @@ import { ensureVenture } from "./ventures";
 import { eq, isNull, and } from "drizzle-orm";
 import { db, businessesTable, systemInstancesTable, type SystemInstance } from "@workspace/db";
 import { logger } from "./logger";
-import { enqueue } from "./runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "./architectural-consolidation";
 import { initializeBusinessDna, publishBusinessEvent } from "./business-intelligence";
 
 // Best-effort: kick off an ASH health analysis pass for a freshly created
 // business. Never blocks or fails the caller — this is fire-and-forget.
 async function triggerHealthAnalysis(businessId: number, userId: number): Promise<void> {
   try {
-    await enqueue("business_health_analysis", { businessId, userId }, { priority: 5, businessId, idempotencyKey: `business-created-health:${businessId}` });
+    await enqueueCanonicalRuntimeJob("business_health_analysis", { businessId, userId }, { priority: 5, businessId, idempotencyKey: `business-created-health:${businessId}` });
   } catch (err) {
     logger.warn({ err, businessId }, "Failed to enqueue initial business health analysis (non-fatal)");
   }

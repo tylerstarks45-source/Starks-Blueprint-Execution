@@ -31,7 +31,7 @@ import {
   testUniversalAdapter,
 } from "../universal-connections";
 import { createProject } from "../unified-workspace/project-lifecycle-engine";
-import { createFactoryBuild, deployFactoryBuild, runFactoryBuild, stopFactoryDeployment } from "../software-factory";
+import { createCanonicalFactoryBuild, deployCanonicalFactoryBuild, executeCanonicalFactoryBuild, stopCanonicalFactoryDeployment } from "../architectural-consolidation";
 import { runBusinessAnalysis } from "../business-analysis/analysis-orchestrator";
 import { runOpportunityDiscovery } from "../opportunity-discovery";
 import { createGrowthExperiment, getEconomyOverview } from "../economy-lifecycle";
@@ -658,7 +658,7 @@ async function executeApexStep(cycle: CycleRow, stepKey: ApexStepKey, prior?: Ma
         tags: ["apex", "adaptive-business"],
         metadata: { apexCycleId: cycle.cycleId, contractVersion: APEX_CONTRACT_VERSION },
       });
-      const build = await createFactoryBuild({
+      const build = await createCanonicalFactoryBuild({
         userId: cycle.userId,
         projectId: project.id,
         productType,
@@ -672,7 +672,7 @@ async function executeApexStep(cycle: CycleRow, stepKey: ApexStepKey, prior?: Ma
         },
       });
       if (isError(build)) throw new Error(String(build.error));
-      const tested = await runFactoryBuild(cycle.userId, build.build.id);
+      const tested = await executeCanonicalFactoryBuild(cycle.userId, build.build.id);
       if (!tested) throw new Error("Factory build not found after creation");
       if (!tested.report.ok) throw new Error(`Generated software tests failed: ${tested.report.stderr || tested.report.stdout}`.slice(0, 600));
       return {
@@ -792,7 +792,7 @@ async function executePostAuthorizationStep(cycle: CycleRow, stepKey: ApexStepKe
         const adapterCandidate = String(approvalPayload["deploymentAdapter"] ?? input.sandbox?.deploymentAdapter ?? (String(infrastructure["productType"]) === "browser_extension" ? "sandbox_host" : "local_process"));
         if (!["local_process", "sandbox_host"].includes(adapterCandidate)) throw new Error("Approved sandbox deployment adapter is unsupported");
         const adapter = adapterCandidate as "local_process" | "sandbox_host";
-        const deployed = await deployFactoryBuild(cycle.userId, buildId, adapter);
+        const deployed = await deployCanonicalFactoryBuild(cycle.userId, buildId, adapter);
         if (!deployed) throw new Error("Factory build not found for sandbox deployment");
         if (!("deployment" in deployed)) throw new Error(String((deployed as { error?: unknown }).error ?? "Sandbox deployment failed"));
         const deployment = deployed.deployment;
@@ -806,7 +806,7 @@ async function executePostAuthorizationStep(cycle: CycleRow, stepKey: ApexStepKe
           smoke: objectOf(deployment.metadata)["smoke"],
         });
         if (approvalPayload["keepSandboxRunning"] !== true) {
-          const stopped = await stopFactoryDeployment(cycle.userId, deployment.id);
+          const stopped = await stopCanonicalFactoryDeployment(cycle.userId, deployment.id);
           arrayOf(outcome["operations"]).push({ type: "sandbox_deployment_stopped_after_verification", deploymentId: deployment.id, stopped: Boolean(stopped && !isError(stopped)) });
           outcome["sandboxDeploymentStoppedAfterVerification"] = true;
         } else {

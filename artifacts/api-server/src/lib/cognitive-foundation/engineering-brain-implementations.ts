@@ -5,8 +5,7 @@ import { db, engineeringWorkspaces } from "@workspace/db";
 import { createEngineeringWorkspace, executeEngineeringOperation, archiveEngineeringWorkspace, type EngineeringOperationType } from "../software-engineering";
 import { autonomousSoftwareEngineeringInputBaseSchema, executeAutonomousSoftwareEngineering } from "../apex/software-engineering-autonomy";
 import { runBrowserIntelligenceWorkflow } from "../browser-intelligence";
-import { createComputerBrowserSession, executeComputerBrowserTask, getComputerBrowserSessionState } from "../computer-browser-operation";
-import { routeDeviceExecution } from "../device-control";
+import { createCanonicalComputerBrowserSession, executeCanonicalComputerBrowserTask, getCanonicalComputerBrowserSessionState, routeCanonicalDeviceExecution } from "../architectural-consolidation";
 import { defineIntegration, IntegrationInput, runIntegrationAction, setIntegrationStatus, testIntegration } from "../custom-integrations";
 import { claimNextJob, completeJob, updateJobCheckpoint, reclaimExpiredJobLeases, getJobById } from "../runtime/jobs";
 import { compileDurableWorkflow, DURABLE_WORKFLOW_CONTRACT_VERSION } from "../runtime/durable-workflows";
@@ -420,7 +419,7 @@ export function computerBrowserBrainImplementation(): BrainImplementation<Comput
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
       if (input.operation === "operate_persistent_computer_browser_session") {
-        const created = await createComputerBrowserSession(input.userId, {
+        const created = await createCanonicalComputerBrowserSession(input.userId, {
           executionPlane: "server_browser",
           startUrl: input.startUrl,
           businessId: input.businessId,
@@ -428,12 +427,12 @@ export function computerBrowserBrainImplementation(): BrainImplementation<Comput
         });
         const session = objectRecord(created.session);
         const sessionId = String(session.sessionId ?? "");
-        const execution = await executeComputerBrowserTask(input.userId, sessionId, {
+        const execution = await executeCanonicalComputerBrowserTask(input.userId, sessionId, {
           objective: input.objective,
           steps: input.steps,
           idempotencyKey: `cb-task-${sha256(input.idempotencyKey).slice(0, 32)}`,
         });
-        const state = await getComputerBrowserSessionState(input.userId, sessionId);
+        const state = await getCanonicalComputerBrowserSessionState(input.userId, sessionId);
         const finalInterface = objectRecord(execution.finalInterface);
         const stateSession = objectRecord(state.session);
         return {
@@ -458,7 +457,7 @@ export function computerBrowserBrainImplementation(): BrainImplementation<Comput
         };
       }
       if (input.operation === "route_computer_execution") {
-        const result = unwrapService(await routeDeviceExecution(input.userId, input), "computer execution routing");
+        const result = unwrapService(await routeCanonicalDeviceExecution(input.userId, input), "computer execution routing");
         return {
           operation: input.operation,
           selectedMethod: typeof objectRecord(result).selectedMethod === "string" ? String(objectRecord(result).selectedMethod) : "unknown",

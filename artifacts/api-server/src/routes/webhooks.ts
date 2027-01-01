@@ -5,7 +5,7 @@ import { db, systemInstancesTable, webhookEndpointsTable, webhookLogsTable, syst
 import { getActiveCallerPayload } from "../lib/auth";
 import { serialize } from "../lib/serialize";
 import { z } from "zod/v4";
-import { enqueue } from "../lib/runtime/jobs";
+import { enqueueCanonicalRuntimeJob } from "../lib/architectural-consolidation";
 import { connectorScope, runConnectorAction } from "../lib/connector-actions";
 import { handleSendGridWebhook } from "./email-marketing";
 
@@ -89,7 +89,7 @@ async function dispatchWebhookAction(
     if (actionType === "run_ash_task") {
       const prompt = (actionConfig.prompt as string | undefined)
         ?? `Webhook triggered. Payload: ${JSON.stringify(payload).slice(0, 300)}`;
-      const jobId = await enqueue("ash_task", {
+      const jobId = await enqueueCanonicalRuntimeJob("ash_task", {
         systemInstanceId,
         userId: userId ?? undefined,
         prompt,
@@ -111,7 +111,7 @@ async function dispatchWebhookAction(
       const subject = (actionConfig.subject as string | undefined) ?? "Webhook notification";
       const body = (actionConfig.body as string | undefined)
         ?? `Webhook fired with payload: ${JSON.stringify(payload).slice(0, 500)}`;
-      const jobId = await enqueue("send_email", {
+      const jobId = await enqueueCanonicalRuntimeJob("send_email", {
         systemInstanceId,
         userId: userId ?? undefined,
         to,

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { detectResearchIntent } from "../research-engine";
+import { retrieveGovernedMemory } from "../memory-engine";
 import { invokeBrain, type BrainImplementation } from "./brain-invocation";
 import { getBrain, listBrains } from "./brain-registry";
 import { findCapabilities, listCapabilities } from "./capability-registry";
@@ -410,9 +411,35 @@ export function registerHelixIntelligenceHooks(): void {
     const rows = Array.isArray(results) ? results as BrainResultEnvelope[] : [];
     return { learningCandidates: rows.flatMap((row) => row.learningCandidates), autoApplied: false };
   });
-  registerHook("memory-intelligence", "memory-engine", "Identifies memory capabilities relevant to continuity and context requests.", (objective) => ({
-    relevantCapabilityIds: capabilityTokensForBrains(["memory-engine"], String(objective ?? "")),
-  }));
+  registerHook("memory-intelligence", "memory-engine", "Retrieves governed memory evidence relevant to continuity and context requests.", async (objective, scope) => {
+    const typedScope = asRecord(scope);
+    const userId = typeof typedScope.userId === "number" ? typedScope.userId : null;
+    if (userId == null) {
+      return {
+        relevantCapabilityIds: capabilityTokensForBrains(["memory-engine"], String(objective ?? "")),
+        governedMemory: { available: false, reason: "trusted user scope unavailable" },
+      };
+    }
+    const governed = await retrieveGovernedMemory({
+      userId,
+      businessId: typeof typedScope.businessId === "number" ? typedScope.businessId : null,
+      query: String(objective ?? ""),
+      maxResults: 5,
+      contextBudgetChars: 2_000,
+    });
+    return {
+      relevantCapabilityIds: capabilityTokensForBrains(["memory-engine"], String(objective ?? "")),
+      governedMemory: {
+        available: true,
+        pipelineStages: governed.pipelineStages,
+        semanticRetrievalMode: governed.semanticRetrievalMode,
+        memoryCount: governed.memories.length,
+        topMemoryReferences: governed.memories.slice(0, 5).map((memory) => memory.sourceReference),
+        evidenceAttached: governed.evidenceAttached,
+        isolationEnforced: governed.isolationEnforced,
+      },
+    };
+  });
   registerHook("parallel-reasoning", "executive-brain", "Computes independent dependency waves that may execute concurrently.", (waves) => ({
     parallelWaves: Array.isArray(waves) ? (waves as string[][]).filter((wave) => wave.length > 1) : [],
   }));
@@ -659,7 +686,7 @@ export async function runHelixMultiBrainMission(rawInput: HelixMissionInput): Pr
       const collaborative = asRecord(hookHandler("collaborative-planning", tasks));
       const planning = asRecord(hookHandler("planning-intelligence", tasks));
       const business = asRecord(hookHandler("business-intelligence", input.objective));
-      const memory = asRecord(hookHandler("memory-intelligence", input.objective));
+      const memory = asRecord(await hookHandler("memory-intelligence", input.objective, { userId: input.userId, businessId: input.businessId ?? null }));
       const research = asRecord(hookHandler("research-intelligence", input.objective));
       const strategic = asRecord(hookHandler("strategic-intelligence", input.objective));
       const decision = asRecord(hookHandler("decision-intelligence", results));

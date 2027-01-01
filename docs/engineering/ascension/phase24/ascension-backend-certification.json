@@ -35,12 +35,19 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "executive-brain/context-assembly",
+          "executive-brain/execution-integration",
+          "executive-brain/opportunity-integration",
+          "executive-brain/reflection-integration"
+        ],
         "supportedTaskClassifications": [
           "executive-request-resolution"
         ],
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
-          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -48,9 +55,9 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 20,
-        "implementedCapabilities": 12,
-        "partialCapabilities": 1,
-        "targetCapabilities": 6,
+        "implementedCapabilities": 19,
+        "partialCapabilities": 0,
+        "targetCapabilities": 0,
         "deferredCapabilities": 1,
         "status": "verified",
         "failures": []
@@ -77,12 +84,20 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "planning-engine/milestone-planner",
+          "planning-engine/dependency-manager",
+          "planning-engine/decision-engine",
+          "planning-engine/structural-approval-escalation",
+          "planning-engine/cross-project-coordination"
+        ],
         "supportedTaskClassifications": [
           "planning-and-readiness"
         ],
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
-          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -90,9 +105,9 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 13,
-        "implementedCapabilities": 9,
-        "partialCapabilities": 1,
-        "targetCapabilities": 3,
+        "implementedCapabilities": 13,
+        "partialCapabilities": 0,
+        "targetCapabilities": 0,
         "deferredCapabilities": 0,
         "status": "verified",
         "failures": []
@@ -114,12 +129,18 @@
           "writeScopes": [],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "validation-engine/rule-registry",
+          "validation-engine/risk-detector",
+          "validation-engine/ai-assisted-ambiguity-resolution"
+        ],
         "supportedTaskClassifications": [
           "task-readiness-validation"
         ],
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
-          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -127,9 +148,9 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 11,
-        "implementedCapabilities": 9,
+        "implementedCapabilities": 11,
         "partialCapabilities": 0,
-        "targetCapabilities": 2,
+        "targetCapabilities": 0,
         "deferredCapabilities": 0,
         "status": "verified",
         "failures": []
@@ -152,12 +173,18 @@
           ],
           "crossBusinessAccess": "same-business"
         },
+        "authorizedToolReferences": [
+          "research-engine/planner",
+          "research-engine/adaptive-search-providers",
+          "research-engine/knowledge-memory"
+        ],
         "supportedTaskClassifications": [
           "research-and-knowledge-synthesis"
         ],
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
-          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -165,9 +192,9 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 12,
-        "implementedCapabilities": 10,
+        "implementedCapabilities": 12,
         "partialCapabilities": 0,
-        "targetCapabilities": 2,
+        "targetCapabilities": 0,
         "deferredCapabilities": 0,
         "status": "verified",
         "failures": []
@@ -188,13 +215,20 @@
           "writeScopes": [],
           "crossBusinessAccess": "approved-only"
         },
+        "authorizedToolReferences": [
+          "memory-engine/long-term-memory",
+          "memory-engine/project-memory",
+          "memory-engine/knowledge-memory",
+          "memory-engine/lifecycle-decay"
+        ],
         "supportedTaskClassifications": [
           "relevant-memory-retrieval"
         ],
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
           "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
-          "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -202,8 +236,8 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 11,
-        "implementedCapabilities": 10,
-        "partialCapabilities": 1,
+        "implementedCapabilities": 11,
+        "partialCapabilities": 0,
         "targetCapabilities": 0,
         "deferredCapabilities": 0,
         "status": "verified",
@@ -226,6 +260,10 @@
           ],
           "crossBusinessAccess": "approved-only"
         },
+        "authorizedToolReferences": [
+          "ash-lessons/retrieval",
+          "openrouter/lesson-narration"
+        ],
         "supportedTaskClassifications": [
           "lesson-distillation",
           "lesson-retrieval"
@@ -233,7 +271,8 @@
         "evaluationSuiteReference": "src/__tests__/ascension-phase04-core-brains.test.ts",
         "acceptanceEvidence": [
           "artifacts/api-server/src/__tests__/ascension-phase04-core-brains.test.ts",
-          "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts"
+          "artifacts/api-server/src/__tests__/ascension-phase09-memory-learning.test.ts",
+          "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts"
         ],
         "acceptanceEvidencePresent": true,
         "healthProbeRegistered": true,
@@ -241,9 +280,9 @@
           "ASH Intelligence"
         ],
         "capabilityCount": 12,
-        "implementedCapabilities": 11,
+        "implementedCapabilities": 12,
         "partialCapabilities": 0,
-        "targetCapabilities": 1,
+        "targetCapabilities": 0,
         "deferredCapabilities": 0,
         "status": "verified",
         "failures": []
@@ -265,6 +304,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "business-lifecycle/controlled-end-to-end",
+          "operations-lifecycle/workflows",
+          "business-lifecycle/multi-business-operations"
+        ],
         "supportedTaskClassifications": [
           "business-lifecycle-creation",
           "operations-workflow-creation",
@@ -308,6 +352,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "financial-intelligence/deterministic-analysis",
+          "financial-growth/missions",
+          "economy-lifecycle/profitability"
+        ],
         "supportedTaskClassifications": [
           "financial-analysis",
           "financial-growth-mission-provisioning",
@@ -349,6 +398,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "commerce-lifecycle/checkout",
+          "commerce-lifecycle/products",
+          "unified-customer-intelligence/profiles"
+        ],
         "supportedTaskClassifications": [
           "sandbox-commerce-execution"
         ],
@@ -387,6 +441,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "acquisition-lifecycle/campaigns",
+          "acquisition-lifecycle/creative-media",
+          "creative-marketing/integration"
+        ],
         "supportedTaskClassifications": [
           "controlled-marketing-workflow-preparation"
         ],
@@ -427,6 +486,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "business-analysis/orchestrator",
+          "opportunity-discovery/scanner"
+        ],
         "supportedTaskClassifications": [
           "market-opportunity-discovery"
         ],
@@ -472,6 +535,12 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "future-simulation/orchestrator",
+          "decision-intelligence/orchestrator",
+          "executive-strategy/strategy-orchestrator",
+          "strategic-planning/planner"
+        ],
         "supportedTaskClassifications": [
           "growth-strategy-chain"
         ],
@@ -509,6 +578,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "software-engineering/workspaces",
+          "apex/autonomous-software-engineering"
+        ],
         "supportedTaskClassifications": [
           "controlled-software-change",
           "autonomous-software-engineering"
@@ -548,6 +621,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "browser-intelligence/workflows",
+          "architectural-consolidation/computer-browser-plane"
+        ],
         "supportedTaskClassifications": [
           "authorized-browser-operation",
           "computer-execution-routing"
@@ -588,6 +665,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "custom-integrations/lifecycle",
+          "adapt/governed-connectors",
+          "mcp/governed-execution"
+        ],
         "supportedTaskClassifications": [
           "governed-integration-execution"
         ],
@@ -627,6 +709,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "runtime/jobs",
+          "runtime/durable-workflows",
+          "runtime/workers"
+        ],
         "supportedTaskClassifications": [
           "recoverable-runtime-execution"
         ],
@@ -666,6 +753,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "global-technology/discovery",
+          "global-technology/compatibility",
+          "technology-evolution/evaluation-inventory"
+        ],
         "supportedTaskClassifications": [
           "technology-candidate-evaluation",
           "ascension-technology-inventory-evaluation"
@@ -705,6 +797,9 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "execution-risk/security-risk-engine"
+        ],
         "supportedTaskClassifications": [
           "defensive-security-assessment"
         ],
@@ -742,6 +837,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "compute/sessions",
+          "compute/credits",
+          "compute/nexus-metered-operation"
+        ],
         "supportedTaskClassifications": [
           "compute-resource-accounting"
         ],
@@ -782,6 +882,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "builder-backend/projects",
+          "builder-backend/file-operations",
+          "openrouter/structured-media-planning"
+        ],
         "supportedTaskClassifications": [
           "creative_generation",
           "brand_development",
@@ -823,6 +928,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "ash-agent/conversation-memory",
+          "business-context/frozen-context"
+        ],
         "supportedTaskClassifications": [
           "conversation",
           "mission_progress",
@@ -862,6 +971,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "ash-control/policy-decisions",
+          "execution-risk/operational-risk"
+        ],
         "supportedTaskClassifications": [
           "negotiation",
           "supplier_comparison",
@@ -902,6 +1015,11 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "omega-workforce/tasks",
+          "omega-workforce/project-execution",
+          "omega-workforce/telemetry"
+        ],
         "supportedTaskClassifications": [
           "workforce_coordination",
           "multidisciplinary_project",
@@ -942,6 +1060,14 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "execution-risk/operational-risk",
+          "execution-risk/financial-risk",
+          "execution-risk/security-risk",
+          "execution-risk/privacy-risk",
+          "execution-risk/compliance-risk",
+          "execution-risk/mitigation-engine"
+        ],
         "supportedTaskClassifications": [
           "risk_assessment",
           "compliance_review",
@@ -981,6 +1107,10 @@
           ],
           "crossBusinessAccess": "deny"
         },
+        "authorizedToolReferences": [
+          "decision-intelligence/scenario-orchestrator",
+          "decision-intelligence/scored-scenarios"
+        ],
         "supportedTaskClassifications": [
           "decision_analysis",
           "conflicting_recommendations",
@@ -1877,11 +2007,11 @@
           "brainId": "executive-brain",
           "capabilityId": "risk-coordination",
           "name": "Risk Coordination",
-          "description": "Surface Validation Engine risk signals during planning — designed, not yet built.",
+          "description": "Surfaces Execution Risk and Planning aggregate-risk signals in the executive context before execution.",
           "specSection": "§3.4.11",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1890,11 +2020,11 @@
           "brainId": "executive-brain",
           "capabilityId": "approval-coordination",
           "name": "Approval Coordination",
-          "description": "Surface pending-approval state for planned tasks — designed, not yet built.",
+          "description": "Surfaces Authority Resolution and structural pending-approval state for planned tasks.",
           "specSection": "§3.4.12",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1903,11 +2033,11 @@
           "brainId": "executive-brain",
           "capabilityId": "execution-coordination",
           "name": "Execution Coordination",
-          "description": "Close the loop between planned tasks and real execution outcomes (seam exists, unwired).",
+          "description": "Creates or reuses execution records for approved plans and carries execution status back into executive context.",
           "specSection": "§3.4.13",
-          "currentMaturity": "L1",
+          "currentMaturity": "L2",
           "targetMaturity": "L4",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1916,11 +2046,11 @@
           "brainId": "executive-brain",
           "capabilityId": "recovery-coordination",
           "name": "Recovery Coordination",
-          "description": "React to failed or stalled tasks with recovery planning — depends on Execution Coordination.",
+          "description": "Coordinates bounded retry, blocking and escalation through Planning adaptation and durable execution recovery evidence.",
           "specSection": "§3.4.14",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3/L4",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1929,11 +2059,11 @@
           "brainId": "executive-brain",
           "capabilityId": "learning-coordination",
           "name": "Learning Coordination",
-          "description": "Lesson capture exists (write side); consultation during planning is not yet built.",
+          "description": "Captures lessons and consults verified project and platform lessons during executable planning.",
           "specSection": "§3.4.15",
-          "currentMaturity": "L2",
+          "currentMaturity": "L3",
           "targetMaturity": "L4",
-          "status": "partial",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1955,7 +2085,7 @@
           "brainId": "executive-brain",
           "capabilityId": "tool-coordination",
           "name": "Tool Coordination",
-          "description": "Deliberately unaware of tool specifics — owned by the Orchestrator downstream, pending an explicit scope decision.",
+          "description": "Concrete tool selection and execution remain intentionally delegated to canonical downstream execution planes; explicit owner scope approval would be required before adding a competing Executive tool-arbitration layer.",
           "specSection": "§3.4.17",
           "currentMaturity": "L0",
           "targetMaturity": "L0",
@@ -1981,11 +2111,11 @@
           "brainId": "executive-brain",
           "capabilityId": "opportunity-coordination",
           "name": "Opportunity Coordination",
-          "description": "Surface high-impact business recommendations as candidate goals — designed, not yet built.",
+          "description": "Surfaces ranked Opportunity Discovery results and high-impact recommendations in executive context as candidate direction evidence.",
           "specSection": "§3.4.19",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -1994,11 +2124,11 @@
           "brainId": "executive-brain",
           "capabilityId": "self-review-coordination",
           "name": "Self Review Coordination",
-          "description": "Retrospectively assess own resolution quality — capstone; depends on execution outcomes existing.",
+          "description": "Opens or reuses executive reflection cases and surfaces retrospective quality summaries for the current execution cycle.",
           "specSection": "§3.4.20",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2425,11 +2555,11 @@
           "brainId": "memory-engine",
           "capabilityId": "governance-compliant-memory-writes",
           "name": "Governance-Compliant Memory Writes",
-          "description": "Governed write path covers two of four persisted layers today.",
+          "description": "Long-term, project, business and knowledge memory write paths create governed audit evidence with ownership attribution.",
           "specSection": "§3.4.10",
           "currentMaturity": "L2",
           "targetMaturity": "L2",
-          "status": "partial",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2646,11 +2776,11 @@
           "brainId": "planning-engine",
           "capabilityId": "risk-aggregation-coordination",
           "name": "Risk Aggregation Coordination",
-          "description": "Reconcile independent risk signals into one aggregate — designed, not yet built.",
+          "description": "Combines validation, deterministic risk and decision signals into one aggregate risk evidence object and context block.",
           "specSection": "§3.4.10",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2659,11 +2789,11 @@
           "brainId": "planning-engine",
           "capabilityId": "plan-learning-coordination",
           "name": "Plan Learning Coordination",
-          "description": "Write side records lessons; read-side consultation during planning not yet built.",
+          "description": "Consults project and verified platform lessons during planning and passes them into execution decision evidence.",
           "specSection": "§3.4.11",
-          "currentMaturity": "L1",
+          "currentMaturity": "L2",
           "targetMaturity": "L4",
-          "status": "partial",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2672,11 +2802,11 @@
           "brainId": "planning-engine",
           "capabilityId": "escalation-to-approval-coordination",
           "name": "Escalation-to-Approval Coordination",
-          "description": "Escalation signal exists but is advisory-only, not structural.",
+          "description": "Creates or reuses structural pending approvals and blocks risky tasks until approval where escalation is required.",
           "specSection": "§3.4.12",
-          "currentMaturity": "L1",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2685,11 +2815,11 @@
           "brainId": "planning-engine",
           "capabilityId": "cross-project-plan-coordination",
           "name": "Cross-Project / Cross-Business Plan Coordination",
-          "description": "Strictly single-project scoped today.",
+          "description": "Evaluates other active owner-scoped project plans and surfaces high-priority resource conflicts without cross-tenant access.",
           "specSection": "§3.4.13",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2828,11 +2958,11 @@
           "brainId": "research-knowledge-engine",
           "capabilityId": "adaptive-provider-selection",
           "name": "Adaptive Provider Selection",
-          "description": "Provider order is a fixed priority list today — adaptive selection not yet built.",
+          "description": "Ranks providers by query-topic affinity and measured success/failure outcomes before fallback selection.",
           "specSection": "§3.4.11",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -2841,11 +2971,11 @@
           "brainId": "research-knowledge-engine",
           "capabilityId": "knowledge-lifecycle-decay",
           "name": "Knowledge Lifecycle & Decay Coordination",
-          "description": "Staleness check exists at reuse time; active decay/expiry not yet built.",
+          "description": "Actively decays time-sensitive knowledge confidence and marks stale entries for governed revalidation.",
           "specSection": "§3.4.12",
-          "currentMaturity": "L1",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -3036,11 +3166,11 @@
           "brainId": "self-improving-brain",
           "capabilityId": "ai-assisted-lesson-narration",
           "name": "AI-Assisted Lesson Narration",
-          "description": "Lesson summaries are fixed templates today — AI narration not yet built.",
+          "description": "Narrates verified lessons through the centralized inference pathway without adding claims, with deterministic fallback.",
           "specSection": "§3.4.12",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -3322,11 +3452,11 @@
           "brainId": "validation-engine",
           "capabilityId": "cross-signal-risk-aggregation",
           "name": "Cross-Signal Risk Aggregation",
-          "description": "Reconcile this engine's risk signal with the Planning Engine's — designed, not yet built.",
+          "description": "Validation risk, blocked state and Planning decision evidence are reconciled into the Planning aggregate-risk contract.",
           "specSection": "§3.4.10",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L2/L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]
@@ -3335,11 +3465,11 @@
           "brainId": "validation-engine",
           "capabilityId": "ai-assisted-ambiguous-requirement-resolution",
           "name": "AI-Assisted Ambiguous Requirement Resolution",
-          "description": "AI-assisted requirement checking for ambiguous tasks — designed, not yet built.",
+          "description": "Uses bounded centralized inference for vague tasks and falls back to deterministic clarification requirements.",
           "specSection": "§3.4.11",
-          "currentMaturity": "L0",
+          "currentMaturity": "L2",
           "targetMaturity": "L3",
-          "status": "target",
+          "status": "implemented",
           "intendedFrontendPlacement": [
             "ASH Intelligence"
           ]

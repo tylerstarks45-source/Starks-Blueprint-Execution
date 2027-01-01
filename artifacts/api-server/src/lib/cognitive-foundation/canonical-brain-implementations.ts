@@ -2,6 +2,7 @@ import { z } from "zod";
 import { and, eq, inArray } from "drizzle-orm";
 import { ashGoalsTable, ashProjectsTable, ashTasksTable, businessesTable, db, systemInstancesTable, type AshGoal, type AshProject, type AshTask } from "@workspace/db";
 import { runExecutiveBrain } from "../executive-brain";
+import { complete } from "../openrouter";
 import { runResearchEngine } from "../research-engine";
 import { captureCanonicalAutoMemory, recordCanonicalProjectCompletionLessons, retrieveCanonicalMemory, runCanonicalExecutablePlanning } from "../architectural-consolidation";
 import { runValidationEngine } from "../planning-engine/validation-engine";
@@ -153,6 +154,7 @@ export function executiveBrainImplementation(): BrainImplementation<CanonicalExe
     inputSchema: executiveInputSchema,
     outputSchema: executiveOutputSchema as unknown as z.ZodType<CanonicalExecutiveOutput>,
     memoryPolicy: { readScopes: ["memory", "business", "cognitive"], writeScopes: ["projects", "goals", "tasks", "cognitive"], crossBusinessAccess: "deny" },
+    authorizedToolReferences: ["executive-brain/context-assembly", "executive-brain/execution-integration", "executive-brain/opportunity-integration", "executive-brain/reflection-integration"],
     authorityRequirements: { permission: "brain:executive-brain" },
     supportedTaskClassifications: ["executive-request-resolution"],
     modelProfiles: ["executive_reasoning"],
@@ -189,6 +191,10 @@ const planningOutputSchema = z.object({
   tasks: ashTaskRowsSchema,
   nextTask: ashTaskRowSchema.nullable(),
   decision: unknownValue,
+  learningEvidence: unknownValue,
+  aggregatedRisk: unknownValue,
+  approvalEscalation: unknownValue,
+  crossProjectCoordination: unknownValue,
   contextNote: z.string(),
 }).strict();
 
@@ -205,6 +211,7 @@ export function planningEngineImplementation(): BrainImplementation<CanonicalPla
     inputSchema: planningInputSchema as unknown as z.ZodType<CanonicalPlanningInput>,
     outputSchema: planningOutputSchema as unknown as z.ZodType<CanonicalPlanningOutput>,
     memoryPolicy: { readScopes: ["projects", "goals", "tasks", "credentials", "approvals"], writeScopes: ["tasks", "milestones", "decisions"], crossBusinessAccess: "deny" },
+    authorizedToolReferences: ["planning-engine/milestone-planner", "planning-engine/dependency-manager", "planning-engine/decision-engine", "planning-engine/structural-approval-escalation", "planning-engine/cross-project-coordination"],
     authorityRequirements: { permission: "brain:planning-engine" },
     supportedTaskClassifications: ["planning-and-readiness"],
     modelProfiles: ["complex_planning"],
@@ -246,10 +253,11 @@ export function validationEngineImplementation(): BrainImplementation<CanonicalV
     inputSchema: validationInputSchema,
     outputSchema: validationOutputSchema as z.ZodType<CanonicalValidationOutput>,
     memoryPolicy: { readScopes: ["tasks", "credentials", "approvals", "integrations"], writeScopes: [], crossBusinessAccess: "deny" },
+    authorizedToolReferences: ["validation-engine/rule-registry", "validation-engine/risk-detector", "validation-engine/ai-assisted-ambiguity-resolution"],
     authorityRequirements: { permission: "brain:validation-engine" },
     supportedTaskClassifications: ["task-readiness-validation"],
-    modelProfiles: [],
-    resourceLimits: { maxExecutionMs: 20_000, maxInferenceRequests: 0 },
+    modelProfiles: ["structured_data_extraction"],
+    resourceLimits: { maxExecutionMs: 20_000, maxInferenceRequests: 1 },
     evaluationSuiteReference: "src/__tests__/ascension-phase04-core-brains.test.ts",
     execute: async (input) => {
       const rows = await db
@@ -309,6 +317,7 @@ export function researchKnowledgeEngineImplementation(): BrainImplementation<Can
     inputSchema: researchInputSchema,
     outputSchema: researchOutputSchema as z.ZodType<CanonicalResearchOutput>,
     memoryPolicy: { readScopes: ["knowledge", "research"], writeScopes: ["knowledge", "research"], crossBusinessAccess: "same-business" },
+    authorizedToolReferences: ["research-engine/planner", "research-engine/adaptive-search-providers", "research-engine/knowledge-memory"],
     authorityRequirements: { permission: "brain:research-knowledge-engine", externalSideEffects: true },
     supportedTaskClassifications: ["research-and-knowledge-synthesis"],
     modelProfiles: ["research_synthesis"],
@@ -373,6 +382,7 @@ export function memoryEngineImplementation(): BrainImplementation<CanonicalMemor
     inputSchema: memoryInputSchema as unknown as z.ZodType<CanonicalMemoryInput>,
     outputSchema: memoryOutputSchema as unknown as z.ZodType<CanonicalMemoryOutput>,
     memoryPolicy: { readScopes: ["memory", "knowledge", "business"], writeScopes: [], crossBusinessAccess: "approved-only" },
+    authorizedToolReferences: ["memory-engine/long-term-memory", "memory-engine/project-memory", "memory-engine/knowledge-memory", "memory-engine/lifecycle-decay"],
     authorityRequirements: { permission: "brain:memory-engine" },
     supportedTaskClassifications: ["relevant-memory-retrieval"],
     modelProfiles: [],
@@ -422,6 +432,7 @@ export function memoryAutoCaptureImplementation(): BrainImplementation<Canonical
     inputSchema: autoMemoryInputSchema as unknown as z.ZodType<CanonicalAutoMemoryInput>,
     outputSchema: autoMemoryOutputSchema,
     memoryPolicy: { readScopes: ["conversation"], writeScopes: ["memory", "knowledge", "business"], crossBusinessAccess: "deny" },
+    authorizedToolReferences: ["memory-engine/long-term-memory", "memory-engine/project-memory", "memory-engine/knowledge-memory", "memory-engine/lifecycle-decay"],
     authorityRequirements: { permission: "brain:memory-engine" },
     supportedTaskClassifications: ["auto-memory-capture"],
     modelProfiles: ["structured_data_extraction"],
@@ -460,6 +471,7 @@ export function memoryCompletionLearningImplementation(): BrainImplementation<Ca
     inputSchema: completionLearningInputSchema as unknown as z.ZodType<CanonicalCompletionLearningInput>,
     outputSchema: completionLearningOutputSchema,
     memoryPolicy: { readScopes: ["projects", "memory"], writeScopes: ["memory", "knowledge"], crossBusinessAccess: "deny" },
+    authorizedToolReferences: ["memory-engine/long-term-memory", "memory-engine/project-memory", "memory-engine/knowledge-memory", "memory-engine/lifecycle-decay"],
     authorityRequirements: { permission: "brain:memory-engine" },
     supportedTaskClassifications: ["project-completion-learning"],
     modelProfiles: ["structured_data_extraction"],
@@ -482,7 +494,7 @@ export function memoryCompletionLearningImplementation(): BrainImplementation<Ca
 // ─── Self-Improving Brain ───────────────────────────────────────────────────
 
 const selfImprovingInputSchema = z.object({
-  operation: z.enum(["distill", "retrieve"]),
+  operation: z.enum(["distill", "retrieve", "narrate"]),
   businessType: z.string().nullable().optional(),
   blueprintCategory: z.string().nullable().optional(),
   goalText: z.string().nullable().optional(),
@@ -490,9 +502,11 @@ const selfImprovingInputSchema = z.object({
 }).strict();
 
 const selfImprovingOutputSchema = z.object({
-  operation: z.enum(["distill", "retrieve"]),
+  operation: z.enum(["distill", "retrieve", "narrate"]),
   lessons: unknownArray,
   formattedNote: z.string(),
+  narrative: z.string().optional(),
+  aiNarrationUsed: z.boolean().optional(),
   distilled: z.object({
     lessons: z.number().int().nonnegative(),
     scanned: z.number().int().nonnegative(),
@@ -509,12 +523,14 @@ export function selfImprovingBrainImplementation(): BrainImplementation<Canonica
     inputSchema: selfImprovingInputSchema,
     outputSchema: selfImprovingOutputSchema as z.ZodType<CanonicalSelfImprovingOutput>,
     memoryPolicy: { readScopes: ["lessons", "outcomes"], writeScopes: ["lessons"], crossBusinessAccess: "approved-only" },
+    authorizedToolReferences: ["ash-lessons/retrieval", "openrouter/lesson-narration"],
     authorityRequirements: { permission: "brain:self-improving-brain" },
     supportedTaskClassifications: ["lesson-distillation", "lesson-retrieval"],
-    modelProfiles: [],
-    resourceLimits: { maxExecutionMs: 60_000, maxInferenceRequests: 0 },
+    modelProfiles: ["research_synthesis"],
+    resourceLimits: { maxExecutionMs: 60_000, maxInferenceRequests: 1 },
     evaluationSuiteReference: "src/__tests__/ascension-phase04-core-brains.test.ts",
-    execute: async (input) => {
+    execute: async (input, context) => {
+      const invocationUserId = context.trustedUserId != null && Number.isFinite(Number(context.trustedUserId)) ? Number(context.trustedUserId) : undefined;
       if (input.operation === "distill") {
         const distilled = await distillAshBrain();
         return { operation: input.operation, lessons: [], formattedNote: "", distilled };
@@ -525,10 +541,34 @@ export function selfImprovingBrainImplementation(): BrainImplementation<Canonica
         goalText: input.goalText,
         limit: input.limit,
       });
-      return { operation: input.operation, lessons, formattedNote: formatLessonsForPrompt(lessons) };
+      const formattedNote = formatLessonsForPrompt(lessons);
+      if (input.operation === "narrate") {
+        if (lessons.length === 0) {
+          return { operation: input.operation, lessons, formattedNote, narrative: "No verified lessons are available to narrate.", aiNarrationUsed: false };
+        }
+        try {
+          const narration = await complete({
+            userId: invocationUserId,
+            routingProfile: "research_synthesis",
+            systemPrompt:
+              'You narrate verified ASH lessons without adding claims. Return only JSON: {"narrative": string}. ' +
+              "The narrative must preserve sample sizes, uncertainty, outcome labels, and the distinction between proven and unproven patterns.",
+            prompt: lessons.map((lesson) => `[${lesson.outcome}; confidence ${lesson.confidence}; samples ${lesson.sampleSize}] ${lesson.summary}`).join("\n"),
+          });
+          const match = narration.content.match(/\{[\s\S]*\}/);
+          const parsed = match ? JSON.parse(match[0]) as { narrative?: unknown } : null;
+          if (typeof parsed?.narrative === "string" && parsed.narrative.trim()) {
+            return { operation: input.operation, lessons, formattedNote, narrative: parsed.narrative.trim().slice(0, 2_000), aiNarrationUsed: true };
+          }
+        } catch {
+          // Deterministic formatted lessons remain the safe fallback below.
+        }
+        return { operation: input.operation, lessons, formattedNote, narrative: formattedNote, aiNarrationUsed: false };
+      }
+      return { operation: input.operation, lessons, formattedNote };
     },
     validateOutcome: async (output) => ({
-      passed: output.operation === "distill" ? output.distilled != null : typeof output.formattedNote === "string",
+      passed: output.operation === "distill" ? output.distilled != null : typeof output.formattedNote === "string" && (output.operation !== "narrate" || typeof output.narrative === "string"),
       summary: output.operation === "distill"
         ? `Distilled ${output.distilled?.lessons ?? 0} lesson(s) from ${output.distilled?.scanned ?? 0} scanned system(s)`
         : `Retrieved ${output.lessons.length} relevant lesson(s)`,

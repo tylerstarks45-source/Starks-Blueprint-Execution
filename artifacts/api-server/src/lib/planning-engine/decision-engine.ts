@@ -29,6 +29,7 @@ export async function evaluateExecutionDecision(params: {
   goal: AshGoal | null;
   connectedCredentialCount: number;
   userId?: number;
+  lessonEvidence?: string[];
 }): Promise<DecisionEvaluation> {
   const { task, goal } = params;
 
@@ -72,8 +73,9 @@ async function deriveDecision(params: {
   goal: AshGoal | null;
   connectedCredentialCount: number;
   userId?: number;
+  lessonEvidence?: string[];
 }): Promise<DecisionEvaluation> {
-  const { task, goal, connectedCredentialCount, userId } = params;
+  const { task, goal, connectedCredentialCount, userId, lessonEvidence } = params;
   try {
     const result = await complete({
       userId,
@@ -90,6 +92,7 @@ async function deriveDecision(params: {
         `Priority: ${task.priority} | Complexity score: ${task.complexityScore}`,
         `Current goal: ${goal?.goalText ?? "none recorded"}`,
         `User has ${connectedCredentialCount} connected integration credential(s).`,
+        lessonEvidence?.length ? `Relevant verified lessons: ${lessonEvidence.slice(0, 5).join(" | ")}` : "No relevant verified lessons were found.",
       ].join("\n"),
       routingProfile: "complex_planning",
     });

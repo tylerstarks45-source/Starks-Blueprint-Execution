@@ -1,0 +1,161 @@
+{
+  "ledgerVersion": "ascension-final.phasef-ledger.v1",
+  "phase": "ASCENSION Final Phase F",
+  "generatedAtUtc": "2027-01-01T09:16:26.836572Z",
+  "hashMethod": "sha256 canonical LF text",
+  "scope": "controlled_backend_brain_completion",
+  "preservation": {
+    "all25ExistingBrainsPreserved": true,
+    "brainsRecreated": 0,
+    "competingExecutiveIntelligenceCreated": false,
+    "helixCanonicalPathwayPreserved": true,
+    "apexCompositionLayerPreserved": true,
+    "openRouterExclusiveInferenceGatewayPreserved": true,
+    "strictNexusAccountingPreserved": true,
+    "destructiveDeletion": false,
+    "mergePerformed": false,
+    "replitSynchronized": false,
+    "productionDeployed": false,
+    "paidExternalActivation": false,
+    "liveFinancialTransactionExecuted": false,
+    "financialOutcomeGuaranteed": false
+  },
+  "capabilityInventory": {
+    "originalCounts": {
+      "implemented": 128,
+      "partial": 3,
+      "target": 14,
+      "deferred": 1,
+      "total": 146
+    },
+    "finalCounts": {
+      "implemented": 145,
+      "partial": 0,
+      "target": 0,
+      "deferred": 1,
+      "total": 146
+    },
+    "remainingDeferred": [
+      "executive-brain:tool-coordination"
+    ],
+    "deferredReason": "Concrete tool selection and execution remain intentionally delegated to canonical downstream execution planes; a competing Executive tool-arbitration layer requires explicit owner scope approval.",
+    "falselyClassifiedDeferredOrTargetAsImplemented": false
+  },
+  "implementedCompletions": {
+    "executiveCoordination": {
+      "riskSignalsSurfaced": true,
+      "approvalStateSurfaced": true,
+      "executionIntegrationComposed": true,
+      "recoveryEvidenceComposed": true,
+      "lessonConsultationCoordinated": true,
+      "candidateGoalDirectionSurfacedWithoutAutomaticGoalCreation": true,
+      "retrospectiveSelfReviewComposed": true
+    },
+    "planningCoordination": {
+      "verifiedProjectLessonsConsulted": true,
+      "platformLessonsConsulted": true,
+      "lessonPromptEvidenceSecretPatternRedacted": true,
+      "crossSignalRiskAggregation": true,
+      "structuralApprovalEscalation": true,
+      "existingPendingApprovalReused": true,
+      "approvedApprovalRecognized": true,
+      "pendingApprovalBlocksTask": true,
+      "crossProjectCoordinationOwnerScopedAggregateOnly": true
+    },
+    "memory": {
+      "longTermMemoryGovernedWrites": true,
+      "projectMemoryGovernedWrites": true,
+      "fourPersistedLayersGoverned": true,
+      "knowledgeLifecycleDecay": true,
+      "staleKnowledgeNotDeletedMerelyForAge": true,
+      "requiresRevalidationMetadata": true,
+      "revalidationStatePreventsReuseDespiteMetadataUpdateTimestamp": true,
+      "freshEvidenceClearsRevalidationAndRestoresReuse": true
+    },
+    "research": {
+      "adaptiveProviderSelection": true,
+      "topicAffinityRanking": true,
+      "measuredOutcomeRanking": true,
+      "recentFailurePenalty": true,
+      "broadQueryNarrowProviderFallbackPrevented": true,
+      "providerHealthPersistence": "process-local",
+      "topicTermBoundaryMatching": true
+    },
+    "validation": {
+      "aiAssistedAmbiguousRequirementResolution": true,
+      "deterministicGateFirst": true,
+      "centralizedOpenRouterOnly": true,
+      "boundedToOneInferenceRequest": true,
+      "deterministicFallbackOnInferenceFailure": true
+    },
+    "selfImprovement": {
+      "aiAssistedLessonNarration": true,
+      "claimsConstrainedToVerifiedEvidence": true,
+      "deterministicFallback": true,
+      "trustedUserAccountingScopePassedToCentralInference": true
+    },
+    "certification": {
+      "authorizedToolReferencesRequired": true,
+      "allRequiredAdaptersDeclareAuthorizedToolReferences": true,
+      "brainsVerified": 25,
+      "operationalSubsystemsVerified": 24
+    }
+  },
+  "validation": {
+    "focusedPhaseF": "7 passed / 0 failed / 0 skipped (included in final isolated regression)",
+    "fullRegression": "1,106 passed / 2 intentionally skipped / 0 failed across 165 passed files and one skipped file",
+    "workerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "migrations": "71/71 migration records verified in both disposable PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "rootTypecheck": "passed",
+    "libraryTypecheck": "passed",
+    "apiBuild": "passed inside isolated harness and root production build",
+    "rootProductionBuild": "passed on final Phase F tree using node scripts/pnpm-shim.cjs run build",
+    "webBuildPrerender": "passed with 19 prerendered route files",
+    "generatedClients": "orval regeneration passed with 715 export-collision preferences and no generated-client diff",
+    "phase43Verification": "passed",
+    "certificationArtifact": "regenerated; certified_controlled_backend_scope; 25/25 brains; 24/24 operational subsystems; 145 implemented / 1 deferred capabilities",
+    "secretScan": "controlled diff and new Phase F files scanned; zero actionable findings",
+    "diffCheck": "passed",
+    "certificationArtifactDeterminism": "passed; repeated generation produced identical sha256 8bf6f6fe5cb7d776c62d444d2428c9d5a772096d61bffdba389f1cc9903011d8",
+    "ciEnvironmentRemediation": "searchWebForResearch now preserves the existing Perplexity terminal compatibility fallback when no configured broad provider is available; full isolated regression revalidated green after the correction"
+  },
+  "intentionalSkips": [
+    {
+      "count": 2,
+      "reason": "external-provider dependent tests remain intentionally skipped in the controlled offline regression; no live provider activation is claimed"
+    }
+  ],
+  "limitations": [
+    "controlled execution evidence is not live production certification",
+    "adaptive provider health is process-local rather than a durable multi-instance reliability ledger",
+    "structural approval gates execution but does not itself execute the underlying task; existing validation/revalidation and approval workflows govern continuation",
+    "executive-brain:tool-coordination remains intentionally deferred because downstream execution planes own concrete tool authority",
+    "no revenue, profit or business success is guaranteed"
+  ],
+  "fileSha256": {
+    "artifacts/api-server/src/__tests__/ascension-final-phasef-brain-completion.test.ts": "08d5c5d663aaa988663f0ffd98884f89a4f5a71d6f5399b0e529134e53a2b3b2",
+    "artifacts/api-server/src/__tests__/phase38-omega-workforce.test.ts": "52d2b3d4cd39a4b524618fdad878a2f92554f856f0888e182e79148cbe61ff76",
+    "artifacts/api-server/src/lib/ascension-certification/index.ts": "92e2f30503f93f69491e2cc8fa42ad38555d6fe20599e10d699fbbe48192dc53",
+    "artifacts/api-server/src/lib/cognitive-foundation/business-brain-implementations.ts": "511b2a472bcc9dc80395fdb11563c8b00d62f44ad0cc5432b480cc454300aaf4",
+    "artifacts/api-server/src/lib/cognitive-foundation/canonical-brain-implementations.ts": "14b502bb91ea59043cdbbcc553decf32bc609aafbfc3f084b8c638e1d18e9ea4",
+    "artifacts/api-server/src/lib/cognitive-foundation/creative-strategic-brain-implementations.ts": "f7cdb41f91ad8ccc7b1e688319da1e26e69a671ea63cef292a7224aca70050b8",
+    "artifacts/api-server/src/lib/cognitive-foundation/engineering-brain-implementations.ts": "567473a1879d9c2d09393484f4e4e77b7661eed2270efef0c3d1f2a0c367c49c",
+    "artifacts/api-server/src/lib/cognitive-foundation/register-core-brains.ts": "fbb958d90c6aefdf28c032525aaefc836c2e50aecea88a2173e136525353f71b",
+    "artifacts/api-server/src/lib/executive-brain/opportunity-integration.ts": "f89eeff51e453f684871e8dce131f25998fa1556294b48710b86b55e5c127dd8",
+    "artifacts/api-server/src/lib/memory-engine/brain-implementation.ts": "ab71b8773ee4fc50e1e11da7e8c94556f705979aa3b71c5d8c1b1841a8e27c46",
+    "artifacts/api-server/src/lib/memory-engine/long-term-memory.ts": "ed836fb88d33ea9f80b8e574f560de29867d3aa694748907ad092854400702df",
+    "artifacts/api-server/src/lib/memory-engine/maintenance.ts": "887c48843291e18cbac26f34026347baba2889dbabf4a0c03db9e6ed9559fe2b",
+    "artifacts/api-server/src/lib/memory-engine/project-memory.ts": "07805b9639ee735e9741046fa041551e93856892c01a27060ed6ef0bf040efb2",
+    "artifacts/api-server/src/lib/planning-engine/decision-engine.ts": "ba0f543ff630d5b93c9f60550ae9315f58bb07ca0c8560a51b4dd4eca5517f3e",
+    "artifacts/api-server/src/lib/planning-engine/index.ts": "4bdb5f15cf6816c564816767676a2fa3bac66e044f78530bb5fc822f8ca898b9",
+    "artifacts/api-server/src/lib/planning-engine/types.ts": "9162b7b98569e74d8accd6bdc5c5657f2ddec3e07c1eef2a1f47e3906013263f",
+    "artifacts/api-server/src/lib/planning-engine/validation-engine/rules/ambiguity-rule.ts": "1bcceea70ebd8d74790fe4d8964238d110240b9c9aa3ad449790c952513ad094",
+    "artifacts/api-server/src/lib/planning-engine/validation-engine/rules/index.ts": "d428fa25f9d17c18118ef55ab3654f814388eb025cbdc9f1bce9dea8d408d8f3",
+    "artifacts/api-server/src/lib/research-engine/gatherer.ts": "e95431e588d29c9d04483c654be1e92e0c256489a0197fc8a09f101746583348",
+    "artifacts/api-server/src/lib/search-providers/index.ts": "952f3e987abff8e66bf93d38c2c34c374a3b5a44a7f4553e786e271e995dc135",
+    "docs/engineering/ascension/phase24/ascension-backend-certification.json": "8bf6f6fe5cb7d776c62d444d2428c9d5a772096d61bffdba389f1cc9903011d8",
+    "artifacts/api-server/src/lib/research-engine/knowledge-lookup.ts": "7bc91adde8a1a448db128643ee1bf21d085af90c2bc03ccd708a6629eb9cd181",
+    "artifacts/api-server/src/lib/research-engine/knowledge-writer.ts": "4b0d424aa4218c15179823b55a3dc2419bf7a0087f8898b3190b0d41c00f10f0"
+  }
+}

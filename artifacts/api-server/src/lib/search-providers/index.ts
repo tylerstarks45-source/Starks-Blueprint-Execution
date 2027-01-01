@@ -33,6 +33,62 @@ const PROVIDER_PRIORITY: SearchProvider[] = [
   perplexitySearchProvider, // existing search — the guaranteed fallback
 ];
 
+
+type ProviderHealth = { successes: number; failures: number; lastFailureAt: number };
+const providerHealth = new Map<string, ProviderHealth>();
+
+function healthFor(providerId: string): ProviderHealth {
+  return providerHealth.get(providerId) ?? { successes: 0, failures: 0, lastFailureAt: 0 };
+}
+
+function recordProviderOutcome(providerId: string, ok: boolean): void {
+  const current = healthFor(providerId);
+  providerHealth.set(providerId, ok
+    ? { ...current, successes: current.successes + 1 }
+    : { successes: current.successes, failures: current.failures + 1, lastFailureAt: Date.now() });
+}
+
+function queryTopicAffinity(providerId: string, query: string): number {
+  const q = query.toLowerCase();
+  const hasAny = (terms: string[]) => terms.some((term) => {
+    const escaped = [...term].map((char) => /[a-z0-9]/i.test(char) ? char : "\\" + char).join("");
+    return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(q);
+  });
+  const academic = hasAny(["academic", "paper", "study", "research paper", "journal", "doi", "scientific"]);
+  const government = hasAny(["government", "federal", "public data", "census", "dataset", "regulation", "sec filing", "municipal"]);
+  const news = hasAny(["news", "latest", "breaking", "trending", "today", "current events"]);
+  const technology = hasAny(["github", "repository", "sdk", "api doc", "documentation", "software", "framework", "open-source", "open source", "programming"]);
+  const financial = hasAny(["sec", "edgar", "10-k", "10-q", "public compan", "stock", "financial filing"]);
+  if (academic && (providerId === "crossref" || providerId === "semantic_scholar")) return 100;
+  if (financial && providerId === "sec_edgar") return 110;
+  if (government && providerId === "data_gov") return 100;
+  if (news && providerId === "newsapi") return 90;
+  if (technology && providerId === "github") return 90;
+  if (providerId === "tavily" || providerId === "serper" || providerId === "google" || providerId === "bing" || providerId === "brave" || providerId === "perplexity") return 30;
+  if (providerId === "duckduckgo") return 15;
+  return 5;
+}
+
+/** Adaptive provider ordering: topic affinity first, then measured in-process
+ * success/failure evidence, then the conservative provider priority order. */
+export function rankSearchProviders(query: string, providers: SearchProvider[] = PROVIDER_PRIORITY): SearchProvider[] {
+  const originalIndex = new Map(providers.map((provider, index) => [provider.id, index]));
+  return [...providers].sort((a, b) => {
+    const affinity = queryTopicAffinity(b.id, query) - queryTopicAffinity(a.id, query);
+    if (affinity !== 0) return affinity;
+    const ah = healthFor(a.id);
+    const bh = healthFor(b.id);
+    const aScore = Math.min(15, ah.successes * 2) - Math.min(30, ah.failures * 6) - (Date.now() - ah.lastFailureAt < 10 * 60_000 ? 10 : 0);
+    const bScore = Math.min(15, bh.successes * 2) - Math.min(30, bh.failures * 6) - (Date.now() - bh.lastFailureAt < 10 * 60_000 ? 10 : 0);
+    if (aScore !== bScore) return bScore - aScore;
+    return (originalIndex.get(a.id) ?? 0) - (originalIndex.get(b.id) ?? 0);
+  });
+}
+
+export function getAdaptiveSearchProvider(query: string, providers: SearchProvider[] = PROVIDER_PRIORITY): SearchProvider {
+  return rankSearchProviders(query, providers).find((p) => p.isAvailable()) ?? perplexitySearchProvider;
+}
+
 export function getActiveSearchProvider(): SearchProvider {
   return PROVIDER_PRIORITY.find((p) => p.isAvailable()) ?? perplexitySearchProvider;
 }
@@ -43,22 +99,27 @@ export function listSearchProviders(): SearchProvider[] {
 
 export async function searchWeb(query: string, opts?: { userId?: number }): Promise<SearchProviderResponse> {
   if (opts?.userId !== undefined) await assertCanSpendAi(opts.userId);
-  const provider = getActiveSearchProvider();
+  const ranked = rankSearchProviders(query).filter((provider) => provider.isAvailable());
+  const provider = ranked[0] ?? perplexitySearchProvider;
   try {
     const result = await provider.search(query, opts);
     if (!result.content.trim()) throw new Error("Search returned no findings");
+    recordProviderOutcome(provider.id, true);
     return result;
   } catch (err) {
     if (err instanceof OutOfCreditsError || err instanceof DailyAiLimitError) throw err;
+    recordProviderOutcome(provider.id, false);
     logger.warn({ err, provider: provider.id }, "Search provider failed, trying next available provider");
-    for (const fallback of PROVIDER_PRIORITY) {
-      if (fallback.id === provider.id || !fallback.isAvailable()) continue;
+    for (const fallback of ranked) {
+      if (fallback.id === provider.id) continue;
       try {
         const result = await fallback.search(query, opts);
         if (!result.content.trim()) throw new Error("Search returned no findings");
+        recordProviderOutcome(fallback.id, true);
         return result;
       } catch (fallbackErr) {
         if (fallbackErr instanceof OutOfCreditsError || fallbackErr instanceof DailyAiLimitError) throw fallbackErr;
+        recordProviderOutcome(fallback.id, false);
         logger.warn({ err: fallbackErr, provider: fallback.id }, "Fallback search provider also failed");
       }
     }
@@ -84,6 +145,44 @@ const MULTI_SOURCE_PROVIDER_PRIORITY: SearchProvider[] = [
   secEdgarProvider,
   perplexitySearchProvider,
 ];
+
+
+/** Research-provider fan-in uses the broader multi-source inventory but still
+ * performs one provider call first. Topic affinity and measured outcomes adapt
+ * the choice while preserving the same response contract as searchWeb(). */
+export async function searchWebForResearch(query: string, opts?: { userId?: number }): Promise<SearchProviderResponse> {
+  if (opts?.userId !== undefined) await assertCanSpendAi(opts.userId);
+  let ranked = rankSearchProviders(query, MULTI_SOURCE_PROVIDER_PRIORITY).filter((provider) => provider.isAvailable());
+  // Research fallback must remain evidence-shape aware: broad high-coverage
+  // providers and providers with a real topic match are eligible, while narrow
+  // unrelated verticals and intentionally limited instant-answer sources are
+  // never treated as equivalent evidence merely because they are available.
+  ranked = ranked.filter((provider) => queryTopicAffinity(provider.id, query) >= 30);
+  // Preserve the legacy research compatibility contract when no configured
+  // broad provider exists: Perplexity remains the terminal attempt even if its
+  // environment is incomplete. In production that surfaces the ordinary
+  // configuration error rather than a misleading "no provider" outcome; in
+  // controlled tests the centralized inference boundary can be mocked without
+  // depending on machine-local credentials or public network access.
+  if (ranked.length === 0) {
+    ranked = [perplexitySearchProvider];
+  }
+  let firstError: unknown = new Error("No research search provider is available");
+  for (const provider of ranked.slice(0, 4)) {
+    try {
+      const result = await provider.search(query, opts);
+      if (!result.content.trim() && (result.results?.length ?? 0) === 0) throw new Error("Search returned no findings");
+      recordProviderOutcome(provider.id, true);
+      return result;
+    } catch (err) {
+      if (err instanceof OutOfCreditsError || err instanceof DailyAiLimitError) throw err;
+      recordProviderOutcome(provider.id, false);
+      firstError = err;
+      logger.warn({ err, provider: provider.id }, "Adaptive research provider failed, trying next provider");
+    }
+  }
+  throw firstError;
+}
 
 export interface MultiSourceSearchResult {
   query: string;

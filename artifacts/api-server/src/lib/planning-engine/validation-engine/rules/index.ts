@@ -5,6 +5,7 @@ import { apiRequirementRule } from "./api-requirement-rule";
 import { toolRequirementRule } from "./tool-requirement-rule";
 import { fileRequirementRule } from "./file-requirement-rule";
 import { approvalRule } from "./approval-rule";
+import { ambiguityResolutionRule } from "./ambiguity-rule";
 
 // ─── Rule registry ──────────────────────────────────────────────────────────
 // To add a new validation rule: write a file implementing `ValidationRule`
@@ -16,4 +17,5 @@ export const ALL_VALIDATION_RULES: ValidationRule[] = [
   toolRequirementRule,
   fileRequirementRule,
   approvalRule,
+  ambiguityResolutionRule,
 ];

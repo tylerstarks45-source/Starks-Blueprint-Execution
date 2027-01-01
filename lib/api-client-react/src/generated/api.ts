@@ -131329,3 +131329,75 @@ export const usePostExecutiveBrainMultiBusinessOperationsContract = <TError = Er
       > => {
       return useMutation(getPostExecutiveBrainMultiBusinessOperationsContractMutationOptions(options));
     }
+
+export const getGetComputeCreditsUsageContractUrl = () => {
+
+
+
+
+  return `/api/compute/credits/usage`
+}
+
+/**
+ * Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative.
+ * @summary GET /compute/credits/usage
+ */
+export const getComputeCreditsUsageContract = async ( options?: RequestInit): Promise<ContractJsonObject> => {
+
+  return customFetch<ContractJsonObject>(getGetComputeCreditsUsageContractUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetComputeCreditsUsageContractQueryKey = () => {
+    return [
+    `/api/compute/credits/usage`
+    ] as const;
+    }
+
+
+export const getGetComputeCreditsUsageContractQueryOptions = <TData = Awaited<ReturnType<typeof getComputeCreditsUsageContract>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeCreditsUsageContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetComputeCreditsUsageContractQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getComputeCreditsUsageContract>>> = ({ signal }) => getComputeCreditsUsageContract({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getComputeCreditsUsageContract>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetComputeCreditsUsageContractQueryResult = NonNullable<Awaited<ReturnType<typeof getComputeCreditsUsageContract>>>
+export type GetComputeCreditsUsageContractQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary GET /compute/credits/usage
+ */
+
+export function useGetComputeCreditsUsageContract<TData = Awaited<ReturnType<typeof getComputeCreditsUsageContract>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getComputeCreditsUsageContract>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetComputeCreditsUsageContractQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

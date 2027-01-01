@@ -189,19 +189,24 @@ export function infrastructureComputeBrainDefinition(): BrainDefinition {
   return base({
     name: "infrastructure-compute-brain",
     displayName: "Infrastructure and Compute Brain",
-    purpose: "Manages controlled compute session intents, exact credit reservations, usage settlement and release without claiming live provider activation.",
+    purpose: "Manages controlled compute resources, exact credit reservations, mission budgets, worker and inference accounting, usage settlement and reconciliation without claiming live provider activation.",
     responsibilities: [
       "Create owner-scoped compute session intents and resource specifications",
       "Atomically reserve exact compute credits within verified rate-card constraints",
       "Record synthetic usage, release unused reservations and reconcile ledger evidence",
+      "Enforce mission and per-operation cost authority across workers, inference and attributable compute operations",
+      "Fail closed into owner-reviewed reconciliation when provider billing is uncertain",
     ],
-    inputs: ["trusted user/business scope", "compute profile", "cost authorization", "synthetic usage measurement"],
+    inputs: ["trusted user/business scope", "compute profile", "mission budget", "cost authorization", "synthetic usage measurement"],
     outputs: ["compute sessions", "credit reservations", "usage records", "ledger reconciliation evidence"],
     dependencies: ["nexus-compute", "compute-credits", "postgres"],
     capabilities: [
       cap("compute-resource-accounting", "Compute resource accounting", "Creates bounded compute intents and exact resource specifications."),
       cap("credit-reservation-enforcement", "Credit reservation enforcement", "Rejects insufficiently funded or unauthorized compute before billable execution."),
       cap("usage-reconciliation", "Usage reconciliation", "Records exact synthetic usage and releases unused reservations without floating-point ledger arithmetic."),
+      cap("mission-budget-enforcement", "Mission budget enforcement", "Creates exact total mission spending scopes and rejects operations that exceed authorized mission exposure."),
+      cap("worker-operation-accounting", "Worker operation accounting", "Executes controlled metered operations through the durable runtime worker queue with idempotent reservation and settlement evidence."),
+      cap("inference-cost-reconciliation", "Inference cost reconciliation", "Supports strict centralized OpenRouter inference reservations, exact metered settlement and uncertain-billing fail-closed reconciliation."),
     ],
     checkHealth: () => probeTable(computeSessionsTable, "Compute sessions"),
   });

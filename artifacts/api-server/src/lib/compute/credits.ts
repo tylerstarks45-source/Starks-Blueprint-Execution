@@ -680,7 +680,7 @@ export type ComputeCreditReservationResult =
       reservation: ComputeCreditReservation;
       ledgerEntry: ComputeCreditLedgerEntry;
       requiredMicros: number;
-      rateCard: ComputeProviderRateCard;
+      rateCard: ComputeProviderRateCard | null;
       expiresAt: Date;
       deduplicated: boolean;
     }
@@ -913,6 +913,408 @@ export async function reserveComputeCreditsForSession(session: ComputeSession, o
     if (error instanceof ComputeCreditError) throw error;
     throw error;
   }
+}
+
+export type ComputeOperationBillingOutcome =
+  | { kind: "metered"; actualCostMicros: number; evidence?: Record<string, unknown>; usageStatus?: "estimated" | "metered" | "reconciled" | "final" }
+  | { kind: "nonbillable_rejected"; reason: string; evidence?: Record<string, unknown> }
+  | { kind: "uncertain"; reason: string; evidence?: Record<string, unknown> };
+
+function operationMetadata(reservation: ComputeCreditReservation): Record<string, unknown> {
+  return (reservation.metadata ?? {}) as Record<string, unknown>;
+}
+
+function outcomeSignature(outcome: ComputeOperationBillingOutcome): Record<string, unknown> {
+  if (outcome.kind === "metered") return { kind: outcome.kind, actualCostMicros: outcome.actualCostMicros };
+  return { kind: outcome.kind, reason: outcome.reason };
+}
+
+function sameOutcomeSignature(left: Record<string, unknown> | undefined, outcome: ComputeOperationBillingOutcome): boolean {
+  if (!left) return false;
+  const expected = outcomeSignature(outcome);
+  return left.kind === expected.kind
+    && String(left.actualCostMicros ?? "") === String(expected.actualCostMicros ?? "")
+    && String(left.reason ?? "") === String(expected.reason ?? "");
+}
+
+async function operationScopeLimitExceededTx(tx: Tx, input: {
+  userId: number;
+  businessId?: number | null;
+  taskKey?: string | null;
+  providerId: string;
+  amountMicros: number;
+  account: ComputeCreditAccount;
+  now: Date;
+}): Promise<{ code: string; reason: string } | null> {
+  const checks: Array<{ scopeType: string; limit: number | null; exposure: number; required: boolean; window: "monthly" | "total" }> = [];
+  const add = async (
+    scopeType: "customer" | "business" | "task" | "global_provider",
+    scopeKey: string,
+    exposureInput: Omit<Parameters<typeof usageAndOutstandingTx>[1], "now" | "window">,
+    options: { ownerUserId?: number | null; required?: boolean; accountMonthlyLimit?: number | null } = {},
+  ) => {
+    for (const window of ["monthly", "total"] as const) {
+      const configured = await activeLimitTx(tx, { scopeType, scopeKey, ownerUserId: options.ownerUserId, window });
+      let limit = configured;
+      if (scopeType === "customer" && window === "monthly" && options.accountMonthlyLimit != null) {
+        limit = configured == null ? options.accountMonthlyLimit : Math.min(configured, options.accountMonthlyLimit);
+      }
+      if (limit == null) {
+        if (window === "monthly" && options.required) checks.push({ scopeType, limit: null, exposure: 0, required: true, window });
+        continue;
+      }
+      const exposure = await usageAndOutstandingTx(tx, { ...exposureInput, now: input.now, window });
+      checks.push({ scopeType, limit, exposure: exposure.exposureMicros, required: false, window });
+    }
+  };
+  await add("customer", String(input.userId), { userId: input.userId }, { ownerUserId: input.userId, accountMonthlyLimit: input.account.monthlySpendLimitMicros });
+  if (input.businessId) await add("business", String(input.businessId), { userId: input.userId, businessId: input.businessId }, { ownerUserId: input.userId });
+  if (input.taskKey) await add("task", input.taskKey, { userId: input.userId, taskKey: input.taskKey }, { ownerUserId: input.userId });
+  await add("global_provider", input.providerId, { providerId: input.providerId }, { required: true });
+  for (const check of checks) {
+    if (check.required && check.limit === null) return { code: "global_provider_limit_missing", reason: `no active global provider spending limit exists for ${input.providerId}; paid compute execution fails closed` };
+    if (check.limit !== null && exactMicroSum([check.exposure, input.amountMicros], "projected compute spending exposure") > check.limit) {
+      return { code: `${check.scopeType}_spending_limit_exceeded`, reason: `${check.scopeType} ${check.window} compute spending limit would be exceeded` };
+    }
+  }
+  return null;
+}
+
+export async function reserveComputeCreditsForOperation(input: {
+  userId: number;
+  businessId?: number | null;
+  providerId: string;
+  resourceKind: string;
+  operationKey: string;
+  taskKey?: string | null;
+  amountMicros: number;
+  maximumAuthorizedCostMicros?: number;
+  idempotencyKey: string;
+  ttlMs?: number;
+  expiresAt?: Date;
+  metadata?: Record<string, unknown>;
+}): Promise<ComputeCreditReservationResult> {
+  const providerId = input.providerId.trim();
+  const resourceKind = input.resourceKind.trim();
+  const operationKey = input.operationKey.trim();
+  if (!providerId || !resourceKind || !operationKey) fail(400, "invalid_operation_scope", "provider, resource kind and operation key are required");
+  if (!input.idempotencyKey.trim()) fail(400, "idempotency_key_required", "operation reservation requires an idempotency key");
+  const amountMicros = micros(input.amountMicros, "operation reservation amount");
+  if (!amountMicros) fail(400, "invalid_operation_amount", "operation reservation amount must be positive");
+  if (input.maximumAuthorizedCostMicros != null && amountMicros > micros(input.maximumAuthorizedCostMicros, "maximum authorized operation cost")) {
+    return { authorized: false, code: "cost_authorization_insufficient", requiredMicros: amountMicros, reason: "operation reservation exceeds the maximum authorized operation cost" };
+  }
+  const now = new Date();
+  const ttlMs = input.ttlMs ?? 10 * 60_000;
+  if (!Number.isSafeInteger(ttlMs) || ttlMs < 1_000 || ttlMs > 3_600_000) fail(400, "invalid_operation_ttl", "operation reservation ttl must be an exact integer between 1 second and 1 hour");
+  const expiresAt = input.expiresAt ?? new Date(now.getTime() + ttlMs);
+
+  return db.transaction(async (tx): Promise<ComputeCreditReservationResult> => {
+    await lockComputeCreditGlobalControls(tx);
+    await lockComputeCreditUser(tx, input.userId);
+    await lockComputeCreditProvider(tx, providerId);
+    const [existing] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.idempotencyKey, input.idempotencyKey)))
+      .for("update")
+      .limit(1);
+    if (existing) {
+      const metadata = operationMetadata(existing);
+      const conflict = existing.providerId !== providerId
+        || (existing.businessId ?? null) !== (input.businessId ?? null)
+        || (existing.taskKey ?? null) !== (input.taskKey ?? null)
+        || existing.amountMicros !== amountMicros
+        || metadata.resourceKind !== resourceKind
+        || metadata.operationKey !== operationKey;
+      if (conflict) fail(409, "idempotency_conflict", "compute operation reservation idempotency key was already used with different financial or scope parameters");
+      const [ledgerEntry] = await tx.select().from(computeCreditLedgerEntriesTable)
+        .where(eq(computeCreditLedgerEntriesTable.entryId, existing.ledgerEntryId ?? "")).limit(1);
+      if (!ledgerEntry) fail(500, "ledger_missing", "existing operation reservation is missing its immutable ledger entry");
+      return { authorized: true, reservation: existing, ledgerEntry, requiredMicros: amountMicros, rateCard: null, expiresAt: existing.expiresAt, deduplicated: true };
+    }
+
+    const [unresolvedUser] = await tx.select({ id: computeCreditReservationsTable.id }).from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.status, "reconciliation_required"))).limit(1);
+    const [unresolvedProvider] = await tx.select({ id: computeCreditReservationsTable.id }).from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.providerId, providerId), eq(computeCreditReservationsTable.status, "reconciliation_required"))).limit(1);
+    if (unresolvedUser || unresolvedProvider) {
+      return { authorized: false, code: "usage_reconciliation_required", requiredMicros: amountMicros, reason: "additional paid compute execution is blocked until unresolved provider usage reconciliation is corrected" };
+    }
+    const account = await ensureAccountTx(tx, input.userId);
+    if (account.emergencySpendBlocked) return { authorized: false, code: "emergency_spend_blocked", requiredMicros: amountMicros, reason: "emergency compute spending controls are enabled for this customer" };
+    if (await globalComputeEmergencyBlockedTx(tx)) return { authorized: false, code: "global_emergency_spend_blocked", requiredMicros: amountMicros, reason: "global emergency compute spending controls are enabled" };
+    if (account.availableMicros < amountMicros) return { authorized: false, code: "insufficient_compute_credits", requiredMicros: amountMicros, reason: `available compute credits ${dollars(account.availableMicros)} are below required authorization ${dollars(amountMicros)}` };
+    const limited = await operationScopeLimitExceededTx(tx, { userId: input.userId, businessId: input.businessId ?? null, taskKey: input.taskKey ?? null, providerId, amountMicros, account, now });
+    if (limited) return { authorized: false, code: limited.code, requiredMicros: amountMicros, reason: limited.reason };
+
+    const reservationId = id("ccr");
+    const [reservation] = await tx.insert(computeCreditReservationsTable).values({
+      reservationId,
+      userId: input.userId,
+      businessId: input.businessId ?? null,
+      computeSessionDbId: null,
+      providerId,
+      taskKey: input.taskKey ?? null,
+      status: "active",
+      amountMicros,
+      expiresAt,
+      idempotencyKey: input.idempotencyKey,
+      metadata: { ...(input.metadata ?? {}), resourceKind, operationKey, executionStatus: "reserved", zeroMarkup: true },
+    }).returning();
+    if (!reservation) fail(500, "reservation_insert_failed", "compute operation reservation insert failed");
+    const ledger = await appendLedgerTx(tx, {
+      userId: input.userId,
+      businessId: input.businessId ?? null,
+      reservationDbId: reservation.id,
+      entryType: "reservation",
+      amountMicros,
+      availableDeltaMicros: -amountMicros,
+      reservedDeltaMicros: amountMicros,
+      consumedDeltaMicros: 0,
+      idempotencyKey: input.idempotencyKey,
+      referenceType: "compute_credit_reservation",
+      referenceId: reservationId,
+      actorType: "system",
+      reason: `atomic ${resourceKind} compute credit reservation`,
+      metadata: { providerId, resourceKind, operationKey },
+    });
+    await tx.update(computeCreditReservationsTable).set({ ledgerEntryId: ledger.entry.entryId, updatedAt: new Date() }).where(eq(computeCreditReservationsTable.id, reservation.id));
+    await notifyLowComputeBalanceTx(tx, input.userId, ledger.account.availableMicros, ledger.account.lowBalanceThresholdMicros);
+    return { authorized: true, reservation: { ...reservation, ledgerEntryId: ledger.entry.entryId }, ledgerEntry: ledger.entry, requiredMicros: amountMicros, rateCard: null, expiresAt, deduplicated: ledger.deduplicated };
+  });
+}
+
+export async function beginComputeOperationExecution(input: {
+  userId: number;
+  reservationId: string;
+  executionReference: string;
+}): Promise<ComputeCreditReservation> {
+  if (!input.executionReference.trim()) fail(400, "execution_reference_required", "operation execution requires an execution reference");
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.reservationId, input.reservationId)))
+      .for("update")
+      .limit(1);
+    if (!reservation) fail(404, "reservation_not_found", "compute operation reservation not found");
+    if (reservation.status !== "active") fail(409, "reservation_not_active", `compute operation reservation is ${reservation.status}`);
+    const metadata = operationMetadata(reservation);
+    const executionStatus = String(metadata.executionStatus ?? "reserved");
+    if (executionStatus === "started") fail(409, "uncertain_repeat_blocked", "this compute operation already started; repeating it could duplicate uncertain billable provider execution");
+    if (executionStatus !== "reserved") fail(409, "operation_already_finalized", `compute operation is already ${executionStatus}; it must not be repeated automatically`);
+    const [updated] = await tx.update(computeCreditReservationsTable).set({
+      metadata: { ...metadata, executionStatus: "started", executionReference: input.executionReference, executionStartedAt: new Date().toISOString() },
+      updatedAt: new Date(),
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+    if (!updated) fail(500, "reservation_update_failed", "compute operation execution-start update failed");
+    return updated;
+  });
+}
+
+export async function finalizeComputeOperationReservation(input: {
+  userId: number;
+  reservationId: string;
+  idempotencyKey: string;
+  outcome: ComputeOperationBillingOutcome;
+  usageStartedAt?: Date | string;
+  usageEndedAt?: Date | string;
+  actorType?: "user" | "ash" | "system" | "admin";
+  actorUserId?: number | null;
+}): Promise<{
+  reservation: ComputeCreditReservation;
+  usageRecord: ComputeUsageRecord | null;
+  ledgerEntries: ComputeCreditLedgerEntry[];
+  billedMicros: number;
+  releasedMicros: number;
+  reconciliationRequired: boolean;
+  deduplicated: boolean;
+}> {
+  if (!input.idempotencyKey.trim()) fail(400, "idempotency_key_required", "operation reconciliation requires an idempotency key");
+  const outcomeData = outcomeSignature(input.outcome);
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, input.userId);
+    const [reservation] = await tx.select().from(computeCreditReservationsTable)
+      .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.reservationId, input.reservationId)))
+      .for("update")
+      .limit(1);
+    if (!reservation) fail(404, "reservation_not_found", "compute operation reservation not found");
+    const metadata = operationMetadata(reservation);
+    const priorFinalization = metadata.finalization as Record<string, unknown> | undefined;
+    let resolvingPriorUncertainty = false;
+    if (priorFinalization) {
+      const sameFinalization = priorFinalization.idempotencyKey === input.idempotencyKey && sameOutcomeSignature(priorFinalization.outcome as Record<string, unknown> | undefined, input.outcome);
+      const priorOutcome = (priorFinalization.outcome ?? {}) as Record<string, unknown>;
+      resolvingPriorUncertainty = !sameFinalization
+        && priorOutcome.kind === "uncertain"
+        && priorFinalization.reconciliationRequired === true
+        && reservation.status === "reconciliation_required"
+        && input.outcome.kind !== "uncertain";
+      if (!sameFinalization && !resolvingPriorUncertainty) {
+        fail(409, "idempotency_conflict", "compute operation reconciliation idempotency key was already used with different outcome parameters");
+      }
+      if (sameFinalization) {
+        const usageRows = await tx.select().from(computeUsageRecordsTable)
+          .where(and(eq(computeUsageRecordsTable.userId, input.userId), eq(computeUsageRecordsTable.idempotencyKey, `${input.idempotencyKey}:usage`))).limit(1);
+        const ledgerRows = await tx.select().from(computeCreditLedgerEntriesTable)
+          .where(and(eq(computeCreditLedgerEntriesTable.userId, input.userId), eq(computeCreditLedgerEntriesTable.reservationDbId, reservation.id)))
+          .orderBy(asc(computeCreditLedgerEntriesTable.createdAt));
+        return {
+          reservation,
+          usageRecord: usageRows[0] ?? null,
+          ledgerEntries: ledgerRows.filter((entry) => String(entry.idempotencyKey).startsWith(`${input.idempotencyKey}:`)),
+          billedMicros: Number(priorFinalization.billedMicros ?? 0),
+          releasedMicros: Number(priorFinalization.releasedMicros ?? 0),
+          reconciliationRequired: reservation.status === "reconciliation_required",
+          deduplicated: true,
+        };
+      }
+    }
+    if (reservation.status !== "active" && reservation.status !== "reconciliation_required") fail(409, "reservation_not_active", `compute operation reservation is ${reservation.status}`);
+    const executionState = String(metadata.executionStatus ?? "reserved");
+    const executionEvidenceStarted = executionState === "started" || (resolvingPriorUncertainty && typeof metadata.executionReference === "string" && metadata.executionReference.length > 0);
+    if (!priorFinalization && input.outcome.kind === "metered" && !executionEvidenceStarted) {
+      fail(409, "operation_execution_not_started", "metered compute operation settlement requires recorded execution start evidence");
+    }
+    if (resolvingPriorUncertainty && input.outcome.kind === "metered" && !executionEvidenceStarted) {
+      fail(409, "operation_execution_not_started", "late metered resolution requires preserved execution start evidence");
+    }
+
+    const now = new Date();
+    const outstanding = reservationOutstanding(reservation);
+    const ledgerEntries: ComputeCreditLedgerEntry[] = [];
+    let usageRecord: ComputeUsageRecord | null = null;
+    let billedMicros = 0;
+    let releasedMicros = 0;
+    let nextStatus = reservation.status;
+    let nextConsumed = reservation.consumedMicros;
+    let nextReleased = reservation.releasedMicros;
+    let executionStatus = "reconciliation_required";
+    let reconciliationRequired = false;
+    let reconciliationReason: string | null = null;
+
+    if (input.outcome.kind === "uncertain") {
+      reconciliationRequired = true;
+      reconciliationReason = input.outcome.reason;
+    } else if (input.outcome.kind === "nonbillable_rejected") {
+      releasedMicros = outstanding;
+      nextReleased += releasedMicros;
+      nextStatus = "released";
+      executionStatus = "completed_nonbillable";
+      if (releasedMicros > 0) {
+        const releaseLedger = await appendLedgerTx(tx, {
+          userId: input.userId,
+          businessId: reservation.businessId,
+          reservationDbId: reservation.id,
+          entryType: "reservation_release",
+          amountMicros: releasedMicros,
+          availableDeltaMicros: releasedMicros,
+          reservedDeltaMicros: -releasedMicros,
+          consumedDeltaMicros: 0,
+          idempotencyKey: `${input.idempotencyKey}:release`,
+          referenceType: "compute_credit_reservation",
+          referenceId: reservation.reservationId,
+          actorType: input.actorType ?? "system",
+          actorUserId: input.actorUserId ?? null,
+          reason: input.outcome.reason,
+          metadata: { resourceKind: metadata.resourceKind ?? null, operationKey: metadata.operationKey ?? null, outcome: "nonbillable_rejected" },
+        });
+        ledgerEntries.push(releaseLedger.entry);
+      }
+    } else {
+      const actualAmount = micros(input.outcome.actualCostMicros, "operation actual cost");
+      if (actualAmount > outstanding) {
+        reconciliationRequired = true;
+        reconciliationReason = "provider usage exceeds authorized operation reservation";
+      } else {
+        billedMicros = actualAmount;
+        if (billedMicros > 0) {
+          const startedAt = asDate(input.usageStartedAt, new Date(now.getTime() - 1));
+          const endedAt = asDate(input.usageEndedAt, now);
+          if (!(startedAt < endedAt)) fail(400, "invalid_usage_window", "usage start must precede usage end");
+          const [insertedUsage] = await tx.insert(computeUsageRecordsTable).values({
+            usageRecordId: id("cur"),
+            userId: input.userId,
+            businessId: reservation.businessId,
+            computeSessionDbId: null,
+            reservationDbId: reservation.id,
+            providerId: reservation.providerId,
+            providerComputerId: null,
+            taskKey: reservation.taskKey,
+            status: input.outcome.usageStatus ?? "metered",
+            amountMicros: billedMicros,
+            usageStartedAt: startedAt,
+            usageEndedAt: endedAt,
+            meteredAt: now,
+            evidence: { resourceKind: metadata.resourceKind ?? null, operationKey: metadata.operationKey ?? null, executionReference: metadata.executionReference ?? null, ...(input.outcome.evidence ?? {}) },
+            idempotencyKey: `${input.idempotencyKey}:usage`,
+          }).returning();
+          if (!insertedUsage) fail(500, "usage_insert_failed", "compute operation usage record insert failed");
+          usageRecord = insertedUsage;
+          const usageLedger = await appendLedgerTx(tx, {
+            userId: input.userId,
+            businessId: reservation.businessId,
+            reservationDbId: reservation.id,
+            entryType: "usage",
+            amountMicros: billedMicros,
+            availableDeltaMicros: 0,
+            reservedDeltaMicros: -billedMicros,
+            consumedDeltaMicros: billedMicros,
+            idempotencyKey: `${input.idempotencyKey}:usage`,
+            referenceType: "compute_usage_record",
+            referenceId: insertedUsage.usageRecordId,
+            actorType: input.actorType ?? "system",
+            actorUserId: input.actorUserId ?? null,
+            reason: `metered ${String(metadata.resourceKind ?? "compute operation")} usage settlement`,
+            metadata: { providerId: reservation.providerId, resourceKind: metadata.resourceKind ?? null, operationKey: metadata.operationKey ?? null },
+          });
+          ledgerEntries.push(usageLedger.entry);
+          nextConsumed += billedMicros;
+        }
+        releasedMicros = outstanding - billedMicros;
+        nextReleased += releasedMicros;
+        nextStatus = billedMicros > 0 ? "settled" : "released";
+        executionStatus = "completed";
+        if (releasedMicros > 0) {
+          const releaseLedger = await appendLedgerTx(tx, {
+            userId: input.userId,
+            businessId: reservation.businessId,
+            reservationDbId: reservation.id,
+            entryType: "reservation_release",
+            amountMicros: releasedMicros,
+            availableDeltaMicros: releasedMicros,
+            reservedDeltaMicros: -releasedMicros,
+            consumedDeltaMicros: 0,
+            idempotencyKey: `${input.idempotencyKey}:release`,
+            referenceType: "compute_credit_reservation",
+            referenceId: reservation.reservationId,
+            actorType: input.actorType ?? "system",
+            actorUserId: input.actorUserId ?? null,
+            reason: "unused compute operation reservation released after exact reconciliation",
+            metadata: { resourceKind: metadata.resourceKind ?? null, operationKey: metadata.operationKey ?? null, outcome: "metered" },
+          });
+          ledgerEntries.push(releaseLedger.entry);
+        }
+      }
+    }
+
+    const finalization = { idempotencyKey: input.idempotencyKey, outcome: outcomeData, billedMicros, releasedMicros, reconciliationRequired, reconciliationReason, finalizedAt: now.toISOString() };
+    const [updated] = await tx.update(computeCreditReservationsTable).set({
+      consumedMicros: nextConsumed,
+      releasedMicros: nextReleased,
+      status: reconciliationRequired ? "reconciliation_required" : nextStatus,
+      lastReconciledAt: reconciliationRequired ? reservation.lastReconciledAt : now,
+      settledAt: reconciliationRequired ? reservation.settledAt : now,
+      updatedAt: now,
+      metadata: {
+        ...metadata,
+        executionStatus,
+        finalization,
+        ...(resolvingPriorUncertainty ? { priorUncertainFinalization: priorFinalization } : {}),
+        ...(reconciliationRequired ? { reconciliationReason, reconciliationEvidence: input.outcome.kind === "metered" ? { actualCostMicros: input.outcome.actualCostMicros, evidence: input.outcome.evidence ?? {} } : input.outcome.evidence ?? {} } : { reconciliationReason: null }),
+      },
+    }).where(eq(computeCreditReservationsTable.id, reservation.id)).returning();
+    if (!updated) fail(500, "reservation_update_failed", "compute operation reservation finalization failed");
+    return { reservation: updated, usageRecord, ledgerEntries, billedMicros, releasedMicros, reconciliationRequired, deduplicated: false };
+  });
 }
 
 export function computeCreditsFinancialAuthorizer(providerId = "e2b") {
@@ -1246,20 +1648,28 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
     if (reservation.status !== "reconciliation_required") {
       fail(409, "reservation_not_reconciliation_required", `compute credit reservation is ${reservation.status}; manual resolution is only available for reconciliation_required reservations`);
     }
-    if (!reservation.computeSessionDbId) fail(409, "reservation_session_missing", "compute credit reservation is not bound to a compute session");
-    const [session] = await tx.select().from(computeSessionsTable)
-      .where(eq(computeSessionsTable.id, reservation.computeSessionDbId))
-      .limit(1);
-    if (!session) fail(404, "compute_session_not_found", "compute session for reservation was not found");
-    if (session.providerComputerId && !["terminated", "failed", "cancelled"].includes(session.state)) {
-      fail(409, "terminate_before_manual_resolution", "provider computer must be terminated or verifiably absent before manual financial resolution");
-    }
-    if (!session.providerComputerId) {
+    let session: ComputeSession | null = null;
+    if (reservation.computeSessionDbId) {
+      const [sessionRow] = await tx.select().from(computeSessionsTable)
+        .where(eq(computeSessionsTable.id, reservation.computeSessionDbId))
+        .limit(1);
+      if (!sessionRow) fail(404, "compute_session_not_found", "compute session for reservation was not found");
+      session = sessionRow;
+      if (session.providerComputerId && !["terminated", "failed", "cancelled"].includes(session.state)) {
+        fail(409, "terminate_before_manual_resolution", "provider computer must be terminated or verifiably absent before manual financial resolution");
+      }
+      if (!session.providerComputerId) {
+        const manualEvidence = (input.evidence ?? {}) as Record<string, unknown>;
+        const providerState = String(manualEvidence.providerComputerState ?? "").toLowerCase();
+        const terminalEvidence = manualEvidence.providerComputerTerminated === true || ["terminated", "stopped", "deleted", "not_found", "absent"].includes(providerState);
+        if (!terminalEvidence) {
+          fail(409, "provider_termination_evidence_required", "manual resolution for a missing provider computer reference requires explicit owner-verified evidence that the provider computer terminated or never existed");
+        }
+      }
+    } else {
       const manualEvidence = (input.evidence ?? {}) as Record<string, unknown>;
-      const providerState = String(manualEvidence.providerComputerState ?? "").toLowerCase();
-      const terminalEvidence = manualEvidence.providerComputerTerminated === true || ["terminated", "stopped", "deleted", "not_found", "absent"].includes(providerState);
-      if (!terminalEvidence) {
-        fail(409, "provider_termination_evidence_required", "manual resolution for a missing provider computer reference requires explicit owner-verified evidence that the provider computer terminated or never existed");
+      if (manualEvidence.providerBillingFinal !== true && manualEvidence.operationTerminated !== true) {
+        fail(409, "provider_final_billing_evidence_required", "manual resolution for a non-session compute operation requires explicit owner-verified final provider billing or termination evidence");
       }
     }
 
@@ -1286,7 +1696,7 @@ export async function resolveComputeReservationManually(adminUserId: number, inp
         computeSessionDbId: reservation.computeSessionDbId,
         reservationDbId: reservation.id,
         providerId: reservation.providerId,
-        providerComputerId: session.providerComputerId,
+        providerComputerId: session?.providerComputerId ?? null,
         taskKey: reservation.taskKey,
         status: "final",
         amountMicros: billedMicros,
@@ -1464,6 +1874,21 @@ export async function runComputeCreditProtectionSweep(options: {
   let reconciliationRequired = 0;
   let providerErrors = 0;
   for (const reservation of expired) {
+    if (!reservation.computeSessionDbId) {
+      const metadata = (reservation.metadata ?? {}) as Record<string, unknown>;
+      const started = metadata.executionStatus === "started";
+      const finalization = await finalizeComputeOperationReservation({
+        userId: reservation.userId,
+        reservationId: reservation.reservationId,
+        idempotencyKey: `sweep-operation-finalize:${reservation.reservationId}`,
+        outcome: started
+          ? { kind: "uncertain", reason: "operation reservation expired after provider execution started; billing could not be verified automatically", evidence: { sweep: true, executionReference: metadata.executionReference ?? null } }
+          : { kind: "nonbillable_rejected", reason: "operation reservation expired before provider execution started", evidence: { sweep: true } },
+      });
+      if (finalization.reconciliationRequired) reconciliationRequired += 1;
+      else expiredReleased += 1;
+      continue;
+    }
     const [storedSession] = reservation.computeSessionDbId
       ? await db.select().from(computeSessionsTable).where(eq(computeSessionsTable.id, reservation.computeSessionDbId)).limit(1)
       : [];

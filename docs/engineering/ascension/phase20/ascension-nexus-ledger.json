@@ -1,0 +1,173 @@
+{
+  "ledgerVersion": "ascension.engineering-ledger.v1",
+  "generatedAtUtc": "2026-12-31T17:38:00Z",
+  "contractVersions": {
+    "nexusMeteredOperation": "ascension.nexus-metered-operation.v1",
+    "cognitive": "ascension.cognitive.v1"
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "infrastructure-compute-brain",
+      "newOperation": "execute_controlled_nexus_missions",
+      "newCapabilities": [
+        "mission budget enforcement through existing task-scoped compute spending limits",
+        "controlled concurrent worker-operation compute accounting",
+        "worker operation reservation execution-start finalization and reconciliation evidence",
+        "inference cost reconciliation through strict centralized OpenRouter accounting"
+      ],
+      "toolsOrSystemsComposed": [
+        "immutable compute credit ledger",
+        "compute credit reservations",
+        "compute usage records",
+        "compute spending limits",
+        "durable runtime job scheduler",
+        "runtime worker settlement",
+        "centralized OpenRouter gateway",
+        "cognitive authority and validation envelope"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "authenticated GET /compute/credits/usage generated contract; no runtime page added in Phase 20"
+    },
+    {
+      "brainId": "cognitive-execution-authority",
+      "newOperation": "strict_nexus_compute unified inference billing authority",
+      "newCapabilities": [
+        "optional strict NEXUS compute billing mode",
+        "explicit financial authority requirement for strict compute inference",
+        "operation and task attribution through unified cognitive inference"
+      ],
+      "toolsOrSystemsComposed": [
+        "unified cognitive inference contract",
+        "centralized OpenRouter gateway",
+        "NEXUS exact compute ledger"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "internal cognitive contract; not directly exposed as a frontend control"
+    }
+  ],
+  "operationalSystemMap": {
+    "creditAuthority": "existing compute_credit_accounts and immutable compute_credit_ledger_entries; no duplicate wallet or ledger",
+    "reservations": "generic non-session exact-micro reservations in compute_credit_reservations with nullable computeSessionDbId",
+    "missionBudgets": "existing task-scoped compute_spending_limits rows with total windows; no second budget system",
+    "spendingScopes": "existing customer, business, task and global-provider controls plus required monthly global-provider cap",
+    "workerExecution": "existing durable runtime queue and claimed-job settlement machinery",
+    "inference": "existing centralized OpenRouter gateway; strict mode bypasses legacy AI-credit deduction and settles exact NEXUS compute cost",
+    "reconciliation": "uncertain non-session operations require authoritative final provider evidence or owner-verified termination/billing evidence",
+    "reporting": "authenticated recent usage endpoint exposes exact micro usage records and zero-markup metadata",
+    "payments": "controlled test checkout processing only; real payment activation remains unauthorized"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/cognitive-foundation/contracts.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/engineering-brain-implementations.ts",
+    "artifacts/api-server/src/lib/cognitive-foundation/register-engineering-brains.ts",
+    "artifacts/api-server/src/lib/compute/credits.ts",
+    "artifacts/api-server/src/lib/compute/nexus-metered-operation.ts",
+    "artifacts/api-server/src/lib/openrouter.ts",
+    "artifacts/api-server/src/lib/runtime/jobs.ts",
+    "artifacts/api-server/src/lib/runtime/worker.ts",
+    "artifacts/api-server/src/routes/compute-credits.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase20-nexus.test.ts",
+    "lib/api-spec/openapi.yaml",
+    "lib/api-client-react/src/generated/api.ts",
+    "lib/api-zod/src/generated/api.ts",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase20/ascension-nexus-ledger.json",
+    "docs/engineering/ascension/phase20/phase20-implementation-report.md"
+  ],
+  "architectureDecisions": {
+    "singleLedger": true,
+    "reservationExecutionFinalizationSeparated": true,
+    "uncertainBillingFailsClosed": true,
+    "lateAuthoritativeEvidenceResolvableExactlyOnce": true,
+    "strictInferenceUsesNexusInsteadOfLegacyDeduction": true,
+    "strictUnifiedInferenceRequiresFinancialAuthority": true,
+    "missionBudgetsUseTaskSpendingScope": true,
+    "existingDurableRuntimeOnly": true,
+    "exactlyOnceExternalProviderExecutionClaimed": false,
+    "realPaymentsActivated": false,
+    "automaticRechargeActivated": false
+  },
+  "implementation": {
+    "operationLifecycle": [
+      "reserve",
+      "begin_execution",
+      "finalize_metered_or_nonbillable_or_uncertain",
+      "reconcile_if_required"
+    ],
+    "resourceKindsSupportedByGenericContract": [
+      "worker_execution",
+      "model_inference",
+      "computer_operation",
+      "media_generation"
+    ],
+    "integratedExecutableResourcesInPhase20": [
+      "strict centralized model inference",
+      "controlled synthetic durable worker operations",
+      "pre-existing compute desktop/session accounting preserved"
+    ],
+    "usageAboveReservationBehavior": "fail closed into reconciliation; customer is not overcharged",
+    "uncertainExpirationBehavior": "started operation becomes reconciliation_required; unstarted operation releases nonbillable",
+    "exactRounding": "fixed decimal ceiling conversion to integer micros; no ledger float multiplication"
+  },
+  "frontendContracts": {
+    "openApiOperationId": "getComputeCreditsUsageContract",
+    "reactQueryClient": "generated",
+    "zodClient": "generated",
+    "runtimePageAdded": false,
+    "decorativeControlAdded": false
+  },
+  "securityVerification": {
+    "strictSchemaValidation": true,
+    "trustedIdentityRequired": true,
+    "explicitFinancialAuthorityRequiredForStrictUnifiedInference": true,
+    "sandboxConfirmationRequiredForControlledMissions": true,
+    "conflictingReplayRejected": true,
+    "sameFinalizationReplayDeduplicated": true,
+    "unresolvedReconciliationBlocksFurtherSpend": true,
+    "meteredSettlementRequiresExecutionStartEvidence": true,
+    "manualNonSessionEvidenceRequired": true,
+    "secretsLoggedOrCommitted": false,
+    "directInferenceProviderAdded": false,
+    "externalAccountsMutated": false
+  },
+  "costAndPerformance": {
+    "controlledMissionOperationCount": 4,
+    "controlledMissionMaxConcurrency": 4,
+    "controlledMissionMeteredUsageMicros": 60003,
+    "controlledMissionReconciliationRequiredCount": 0,
+    "strictInferenceRoundingCasesMicros": [1, 13],
+    "usageEndpointLimit": 100,
+    "syntheticOnly": true,
+    "productionMultiMachineScalingMeasured": false
+  },
+  "testEvidence": {
+    "focusedPhase20": "12 passed / 0 failed / 0 skipped across 1 passed file; final-source run",
+    "focusedWorkerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "focusedMigrations": "67/67 migration records verified in both disposable SCRAM-authenticated PostgreSQL databases",
+    "fullOrdinaryRegression": "1,056 passed / 2 intentionally skipped / 0 failed across 156 passed files and one skipped file",
+    "fullWorkerTei": "3 passed / 0 failed / 0 skipped across 2 passed files",
+    "fullMigrations": "67/67 migration records verified in both disposable SCRAM-authenticated PostgreSQL databases",
+    "apiTypecheck": "passed",
+    "generatedClientTypecheck": "passed",
+    "webBuild": "passed",
+    "phase43": "passed with 1695 operations, 1524 path entries and zero missing scanned operations",
+    "secretScan": "passed with zero findings across 15 scanned inputs",
+    "diffCheck": "passed"
+  },
+  "remainingLimitations": [
+    "real payments and real provider billing remain inactive pending separate authorization",
+    "exactly-once external provider execution is not claimed",
+    "non-strict inference retains legacy credit behavior for compatibility",
+    "real media-generation and additional external worker/provider accounting integrations remain future work",
+    "no dedicated reconciliation dashboard or frontend runtime page was added",
+    "automatic reconciliation of uncertain external billing is intentionally not claimed",
+    "production deployment and live commercial operation remain prohibited"
+  ],
+  "reviewedSourceCheckpoint": {
+    "commit": "09f182ff55e3d774a35932ed0d1fa728f9dc60b7",
+    "tree": "811fb10170d8f269199ff59e6147c03b35c2ee8e",
+    "branch": "devin/1798738764-ascension-phase20-nexus"
+  }
+}

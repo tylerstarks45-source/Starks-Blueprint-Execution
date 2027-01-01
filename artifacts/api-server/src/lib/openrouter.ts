@@ -2,13 +2,19 @@ import { randomUUID } from "crypto";
 import { z } from "zod";
 import { logger } from "./logger";
 import { db } from "@workspace/db";
-import { openrouterUsageTable, creditUsageEventsTable } from "@workspace/db";
+import { openrouterUsageTable, creditUsageEventsTable, type ComputeCreditReservation } from "@workspace/db";
 import { deductForUsage, creditsForTokens, assertCanSpendAi } from "./credits";
 import { isModelCapability } from "./models";
 import { selectModelRoute, type SelectedModelRoute } from "./model-router";
 import { ensureModelCatalogLoaded } from "./model-catalog";
 import { brainResultEnvelopeSchema, unifiedInferenceRequestSchema, type CognitiveRetryPolicy, type UnifiedInferenceRequest } from "./cognitive-foundation/contracts";
 import { hasActiveInferenceCostBudget, recordInferenceRequest } from "./cognitive-foundation/inference-budget";
+import {
+  beginComputeOperationExecution,
+  ComputeCreditError,
+  finalizeComputeOperationReservation,
+  reserveComputeCreditsForOperation,
+} from "./compute/credits";
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const DEFAULT_MAX_CONTEXT_MESSAGES = 80;
@@ -68,6 +74,18 @@ export interface CompletionRequest {
   requestId?: string;
   parentRequestId?: string;
   priority?: InferencePriority;
+  nexusBilling?: {
+    mode: "strict_compute";
+    operationKey?: string;
+    taskKey?: string;
+    maximumCostMicros?: number;
+    resourceKind?: string;
+  };
+  // Internal strict-accounting state set by the centralized gateway after an
+  // atomic NEXUS reservation. These fields are never serialized to OpenRouter.
+  nexusReservationId?: string;
+  nexusProviderExecutionStarted?: boolean;
+  nexusExecutionConflict?: boolean;
   imageBase64?: string;
   imageMimeType?: "image/png" | "image/jpeg";
   signal?: AbortSignal;
@@ -356,6 +374,21 @@ async function fetchWithRateLimitRecovery(body: Record<string, unknown>, request
     await assertInferenceSpendAllowed(request);
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
+    if (strictNexusBilling(request) && request.nexusReservationId && !request.nexusProviderExecutionStarted) {
+      try {
+        await beginComputeOperationExecution({
+          userId: request.userId!,
+          reservationId: request.nexusReservationId,
+          executionReference: request.requestId ?? randomUUID(),
+        });
+        request.nexusProviderExecutionStarted = true;
+      } catch (err) {
+        if (err instanceof ComputeCreditError && ["uncertain_repeat_blocked", "operation_already_finalized", "reservation_not_active"].includes(err.code)) {
+          request.nexusExecutionConflict = true;
+        }
+        throw err;
+      }
+    }
     let response: Response | null = null;
     const retryPolicy = request.retryPolicy;
     const maxAttempts = Math.max(1, Math.min(5, retryPolicy?.maxAttempts ?? 3));
@@ -625,8 +658,163 @@ async function deductChatCredits(request: CompletionRequest, totalTokens: number
   }
 }
 
+function strictNexusBilling(request: CompletionRequest) {
+  return request.nexusBilling?.mode === "strict_compute" ? request.nexusBilling : null;
+}
+
+interface StrictInferenceAccountingState {
+  reservation: ComputeCreditReservation;
+  operationKey: string;
+  maximumCostMicros: number;
+  settlementAttempted: boolean;
+}
+
+function expandedDecimalText(costUsd: number): string {
+  const text = costUsd.toString().toLowerCase();
+  if (!text.includes("e")) return text;
+  const [mantissa, exponentText] = text.split("e");
+  const exponent = Number(exponentText);
+  if (!Number.isSafeInteger(exponent) || !mantissa) return text;
+  const [wholeText, fractionText = ""] = mantissa.split(".");
+  const digits = `${wholeText}${fractionText}`;
+  const decimalPosition = wholeText.length + exponent;
+  if (decimalPosition <= 0) return `0.${"0".repeat(-decimalPosition)}${digits}`;
+  if (decimalPosition >= digits.length) return `${digits}${"0".repeat(decimalPosition - digits.length)}`;
+  return `${digits.slice(0, decimalPosition)}.${digits.slice(decimalPosition)}`;
+}
+
+export function usdToMicrosCeil(costUsd: number): number | null {
+  if (!Number.isFinite(costUsd) || costUsd < 0) return null;
+  const decimalText = expandedDecimalText(costUsd);
+  if (!/^\d+(\.\d+)?$/.test(decimalText)) return null;
+  const [wholeText, fractionText = ""] = decimalText.split(".");
+  const whole = Number(wholeText);
+  if (!Number.isSafeInteger(whole)) return null;
+  const firstSixFractionDigits = Number((fractionText + "000000").slice(0, 6));
+  const hasRemainderBeyondMicros = /[1-9]/.test(fractionText.slice(6));
+  const micros = whole * 1_000_000 + firstSixFractionDigits + (hasRemainderBeyondMicros ? 1 : 0);
+  return Number.isSafeInteger(micros) ? micros : null;
+}
+
+async function prepareStrictInferenceAccounting(request: CompletionRequest, route: SelectedModelRoute, requestId: string): Promise<StrictInferenceAccountingState | null> {
+  const strict = strictNexusBilling(request);
+  if (!strict) return null;
+  if (request.userId == null) throw new ComputeCreditError(400, "nexus_billing_user_required", "strict NEXUS inference billing requires an authenticated numeric user attribution");
+  const operationKey = strict.operationKey?.trim() || `inference:${requestId}`;
+  const configuredMaximum = strict.maximumCostMicros ?? request.maxCostMicros;
+  if (configuredMaximum != null && (!Number.isSafeInteger(configuredMaximum) || configuredMaximum <= 0)) {
+    throw new ComputeCreditError(400, "invalid_inference_cost_authority", "strict NEXUS inference maximum cost must be a positive exact integer number of micro-dollars");
+  }
+  if (strict.maximumCostMicros != null && request.maxCostMicros != null && strict.maximumCostMicros > request.maxCostMicros) {
+    throw new ComputeCreditError(400, "inference_cost_authority_conflict", "strict NEXUS operation maximum cannot exceed the inference request maximum cost");
+  }
+  const amountMicrosInput = configuredMaximum ?? route.estimatedCostMicros;
+  if (amountMicrosInput == null || !Number.isSafeInteger(amountMicrosInput) || amountMicrosInput <= 0) {
+    throw new ComputeCreditError(400, "inference_cost_authority_missing", "strict NEXUS inference billing requires a positive estimated or configured maximum cost in exact micro-dollars");
+  }
+  const amountMicros = amountMicrosInput;
+  const taskKey = strict.taskKey?.trim() || (request.missionId != null ? `mission:${String(request.missionId)}` : undefined);
+  const reserved = await reserveComputeCreditsForOperation({
+    userId: request.userId,
+    businessId: typeof request.businessId === "number" ? request.businessId : null,
+    providerId: "openrouter",
+    resourceKind: strict.resourceKind ?? "model_inference",
+    operationKey,
+    taskKey,
+    amountMicros,
+    maximumAuthorizedCostMicros: configuredMaximum ?? amountMicros,
+    idempotencyKey: `nexus-inference-reserve:${operationKey}`,
+    ttlMs: Math.min(600_000, Math.max(60_000, defaultInferenceTimeoutMs() + 60_000)),
+    metadata: {
+      requestId,
+      traceId: request.traceId ?? null,
+      brainId: request.brainId ?? null,
+      specialistRoleId: request.specialistRoleId ?? null,
+      missionId: request.missionId == null ? null : String(request.missionId),
+      estimatedCostMicros: route.estimatedCostMicros,
+      routedModel: route.model,
+      routingMode: route.routingMode,
+    },
+  });
+  if (!reserved.authorized) {
+    const statusCode = reserved.code === "insufficient_compute_credits" ? 402 : 403;
+    throw new ComputeCreditError(statusCode, reserved.code ?? "nexus_billing_rejected", reserved.reason ?? "strict NEXUS inference billing authorization was rejected");
+  }
+  request.nexusReservationId = reserved.reservation.reservationId;
+  return {
+    reservation: reserved.reservation,
+    operationKey,
+    maximumCostMicros: amountMicros,
+    settlementAttempted: false,
+  };
+}
+
+function explicitNonbillableProviderRejection(status: number | null): boolean {
+  return status != null && [400, 401, 402, 403, 404, 409, 413, 422, 429].includes(status);
+}
+
+async function settleStrictInferenceAccounting(input: {
+  request: CompletionRequest;
+  state: StrictInferenceAccountingState | null;
+  startedAtMs: number;
+  actualCostUsd?: number | null;
+  providerHttpStatus?: number | null;
+  providerRequestId?: string | null;
+  success: boolean;
+  streamFinished?: boolean;
+  errorMessage?: string | null;
+  model?: string | null;
+  totalTokens?: number;
+}): Promise<void> {
+  const state = input.state;
+  if (!state || state.settlementAttempted) return;
+  state.settlementAttempted = true;
+  const request = input.request;
+  const providerStarted = request.nexusProviderExecutionStarted === true;
+  const evidence: Record<string, unknown> = {
+    requestId: request.requestId ?? null,
+    providerRequestId: input.providerRequestId ?? null,
+    providerHttpStatus: input.providerHttpStatus ?? null,
+    model: input.model ?? null,
+    success: input.success,
+    errorMessage: input.errorMessage == null ? null : sanitizeProviderErrorText(input.errorMessage),
+    providerCostUsd: input.actualCostUsd ?? null,
+    costQuantization: "ceil_to_exact_micros",
+  };
+  let outcome;
+  if (!providerStarted && request.nexusExecutionConflict) {
+    return;
+  }
+  if (!providerStarted) {
+    outcome = { kind: "nonbillable_rejected" as const, reason: "inference did not reach billable provider execution", evidence };
+  } else if (!input.success && explicitNonbillableProviderRejection(input.providerHttpStatus ?? null)) {
+    outcome = { kind: "nonbillable_rejected" as const, reason: `provider explicitly rejected inference before billable execution with status ${input.providerHttpStatus}`, evidence };
+  } else if (input.streamFinished === false) {
+    outcome = { kind: "uncertain" as const, reason: "interrupted inference stream makes final provider billing uncertain", evidence };
+  } else if (input.actualCostUsd == null) {
+    outcome = { kind: "uncertain" as const, reason: input.success ? "provider response omitted authoritative final cost" : "provider execution outcome makes final billing uncertain", evidence };
+  } else {
+    const actualCostMicros = usdToMicrosCeil(input.actualCostUsd);
+    if (actualCostMicros == null) outcome = { kind: "uncertain" as const, reason: "provider cost could not be represented as exact micro-dollars", evidence };
+    else outcome = { kind: "metered" as const, actualCostMicros, evidence: { ...evidence, actualCostMicros }, usageStatus: "metered" as const };
+  }
+  try {
+    await finalizeComputeOperationReservation({
+      userId: request.userId!,
+      reservationId: state.reservation.reservationId,
+      idempotencyKey: `nexus-inference-final:${state.operationKey}`,
+      outcome,
+      usageStartedAt: new Date(input.startedAtMs),
+      usageEndedAt: new Date(),
+      actorType: "system",
+    });
+  } catch (err) {
+    logger.error({ err, requestId: request.requestId, reservationId: state.reservation.reservationId }, "Strict NEXUS inference settlement failed; reservation remains for reconciliation or expiration sweep");
+  }
+}
+
 async function assertInferenceSpendAllowed(request: CompletionRequest): Promise<void> {
-  if (request.userId == null) return;
+  if (request.userId == null || strictNexusBilling(request)) return;
   try {
     await assertCanSpendAi(request.userId);
   } catch (err) {
@@ -646,11 +834,33 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   recordInferenceRequest(route.estimatedCostMicros);
+  const strictAccounting = await prepareStrictInferenceAccounting(request, route, requestId);
   await assertInferenceSpendAllowed(request);
 
   logger.info({ model: route.model, userId: request.userId, requestId, streaming: true, priority: inferencePriority(request.priority), capability: route.capability }, "Sending streaming OpenRouter request");
 
-  const { response, release: releaseStreamSlot } = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, true), request);
+  let fetchedStream: { response: Response; release: () => void };
+  try {
+    fetchedStream = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, true), request);
+  } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    await settleStrictInferenceAccounting({
+      request,
+      state: strictAccounting,
+      startedAtMs: started,
+      actualCostUsd: null,
+      providerHttpStatus: null,
+      providerRequestId: null,
+      success: false,
+      streamFinished: false,
+      errorMessage,
+      model: route.model,
+      totalTokens: 0,
+    });
+    throw err;
+  }
+  const { response, release: releaseStreamSlot } = fetchedStream;
+  const providerHttpStatus = response.status;
   if (!response.ok) {
     releaseStreamSlot();
     const errBody = sanitizeProviderErrorText(await response.text());
@@ -670,6 +880,19 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
     } catch (logErr) {
       logger.error({ err: logErr }, "Failed to log failed streaming OpenRouter usage");
     }
+    await settleStrictInferenceAccounting({
+      request,
+      state: strictAccounting,
+      startedAtMs: started,
+      actualCostUsd: null,
+      providerHttpStatus,
+      providerRequestId: response.headers.get("x-request-id"),
+      success: false,
+      streamFinished: false,
+      errorMessage,
+      model: route.model,
+      totalTokens: 0,
+    });
     throw new Error(errorMessage);
   }
 
@@ -735,20 +958,34 @@ export async function* streamCompletion(request: CompletionRequest): AsyncGenera
     const cancelled = !streamFinished || (errorMessage != null && /abort/i.test(errorMessage));
 
     try {
-      if (request.userId != null && fullContent.length > 0) {
+      if (request.userId != null && !strictNexusBilling(request) && fullContent.length > 0) {
         await deductChatCredits(request, totalTokens, billedModel);
       }
     } finally {
       releaseStreamSlot();
     }
 
+    const actualCost = usageCost(finalUsage as unknown as Record<string, unknown> | undefined);
+    await settleStrictInferenceAccounting({
+      request,
+      state: strictAccounting,
+      startedAtMs: started,
+      actualCostUsd: actualCost,
+      providerHttpStatus,
+      providerRequestId,
+      success: success && streamFinished,
+      streamFinished,
+      errorMessage,
+      model: billedModel,
+      totalTokens,
+    });
     try {
       await recordUsage(request, requestId, route, {
         model: billedModel,
         promptTokens: finalUsage?.prompt_tokens ?? 0,
         completionTokens: finalUsage?.completion_tokens ?? 0,
         totalTokens,
-        actualCost: usageCost(finalUsage as unknown as Record<string, unknown> | undefined),
+        actualCost,
         success: success && streamFinished,
         errorMessage,
         latencyMs,
@@ -771,6 +1008,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
   await ensureModelCatalogLoaded();
   const route = resolveRoute(request, prepared.messages);
   recordInferenceRequest(route.estimatedCostMicros);
+  const strictAccounting = await prepareStrictInferenceAccounting(request, route, requestId);
   await assertInferenceSpendAllowed(request);
 
   logger.info({
@@ -788,11 +1026,13 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
   let cancelled = false;
   let releaseCompletionSlot: (() => void) | undefined;
   let failedProviderRequestId: string | null = null;
+  let providerHttpStatus: number | null = null;
 
   try {
     const fetched = await fetchWithRateLimitRecovery(completionBody(request, route, prepared.messages, false), request);
     const { response } = fetched;
     releaseCompletionSlot = fetched.release;
+    providerHttpStatus = response.status;
 
     if (!response.ok) {
       failedProviderRequestId = response.headers.get("x-request-id");
@@ -841,7 +1081,7 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
 
     logger.info({ model: result.model, totalTokens: result.totalTokens, requestId, latencyMs }, "OpenRouter completion succeeded");
 
-    if (request.userId != null) {
+    if (request.userId != null && !strictNexusBilling(request)) {
       await deductChatCredits(request, result.totalTokens, result.model);
     }
     validateRegisteredOutput(request, content);
@@ -854,6 +1094,18 @@ export async function complete(request: CompletionRequest): Promise<CompletionRe
     logger.error({ err: sanitizeProviderErrorText(errorMessage), requestId }, "OpenRouter completion failed");
     throw err;
   } finally {
+    await settleStrictInferenceAccounting({
+      request,
+      state: strictAccounting,
+      startedAtMs: started,
+      actualCostUsd: result?.actualCost != null ? Number(result.actualCost) : null,
+      providerHttpStatus,
+      providerRequestId: result?.providerRequestId ?? failedProviderRequestId,
+      success,
+      errorMessage,
+      model: result?.model ?? route.model,
+      totalTokens: result?.totalTokens ?? 0,
+    });
     releaseCompletionSlot?.();
     try {
       await recordUsage(request, requestId, route, {
@@ -910,6 +1162,9 @@ export async function completeUnifiedInference(input: unknown): Promise<Completi
   if (unified.authority.maxCostMicros != null && unified.maxCostMicros != null && unified.maxCostMicros > unified.authority.maxCostMicros) {
     throw new Error("Unified inference request exceeds the maximum cost carried by its execution authority");
   }
+  if (unified.authority.nexusBillingMode === "strict_nexus_compute" && unified.authority.financialActionsAllowed !== true) {
+    throw new Error("Strict NEXUS compute inference billing requires explicit financial execution authority");
+  }
 
   const outputSchema = unified.outputSchemaReference ? UNIFIED_OUTPUT_SCHEMAS[unified.outputSchemaReference] : undefined;
   const completionRequest: CompletionRequest = {
@@ -931,6 +1186,14 @@ export async function completeUnifiedInference(input: unknown): Promise<Completi
     taskClassification: unified.taskClassification,
     dataSensitivity: unified.dataSensitivity,
     maxCostMicros: unified.maxCostMicros ?? unified.authority.maxCostMicros,
+    nexusBilling: unified.authority.nexusBillingMode === "strict_nexus_compute"
+      ? {
+        mode: "strict_compute",
+        operationKey: unified.authority.nexusOperationKey,
+        taskKey: unified.authority.nexusTaskKey,
+        maximumCostMicros: unified.maxCostMicros ?? unified.authority.maxCostMicros,
+      }
+      : undefined,
     deadlineAt: unified.deadlineAt,
     outputSchemaReference: unified.outputSchemaReference,
     retryPolicy: unified.retryPolicy,

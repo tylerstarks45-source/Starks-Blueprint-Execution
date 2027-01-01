@@ -49277,8 +49277,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-
-  # ── Phase 43 generated baseline contracts ─────────────────────────────
   /executive-brain/multi-business-operations:
     post:
       operationId: postExecutiveBrainMultiBusinessOperationsContract
@@ -49292,6 +49290,27 @@ paths:
             schema:
               type: object
               additionalProperties: true
+      responses:
+        "200":
+          description: Successful JSON response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractJsonObject"
+        default:
+          description: Error response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # ── Phase 43 generated baseline contracts ─────────────────────────────
+  /compute/credits/usage:
+    get:
+      operationId: getComputeCreditsUsageContract
+      tags: [phase43-contracts]
+      summary: "GET /compute/credits/usage"
+      description: "Phase 43 generated baseline contract for artifacts/api-server/src/routes/compute-credits.ts. Request field names and simple primitive types are statically inferred; server-side validation remains authoritative."
       responses:
         "200":
           description: Successful JSON response

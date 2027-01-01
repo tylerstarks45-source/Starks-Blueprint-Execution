@@ -6,7 +6,8 @@ import { completeStructured } from "../openrouter";
 import { createBuilderProject, executeBuilderOperation, readBuilderFile, startBuilderSession } from "../builder-backend";
 import { appendAshConversation, loadAshConversation } from "../ash-agent/conversation";
 import { freezeBusinessContext, requireBusinessContext } from "../business-context";
-import { createOmegaTask, executeOmegaRuntimeTask, getOmegaCosts, getOmegaTelemetry, initializeOmegaWorkforce } from "../omega-workforce";
+import { createOmegaTask, getOmegaCosts, getOmegaTelemetry, initializeOmegaWorkforce } from "../omega-workforce";
+import { coordinateOmegaSpecialistProject, executeOmegaTaskWithRuntimeLease } from "../omega-workforce/project-execution";
 import { decide } from "../ash-control/policy";
 import { assessOperationalRisk } from "../execution-risk/operational-risk-engine";
 import { assessFinancialRisk } from "../execution-risk/financial-risk-engine";
@@ -78,17 +79,6 @@ function requireServiceResult<T>(value: T, operation: string): T {
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
-}
-
-function safeOmegaEvidence(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map((item) => safeOmegaEvidence(item));
-  if (!value || typeof value !== "object") return value;
-  const safe: Record<string, unknown> = {};
-  for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
-    if (/credential|password|secret|token|api[-_]?key|private[-_]?key/i.test(key)) continue;
-    safe[key] = safeOmegaEvidence(nested);
-  }
-  return safe;
 }
 
 function riskLevel(score: number): RiskLevel {
@@ -388,8 +378,9 @@ export function communicationBrainImplementation(): BrainImplementation<Communic
       if (!first) throw new Error("ASH conversation append failed before mission execution");
       let execution: Record<string, unknown> = { status: task.status ?? "queued", reviewDecision: null };
       let executionSettled = false;
+      if (input.executeMission && typeof task.runtimeJobId !== "string") throw new Error("communication mission did not receive a durable runtime job id");
       const executionPromise = input.executeMission
-        ? executeOmegaRuntimeTask({ omegaTaskId: taskId }).then((value) => {
+        ? executeOmegaTaskWithRuntimeLease({ taskId, runtimeJobId: String(task.runtimeJobId), workerKey: `${input.idempotencyKey}:mission` }).then((value) => {
           executionSettled = true;
           return value;
         }, (err) => {
@@ -607,11 +598,16 @@ const omegaInputSchema = z.object({
 const omegaOutputSchema = z.object({
   operation: z.literal("execute_multidisciplinary_specialist_project"),
   workforceInitialized: z.boolean(),
+  projectContractVersion: z.string(),
+  projectId: z.string(),
+  runtimeJobsCompleted: z.number().int().min(0),
   departmentsUsed: z.array(z.string()).min(2),
   specialistResults: z.array(z.object({
     departmentKey: z.string(),
     taskId: z.string(),
     runtimeJobId: z.string().nullable(),
+    runtimeJobStatus: z.string(),
+    roleKey: z.string().nullable(),
     status: z.string(),
     reviewDecision: z.string().nullable(),
     qualityScore: z.number().nullable(),
@@ -639,59 +635,58 @@ export function omegaWorkforceBrainImplementation(): BrainImplementation<OmegaWo
     supportedTaskClassifications: ["workforce_coordination", "multidisciplinary_project", "specialist_execution"],
     modelProfiles: [],
     resourceLimits: { maxExecutionMs: 180_000, maxInferenceRequests: 0 },
-    evaluationSuiteReference: "ascension.phase07.omega_multidisciplinary_execution",
+    evaluationSuiteReference: "ascension.phase17.omega_multidisciplinary_execution",
     execute: async (input, context) => {
       requireMatchingTrustedUser(input.userId, context);
       await requireOwnedBusinessIfPresent(input.userId, input.businessId);
-      const initialized = await initializeOmegaWorkforce(input.userId);
-      if (!initialized) throw new Error("OMEGA workforce initialization did not produce policy evidence");
-      const specialistResults: OmegaWorkforceBrainOutput["specialistResults"] = [];
-      const producedEvidence: Record<string, unknown> = { objective: input.objective };
-      let evidenceConsumerCount = 0;
-      for (const department of input.departments) {
-        const created = await createOmegaTask(input.userId, {
-          businessId: input.businessId,
+      const projectKey = input.idempotencyKey.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "omega-project";
+      const project = await coordinateOmegaSpecialistProject({
+        projectKey,
+        userId: input.userId,
+        businessId: input.businessId,
+        objective: input.objective,
+        maxParallel: 2,
+        tasks: input.departments.map((department, index) => ({
+          key: `dept-${index + 1}`,
           departmentKey: department.departmentKey,
           title: department.taskTitle,
           instructions: department.instructions,
-          input: { objective: input.objective, ...(Object.keys(producedEvidence).length > 1 ? { upstreamEvidence: safeOmegaEvidence(producedEvidence) } : {}) },
+          dependsOn: index === 0 ? [] : [`dept-${index}`],
           costBudgetCents: input.costBudgetCentsPerTask,
           requiresReview: true,
-          idempotencyKey: `${input.idempotencyKey}:${department.departmentKey}`,
-        });
-        const task = objectRecord(objectRecord(created).task);
-        const execution = objectRecord(await executeOmegaRuntimeTask({ omegaTaskId: String(task.taskId ?? "") }));
-        const result = objectRecord(execution.result);
-        const inputKeys = Array.isArray(result.inputKeys) ? result.inputKeys : [];
-        if (inputKeys.includes("upstreamEvidence")) evidenceConsumerCount += 1;
-        producedEvidence[department.departmentKey] = result;
-        specialistResults.push({
-          departmentKey: department.departmentKey,
-          taskId: String(task.taskId ?? execution.taskId ?? ""),
-          runtimeJobId: typeof task.runtimeJobId === "string" ? task.runtimeJobId : null,
-          status: String(execution.status ?? task.status ?? "unknown"),
-          reviewDecision: execution.reviewDecision == null ? null : String(execution.reviewDecision),
-          qualityScore: typeof execution.qualityScore === "number" ? execution.qualityScore : null,
-          resultKeys: Object.keys(result).slice(0, 12),
-          costCents: Number(execution.costCents ?? 0),
-        });
+        })),
+      });
+      if (project.status !== "completed") {
+        throw new Error(`OMEGA specialist execution incomplete: ${project.tasks.map((row) => `${String(row.key)}:${String(row.status)}`).join(", ")}`);
       }
-      if (specialistResults.some((row) => row.status !== "completed")) {
-        throw new Error(`OMEGA specialist execution incomplete: ${specialistResults.map((row) => `${row.departmentKey}:${row.status}`).join(", ")}`);
-      }
+      const specialistResults = project.tasks.map((row) => ({
+        departmentKey: String(row.departmentKey),
+        taskId: String(row.taskId),
+        runtimeJobId: typeof row.runtimeJobId === "string" ? row.runtimeJobId : null,
+        runtimeJobStatus: String(row.runtimeJobStatus),
+        roleKey: typeof row.roleKey === "string" ? row.roleKey : null,
+        status: String(row.status),
+        reviewDecision: row.reviewDecision == null ? null : String(row.reviewDecision),
+        qualityScore: typeof row.qualityScore === "number" ? row.qualityScore : null,
+        resultKeys: Array.isArray(row.resultKeys) ? row.resultKeys.map(String) : [],
+        costCents: Number(row.costCents ?? 0),
+      }));
       const costs = objectRecord(await getOmegaCosts(input.userId));
       const telemetry = objectRecord(await getOmegaTelemetry(input.userId));
       return {
         operation: input.operation,
         workforceInitialized: true,
+        projectContractVersion: String(project.contractVersion),
+        projectId: String(project.projectId),
+        runtimeJobsCompleted: Number(project.runtimeJobsCompleted),
         departmentsUsed: input.departments.map((row) => row.departmentKey),
         specialistResults,
-        structuredResultsExchanged: evidenceConsumerCount > 0,
-        evidenceConsumerCount,
-        reviewedDeliverables: specialistResults.every((row) => row.reviewDecision != null),
+        structuredResultsExchanged: project.structuredResultsExchanged === true,
+        evidenceConsumerCount: Number(project.handoffCount ?? 0),
+        reviewedDeliverables: project.reviewedDeliverables === true,
         exactCentCostEvidence: Object.keys(costs).length > 0 && Object.keys(telemetry).length > 0,
         continuous150AgentsRunning: false,
-        totalCostCents: specialistResults.reduce((sum, row) => sum + row.costCents, 0),
+        totalCostCents: Number(project.totalCostCents ?? 0),
       };
     },
     validateOutcome: async (output) => ({
@@ -700,7 +695,8 @@ export function omegaWorkforceBrainImplementation(): BrainImplementation<OmegaWo
         && output.evidenceConsumerCount > 0
         && output.reviewedDeliverables
         && output.exactCentCostEvidence
-        && output.specialistResults.every((row) => row.status === "completed")
+        && output.runtimeJobsCompleted === output.specialistResults.length
+        && output.specialistResults.every((row) => row.status === "completed" && row.runtimeJobStatus === "completed")
         && !output.continuous150AgentsRunning,
       summary: `OMEGA brain coordinated ${output.specialistResults.length} reviewed specialist deliverables across ${output.departmentsUsed.length} departments`,
     }),

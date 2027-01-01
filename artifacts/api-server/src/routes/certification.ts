@@ -9,6 +9,7 @@ import {
 } from "@workspace/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { requireAdmin } from "../lib/auth";
+import { logger } from "../lib/logger";
 import { runFullCertification }    from "../lib/certification/cert-orchestrator";
 import { buildAdminCertificationPackage } from "../lib/certification/cert-admin-engine";
 import { validateArchitecture }    from "../lib/certification/cert-validation-engine";
@@ -16,6 +17,7 @@ import { checkAllLaws }            from "../lib/certification/cert-law-engine";
 import { validateDependencies }    from "../lib/certification/cert-dependency-engine";
 import { measureAllDomainHealth }  from "../lib/certification/cert-health-engine";
 import { computeLaunchReadiness }  from "../lib/certification/cert-launch-engine";
+import { buildAscensionBackendCertification } from "../lib/ascension-certification";
 
 export const certificationRouter = Router();
 
@@ -26,15 +28,37 @@ const CertRunBodySchema = z.object({
 
 // M-03: certification runs are expensive — limit to 3 per 10 minutes per admin
 const certRunWindows = new Map<number, number[]>();
-function checkCertRateLimit(callerId: number): boolean {
+const certReadWindows = new Map<number, number[]>();
+function checkCertRateLimit(callerId: number, windows: Map<number, number[]> = certRunWindows): boolean {
   const now = Date.now();
   const cutoff = now - 10 * 60 * 1000;
-  const prior = (certRunWindows.get(callerId) ?? []).filter((t) => t > cutoff);
+  const prior = (windows.get(callerId) ?? []).filter((t) => t > cutoff);
   if (prior.length >= 3) return false;
   prior.push(now);
-  certRunWindows.set(callerId, prior);
+  windows.set(callerId, prior);
   return true;
 }
+
+// GET /certification/ascension-backend: machine-readable ASCENSION backend
+// certification. Read-only admin evidence; secret values are intentionally
+// excluded and expensive reads are rate-limited.
+certificationRouter.get("/ascension-backend", async (req, res): Promise<void> => {
+  const caller = await requireAdmin(req, res);
+  if (!caller) return;
+  if (!checkCertRateLimit(caller.id, certReadWindows)) {
+    res.status(429).json({ error: "Too many certification reads — wait 10 minutes before retrying" });
+    return;
+  }
+  try {
+    res.status(200).json({
+      generatedAt: new Date().toISOString(),
+      certification: buildAscensionBackendCertification(),
+    });
+  } catch (err) {
+    logger.error({ err, userId: caller.id }, "ASCENSION backend certification failed");
+    res.status(500).json({ error: "ASCENSION backend certification failed" });
+  }
+});
 
 // ── POST /certification/run ────────────────────────────────────────────────
 // Trigger a full certification run (admin only).

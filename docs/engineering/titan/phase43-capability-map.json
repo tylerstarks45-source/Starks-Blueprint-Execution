@@ -4775,12 +4775,12 @@
           "openApiOperationId": "getAiOpenrouterModelsContract",
           "path": "/ai/openrouter/models",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -4817,12 +4817,12 @@
           "openApiOperationId": "postAiOpenrouterSendTestPromptContract",
           "path": "/ai/openrouter/send-test-prompt",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -4915,12 +4915,12 @@
           "openApiOperationId": "postAiOpenrouterTestModelContract",
           "path": "/ai/openrouter/test-model",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -4965,12 +4965,12 @@
           "openApiOperationId": "getAiOpenrouterUsageContract",
           "path": "/ai/openrouter/usage",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5006,12 +5006,12 @@
           "openApiOperationId": "deleteAiTestingClearErrorsContract",
           "path": "/ai/testing/clear-errors",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5047,12 +5047,12 @@
           "openApiOperationId": "deleteAiTestingClearUsageStatsContract",
           "path": "/ai/testing/clear-usage-stats",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5088,12 +5088,12 @@
           "openApiOperationId": "getAiTestingErrorHistoryContract",
           "path": "/ai/testing/error-history",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5129,12 +5129,12 @@
           "openApiOperationId": "getAiTestingRequestHistoryContract",
           "path": "/ai/testing/request-history",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5170,12 +5170,12 @@
           "openApiOperationId": "postAiTestingTestAllModelsContract",
           "path": "/ai/testing/test-all-models",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5274,12 +5274,12 @@
           "openApiOperationId": "listAdminActivity",
           "path": "/admin/activity",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5304,12 +5304,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5325,12 +5325,12 @@
           "openApiOperationId": "createAdminActivity",
           "path": "/admin/activity",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5359,12 +5359,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5380,12 +5380,12 @@
           "openApiOperationId": "getAdminAiAnalyticsContract",
           "path": "/admin/ai-analytics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5411,12 +5411,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5432,12 +5432,12 @@
           "openApiOperationId": "getAdminAnalytics",
           "path": "/admin/analytics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5459,12 +5459,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5480,12 +5480,12 @@
           "openApiOperationId": "getAdminAnalyticsCreditCostsContract",
           "path": "/admin/analytics/credit-costs",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5509,12 +5509,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5530,12 +5530,12 @@
           "openApiOperationId": "getAdminBusinessOpsAnalytics",
           "path": "/admin/business-ops-analytics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5559,12 +5559,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5580,12 +5580,12 @@
           "openApiOperationId": "rotateCredentialKey",
           "path": "/admin/credentials/rotate-key",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5614,12 +5614,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5635,12 +5635,12 @@
           "openApiOperationId": "getAdminDashboard",
           "path": "/admin/dashboard",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5662,12 +5662,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5683,12 +5683,12 @@
           "openApiOperationId": "getAdminEmailHealthContract",
           "path": "/admin/email-health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5712,12 +5712,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5733,12 +5733,12 @@
           "openApiOperationId": "getAdminEmailStatusContract",
           "path": "/admin/email-status",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5762,12 +5762,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5783,12 +5783,12 @@
           "openApiOperationId": "postAdminEmailStatusTestContract",
           "path": "/admin/email-status/test",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5819,12 +5819,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5840,12 +5840,12 @@
           "openApiOperationId": "getAdminHealth",
           "path": "/admin/health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5867,12 +5867,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5888,12 +5888,12 @@
           "openApiOperationId": "getAdminMarketplaceStatsContract",
           "path": "/admin/marketplace-stats",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5917,12 +5917,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5938,12 +5938,12 @@
           "openApiOperationId": "testAdminOpenRouter",
           "path": "/admin/openrouter/test",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -5972,12 +5972,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -5993,12 +5993,12 @@
           "openApiOperationId": "getAdminPlatformConfigContract",
           "path": "/admin/platform-config",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6022,12 +6022,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6043,12 +6043,12 @@
           "openApiOperationId": "patchAdminPlatformConfigContract",
           "path": "/admin/platform-config",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6085,12 +6085,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6106,12 +6106,12 @@
           "openApiOperationId": "listPlatformUsers",
           "path": "/admin/platform-users",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6133,12 +6133,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6154,12 +6154,12 @@
           "openApiOperationId": "getAdminPlatformUsersIdContract",
           "path": "/admin/platform-users/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6185,12 +6185,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6206,12 +6206,12 @@
           "openApiOperationId": "updatePlatformUser",
           "path": "/admin/platform-users/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6242,12 +6242,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6263,12 +6263,12 @@
           "openApiOperationId": "adjustPlatformUserCredits",
           "path": "/admin/platform-users/{id}/credits",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6299,12 +6299,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6320,12 +6320,12 @@
           "openApiOperationId": "postAdminPlatformUsersIdSendResetContract",
           "path": "/admin/platform-users/{id}/send-reset",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6358,12 +6358,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6379,12 +6379,12 @@
           "openApiOperationId": "postAdminPushPlatformUpdateContract",
           "path": "/admin/push-platform-update",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6421,12 +6421,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6442,12 +6442,12 @@
           "openApiOperationId": "getAdminRevenue",
           "path": "/admin/revenue",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6475,12 +6475,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6496,12 +6496,12 @@
           "openApiOperationId": "getAdminStripeStatusContract",
           "path": "/admin/stripe-status",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6525,12 +6525,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6546,12 +6546,12 @@
           "openApiOperationId": "getAdminStripeOverviewContract",
           "path": "/admin/stripe/overview",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6575,12 +6575,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6596,12 +6596,12 @@
           "openApiOperationId": "postAdminStripeProvisionUserContract",
           "path": "/admin/stripe/provision-user",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6655,12 +6655,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6676,12 +6676,12 @@
           "openApiOperationId": "getAdminStripeStatusContract2",
           "path": "/admin/stripe/status",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6705,12 +6705,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6726,12 +6726,12 @@
           "openApiOperationId": "getAdminStripeUnprovisionedSessionsContract",
           "path": "/admin/stripe/unprovisioned-sessions",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6755,12 +6755,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6776,12 +6776,12 @@
           "openApiOperationId": "listSystemHealth",
           "path": "/admin/system-health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6803,12 +6803,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6824,12 +6824,12 @@
           "openApiOperationId": "recordSystemHealth",
           "path": "/admin/system-health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6858,12 +6858,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6879,12 +6879,12 @@
           "openApiOperationId": "getAdminUsageByUser",
           "path": "/admin/usage/by-user",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6908,12 +6908,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6929,12 +6929,12 @@
           "openApiOperationId": "listAdminUsers",
           "path": "/admin/users",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -6956,12 +6956,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -6977,12 +6977,12 @@
           "openApiOperationId": "createAdminUser",
           "path": "/admin/users",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -7011,12 +7011,12 @@
           "testEvidence": [
             "admin-bootstrap-hardening.test.ts",
             "admin-operational-routes.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "browser-agent-authority.test.ts",
             "builder-runtime-isolation.test.ts",
             "custom-integrations.test.ts",
             "knowledge-graph-auth.test.ts",
-            "launch-hardening-admin.test.ts",
-            "nexus-compute-credits.test.ts"
+            "launch-hardening-admin.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Admin backend capability"
@@ -7073,12 +7073,12 @@
         "endpointSpecificStaticMatches": [
           "admin-bootstrap-hardening.test.ts",
           "admin-operational-routes.test.ts",
+          "ascension-phase24-backend-certification.test.ts",
           "browser-agent-authority.test.ts",
           "builder-runtime-isolation.test.ts",
           "custom-integrations.test.ts",
           "knowledge-graph-auth.test.ts",
-          "launch-hardening-admin.test.ts",
-          "nexus-compute-credits.test.ts"
+          "launch-hardening-admin.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -7140,12 +7140,12 @@
           "openApiOperationId": "createAffiliateLink",
           "path": "/affiliate-links",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -7188,12 +7188,12 @@
           "openApiOperationId": "deleteAffiliateLink",
           "path": "/affiliate-links/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -7231,12 +7231,12 @@
           "openApiOperationId": "updateAffiliateLink",
           "path": "/affiliate-links/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -7437,12 +7437,12 @@
           "openApiOperationId": "postAiOrchestratorBrainDistillContract",
           "path": "/ai-orchestrator/brain/distill",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8114,12 +8114,12 @@
           "openApiOperationId": "getAnalyticsAdminChurnRiskContract",
           "path": "/analytics/admin/churn-risk",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8165,12 +8165,12 @@
           "openApiOperationId": "getAnalyticsAdminCohortsContract",
           "path": "/analytics/admin/cohorts",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8215,12 +8215,12 @@
           "openApiOperationId": "getAnalyticsAdminLtvContract",
           "path": "/analytics/admin/ltv",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8265,12 +8265,12 @@
           "openApiOperationId": "getAnalyticsAdminPlatformFunnelContract",
           "path": "/analytics/admin/platform-funnel",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8315,12 +8315,12 @@
           "openApiOperationId": "getAnalyticsAdminUserHealthContract",
           "path": "/analytics/admin/user-health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -8366,12 +8366,12 @@
           "openApiOperationId": "postAnalyticsAdminWeeklyDigestContract",
           "path": "/analytics/admin/weekly-digest",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -12981,12 +12981,12 @@
           "openApiOperationId": "createBlueprintCategory",
           "path": "/blueprint-categories",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13029,12 +13029,12 @@
           "openApiOperationId": "deleteBlueprintCategory",
           "path": "/blueprint-categories/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13115,12 +13115,12 @@
           "openApiOperationId": "updateBlueprintCategory",
           "path": "/blueprint-categories/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13223,12 +13223,12 @@
           "openApiOperationId": "listPendingBlueprints",
           "path": "/admin/blueprints/pending",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13271,12 +13271,12 @@
           "openApiOperationId": "reviewBlueprint",
           "path": "/admin/blueprints/{id}/review-status",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13328,12 +13328,12 @@
           "openApiOperationId": "deleteBlueprintStep",
           "path": "/blueprint-steps/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13375,12 +13375,12 @@
           "openApiOperationId": "updateBlueprintStep",
           "path": "/blueprint-steps/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13481,12 +13481,12 @@
           "openApiOperationId": "createBlueprint",
           "path": "/blueprints",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13630,12 +13630,12 @@
           "openApiOperationId": "deleteBlueprint",
           "path": "/blueprints/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -13724,12 +13724,12 @@
           "openApiOperationId": "updateBlueprint",
           "path": "/blueprints/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -14139,12 +14139,12 @@
           "openApiOperationId": "createBlueprintStep",
           "path": "/blueprints/{id}/steps",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -24271,8 +24271,8 @@
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase13-mcp.test.ts",
-            "business-intelligence.test.ts",
-            "capabilities.test.ts"
+            "ascension-phase24-backend-certification.test.ts",
+            "business-intelligence.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Capabilities backend capability"
@@ -24337,8 +24337,8 @@
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase13-mcp.test.ts",
-            "business-intelligence.test.ts",
-            "capabilities.test.ts"
+            "ascension-phase24-backend-certification.test.ts",
+            "business-intelligence.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Capabilities backend capability"
@@ -24394,8 +24394,8 @@
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase11-evolution-technology.test.ts",
             "ascension-phase13-mcp.test.ts",
-            "business-intelligence.test.ts",
-            "capabilities.test.ts"
+            "ascension-phase24-backend-certification.test.ts",
+            "business-intelligence.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Capabilities backend capability"
@@ -24456,8 +24456,8 @@
           "ascension-phase10-unified-tools.test.ts",
           "ascension-phase11-evolution-technology.test.ts",
           "ascension-phase13-mcp.test.ts",
-          "business-intelligence.test.ts",
-          "capabilities.test.ts"
+          "ascension-phase24-backend-certification.test.ts",
+          "business-intelligence.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -25388,6 +25388,47 @@
           "approvalRequirements": "no_additional_approval_detected_statically",
           "businessContext": "not_required",
           "cancellationSupport": "not_applicable_or_not_detected",
+          "endpointId": "GET /certification/ascension-backend",
+          "executionStatus": "read_model",
+          "method": "GET",
+          "openApiCoverage": "existing_or_generated",
+          "openApiOperationId": "getCertificationAscensionBackendContract",
+          "path": "/certification/ascension-backend",
+          "permissions": {
+            "activeAccountRequired": true,
+            "adminRequired": true,
+            "authenticated": true,
+            "ownerScoped": false,
+            "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
+            "public": false
+          },
+          "progressEvents": [],
+          "requestSchema": {
+            "body": null,
+            "pathParameters": [],
+            "query": []
+          },
+          "responseSchema": {
+            "additionalProperties": true,
+            "observedEnvelopeKeys": [],
+            "precision": "statically_inferred_envelope; generated OpenAPI uses the compatible JSON object contract",
+            "successStatus": 200,
+            "type": "object"
+          },
+          "source": {
+            "file": "artifacts/api-server/src/routes/certification.ts",
+            "line": 45
+          },
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
+          "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
+          "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
+        },
+        {
+          "approvalRequirements": "no_additional_approval_detected_statically",
+          "businessContext": "not_required",
+          "cancellationSupport": "not_applicable_or_not_detected",
           "endpointId": "GET /certification/compliance",
           "executionStatus": "read_model",
           "method": "GET",
@@ -25395,12 +25436,12 @@
           "openApiOperationId": "getCertificationComplianceContract",
           "path": "/certification/compliance",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25419,9 +25460,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 142
+            "line": 166
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25436,12 +25479,12 @@
           "openApiOperationId": "getCertificationDomainsContract",
           "path": "/certification/domains",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25462,9 +25505,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 123
+            "line": 147
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25479,12 +25524,12 @@
           "openApiOperationId": "getCertificationHealthContract",
           "path": "/certification/health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25503,9 +25548,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 155
+            "line": 179
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25520,12 +25567,12 @@
           "openApiOperationId": "getCertificationLaunchReport",
           "path": "/certification/launch-report",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25551,9 +25598,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 67
+            "line": 91
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25568,12 +25617,12 @@
           "openApiOperationId": "getCertificationRegistryContract",
           "path": "/certification/registry",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25592,9 +25641,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 170
+            "line": 194
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25609,12 +25660,12 @@
           "openApiOperationId": "getCertificationResults",
           "path": "/certification/results",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25633,9 +25684,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 111
+            "line": 135
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25650,12 +25703,12 @@
           "openApiOperationId": "revalidateCertification",
           "path": "/certification/revalidate",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25681,9 +25734,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 88
+            "line": 112
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25698,12 +25753,12 @@
           "openApiOperationId": "runCertification",
           "path": "/certification/run",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [
             "durable status polling",
@@ -25738,9 +25793,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 41
+            "line": 65
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25755,12 +25812,12 @@
           "openApiOperationId": "getCertificationSignoffsContract",
           "path": "/certification/signoffs",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25779,9 +25836,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 194
+            "line": 218
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         },
@@ -25796,12 +25855,12 @@
           "openApiOperationId": "getCertificationSnapshotsContract",
           "path": "/certification/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -25820,9 +25879,11 @@
           },
           "source": {
             "file": "artifacts/api-server/src/routes/certification.ts",
-            "line": 182
+            "line": 206
           },
-          "testEvidence": [],
+          "testEvidence": [
+            "ascension-phase24-backend-certification.test.ts"
+          ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
         }
@@ -25878,7 +25939,9 @@
       "surface": "signed_in_experience",
       "testEvidence": {
         "contractCompletenessTest": "artifacts/api-server/src/__tests__/phase43-contract-mapping.test.ts",
-        "endpointSpecificStaticMatches": [],
+        "endpointSpecificStaticMatches": [
+          "ascension-phase24-backend-certification.test.ts"
+        ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
       "userFacingPurpose": "Build 045: Cognitive Certification & Launch Readiness \u2014 REST Routes"
@@ -30430,12 +30493,12 @@
           "openApiOperationId": "getConnectionAudit",
           "path": "/connections/audit",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -30527,12 +30590,12 @@
           "openApiOperationId": "discoverConnections",
           "path": "/connections/discover",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -30580,12 +30643,12 @@
           "openApiOperationId": "postConnectionsEvaluateContract",
           "path": "/connections/evaluate",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -30633,12 +30696,12 @@
           "openApiOperationId": "getConnectionsHealthContract",
           "path": "/connections/health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -30729,12 +30792,12 @@
           "openApiOperationId": "postConnectionsRefreshContract",
           "path": "/connections/refresh",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -30896,12 +30959,12 @@
           "openApiOperationId": "getConnectionSnapshots",
           "path": "/connections/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -36907,12 +36970,12 @@
           "openApiOperationId": "getOperatingChannelsContract",
           "path": "/operating/channels",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -36950,12 +37013,12 @@
           "openApiOperationId": "postOperatingDiagnosticsContract",
           "path": "/operating/diagnostics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -37000,12 +37063,12 @@
           "openApiOperationId": "postOperatingDiscoverContract",
           "path": "/operating/discover",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -37093,12 +37156,12 @@
           "openApiOperationId": "getOperatingReceiptsContract",
           "path": "/operating/receipts",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -37239,12 +37302,12 @@
           "openApiOperationId": "getOperatingSnapshotsContract",
           "path": "/operating/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -37282,12 +37345,12 @@
           "openApiOperationId": "getOperatingWorkspacesContract",
           "path": "/operating/workspaces",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56375,12 +56438,12 @@
           "openApiOperationId": "getGraphContract",
           "path": "/graph",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56419,12 +56482,12 @@
           "openApiOperationId": "getGraphConfidenceContract",
           "path": "/graph/confidence",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56465,12 +56528,12 @@
           "openApiOperationId": "getGraphEdgeIdContract",
           "path": "/graph/edge/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56511,12 +56574,12 @@
           "openApiOperationId": "getGraphEvidenceContract",
           "path": "/graph/evidence",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56557,12 +56620,12 @@
           "openApiOperationId": "getGraphNodeIdContract",
           "path": "/graph/node/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56603,12 +56666,12 @@
           "openApiOperationId": "getGraphPathContract",
           "path": "/graph/path",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56651,12 +56714,12 @@
           "openApiOperationId": "postGraphQueryContract",
           "path": "/graph/query",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56707,12 +56770,12 @@
           "openApiOperationId": "postGraphRebuildContract",
           "path": "/graph/rebuild",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [
             "durable status polling",
@@ -56761,12 +56824,12 @@
           "openApiOperationId": "getGraphRegistryContract",
           "path": "/graph/registry",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -56805,12 +56868,12 @@
           "openApiOperationId": "getGraphSnapshotsContract",
           "path": "/graph/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57636,12 +57699,12 @@
           "openApiOperationId": "getLaunchBlockers",
           "path": "/launch-hardening/blockers",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57679,12 +57742,12 @@
           "openApiOperationId": "getLaunchFindings",
           "path": "/launch-hardening/findings",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57722,12 +57785,12 @@
           "openApiOperationId": "postLaunchHardeningImportAuditContract",
           "path": "/launch-hardening/import-audit",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57772,12 +57835,12 @@
           "openApiOperationId": "postLaunchHardeningRecalculateContract",
           "path": "/launch-hardening/recalculate",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57822,12 +57885,12 @@
           "openApiOperationId": "getLaunchHardeningRegistryContract",
           "path": "/launch-hardening/registry",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57865,12 +57928,12 @@
           "openApiOperationId": "getLaunchHardeningRegressionsContract",
           "path": "/launch-hardening/regressions",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57908,12 +57971,12 @@
           "openApiOperationId": "getLaunchHardeningSnapshots",
           "path": "/launch-hardening/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57951,12 +58014,12 @@
           "openApiOperationId": "getLaunchHardeningStatus",
           "path": "/launch-hardening/status",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -57994,12 +58057,12 @@
           "openApiOperationId": "postLaunchHardeningVerifyContract",
           "path": "/launch-hardening/verify",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -58224,12 +58287,12 @@
           "openApiOperationId": "getAdminSocialProofSettingsContract",
           "path": "/admin/social-proof-settings",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -58271,12 +58334,12 @@
           "openApiOperationId": "patchAdminSocialProofSettingsContract",
           "path": "/admin/social-proof-settings",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -58374,12 +58437,12 @@
           "openApiOperationId": "patchLeaderboardEventsIdFeatureContract",
           "path": "/leaderboard/events/{id}/feature",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -59226,12 +59289,12 @@
           "openApiOperationId": "getAdminLogs",
           "path": "/admin/logs",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -61074,12 +61137,12 @@
           "openApiOperationId": "createNotification",
           "path": "/notifications",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -69043,12 +69106,12 @@
           "openApiOperationId": "getAdminReferralsContract",
           "path": "/admin/referrals",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -69855,7 +69918,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -69907,7 +69970,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -69971,7 +70034,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70021,7 +70084,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70083,7 +70146,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70145,7 +70208,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70207,7 +70270,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70223,12 +70286,12 @@
           "openApiOperationId": "getRuntimeOperationsContract",
           "path": "/runtime/operations",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -70257,7 +70320,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70312,7 +70375,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70362,7 +70425,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70424,7 +70487,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70474,7 +70537,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70536,7 +70599,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70598,7 +70661,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70650,7 +70713,7 @@
             "ascension-phase17-omega-workforce.test.ts",
             "ascension-phase19-multi-business.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "ash-live.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Runtime backend capability"
@@ -70715,7 +70778,7 @@
           "ascension-phase17-omega-workforce.test.ts",
           "ascension-phase19-multi-business.test.ts",
           "ascension-phase20-nexus.test.ts",
-          "ash-live.test.ts"
+          "ascension-phase24-backend-certification.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -74299,12 +74362,12 @@
           "openApiOperationId": "getSkillsAnalyticsContract",
           "path": "/skills/analytics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -74342,12 +74405,12 @@
           "openApiOperationId": "patchSkillsIdContract",
           "path": "/skills/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -75145,7 +75208,7 @@
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase15-apex-autonomous-software.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "nexus-compute-architecture.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -75231,7 +75294,7 @@
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase15-apex-autonomous-software.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "nexus-compute-architecture.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -75281,7 +75344,7 @@
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase15-apex-autonomous-software.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "nexus-compute-architecture.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -75338,7 +75401,7 @@
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase15-apex-autonomous-software.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "nexus-compute-architecture.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -75410,7 +75473,7 @@
             "ascension-phase14-computer-browser.test.ts",
             "ascension-phase15-apex-autonomous-software.test.ts",
             "ascension-phase20-nexus.test.ts",
-            "nexus-compute-architecture.test.ts"
+            "ascension-phase24-backend-certification.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "factoryBuildId: z.number().int().positive().optional(),"
@@ -75472,7 +75535,7 @@
           "ascension-phase14-computer-browser.test.ts",
           "ascension-phase15-apex-autonomous-software.test.ts",
           "ascension-phase20-nexus.test.ts",
-          "nexus-compute-architecture.test.ts"
+          "ascension-phase24-backend-certification.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -79289,12 +79352,12 @@
           "openApiOperationId": "createToolCategory",
           "path": "/tool-categories",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79337,12 +79400,12 @@
           "openApiOperationId": "deleteToolCategory",
           "path": "/tool-categories/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79380,12 +79443,12 @@
           "openApiOperationId": "updateToolCategory",
           "path": "/tool-categories/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79521,10 +79584,10 @@
             "ascension-phase08-helix-extensions.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "ash-agent-recorded-eval.test.ts",
             "ash-agent.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Tools backend capability"
@@ -79540,12 +79603,12 @@
           "openApiOperationId": "createTool",
           "path": "/tools",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79576,10 +79639,10 @@
             "ascension-phase08-helix-extensions.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "ash-agent-recorded-eval.test.ts",
             "ash-agent.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Tools backend capability"
@@ -79595,12 +79658,12 @@
           "openApiOperationId": "deleteTool",
           "path": "/tools/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79626,10 +79689,10 @@
             "ascension-phase08-helix-extensions.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "ash-agent-recorded-eval.test.ts",
             "ash-agent.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Tools backend capability"
@@ -79676,10 +79739,10 @@
             "ascension-phase08-helix-extensions.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "ash-agent-recorded-eval.test.ts",
             "ash-agent.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Tools backend capability"
@@ -79695,12 +79758,12 @@
           "openApiOperationId": "updateTool",
           "path": "/tools/{id}",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -79733,10 +79796,10 @@
             "ascension-phase08-helix-extensions.test.ts",
             "ascension-phase10-unified-tools.test.ts",
             "ascension-phase13-mcp.test.ts",
+            "ascension-phase24-backend-certification.test.ts",
             "ash-agent-recorded-eval.test.ts",
             "ash-agent.test.ts",
-            "ash-insights.test.ts",
-            "ash-live.test.ts"
+            "ash-insights.test.ts"
           ],
           "testEvidencePrecision": "endpoint-or-module static test matches; Phase 43 contract completeness test additionally covers every endpoint contract",
           "userFacingPurpose": "Tools backend capability"
@@ -79795,10 +79858,10 @@
           "ascension-phase08-helix-extensions.test.ts",
           "ascension-phase10-unified-tools.test.ts",
           "ascension-phase13-mcp.test.ts",
+          "ascension-phase24-backend-certification.test.ts",
           "ash-agent-recorded-eval.test.ts",
           "ash-agent.test.ts",
-          "ash-insights.test.ts",
-          "ash-live.test.ts"
+          "ash-insights.test.ts"
         ],
         "regressionEvidence": "full backend regression recorded in phase43-validation.json"
       },
@@ -81221,12 +81284,12 @@
           "openApiOperationId": "postAssetsInitializeContract",
           "path": "/assets/initialize",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -81597,12 +81660,12 @@
           "openApiOperationId": "getAssetsSnapshotsContract",
           "path": "/assets/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -81886,12 +81949,12 @@
           "openApiOperationId": "getRuntimeBuilderHealthContract",
           "path": "/runtime/builder-health",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -81934,12 +81997,12 @@
           "openApiOperationId": "getRuntimeDiagnosticsContract",
           "path": "/runtime/diagnostics",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -82578,12 +82641,12 @@
           "openApiOperationId": "getRuntimeSnapshotsContract",
           "path": "/runtime/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -83198,12 +83261,12 @@
           "openApiOperationId": "getProcessesSnapshotsContract",
           "path": "/processes/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -84129,12 +84192,12 @@
           "openApiOperationId": "getCustomersSnapshotsContract",
           "path": "/customers/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": true,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -85969,12 +86032,12 @@
           "openApiOperationId": "registerPlatformApplication",
           "path": "/platform/applications",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -86141,12 +86204,12 @@
           "openApiOperationId": "registerPlatformCommands",
           "path": "/platform/commands",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -86546,12 +86609,12 @@
           "openApiOperationId": "postPlatformRuntimeInitializeContract",
           "path": "/platform/runtime/initialize",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [
             "durable status polling",
@@ -86652,12 +86715,12 @@
           "openApiOperationId": "getPlatformSnapshots",
           "path": "/platform/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -89627,12 +89690,12 @@
           "openApiOperationId": "postWorkspaceInitializeContract",
           "path": "/workspace/initialize",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -90153,12 +90216,12 @@
           "openApiOperationId": "getWorkspaceSnapshotsContract",
           "path": "/workspace/snapshots",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -90255,12 +90318,12 @@
           "openApiOperationId": "postWorkspaceTemplatesContract",
           "path": "/workspace/templates",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -97582,12 +97645,12 @@
           "openApiOperationId": "putComputeNexusOwnerAccountRestrictionContract",
           "path": "/compute/nexus/owner/account-restriction",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -97669,12 +97732,12 @@
           "openApiOperationId": "getComputeNexusOwnerAuditReviewContract",
           "path": "/compute/nexus/owner/audit-review",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -97719,12 +97782,12 @@
           "openApiOperationId": "getComputeNexusOwnerComputersContract",
           "path": "/compute/nexus/owner/computers",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -97769,12 +97832,12 @@
           "openApiOperationId": "postComputeNexusOwnerComputersSessionIdEmergencyShutdownContract",
           "path": "/compute/nexus/owner/computers/{sessionId}/emergency-shutdown",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [
             "durable status polling",
@@ -97835,12 +97898,12 @@
           "openApiOperationId": "postComputeNexusOwnerComputersSessionIdSuspendContract",
           "path": "/compute/nexus/owner/computers/{sessionId}/suspend",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [
             "durable status polling",
@@ -97895,12 +97958,12 @@
           "openApiOperationId": "putComputeNexusOwnerGlobalSpendingLimitContract",
           "path": "/compute/nexus/owner/global-spending-limit",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -97969,12 +98032,12 @@
           "openApiOperationId": "postComputeNexusOwnerOmegaComputeBudgetContract",
           "path": "/compute/nexus/owner/omega-compute-budget",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98039,12 +98102,12 @@
           "openApiOperationId": "getComputeNexusOwnerOverviewContract",
           "path": "/compute/nexus/owner/overview",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98087,12 +98150,12 @@
           "openApiOperationId": "postComputeNexusOwnerProfileActivationContract",
           "path": "/compute/nexus/owner/profile-activation",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98148,12 +98211,12 @@
           "openApiOperationId": "getComputeNexusOwnerProfileCatalogContract",
           "path": "/compute/nexus/owner/profile-catalog",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98196,12 +98259,12 @@
           "openApiOperationId": "putComputeNexusOwnerProfileConfigContract",
           "path": "/compute/nexus/owner/profile-config",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98274,12 +98337,12 @@
           "openApiOperationId": "putComputeNexusOwnerProviderMaintenanceContract",
           "path": "/compute/nexus/owner/provider-maintenance",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98344,12 +98407,12 @@
           "openApiOperationId": "postComputeNexusOwnerProviderRateCardsContract",
           "path": "/compute/nexus/owner/provider-rate-cards",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -98440,12 +98503,12 @@
           "openApiOperationId": "postComputeNexusOwnerReconciliationReservationIdResolveContract",
           "path": "/compute/nexus/owner/reconciliation/{reservationId}/resolve",
           "permissions": {
-            "activeAccountRequired": false,
+            "activeAccountRequired": true,
             "adminRequired": true,
-            "authenticated": false,
+            "authenticated": true,
             "ownerScoped": false,
             "precision": "statically inferred from router middleware and endpoint auth markers; API-key/webhook endpoints may use alternate credentials",
-            "public": true
+            "public": false
           },
           "progressEvents": [],
           "requestSchema": {
@@ -100063,27 +100126,27 @@
       "purpose": "Universal Connections Hub"
     }
   },
-  "generatedAtUtc": "2026-12-31T20:05:31.804098Z",
+  "generatedAtUtc": "2026-12-31T21:12:09.449020Z",
   "method": "Read-only static analysis of runtime router mounts, route handlers, zod/manual field evidence, auth markers, tests, lifecycle ASH tools and required future page architecture. It does not perform a visual redesign or claim live production behavior.",
   "name": "complete_frontend_backend_contract_mapping",
   "openApi": {
     "coverage": {
       "added": {
-        "operations": 1,
-        "pathEntries": 1
+        "operations": 0,
+        "pathEntries": 0
       },
       "after": {
         "missingExamples": [],
         "missingScannedOperations": 0,
-        "operations": 1697,
-        "pathEntries": 1526
+        "operations": 1698,
+        "pathEntries": 1527
       },
       "before": {
-        "coveredScannedOperations": 1696,
-        "operations": 1696,
-        "pathEntries": 1525
+        "coveredScannedOperations": 1698,
+        "operations": 1698,
+        "pathEntries": 1527
       },
-      "generatedOperationsRefreshed": 1524,
+      "generatedOperationsRefreshed": 1526,
       "staleOperationsRemoved": []
     },
     "file": "lib/api-spec/openapi.yaml",
@@ -100101,11 +100164,11 @@
   "schemaVersion": 1,
   "statistics": {
     "capabilities": 155,
-    "operations": 1697,
+    "operations": 1698,
     "publicShellCapabilities": 4,
     "requiredFuturePages": 12,
     "routeFiles": 155,
     "signedInCapabilities": 151,
-    "uniquePaths": 1526
+    "uniquePaths": 1527
   }
 }

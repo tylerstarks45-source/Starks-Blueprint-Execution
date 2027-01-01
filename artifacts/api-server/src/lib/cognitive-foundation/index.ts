@@ -7,6 +7,7 @@
 // architecture.
 
 export * from "./types";
+export * from "./contracts";
 export * from "./brain-registry";
 export * from "./capability-registry";
 export * from "./extension-points";
@@ -104,7 +105,7 @@ export interface CognitiveFoundationSummary {
  *  Synchronous registration; health-cache warm-up runs in the background so
  *  startup latency is unaffected. Never throws — a cognitive-foundation
  *  failure must not prevent the API server from starting. */
-export function initializeCognitiveFoundation(): CognitiveFoundationSummary {
+export function initializeCognitiveFoundation(options: { warmHealth?: boolean } = {}): CognitiveFoundationSummary {
   if (!initialized) {
     try {
       declareFutureIntelligenceExtensionPoints();
@@ -171,7 +172,7 @@ export function initializeCognitiveFoundation(): CognitiveFoundationSummary {
 
       // Warm the health cache so the Executive Brain's zero-I/O advisory
       // (getCachedHealthConcerns) has data soon after boot.
-      void getCognitiveHealthReport()
+      if (options.warmHealth !== false) void getCognitiveHealthReport()
         .then((report) => {
           logger.info(
             { overall: report.overall, counts: report.counts },

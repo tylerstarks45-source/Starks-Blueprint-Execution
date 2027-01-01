@@ -47,6 +47,7 @@ import { connectorScope, loadConnectorCredentials } from "../connector-actions";
 import { executeOmegaRuntimeTask, failOmegaRuntimeTaskExecution, getOmegaRuntimeTaskStatus, OmegaTaskCancelledError, OmegaTaskExecutionInProgressError } from "../omega-workforce";
 import { handleComputeExecuteTaskJob, handleComputeMonitorJob, handleComputeProvisionJob } from "../compute/orchestrator";
 import { adaptOperationRuntimeHandler } from "../adapt/orchestrator";
+import { executeScheduledTaskJob } from "./scheduled-task-execution";
 
 // Notify the owner (deduped) that an AI-powered automation paused because their
 // credit balance hit zero, with a one-click link to top up.
@@ -98,6 +99,7 @@ const JOB_LEASE_MS = envBoundedInteger("RUNTIME_JOB_LEASE_MS", 60_000, 15_000, 5
 const JOB_HEARTBEAT_INTERVAL_MS = Math.max(5_000, Math.floor(JOB_LEASE_MS / 3));
 const WORKER_CAPACITY = envBoundedInteger("RUNTIME_WORKER_CONCURRENCY", 1, 1, 8);
 const JOB_TYPE_CONCURRENCY = envBoundedInteger("RUNTIME_JOB_TYPE_CONCURRENCY", 4, 1, 32);
+const JOB_TENANT_CONCURRENCY = envBoundedInteger("RUNTIME_JOB_TENANT_CONCURRENCY", 8, 1, 64);
 let running = false;
 let inFlight: Promise<void> = Promise.resolve();
 let workerRegistration: RuntimeWorkerRegistration | null = null;
@@ -174,6 +176,7 @@ function invokeHandler(jobType: string, payload: Record<string, unknown>, contex
     case "system_startup":          return handleSystemStartup(payload);
     case "health_check":            return handleHealthCheck(payload);
     case "ash_task":                return handleAshTask(payload);
+    case "scheduled_task":          return executeScheduledTaskJob(payload, context);
     case "send_email":              return handleSendEmail(payload);
     case "business_health_analysis":return handleBusinessHealthAnalysis(payload);
     case "business_improvement_pass":return handleBusinessImprovementPass(payload);
@@ -1041,6 +1044,7 @@ export function startWorker(): void {
           workerDbId: registration.id,
           leaseMs: JOB_LEASE_MS,
           maxActivePerType: JOB_TYPE_CONCURRENCY,
+          maxActivePerTenant: JOB_TENANT_CONCURRENCY,
         });
         if (!job) break;
         trackClaimedJob(job, registration);
@@ -1060,6 +1064,7 @@ export function startWorker(): void {
       pollIntervalMs: POLL_INTERVAL_MS,
       jobLeaseMs: JOB_LEASE_MS,
       perTypeConcurrency: JOB_TYPE_CONCURRENCY,
+      perTenantConcurrency: JOB_TENANT_CONCURRENCY,
     },
   })
     .then(async (registration) => {

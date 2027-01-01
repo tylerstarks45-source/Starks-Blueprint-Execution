@@ -14,23 +14,26 @@ import { eq, and, inArray } from "drizzle-orm";
 import { logger } from "../logger";
 import { BUSINESS_CONTEXT_CONTRACT_VERSION, freezeBusinessContext, type FrozenBusinessContext } from "../business-context";
 
-export type JobType =
-  | "connector_test"
-  | "system_startup"
-  | "health_check"
-  | "system_shutdown"
-  | "scheduled_task"
-  | "ash_task"
-  | "send_email"
-  | "media_gen_video"
-  | "media_gen_audio"
-  | "business_health_analysis"
-  | "business_improvement_pass"
-  | "omega_agent_task"
-  | "compute_provision"
-  | "compute_execute_task"
-  | "compute_monitor_session"
-  | "adapt_operation";
+export const JOB_TYPES = [
+  "connector_test",
+  "system_startup",
+  "health_check",
+  "system_shutdown",
+  "scheduled_task",
+  "ash_task",
+  "send_email",
+  "media_gen_video",
+  "media_gen_audio",
+  "business_health_analysis",
+  "business_improvement_pass",
+  "omega_agent_task",
+  "compute_provision",
+  "compute_execute_task",
+  "compute_monitor_session",
+  "adapt_operation",
+] as const;
+
+export type JobType = (typeof JOB_TYPES)[number];
 
 export type JobStatus = "queued" | "active" | "completed" | "failed" | "retrying" | "cancelled" | "paused";
 
@@ -94,6 +97,8 @@ export interface ClaimJobOptions {
   workerDbId?: number | null;
   leaseMs?: number;
   maxActivePerType?: number;
+  /** Maximum active jobs across all types for one user, preventing a high-volume tenant from monopolizing workers. */
+  maxActivePerTenant?: number;
   jobIds?: string[];
 }
 
@@ -353,25 +358,29 @@ function mapRow(row: Record<string, unknown>): RuntimeJob {
 }
 
 // Claim the next available job atomically. Dependencies must be complete and
-// the job type must be below its global active concurrency cap. Candidate
-// selection keeps the first eligible job for every type so a saturated type
-// cannot hide unrelated work behind it. After taking the type-scoped advisory
-// transaction lock, the claim re-selects that type's current best job so stale
-// candidates cannot bypass backoff or hide same-type higher-priority work.
+// the job type must be below its global active concurrency cap. Tenant-cap
+// filtering happens before candidate ranking, so a saturated tenant cannot
+// hide runnable same-type work for other tenants. After taking the type-scoped
+// and selected tenant-scoped advisory transaction locks, the claim re-selects
+// the current best job for that same type and tenant. This preserves the stale
+// candidate reselection behavior without shifting the claim to a tenant whose
+// lock was not acquired.
 export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob | null> {
   const leaseMs = Math.max(5_000, Math.min(MAX_LEASE_MS, options.leaseMs ?? DEFAULT_LEASE_MS));
   const maxActivePerType = Math.max(1, Math.min(32, options.maxActivePerType ?? 4));
+  const maxActivePerTenant = Math.max(1, Math.min(64, options.maxActivePerTenant ?? 8));
   const claimToken = randomUUID();
   const client = await pool.connect();
   let raw: Record<string, unknown> | undefined;
   try {
-    const candidateResult = await client.query<{ id: number; job_type: string }>(`
-      SELECT ranked.id, ranked.job_type
+    const candidateResult = await client.query<{ id: number; job_type: string; user_id: number | null }>(`
+      SELECT ranked.id, ranked.job_type, ranked.user_id
       FROM (
         SELECT candidate.id,
                candidate.job_type,
                candidate.priority,
                candidate.queued_at,
+               candidate.user_id,
                ROW_NUMBER() OVER (
                  PARTITION BY candidate.job_type
                  ORDER BY candidate.priority ASC, candidate.queued_at ASC, candidate.id ASC
@@ -387,6 +396,14 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
               AND dependency_job.status <> 'completed'
           )
           AND ($2::text[] IS NULL OR candidate.job_id = ANY($2::text[]))
+          AND (
+            candidate.user_id IS NULL
+            OR (
+              SELECT count(*) FROM runtime_jobs AS tenant_active
+              WHERE tenant_active.user_id = candidate.user_id
+                AND tenant_active.status = 'active'
+            ) < $3
+          )
           AND EXISTS (
             SELECT 1 FROM runtime_workers AS claiming_worker
             WHERE claiming_worker.worker_id = $1
@@ -395,10 +412,13 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
       ) AS ranked
       WHERE ranked.type_rank = 1
       ORDER BY ranked.priority ASC, ranked.queued_at ASC, ranked.id ASC
-    `, [options.workerId, options.jobIds?.length ? options.jobIds : null]);
+    `, [options.workerId, options.jobIds?.length ? options.jobIds : null, maxActivePerTenant]);
     for (const candidate of candidateResult.rows) {
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [candidate.job_type]);
+      if (candidate.user_id !== null && candidate.user_id !== undefined) {
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [`runtime-tenant-claim:${candidate.user_id}`]);
+      }
       const result = await client.query<Record<string, unknown>>(`
         UPDATE runtime_jobs AS rj
         SET status = 'active',
@@ -413,7 +433,8 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
         WHERE rj.id = (
           SELECT best.id
           FROM runtime_jobs AS best
-          WHERE best.job_type = $6
+          WHERE best.job_type = $7
+            AND best.user_id IS NOT DISTINCT FROM $8
             AND best.status IN ('queued', 'retrying')
             AND best.run_after <= NOW()
             AND NOT EXISTS (
@@ -424,18 +445,27 @@ export async function claimNextJob(options: ClaimJobOptions): Promise<RuntimeJob
                 AND dependency_job.status <> 'completed'
             )
             AND ($5::text[] IS NULL OR best.job_id = ANY($5::text[]))
+            AND (
+              best.user_id IS NULL
+              OR (
+                SELECT count(*) FROM runtime_jobs AS tenant_active
+                WHERE tenant_active.user_id = best.user_id
+                  AND tenant_active.status = 'active'
+              ) < $6
+            )
           ORDER BY best.priority ASC, best.queued_at ASC, best.id ASC
           LIMIT 1
         )
+          AND rj.job_type = $7
           AND rj.status IN ('queued', 'retrying')
           AND rj.run_after <= NOW()
           AND (
             SELECT count(*) FROM runtime_jobs AS active_jobs
-            WHERE active_jobs.job_type = $6
+            WHERE active_jobs.job_type = $7
               AND active_jobs.status = 'active'
           ) < $4
         RETURNING rj.*
-      `, [options.workerId, claimToken, leaseMs, maxActivePerType, options.jobIds?.length ? options.jobIds : null, candidate.job_type]);
+      `, [options.workerId, claimToken, leaseMs, maxActivePerType, options.jobIds?.length ? options.jobIds : null, maxActivePerTenant, candidate.job_type, candidate.user_id]);
       raw = result.rows[0];
       await client.query("COMMIT");
       if (raw) break;
@@ -558,7 +588,7 @@ function deadLetterMetadata(row: Record<string, unknown>): Record<string, unknow
   return {
     source: "runtime_jobs",
     externalReconciliationRequired:
-      ["send_email", "media_gen_audio", "media_gen_video"].includes(String(row["job_type"] ?? ""))
+      ["send_email", "media_gen_audio", "media_gen_video", "scheduled_task"].includes(String(row["job_type"] ?? ""))
       || /timed out|uncertain|connection reset|network/i.test(String(row["error"] ?? "")),
   };
 }

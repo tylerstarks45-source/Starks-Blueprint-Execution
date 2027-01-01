@@ -364,6 +364,8 @@ describe.sequential("durable distributed runtime execution", () => {
     expect(response.body).toHaveProperty("staleWorkers");
     expect(response.body).toHaveProperty("expiredActiveLeases");
     expect(response.body).toHaveProperty("dependencyBlockedJobs");
+    expect(response.body).toHaveProperty("tenantFairness.maxActivePerTenant");
+    expect(response.body).toHaveProperty("tenantFairness.activeByTenant");
     expect(response.body).toHaveProperty("deadLetters");
     expect(response.body.workers.some((worker: { workerId: string }) => worker.workerId === workerA.workerId)).toBe(true);
   });

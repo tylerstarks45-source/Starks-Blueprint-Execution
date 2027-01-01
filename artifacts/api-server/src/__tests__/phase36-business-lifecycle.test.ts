@@ -196,7 +196,8 @@ describe("Phase 36 representative e-commerce lifecycle", () => {
       estimatesAreForecastsNotActualCharges: true,
     });
     expect(stage.scale.evidence.automaticProductionScaling).toBe(false);
-    expect(stage.expand.evidence).toMatchObject({ sggExchangeDeferredToPhase40: true, secureTransferDeferredToPhase41: true, omegaOptionalAndNotRequired: true });
+    expect(stage.expand.evidence).toMatchObject({ sggExchangeControlledWorkflowAvailable: true, secureTransferControlledWorkflowAvailable: true, omegaOptionalAndNotRequired: true });
+    expect(stage.expand.evidence.exitTransferPreparation.exitTransferPreparationRequested).toBe(false);
     expect(stage.reinvest.evidence).toMatchObject({ controlledReinvestment: true, liveTransferDispatched: false, simulationOnly: true });
     expect(stage.reinvest.evidence.amountCents).toBeGreaterThan(0);
     expect(stage.repeat.evidence).toMatchObject({ continuousOperationSupported: true, automaticUncontrolledLoop: false });

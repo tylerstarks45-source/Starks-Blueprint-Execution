@@ -218,10 +218,63 @@ export const NEXUS_CAPABILITY_CATALOG: Record<NexusAdvancedCapabilityKey, {
   },
 };
 
+
+const NEXUS_CAPABILITY_BRAIN_BACKING: Record<NexusAdvancedCapabilityKey, string[]> = {
+  global_opportunity_hunter: ["market-opportunity-brain", "research-knowledge-engine", "business-operations-brain"],
+  autonomous_business_factory: ["business-operations-brain", "software-engineering-brain", "automation-execution-brain"],
+  autonomous_marketing_agency: ["marketing-sales-brain", "creative-media-brain", "communication-brain"],
+  digital_business_simulation_laboratory: ["financial-intelligence-brain", "decision-intelligence-brain", "growth-strategy-brain"],
+  autonomous_business_rescue: ["business-operations-brain", "software-engineering-brain", "universal-integration-brain", "automation-execution-brain"],
+  digital_asset_manufacturing: ["software-engineering-brain", "creative-media-brain", "automation-execution-brain"],
+  autonomous_business_acquisition: ["decision-intelligence-brain", "financial-intelligence-brain", "negotiation-brain", "risk-compliance-brain"],
+  autonomous_capability_creation: ["universal-integration-brain", "technology-evolution-brain", "software-engineering-brain"],
+  global_business_expansion: ["growth-strategy-brain", "market-opportunity-brain", "research-knowledge-engine", "risk-compliance-brain"],
+  autonomous_empire_replication: ["omega-workforce-brain", "business-operations-brain", "executive-brain"],
+};
+
+const NEXUS_CAPABILITY_AUTHORIZATION_CONTROLS: Record<NexusAdvancedCapabilityKey, string[]> = {
+  global_opportunity_hunter: ["no external account access is widened", "live research uses only authorized provider/browser pathways"],
+  autonomous_business_factory: ["launch and deployment authorization remain separate", "production activation is never implied by sandbox completion"],
+  autonomous_marketing_agency: ["paid spend and external publishing require separate approval", "connected-account permissions remain scoped"],
+  digital_business_simulation_laboratory: ["simulation evidence cannot be represented as measured performance", "financial authorization is outside simulation scope"],
+  autonomous_business_rescue: ["production repair, credential use and provider mutation require separate authorization", "uncertain external outcomes require reconciliation rather than blind retry"],
+  digital_asset_manufacturing: ["commercial distribution and intellectual-property release require owner/legal review", "deployment remains a separate controlled operation"],
+  autonomous_business_acquisition: ["binding agreement, settlement, escrow and ownership mutation require separate owner authorization"],
+  autonomous_capability_creation: ["sandbox-tested adapters require explicit approval before governed use", "new adapters do not broaden security permissions"],
+  global_business_expansion: ["jurisdiction-specific legal, tax, privacy, consumer-protection and regulated-activity review remains mandatory"],
+  autonomous_empire_replication: ["template replication requires explicit per-business authorization", "credentials, finances, memory and external accounts are never copied implicitly"],
+};
+
+export function nexusCapabilityExecutionIntegration(capabilityKey: NexusAdvancedCapabilityKey) {
+  return {
+    specializedBrainBackingSystems: NEXUS_CAPABILITY_BRAIN_BACKING[capabilityKey],
+    brainConnectionMode: "backing-system composition; direct specialist-brain invocation remains available through canonical HELIX/Universal workflows when cognitive orchestration is selected",
+    strictAccounting: {
+      customerAttributableInferenceRoutesThroughCentralOpenRouter: true,
+      exactIntegerMicroAccounting: true,
+      computeCostEstimateIsForecastNotActualCharge: true,
+      noComputeProvisioningChargeOccurredAtPlanningTime: true,
+    },
+    durableExecution: {
+      durableWorkflowRecord: "nexus_capability_workflows",
+      computeWorkloadQueuedThroughCanonicalOptimizationControlPlane: true,
+      productionExecutionUsesDurableRuntimeWhenProvisionedSeparately: true,
+      exactlyOnceExternalProviderExecutionNotClaimed: true,
+    },
+    authorizationControls: NEXUS_CAPABILITY_AUTHORIZATION_CONTROLS[capabilityKey],
+    frontendContract: {
+      machineReadableEndpoint: "GET /api/compute/nexus/frontend-integration",
+      ashToolPath: "nexus_business_capabilities",
+      recommendedPage: "business_operating_system",
+      directProductionDeploymentEndpoint: false,
+    },
+  };
+}
+
 export function nexusBusinessCapabilitiesMetadata() {
   return {
     contractVersion: NEXUS_BUSINESS_CAPABILITIES_VERSION,
-    capabilities: NEXUS_ADVANCED_CAPABILITY_KEYS.map((key) => ({ key, ...NEXUS_CAPABILITY_CATALOG[key] })),
+    capabilities: NEXUS_ADVANCED_CAPABILITY_KEYS.map((key) => ({ key, ...NEXUS_CAPABILITY_CATALOG[key], executionIntegration: nexusCapabilityExecutionIntegration(key) })),
     capabilityCount: NEXUS_ADVANCED_CAPABILITY_KEYS.length,
     ashIntegratesExistingApexAndBusinessIntelligence: true,
     competingIntelligenceCreated: false,
@@ -279,9 +332,13 @@ async function beginWorkflow(userId: number, input: {
 }
 
 async function finishWorkflow(workflow: NexusCapabilityWorkflow, evidence: Metadata, computePlan: Awaited<ReturnType<typeof queueComputeWorkload>> | null) {
+  const integratedEvidence = {
+    ...evidence,
+    executionIntegration: nexusCapabilityExecutionIntegration(workflow.capabilityKey as NexusAdvancedCapabilityKey),
+  };
   const [updated] = await db.update(nexusCapabilityWorkflows).set({
     status: "completed",
-    evidence,
+    evidence: integratedEvidence,
     computeDecisionDbId: computePlan?.decision.id ?? null,
     computeWorkloadDbId: computePlan?.request.id ?? null,
     completedAt: new Date(),
@@ -937,7 +994,7 @@ export async function runAdvancedBusinessCapability(userId: number, input: {
     return {
       duplicate: false,
       workflow,
-      evidence: executed.evidence,
+      evidence: objectValue(workflow.evidence),
       externalRequirements: NEXUS_CAPABILITY_CATALOG[input.capabilityKey].externalRequirements,
       projectedProfitabilityGuaranteed: false,
       productionDeploymentOccurred: false,

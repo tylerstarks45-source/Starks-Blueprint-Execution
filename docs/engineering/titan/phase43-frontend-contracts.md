@@ -42,7 +42,7 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 | --- | --- | ---: | --- |
 | `ab_tests` | Business Operations | 8 | `mission_control` (ash_intelligence_pathway) |
 | `acquisition_lifecycle` | Business Operations | 15 | `customer_acquisition` (governed_ash_tool) |
-| `adapt` | Main Dashboard | 48 | `mission_control` (ash_intelligence_pathway) |
+| `adapt` | Main Dashboard | 49 | `mission_control` (ash_intelligence_pathway) |
 | `adapter_framework` | ASH Intelligence | 9 | `mission_control` (ash_intelligence_pathway) |
 | `admin_ai` | Owner Administration | 10 | `mission_control` (owner_controlled_ash_pathway) |
 | `admin` | Owner Administration | 33 | `mission_control` (owner_controlled_ash_pathway) |

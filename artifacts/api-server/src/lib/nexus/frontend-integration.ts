@@ -1,6 +1,8 @@
 // NEXUS Phase 17 frontend integration preparation. This is a machine-readable
 // backend contract specification consumed by the implemented compute frontend;
 // it distinguishes the implemented server-controlled proxy from externally gated live provider activation.
+import { businessOperatingSystemContract } from "./business-operating-system";
+
 export const NEXUS_FRONTEND_INTEGRATION_VERSION = "nexus-frontend-integration/v1";
 
 const pollingEvents = {
@@ -27,6 +29,7 @@ const visualizationStates = [
 export type NexusFrontendPageKey =
   | "ash_computer_center"
   | "next_generation_builder"
+  | "business_operating_system"
   | "business_workspaces"
   | "credits_billing_center"
   | "connection_hub"
@@ -122,6 +125,40 @@ export function nexusFrontendIntegrationSpec(): Record<string, unknown> {
         permissions: ["authenticated_customer", "workspace_project_ownership"],
         responseSchemas: { computeDecision: "versioned optimization decision with exact integer micros and blocker labels" },
         operationalBehavior: ["compute is optional and only planned after necessity decision", "no production deployment occurs automatically"],
+      },
+      business_operating_system: {
+        purpose: "ten NEXUS business capabilities, complete lifecycle coverage, measured multi-business operations, autonomy evidence and controlled SGG Exchange transfer preparation",
+        requiredEndpoints: [
+          "GET /api/compute/nexus/frontend-integration",
+          "GET /api/adapt/business-operating-system-contract",
+          "GET /api/adapt/autonomy-metrics",
+          "POST /api/executive-brain/multi-business-operations",
+          "GET /api/exchange/metadata",
+          "GET /api/exchange/listings",
+          "POST /api/exchange/listings",
+          "POST /api/exchange/passports",
+          "GET /api/transfers/metadata",
+          "POST /api/transfers",
+        ],
+        ashExecutionPathways: [
+          "nexus_business_capabilities",
+          "run_controlled_business_lifecycle",
+          "sgg_exchange_broker_command",
+        ],
+        machineReadableContract: businessOperatingSystemContract(),
+        permissions: ["authenticated_customer", "canonical_business_context_owner", "explicit_external_activation_or_transfer_authorization_where_applicable"],
+        responseSchemas: {
+          nexusCapabilityWorkflow: "durable workflow status/evidence plus exact compute forecast metadata; no profitability or external activation claim",
+          lifecycleCoverage: "directive lifecycle requirement to canonical stage/system mapping",
+          autonomyMetrics: "measured ADAPT/OMEGA/ASH samples, exact permission-decision lower bound and explicit measurement boundaries",
+          exchangeTransfer: "internal ownership/transfer evidence only; external legal ownership, escrow, settlement and binding agreements remain separately authorized",
+        },
+        operationalBehavior: [
+          "ten capabilities compose existing specialized-brain backing systems rather than competing implementations",
+          "up to twenty concurrent businesses are a measured architectural target, not an unlimited claim",
+          "autonomy measurement is observational and must never bypass approval, verification or human expertise controls",
+          "unlisted transfer preparation may separate passport, valuation and listing evidence, but publication and binding transfer remain gated",
+        ],
       },
       business_workspaces: {
         purpose: "isolated business context and approved artifact visibility",

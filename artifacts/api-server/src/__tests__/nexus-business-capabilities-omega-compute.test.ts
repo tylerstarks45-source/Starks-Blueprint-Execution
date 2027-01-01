@@ -231,6 +231,12 @@ describe.sequential("NEXUS Phase 12 advanced autonomous business capabilities", 
     const metadata = nexusBusinessCapabilitiesMetadata();
     expect(metadata.capabilityCount).toBe(10);
     expect(metadata.capabilities.map((row) => row.key)).toEqual([...NEXUS_ADVANCED_CAPABILITY_KEYS]);
+    for (const capability of metadata.capabilities) {
+      expect((capability as any).executionIntegration.specializedBrainBackingSystems.length).toBeGreaterThan(0);
+      expect((capability as any).executionIntegration.strictAccounting).toMatchObject({ exactIntegerMicroAccounting: true });
+      expect((capability as any).executionIntegration.durableExecution.durableWorkflowRecord).toBe("nexus_capability_workflows");
+      expect((capability as any).executionIntegration.frontendContract.recommendedPage).toBe("business_operating_system");
+    }
     expect(metadata.projectedProfitabilityGuaranteed).toBe(false);
     expect(metadata.productionDeployment).toBe(false);
     expect(metadata.realWorldActivation).toBe(false);
@@ -249,6 +255,11 @@ describe.sequential("NEXUS Phase 12 advanced autonomous business capabilities", 
     expect(hunter.evidence["analysisReportId"]).toBeTruthy();
     expect(hunter.evidence["opportunityReportId"]).toBeTruthy();
     expect(hunter.evidence["compute"]).toMatchObject({ liveProviderProvisioningOccurred: false, costEstimateIsForecastNotActualCharge: true });
+    expect(hunter.evidence["executionIntegration"]).toMatchObject({
+      brainConnectionMode: "backing-system composition; direct specialist-brain invocation remains available through canonical HELIX/Universal workflows when cognitive orchestration is selected",
+    });
+    expect((hunter.evidence["executionIntegration"] as any).specializedBrainBackingSystems).toContain("market-opportunity-brain");
+    expect((hunter.workflow.evidence as any).executionIntegration.strictAccounting.customerAttributableInferenceRoutesThroughCentralOpenRouter).toBe(true);
 
     const marketing = await runAdvancedBusinessCapability(ownerId, capabilityInput("autonomous_marketing_agency", "marketing", {
       platform: "x",

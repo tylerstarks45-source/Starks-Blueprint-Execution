@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeAll, afterAll, afterEach } from "vitest
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { businessesTable, creditTransactionsTable, db, openrouterUsageTable, usersTable } from "@workspace/db";
-import { complete, completeStructured, completeUnifiedInference, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
+import { complete, completeStructured, completeUnifiedInference, getOpenRouterQueueStats, resetOpenRouterCircuitForTests, streamCompletion } from "../lib/openrouter";
 import { OpenRouterConnector } from "../lib/connectors/openrouter-connector";
 import { runWithInferenceBudget } from "../lib/cognitive-foundation/inference-budget";
 
@@ -42,6 +42,10 @@ async function rowForRequest(requestId: string) {
   const rows = await db.select().from(openrouterUsageTable).where(eq(openrouterUsageTable.requestId, requestId));
   expect(rows).toHaveLength(1);
   return rows[0]!;
+}
+
+async function waitForQueuedInference(count: number): Promise<void> {
+  await vi.waitFor(() => expect(getOpenRouterQueueStats().queuedInference).toBeGreaterThanOrEqual(count));
 }
 
 beforeAll(async () => {
@@ -460,6 +464,7 @@ describe("centralized OpenRouter infrastructure", () => {
     await vi.waitFor(() => expect(resolvers).toHaveLength(1));
     const low = complete({ prompt: "low-queued", priority: "low", model: "test/model" });
     const high = complete({ prompt: "high-queued", priority: "high", model: "test/model" });
+    await waitForQueuedInference(2);
 
     resolvers[0]!(jsonResponse(completionPayload("first")));
     await first;
@@ -484,8 +489,7 @@ describe("centralized OpenRouter infrastructure", () => {
     const controller = new AbortController();
     const requestId = `infra-queued-abort-${stamp}`;
     const queued = complete({ prompt: "queued", model: "test/model", signal: controller.signal, requestId });
-    await new Promise((resolve) => setImmediate(resolve));
-    await new Promise((resolve) => setImmediate(resolve));
+    await waitForQueuedInference(1);
     controller.abort();
     await expect(queued).rejects.toMatchObject({ name: "AbortError" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -564,7 +568,7 @@ describe("centralized OpenRouter infrastructure", () => {
       const rejectedRequestId = `infra-spend-recheck-${stamp}`;
       const second = complete({ prompt: "second", model: "test/model", userId: limitedUserId, requestId: rejectedRequestId });
       const secondRejection = expect(second).rejects.toMatchObject({ code: "out_of_credits" });
-      await new Promise((resolve) => setImmediate(resolve));
+      await waitForQueuedInference(1);
 
       resolvers[0]!(jsonResponse(completionPayload("first")));
       await first;
@@ -590,7 +594,7 @@ describe("centralized OpenRouter infrastructure", () => {
     const active = complete({ prompt: "active", model: "test/model" });
     await vi.waitFor(() => expect(resolvers).toHaveLength(1));
     const queued = complete({ prompt: "queued", model: "test/model" });
-    await new Promise((resolve) => setImmediate(resolve));
+    await waitForQueuedInference(1);
     const rejectedRequestId = `infra-queue-cap-${stamp}`;
     await expect(complete({ prompt: "over-limit", model: "test/model", requestId: rejectedRequestId })).rejects.toThrow("per-user queued request limit");
 

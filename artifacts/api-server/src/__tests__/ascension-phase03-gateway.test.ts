@@ -328,7 +328,7 @@ describe("ASCENSION centralized model catalog and routing", () => {
       routingProfile: "low_cost_routine_execution",
       contextChars: 8_000,
     });
-    expect(uncapped.estimatedCostMicros).toBe(3_000);
+    expect(uncapped.estimatedCostMicros).toBe(9_000);
     setCachedModelCatalogForTests({
       ...catalog,
       models: [
@@ -344,7 +344,7 @@ describe("ASCENSION centralized model catalog and routing", () => {
     });
     expect(route.model).toBe(MODELS.utility);
     expect(route.chain).toEqual([MODELS.utility]);
-    expect(route.estimatedCostMicros).toBe(300);
+    expect(route.estimatedCostMicros).toBe(900);
   });
 
   it("enforces profile-level reasoning requirements", () => {

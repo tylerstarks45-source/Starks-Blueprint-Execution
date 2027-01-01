@@ -127,8 +127,8 @@ function compatible(model: ModelCatalogEntry, profile: RoutingProfile | null, re
   if ((profile?.requiresStructuredOutput || requirements.requiresStructuredOutput) && !model.supportsStructuredOutput) return "structured output unsupported";
   if ((profile?.requiresReasoning || requirements.requiresReasoning) && !model.supportsReasoning) return "reasoning unsupported";
   if (requirements.contextChars != null) {
-    const estimatedInputTokens = Math.ceil(requirements.contextChars / 4);
-    if (model.contextTokens != null && estimatedInputTokens > model.contextTokens) return "context length insufficient";
+    const conservativeInputTokens = requirements.contextChars;
+    if (model.contextTokens != null && conservativeInputTokens > model.contextTokens) return "context length insufficient";
     if (profile?.id === "long_context_processing" && model.contextTokens == null) return "context length unverified";
   }
   if (requirements.maxOutputTokens != null && model.maxOutputTokens != null && requirements.maxOutputTokens > model.maxOutputTokens) {
@@ -177,7 +177,7 @@ function resolveProfile(requirements: ModelRouteRequirements): RoutingProfile | 
 }
 
 function estimateRouteCostMicros(model: ModelCatalogEntry, requirements: ModelRouteRequirements): number | null {
-  const inputTokens = requirements.estimatedInputTokens ?? Math.ceil((requirements.contextChars ?? 8_000) / 4);
+  const inputTokens = requirements.estimatedInputTokens ?? requirements.contextChars ?? 8_000;
   const outputTokens = requirements.maxOutputTokens ?? 1_000;
   return estimateCostMicros(model, inputTokens, outputTokens);
 }

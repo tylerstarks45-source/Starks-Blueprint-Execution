@@ -477,6 +477,20 @@
       "when": 1798766540196,
       "tag": "0067_canonical_capability_registry",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798771656580,
+      "tag": "0068_chemical_the_spike",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798773192158,
+      "tag": "0069_platform_funding_budgets",
+      "breakpoints": true
     }
   ]
 }

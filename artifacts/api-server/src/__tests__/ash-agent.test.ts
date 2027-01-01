@@ -22,7 +22,7 @@ let otherBiz: number;
 let token: string;
 
 const reply = (message: Record<string, unknown>) =>
-  new Response(JSON.stringify({ model: "test/model", choices: [{ message }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 } }), {
+  new Response(JSON.stringify({ model: "test/model", choices: [{ message }], usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15, cost: 0.000001 } }), {
     status: 200,
     headers: { "Content-Type": "application/json" },
   });

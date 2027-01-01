@@ -47,12 +47,12 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
   it("seeds the reconciliation inventory idempotently with stable typed identities and aliases", async () => {
     const first = await syncCanonicalCapabilityRegistry("phasea-test");
     const second = await syncCanonicalCapabilityRegistry("phasea-test");
-    expect(first.seedCount).toBe(465);
+    expect(first.seedCount).toBe(466);
     expect(second.inserted).toBe(0);
     expect(second.updated).toBe(0);
 
     const [counts] = await db.select({ count: sql<number>`count(*)::int` }).from(canonicalCapabilitiesTable);
-    expect(counts!.count).toBeGreaterThanOrEqual(465);
+    expect(counts!.count).toBeGreaterThanOrEqual(466);
     const rows = await db.select({ recordType: canonicalCapabilitiesTable.recordType, count: sql<number>`count(*)::int` })
       .from(canonicalCapabilitiesTable)
       .groupBy(canonicalCapabilitiesTable.recordType);
@@ -62,7 +62,7 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
       backend_feature_capability: 155,
       internal_subsystem: 140,
       nexus_business_capability: 10,
-      shared_infrastructure: 14,
+      shared_infrastructure: 15,
     });
     const [aliasCount] = await db.select({ count: sql<number>`count(*)::int` }).from(canonicalCapabilityAliasesTable);
     expect(aliasCount!.count).toBeGreaterThan(463);
@@ -164,7 +164,7 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
 
     const search = await request(app).get("/api/canonical-capabilities?q=durable%20job%20coordination&limit=3").set(as(userId));
     expect(search.status).toBe(200);
-    expect(search.body.metadata).toMatchObject({ seedCount: 465, reuseBeforeBuildRequired: true });
+    expect(search.body.metadata).toMatchObject({ seedCount: 466, reuseBeforeBuildRequired: true });
     expect(search.body.capabilities[0]).toMatchObject({ canonicalId: "cognitive-capability:automation-execution-brain:durable-job-coordination" });
 
     const detail = await request(app).get(`/api/canonical-capabilities/${encodeURIComponent("cognitive-capability:automation-execution-brain:durable-job-coordination")}`).set(as(userId));
@@ -197,7 +197,7 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
     expect((await request(app).get("/api/canonical-capability-registry/validation").set(as(userId))).status).toBe(403);
     const validation = await request(app).get("/api/canonical-capability-registry/validation").set(as(adminId, "ADMIN"));
     expect(validation.status).toBe(200);
-    expect(validation.body.validation).toMatchObject({ passed: true, checkedSeedCount: 465, violations: [] });
+    expect(validation.body.validation).toMatchObject({ passed: true, checkedSeedCount: 466, violations: [] });
   });
 
   it("registers newly approved capabilities without overwriting stable identities", async () => {
@@ -239,11 +239,11 @@ describe("ASCENSION final Phase A canonical capability governance", () => {
 
   it("validates seed ownership, OpenRouter-only inference declarations and duplicate-prevention invariants", async () => {
     const validation = await validateCanonicalCapabilityRegistry({ knownOperationalToolNames: ALL_TOOL_DEFS.map((tool) => tool.function.name) });
-    expect(validation.checkedSeedCount).toBe(465);
+    expect(validation.checkedSeedCount).toBe(466);
     expect(validation.violations).toEqual([]);
     expect(validation.passed).toBe(true);
     expect(validation.warnings.some((warning) => warning.includes("ambiguous"))).toBe(true);
     const metadata = canonicalCapabilityRegistryMetadata();
-    expect(metadata).toMatchObject({ seedCount: 465, reuseBeforeBuildRequired: true, automaticDeletionBySimilarity: false });
+    expect(metadata).toMatchObject({ seedCount: 466, reuseBeforeBuildRequired: true, automaticDeletionBySimilarity: false });
   });
 });

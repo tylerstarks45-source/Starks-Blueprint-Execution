@@ -356,6 +356,27 @@ export const computeCreditPurchasesTable = pgTable("compute_credit_purchases", {
   check("compute_credit_purchases_amounts_ck", sql`"amount_micros" > 0 AND "issued_micros" >= 0 AND "reversed_micros" >= 0 AND "held_micros" >= 0 AND "debited_micros" >= 0`),
 ]);
 
+export const legacyCreditCompatibilityStatesTable = pgTable("legacy_credit_compatibility_states", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "restrict" }),
+  migrationVersion: text("migration_version").notNull(),
+  conversionMicrosPerLegacyCredit: bigint("conversion_micros_per_legacy_credit", { mode: "number" }).notNull(),
+  monthlyCycleKey: text("monthly_cycle_key"),
+  monthlyLegacyCreditsConverted: integer("monthly_legacy_credits_converted").notNull().default(0),
+  walletLegacyCreditsConverted: integer("wallet_legacy_credits_converted").notNull().default(0),
+  totalLegacyCreditsConverted: integer("total_legacy_credits_converted").notNull().default(0),
+  totalMicrosConverted: bigint("total_micros_converted", { mode: "number" }).notNull().default(0),
+  status: text("status").notNull().default("active"),
+  reversalLedgerEntryId: text("reversal_ledger_entry_id"),
+  evidence: jsonb("evidence").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("legacy_credit_compatibility_user_uidx").on(t.userId),
+  index("legacy_credit_compatibility_status_idx").on(t.status, t.updatedAt),
+  check("legacy_credit_compatibility_nonnegative_ck", sql`"monthly_legacy_credits_converted" >= 0 AND "wallet_legacy_credits_converted" >= 0 AND "total_legacy_credits_converted" >= 0 AND "total_micros_converted" >= 0`),
+]);
+
 export const computeCreditPaymentEventsTable = pgTable("compute_credit_payment_events", {
   id: serial("id").primaryKey(),
   stripeEventId: text("stripe_event_id").notNull(),
@@ -575,6 +596,44 @@ export type ComputeProviderRateCard = typeof computeProviderRateCardsTable.$infe
 export type ComputeSpendingLimit = typeof computeSpendingLimitsTable.$inferSelect;
 export type ComputeCreditPurchase = typeof computeCreditPurchasesTable.$inferSelect;
 export type ComputeCreditPaymentEvent = typeof computeCreditPaymentEventsTable.$inferSelect;
+export const platformFundingBudgetsTable = pgTable("platform_funding_budgets", {
+  id: serial("id").primaryKey(),
+  budgetKey: text("budget_key").notNull(),
+  authorizationReference: text("authorization_reference").notNull(),
+  budgetLimitMicros: bigint("budget_limit_micros", { mode: "number" }).notNull(),
+  reservedMicros: bigint("reserved_micros", { mode: "number" }).notNull().default(0),
+  consumedMicros: bigint("consumed_micros", { mode: "number" }).notNull().default(0),
+  status: text("status").notNull().default("active"),
+  evidence: jsonb("evidence").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("platform_funding_budgets_key_uidx").on(t.budgetKey),
+  index("platform_funding_budgets_status_idx").on(t.status),
+  check("platform_funding_budgets_nonnegative_ck", sql`"budget_limit_micros" > 0 and "reserved_micros" >= 0 and "consumed_micros" >= 0`),
+]);
+
+export const platformFundingOperationsTable = pgTable("platform_funding_operations", {
+  id: serial("id").primaryKey(),
+  budgetId: integer("budget_id").notNull().references(() => platformFundingBudgetsTable.id, { onDelete: "restrict" }),
+  operationKey: text("operation_key").notNull(),
+  reservedMicros: bigint("reserved_micros", { mode: "number" }).notNull(),
+  consumedMicros: bigint("consumed_micros", { mode: "number" }).notNull().default(0),
+  releasedMicros: bigint("released_micros", { mode: "number" }).notNull().default(0),
+  status: text("status").notNull().default("active"),
+  evidence: jsonb("evidence").notNull().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex("platform_funding_operations_key_uidx").on(t.operationKey),
+  index("platform_funding_operations_budget_idx").on(t.budgetId, t.status),
+  check("platform_funding_operations_nonnegative_ck", sql`"reserved_micros" > 0 and "consumed_micros" >= 0 and "released_micros" >= 0`),
+]);
+
+export type PlatformFundingBudget = typeof platformFundingBudgetsTable.$inferSelect;
+export type PlatformFundingOperation = typeof platformFundingOperationsTable.$inferSelect;
+
+export type LegacyCreditCompatibilityState = typeof legacyCreditCompatibilityStatesTable.$inferSelect;
 export type ComputeUsageRecord = typeof computeUsageRecordsTable.$inferSelect;
 export type ComputeOptimizationDecision = typeof computeOptimizationDecisionsTable.$inferSelect;
 export type ComputeWorkloadBatch = typeof computeWorkloadBatchesTable.$inferSelect;

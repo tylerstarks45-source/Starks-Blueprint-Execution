@@ -192,9 +192,9 @@ export const ASCENSION_OPERATIONAL_SUBSYSTEMS: OperationalSubsystemRequirement[]
   {
     id: "nexus-compute-accounting",
     layer: "H/F — operational systems and authority",
-    purpose: "Exact compute-credit accounting, bounded reservations, reconciliation and unauthorized-spend rejection.",
-    implementationPaths: ["artifacts/api-server/src/lib/compute/index.ts", "artifacts/api-server/src/lib/compute/nexus-metered-operation.ts"],
-    acceptanceEvidence: [test("ascension-phase20-nexus.test.ts")],
+    purpose: "Exact compute-credit accounting, bounded reservations, strict customer inference/media authorization, platform-funded inference budgets, reconciliation and unauthorized-spend rejection.",
+    implementationPaths: ["artifacts/api-server/src/lib/compute/index.ts", "artifacts/api-server/src/lib/compute/nexus-metered-operation.ts", "artifacts/api-server/src/lib/compute/credits.ts", "artifacts/api-server/src/lib/compute/platform-funding.ts", "artifacts/api-server/src/lib/openrouter.ts", "artifacts/api-server/src/lib/openrouter-media.ts"],
+    acceptanceEvidence: [test("ascension-phase20-nexus.test.ts"), test("ascension-final-phasec-strict-accounting.test.ts"), test("openrouter-media.test.ts")],
   },
   {
     id: "financial-economic-intelligence",

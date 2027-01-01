@@ -1,6 +1,6 @@
 /**
  * Pre-flight AI spending checks (assertCanSpendAi): balance, per-user daily cap,
- * founder exemption. Runs against the real database.
+ * and no legacy role-based spending bypass. Runs against the real database.
  */
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { eq, inArray } from "drizzle-orm";
@@ -77,9 +77,9 @@ describe("assertCanSpendAi", () => {
     await expect(assertCanSpendAi(userId)).resolves.toBeUndefined();
   });
 
-  it("never blocks the founder account", async () => {
+  it("does not give founder accounts a legacy customer-spending bypass", async () => {
     process.env.AI_DAILY_CREDIT_LIMIT = "1";
     await spend(founderId, 10);
-    await expect(assertCanSpendAi(founderId)).resolves.toBeUndefined();
+    await expect(assertCanSpendAi(founderId)).rejects.toBeInstanceOf(OutOfCreditsError);
   });
 });

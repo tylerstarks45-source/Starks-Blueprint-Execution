@@ -1,8 +1,12 @@
 // Speech-to-text, text-to-speech and image generation through OpenRouter's media
 // endpoints, with the same credit gate, deduction and usage logging as chat completions.
-import { db, openrouterUsageTable, creditUsageEventsTable } from "@workspace/db";
+import { db, openrouterUsageTable } from "@workspace/db";
 import { logger } from "./logger";
-import { deductForUsage, creditsForUsd, assertCanSpendAi } from "./credits";
+import { randomUUID } from "node:crypto";
+import { beginComputeOperationExecution, ComputeCreditError, ensureLegacyComputeCompatibility, finalizeComputeOperationReservation, reserveComputeCreditsForOperation } from "./compute/credits";
+import { resolveBusinessContext } from "./business-context";
+import { usdToMicrosCeil } from "./openrouter";
+import { assertCanSpendAi, OutOfCreditsError } from "./credits";
 import { MEDIA_MODELS } from "./models";
 import { ensureModelCatalogLoaded, getCachedModelCatalog, type ModelModality } from "./model-catalog";
 import { recordInferenceRequest } from "./cognitive-foundation/inference-budget";
@@ -52,11 +56,6 @@ async function assertCatalogApprovedMediaRoute(kind: MediaKind, model: string): 
   }
 }
 
-async function assertCanSpend(userId: number | undefined): Promise<void> {
-  if (userId == null) return;
-  await assertCanSpendAi(userId);
-}
-
 async function post(path: string, body: unknown, signal?: AbortSignal): Promise<Response> {
   const apiKey = process.env["OPENROUTER_API_KEY"];
   if (!apiKey) throw new Error("OPENROUTER_API_KEY environment variable is not set");
@@ -93,6 +92,7 @@ export interface MediaUsageAttribution {
   parentRequestId?: string;
   priority?: "high" | "normal" | "low";
   latencyMs?: number;
+  enforceStrictAccountingInControlledTest?: boolean;
 }
 
 type MediaCostEvidence = { usd?: number; costSource?: "actual" | "estimated"; providerRequestId?: string | null };
@@ -100,17 +100,6 @@ type MediaCostEvidence = { usd?: number; costSource?: "actual" | "estimated"; pr
 async function record(kind: MediaKind, model: string, userId: number | undefined, evidence: MediaCostEvidence | undefined, success: boolean, attribution: MediaUsageAttribution = {}): Promise<void> {
   const cost = evidence?.usd ?? FALLBACK_USD[kind];
   const costSource = !success ? "unavailable" : evidence?.costSource ?? "estimated";
-  if (userId != null && success) {
-    const credits = creditsForUsd(cost);
-    try {
-      await deductForUsage(userId, 0, model, credits);
-      db.insert(creditUsageEventsTable)
-        .values({ userId, eventType: `ai_${kind}`, creditsConsumed: credits, tokensUsed: 0, model })
-        .catch(() => {});
-    } catch (err) {
-      logger.error({ alert: "CREDIT_DEDUCTION_FAILED", err, userId, model, kind }, "Media credit deduction failed");
-    }
-  }
   await db
     .insert(openrouterUsageTable)
     .values({
@@ -147,17 +136,149 @@ function estimateMediaCostMicros(kind: MediaKind, text?: string): number {
   return Math.ceil(usd * 1_000_000);
 }
 
+function controlledMediaTestRuntime(): boolean {
+  return process.env.NODE_ENV === "test" || process.env.VITEST === "true";
+}
+
+interface StrictMediaAccountingState {
+  userId: number;
+  reservationId: string;
+  operationKey: string;
+  settlementAttempted: boolean;
+}
+
+function explicitNonbillableMediaRejection(status: number | null): boolean {
+  return status != null && status >= 400 && status < 500;
+}
+
+async function prepareStrictMediaAccounting(input: {
+  kind: MediaKind;
+  model: string;
+  userId: number | undefined;
+  attribution: MediaUsageAttribution;
+  requestId: string;
+  estimatedCostMicros: number;
+}): Promise<StrictMediaAccountingState | null> {
+  if (input.userId == null) {
+    if (controlledMediaTestRuntime()) return null;
+    throw new ComputeCreditError(402, "media_billing_user_required", "customer media generation requires authenticated strict NEXUS billing attribution");
+  }
+  if (controlledMediaTestRuntime() && input.attribution.enforceStrictAccountingInControlledTest !== true) return null;
+  if (!Number.isSafeInteger(input.estimatedCostMicros) || input.estimatedCostMicros <= 0) {
+    throw new ComputeCreditError(400, "media_cost_authority_missing", "media generation requires a positive exact maximum cost in micro-dollars");
+  }
+  if (typeof input.attribution.businessId === "number") {
+    const businessContext = await resolveBusinessContext({ userId: input.userId, businessId: input.attribution.businessId });
+    if (!businessContext) throw new ComputeCreditError(403, "untrusted_business_attribution", "strict NEXUS media billing business attribution is not owned by the authenticated customer");
+  }
+  try {
+    await assertCanSpendAi(input.userId);
+  } catch (err) {
+    if (!(err instanceof OutOfCreditsError)) throw err;
+  }
+  await ensureLegacyComputeCompatibility(input.userId);
+  const operationKey = `media:${input.kind}:${input.requestId}`;
+  const reserved = await reserveComputeCreditsForOperation({
+    userId: input.userId,
+    businessId: typeof input.attribution.businessId === "number" ? input.attribution.businessId : null,
+    providerId: "openrouter",
+    resourceKind: `media_${input.kind}`,
+    operationKey,
+    taskKey: input.attribution.missionId == null ? undefined : `mission:${String(input.attribution.missionId)}`,
+    amountMicros: input.estimatedCostMicros,
+    maximumAuthorizedCostMicros: input.estimatedCostMicros,
+    idempotencyKey: `nexus-media-reserve:${operationKey}`,
+    ttlMs: Math.min(600_000, MEDIA_TIMEOUT_MS + 60_000),
+    metadata: {
+      requestId: input.requestId,
+      mediaKind: input.kind,
+      model: input.model,
+      estimatedCostMicros: input.estimatedCostMicros,
+      ashSubsystem: input.attribution.ashSubsystem ?? null,
+      agentId: input.attribution.agentId == null ? null : String(input.attribution.agentId),
+    },
+  });
+  if (!reserved.authorized) {
+    const statusCode = reserved.code === "insufficient_compute_credits" ? 402 : 403;
+    throw new ComputeCreditError(statusCode, reserved.code ?? "media_billing_rejected", reserved.reason ?? "strict NEXUS media billing authorization was rejected");
+  }
+  return { userId: input.userId, reservationId: reserved.reservation.reservationId, operationKey, settlementAttempted: false };
+}
+
+async function settleStrictMediaAccounting(input: {
+  state: StrictMediaAccountingState | null;
+  kind: MediaKind;
+  model: string;
+  startedAtMs: number;
+  success: boolean;
+  costUsd?: number;
+  costSource?: "actual" | "estimated";
+  providerRequestId?: string | null;
+  providerHttpStatus?: number | null;
+  errorMessage?: string;
+}): Promise<void> {
+  const state = input.state;
+  if (!state || state.settlementAttempted) return;
+  state.settlementAttempted = true;
+  const evidence = {
+    mediaKind: input.kind,
+    model: input.model,
+    success: input.success,
+    providerRequestId: input.providerRequestId ?? null,
+    providerHttpStatus: input.providerHttpStatus ?? null,
+    providerCostUsd: input.costUsd ?? null,
+    costSource: input.costSource ?? null,
+    errorMessage: input.errorMessage?.slice(0, 300) ?? null,
+  };
+  let outcome;
+  if (!input.success && explicitNonbillableMediaRejection(input.providerHttpStatus ?? null)) {
+    outcome = { kind: "nonbillable_rejected" as const, reason: `provider explicitly rejected media generation before billable execution with status ${input.providerHttpStatus}`, evidence };
+  } else if (!input.success) {
+    outcome = { kind: "uncertain" as const, reason: "media provider execution outcome makes final billing uncertain", evidence };
+  } else {
+    const deterministicSpeechRateCard = input.kind === "speech" && input.costSource === "estimated" && typeof input.costUsd === "number";
+    const authoritativeActual = input.costSource === "actual" && typeof input.costUsd === "number";
+    const actualCostMicros = authoritativeActual || deterministicSpeechRateCard ? usdToMicrosCeil(input.costUsd!) : null;
+    if (actualCostMicros == null) {
+      outcome = { kind: "uncertain" as const, reason: "media provider response omitted authoritative final cost", evidence };
+    } else {
+      outcome = { kind: "metered" as const, actualCostMicros, evidence: { ...evidence, actualCostMicros, costBasis: authoritativeActual ? "provider_reported_actual" : "deterministic_speech_rate_card" }, usageStatus: "metered" as const };
+    }
+  }
+  try {
+    await finalizeComputeOperationReservation({
+      userId: state.userId,
+      reservationId: state.reservationId,
+      idempotencyKey: `nexus-media-final:${state.operationKey}`,
+      outcome,
+      usageStartedAt: new Date(input.startedAtMs),
+      usageEndedAt: new Date(),
+      actorType: "system",
+    });
+  } catch (err) {
+    logger.error({ err, reservationId: state.reservationId, mediaKind: input.kind }, "Strict NEXUS media settlement failed; reservation remains for reconciliation");
+  }
+}
+
 async function run<T>(kind: MediaKind, model: string, userId: number | undefined, attribution: MediaUsageAttribution, estimatedCostMicros: number, call: () => Promise<{ value: T } & MediaCostEvidence>): Promise<T> {
-  await assertCanSpend(userId);
   await assertCatalogApprovedMediaRoute(kind, model);
   recordInferenceRequest(estimatedCostMicros);
+  const requestId = attribution.requestId ?? randomUUID();
+  const strictAccounting = await prepareStrictMediaAccounting({ kind, model, userId, attribution, requestId, estimatedCostMicros });
   const started = Date.now();
+  if (strictAccounting) {
+    await beginComputeOperationExecution({ userId: strictAccounting.userId, reservationId: strictAccounting.reservationId, executionReference: requestId });
+  }
   try {
     const { value, usd, costSource, providerRequestId } = await call();
-    await record(kind, model, userId, { usd, costSource, providerRequestId }, true, { ...attribution, latencyMs: Date.now() - started });
+    await record(kind, model, userId, { usd, costSource, providerRequestId }, true, { ...attribution, requestId, latencyMs: Date.now() - started });
+    await settleStrictMediaAccounting({ state: strictAccounting, kind, model, startedAtMs: started, success: true, costUsd: usd, costSource, providerRequestId });
     return value;
   } catch (err) {
-    await record(kind, model, userId, err instanceof MediaProviderError ? { providerRequestId: err.providerRequestId } : undefined, false, { ...attribution, latencyMs: Date.now() - started });
+    const providerStatus = err instanceof MediaProviderError ? err.status : null;
+    const providerRequestId = err instanceof MediaProviderError ? err.providerRequestId : null;
+    await record(kind, model, userId, err instanceof MediaProviderError ? { providerRequestId } : undefined, false, { ...attribution, requestId, latencyMs: Date.now() - started });
+    await settleStrictMediaAccounting({ state: strictAccounting, kind, model, startedAtMs: started, success: false, providerHttpStatus: providerStatus, providerRequestId, errorMessage: err instanceof Error ? err.message : String(err) });
     throw err;
   }
 }

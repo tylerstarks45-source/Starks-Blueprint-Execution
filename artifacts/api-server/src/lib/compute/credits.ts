@@ -11,10 +11,13 @@ import {
   computeSessionsTable,
   computeSpendingLimitsTable,
   computeUsageRecordsTable,
+  creditTransactionsTable,
   db,
+  legacyCreditCompatibilityStatesTable,
   notificationsTable,
   platformSettingsTable,
   subscriptionsTable,
+  usersTable,
   type ComputeCreditAccount,
   type ComputeCreditLedgerEntry,
   type ComputeCreditPurchase,
@@ -764,11 +767,7 @@ export async function reserveComputeCreditsForSession(session: ComputeSession, o
         .from(computeCreditReservationsTable)
         .where(and(eq(computeCreditReservationsTable.userId, session.userId), eq(computeCreditReservationsTable.status, "reconciliation_required")))
         .limit(1);
-      const [unresolvedProvider] = await tx.select({ id: computeCreditReservationsTable.id })
-        .from(computeCreditReservationsTable)
-        .where(and(eq(computeCreditReservationsTable.providerId, providerId), eq(computeCreditReservationsTable.status, "reconciliation_required")))
-        .limit(1);
-      if (unresolvedUser || unresolvedProvider) {
+      if (unresolvedUser) {
         return { authorized: false, code: "usage_reconciliation_required", requiredMicros, reason: "additional paid compute creation is blocked until unresolved provider usage reconciliation is corrected" };
       }
 
@@ -980,6 +979,147 @@ async function operationScopeLimitExceededTx(tx: Tx, input: {
   return null;
 }
 
+export const LEGACY_CREDIT_COMPATIBILITY_VERSION = "legacy-credit-compatibility/v1";
+export const LEGACY_CREDIT_COMPATIBILITY_MICROS_PER_CREDIT = 20_000;
+
+function legacyCredits(value: unknown): number {
+  const n = Number(value ?? 0);
+  return Number.isSafeInteger(n) && n > 0 ? n : 0;
+}
+
+/**
+ * Reversible compatibility bridge for pre-NEXUS AI credit balances.
+ *
+ * Legacy rows remain authoritative historical evidence and are never overwritten
+ * or reset by this bridge. The compatibility layer grants exact NEXUS micros at
+ * the documented non-promotional base rate ($1 = 50 legacy credits, therefore
+ * one legacy credit = $0.02 = 20,000 micros) while recording cumulative monthly
+ * and wallet conversion state. Subscription-cycle grants are keyed by the latest
+ * immutable legacy grant transaction so a new billing cycle can be converted
+ * without double-counting the prior cycle. Corrections remain possible through
+ * the immutable ledger correction pathway because the original balances and the
+ * conversion evidence are both preserved.
+ */
+export async function ensureLegacyComputeCompatibility(userId: number): Promise<{
+  state: typeof legacyCreditCompatibilityStatesTable.$inferSelect;
+  ledgerEntry: ComputeCreditLedgerEntry | null;
+  convertedMicros: number;
+  deduplicated: boolean;
+}> {
+  if (!Number.isInteger(userId) || userId <= 0) fail(400, "invalid_user", "legacy compatibility migration requires a valid user");
+  return db.transaction(async (tx) => {
+    await lockComputeCreditUser(tx, userId);
+    const [user] = await tx.select({
+      creditsBalance: usersTable.creditsBalance,
+      walletBalance: usersTable.walletBalance,
+    }).from(usersTable).where(eq(usersTable.id, userId)).for("update").limit(1);
+    if (!user) fail(404, "user_not_found", "legacy compatibility migration user was not found");
+
+    const [latestGrant] = await tx.select({ id: creditTransactionsTable.id, type: creditTransactionsTable.type })
+      .from(creditTransactionsTable)
+      .where(and(
+        eq(creditTransactionsTable.userId, userId),
+        inArray(creditTransactionsTable.type, ["signup_grant", "tier_grant"]),
+      ))
+      .orderBy(desc(creditTransactionsTable.id))
+      .limit(1);
+    const monthlyCycleKey = latestGrant ? `${latestGrant.type}:${latestGrant.id}` : "legacy-initial";
+    const monthlyBalance = legacyCredits(user.creditsBalance);
+    const walletBalance = legacyCredits(user.walletBalance);
+
+    let [state] = await tx.select().from(legacyCreditCompatibilityStatesTable)
+      .where(eq(legacyCreditCompatibilityStatesTable.userId, userId)).for("update").limit(1);
+    if (!state) {
+      const [inserted] = await tx.insert(legacyCreditCompatibilityStatesTable).values({
+        userId,
+        migrationVersion: LEGACY_CREDIT_COMPATIBILITY_VERSION,
+        conversionMicrosPerLegacyCredit: LEGACY_CREDIT_COMPATIBILITY_MICROS_PER_CREDIT,
+        monthlyCycleKey,
+        evidence: {
+          conversionBasis: "legacy base rate: 50 legacy credits per USD; exact compute conversion: 20,000 micros per legacy credit",
+          originalBalancesPreserved: true,
+          migrationEvents: [],
+        },
+      }).returning();
+      if (!inserted) fail(500, "legacy_compatibility_state_failed", "legacy compatibility state could not be created");
+      state = inserted;
+    }
+    if (state.status !== "active") {
+      return { state, ledgerEntry: null, convertedMicros: 0, deduplicated: true };
+    }
+
+    const priorMonthlyConverted = state.monthlyCycleKey === monthlyCycleKey ? state.monthlyLegacyCreditsConverted : 0;
+    const monthlyDelta = Math.max(0, monthlyBalance - priorMonthlyConverted);
+    const walletDelta = Math.max(0, walletBalance - state.walletLegacyCreditsConverted);
+    const deltaCredits = monthlyDelta + walletDelta;
+    if (deltaCredits === 0) return { state, ledgerEntry: null, convertedMicros: 0, deduplicated: true };
+
+    const convertedMicros = deltaCredits * LEGACY_CREDIT_COMPATIBILITY_MICROS_PER_CREDIT;
+    if (!Number.isSafeInteger(convertedMicros) || convertedMicros <= 0) fail(409, "legacy_conversion_overflow", "legacy credit compatibility conversion cannot be represented exactly");
+
+    const monthlyAfter = priorMonthlyConverted + monthlyDelta;
+    const walletAfter = state.walletLegacyCreditsConverted + walletDelta;
+    const totalCreditsAfter = state.totalLegacyCreditsConverted + deltaCredits;
+    const idempotencyKey = `legacy-compatibility:${LEGACY_CREDIT_COMPATIBILITY_VERSION}:${userId}:${monthlyCycleKey}:${monthlyAfter}:${walletAfter}`;
+    const ledger = await appendLedgerTx(tx, {
+      userId,
+      entryType: "legacy_compatibility_migration",
+      amountMicros: convertedMicros,
+      availableDeltaMicros: convertedMicros,
+      reservedDeltaMicros: 0,
+      consumedDeltaMicros: 0,
+      idempotencyKey,
+      referenceType: "legacy_credit_compatibility_state",
+      referenceId: String(state.id),
+      actorType: "system",
+      reason: "reversible legacy AI credit compatibility conversion into exact NEXUS compute micros",
+      metadata: {
+        migrationVersion: LEGACY_CREDIT_COMPATIBILITY_VERSION,
+        conversionMicrosPerLegacyCredit: LEGACY_CREDIT_COMPATIBILITY_MICROS_PER_CREDIT,
+        conversionBasis: "legacy base rate: 50 legacy credits per USD",
+        originalLegacyBalancesPreserved: true,
+        monthlyCycleKey,
+        monthlyBalanceObserved: monthlyBalance,
+        walletBalanceObserved: walletBalance,
+        monthlyLegacyCreditsConverted: monthlyDelta,
+        walletLegacyCreditsConverted: walletDelta,
+      },
+    });
+
+    const priorEvidence = typeof state.evidence === "object" && state.evidence !== null && !Array.isArray(state.evidence)
+      ? state.evidence as Record<string, unknown>
+      : {};
+    const priorEvents = Array.isArray(priorEvidence.migrationEvents) ? priorEvidence.migrationEvents : [];
+    const migrationEvent = {
+      at: new Date().toISOString(),
+      ledgerEntryId: ledger.entry.entryId,
+      monthlyCycleKey,
+      monthlyBalanceObserved: monthlyBalance,
+      walletBalanceObserved: walletBalance,
+      monthlyLegacyCreditsConverted: monthlyDelta,
+      walletLegacyCreditsConverted: walletDelta,
+      convertedMicros,
+      deduplicated: ledger.deduplicated,
+    };
+    const [updated] = await tx.update(legacyCreditCompatibilityStatesTable).set({
+      monthlyCycleKey,
+      monthlyLegacyCreditsConverted: monthlyAfter,
+      walletLegacyCreditsConverted: walletAfter,
+      totalLegacyCreditsConverted: totalCreditsAfter,
+      totalMicrosConverted: state.totalMicrosConverted + convertedMicros,
+      evidence: {
+        ...priorEvidence,
+        conversionBasis: "legacy base rate: 50 legacy credits per USD; exact compute conversion: 20,000 micros per legacy credit",
+        originalBalancesPreserved: true,
+        migrationEvents: [...priorEvents, migrationEvent].slice(-50),
+      },
+      updatedAt: new Date(),
+    }).where(eq(legacyCreditCompatibilityStatesTable.id, state.id)).returning();
+    if (!updated) fail(500, "legacy_compatibility_update_failed", "legacy compatibility state update failed");
+    return { state: updated, ledgerEntry: ledger.entry, convertedMicros, deduplicated: ledger.deduplicated };
+  });
+}
+
 export async function reserveComputeCreditsForOperation(input: {
   userId: number;
   businessId?: number | null;
@@ -1034,9 +1174,7 @@ export async function reserveComputeCreditsForOperation(input: {
 
     const [unresolvedUser] = await tx.select({ id: computeCreditReservationsTable.id }).from(computeCreditReservationsTable)
       .where(and(eq(computeCreditReservationsTable.userId, input.userId), eq(computeCreditReservationsTable.status, "reconciliation_required"))).limit(1);
-    const [unresolvedProvider] = await tx.select({ id: computeCreditReservationsTable.id }).from(computeCreditReservationsTable)
-      .where(and(eq(computeCreditReservationsTable.providerId, providerId), eq(computeCreditReservationsTable.status, "reconciliation_required"))).limit(1);
-    if (unresolvedUser || unresolvedProvider) {
+    if (unresolvedUser) {
       return { authorized: false, code: "usage_reconciliation_required", requiredMicros: amountMicros, reason: "additional paid compute execution is blocked until unresolved provider usage reconciliation is corrected" };
     }
     const account = await ensureAccountTx(tx, input.userId);

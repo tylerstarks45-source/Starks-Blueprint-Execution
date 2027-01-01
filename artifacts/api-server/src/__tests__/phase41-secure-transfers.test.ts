@@ -36,6 +36,21 @@ let paymentConnectionOneId: number;
 let includedAssetOneId: number;
 let excludedAssetOneId: number;
 const key = (name: string) => `p41-${name}`;
+const controlledTransferLegalEvidence = {
+  legalApprovalConfirmed: true,
+  providerSupportVerified: true,
+  evidenceReference: "sandbox-controlled-legal-provider-evidence",
+  covers: [
+    "source_code_ownership",
+    "domain_ownership",
+    "store_ownership",
+    "external_platform_accounts",
+    "intellectual_property",
+    "customer_data",
+    "contractual_obligations",
+  ],
+};
+
 const secret = () => process.env.SESSION_SECRET!;
 
 async function token(userId: number) {
@@ -85,7 +100,7 @@ async function progressThroughPreparation(transferId: string, amountCents: numbe
   expect(payment.status).toBe(200);
   expect(payment.body.paymentVerification.liveSettlementExecuted).toBe(false);
   expect(payment.body.financialControls.exactCentAccounting).toBe(true);
-  const prepared = await request(app).post(`/api/transfers/${transferId}/prepare`).set(await as(sellerId)).send({ planNotes: { sandboxPlan: true } });
+  const prepared = await request(app).post(`/api/transfers/${transferId}/prepare`).set(await as(sellerId)).send({ planNotes: { sandboxPlan: true }, transferLegalEvidence: controlledTransferLegalEvidence });
   expect(prepared.status).toBe(200);
   expect(prepared.body.transferPlan.backupPrepared).toBe(true);
   expect(prepared.body.integrityChecksum).toMatch(/^[a-f0-9]{64}$/);
@@ -313,6 +328,12 @@ describe("Project TITAN Phase 41 secure business and empire transfers", () => {
     expect(metadata.body.lifecycle).toEqual(["listed", "verified", "negotiated", "due_diligence", "authorized", "agreement", "payment_verification", "transfer_preparation", "asset_transfer", "access_rotation", "buyer_acceptance", "completed"]);
     expect(metadata.body.boundaries.liveSettlementDisabled).toBe(true);
     expect(metadata.body.boundaries.privateCredentialsNotTransferred).toBe(true);
+    expect(metadata.body.ownershipDomains).toEqual([
+      "sgg_workspace_ownership", "source_code_ownership", "domain_ownership", "store_ownership",
+      "external_platform_accounts", "intellectual_property", "customer_data", "contractual_obligations",
+    ]);
+    expect(metadata.body.boundaries.externalPlatformAccountTransferRequiresVerifiedProviderSupport).toBe(true);
+    expect(metadata.body.boundaries.controlledEvidenceDoesNotVerifyExternalProviders).toBe(true);
     const tool = getTool("secure_transfer");
     expect(tool).toBeTruthy();
     const result = await tool!.run!(sellerId, { operation: "metadata" }) as any;

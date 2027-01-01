@@ -204,4 +204,6 @@ The OpenAPI/generated-client step is additive for existing precise handwritten o
 4. ASH interaction must use the existing ASH/Executive Brain and governed lifecycle tools, not a separate intelligence.
 5. Durable jobs, missions, builds, workflows, browser/device sessions and transfers need explicit execution status plus cancellation or rollback UI where the contract marks support.
 6. Empty and error states are required even when the backend has no records yet.
-7. The actual visual redesign remains Replit scope and is not performed by this backend phase.
+7. SGG Exchange transfer-preparation UI must collect controlled legal/provider evidence and display the backend ownership-domain matrix exactly as evidence, not as completed external transfer verification.
+8. SGG Exchange marketplace completion UI must require the linked secure-transfer lifecycle; do not present direct finalization as a bypass.
+9. The actual visual redesign remains Replit scope and is not performed by this backend phase.

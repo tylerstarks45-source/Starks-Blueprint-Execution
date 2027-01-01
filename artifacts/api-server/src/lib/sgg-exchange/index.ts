@@ -30,11 +30,13 @@ import {
   sggExchangeTransactions,
   sggExchangeValuations,
   sggExchangeWatchlists,
+  secureTransfers,
   SGG_EXCHANGE_LISTING_TYPES,
 } from "@workspace/db";
 import { ServiceException } from "../omega-workforce/errors";
 import { createOmegaTask } from "../omega-workforce";
 import { createAcquisitionCampaign } from "../acquisition-lifecycle";
+import { completeSecureTransfer } from "../secure-transfers";
 
 const EXCHANGE_CONTRACT_VERSION = "sgg-exchange/v1";
 const LISTING_TYPES = new Set<string>(SGG_EXCHANGE_LISTING_TYPES);
@@ -158,11 +160,13 @@ export function sggExchangeMetadata() {
       "evidence_based_valuation_ranges", "ash_business_broker", "ash_acquisition_intelligence", "confidential_due_diligence",
       "professional_service_packages", "proposals", "agreements", "milestones", "deliverables", "progress", "revisions",
       "acceptance", "cancellation", "reviews", "reputation", "disputes", "dispute_resolution", "service_marketing", "configurable_monetization",
+      "governed_secure_transfer_completion",
     ],
     boundaries: {
       salePricesNotGuaranteed: true,
       bindingAgreementsRequireAuthorization: true,
       finalOwnershipTransfersRequireAuthorization: true,
+      marketplaceCompletionRequiresCompletedSecureTransferLifecycle: true,
       settlementRequiresAuthorization: true,
       productionPaymentMutation: false,
       externalOwnershipMutation: false,
@@ -1063,31 +1067,39 @@ async function loadParticipantTransaction(userId: number, transactionId: string)
 }
 
 export async function authorizeExchangeTransaction(userId: number, transactionId: string, input: Record<string, unknown>) {
-  const transaction = await loadParticipantTransaction(userId, transactionId);
-  if (["completed", "cancelled"].includes(transaction.state)) fail(409, "Terminal transactions cannot be authorized");
+  const participantTransaction = await loadParticipantTransaction(userId, transactionId);
+  if (["completed", "cancelled"].includes(participantTransaction.state)) fail(409, "Terminal transactions cannot be authorized");
   if (input.approved !== true) fail(400, "approved must be true");
   assertSafePayload(input.evidence ?? {});
-  const role = userId === transaction.buyerUserId ? "buyer" : "seller";
-  const existingAuthorization = objectValue(objectValue(transaction.authorization)[role]);
-  if (existingAuthorization.approved === true) {
-    requireSameIdempotentPayload("Transaction authorization", { evidence: existingAuthorization.evidence, scope: existingAuthorization.scope }, { evidence: objectValue(input.evidence), scope: stringValue(input.scope, "transaction_agreement") });
-    return { transaction, duplicate: true, bothApproved: objectValue(objectValue(transaction.authorization).buyer).approved === true && objectValue(objectValue(transaction.authorization).seller).approved === true, note: "This authorization was already recorded; real-money settlement and external ownership mutation are not performed by this backend action." };
-  }
-  const approval = { approved: true, at: new Date().toISOString(), evidence: objectValue(input.evidence), scope: stringValue(input.scope, "transaction_agreement") };
-  const rolePath = sql.raw(`'{${role}}'::text[]`);
-  await db.update(sggExchangeTransactions).set({
-    authorization: sql`jsonb_set(coalesce("authorization", '{}'::jsonb), ${rolePath}, ${JSON.stringify(approval)}::jsonb, true)`,
-    updatedAt: new Date(),
-  }).where(eq(sggExchangeTransactions.id, transaction.id));
-  const [updated] = await db.select().from(sggExchangeTransactions).where(eq(sggExchangeTransactions.id, transaction.id)).limit(1);
-  const auth = objectValue(updated!.authorization);
-  const bothApproved = objectValue(auth.buyer).approved === true && objectValue(auth.seller).approved === true;
-  if (bothApproved && updated!.state === "authorization_required") {
-    await db.update(sggExchangeTransactions).set({ state: "settlement_pending", updatedAt: new Date() }).where(eq(sggExchangeTransactions.id, transaction.id));
-    updated!.state = "settlement_pending";
-  }
-  await event(userId, "transaction.authorized", { transactionId, role, bothApproved }, { listingDbId: transaction.listingDbId, transactionDbId: transaction.id });
-  return { transaction: updated, bothApproved, note: "This authorizes the transaction record only; real-money settlement and external ownership mutation are not performed by this backend action." };
+  const role = userId === participantTransaction.buyerUserId ? "buyer" : "seller";
+  const approvalEvidence = objectValue(input.evidence);
+  const approvalScope = stringValue(input.scope, "transaction_agreement");
+  const outcome = await db.transaction(async (tx) => {
+    const [transaction] = await tx.select().from(sggExchangeTransactions).where(eq(sggExchangeTransactions.id, participantTransaction.id)).limit(1).for("update");
+    if (!transaction) fail(404, "Transaction not found");
+    if (["completed", "cancelled"].includes(transaction.state)) fail(409, "Terminal transactions cannot be authorized");
+    const existingAuthorization = objectValue(objectValue(transaction.authorization)[role]);
+    if (existingAuthorization.approved === true) {
+      requireSameIdempotentPayload("Transaction authorization", { evidence: existingAuthorization.evidence, scope: existingAuthorization.scope }, { evidence: approvalEvidence, scope: approvalScope });
+      return {
+        transaction,
+        duplicate: true,
+        bothApproved: objectValue(objectValue(transaction.authorization).buyer).approved === true && objectValue(objectValue(transaction.authorization).seller).approved === true,
+      };
+    }
+    const approval = { approved: true, at: new Date().toISOString(), evidence: approvalEvidence, scope: approvalScope };
+    const authorization = { ...objectValue(transaction.authorization), [role]: approval };
+    const bothApproved = objectValue(authorization.buyer).approved === true && objectValue(authorization.seller).approved === true;
+    let nextState = transaction.state;
+    if (bothApproved && ["authorization_required", "due_diligence"].includes(transaction.state)) {
+      const [diligence] = await tx.select().from(sggExchangeDueDiligence).where(and(eq(sggExchangeDueDiligence.listingDbId, transaction.listingDbId), eq(sggExchangeDueDiligence.buyerUserId, transaction.buyerUserId), eq(sggExchangeDueDiligence.transactionDbId, transaction.id))).orderBy(desc(sggExchangeDueDiligence.createdAt)).limit(1);
+      if (diligence?.status === "completed") nextState = "settlement_pending";
+    }
+    const [updated] = await tx.update(sggExchangeTransactions).set({ authorization, state: nextState, updatedAt: new Date() }).where(eq(sggExchangeTransactions.id, transaction.id)).returning();
+    return { transaction: updated!, duplicate: false, bothApproved };
+  });
+  if (!outcome.duplicate) await event(userId, "transaction.authorized", { transactionId, role, bothApproved: outcome.bothApproved }, { listingDbId: participantTransaction.listingDbId, transactionDbId: participantTransaction.id });
+  return { transaction: outcome.transaction, bothApproved: outcome.bothApproved, duplicate: outcome.duplicate ? true : undefined, note: outcome.duplicate ? "This authorization was already recorded; real-money settlement and external ownership mutation are not performed by this backend action." : "This authorizes the transaction record only; real-money settlement and external ownership mutation are not performed by this backend action." };
 }
 
 export async function advanceExchangeTransaction(userId: number, transactionId: string, input: Record<string, unknown>) {
@@ -1099,18 +1111,20 @@ export async function advanceExchangeTransaction(userId: number, transactionId: 
   if (["completed", "cancelled"].includes(transaction.state)) fail(409, "Terminal transactions cannot be advanced");
   if (action === "begin_due_diligence") {
     if (!["authorization_required", "due_diligence"].includes(transaction.state)) fail(409, "Transaction cannot enter due diligence from its current state");
-    const [diligence] = await db.select().from(sggExchangeDueDiligence).where(and(eq(sggExchangeDueDiligence.listingDbId, transaction.listingDbId), eq(sggExchangeDueDiligence.buyerUserId, transaction.buyerUserId))).orderBy(desc(sggExchangeDueDiligence.createdAt)).limit(1);
+    const [diligence] = await db.select().from(sggExchangeDueDiligence).where(and(eq(sggExchangeDueDiligence.listingDbId, transaction.listingDbId), eq(sggExchangeDueDiligence.buyerUserId, transaction.buyerUserId), eq(sggExchangeDueDiligence.transactionDbId, transaction.id))).orderBy(desc(sggExchangeDueDiligence.createdAt)).limit(1);
     if (!diligence) fail(409, "A confidential due-diligence request is required before transaction diligence begins");
     state = "due_diligence";
   }
   if (action === "complete_due_diligence") {
     if (!["due_diligence", "settlement_pending"].includes(transaction.state)) fail(409, "Transaction is not in due diligence");
-    const [diligence] = await db.select().from(sggExchangeDueDiligence).where(and(eq(sggExchangeDueDiligence.listingDbId, transaction.listingDbId), eq(sggExchangeDueDiligence.buyerUserId, transaction.buyerUserId))).orderBy(desc(sggExchangeDueDiligence.createdAt)).limit(1);
+    const [diligence] = await db.select().from(sggExchangeDueDiligence).where(and(eq(sggExchangeDueDiligence.listingDbId, transaction.listingDbId), eq(sggExchangeDueDiligence.buyerUserId, transaction.buyerUserId), eq(sggExchangeDueDiligence.transactionDbId, transaction.id))).orderBy(desc(sggExchangeDueDiligence.createdAt)).limit(1);
     if (!diligence || diligence.status !== "completed") fail(409, "Confidential due diligence must be completed before this transaction state advances");
     state = objectValue(objectValue(transaction.authorization).buyer).approved === true && objectValue(objectValue(transaction.authorization).seller).approved === true ? "settlement_pending" : "authorization_required";
   }
   if (action === "cancel") {
     if (transaction.state === "completed") fail(409, "Completed transactions cannot be cancelled");
+    const [linkedTransfer] = await db.select().from(secureTransfers).where(eq(secureTransfers.transactionDbId, transaction.id)).limit(1);
+    if (linkedTransfer && !["completed", "recovered"].includes(linkedTransfer.state)) fail(409, "The linked secure transfer must be recovered or resolved before the marketplace transaction can be cancelled");
     state = "cancelled";
   }
   if (action === "finalize_sandbox_transfer") {
@@ -1118,18 +1132,19 @@ export async function advanceExchangeTransaction(userId: number, transactionId: 
     if (input.finalTransferAuthorization !== true) fail(403, "Final ownership transfer and settlement require explicit final authorization");
     if (input.simulationOnly !== true) fail(403, "This backend only supports sandbox transfer completion evidence; real settlement/external transfer is forbidden");
     assertSafePayload(input.evidence ?? {});
-    state = "completed";
-    Object.assign(transferEvidence, {
-      simulationOnly: true,
-      realMoneySettlementExecuted: false,
-      externalOwnershipMutationExecuted: false,
-      finalizedAt: new Date().toISOString(),
-      evidence: objectValue(input.evidence),
-    });
+    const [linkedTransfer] = await db.select().from(secureTransfers).where(eq(secureTransfers.transactionDbId, transaction.id)).limit(1);
+    if (!linkedTransfer) fail(409, "A linked secure transfer workflow is required before marketplace settlement can complete");
+    if (linkedTransfer.state !== "buyer_acceptance") fail(409, `Linked secure transfer must reach buyer_acceptance before marketplace finalization; current state is ${linkedTransfer.state}`);
+    const completion = await completeSecureTransfer(userId, linkedTransfer.transferId, { finalTransferAuthorization: true, evidence: objectValue(input.evidence) });
+    const [completedTransaction] = await db.select().from(sggExchangeTransactions).where(eq(sggExchangeTransactions.id, transaction.id)).limit(1);
+    await event(userId, "transaction.finalize_sandbox_transfer", { transactionId, state: "completed", secureTransferId: linkedTransfer.transferId, governedTransferLifecycle: true }, { listingDbId: transaction.listingDbId, transactionDbId: transaction.id });
+    return { transaction: completedTransaction, secureTransfer: completion.transfer, governedTransferLifecycle: true };
   }
   const updatePredicates = action === "finalize_sandbox_transfer"
     ? and(eq(sggExchangeTransactions.id, transaction.id), eq(sggExchangeTransactions.state, "settlement_pending"))
-    : eq(sggExchangeTransactions.id, transaction.id);
+    : action === "cancel"
+      ? and(eq(sggExchangeTransactions.id, transaction.id), inArray(sggExchangeTransactions.state, ["authorization_required", "due_diligence", "settlement_pending"]))
+      : eq(sggExchangeTransactions.id, transaction.id);
   const updated = await db.transaction(async (tx) => {
     const [row] = await tx.update(sggExchangeTransactions).set({ state, transferEvidence, completedAt: state === "completed" ? new Date() : null, updatedAt: new Date() }).where(updatePredicates).returning();
     if (!row) fail(409, "Transaction state changed concurrently");

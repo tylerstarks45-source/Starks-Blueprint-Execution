@@ -1,0 +1,205 @@
+{
+  "ledgerVersion": "ascension.engineering-ledger.v1",
+  "generatedAtUtc": "2026-12-31T19:35:00Z",
+  "contractVersions": {
+    "sggExchange": "sgg-exchange/v1",
+    "secureTransfers": "secure-transfers/v1",
+    "cognitive": "ascension.cognitive.v1"
+  },
+  "brainCapabilityToolMap": [
+    {
+      "brainId": "business-intelligence-brain",
+      "operation": "controlled marketplace and acquisition workflow preservation",
+      "newCapabilities": [
+        "governed_secure_transfer_completion"
+      ],
+      "toolsOrSystemsComposed": [
+        "SGG Exchange marketplace",
+        "confidential transaction due diligence",
+        "secure transfer lifecycle",
+        "ASH sgg_exchange tool",
+        "authenticated marketplace REST contract"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "existing SGG Exchange surface; no runtime page added in Phase 22"
+    },
+    {
+      "brainId": "integration-automation-brain",
+      "operation": "governed ownership-transfer preparation",
+      "newCapabilities": [
+        "ownership_domain_classification",
+        "controlled_legal_provider_transfer_evidence"
+      ],
+      "toolsOrSystemsComposed": [
+        "secure transfer lifecycle",
+        "asset manifests",
+        "confidential data rooms",
+        "business memory customer-presence evidence",
+        "business passports",
+        "provider connection inventory",
+        "ASH secure_transfer tool",
+        "authenticated secure-transfer REST contract"
+      ],
+      "extensionPointsTouched": [],
+      "frontendPlacement": "existing secure-transfer/SGG Exchange surface; generated frontend rules updated"
+    }
+  ],
+  "ownershipDomainMap": {
+    "sgg_workspace_ownership": "internally controlled platform ownership records",
+    "source_code_ownership": "controlled inventory transfer with legal review; external repository/hosting coordination may be required",
+    "domain_ownership": "registrar coordination and legal/provider evidence required when present",
+    "store_ownership": "store-platform coordination and legal/provider evidence required when present",
+    "external_platform_accounts": "verified provider support and legal evidence required when included; credentials never copied",
+    "intellectual_property": "legal assignment evidence required when detected",
+    "customer_data": "privacy and legal review required when non-sensitive presence evidence exists",
+    "contractual_obligations": "legal assumption, assignment or novation review required when detected"
+  },
+  "operationalSystemMap": {
+    "marketplaceAuthority": "existing sgg_exchange_* tables and workflows; no duplicate marketplace database",
+    "transferAuthority": "existing secure_transfer_* tables and lifecycle; no duplicate transfer database",
+    "dueDiligenceScope": "transactionDbId exact transaction-scoped matching",
+    "marketplaceCompletion": "linked secure transfer must reach buyer_acceptance and complete with explicit final transfer authorization",
+    "cancellationControl": "active linked secure transfer blocks marketplace cancellation until recovered or resolved",
+    "externalProviderBoundary": "controlled evidence and coordination records only; no external provider mutation",
+    "credentialBoundary": "seller credentials and private memory are never copied or exposed to buyers",
+    "aiInference": "none required; centralized OpenRouter remains the only inference path for any future interpretation"
+  },
+  "exactChangedSourcePaths": [
+    "artifacts/api-server/src/lib/secure-transfers/index.ts",
+    "artifacts/api-server/src/lib/sgg-exchange/index.ts",
+    "artifacts/api-server/src/routes/secure-transfers.ts",
+    "artifacts/api-server/src/lib/ash-agent/tools.ts",
+    "artifacts/api-server/src/__tests__/ascension-phase22-sgg-exchange.test.ts",
+    "artifacts/api-server/src/__tests__/phase40-sgg-exchange.test.ts",
+    "artifacts/api-server/src/__tests__/phase41-secure-transfers.test.ts",
+    "scripts/audit/phase43_contract_map.py",
+    "docs/engineering/titan/phase43-audit.json",
+    "docs/engineering/titan/phase43-capability-map.json",
+    "docs/engineering/titan/phase43-frontend-contracts.md",
+    "docs/engineering/ascension/phase22/ascension-sgg-exchange-ledger.json",
+    "docs/engineering/ascension/phase22/phase22-implementation-report.md"
+  ],
+  "architectureDecisions": [
+    "Preserve the existing marketplace and secure-transfer infrastructure as authoritative.",
+    "Classify all eight ownership-transfer domains explicitly instead of assuming transferability.",
+    "Require controlled legal/provider-support evidence before preparation when applicable domains are present.",
+    "Treat controlled evidence as attestation/reference evidence only, never as executed external verification.",
+    "Scope marketplace due diligence to the exact transaction.",
+    "Delegate marketplace completion to the linked secure-transfer lifecycle.",
+    "Block cancellation while a linked secure transfer is active and use recovery/dispute governance instead.",
+    "Permit pre-asset recovery without a checkpoint because no ownership mutation has occurred; keep post-asset recovery checkpoint/dispute governed.",
+    "Use row locks and conditional state updates for transaction authorization and completion race control."
+  ],
+  "implementation": {
+    "marketplaceCapabilityAdded": "governed_secure_transfer_completion",
+    "secureTransferCapabilitiesAdded": [
+      "ownership_domain_classification",
+      "controlled_legal_provider_transfer_evidence"
+    ],
+    "ownershipDomains": [
+      "sgg_workspace_ownership",
+      "source_code_ownership",
+      "domain_ownership",
+      "store_ownership",
+      "external_platform_accounts",
+      "intellectual_property",
+      "customer_data",
+      "contractual_obligations"
+    ],
+    "externalMutationExecuted": false,
+    "realMoneySettlementExecuted": false,
+    "sellerCredentialsTransferred": false,
+    "sellerPrivateMemoryTransferred": false,
+    "controlledEvidenceIsExternalVerification": false,
+    "guarantee": false
+  },
+  "frontendContracts": {
+    "newEndpoints": [],
+    "semanticContractsUpdated": [
+      "POST /api/transfers/:transferId/prepare",
+      "POST /api/transfers/:transferId/complete",
+      "POST /api/exchange/transactions/:transactionId/advance"
+    ],
+    "generatedReactClientChanged": false,
+    "generatedZodClientChanged": false,
+    "runtimePageAdded": false,
+    "capabilityCount": 155,
+    "openapiOperations": 1696,
+    "openapiPathEntries": 1525,
+    "frontendRulesAdded": [
+      "collect controlled legal/provider evidence in transfer-preparation UI",
+      "display ownership-domain matrix as evidence rather than completed external verification",
+      "require linked secure-transfer lifecycle for marketplace completion"
+    ]
+  },
+  "securityVerification": {
+    "authenticatedEndpoints": true,
+    "participantChecks": true,
+    "exactTransactionDueDiligence": true,
+    "rowLockedAuthorization": true,
+    "conditionalCompletionStateUpdate": true,
+    "activeTransferCancellationBlocked": true,
+    "explicitFinalTransferAuthorizationRequired": true,
+    "sensitivePayloadKeysRejected": true,
+    "credentialsExcluded": true,
+    "sellerPrivateMemoryExcluded": true,
+    "preAssetRecoveryWithoutOwnershipMutation": true,
+    "postAssetRecoveryCheckpointGoverned": true,
+    "externalProviderMutation": false,
+    "liveMoneyActivated": false,
+    "secretsCommitted": false
+  },
+  "costAndPerformance": {
+    "aiInferenceRequests": 0,
+    "paidProviderUsage": false,
+    "externalSettlementCost": 0,
+    "classificationComplexity": "linear in bounded transfer-manifest item count",
+    "knownScaleLimitation": "pattern-based domain inference should be replaced or supplemented by structured asset-domain metadata and provider-specific connectors before high-volume production activation"
+  },
+  "testEvidence": {
+    "focused": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "filesPassed": 3
+    },
+    "workerTei": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "filesPassed": 2
+    },
+    "fullOrdinary": {
+      "passed": 1065,
+      "failed": 0,
+      "intentionallySkipped": 2,
+      "filesPassed": 158,
+      "filesSkipped": 1,
+      "status": "passed"
+    },
+    "migrationsVerifiedPerDisposableDatabase": 67,
+    "apiTypecheck": "passed",
+    "libraryTypecheck": "passed",
+    "webBuild": "passed",
+    "phase43Verification": "passed",
+    "orvalClientRegeneration": "passed",
+    "secretScan": "passed",
+    "diffCheck": "passed",
+    "ledgerJsonValidation": "passed"
+  },
+  "remainingLimitations": [
+    "Controlled legal/provider evidence is attestation/reference evidence only.",
+    "No external provider account mutation or transfer execution is implemented.",
+    "Domain, store, repository, hosting, payment, social and advertising account transferability remains externally dependent.",
+    "Ownership classification is conservative inference, not legal advice or complete chain-of-title determination.",
+    "Customer-data detection is non-sensitive presence evidence, not privacy-law clearance.",
+    "Real escrow, payment settlement, payout and external dispute financial remediation remain inactive.",
+    "No owner-facing runtime frontend page was added.",
+    "Production deployment, public registration, live commercial operation, paid advertising, external financial transactions and external account changes remain prohibited."
+  ],
+  "checkpoint": {
+    "branch": "devin/1798745200-ascension-phase22-sgg-exchange",
+    "commit": "6889cfbc92f3be56a22bdea0beb44908b2bb835d",
+    "tree": "fe59705bf47d06664eab1633f8131b9135170d76"
+  }
+}

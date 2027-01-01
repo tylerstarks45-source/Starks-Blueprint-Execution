@@ -388,7 +388,7 @@ describe("Phase 38 OMEGA independent 150-agent workforce", () => {
     expect(afterRetryPolicy!.reservedCents).toBe(beforePolicy!.reservedCents);
 
     resolveCompletion?.({ content: "late completion after timeout", model: "test-model", requestId: "test-request", promptTokens: 1, completionTokens: 1, totalTokens: 2, actualCost: 0.01, estimatedCost: 0.01 });
-    await expect(execution).rejects.toThrow(/state changed|failed/i);
+    await expect(execution).rejects.toThrow(/state changed|failed|ownership was lost/i);
 
     const detail = await request(app).get(`/api/omega/workforce/tasks/${created.body.task.taskId}`).set(await as(ownerId));
     expect(detail.body.task.status).toBe("queued");

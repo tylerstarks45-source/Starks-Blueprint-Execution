@@ -97,6 +97,9 @@ function bestMatch(
     const topicalOverlap = topicalOverlapRatio(objective, entry);
     if (topicalOverlap != null && topicalOverlap < 0.6) continue;
     if (opts.requireFresh) {
+      const metadata = typeof entry.metadata === "object" && entry.metadata !== null ? entry.metadata as Record<string, unknown> : {};
+      const lifecycle = typeof metadata.lifecycle === "object" && metadata.lifecycle !== null ? metadata.lifecycle as Record<string, unknown> : {};
+      if (lifecycle.requiresRevalidation === true) continue;
       const ageDays = (now - new Date(entry.updatedAt).getTime()) / (24 * 60 * 60 * 1000);
       if (ageDays > opts.requireFresh.staleAfterDays) continue;
       if (entry.confidenceScore < opts.requireFresh.minConfidence) continue;

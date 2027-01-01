@@ -3,6 +3,8 @@ import { eq, and, isNull, ne, or, sql } from "drizzle-orm";
 import type { UserMemory } from "@workspace/db";
 import { topByRelevance } from "./relevance";
 import { resolveRelevantKnowledgeScopes } from "../business-intelligence";
+import { recordAudit } from "../governance/audit";
+import { actorFor, type GovernedWriteContext } from "../governance/types";
 
 // ─── Long-Term Memory (Layer 2) ────────────────────────────────────────────
 // Wraps the EXISTING `user_memory` table/rows. The manual CRUD routes
@@ -105,14 +107,32 @@ export async function upsertLongTermMemory(params: {
       businessId,
       lastAccessedAt: new Date(),
     };
+    const ctx: GovernedWriteContext = {
+      ownerUserId: params.userId,
+      sourceEngine: "memory_engine.long_term",
+      actor: actorFor("ai"),
+      businessId,
+    };
     if (existing) {
-      await tx.update(userMemoryTable).set(values).where(eq(userMemoryTable.id, existing.id));
+      const [row] = await tx.update(userMemoryTable).set(values).where(eq(userMemoryTable.id, existing.id)).returning({ id: userMemoryTable.id });
+      await recordAudit(tx, ctx, {
+        recordTable: "user_memory",
+        recordId: row!.id,
+        action: "update",
+        changes: { memoryKey, category: params.category, scope },
+      });
     } else {
-      await tx.insert(userMemoryTable).values({
+      const [row] = await tx.insert(userMemoryTable).values({
         ...values,
         userId: params.userId,
         systemInstanceId: params.systemInstanceId ?? null,
         memoryKey,
+      }).returning({ id: userMemoryTable.id });
+      await recordAudit(tx, ctx, {
+        recordTable: "user_memory",
+        recordId: row!.id,
+        action: "create",
+        changes: { memoryKey, category: params.category, scope },
       });
     }
   });

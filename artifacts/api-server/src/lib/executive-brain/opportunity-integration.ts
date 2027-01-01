@@ -64,6 +64,9 @@ export function buildOpportunityAdvisory(summary: OpportunityDiscoverySummary | 
   if (summary.topOpportunities.length > 0) {
     const top = summary.topOpportunities[0]!;
     lines.push(`#1 opportunity: "${top.title}" (${top.category}, impact ${(top.businessImpact * 100).toFixed(0)}%, confidence ${(top.confidence * 100).toFixed(0)}%)`);
+    if (top.priorityGroup === "critical" || top.priorityGroup === "high" || top.businessImpact >= 0.7) {
+      lines.push(`Candidate goal direction: evaluate "${top.title}" for explicit owner-approved goal creation; no goal is created automatically.`);
+    }
   }
 
   if (summary.topOpportunities.length > 1) {

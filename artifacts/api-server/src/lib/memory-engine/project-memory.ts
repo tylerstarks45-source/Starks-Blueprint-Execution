@@ -1,7 +1,9 @@
-import { db, ashProjectMemoryTable } from "@workspace/db";
+import { db, ashProjectMemoryTable, ashProjectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import type { AshProjectMemory, AshProjectMemoryType } from "@workspace/db";
 import { topByRelevance } from "./relevance";
+import { recordAudit } from "../governance/audit";
+import { actorFor, type GovernedWriteContext } from "../governance/types";
 
 // ─── Project Memory (Layer 3) ──────────────────────────────────────────────
 
@@ -35,18 +37,40 @@ export async function addProjectMemory(params: {
   importanceScore?: number;
   confidenceScore?: number;
 }): Promise<AshProjectMemory> {
-  const [row] = await db.insert(ashProjectMemoryTable).values({
-    projectId: params.projectId,
-    type: params.type,
-    title: params.title ?? null,
-    content: params.content,
-    metadata: params.metadata ?? {},
-    tags: params.tags ?? [],
-    importanceScore: params.importanceScore ?? 50,
-    confidenceScore: params.confidenceScore ?? 100,
-    lastAccessedAt: new Date(),
-  }).returning();
-  return row;
+  return db.transaction(async (tx) => {
+    const [project] = await tx
+      .select({ userId: ashProjectsTable.userId })
+      .from(ashProjectsTable)
+      .where(eq(ashProjectsTable.id, params.projectId))
+      .limit(1);
+    if (!project) throw new Error(`Project memory write references unknown project ${params.projectId}`);
+
+    const values = {
+      projectId: params.projectId,
+      type: params.type,
+      title: params.title ?? null,
+      content: params.content,
+      metadata: params.metadata ?? {},
+      tags: params.tags ?? [],
+      importanceScore: params.importanceScore ?? 50,
+      confidenceScore: params.confidenceScore ?? 100,
+      lastAccessedAt: new Date(),
+    };
+    const [row] = await tx.insert(ashProjectMemoryTable).values(values).returning();
+    const ctx: GovernedWriteContext = {
+      ownerUserId: project.userId,
+      sourceEngine: "memory_engine.project",
+      actor: actorFor("ai"),
+      businessId: null,
+    };
+    await recordAudit(tx, ctx, {
+      recordTable: "ash_project_memory",
+      recordId: row.id,
+      action: "create",
+      changes: { after: values },
+    });
+    return row;
+  });
 }
 
 export async function listProjectMemory(projectId: number): Promise<AshProjectMemory[]> {

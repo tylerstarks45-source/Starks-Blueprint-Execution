@@ -55,12 +55,12 @@ function frontendPlacementForBrain(brainId: string): string[] {
 }
 
 export const ASCENSION_REQUIRED_BRAINS: BrainCertificationRequirement[] = [
-  { brainId: "executive-brain", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts")] },
-  { brainId: "planning-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts")] },
-  { brainId: "validation-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts")] },
-  { brainId: "research-knowledge-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts")] },
-  { brainId: "memory-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-phase09-memory-learning.test.ts")] },
-  { brainId: "self-improving-brain", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-phase09-memory-learning.test.ts")] },
+  { brainId: "executive-brain", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
+  { brainId: "planning-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
+  { brainId: "validation-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
+  { brainId: "research-knowledge-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
+  { brainId: "memory-engine", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-phase09-memory-learning.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
+  { brainId: "self-improving-brain", acceptanceEvidence: [test("ascension-phase04-core-brains.test.ts"), test("ascension-phase09-memory-learning.test.ts"), test("ascension-final-phasef-brain-completion.test.ts")] },
   { brainId: "business-operations-brain", acceptanceEvidence: [test("ascension-phase05-business-brains.test.ts"), test("ascension-phase18-business-lifecycle.test.ts"), test("ascension-phase19-multi-business.test.ts")] },
   { brainId: "financial-intelligence-brain", acceptanceEvidence: [test("ascension-phase05-business-brains.test.ts"), test("ascension-phase21-financial-intelligence.test.ts")] },
   { brainId: "ecommerce-brain", acceptanceEvidence: [test("ascension-phase05-business-brains.test.ts"), test("phase8-commerce.test.ts")] },
@@ -351,6 +351,7 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
     if (!implementation?.inputSchema) rowFailures.push("input schema missing");
     if (!implementation?.outputSchema) rowFailures.push("output schema missing");
     if (!implementation?.memoryPolicy) rowFailures.push("memory policy missing");
+    if (!implementation?.authorizedToolReferences?.length) rowFailures.push("authorized tool references missing");
     if (!implementation?.supportedTaskClassifications?.length) rowFailures.push("task classification missing");
     if (!implementation?.evaluationSuiteReference) rowFailures.push("evaluation suite reference missing");
     if (!registration?.checkHealth) rowFailures.push("health probe missing");
@@ -365,6 +366,7 @@ export function buildAscensionBackendCertification(): Record<string, unknown> {
       inputSchemaPresent: implementation?.inputSchema != null,
       outputSchemaPresent: implementation?.outputSchema != null,
       memoryPolicy: implementation?.memoryPolicy ?? null,
+      authorizedToolReferences: implementation?.authorizedToolReferences ?? [],
       supportedTaskClassifications: implementation?.supportedTaskClassifications ?? [],
       evaluationSuiteReference: implementation?.evaluationSuiteReference ?? null,
       acceptanceEvidence: requirement.acceptanceEvidence,

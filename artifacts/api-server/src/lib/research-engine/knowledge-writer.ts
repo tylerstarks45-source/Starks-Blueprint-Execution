@@ -71,6 +71,9 @@ async function updateExistingEntry(
   const [before] = await db.select().from(ashKnowledgeEntriesTable).where(eq(ashKnowledgeEntriesTable.id, existingEntryId));
   if (!before) throw new Error(`Knowledge entry ${existingEntryId} not found`);
 
+  const metadata = typeof before.metadata === "object" && before.metadata !== null ? before.metadata as Record<string, unknown> : {};
+  const lifecycle = typeof metadata.lifecycle === "object" && metadata.lifecycle !== null ? metadata.lifecycle as Record<string, unknown> : {};
+  const revalidatedAt = new Date();
   const updated = await updateKnowledgeEntry(db, researchKnowledgeContext(params.userId, before.businessId), before, {
     title: params.summary.title,
     content: params.summary.summary,
@@ -78,7 +81,16 @@ async function updateExistingEntry(
     keyFindings: params.summary.keyFindings,
     sources: params.sources,
     confidenceScore: params.summary.confidenceScore,
-    lastAccessedAt: new Date(),
+    lastAccessedAt: revalidatedAt,
+    metadata: {
+      ...metadata,
+      lifecycle: {
+        ...lifecycle,
+        decayState: lifecycle.requiresRevalidation === true ? "revalidated" : lifecycle.decayState,
+        requiresRevalidation: false,
+        revalidatedAt: revalidatedAt.toISOString(),
+      },
+    },
   });
 
   logger.info({ knowledgeEntryId: updated.id }, "Research Engine: updated existing Knowledge Memory entry with newer research");

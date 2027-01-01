@@ -44,10 +44,47 @@ export interface DecisionEvaluation {
   reasoning: string;
 }
 
+
+export interface AggregatedRiskEvidence {
+  level: "low" | "medium" | "high";
+  validationSignals: string[];
+  deterministicSignals: string[];
+  decisionSignals: string[];
+  requiresApproval: boolean;
+  summary: string;
+}
+
+export interface ApprovalEscalationEvidence {
+  required: boolean;
+  approvalId: number | null;
+  alreadyPending: boolean;
+  structural: boolean;
+  reason: string;
+}
+
+export interface CrossProjectCoordinationEvidence {
+  projectsEvaluated: number;
+  competingHighPriorityTasks: number;
+  blockedExternalTasks: number;
+  recommendation: "continue_current_project" | "rebalance_attention" | "insufficient_data";
+  summary: string;
+}
+
+export interface PlanningLearningEvidence {
+  projectLessonCount: number;
+  platformLessonCount: number;
+  consultedLessons: string[];
+  summary: string;
+}
+
 export interface PlanningEngineResult {
   milestones: AshMilestone[];
   tasks: AshTask[]; // refreshed after scoring/validation, includes blocked ones
   nextTask: AshTask | null; // the task the orchestrator should focus on this turn
   decision: DecisionEvaluation | null; // evaluation for nextTask, if any
+  learningEvidence: PlanningLearningEvidence;
+  aggregatedRisk: AggregatedRiskEvidence | null;
+  approvalEscalation: ApprovalEscalationEvidence | null;
+  crossProjectCoordination: CrossProjectCoordinationEvidence;
   contextNote: string; // internal note appended alongside the Executive Brain's
 }

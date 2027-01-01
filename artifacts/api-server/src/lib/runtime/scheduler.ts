@@ -24,13 +24,13 @@ import { credentialDisplayName } from "../connectors/catalog-map";
 import { OutOfCreditsError } from "../credits";
 import { createPendingApproval } from "../approvals";
 import { hasOperationsModeAccess } from "../operations-gate";
-import { distillAshBrain } from "../ash-brain";
 import { runScheduledResearch } from "../research-engine/scheduled";
 import { runDueContinuousResearchMissions } from "../continuous-intelligence";
 import { measureRecommendationOutcomes } from "../recommendation-outcomes";
 import { runOpportunityScan } from "../research-engine/opportunity-scan";
 import { runDueStrategyReviews, applyHeldReviews } from "../strategy-reviews";
 import { invokeMemoryMaintenanceBrain } from "../memory-engine/brain-implementation";
+import { invokeSelfImprovingDistillationBrain } from "../cognitive-foundation/canonical-brain-implementations";
 import { initializeBusinessDna, publishBusinessEvent, redriveDueBusinessEvents } from "../business-intelligence";
 // A-03 fix: expire stale DOL execution sessions on a regular interval
 import { expireStaleSessionsLocal } from "../digital-operating-layer/dol-session-engine";
@@ -1131,8 +1131,9 @@ async function processBrainDistillation(): Promise<void> {
   await setState("brain_distill", now);
 
   try {
-    const result = await distillAshBrain();
-    logger.info(result, "ASH brain distillation tick complete");
+    const result = await invokeSelfImprovingDistillationBrain();
+    if (result.status === "failed") throw new Error(result.error?.message ?? "self-improving brain distillation invocation failed");
+    logger.info({ output: result.output, validationResults: result.validationResults }, "ASH brain distillation brain invocation completed");
   } catch (err) {
     logger.warn({ err }, "ASH brain distillation tick failed");
   }

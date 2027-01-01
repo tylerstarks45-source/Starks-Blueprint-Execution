@@ -1,7 +1,6 @@
 import { db, ashGoalsTable, type AshGoal } from "@workspace/db";
 import { eq, and, desc } from "drizzle-orm";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 
 // ─── Goal Manager (Executive Brain) ────────────────────────────────────────
@@ -66,10 +65,9 @@ async function deriveGoal(message: string, userId?: number): Promise<DerivedGoal
         "Reply with ONLY a JSON object, no markdown, no prose: " +
         '{"goalText": string, "priority": "low"|"medium"|"high"|"critical", "estimatedCompletion": string|null, "completionCriteria": string|null}',
       prompt: message.slice(0, 1000),
-      model: MODELS.utility,
+      routingProfile: "structured_data_extraction",
       ashSubsystem: "executive_brain",
       agentId: "goal_manager",
-      capability: "structured_extraction",
     });
     const match = result.content.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("no JSON in goal extraction response");

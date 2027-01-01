@@ -1,5 +1,4 @@
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { ExtractedMemoryItem, MemoryLayer } from "./types";
 import { upsertLongTermMemory } from "./long-term-memory";
@@ -20,12 +19,19 @@ import type { AshProject } from "@workspace/db";
 
 const IGNORE_THRESHOLD = 30; // importance below this is treated as noise, not stored
 
+export interface AutoMemoryCaptureOutcome {
+  extractionFailed: boolean;
+  extractedCount: number;
+  eligibleCount: number;
+  persistedCount: number;
+}
+
 export async function captureAutoMemory(params: {
   userId: number;
   project: AshProject;
   userMessage: string;
   assistantReply: string;
-}): Promise<void> {
+}): Promise<AutoMemoryCaptureOutcome> {
   const { userId, project, userMessage, assistantReply } = params;
 
   let items: ExtractedMemoryItem[];
@@ -33,17 +39,21 @@ export async function captureAutoMemory(params: {
     items = await extractMemoryItems(userMessage, assistantReply, userId);
   } catch (err) {
     logger.warn({ err, userId }, "Memory Engine: auto-memory extraction failed, skipping");
-    return;
+    return { extractionFailed: true, extractedCount: 0, eligibleCount: 0, persistedCount: 0 };
   }
 
+  let persistedCount = 0;
   for (const item of items) {
     if (item.importanceScore < IGNORE_THRESHOLD) continue;
     try {
       await routeMemoryItem({ userId, project, item });
+      persistedCount += 1;
     } catch (err) {
       logger.warn({ err, userId, layer: item.layer }, "Memory Engine: failed to persist an auto-memory item");
     }
   }
+  const eligibleCount = items.filter((item) => item.importanceScore >= IGNORE_THRESHOLD).length;
+  return { extractionFailed: false, extractedCount: items.length, eligibleCount, persistedCount };
 }
 
 async function extractMemoryItems(userMessage: string, assistantReply: string, userId: number): Promise<ExtractedMemoryItem[]> {
@@ -58,7 +68,7 @@ async function extractMemoryItems(userMessage: string, assistantReply: string, u
       '[{"layer": "long_term"|"project"|"business"|"knowledge", "category": string, "title": string, "content": string, "tags": string[], "importanceScore": number, "confidenceScore": number}]. ' +
       "importanceScore and confidenceScore are 0-100. Keep it to at most 3 items.",
     prompt: `User: ${userMessage.slice(0, 1500)}\n\nAssistant: ${assistantReply.slice(0, 1500)}`,
-    model: MODELS.utility,
+    routingProfile: "structured_data_extraction",
   });
 
   const match = result.content.match(/\[[\s\S]*\]/);

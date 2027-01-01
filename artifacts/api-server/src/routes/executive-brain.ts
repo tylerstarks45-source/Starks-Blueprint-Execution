@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { z } from "zod/v4";
 import { eq, and } from "drizzle-orm";
@@ -5,14 +6,14 @@ import { db, ashProjectsTable, ashTasksTable, businessesTable } from "@workspace
 import { requireAuthActive } from "../lib/auth";
 import { logger } from "../lib/logger";
 import { internalForwardHeaders } from "../middlewares/security";
-import { runExecutiveBrain } from "../lib/executive-brain";
+import { runCanonicalCoreBrainMission } from "../lib/cognitive-foundation/canonical-mission";
+import { memoryAutoCaptureImplementation, memoryCompletionLearningImplementation } from "../lib/cognitive-foundation/canonical-brain-implementations";
+import { invokeBrain } from "../lib/cognitive-foundation/brain-invocation";
 import { resolveBusinessContext } from "../lib/business-context";
 import { listProjects, getProject } from "../lib/executive-brain/project-manager";
 import { listGoals } from "../lib/executive-brain/goal-manager";
 import { listTasks } from "../lib/executive-brain/task-planner";
-import { retrieveRelevantMemory, captureAutoMemory, recordProjectCompletionLessons } from "../lib/memory-engine";
-import { runPlanningEngine, MilestonePlanner, DependencyManager, handleTaskFailure, handleTaskCompletion } from "../lib/planning-engine";
-import { runResearchEngine, detectResearchIntent } from "../lib/research-engine";
+import { MilestonePlanner, DependencyManager, handleTaskFailure, handleTaskCompletion } from "../lib/planning-engine";
 import {
   assembleBusinessContextPackage,
   assembleCrossBusinessSummary,
@@ -67,6 +68,30 @@ import {
 } from "../lib/cognitive-foundation";
 
 const router: IRouter = Router();
+
+function postResponseBrainContext(userId: number, brainId: string, taskClassification: string, objective: string) {
+  return {
+    task: {
+      taskId: randomUUID(),
+      tenantId: userId,
+      userId,
+      assignedBrainId: brainId,
+      taskClassification,
+      objective: objective.slice(0, 2_000),
+      authority: {
+        permissions: [`brain:${brainId}`],
+        approvalIds: [],
+        maxCostMicros: 100_000,
+        externalSideEffectsAllowed: false,
+        destructiveActionsAllowed: false,
+        financialActionsAllowed: false,
+        productionActionsAllowed: false,
+      },
+    },
+    trustedUserId: userId,
+    trustedTenantId: userId,
+  };
+}
 
 // ─── ASH Brain v2.0 — Executive Brain Foundation (Phase 1.1) ───────────────
 // New entry point that sits IN FRONT of the existing, unmodified
@@ -126,10 +151,12 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
   const send = (event: object) => res.write(`data: ${JSON.stringify(event)}\n\n`);
 
   let forwardMessage = parsed.data.message;
-  let memoryProject: Awaited<ReturnType<typeof runExecutiveBrain>>["project"] | null = null;
+  let memoryProject: import("@workspace/db").AshProject | null = null;
 
   try {
-    const brainResult = await runExecutiveBrain({
+    const crossBusinessMode = parsed.data.crossBusinessMode || detectCrossBusinessIntent(parsed.data.message);
+    let businessIntelligenceContextNote = "";
+    const mission = await runCanonicalCoreBrainMission({
       userId,
       message: parsed.data.message,
       history: parsed.data.history,
@@ -137,155 +164,96 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
       businessId: businessContext?.businessId ?? null,
       businessType: parsed.data.businessType,
       revenueGoal: parsed.data.revenueGoal,
-    });
+      crossBusinessMode,
+      events: {
+        onExecutive: async (executiveOutput, missionResolvedBusinessId) => {
+          send({
+            type: "brain_state",
+            project: executiveOutput.project,
+            goal: executiveOutput.goal,
+            tasks: executiveOutput.tasks,
+            isNewProject: executiveOutput.isNewProject,
+          });
+          memoryProject = executiveOutput.project;
 
-    send({
-      type: "brain_state",
-      project: brainResult.project,
-      goal: brainResult.goal,
-      tasks: brainResult.tasks,
-      isNewProject: brainResult.isNewProject,
-    });
+          // Business Intelligence remains business-scoped and fail-open. The
+          // canonical mission resolves the business boundary before invoking
+          // downstream brains; this callback assembles the richer BI context
+          // without delaying project/goal/task state behind research/memory.
+          try {
+            if (executiveOutput.project.systemInstanceId != null && missionResolvedBusinessId != null) {
+              const intelligence = await assembleBusinessContextPackage({ businessId: missionResolvedBusinessId, userId });
+              if (intelligence) {
+                businessIntelligenceContextNote = intelligence.contextNote;
+                send({
+                  type: "business_intelligence_state",
+                  businessId: intelligence.businessId,
+                  lifecycleStage: intelligence.state.lifecycleStage,
+                  healthScore: intelligence.state.health.overallScore,
+                  reviewCount: intelligence.reviewCount,
+                  highImpactConflictCount: intelligence.unresolvedConflicts.filter((conflict) => conflict.impactScore >= 70).length,
+                });
+              } else {
+                businessIntelligenceContextNote = buildBusinessIntelligenceUnavailableNote("no business context package could be assembled");
+              }
+            }
 
-    memoryProject = brainResult.project;
-
-    // ─── Business Intelligence Engine (Phase 1.5A): centralized, business-
-    // scoped identity/state/capability/health context. Runs before Planning
-    // and Memory so downstream engines and the existing orchestrator can make
-    // decisions without each reconstructing business state. It only resolves
-    // a business through the project's pinned system instance, keeping
-    // multi-business isolation explicit and fail-open.
-    //
-    // Business Context Isolation: resolvedBusinessId is the ONLY business
-    // this turn's memory/knowledge retrieval is scoped to (see the Memory
-    // Engine call below) unless crossBusinessMode is explicitly on — either
-    // because the caller set it, or because the user's own message clearly
-    // asked to compare/aggregate across businesses. Both are explicit user
-    // intent; this never triggers from ambient context alone.
-    let businessIntelligenceContextNote = "";
-    let resolvedBusinessId: number | null = null;
-    const crossBusinessMode = parsed.data.crossBusinessMode || detectCrossBusinessIntent(parsed.data.message);
-    try {
-      if (brainResult.project.systemInstanceId != null) {
-        const [business] = await db
-          .select({ id: businessesTable.id })
-          .from(businessesTable)
-          .where(and(eq(businessesTable.ownerId, userId), eq(businessesTable.systemInstanceId, brainResult.project.systemInstanceId)))
-          .limit(1);
-        if (business) {
-          resolvedBusinessId = business.id;
-          const intelligence = await assembleBusinessContextPackage({ businessId: business.id, userId });
-          if (intelligence) {
-            businessIntelligenceContextNote = intelligence.contextNote;
-            send({
-              type: "business_intelligence_state",
-              businessId: intelligence.businessId,
-              lifecycleStage: intelligence.state.lifecycleStage,
-              healthScore: intelligence.state.health.overallScore,
-              reviewCount: intelligence.reviewCount,
-              highImpactConflictCount: intelligence.unresolvedConflicts.filter((conflict) => conflict.impactScore >= 70).length,
-            });
-          } else {
-            // Fail open, but never silently: the orchestrator and the user
-            // both deserve to know BI context is missing this turn rather
-            // than assuming an absence of context means "nothing to know".
-            businessIntelligenceContextNote = buildBusinessIntelligenceUnavailableNote("no business context package could be assembled");
+            if (crossBusinessMode) {
+              const summary = await assembleCrossBusinessSummary(userId);
+              businessIntelligenceContextNote += summary.contextNote;
+              send({ type: "cross_business_state", businessCount: summary.businessCount, businesses: summary.businesses });
+            }
+          } catch (err) {
+            logger.warn({ err, userId, projectId: executiveOutput.project.id }, "Business Intelligence: context assembly failed — forwarding without BI context");
+            businessIntelligenceContextNote = buildBusinessIntelligenceUnavailableNote("an internal error occurred while assembling business context");
           }
-        }
-      }
-
-      // Cross-Business Analysis — deliberately its own branch, additive to
-      // (never a replacement for) the single-business note above, so a user
-      // mid-conversation in one business can still ask "how does this
-      // compare to my other businesses" without losing that business's context.
-      if (crossBusinessMode) {
-        const summary = await assembleCrossBusinessSummary(userId);
-        businessIntelligenceContextNote += summary.contextNote;
-        send({ type: "cross_business_state", businessCount: summary.businessCount, businesses: summary.businesses });
-      }
-    } catch (err) {
-      logger.warn({ err, userId, projectId: brainResult.project.id }, "Business Intelligence: context assembly failed — forwarding without BI context");
-      businessIntelligenceContextNote = buildBusinessIntelligenceUnavailableNote("an internal error occurred while assembling business context");
+        },
+        onPlanning: (planningOutput) => {
+          send({
+            type: "planning_state",
+            milestones: planningOutput.milestones,
+            nextTask: planningOutput.nextTask,
+            decision: planningOutput.decision,
+          });
+        },
+        onResearch: (researchOutput, researchType) => {
+          send({
+            type: "research_state",
+            researchType,
+            reusedExistingKnowledge: researchOutput.reusedExistingKnowledge,
+            confidenceScore: researchOutput.confidenceScore,
+          });
+        },
+      },
+    });
+    send({
+      type: "canonical_cognitive_state",
+      missionId: mission.missionId,
+      invocations: mission.invocations.map((invocation) => ({ brainId: invocation.brainId, status: invocation.status })),
+      failedBrains: mission.failedBrains,
+      partialBrains: mission.partialBrains,
+    });
+    const brainResult = mission.executive;
+    if (!brainResult) {
+      throw new Error(mission.invocations.find((invocation) => invocation.brainId === "executive-brain")?.error?.message ?? "Canonical executive brain invocation failed");
     }
 
-    // ─── Planning & Decision Engine (Phase 1.3): organizes this turn's tasks
-    // under milestones, scores/orders the project's backlog, validates the
-    // new tasks can actually run (credentials/files/approvals), and decides
-    // whether the next ready task should proceed/hold/escalate. Runs before
-    // Memory retrieval so a newly-blocked task can also inform this turn's
-    // memory note. Failures here must never block the request.
-    let planningContextNote = "";
-    try {
-      const planningResult = await runPlanningEngine({
-        userId,
-        project: brainResult.project,
-        goal: brainResult.goal,
-        tasks: brainResult.tasks,
-        isNewProject: brainResult.isNewProject,
-      });
-      planningContextNote = planningResult.contextNote;
-      send({
-        type: "planning_state",
-        milestones: planningResult.milestones,
-        nextTask: planningResult.nextTask,
-        decision: planningResult.decision,
-      });
-    } catch (err) {
-      logger.warn({ err, userId }, "Planning Engine: run failed — forwarding without planning context");
+    const planningContextNote = mission.planningContextNote;
+    const researchContextNote = mission.researchContextNote;
+    const memoryContextNote = mission.memoryContextNote;
+    if (!mission.planning && mission.failedBrains.includes("planning-engine")) {
+      logger.warn({ userId }, "Planning Engine: canonical invocation failed — forwarding without planning context");
+    }
+    if (mission.researchType && !mission.research && mission.failedBrains.includes("research-knowledge-engine")) {
+      logger.warn({ userId }, "Research Engine: canonical invocation failed — forwarding without research context");
+    }
+    if (!mission.memory && mission.failedBrains.includes("memory-engine")) {
+      logger.warn({ userId }, "Memory Engine: canonical invocation failed — forwarding without memory context");
     }
 
-    // ─── Research & Knowledge Engine (Phase 1.4): only for requests worth a
-    // full plan → gather → dedupe → score → summarize → save pass (see
-    // detectResearchIntent — deliberately narrower than the orchestrator's
-    // own lightweight auto-search, which stays untouched for quick
-    // one-off lookups). Checks Knowledge Memory first and only researches
-    // when nothing reusable already exists. Failures never block the turn.
-    let researchContextNote = "";
-    try {
-      const researchType = detectResearchIntent(parsed.data.message);
-      if (researchType) {
-        const research = await runResearchEngine({
-          userId,
-          projectId: brainResult.project?.id ?? null,
-          researchType,
-          objective: parsed.data.message,
-        });
-        researchContextNote = research.contextNote;
-        send({
-          type: "research_state",
-          researchType,
-          reusedExistingKnowledge: research.reusedExistingKnowledge,
-          confidenceScore: research.confidenceScore,
-        });
-      }
-    } catch (err) {
-      logger.warn({ err, userId }, "Research Engine: run failed — forwarding without research context");
-    }
-
-    // ─── Memory Engine (Phase 1.2): retrieve relevant memory across all
-    // layers and fold it into the same internal context block, so the
-    // (untouched) orchestrator sees one combined note — no change to its
-    // prompt-assembly code. Failures here must never block the plan note.
-    let memoryContextNote = "";
-    try {
-      const memory = await retrieveRelevantMemory({
-        userId,
-        message: parsed.data.message,
-        project: brainResult.project,
-        goal: brainResult.goal,
-        tasks: brainResult.tasks,
-        history: parsed.data.history,
-        businessId: resolvedBusinessId,
-        crossBusinessMode,
-      });
-      memoryContextNote = memory.contextNote;
-    } catch (err) {
-      logger.warn({ err, userId }, "Memory Engine: retrieval failed — forwarding without memory context");
-    }
-
-    // Give the existing orchestrator situational awareness of the plan
-    // without changing its code or its zod schema.
-    forwardMessage = `${parsed.data.message}${brainResult.brainContextNote}${businessIntelligenceContextNote}${planningContextNote}${researchContextNote}${memoryContextNote}`;
+    // Give the existing orchestrator situational awareness of the governed
+    // multi-brain mission without changing its code or zod schema.
+    forwardMessage = `${parsed.data.message}${brainResult.brainContextNote}${businessIntelligenceContextNote}${planningContextNote}${mission.validationContextNote}${researchContextNote}${memoryContextNote}${mission.selfImprovingContextNote}`;
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain phase failed — forwarding request to orchestrator unchanged");
   }
@@ -342,12 +310,16 @@ router.post("/executive-brain/stream", async (req, res): Promise<void> => {
     // already been sent — adds zero latency to the user and never blocks or
     // fails the request. No frontend involvement required.
     if (memoryProject && assistantReply) {
-      captureAutoMemory({
+      void invokeBrain(memoryAutoCaptureImplementation(), {
         userId,
         project: memoryProject,
         userMessage: parsed.data.message,
         assistantReply,
-      }).catch((err) => logger.warn({ err, userId }, "Memory Engine: auto-memory capture failed"));
+      }, postResponseBrainContext(userId, "memory-engine", "auto-memory-capture", parsed.data.message))
+        .then((result) => {
+          if (result.status !== "completed") logger.warn({ userId, status: result.status, error: result.error?.message }, "Memory Engine: governed auto-memory capture did not complete");
+        })
+        .catch((err) => logger.warn({ err, userId }, "Memory Engine: governed auto-memory capture failed"));
     }
   } catch (err) {
     logger.error({ err, userId }, "Executive Brain: failed forwarding to orchestrator");
@@ -540,9 +512,11 @@ router.patch("/executive-brain/projects/:id", async (req, res): Promise<void> =>
   // response is already sent — never blocks or fails the status update.
   if (updated && parsed.data.status === "completed" && project.status !== "completed") {
     const [goals, tasks] = await Promise.all([listGoals(projectId), listTasks(projectId)]);
-    recordProjectCompletionLessons({ userId, project: updated, goals, tasks }).catch((err) =>
-      logger.warn({ err, userId, projectId }, "Memory Engine: completion learning failed"),
-    );
+    void invokeBrain(memoryCompletionLearningImplementation(), { userId, project: updated, goals, tasks }, postResponseBrainContext(userId, "memory-engine", "project-completion-learning", updated.objective ?? updated.name))
+      .then((result) => {
+        if (result.status !== "completed") logger.warn({ userId, projectId, status: result.status, error: result.error?.message }, "Memory Engine: governed completion learning did not complete");
+      })
+      .catch((err) => logger.warn({ err, userId, projectId }, "Memory Engine: governed completion learning failed"));
   }
   if (updated && updated.systemInstanceId != null) {
     const [business] = await db

@@ -1,7 +1,6 @@
 import { db, ashPlanDecisionsTable, ashGoalsTable, userCredentialsTable, type AshTask, type AshGoal } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { DecisionEvaluation } from "./types";
 
@@ -92,7 +91,7 @@ async function deriveDecision(params: {
         `Current goal: ${goal?.goalText ?? "none recorded"}`,
         `User has ${connectedCredentialCount} connected integration credential(s).`,
       ].join("\n"),
-      model: MODELS.utility,
+      routingProfile: "complex_planning",
     });
 
     const match = result.content.match(/\{[\s\S]*\}/);

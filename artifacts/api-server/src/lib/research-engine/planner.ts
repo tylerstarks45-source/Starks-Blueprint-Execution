@@ -1,6 +1,5 @@
 import type { AshResearchType } from "@workspace/db";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { ResearchPlan } from "./types";
 
@@ -38,7 +37,7 @@ export async function generateResearchPlan(researchType: AshResearchType, object
       systemPrompt: `You are ASH's Research & Knowledge Engine planner. Given a research objective, produce 2-4 specific, non-redundant web search queries that together cover it thoroughly for ${RESEARCH_TYPE_LABEL[researchType]}.
 Return ONLY valid JSON: { "steps": [ { "query": "...", "purpose": "..." } ] }. No markdown, no extra text.`,
       prompt: `Research type: ${researchType}\nObjective: ${objective}`,
-      model: MODELS.utility,
+      routingProfile: "structured_data_extraction",
     });
     const match = result.content.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(match ? match[0] : result.content) as Partial<ResearchPlan>;

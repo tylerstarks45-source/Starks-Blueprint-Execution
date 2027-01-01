@@ -16,6 +16,8 @@ export * from "./reasoning";
 export * from "./cognitive-memory";
 export * from "./artifact-graph";
 export { registerCoreBrains } from "./register-core-brains";
+export * from "./canonical-brain-implementations";
+export * from "./canonical-mission";
 
 import { logger } from "../logger";
 import { countBrains, getCognitiveHealthReport } from "./brain-registry";

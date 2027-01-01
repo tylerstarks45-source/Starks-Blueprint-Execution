@@ -1,7 +1,6 @@
 import { db, ashMilestonesTable, ashTasksTable, type AshMilestone } from "@workspace/db";
 import { eq, asc } from "drizzle-orm";
 import { complete } from "../openrouter";
-import { MODELS } from "../models";
 import { logger } from "../logger";
 import type { GeneratedMilestone } from "./types";
 
@@ -63,7 +62,7 @@ async function generateMilestones(objective: string, userId?: number): Promise<G
         '[{"title": string, "description": string, "phase": string}]. ' +
         '"phase" is a short label like "Setup", "Launch", "Growth". Order matters — earliest milestone first.',
       prompt: objective.slice(0, 1500),
-      model: MODELS.utility,
+      routingProfile: "complex_planning",
     });
     const match = result.content.match(/\[[\s\S]*\]/);
     if (!match) throw new Error("no JSON array in milestone generation response");

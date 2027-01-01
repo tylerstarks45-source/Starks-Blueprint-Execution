@@ -137,6 +137,10 @@ export const brainResultEnvelopeSchema = z.object({
   taskId: z.string().min(8),
   brainId: z.string().min(1),
   status: z.enum(["completed", "partial", "blocked", "failed", "cancelled", "requires_approval"]),
+  // Brain-specific structured output. Implementations validate this with
+  // their own outputSchema before the envelope is produced; the shared
+  // contract intentionally stays generic across heterogeneous brains.
+  output: z.unknown().optional(),
   findings: z.array(z.string().min(1)).default([]),
   recommendations: z.array(z.string().min(1)).default([]),
   decisionSummary: z.string().min(1).optional(),

@@ -70,3 +70,17 @@ mtime_ms = 1797627091224
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/0ed9c3f7-c876-4896-bb27-b1465846ff5e/a0f5f87f-b8c6-4721-be2e-2c775b5cb7b5"
 storage_version_token = "1797627290962409"
 content_type = "image/jpeg"
+
+[[outputs]]
+id = "JdhYWyFvZ0jTs9cNKAREU"
+uri = "file://scripts/backups/sbep-20261228T061646Z.dump"
+type = "unspecified"
+title = "Pre-convergence development database backup"
+description = "Verified PostgreSQL 16 custom-format export of the Replit-managed development database from before any GitHub fetch or migration. SHA-256 e32628dfbfe8dcbe58495e884219afbf5ade39b57015736ccc1280321198c3a8; 5,422 archive entries. Contains project database data; store securely."
+logical_id = "6a24c0ff-7bad-4db2-a241-09601ba24694"
+content_hash = "sha256:e32628dfbfe8dcbe58495e884219afbf5ade39b57015736ccc1280321198c3a8"
+size = 6422483
+mtime_ms = 1798438610622
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:4ee81d4a-7687-4e53-938a-35ca1024c0e3/6a24c0ff-7bad-4db2-a241-09601ba24694/9e0e4f36-0bb9-432a-9a81-3a5d3092d584"
+storage_version_token = "1798438633952396"
+content_type = "application/octet-stream"

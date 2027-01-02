@@ -10872,7 +10872,7 @@
       {
         "path": ".replit",
         "present": true,
-        "sha256": "75db7cb550f4ebe5cd7a239681485878bd7bb109fa89cbfa402d3ade8c85cf43"
+        "sha256": "39d4218071e34319531bf2bead639e0307f8845cad704b2166ae0d85414a4706"
       },
       {
         "path": "replit.nix",

@@ -33,6 +33,6 @@ Replit-specific development values preserved in `.replit`:
 
 ## Result
 
-The candidate is the certified authoritative product tree plus this reconciliation record and the environment-safe `.replit` values above. It intentionally contains no plaintext database backup, credential, private customer record, Replit evidence archive, or temporary user-creation utility.
+The candidate is the certified authoritative product tree plus this reconciliation record, the environment-safe `.replit` values above, and the regenerated machine-readable certification artifact whose `.replit` runtime-file hash matches this candidate. It intentionally contains no plaintext database backup, credential, private customer record, Replit evidence archive, or temporary user-creation utility.
 
 Active Replit source, database, deployment, credentials, providers, payments, and public launch state remain untouched by this candidate.
